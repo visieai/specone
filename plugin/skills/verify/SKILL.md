@@ -48,7 +48,7 @@ touch secrets unless the user approved it in this session.
 Free text in a command (the user's words, a bug report, a question, an
 agent's notes) never goes on the command line. Give the option the value
 `-` and pass the text on stdin with a quoted heredoc, inside which nothing
-runs (`--note`, `--question`, `--po-finding`, `--title`, `--reason` and
+runs (`--note`, `--question`, `--spec-finding`, `--title`, `--reason` and
 `--summary`; one `-` per command):
 
 ```sh
@@ -130,7 +130,7 @@ question on stdin as above (CLI-METRICS-AC01).
      "spec sync: <AC ID or file:line>" --json` (rework), then the implement
      step's "Fix mode": a behavior change, so a failing test first.
    - Change the spec: hand over to `/specone:spec <ID>`. Its reopen route
-     moves `verifying` to `po_review` and clears the approval. Never edit
+     moves `verifying` to `spec_review` and clears the approval. Never edit
      `spec.md` yourself.
    - No answer now: `specone state set <ID> blocked --question -
      --json` (stdin: <text>) and stop. Leaving `blocked` later needs the user's answer:
@@ -164,7 +164,7 @@ question on stdin as above (CLI-METRICS-AC01).
    "Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel?
    Suggested: <one, with a reason>".
    - keep fixing: go on with step 5;
-   - change the AC: hand over to `/specone:spec <ID>` (back to `po_review`);
+   - change the AC: hand over to `/specone:spec <ID>` (back to `spec_review`);
    - cancel: `specone state set <ID> cancelled --by specone --json`.
 5. **Fix** in the implement step's "Fix mode", with the failed checks:
    - A fix that changes behavior (a failing test, a wrong result): first a

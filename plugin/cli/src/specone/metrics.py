@@ -101,7 +101,7 @@ def add_entry(
     Args:
         project: The project.
         spec_id: The spec ID.
-        kind: `question`, `po_finding` or `tokens`.
+        kind: `question`, `spec_finding` or `tokens`.
         value: The text, or the token count.
         step: The workflow step, or None.
 
@@ -174,7 +174,7 @@ def summarize(
     return {
         "recorded_at": now_iso(),
         "questions": sum(1 for e in entries if e.get("kind") == "question"),
-        "po_findings": sum(1 for e in entries if e.get("kind") == "po_finding"),
+        "spec_findings": sum(1 for e in entries if e.get("kind") == "spec_finding"),
         "tokens": sum(tokens) if tokens else None,
         "findings": {"by_severity": by_severity, "by_lens": by_lens},
         "rework_loops": sum(1 for h in history if h.get("rework") is True),
@@ -217,7 +217,7 @@ def register(subparsers: Subparsers) -> None:
     kind = add.add_mutually_exclusive_group(required=True)
     kind.add_argument("--question", help="a question asked (`-` reads stdin)")
     kind.add_argument(
-        "--po-finding", dest="po_finding", help="a spec-review finding (`-` reads stdin)"
+        "--spec-finding", dest="spec_finding", help="a spec-review finding (`-` reads stdin)"
     )
     kind.add_argument("--tokens", help="tokens used (whole number of 0 or more)")
     add.add_argument("--step", default=None, help="the workflow step")
@@ -247,10 +247,10 @@ def _entry_args(args: argparse.Namespace) -> tuple[str, str | int]:
     kind, value = (
         ("question", args.question)
         if args.question is not None
-        else ("po_finding", args.po_finding)
+        else ("spec_finding", args.spec_finding)
     )
     if not str(value).strip():
-        flag = "--question" if kind == "question" else "--po-finding"
+        flag = "--question" if kind == "question" else "--spec-finding"
         raise UsageError(f"{flag} must not be empty")
     return kind, cast(str, value)
 

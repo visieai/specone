@@ -168,7 +168,7 @@ def _report_error(message: str, want_json: bool) -> None:
         print(f"specone: error: {message}", file=sys.stderr)
 
 
-FREE_TEXT_OPTIONS = ("note", "question", "reason", "summary", "title", "po_finding")
+FREE_TEXT_OPTIONS = ("note", "question", "reason", "summary", "title", "spec_finding")
 
 
 def read_free_text(args: argparse.Namespace) -> None:

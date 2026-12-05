@@ -37,7 +37,7 @@ SCHEMA = "specone.validate/1"
 # Pipeline order for `--from-state` (CLI-TRACE-AC03); the same order as CLI-STATE.
 PIPELINE = (
     "draft",
-    "po_review",
+    "spec_review",
     "approved",
     "planned",
     "implementing",
