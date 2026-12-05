@@ -66,8 +66,8 @@ specone` (it also removes the plugin).
 The plugin brings its own copy of the CLI, so it works without the uv or
 pipx install. It uses the newest `python3.11` or later on PATH (stock
 macOS `python3` is 3.9), else a `specone` from the uv install. Skills
-call it as `${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`. With the plugin, leave `claude` out of `--tools`, or each skill shows
-twice. To use the CLI in a terminal too, install it with uv or pipx.
+call it as `${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`. With the plugin,
+leave `claude` out of `--tools`, or each skill shows twice. To use the CLI in a terminal too, install it with uv or pipx.
 
 ## Team: git submodule
 
