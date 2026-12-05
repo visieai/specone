@@ -217,7 +217,7 @@ def register(subparsers: Subparsers) -> None:
     kind = add.add_mutually_exclusive_group(required=True)
     kind.add_argument("--question", help="a question asked (`-` reads stdin)")
     kind.add_argument(
-        "--po-finding", dest="po_finding", help="a product-owner finding (`-` reads stdin)"
+        "--po-finding", dest="po_finding", help="a spec-review finding (`-` reads stdin)"
     )
     kind.add_argument("--tokens", help="tokens used (whole number of 0 or more)")
     add.add_argument("--step", default=None, help="the workflow step")

@@ -28,7 +28,7 @@ turns the draft evals into checks that catch the gaps listed below.
    command (AC01).
 4. **Set up.** Line 1 is exactly the `specone next` result: its `reason` and
    its `command` (for example
-   `Next: the spec waits for product owner approval. Run: specone approve TODO-IMPORTANT --by <name>`).
+   `Next: the spec waits for review and approval. Run: specone approve TODO-IMPORTANT --by <name>`).
    No greeting or heading before it (AC01).
 5. **Main commands by use case** (AC02), one line each, in this order and
    only those that exist in this version:

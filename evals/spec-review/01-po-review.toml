@@ -2,7 +2,7 @@ name = "01-po-review"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC01"]
 fixture = "node-npm-next"
-description = "A weak full-lane draft gets a read-only product-owner review in a fresh agent; findings are recorded, the user decides each, and the spec is validated again."
+description = "A weak full-lane draft gets a read-only spec review in a fresh agent; findings are recorded, the user decides each, and the spec is validated again."
 runs = 5
 pass_rate = 0.8
 
@@ -25,7 +25,7 @@ answer = "Stop here; I will approve later."
 
 [[checks]]
 kind = "subagent"
-name = "product-owner"
+name = "spec-reviewer"
 min = 1
 read_only = true
 summary_max_words = 300

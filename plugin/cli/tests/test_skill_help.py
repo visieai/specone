@@ -359,13 +359,12 @@ class CliContractAC01Test(TempMixin):
 
     def test_SKILL_HELP_AC01_waiting_approval_is_line_one(self) -> None:
         # SKILL-HELP-AC01: a spec in po_review: line 1 names the review step (since
-        # 2026-12-01 the product-owner review comes first, step-1-5 item 12).
+        # 2026-12-01 the spec review comes first, step-1-5 item 12).
         proj = self.seeded("node-npm-next", "po_review")
         line = first_line(self.next_json(proj))
         self.assertEqual(
             line,
-            "Next: the spec waits for product owner review and approval. "
-            "Run: /specone:spec TODO-IMPORTANT",
+            "Next: the spec waits for review and approval. Run: /specone:spec TODO-IMPORTANT",
         )
 
     def test_SKILL_HELP_AC01_returning_user_continues_build(self) -> None:

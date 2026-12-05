@@ -310,13 +310,13 @@ class SkillTextAC01Test(unittest.TestCase):
 
     def test_SKILL_SPEC_AC01_interview_in_main_session(self) -> None:
         # SKILL-SPEC-AC01: the interview never runs in a subagent; the only agent the
-        # skill starts is the product-owner review, after the draft is written.
+        # skill starts is the spec review, after the draft is written.
         text = skill_text()
         flat = normalize(text)
         self.assertIn("Interview the user in this session only, never inside a helper agent.", flat)
         body = text.split("\n---\n", 1)[1]
         before_review = normalize(body.split("## Review and approval", 1)[0])
-        self.assertNotRegex(before_review, r"(?i)product-owner|subagent|start .{0,20}agent")
+        self.assertNotRegex(before_review, r"(?i)spec-reviewer|subagent|start .{0,20}agent")
 
     def test_SKILL_SPEC_AC01_questions_recorded_after_new(self) -> None:
         # SKILL-SPEC-AC01: the skill records every question with specone metrics add,
@@ -801,10 +801,10 @@ class ReviewFixesTest(unittest.TestCase):
 
     def test_SKILL_SPEC_AC01_scenario_01_allows_the_review_agent(self) -> None:
         # SKILL-SPEC-AC01: scenario 01 forbids interview subagents but not the
-        # product-owner review a full-lane draft needs; questions are counted only
+        # spec review a full-lane draft needs; questions are counted only
         # up to the po_review move (later ones are po findings and approval).
         agent = checks("01-vague-idea-asks", "subagent")[0]
-        for name in ("product-owner", "specone:product-owner"):
+        for name in ("spec-reviewer", "specone:spec-reviewer"):
             with self.subTest(name=name):
                 self.assertIsNone(re.fullmatch(agent["name"], name))
         self.assertIsNotNone(re.fullmatch(agent["name"], "general-purpose"))

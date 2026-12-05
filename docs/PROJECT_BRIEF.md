@@ -30,7 +30,7 @@ For teams with no spec tool there is a lite flow (D0006): `/specone:spec`
 does everything (owner plan 2026-12-02, PROGRESS section B). It sets the
 project up on first use, brainstorms options when the idea is rough
 (D0024), interviews the user, writes and validates the spec, runs a
-product-owner review, warns when the work is too large and gets approval;
+spec review, warns when the work is too large and gets approval;
 then it plans, writes failing tests, codes, reviews, verifies, updates the
 knowledge and finishes, each step in a fresh agent (PROGRESS section C).
 specone asks only when it needs a decision or an answer. The full command
@@ -184,8 +184,8 @@ front matter: `draft`, `active` (describes current behavior) or `deprecated`.
    Anything still unknown goes into Open questions.
 5. Run `specone validate` and fix format problems without asking.
 
-### Stage 2: Product-owner review (automatic)
-The read-only `product-owner` agent, in a fresh context, checks that:
+### Stage 2: Spec review (automatic, the spec-reviewer agent)
+The read-only `spec-reviewer` agent, in a fresh context, checks that:
 - every AC is testable, unambiguous and in Given/When/Then form;
 - edge and failure cases are covered (empty input, permissions, limits,
   errors, concurrency, localization where relevant);
@@ -386,7 +386,7 @@ Rules:
 
 | Agent | Tools | Purpose |
 |---|---|---|
-| `product-owner` | Read-only | Reviews specs |
+| `spec-reviewer` | Read-only | Reviews specs |
 | `architect` | Read-only, docs lookup | Writes the plan content |
 | `dependency-auditor` | Read-only, CLI | Evaluates new packages (Phase 2) |
 | `test-writer` | Read, write, edit, shell | Writes failing tests from ACs |

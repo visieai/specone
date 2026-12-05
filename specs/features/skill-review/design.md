@@ -153,7 +153,7 @@ reviewers only reason; the user decides what to fix.
 
 **Agents.** Both keep `tools: Read, Grep, Glob` (read-only, no Bash, no
 Agent), `model: inherit`, and gain `maxTurns: 60` (P15-15, same as
-`product-owner`; D0027 `max_tool_calls` default 60). Verify mode returns
+`spec-reviewer`; D0027 `max_tool_calls` default 60). Verify mode returns
 `"verified": false` (fixes the draft, which says `true` and would be
 rejected). Inputs listed in each file match step 4 exactly. The finding
 example points at `specone.findings/1` (cleanup item 36). `reviewer-security`
@@ -326,7 +326,7 @@ blocker with no reason typed stays open (unit 2.5), outside git (unit
 - **Cost.** Two lenses times two passes is four agents per round. Reuse
   and the diff-only scope keep later rounds small.
 - **Fresh context is not empty.** Subagents still load `CLAUDE.md`
-  (`omitClaudeMd` not used, as for `product-owner`).
+  (`omitClaudeMd` not used, as for `spec-reviewer`).
 - **Diff file.** `.specone/state/<ID>.review.diff` is runtime output like
   `handoff.md`; whether `.specone/state/` runtime files are committed is
   cleanup item 45 (owner).

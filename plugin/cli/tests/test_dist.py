@@ -558,7 +558,7 @@ class DistReviewFixesTest(DistTestCase):
         self.assertEqual(run_dist(repo)[0], 0)
         files = ls_tree(repo, "dist")
         self.assertIn(f"{PORTABLE}/specone-init/references/knowledge-curator.md", files)
-        self.assertIn(f"{PORTABLE}/specone-spec/references/product-owner.md", files)
+        self.assertIn(f"{PORTABLE}/specone-spec/references/spec-reviewer.md", files)
         agent = repo / "plugin" / "agents" / "knowledge-curator.md"
         agent.write_text(agent.read_text(encoding="utf-8") + "\nedited\n", encoding="utf-8")
         code, out = run_dist_args("skills", "--check", "--repo", str(repo))

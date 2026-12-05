@@ -1,4 +1,4 @@
-# Design: /specone:spec review: product-owner check, approval, reopen and /specone:validate (SKILL-SPEC-REVIEW)
+# Design: /specone:spec review: spec review, approval, reopen and /specone:validate (SKILL-SPEC-REVIEW)
 
 Scope: the review half of `/specone:spec` and the `/specone:validate` skill
 (SKILL-SPEC-REVIEW-AC01 to AC04). Writing the draft (interview, brainstorm,
@@ -10,7 +10,7 @@ accepted decision (D0034); needed changes go to
 
 Sources checked on 2026-12-01: https://code.claude.com/docs/en/sub-agents
 (plugin agent frontmatter, `tools` comma form, fresh context, scoped name
-`specone:product-owner`, nesting) and https://code.claude.com/docs/en/skills
+`specone:spec-reviewer`, nesting) and https://code.claude.com/docs/en/skills
 via `docs/research/plugin-formats.md` section 5. Read the docs again right
 before writing any plugin file (CLAUDE.md rule 8).
 
@@ -36,7 +36,7 @@ metrics`, `specone status`, `specone next`); the skills ask, show and apply the
 edits the user accepts (brief section 4). No CLI change is needed for the
 ACs.
 
-1. **Product-owner review** (AC01). In `plugin/skills/spec/SKILL.md`,
+1. **Spec review** (AC01). In `plugin/skills/spec/SKILL.md`,
    section "Review and approval", step 1.
    - Lane comes from `specone state get <ID> --json` (`lane`), never from the
      model. `quick` skips the agent (Constraints, D0017); approval still
@@ -47,7 +47,7 @@ ACs.
      fixes a mismatch in the drafts: the agent says it gets the context
      output, the skill says "spec path and knowledge paths only"; both
      files will say the same thing.
-   - The agent is `plugin/agents/product-owner.md`, `tools: Read, Grep,
+   - The agent is `plugin/agents/spec-reviewer.md`, `tools: Read, Grep,
      Glob` (read-only; no `Agent`, so it cannot spawn helpers; no `Bash`, so
      it cannot run the CLI or write). Its checklist (testable and
      observable, edge and failure cases, contradictions, scope and
@@ -121,12 +121,12 @@ ACs.
 
 **Without subagents** (other tools, or subagents turned off): the skill
 does the review itself in a separate pass after the draft is finished,
-reading the agent file (`${CLAUDE_PLUGIN_ROOT}/agents/product-owner.md`, or
-`references/product-owner.md` in the portable `specone-spec` folder, which
+reading the agent file (`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, or
+`references/spec-reviewer.md` in the portable `specone-spec` folder, which
 `make skills` already ships). Findings, metrics and decisions are the same.
 
 **Portable copies.** `make skills` regenerates `specone-spec` (with
-`references/product-owner.md`) and `specone-validate` under
+`references/spec-reviewer.md`) and `specone-validate` under
 `plugin/cli/src/specone/templates/skills/`; never edit those by hand. Both
 skills keep the one-line rule "If this skill is named `specone-<name>`, write
 each `/specone:<name>` command as the skill `specone-<name>`."
@@ -144,7 +144,7 @@ and shows refusals); deleting `review-request.md` on reopen or approval
 
 - **Components:** `plugin/skills/spec/SKILL.md` sections "Pick the route"
   (ID branch), "Review and approval", "Reopen", "Blocked and handoff",
-  "Without subagents or hooks" (AC01 to AC03); `plugin/agents/product-owner.md`
+  "Without subagents or hooks" (AC01 to AC03); `plugin/agents/spec-reviewer.md`
   (AC01); `plugin/skills/validate/SKILL.md` (AC04). The other sections of
   `spec/SKILL.md` belong to SKILL-SPEC; when both are built in one run, one
   agent owns the whole file (CLAUDE.md: one owner per file).
@@ -165,8 +165,8 @@ and shows refusals); deleting `review-request.md` on reopen or approval
   argument-hint: "[SPEC-ID]"        # Claude Code only (SKILL-HELP owner question 3)
   license: MIT
   metadata: {spec: SKILL-SPEC-REVIEW}
-  # plugin/agents/product-owner.md
-  name: product-owner               # specone:product-owner in Claude Code
+  # plugin/agents/spec-reviewer.md
+  name: spec-reviewer               # specone:spec-reviewer in Claude Code
   description: <one sentence>
   tools: Read, Grep, Glob           # read-only, no Bash, no Agent
   model: inherit
@@ -196,7 +196,7 @@ and shows refusals); deleting `review-request.md` on reopen or approval
 | File | Change | ACs |
 |---|---|---|
 | `plugin/skills/spec/SKILL.md` | Owned sections only: lane from `state get`; context paths to the agent; record findings; batches of 4; open questions before approval; review-request contents; reopen move before edit; "steps 6 to 8"; `blocked`/`cancelled` branch; remove DRAFT note when SKILL-SPEC is also final | SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03 |
-| `plugin/agents/product-owner.md` | Align inputs with the skill (spec path, knowledge paths, `depends_on` specs); D0024 numbers; JSON-only return; remove DRAFT note | SKILL-SPEC-REVIEW-AC01 |
+| `plugin/agents/spec-reviewer.md` | Align inputs with the skill (spec path, knowledge paths, `depends_on` specs); D0024 numbers; JSON-only return; remove DRAFT note | SKILL-SPEC-REVIEW-AC01 |
 | `plugin/skills/validate/SKILL.md` | Unknown-ID branch, line format, one-line clean result, shared blocks exact, remove DRAFT note | SKILL-SPEC-REVIEW-AC04 |
 | `plugin/cli/src/specone/templates/skills/specone-spec/**`, `specone-validate/SKILL.md` | Regenerated with `make skills` only | SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC04 |
 | `plugin/cli/tests/test_skill_spec_review.py` | New: deterministic checks (Test plan) | SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04 |
@@ -212,7 +212,7 @@ and shows refusals); deleting `review-request.md` on reopen or approval
 
 | Library or API | Version in use | How it was verified |
 |---|---|---|
-| Plugin subagent frontmatter (`name`, `description`, `tools`, `model`), fresh context, `specone:product-owner` scoped name | current docs | https://code.claude.com/docs/en/sub-agents, read 2026-12-01 |
+| Plugin subagent frontmatter (`name`, `description`, `tools`, `model`), fresh context, `specone:spec-reviewer` scoped name | current docs | https://code.claude.com/docs/en/sub-agents, read 2026-12-01 |
 | Skill frontmatter, `$ARGUMENTS`, `${CLAUDE_PLUGIN_ROOT}` | current docs | https://code.claude.com/docs/en/skills via `docs/research/plugin-formats.md` section 5 |
 | `specone.state/1`, `specone.move/1`, `specone.approve/1`, `specone.metrics/1`, `specone.validate/1`, `specone.status/1`, `specone.next/1`, `specone.context/1` | this repo | `docs/cli-json.md`; scratch run 2026-12-01 (Approach intro) |
 | `tomllib`, `re`, `tempfile`, `subprocess` (tests) | Python 3.11+ stdlib | Python docs |
@@ -225,7 +225,7 @@ None.
 
 ### Phase 1: Tests and evals first
 
-- [x] 1.1 Write `test_skill_spec_review.py` AC01 tests (agent read-only tools, checklist items, envelope keys, skill records `--po-finding`, quick lane skips, batches of 4, inline fallback names `references/product-owner.md`); red on the drafts (covers: SKILL-SPEC-REVIEW-AC01)
+- [x] 1.1 Write `test_skill_spec_review.py` AC01 tests (agent read-only tools, checklist items, envelope keys, skill records `--po-finding`, quick lane skips, batches of 4, inline fallback names `references/spec-reviewer.md`); red on the drafts (covers: SKILL-SPEC-REVIEW-AC01)
 - [x] 1.2 AC02 tests: CLI contract on a temp project (`approve` from `po_review`; refusal with an open question; `review-request.md` gives `developer_review` in `status` and `developer review` in `next`); skill text asks one who-approves question and never approves on the developer route (covers: SKILL-SPEC-REVIEW-AC02)
 - [x] 1.3 AC03 tests: every AC03 state moves to the target with the CLI (`done`→`draft`, five late states→`po_review` with `approval: null`, `draft`/`po_review` unchanged); `done`→`draft` is refused after an AC edit (proves "move before edit"); unknown ID exits 1 and writes nothing; the skill's ID route regex equals `SPEC_ID_RE` on sample words (covers: SKILL-SPEC-REVIEW-AC03)
 - [x] 1.4 AC04 tests: `validate --json` on `broken-spec` gives `spec_id`, `file`, `line`, `hint`; unknown ID gives `specone.error/1`; sample outputs built from the skill's line format match eval 09 and 10 regexes, bad ones fail (covers: SKILL-SPEC-REVIEW-AC04)
@@ -235,7 +235,7 @@ None.
 ### Phase 2: Agent and skills
 
 - [x] 2.1 Read the sub-agents and skills docs again (CLAUDE.md rule 8); note changes in `docs/research/plugin-formats.md` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC04)
-- [x] 2.2 Finish `plugin/agents/product-owner.md` (covers: SKILL-SPEC-REVIEW-AC01)
+- [x] 2.2 Finish `plugin/agents/spec-reviewer.md` (covers: SKILL-SPEC-REVIEW-AC01)
 - [x] 2.3 Finish the review and approval sections of `plugin/skills/spec/SKILL.md` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02)
 - [x] 2.4 Finish the route and reopen sections (covers: SKILL-SPEC-REVIEW-AC03)
 - [x] 2.5 Finish `plugin/skills/validate/SKILL.md` (covers: SKILL-SPEC-REVIEW-AC04)

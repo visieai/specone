@@ -457,7 +457,7 @@ class RunnerAC04Test(unittest.TestCase):
         self.assertFalse(RUNNER.evaluate(before, run))
         self.assertTrue(RUNNER.evaluate({**before, "spec": "DEMO"}, run))
         run.turns[0].results = [
-            ("specone:product-owner", '{"findings": [{"a": 1}, {"b": 2}]}')
+            ("specone:spec-reviewer", '{"findings": [{"a": 1}, {"b": 2}]}')
         ]
         po = {
             "kind": "metrics_entries",
@@ -466,7 +466,7 @@ class RunnerAC04Test(unittest.TestCase):
             "equals_subagent_findings": True,
         }
         self.assertTrue(RUNNER.evaluate(po, run))
-        run.turns[0].results = [("specone:product-owner", "no json here")]
+        run.turns[0].results = [("specone:spec-reviewer", "no json here")]
         self.assertFalse(RUNNER.evaluate(po, run))
 
     def test_SKILL_PLAN_AC02_similar_to_setup(self) -> None:

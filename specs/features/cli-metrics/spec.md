@@ -14,12 +14,12 @@ last_reviewed: 2026-11-30
 
 ## Purpose
 
-specone counts a few things per spec so the team can see how well the process works (brief section 13): how many questions were asked, how many findings the product-owner review raised, how many tokens were used, how many review findings came up, how often work went backward, and how well the ACs are tested. Skills add small entries while they work with `specone metrics add`. When a spec is finished, `specone metrics record` turns these entries, the state history, the review findings and the trace into one summary file. Both commands are CLI code, so every skill can use them without depending on the done step.
+specone counts a few things per spec so the team can see how well the process works (brief section 13): how many questions were asked, how many findings the spec review raised, how many tokens were used, how many review findings came up, how often work went backward, and how well the ACs are tested. Skills add small entries while they work with `specone metrics add`. When a spec is finished, `specone metrics record` turns these entries, the state history, the review findings and the trace into one summary file. Both commands are CLI code, so every skill can use them without depending on the done step.
 
 ## Users and scenarios
 
 - The spec skill asks the user a question and records it with `specone metrics add PWRESET --question "Who can reset a password?"`.
-- The product-owner review records each finding with `specone metrics add PWRESET --po-finding <text>`.
+- The spec review records each finding with `specone metrics add PWRESET --po-finding <text>`.
 - The build flow of `/specone:spec` finishes a step and records the token use the host reported.
 - The done step runs `specone metrics record PWRESET` to write the summary.
 
@@ -40,7 +40,7 @@ specone counts a few things per spec so the team can see how well the process wo
 
 - **Given** a spec with added entries, a state history, and possibly a `review.sarif`
 - **When** `specone metrics record <id>` runs
-- **Then** `<spec folder>/metrics.json` matches schema `specone.metrics/1` (docs/cli-json.md) and its summary has: question count, product-owner finding count and token total from the added entries (tokens null when none were added), findings by severity and lens from `review.sarif` (all zero when it does not exist), rework loops, forced moves and seconds per state from the state history, and AC count, tested AC count and AC coverage from the trace; the added entries are kept
+- **Then** `<spec folder>/metrics.json` matches schema `specone.metrics/1` (docs/cli-json.md) and its summary has: question count, spec-review finding count and token total from the added entries (tokens null when none were added), findings by severity and lens from `review.sarif` (all zero when it does not exist), rework loops, forced moves and seconds per state from the state history, and AC count, tested AC count and AC coverage from the trace; the added entries are kept
 
 ## Constraints and non-goals
 
@@ -69,3 +69,4 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC01, AC02 and Constraints, the metrics file is `<spec folder>/metrics.json`.
+- 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).

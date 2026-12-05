@@ -1,21 +1,21 @@
 ---
 id: SKILL-SPEC-REVIEW
-title: /specone:spec review: product-owner check, approval, reopen, and spec problems in /specone:status
+title: /specone:spec review: spec review, approval, reopen, and spec problems in /specone:status
 status: draft
 owner: akmamun
 app: plugin
-code: [plugin/agents/product-owner.md, plugin/skills/status/]
+code: [plugin/agents/spec-reviewer.md, plugin/skills/status/]
 tests: [evals/spec-review/]
 depends_on: [SKILL-SPEC, CLI-APPROVE]
 last_reviewed: 2026-11-30
 ---
 
-# /specone:spec review: product-owner check, approval, reopen, and spec problems in /specone:status
+# /specone:spec review: spec review, approval, reopen, and spec problems in /specone:status
 
 ## Purpose
 
 A draft spec is checked before anyone builds from it. A strict
-product-owner agent reads the draft and points out ACs that are not
+spec-reviewer agent reads the draft and points out ACs that are not
 testable or not easy to read, missing edge cases, contradictions and unclear scope. Then a person approves the ACs. When an
 approved or finished spec must change, the same flow reopens it and asks
 for approval again. `/specone:status` explains each spec problem and its
@@ -23,25 +23,25 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 
 ## Users and scenarios
 
-- After `/specone:spec` writes a full-lane draft, the product-owner review runs by itself.
+- After `/specone:spec` writes a full-lane draft, the spec review runs by itself.
 - The user approves the spec, or routes it to a developer for review (D0004).
 - `/specone:spec PWRESET` reopens the existing spec PWRESET to change it.
 - `/specone:status` lists format problems with their fixes.
 
 ## Requirements
 
-- When a full-lane draft is written, the system shall run a read-only product-owner review in a fresh context.
+- When a full-lane draft is written, the system shall run a read-only spec review in a fresh context.
 - When the ACs are ready, the system shall get a human approval before any build work.
 - When an existing spec is changed, the system shall clear its approval and ask for approval again.
 - When the user runs `/specone:status`, the system shall show the CLI's validation result with each fix and change nothing.
 
 ## Acceptance criteria
 
-### SKILL-SPEC-REVIEW-AC01: Product-owner review
+### SKILL-SPEC-REVIEW-AC01: Spec review
 
 - **Given** a full-lane draft
 - **When** the review runs
-- **Then** a read-only product-owner agent in a fresh context returns findings with suggestions. It checks that each AC is testable and describes behavior a user or caller can see; that edge and failure cases are covered (empty input, permissions, limits, errors); that no AC contradicts another spec or the knowledge base; that the scope is clear, with non-goals stated; and that the spec is readable: plain words, sentences of under 25 words where possible, and domain terms explained in a Glossary (D0024). Each finding is recorded with `specone metrics add <id> --po-finding <text>` (CLI-METRICS-AC01). specone applies each finding whose suggestion is clear and shows what it changed; it asks the user only the agent's questions and the findings that need the owner's choice; then the spec is validated again.
+- **Then** a read-only spec-reviewer agent in a fresh context returns findings with suggestions. It checks that each AC is testable and describes behavior a user or caller can see; that edge and failure cases are covered (empty input, permissions, limits, errors); that no AC contradicts another spec or the knowledge base; that the scope is clear, with non-goals stated; and that the spec is readable: plain words, sentences of under 25 words where possible, and domain terms explained in a Glossary (D0024). Each finding is recorded with `specone metrics add <id> --po-finding <text>` (CLI-METRICS-AC01). specone applies each finding whose suggestion is clear and shows what it changed; it asks the user only the agent's questions and the findings that need the owner's choice; then the spec is validated again.
 
 ### SKILL-SPEC-REVIEW-AC02: Approval
 
@@ -65,8 +65,8 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 
 ## Constraints and non-goals
 
-- A quick-lane draft skips the product-owner review (D0017); human approval always applies.
-- The product-owner agent never edits files; the skill applies the changes the user accepts.
+- A quick-lane draft skips the spec review (D0017); human approval always applies.
+- The spec-reviewer agent never edits files; the skill applies the changes the user accepts.
 - An argument that is one word matching the spec ID pattern (D0010), such as `PWRESET`, is read as an ID. Anything else is an idea for SKILL-SPEC.
 - AC03 is implemented in SKILL-SPEC's skill folder (`plugin/skills/spec/`), which routes `/specone:spec <ID>`. It is specified and tested here, with the evals in `evals/spec-review/`.
 - Clearing the approval on a move to `po_review` is done by the CLI (CLI-APPROVE-AC02); this spec only checks that the skill makes that move.
@@ -74,7 +74,7 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 
 ## Glossary
 
-- **Product-owner agent:** a reviewer that reads the spec as a strict product owner would. It cannot change files.
+- **Product-owner agent:** a reviewer that reads the spec as a strict spec reviewer would. It cannot change files.
 - **Fresh context:** the agent starts without the conversation so far, so it does not share the writer's assumptions.
 
 ## Open questions
@@ -90,3 +90,4 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-followups.md item 8): AC02 asks who approves only when `reviewers.spec` is unset.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections B.3 and C1)): `/specone:validate` is removed and AC04 moves into `/specone:status` (title, `code:`); AC01 applies clear findings without asking; AC03 resumes the build for an ID in `approved` to `verifying`.
+- 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).

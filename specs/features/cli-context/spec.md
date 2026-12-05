@@ -80,7 +80,7 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 - `specone next` must work where no `.specone/config.toml` exists, so CLI-PROJECT lists it among the commands that do not need a project.
 - Review blockers are the open blocker findings in each spec's `review.sarif` (CLI-FINDINGS-AC03). They count as zero while that file does not exist.
 - Commands in the `reason` text and in `cli_command` name `.specone/bin/specone` when the project has that launcher, else `specone`.
-- For a spec in `po_review` without `review-request.md`, `command` is `/specone:spec <ID>` (the product-owner review comes before approval) and `cli_command` is the `specone approve` command; with `review-request.md` the reason is "the spec waits for a developer to review and approve it".
+- For a spec in `po_review` without `review-request.md`, `command` is `/specone:spec <ID>` (the spec review comes before approval) and `cli_command` is the `specone approve` command; with `review-request.md` the reason is "the spec waits for a developer to review and approve it".
 
 ## Glossary
 
@@ -109,3 +109,4 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.2, recheck round 3): AC04 a task with a `Task: <n>` commit on the branch counts as done, so a resumed run never redoes it.
 - 2026-12-04: AC02 and AC03 name placed portable skill entry points (accepted follow-up items 2 and 26).
 - 2026-12-04: AC07 uses the placed `specone-status` entry point for Superpowers projects (accepted follow-up items 2 and 26).
+- 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).

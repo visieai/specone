@@ -10,6 +10,12 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed
+
+- The AI agent that reviews a draft spec is renamed from `product-owner` to
+  `spec-reviewer` (D0046), as most spec tools name the job, not a job
+  title. The state `po_review` and `--po-finding` keep their names.
+
 ## [0.2.0] - 2026-12-05
 
 ### Breaking

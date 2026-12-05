@@ -17,7 +17,7 @@ continue with workflow"; list in the Step 1.6 accepted-items note):
   (AC03) and the "not in the stack" test (AC04).
 - **P15-15** (`docs/proposals/2026-12-01-step-1-5-followups.md` item 15):
   `maxTurns: 60` in `plugin/agents/architect.md`, matching
-  `[agents] max_tool_calls = 60` and `product-owner`.
+  `[agents] max_tool_calls = 60` and `spec-reviewer`.
 - Already in the CLI and used as is: `specone next` names `.specone/bin/specone`
   when the launcher exists; the trace rewrite of folder entries (P15-4), so
   `tests: [evals/plan/]` traces the scenario files; the agent eval runner

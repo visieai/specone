@@ -43,7 +43,7 @@ before = { tool = "Bash", match = 'specone"?\s+state\s+set\s+\S+\s+po_review\b' 
 
 [[checks]]
 kind = "subagent"
-name = '^(?!(specone:)?product-owner$).*'
+name = '^(?!(specone:)?spec-reviewer$).*'
 max = 0
 
 [[checks]]
