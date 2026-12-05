@@ -33,7 +33,7 @@ Agents must not invent facts, and the same problem must get the same solution (o
 ### CLI-KNOWLEDGE-AC01: Knowledge sources exist
 
 - **Given** Markdown files under `.specone/knowledge/` whose lines have `<!-- source: <value>, updated: <date> -->` comments or backticked `` `path:line` `` citations
-- **When** `specone validate --json` runs with no spec IDs
+- **When** `specone validate --json` runs with no spec IDs or with `--all`
 - **Then** each source value that is a path (it has a `/` or a file extension; AC IDs, spec IDs, `starter`, `specone init` and URLs are not paths) or a `path:line`, and each backticked `path:line`, is checked from the project root and, for a file under `.specone/knowledge/apps/<app>/`, also from that app's `path`; a path that does not exist, or a line past the end of the file, is an error `knowledge_source_missing` with the knowledge file and line; a secret file is never opened (its line is not checked); with spec IDs given, these files are not checked
 
 ### CLI-KNOWLEDGE-AC02: Record the knowledge step
@@ -59,6 +59,12 @@ Agents must not invent facts, and the same problem must get the same solution (o
 - **Given** a spec's `design.md` whose task lines may say `reuse: <helper> (<file>:<line>)` or `new pattern: <why>`, and whose Stack check lists versions
 - **When** `specone validate [<ID>] --json` runs
 - **Then** each `reuse:` citation is checked like a knowledge source (from the project root and the spec's app `path`), and one that does not exist or whose line is past the end of the file is the error `plan_source_missing` with the design file and line; while the spec is in `approved`, `planned` or `implementing`, an unchecked task line with neither `reuse:` nor `new pattern:` (other than a failing-tests or host-tasks line) is the warning `plan_reuse_missing`, and a Stack check line that says `latest` is the warning `plan_latest_version`; a full-lane move to `planned` or `implementing` is refused with the forceable refusal `plan_unchecked` while the plan has a `plan_source_missing` or `plan_reuse_missing`
+
+### CLI-KNOWLEDGE-AC06: Knowledge file count in status
+
+- **Given** a project with knowledge files under `.specone/knowledge/`
+- **When** `specone status --json` runs
+- **Then** the output has `knowledge_files` with the number of those files
 
 ## Constraints and non-goals
 
