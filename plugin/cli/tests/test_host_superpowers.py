@@ -801,13 +801,14 @@ class PluginFilesAC04Test(unittest.TestCase):
     """HOST-SUPERPOWERS-AC04: hooks.json, wrapper and skill follow the docs."""
 
     def test_HOST_SUPERPOWERS_AC04_hooks_json_shape(self) -> None:
-        # HOST-SUPERPOWERS-AC04: top-level "hooks" wrapper; only PostToolUse;
-        # matcher Write|Edit; one command handler in shell form with
-        # "${CLAUDE_PLUGIN_ROOT}" in double quotes; a timeout; no Stop hook.
+        # HOST-SUPERPOWERS-AC04: top-level "hooks" wrapper; one PostToolUse group
+        # with matcher Write|Edit; one command handler in shell form with
+        # "${CLAUDE_PLUGIN_ROOT}" in double quotes; a timeout; no Stop hook. The
+        # PreToolUse entry is SECRET-GUARD's (test_guard.py).
         data = hooks_config()
         self.assertEqual(set(data), {"description", "hooks"})
         self.assertIn("HOST-SUPERPOWERS", data["description"])
-        self.assertEqual(list(data["hooks"]), ["PostToolUse"])
+        self.assertEqual(sorted(data["hooks"]), ["PostToolUse", "PreToolUse"])
         groups = data["hooks"]["PostToolUse"]
         self.assertEqual(len(groups), 1)
         self.assertEqual(groups[0]["matcher"], "Write|Edit")

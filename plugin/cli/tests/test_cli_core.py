@@ -291,6 +291,9 @@ class CliCoreAC02Test(unittest.TestCase):
         self.assertIn("usage: specone", head)
         self.assertIn("--json", out)
         self.assertIn("getting started", out)
+        # Each platform's own command form: Claude Code plugin and other tools.
+        self.assertIn("`/specone:spec <idea>` in Claude Code", " ".join(out.split()))
+        self.assertIn("`specone-spec <idea>` in other AI tools", " ".join(out.split()))
 
     def test_CLI_CORE_AC02_help_exits_0(self) -> None:
         with fake_cli():

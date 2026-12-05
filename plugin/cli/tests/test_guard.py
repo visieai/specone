@@ -1,0 +1,195 @@
+"""Tests for `specone guard`, the plugin's PreToolUse hook (spec: SECRET-GUARD).
+
+The hook gets Claude Code's PreToolUse JSON on stdin. It refuses a call that
+names a secret file (the CLI's own secret list) with a `deny` decision, and
+lets everything else through without output.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from typing import Any
+
+CLI_DIR = Path(__file__).resolve().parents[1]
+SRC = CLI_DIR / "src"
+PLUGIN = CLI_DIR.parent
+HOOKS = PLUGIN / "hooks" / "hooks.json"
+GUARD_TOOLS = ("Read", "Grep", "Glob", "Edit", "Write", "MultiEdit", "NotebookEdit", "Bash")
+
+
+def guard(payload: Any, cwd: Path | None = None) -> tuple[int, str, str]:
+    """Runs `specone guard` with a hook payload on stdin.
+
+    Args:
+        payload: A dict (sent as JSON) or a raw string.
+        cwd: The folder to run in (default: a fresh temp folder).
+
+    Returns:
+        The exit code, stdout and stderr.
+    """
+    data = payload if isinstance(payload, str) else json.dumps(payload)
+    with tempfile.TemporaryDirectory() as tmp:
+        proc = subprocess.run(
+            [sys.executable, "-m", "specone", "guard"],
+            input=data,
+            capture_output=True,
+            text=True,
+            cwd=cwd or tmp,
+            env={**os.environ, "PYTHONPATH": str(SRC)},
+            timeout=30,
+            check=False,
+        )
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+def call(tool: str, **tool_input: Any) -> dict[str, Any]:
+    """A PreToolUse payload for one tool call."""
+    return {
+        "session_id": "s",
+        "hook_event_name": "PreToolUse",
+        "cwd": "/project",
+        "tool_name": tool,
+        "tool_input": tool_input,
+    }
+
+
+class GuardCase(unittest.TestCase):
+    """Helpers for reading the hook's decision."""
+
+    def assert_denied(self, payload: dict[str, Any], name: str) -> None:
+        code, out, _err = guard(payload)
+        self.assertEqual(code, 0, out)
+        decision = json.loads(out)["hookSpecificOutput"]
+        self.assertEqual(decision["hookEventName"], "PreToolUse")
+        self.assertEqual(decision["permissionDecision"], "deny")
+        self.assertIn(name, decision["permissionDecisionReason"])
+        self.assertIn("yourself", decision["permissionDecisionReason"])
+
+    def assert_allowed(self, payload: Any, cwd: Path | None = None) -> None:
+        code, out, _err = guard(payload, cwd)
+        self.assertEqual((code, out.strip()), (0, ""))
+
+
+class FileToolsAC01Test(GuardCase):
+    """SECRET-GUARD-AC01: file tools are refused on secret files."""
+
+    def test_SECRET_GUARD_AC01_read_edit_write_refused(self) -> None:
+        cases = [
+            (call("Read", file_path="/project/.env"), ".env"),
+            (call("Read", file_path="/project/.env.local"), ".env.local"),
+            (call("Edit", file_path="deploy/key.pem", old_string="a", new_string="b"), "key.pem"),
+            (call("Write", file_path="/home/u/.ssh/id_rsa", content="x"), "id_rsa"),
+            (call("MultiEdit", file_path="config/credentials.json", edits=[]), "credentials.json"),
+            (call("NotebookEdit", notebook_path="/project/.npmrc", new_source="x"), ".npmrc"),
+            (call("Read", file_path="/project/.ENV.example"), ".ENV.example"),
+        ]
+        for payload, name in cases:
+            with self.subTest(tool=payload["tool_name"], name=name):
+                self.assert_denied(payload, name)
+
+    def test_SECRET_GUARD_AC01_subagent_call_refused_too(self) -> None:
+        payload = {**call("Read", file_path=".env"), "agent_id": "a1", "agent_type": "test-writer"}
+        self.assert_denied(payload, ".env")
+
+
+class SearchAndShellAC02Test(GuardCase):
+    """SECRET-GUARD-AC02: searches and shell commands that name a secret file."""
+
+    def test_SECRET_GUARD_AC02_grep_and_glob_naming_a_secret(self) -> None:
+        cases = [
+            (call("Grep", pattern="KEY", path="/project/.env"), ".env"),
+            (call("Grep", pattern="KEY", glob=".env*"), ".env"),
+            (call("Glob", pattern="**/*.pem"), ".pem"),
+            (call("Glob", pattern="secrets/id_ed25519*"), "id_ed25519"),
+        ]
+        for payload, name in cases:
+            with self.subTest(payload=payload["tool_input"]):
+                self.assert_denied(payload, name)
+
+    def test_SECRET_GUARD_AC02_shell_commands_naming_a_secret(self) -> None:
+        for command, name in [
+            ("cat .env", ".env"),
+            ("cp .env /tmp/x", ".env"),
+            ("echo x > .env", ".env"),
+            ("echo x >.env.local", ".env.local"),
+            ('source "./.env"', ".env"),
+            ("tail -n 5 config/credentials.yml && ls", "credentials.yml"),
+            ("cat .env*", ".env"),
+        ]:
+            with self.subTest(command=command):
+                self.assert_denied(call("Bash", command=command), name)
+
+    def test_SECRET_GUARD_AC02_other_commands_and_searches_allowed(self) -> None:
+        for payload in [
+            call("Bash", command="ls -la"),
+            call("Bash", command="cat README.md"),
+            call("Bash", command="grep -r TODO src"),
+            call("Bash", command="python -m pytest -q"),
+            call("Grep", pattern="API_KEY", path="src"),
+            call("Glob", pattern="**/*.py"),
+            call("Read", file_path="/project/env.py"),
+            call("Edit", file_path="settings.py", old_string="a", new_string="b"),
+        ]:
+            with self.subTest(payload=payload["tool_input"]):
+                self.assert_allowed(payload)
+
+
+class NeverBreaksAC03Test(GuardCase):
+    """SECRET-GUARD-AC03: everything else goes on; the hook never breaks a session."""
+
+    def test_SECRET_GUARD_AC03_bad_input_is_allowed(self) -> None:
+        for payload in [
+            "not json",
+            "",
+            "[1, 2]",
+            {"tool_name": "Read"},
+            {"tool_name": "Read", "tool_input": "x"},
+            {"tool_name": "Bash", "tool_input": {"command": 'echo "unclosed'}},
+            {"tool_name": "Unknown", "tool_input": {"file_path": ".env"}},
+        ]:
+            with self.subTest(payload=payload):
+                self.assert_allowed(payload)
+
+    def test_SECRET_GUARD_AC03_broken_project_config_does_not_block(self) -> None:
+        # A broken config must not turn into exit 2, which Claude Code reads as "block".
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".specone").mkdir()
+            (root / ".specone" / "config.toml").write_text("not = [valid", encoding="utf-8")
+            self.assert_allowed(call("Read", file_path="README.md"), cwd=root)
+
+    def test_SECRET_GUARD_AC03_fast(self) -> None:
+        start = time.monotonic()
+        self.assert_allowed(call("Read", file_path="README.md"))
+        self.assertLess(time.monotonic() - start, 1.0)
+
+
+class PluginHookAC05Test(unittest.TestCase):
+    """SECRET-GUARD-AC05: the plugin ships the hook."""
+
+    def test_SECRET_GUARD_AC05_hooks_json_runs_guard_for_the_tools(self) -> None:
+        data = json.loads(HOOKS.read_text(encoding="utf-8"))
+        entries = data["hooks"]["PreToolUse"]
+        commands = [
+            (entry.get("matcher", ""), hook.get("command", ""))
+            for entry in entries
+            for hook in entry["hooks"]
+        ]
+        guard_entries = [(m, c) for m, c in commands if c.endswith(" guard")]
+        self.assertEqual(len(guard_entries), 1, commands)
+        matcher, command = guard_entries[0]
+        self.assertEqual(command, '"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" guard')
+        self.assertEqual([t.strip() for t in matcher.split(",")], list(GUARD_TOOLS))
+        # The existing Superpowers hook stays.
+        self.assertIn("PostToolUse", data["hooks"])
+
+
+if __name__ == "__main__":
+    unittest.main()

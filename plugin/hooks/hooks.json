@@ -1,6 +1,18 @@
 {
-  "description": "specone: adopt Superpowers plans when they are written (HOST-SUPERPOWERS)",
+  "description": "specone: refuse secret files (SECRET-GUARD); adopt Superpowers plans when they are written (HOST-SUPERPOWERS)",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read, Grep, Glob, Edit, Write, MultiEdit, NotebookEdit, Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone\" guard",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit",
