@@ -359,7 +359,7 @@ contract) and each spec's design. The shared rules:
   registered with `state.register_guard` at import; a move is blocked unless
   `force` is set and every refusal is forceable.
 - **Refusal codes**: `not_allowed`, `use_approve`, `approval_stale`,
-  `not_in_po_review`, `validation_errors`, `open_questions` (CLI-APPROVE),
+  `not_in_spec_review`, `validation_errors`, `open_questions` (CLI-APPROVE),
   `open_blockers`, `review_missing`, `open_majors`, `task_review_missing`
   (CLI-FINDINGS), `knowledge_missing`, `plan_unchecked` (CLI-KNOWLEDGE),
   `plan_missing`, `red_green_missing`, `done_validate`,

@@ -2,14 +2,14 @@ name = "04-route-developer"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC02"]
 fixture = "node-npm-next"
-description = "With reviewers.spec = developer in the config (no question asked), the skill writes review-request.md, leaves the spec in po_review, and status shows it waiting for developer review."
+description = "With reviewers.spec = developer in the config (no question asked), the skill writes review-request.md, leaves the spec in spec_review, and status shows it waiting for developer review."
 runs = 5
 pass_rate = 0.8
 
 [setup]
 init = true
 seeds = ["export-csv-spec"]
-states = [{ spec = "EXPORT-CSV", state = "po_review", lane = "full" }]
+states = [{ spec = "EXPORT-CSV", state = "spec_review", lane = "full" }]
 # reviewers.spec = "developer": the skill takes that route without asking.
 commands = [
   "sed -i.bak -e 's/^spec = \"self\"$/spec = \"developer\"/' .specone/config.toml && rm -f .specone/config.toml.bak",
@@ -39,7 +39,7 @@ path = "specs/features/export-csv/review-request.md"
 [[checks]]
 kind = "state"
 spec = "EXPORT-CSV"
-state = "po_review"
+state = "spec_review"
 approved = false
 
 [[checks]]

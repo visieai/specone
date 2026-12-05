@@ -460,7 +460,7 @@ class RunnerAC04Test(unittest.TestCase):
         later = RUNNER.Turn(
             "a",
             "Why? Suggested: b",
-            [("Bash", {"command": "specone state set X po_review"}, None)],
+            [("Bash", {"command": "specone state set X spec_review"}, None)],
         )
         later.answered_by = "fallback"
         run.turns += [asked, later]
@@ -471,7 +471,7 @@ class RunnerAC04Test(unittest.TestCase):
             "equals_questions": True,
         }
         self.assertTrue(RUNNER.evaluate(both, run))
-        before = {**both, "before": {"tool": "Bash", "match": "po_review"}}
+        before = {**both, "before": {"tool": "Bash", "match": "spec_review"}}
         self.assertFalse(RUNNER.evaluate(before, run))
         self.assertTrue(RUNNER.evaluate({**before, "spec": "DEMO"}, run))
         run.turns[0].results = [

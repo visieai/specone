@@ -33,7 +33,7 @@ def waiting_for(spec: Spec, state: StateData) -> str:
         return "none"  # CLI-WORKFLOW-AC06: the host tool owns the flow
     if state["state"] == "blocked":
         return "blocked_question"
-    if state["state"] == "po_review":
+    if state["state"] == "spec_review":
         if (spec.path.parent / "review-request.md").exists():
             return "developer_review"
         return "approval"

@@ -70,7 +70,7 @@ def run_new / run_lane / run_testrun(args, project) -> Result
   `{"id", "file", "state_file", "state": "draft", "lane": "full"}`.
 - **`specone lane <id> quick|full [--by NAME]` (AC02):**
   - `quick`: refused (exit 1, `Refusal("lane_too_late", ..., False)`) when
-    state is not in `draft`, `po_review`, `approved`, `planned`. Limits:
+    state is not in `draft`, `spec_review`, `approved`, `planned`. Limits:
     `changed = changed_acs(spec, state)`; `apps = spec.list_field("app")`.
     `len(changed) > config_int("quick", "max_acs", 2)` → exceeded entry
     `{"limit": "quick.max_acs", "max", "actual"}`; same for
@@ -124,8 +124,8 @@ def run_new / run_lane / run_testrun(args, project) -> Result
 ```python
 WAITING = ("blocked_question", "developer_review", "approval", "open_blockers", "none")
 def waiting_for(spec: Spec, state: StateData) -> str
-    # first that applies: state blocked; po_review and review-request.md beside
-    # spec.md; po_review; findings.open_blockers(spec) non-empty; "none"
+    # first that applies: state blocked; spec_review and review-request.md beside
+    # spec.md; spec_review; findings.open_blockers(spec) non-empty; "none"
 def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any]
 def status_rows(project: Project) -> list[dict[str, Any]]
     # every loaded spec with an id, load_specs order; one trace.scan_tests call

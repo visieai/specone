@@ -8,7 +8,7 @@ untested ACs in late states). It plugs into `state.register_guard` and
 `validate.register_check` at import; neither `state.py` nor `validate.py`
 imports it. The forced override itself lives in `state.apply_move`
 (CLI-STATE design); this spec owns its tests. Clearing the approval on any
-move to `po_review` is step 6 of `apply_move`; its tests are here.
+move to `spec_review` is step 6 of `apply_move`; its tests are here.
 
 Rejected: hashing the raw section text (whitespace and comment edits would
 make approvals stale); a separate approval file (the state file already
@@ -47,7 +47,7 @@ register_check(_approval_check)                         # all at import
 
 - **Flow (`specone approve <id> --by NAME`, AC01):** `find_spec` →
   `load_state` → collect refusals, all non-forceable:
-  `not_in_po_review` (state is not `po_review`, message names the state);
+  `not_in_spec_review` (state is not `spec_review`, message names the state);
   `validation_errors` (one refusal per error issue from
   `validate.validate(project, [spec.id])` whose `file == spec.rel_path` or
   `spec_id == spec.id`, message `<code>: <message>`); `open_questions`
@@ -66,15 +66,15 @@ register_check(_approval_check)                         # all at import
   approved` exits 1 with or without `--force`. (`via="lane"` passes
   `check_guards=False`, so the lane switch is never refused.)
 - **Guard `_stale_guard` (AC02):** `is_stale(move.spec, move.state)` and
-  `move.to not in ("po_review", "blocked", "cancelled")` →
+  `move.to not in ("spec_review", "blocked", "cancelled")` →
   `Refusal("approval_stale", "the ACs changed after approval by <by> on
-  <at>; move the spec to po_review and approve again", forceable=False)`.
+  <at>; move the spec to spec_review and approve again", forceable=False)`.
 - **Check `_approval_check(ctx)` (AC02, AC03):** for each spec in
   `ctx.selected` with an id: `state = load_state(...)`; a broken state file
   is skipped (`state get` reports it). Issues:
   - `approval_stale` (error) when `is_stale`; file `spec.rel_path`, line =
     the `## Acceptance criteria` section line, hint "Move the spec to
-    po_review and run specone approve again."
+    spec_review and run specone approve again."
   - `untested_ac` (error) when `state["state"] in LATE_STATES` and not
     `ctx.require_tests`: one per AC with an id that no mention in
     `trace.scan_tests(ctx.project, ctx.specs)` names (scan once per call,
@@ -94,7 +94,7 @@ register_check(_approval_check)                         # all at import
 | File | Change | ACs |
 |---|---|---|
 | `plugin/cli/src/specone/approve.py` | New: hashes, `approve` command, guards, validate check | CLI-APPROVE-AC01, CLI-APPROVE-AC02, CLI-APPROVE-AC03 |
-| `plugin/cli/tests/test_approve.py` | New tests (including the `po_review` clear and `--force` paths in `state.py`) | CLI-APPROVE-AC01, CLI-APPROVE-AC02, CLI-APPROVE-AC03, CLI-APPROVE-AC04 |
+| `plugin/cli/tests/test_approve.py` | New tests (including the `spec_review` clear and `--force` paths in `state.py`) | CLI-APPROVE-AC01, CLI-APPROVE-AC02, CLI-APPROVE-AC03, CLI-APPROVE-AC04 |
 | `docs/schemas/approve-1.schema.json` | Written by the architect; keep in sync | CLI-APPROVE-AC01 |
 
 ## Stack check
@@ -116,12 +116,12 @@ None.
 
 - [x] 1.1 Write failing tests: hash ignores blank lines, comments and extra spaces, changes when a Then line changes, per-AC hash changes only for that AC (covers: CLI-APPROVE-AC01, CLI-APPROVE-AC02)
 - [x] 1.2 Implement `hash_lines`, `ac_hash`, `spec_hash`, `ac_hashes`, `open_questions` (covers: CLI-APPROVE-AC01)
-- [x] 1.3 Write failing tests: approve from `po_review` writes by/at/hash/ac_hashes and moves to `approved`; from `draft`, with a validation error, or with an open question exits 1 naming each reason and leaves the file bytes unchanged; `state set <id> approved` and with `--force --note x` exit 1 with code `use_approve` (covers: CLI-APPROVE-AC01)
+- [x] 1.3 Write failing tests: approve from `spec_review` writes by/at/hash/ac_hashes and moves to `approved`; from `draft`, with a validation error, or with an open question exits 1 naming each reason and leaves the file bytes unchanged; `state set <id> approved` and with `--force --note x` exit 1 with code `use_approve` (covers: CLI-APPROVE-AC01)
 - [x] 1.4 Implement `approve` command and `_use_approve_guard` (covers: CLI-APPROVE-AC01)
 
 ### Phase 2: Stale approval and late states
 
-- [x] 2.1 Write failing tests: after editing a Given line, `validate` reports `approval_stale` (exit 1); `approved -> planned` exits 1; `-> blocked` allowed; `-> po_review` allowed and clears `approval` (covers: CLI-APPROVE-AC02)
+- [x] 2.1 Write failing tests: after editing a Given line, `validate` reports `approval_stale` (exit 1); `approved -> planned` exits 1; `-> blocked` allowed; `-> spec_review` allowed and clears `approval` (covers: CLI-APPROVE-AC02)
 - [x] 2.2 Implement `is_stale`, `_stale_guard`, the stale part of `_approval_check` (covers: CLI-APPROVE-AC02)
 - [x] 2.3 Write failing tests: untested AC in `reviewing`/`verifying`/`done` gives an `untested_ac` error and exit 1 without `--require-tests`; in `implementing` only a warning, exit 0 (covers: CLI-APPROVE-AC03)
 - [x] 2.4 Implement the late-state part of `_approval_check` (covers: CLI-APPROVE-AC03)
@@ -152,7 +152,7 @@ None.
 | CLI-APPROVE-AC01 | `tests/test_approve.py` | `test_CLI_APPROVE_AC01_state_set_approved_refused_even_forced` | integration |
 | CLI-APPROVE-AC02 | `tests/test_approve.py` | `test_CLI_APPROVE_AC02_validate_reports_stale` | integration |
 | CLI-APPROVE-AC02 | `tests/test_approve.py` | `test_CLI_APPROVE_AC02_stale_refuses_forward_moves` | integration |
-| CLI-APPROVE-AC02 | `tests/test_approve.py` | `test_CLI_APPROVE_AC02_po_review_clears_approval` | integration |
+| CLI-APPROVE-AC02 | `tests/test_approve.py` | `test_CLI_APPROVE_AC02_spec_review_clears_approval` | integration |
 | CLI-APPROVE-AC03 | `tests/test_approve.py` | `test_CLI_APPROVE_AC03_untested_is_error_in_late_states` | integration |
 | CLI-APPROVE-AC03 | `tests/test_approve.py` | `test_CLI_APPROVE_AC03_untested_is_warning_in_implementing` | integration |
 | CLI-APPROVE-AC04 | `tests/test_approve.py` | `test_CLI_APPROVE_AC04_force_with_note_logged` | integration |

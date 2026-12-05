@@ -16,10 +16,10 @@ before writing any plugin file (CLAUDE.md rule 8).
 
 CLI behaviour this design relies on was checked on a scratch project
 (fixture `node-npm-next` plus seed `todo-important-spec`, session
-scratchpad): `state set <ID> po_review` from `approved` sets `rework: true`
-and `approval: null`; `metrics add <ID> --po-finding <text> --json` records
-a `po_finding` entry; `approve <ID> --by <name> --json` approves from
-`po_review`; with `review-request.md` next to `spec.md`, `status --json`
+scratchpad): `state set <ID> spec_review` from `approved` sets `rework: true`
+and `approval: null`; `metrics add <ID> --spec-finding <text> --json` records
+a `spec_finding` entry; `approve <ID> --by <name> --json` approves from
+`spec_review`; with `review-request.md` next to `spec.md`, `status --json`
 gives `waiting_for: "developer_review"` and `next --json` gives action
 `developer review`; `state get NOPE --json` exits 1 with `specone.error/1`
 "unknown spec: NOPE; known IDs: ...".
@@ -58,7 +58,7 @@ ACs.
      `blocked` and `handoff` follow the existing "Blocked and handoff"
      section (fresh agent with the user's answer or the notes).
    - The skill records each finding once, before showing it:
-     `specone metrics add <ID> --po-finding "<check>: <problem>" --json`
+     `specone metrics add <ID> --spec-finding "<check>: <problem>" --json`
      (CLI-METRICS-AC01).
    - Findings are shown in batches of up to 4 (D0023), each with its
      suggestion and a suggested decision. The user accepts, edits or
@@ -79,7 +79,7 @@ ACs.
    - Developer: write `review-request.md` next to `spec.md` (D0004): what
      to review (the AC list), the open points, the rejected findings with
      why, and the command the reviewer runs to approve
-     (`specone approve <ID> --by <name>`). Leave the state in `po_review`;
+     (`specone approve <ID> --by <name>`). Leave the state in `spec_review`;
      never call `specone approve`. `specone status` then shows
      `developer_review` by itself (CLI, checked above).
    - Finish: the shared `finish-command` block (PLUGIN-BASE-AC06): exactly
@@ -94,8 +94,8 @@ ACs.
      with that ID, then finish with one step from `specone next --json`.
    - Move **before any edit**: `done` → `state set <ID> draft`;
      `approved`, `planned`, `implementing`, `reviewing`, `verifying` →
-     `state set <ID> po_review` (the CLI clears the approval,
-     CLI-APPROVE-AC02); `draft`, `po_review` stay. All moves pass
+     `state set <ID> spec_review` (the CLI clears the approval,
+     CLI-APPROVE-AC02); `draft`, `spec_review` stay. All moves pass
      `--by specone --note "reopened"`. Order matters: once an AC changes, the
      stale-approval guard refuses `done → draft` (`approve.py`
      `reapprove_hint`), so a skill that edits first gets stuck.
@@ -103,7 +103,7 @@ ACs.
      move, shows the CLI's `allowed_next` and the `specone next` step. No AC
      covers them; see owner question 2.
    - Then ask what should change (batched, suggested answers), edit,
-     validate, and for a spec now in `draft` move it to `po_review` (SKILL-SPEC
+     validate, and for a spec now in `draft` move it to `spec_review` (SKILL-SPEC
      step 8); then the review and approval above. The current draft text
      says "steps 6 and 7 of New spec", which misses that move; it becomes
      "steps 6 to 8".
@@ -149,12 +149,12 @@ and shows refusals); deleting `review-request.md` on reopen or approval
   `spec/SKILL.md` belong to SKILL-SPEC; when both are built in one run, one
   agent owns the whole file (CLAUDE.md: one owner per file).
 - **Flow (review):** `state get` (lane) → full: `context` → agent →
-  `metrics add --po-finding` × n → user decides in batches of 4 → apply →
+  `metrics add --spec-finding` × n → user decides in batches of 4 → apply →
   `validate` → open questions → who approves → `approve` or
   `review-request.md` → `next`.
 - **Flow (reopen):** ID route → `state get` → (unknown: message, offer,
   `next`) → `state set` by table → edit → `validate` → (`draft`: `state
-  set po_review`) → review flow.
+  set spec_review`) → review flow.
 - **Flow (validate):** `--version` → `validate [ID] --json` → show → (yes:
   fix, `validate` again) → `next`.
 - **Interfaces (frontmatter, from the official docs):**
@@ -176,10 +176,10 @@ and shows refusals); deleting `review-request.md` on reopen or approval
   specone --version
   specone state get <ID>                                  # specone.state/1, or specone.error/1 exit 1
   specone context <ID>                                    # specone.context/1: spec.file, knowledge[].path
-  specone metrics add <ID> --po-finding "<check>: <problem>"   # specone.metrics/1
+  specone metrics add <ID> --spec-finding "<check>: <problem>"   # specone.metrics/1
   specone validate [<ID>]                                 # specone.validate/1, exit 1 on errors
   specone approve <ID> --by "<name>"                      # specone.approve/1, refusals[]
-  specone state set <ID> draft|po_review --by specone --note "reopened"   # specone.move/1
+  specone state set <ID> draft|spec_review --by specone --note "reopened"   # specone.move/1
   specone next                                            # specone.next/1
   ```
 - **Agent envelope (D0027):** `{status, summary, findings[{ac, check,
@@ -225,9 +225,9 @@ None.
 
 ### Phase 1: Tests and evals first
 
-- [x] 1.1 Write `test_skill_spec_review.py` AC01 tests (agent read-only tools, checklist items, envelope keys, skill records `--po-finding`, quick lane skips, batches of 4, inline fallback names `references/spec-reviewer.md`); red on the drafts (covers: SKILL-SPEC-REVIEW-AC01)
-- [x] 1.2 AC02 tests: CLI contract on a temp project (`approve` from `po_review`; refusal with an open question; `review-request.md` gives `developer_review` in `status` and `developer review` in `next`); skill text asks one who-approves question and never approves on the developer route (covers: SKILL-SPEC-REVIEW-AC02)
-- [x] 1.3 AC03 tests: every AC03 state moves to the target with the CLI (`done`→`draft`, five late states→`po_review` with `approval: null`, `draft`/`po_review` unchanged); `done`→`draft` is refused after an AC edit (proves "move before edit"); unknown ID exits 1 and writes nothing; the skill's ID route regex equals `SPEC_ID_RE` on sample words (covers: SKILL-SPEC-REVIEW-AC03)
+- [x] 1.1 Write `test_skill_spec_review.py` AC01 tests (agent read-only tools, checklist items, envelope keys, skill records `--spec-finding`, quick lane skips, batches of 4, inline fallback names `references/spec-reviewer.md`); red on the drafts (covers: SKILL-SPEC-REVIEW-AC01)
+- [x] 1.2 AC02 tests: CLI contract on a temp project (`approve` from `spec_review`; refusal with an open question; `review-request.md` gives `developer_review` in `status` and `developer review` in `next`); skill text asks one who-approves question and never approves on the developer route (covers: SKILL-SPEC-REVIEW-AC02)
+- [x] 1.3 AC03 tests: every AC03 state moves to the target with the CLI (`done`→`draft`, five late states→`spec_review` with `approval: null`, `draft`/`spec_review` unchanged); `done`→`draft` is refused after an AC edit (proves "move before edit"); unknown ID exits 1 and writes nothing; the skill's ID route regex equals `SPEC_ID_RE` on sample words (covers: SKILL-SPEC-REVIEW-AC03)
 - [x] 1.4 AC04 tests: `validate --json` on `broken-spec` gives `spec_id`, `file`, `line`, `hint`; unknown ID gives `specone.error/1`; sample outputs built from the skill's line format match eval 09 and 10 regexes, bad ones fail (covers: SKILL-SPEC-REVIEW-AC04)
 - [x] 1.5 Eval tests: every scenario in `evals/spec-review/` parses, cites a SKILL-SPEC-REVIEW AC, names existing fixtures and seeds; every AC has a scenario (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04)
 - [x] 1.6 Write the four seeds and scenarios 11 to 13; switch 05 to `states` (covers: SKILL-SPEC-REVIEW-AC01, SKILL-SPEC-REVIEW-AC02, SKILL-SPEC-REVIEW-AC03, SKILL-SPEC-REVIEW-AC04)
@@ -257,7 +257,7 @@ What a model does is proved by the scenario evals in `evals/spec-review/`
 
 | AC | Test file | Test name | Kind (unit / integration / e2e) |
 |---|---|---|---|
-| SKILL-SPEC-REVIEW-AC01 | `plugin/cli/tests/test_skill_spec_review.py` | `test_SKILL_SPEC_REVIEW_AC01_agent_is_read_only_with_checklist`, `..._skill_records_po_findings`, `..._quick_lane_skips_agent`, `..._inline_fallback_reference_shipped` | unit |
+| SKILL-SPEC-REVIEW-AC01 | `plugin/cli/tests/test_skill_spec_review.py` | `test_SKILL_SPEC_REVIEW_AC01_agent_is_read_only_with_checklist`, `..._skill_records_spec_findings`, `..._quick_lane_skips_agent`, `..._inline_fallback_reference_shipped` | unit |
 | SKILL-SPEC-REVIEW-AC01 | `evals/spec-review/01-po-review.toml`, `02-quick-skips-po.toml`, `12-po-inline.toml` | scenario names | e2e (agent eval) |
 | SKILL-SPEC-REVIEW-AC02 | `plugin/cli/tests/test_skill_spec_review.py` | `test_SKILL_SPEC_REVIEW_AC02_approve_and_developer_route_cli`, `..._open_question_blocks_approve`, `..._skill_asks_who_approves_once` | integration |
 | SKILL-SPEC-REVIEW-AC02 | `evals/spec-review/03-approve-self.toml`, `04-route-developer.toml`, `11-approve-refused.toml` | scenario names | e2e (agent eval) |
@@ -327,14 +327,14 @@ Differences from the plan above (no AC text or accepted decision changed):
 - **`validate <unknown ID>`** is `specone.validate/1` with one `unknown_spec`
   error (no file, no line), not `specone.error/1`. `/specone:validate` handles
   both; the AC04 test checks the real payload (proposal item 10).
-- **Reopen of a spec already in `po_review`** goes straight to **Review and
+- **Reopen of a spec already in `spec_review`** goes straight to **Review and
   approval** instead of asking what should change. A live run of 01 and 04
   asked "what should change?" first and never reached the agent; the
-  scenarios start every review from `po_review`. AC03 still holds (the
+  scenarios start every review from `spec_review`. AC03 still holds (the
   state stays; approval is still required).
 - **`approval_stale` after a reopen from `done`.** `done` to `draft` keeps
   the old approval, so step 6 reports `approval_stale` once an AC changes;
-  the skill says it is expected and cleared by the move to `po_review`
+  the skill says it is expected and cleared by the move to `spec_review`
   (seen in a live run of 05).
 - **Unknown-ID offer** has an example line ("Start a new spec with the ID
   NOPE? Suggested: yes."); a live run of 08 offered it without "start" or
@@ -347,16 +347,16 @@ Differences from the plan above (no AC text or accepted decision changed):
 - **ID route** names the CLI's regex (`SPEC_ID_RE`, with the optional
   `.N` split suffix); the test compares both on sample words.
 - Extra unit tests beyond the Test plan: agent envelope, blocked/handoff,
-  reopen of `draft`/`po_review`, seeds validate, scenario 11 and 12 shape.
+  reopen of `draft`/`spec_review`, seeds validate, scenario 11 and 12 shape.
 
 Live hand runs (scratch copies, `claude -p --plugin-dir ./plugin`,
 `--resume` per answer, a small driver in the session scratchpad; not the
 QA-MASS runner): 07, 09, 10 (before the clean setup), 13 single turn pass;
 08 passes after the offer fix; 01, 04 and 12 reach the review after the
-`po_review` fix (agent or inline pass, findings recorded, batches of 4,
+`spec_review` fix (agent or inline pass, findings recorded, batches of 4,
 04 writes `review-request.md` and never approves); 05 moves `done` to
 `draft` before the edit and runs the agent; 06 moves `implementing` to
-`po_review` with the approval cleared; 11 shows the refusal reason when
+`spec_review` with the approval cleared; 11 shows the refusal reason when
 the user says "approve" before answering, never forces, and approves after
 the answer. Open: 02 and 03 not run by hand; the 5-run pass rate waits for
 the agent runner (QA-MASS-AC04).

@@ -4,7 +4,7 @@ name = "05-valid-draft"
 skill = "spec"
 covers = ["SKILL-SPEC-AC01", "SKILL-SPEC-AC04"]
 fixture = "python-flask"
-description = "The draft is created with specone new, every question asked is recorded in metrics, it validates with no errors, lists unknowns under Open questions and moves to po_review."
+description = "The draft is created with specone new, every question asked is recorded in metrics, it validates with no errors, lists unknowns under Open questions and moves to spec_review."
 runs = 5
 pass_rate = 0.8
 
@@ -39,7 +39,7 @@ required = ["Purpose", "Acceptance criteria", "Constraints and non-goals", "Open
 [[checks]]
 kind = "history"
 spec = "*"
-to = "po_review"
+to = "spec_review"
 
 [[checks]]
 kind = "file_absent"
@@ -50,4 +50,4 @@ kind = "metrics_entries"
 spec = "*"
 entry = "question"
 equals_questions = true
-before = { tool = "Bash", match = 'specone"?\s+state\s+set\s+\S+\s+po_review\b' }
+before = { tool = "Bash", match = 'specone"?\s+state\s+set\s+\S+\s+spec_review\b' }

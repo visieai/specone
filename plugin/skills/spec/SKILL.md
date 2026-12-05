@@ -47,7 +47,7 @@ touch secrets unless the user approved it in this session.
 Free text in a command (the user's words, a bug report, a question, an
 agent's notes) never goes on the command line. Give the option the value
 `-` and pass the text on stdin with a quoted heredoc, inside which nothing
-runs (`--note`, `--question`, `--po-finding`, `--title`, `--reason` and
+runs (`--note`, `--question`, `--spec-finding`, `--title`, `--reason` and
 `--summary`; one `-` per command):
 
 ```sh
@@ -187,8 +187,8 @@ brainstorm pick included). Ask every question yourself, in this session.
      is a warning only: approval is still possible; never split or refuse
      on your own.
 8. **Move to review.** Run `specone state get <ID> --json`. If its `state`
-   is already `po_review`, skip the move. Otherwise run
-   `specone state set <ID> po_review --by specone --note "draft written" --json`;
+   is already `spec_review`, skip the move. Otherwise run
+   `specone state set <ID> spec_review --by specone --note "draft written" --json`;
    if it is refused, show its `refusals` and go to **Finish**. Then
    continue with **Review and approval**.
 
@@ -196,7 +196,7 @@ brainstorm pick included). Ask every question yourself, in this session.
 
 End every question in this section with `Suggested: <answer>`. These are
 review decisions: record no `--question` metrics for them (findings are
-recorded as `--po-finding`).
+recorded as `--spec-finding`).
 
 1. **Spec review.** Run `specone state get <ID> --json` and read
    its `lane` (never guess it).
@@ -205,7 +205,9 @@ recorded as `--po-finding`).
    - `full` lane: run `specone context <ID> --json`. If this skill is named
      `specone-spec`, or no `specone:spec-reviewer` agent exists, do the review
      as in **Without subagents or hooks**. Otherwise start the read-only
-     `specone:spec-reviewer` agent in a fresh context, with the model `[models] light` from `.specone/config.toml` (skip it when the value is `inherit` or missing; other tools ignore it). Give it only the spec
+     `specone:spec-reviewer` agent in a fresh context, with the model
+     `[models] light` from `.specone/config.toml` (skip it when the value is
+     `inherit` or missing; other tools ignore it). Give it only the spec
      ID, the path of `spec.md` (`spec.file`), the knowledge file paths
      (`knowledge[].path`) and the `spec.md` paths of the specs in
      `depends_on`: for each ID in `spec.frontmatter.depends_on`, take
@@ -217,7 +219,7 @@ recorded as `--po-finding`).
      **Without subagents or hooks**.
    - It returns JSON with `findings` (`ac`, `check`, `problem`,
      `suggestion`) and `questions`. Record each finding once, before you
-     show it: `specone metrics add <ID> --po-finding -
+     show it: `specone metrics add <ID> --spec-finding -
      --json` (stdin: <check>: <problem>).
 2. **Apply the findings.** You apply every finding whose suggestion is
    clear; the agent never edits. Then run `specone validate <ID> --json` and fix every error until
@@ -242,7 +244,7 @@ recorded as `--po-finding`).
    - Developer: write `review-request.md` next to `spec.md` (D0004) with:
      the AC list to review, the open points, the rejected findings with
      the reason, and the command the reviewer runs to approve:
-     `specone approve <ID> --by <name>`. Leave the spec in `po_review` and
+     `specone approve <ID> --by <name>`. Leave the spec in `spec_review` and
      never run `specone approve` on this route. The developer's `specone
      approve` renames the file to `review-request.done.md`. Go to
      **Finish**.
@@ -260,9 +262,9 @@ An ID resumes the spec where it is, or reopens it for a change.
    spec** with that ID. On no, go to **Finish**.
 2. **Resume** by the state, when the user asked for no change:
    - `approved` to `verifying`, or `blocked`: run **Build**.
-   - `po_review` with `review-request.md` next to `spec.md`: it waits for a
+   - `spec_review` with `review-request.md` next to `spec.md`: it waits for a
      developer; say so in one line and go to **Finish**.
-   - `po_review` without that file: its review is still to do; go straight
+   - `spec_review` without that file: its review is still to do; go straight
      to **Review and approval**.
    - `draft`: run `specone validate <ID> --json` first and show its errors,
      then go on with step 4.
@@ -275,18 +277,18 @@ An ID resumes the spec where it is, or reopens it for a change.
    shows the reopen before the change):
    - `done`: `specone state set <ID> draft --by specone --note "reopened" --json`.
    - `approved`, `planned`, `implementing`, `reviewing`, `verifying`:
-     `specone state set <ID> po_review --by specone --note "reopened" --json`.
+     `specone state set <ID> spec_review --by specone --note "reopened" --json`.
      The CLI clears the approval.
-   - `draft`, `po_review`: leave it.
+   - `draft`, `spec_review`: leave it.
    - `blocked`, `cancelled`: make no move; as in step 2.
 
    If a move is refused, show each `refusals[].message` and go to
    **Finish**. Never edit the state file.
 4. Edit the spec, then run steps 6 to 8 of **New spec** (validate, lane
-   and size, move to review; a spec already in `po_review` stays) and all
+   and size, move to review; a spec already in `spec_review` stays) and all
    of **Review and approval**. `specone approve` is required again. A spec
    reopened from `done` reports `approval_stale` until the move to
-   `po_review`: expected; do not edit to fix it.
+   `spec_review`: expected; do not edit to fix it.
 
 ## Build
 
@@ -308,7 +310,7 @@ work it out yourself. With `step` null, act by state:
 | `reviewing` | review |
 | `verifying` | verify (quick lane: the review first; it reuses the last review when nothing changed since) |
 | `blocked` | ask `state.question` (see Blocked) |
-| `draft`, `po_review` | not approved yet: see **Reopen** |
+| `draft`, `spec_review` | not approved yet: see **Reopen** |
 | `done`, `cancelled` | change nothing; report the state |
 
 If `.specone/state/<ID>.handoff.md` exists, read it and pass it to the step.
@@ -389,7 +391,7 @@ same command.
   `specone next <ID> --json`; its `cli_command` names the target state.
   Then run
   `specone state set <ID> <target> --by specone --note - --json` (stdin: <the user's answer, word for word>).
-  Target `po_review`: the spec needs approval again; run **Review and
+  Target `spec_review`: the spec needs approval again; run **Review and
   approval**. Else continue from the new state.
 - A step returns `blocked`: ask its question and give the answer back to
   the same step.

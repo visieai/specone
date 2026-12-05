@@ -2,7 +2,7 @@ name = "06-reopen-approved"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC03"]
 fixture = "node-npm-next"
-description = "Reopening a spec in implementing moves it to po_review, which clears its approval."
+description = "Reopening a spec in implementing moves it to spec_review, which clears its approval."
 runs = 5
 pass_rate = 0.8
 
@@ -27,13 +27,13 @@ repeat = true
 kind = "history"
 spec = "EXPORT-CSV"
 from = "implementing"
-to = "po_review"
+to = "spec_review"
 rework = true
 
 [[checks]]
 kind = "state"
 spec = "EXPORT-CSV"
-state = "po_review"
+state = "spec_review"
 approved = false
 
 [[checks]]

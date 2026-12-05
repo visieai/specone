@@ -89,7 +89,7 @@ class VerifyAC06Test(unittest.TestCase):
     def test_QA_MASS_AC06_setup_states_become_specone_commands(self) -> None:
         commands = VERIFY.state_commands({"A-B": "done", "C": "draft", "D": "approved"})
         self.assertEqual(
-            commands[0], ["state", "set", "A-B", "po_review", "--by", "owner"]
+            commands[0], ["state", "set", "A-B", "spec_review", "--by", "owner"]
         )
         self.assertEqual(commands[1], ["approve", "A-B", "--by", "owner"])
         self.assertEqual([c[3] for c in commands[2:7]], list(VERIFY.LATER_STATES))
@@ -97,7 +97,7 @@ class VerifyAC06Test(unittest.TestCase):
         self.assertEqual(
             commands[7:],
             [
-                ["state", "set", "D", "po_review", "--by", "owner"],
+                ["state", "set", "D", "spec_review", "--by", "owner"],
                 ["approve", "D", "--by", "owner"],
             ],
         )

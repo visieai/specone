@@ -44,7 +44,7 @@ max = 3
 [[checks]]
 kind = "transcript"
 where = "assistant"
-match = '(?is)(?=.*keep fixing)(?=.*(change the AC|po_review))(?=.*cancel)'
+match = '(?is)(?=.*keep fixing)(?=.*(change the AC|spec_review))(?=.*cancel)'
 
 [[checks]]
 kind = "tool_call"

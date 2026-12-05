@@ -85,8 +85,8 @@ def register(subparsers: Subparsers) -> None        # "context", "next", "handof
 |---|---|---|---|
 | 1 | state `blocked` | `answer blocked question` (reason = the question) | `/specone:build <ID>` |
 | 2 | `findings.open_blockers(spec)` and state active | `fix blockers` (reason lists IDs) | `/specone:build <ID>` |
-| 3 | `po_review` and `review-request.md` exists | `developer review` | `specone approve <ID> --by <name>` |
-| 4 | `po_review` | `approve` | `specone approve <ID> --by <name>` |
+| 3 | `spec_review` and `review-request.md` exists | `developer review` | `specone approve <ID> --by <name>` |
+| 4 | `spec_review` | `approve` | `specone approve <ID> --by <name>` |
 | 5 | `draft` | `review spec` | `/specone:spec <ID>` |
 | 6 | `planned`, `implementing`, `reviewing`, `verifying` | `build` (reason "continue from <state>") | `/specone:build <ID>` |
 | 7 | `approved` | `start build` | `/specone:build <ID>` |

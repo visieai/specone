@@ -17,7 +17,7 @@ continue with workflow"; list in the session file `accepted-for-1-6.md`):
 - **P14-20 (skill part):** leaving `blocked` needs `--note "<answer>"`
   (exit 2 without). The draft skill passes the literal `--note "answered"`;
   the final skill passes the user's answer. From `blocked` the CLI also
-  allows `po_review` (rework) and, for a non-stale approval, `approved`
+  allows `spec_review` (rework) and, for a non-stale approval, `approved`
   (unblock, P15-17) ([step-1-4 followups](../../../docs/proposals/2026-12-01-step-1-4-review-followups.md) item 20).
 - **P14-14 (as it touches build):** `specone next` reports open review
   blockers for `done` specs. For a `done` spec the build still changes
@@ -70,7 +70,7 @@ gaps below and backs every rule with a test.
    | `reviewing` | review |
    | `verifying` | verify |
    | `blocked` | ask `state.question` (step 7) |
-   | `draft`, `po_review` | change nothing; say to run `/specone:spec <ID>` |
+   | `draft`, `spec_review` | change nothing; say to run `/specone:spec <ID>` |
    | `done`, `cancelled` | change nothing; report the state |
 
    The table is the only copy; a test compares it with the CLI's states
@@ -110,9 +110,9 @@ gaps below and backs every rule with a test.
    in one message, at most 4 (D0023).
 7. **Blocked** (AC02, P14-20). For state `blocked`: show `state.question`
    and ask. Run `specone next --json`: its `cli_command` names the target
-   (`blocked_from`, or `po_review` when the approval is stale). Run that
+   (`blocked_from`, or `spec_review` when the approval is stale). Run that
    move with `--by specone --note "<the user's answer, verbatim>" --json`.
-   Target `po_review`: stop and say to run `/specone:spec <ID>` (re-approval).
+   Target `spec_review`: stop and say to run `/specone:spec <ID>` (re-approval).
    Else continue from the new state. A step that returns `blocked`: ask its
    question; the answer goes back to the same step. If the user cannot
    answer now: `specone state set <ID> blocked --question "<text>" --json`
@@ -136,7 +136,7 @@ gaps below and backs every rule with a test.
    note alone.
 10. **Finish** (AC03). Shared `finish-command` block: `specone next --json`,
     exactly one next step (its reason and command), offer to run it, never
-    a different step. Also after a stop and for `draft`, `po_review`,
+    a different step. Also after a stop and for `draft`, `spec_review`,
     `done` and `cancelled`.
 11. **Without subagents or hooks.** Same order in one session; reviews
     inline, one lens after the other; handoff after each step; installs
@@ -233,8 +233,8 @@ None.
 ### Phase 1: Tests and evals first
 
 - [x] 1.1 Write `test_skill_build.py` text tests (they fail on the draft): no DRAFT note, shared blocks exact, both lane orders, stop list with the three retry limits, Skill-tool step names, no `--note "answered"` (covers: SKILL-BUILD-AC01, SKILL-BUILD-AC02)
-- [x] 1.2 Write the start-table tests: parse the table, every CLI state appears once, quick `last_run` rule present, and per state the `specone next --json` command agrees (`/specone:build` for build states, `/specone:spec` for `draft`/`po_review`, none for `done`/`cancelled`) on a temp project (covers: SKILL-BUILD-AC02)
-- [x] 1.3 Write the CLI-behaviour integration tests the skill relies on: resume task from `design.tasks`; blocked exit 2 without `--note`, answer kept in history with it; unblock to `approved`; stale approval goes to `po_review`; `lane full` from quick `implementing` gives `moved_to: approved` and note `lane switch`; `metrics add --tokens --step`; `handoff` payload (covers: SKILL-BUILD-AC02, SKILL-BUILD-AC03, SKILL-BUILD-AC04, SKILL-BUILD-AC05)
+- [x] 1.2 Write the start-table tests: parse the table, every CLI state appears once, quick `last_run` rule present, and per state the `specone next --json` command agrees (`/specone:build` for build states, `/specone:spec` for `draft`/`spec_review`, none for `done`/`cancelled`) on a temp project (covers: SKILL-BUILD-AC02)
+- [x] 1.3 Write the CLI-behaviour integration tests the skill relies on: resume task from `design.tasks`; blocked exit 2 without `--note`, answer kept in history with it; unblock to `approved`; stale approval goes to `spec_review`; `lane full` from quick `implementing` gives `moved_to: approved` and note `lane switch`; `metrics add --tokens --step`; `handoff` payload (covers: SKILL-BUILD-AC02, SKILL-BUILD-AC03, SKILL-BUILD-AC04, SKILL-BUILD-AC05)
 - [x] 1.4 Write the progress, finish and contract tests: progress line format, tokens only when shown, finish block exact, four-key step contract in every internal step skill's Finish section, 300-word limit, handoff after each step (covers: SKILL-BUILD-AC03, SKILL-BUILD-AC05)
 - [x] 1.5 Write the outgrown tests: skill names `exceeded`/`outgrown` rows only, asks with `Suggested: yes`, runs `specone lane <ID> full` only after yes, then plan (covers: SKILL-BUILD-AC04)
 - [x] 1.6 Fix the evals: P15-16 in 06, task numbers in 03, new 10 and 11, the `todo-important-done` seed; write the scenario tests (well-formed, every AC covered, regexes match samples, 06 uses `answered_by`) (covers: SKILL-BUILD-AC01, SKILL-BUILD-AC02, SKILL-BUILD-AC03, SKILL-BUILD-AC04, SKILL-BUILD-AC05)
@@ -273,7 +273,7 @@ in `tempfile` folders, as in `test_skill_spec.py`):
 | SKILL-BUILD-AC02 | `plugin/cli/tests/test_skill_build.py` | `test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next` | integration |
 | SKILL-BUILD-AC02 | `plugin/cli/tests/test_skill_build.py` | `test_SKILL_BUILD_AC02_resume_task_is_first_unchecked` | integration |
 | SKILL-BUILD-AC02 | `plugin/cli/tests/test_skill_build.py` | `test_SKILL_BUILD_AC02_leaving_blocked_needs_the_answer_as_note` | integration |
-| SKILL-BUILD-AC02 | `plugin/cli/tests/test_skill_build.py` | `test_SKILL_BUILD_AC02_blocked_target_from_specone_next` (origin, unblock to `approved`, stale to `po_review`) | integration |
+| SKILL-BUILD-AC02 | `plugin/cli/tests/test_skill_build.py` | `test_SKILL_BUILD_AC02_blocked_target_from_specone_next` (origin, unblock to `approved`, stale to `spec_review`) | integration |
 | SKILL-BUILD-AC02 | `plugin/cli/tests/test_skill_build.py` | `test_SKILL_BUILD_AC02_draft_and_done_change_nothing` (skill text; `specone next` for `done` with an open blocker) | integration |
 | SKILL-BUILD-AC03 | `plugin/cli/tests/test_skill_build.py` | `test_SKILL_BUILD_AC03_progress_line_format_matches_eval_07` | unit |
 | SKILL-BUILD-AC03 | `plugin/cli/tests/test_skill_build.py` | `test_SKILL_BUILD_AC03_metrics_add_tokens_step_recorded` | integration |

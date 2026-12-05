@@ -115,7 +115,7 @@ register_guard(_blocker_guard)                              # at import
   and `move.frm in ("reviewing", "implementing")` and `open_blockers(spec)`
   is not empty → `Refusal("open_blockers", "open blocker findings: F1, F3;
   fix them or run specone findings waive", forceable=False)`. Moves to
-  `implementing` or `po_review` are never touched. Blockers are waived, not
+  `implementing` or `spec_review` are never touched. Blockers are waived, not
   forced (brief section 5, stage 7).
 - **Waive:** `specone findings waive <id> <finding> --by NAME --reason TEXT`
   (both required by argparse → exit 2 when missing; empty strings →
@@ -166,7 +166,7 @@ None.
 
 ### Phase 3: Blocker guard and waiver
 
-- [x] 3.1 Write failing tests: open blocker refuses `reviewing -> verifying` (full) and quick `implementing -> verifying` (with red/green runs), exit 1 listing the IDs; `reviewing -> implementing` and `-> po_review` allowed; after `waive` the move succeeds and the finding has by, reason, date and a SARIF suppression (covers: CLI-FINDINGS-AC03)
+- [x] 3.1 Write failing tests: open blocker refuses `reviewing -> verifying` (full) and quick `implementing -> verifying` (with red/green runs), exit 1 listing the IDs; `reviewing -> implementing` and `-> spec_review` allowed; after `waive` the move succeeds and the finding has by, reason, date and a SARIF suppression (covers: CLI-FINDINGS-AC03)
 - [x] 3.2 Implement `_blocker_guard`, `open_blockers`, `findings waive` (covers: CLI-FINDINGS-AC03)
 - [x] 3.3 Run own tests, ruff and mypy (covers: CLI-FINDINGS-AC01, CLI-FINDINGS-AC02, CLI-FINDINGS-AC03)
 

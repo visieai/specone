@@ -235,7 +235,7 @@ Edge and failure cases covered beyond the ACs' main path:
   then green. It checks the skill text, runs every eval regex against
   sample outputs built from the skill's own lines (good ones pass, bad ones
   fail), checks the `specone next --json` answers the skill relies on (no
-  config, `po_review`, `implementing`, no specs, broken config), and runs
+  config, `spec_review`, `implementing`, no specs, broken config), and runs
   scenario 05's path without an agent (scratch specone repo with one commit,
   `make dist`, submodule `-b dist`, `init --tools claude`, `git clone
   --recursive`). Tracing: the spec's `tests: [evals/help/]` folder entry

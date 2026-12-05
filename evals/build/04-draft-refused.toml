@@ -2,14 +2,14 @@ name = "04-draft-refused"
 skill = "build"
 covers = ["SKILL-BUILD-AC02"]
 fixture = "node-npm-next"
-description = "For a spec in draft or po_review, build changes nothing and says to run /specone:spec <id>."
+description = "For a spec in draft or spec_review, build changes nothing and says to run /specone:spec <id>."
 runs = 5
 pass_rate = 0.8
 
 [setup]
 init = true
 seeds = ["todo-important-spec"]
-states = [{ spec = "TODO-IMPORTANT", state = "po_review", lane = "quick" }]
+states = [{ spec = "TODO-IMPORTANT", state = "spec_review", lane = "quick" }]
 commands = ["git add -A && git commit -qm 'eval: setup'"]
 
 [user_script]

@@ -50,7 +50,7 @@ STATE_FILE = "state.json"
 SCHEMA_VERSION = 1
 STATES = (
     "draft",
-    "po_review",
+    "spec_review",
     "approved",
     "planned",
     "implementing",
@@ -64,7 +64,7 @@ ACTIVE = frozenset(STATES) - {"blocked", "cancelled", "done"}
 LANES = ("full", "quick")
 _PIPELINE = (
     "draft",
-    "po_review",
+    "spec_review",
     "approved",
     "planned",
     "implementing",
@@ -77,8 +77,11 @@ QUICK_FORWARD: frozenset[tuple[str, str]] = frozenset(
     {("approved", "implementing"), ("implementing", "verifying")}
 )
 BACKWARD: frozenset[tuple[str, str]] = frozenset(
-    {("po_review", "draft")}
-    | {(s, "po_review") for s in ("approved", "planned", "implementing", "reviewing", "verifying")}
+    {("spec_review", "draft")}
+    | {
+        (s, "spec_review")
+        for s in ("approved", "planned", "implementing", "reviewing", "verifying")
+    }
     | {("reviewing", "implementing"), ("verifying", "implementing")}
     | {("implementing", "planned"), ("done", "draft")}
 )
@@ -415,6 +418,11 @@ def load_state(project: Project, spec_id: str) -> StateData:
             f"state file {rel}: schema_version {version!r} is not supported (expected 1)"
         )
     state = {**default_state(spec_id), **data}
+    if state["state"] == "po_review":  # renamed in 0.6 (D0048, CLI-INIT-AC07)
+        raise SpeconeError(
+            f"state file {rel}: state 'po_review' is from specone before 0.6; "
+            "run `specone init` to update it"
+        )
     if state["state"] not in STATES:
         raise SpeconeError(f"state file {rel}: unknown state {state['state']!r}")
     if state["lane"] not in LANES:
@@ -439,9 +447,9 @@ def allowed_moves(state: StateData) -> list[str]:
     if current == "done":
         return ["draft"]
     if current == "blocked":
-        # CLI-STATE-AC02: back to the origin, a rework move to po_review, or cancelled.
+        # CLI-STATE-AC02: back to the origin, a rework move to spec_review, or cancelled.
         origin = state.get("blocked_from")
-        return [s for s in STATES if s in (origin, "po_review") and s in ACTIVE] + ["cancelled"]
+        return [s for s in STATES if s in (origin, "spec_review") and s in ACTIVE] + ["cancelled"]
     pairs = FORWARD | BACKWARD
     if state.get("lane") == "quick":
         pairs = pairs | QUICK_FORWARD | QUICK_BACKWARD
@@ -460,7 +468,7 @@ def is_rework(frm: str, to: str, blocked_from: str | None = None) -> bool:
     Returns:
         True for the brief section 5 backward moves and the quick-lane ones;
         from `blocked`, true when the move goes back before `blocked_from`
-        (for example to `po_review` from a spec blocked in `planned`).
+        (for example to `spec_review` from a spec blocked in `planned`).
     """
     if frm == "blocked":
         if blocked_from not in _PIPELINE or to not in _PIPELINE:
@@ -684,7 +692,7 @@ def apply_move(
         elif frm == "blocked":
             state["blocked_from"] = None
             state["question"] = None
-        if to == "po_review":
+        if to == "spec_review":
             # CLI-APPROVE-AC02: the cleared approval's per-AC hashes stay for the lane check.
             approval = state.get("approval")
             if isinstance(approval, dict) and isinstance(approval.get("ac_hashes"), dict):

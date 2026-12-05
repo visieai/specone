@@ -42,7 +42,7 @@ QUICK_KEYS = ("max_acs", "max_apps", "max_files", "allow_new_dependencies")
 SIZE_KEYS = ("max_acs", "max_estimated_files", "max_apps")
 NEW_CALL = "`specone new <ID> --title - --app <app> --json` (stdin: <title>)"
 METRICS_CALL = "`specone metrics add <ID> --question - --json` (stdin: <text>)"
-PO_REVIEW_CALL = '`specone state set <ID> po_review --by specone --note "draft written" --json`'
+SPEC_REVIEW_CALL = '`specone state set <ID> spec_review --by specone --note "draft written" --json`'
 
 
 def skill_text() -> str:
@@ -480,18 +480,18 @@ class SeedContractAC03Test(ProjectCase):
 
 
 class SkillTextAC04Test(unittest.TestCase):
-    """SKILL-SPEC-AC04: created with specone new, valid, open questions, po_review."""
+    """SKILL-SPEC-AC04: created with specone new, valid, open questions, spec_review."""
 
     def test_SKILL_SPEC_AC04_create_validate_review_steps(self) -> None:
         # SKILL-SPEC-AC04: specone new, validate loop to 0 errors (3 rounds at most),
-        # unknowns under Open questions, then the po_review move, in this order.
+        # unknowns under Open questions, then the spec_review move, in this order.
         flat = normalize(section(skill_text(), "New spec"))
         needles = (
             NEW_CALL,
             "Anything still unknown goes under Open questions as `- [ ] ...`.",
             "`specone validate <ID> --json`",
             "until `counts.errors` is 0",
-            PO_REVIEW_CALL,
+            SPEC_REVIEW_CALL,
         )
         positions = [flat.find(n) for n in needles]
         self.assertNotIn(-1, positions, dict(zip(needles, positions, strict=True)))
@@ -517,10 +517,10 @@ class SkillTextAC04Test(unittest.TestCase):
 class CliContractAC04Test(ProjectCase):
     """SKILL-SPEC-AC04: the CLI calls the skill makes behave as it says."""
 
-    def test_SKILL_SPEC_AC04_new_validate_po_review_flow(self) -> None:
+    def test_SKILL_SPEC_AC04_new_validate_spec_review_flow(self) -> None:
         # SKILL-SPEC-AC04: specone new creates a draft; the filled template validates
         # with 0 errors and an open_question warning; state set moves it to
-        # po_review; no design.md is written.
+        # spec_review; no design.md is written.
         proj = self.project()
         created = self.run_json(proj, "new", "EXPORT-CSV", "--title", "Export todos as CSV")
         self.assertEqual((created["state"], created["lane"]), ("draft", "full"))
@@ -534,13 +534,13 @@ class CliContractAC04Test(ProjectCase):
             "state",
             "set",
             "EXPORT-CSV",
-            "po_review",
+            "spec_review",
             "--by",
             "specone",
             "--note",
             "draft written",
         )
-        self.assertEqual((moved["from"], moved["to"]), ("draft", "po_review"))
+        self.assertEqual((moved["from"], moved["to"]), ("draft", "spec_review"))
         self.assertFalse((path.parent / "design.md").exists())
 
     def test_SKILL_SPEC_AC04_unfilled_template_has_errors(self) -> None:
@@ -672,24 +672,24 @@ class CliContractAC05Test(ProjectCase):
         self.assertEqual(refused["exceeded"], [{"limit": "quick.max_acs", "max": 2, "actual": 3}])
         full = self.run_json(proj, "lane", "BIG-ONE", "full")
         self.assertEqual(full["lane"], "full")
-        moved = self.run_json(proj, "state", "set", "SMALL-ONE", "po_review", "--by", "specone")
+        moved = self.run_json(proj, "state", "set", "SMALL-ONE", "spec_review", "--by", "specone")
         self.assertEqual(moved["state"]["lane"], "quick")
 
     def test_SKILL_SPEC_AC05_large_draft_is_not_refused(self) -> None:
         # SKILL-SPEC-AC05: a draft over size.max_acs still validates and moves to
-        # po_review; the size check is a warning, never a refusal.
+        # spec_review; the size check is a warning, never a refusal.
         proj = self.project()
         self.drafted(proj, "HUGE-ONE", 8)
         self.assertEqual(self.run_json(proj, "validate", "HUGE-ONE")["counts"]["errors"], 0)
-        moved = self.run_json(proj, "state", "set", "HUGE-ONE", "po_review", "--by", "specone")
-        self.assertEqual(moved["to"], "po_review")
+        moved = self.run_json(proj, "state", "set", "HUGE-ONE", "spec_review", "--by", "specone")
+        self.assertEqual(moved["to"], "spec_review")
 
     def test_SKILL_SPEC_AC05_next_names_one_step(self) -> None:
-        # SKILL-SPEC-AC05: after the po_review move, specone next gives the one step the
+        # SKILL-SPEC-AC05: after the spec_review move, specone next gives the one step the
         # finish block shows.
         proj = self.project()
         self.drafted(proj, "EXPORT-CSV", 2)
-        self.run_json(proj, "state", "set", "EXPORT-CSV", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "EXPORT-CSV", "spec_review", "--by", "specone")
         data = self.run_json(proj, "next")
         self.assertEqual(data["schema"], "specone.next/1")
         self.assertEqual(data["spec_id"], "EXPORT-CSV")
@@ -747,7 +747,7 @@ class ScenarioTest(unittest.TestCase):
 
     def test_SKILL_SPEC_AC04_valid_draft_checks(self) -> None:
         # SKILL-SPEC-AC04: scenario 05 checks specone new --title, validate 0 errors,
-        # sections, po_review, no design.md and recorded questions.
+        # sections, spec_review, no design.md and recorded questions.
         data = scenarios()["05-valid-draft"]
         kinds = [c["kind"] for c in data["checks"]]
         for kind in ("tool_call", "command", "sections", "file_absent", "metrics_entries"):
@@ -811,13 +811,13 @@ class ReviewFixesTest(unittest.TestCase):
     def test_SKILL_SPEC_AC01_scenario_01_allows_the_review_agent(self) -> None:
         # SKILL-SPEC-AC01: scenario 01 forbids interview subagents but not the
         # spec review a full-lane draft needs; questions are counted only
-        # up to the po_review move (later ones are po findings and approval).
+        # up to the spec_review move (later ones are po findings and approval).
         agent = checks("01-vague-idea-asks", "subagent")[0]
         for name in ("spec-reviewer", "specone:spec-reviewer"):
             with self.subTest(name=name):
                 self.assertIsNone(re.fullmatch(agent["name"], name))
         self.assertIsNotNone(re.fullmatch(agent["name"], "general-purpose"))
-        move = 'specone state set EXPORT-CSV po_review --by specone --note "draft written" --json'
+        move = 'specone state set EXPORT-CSV spec_review --by specone --note "draft written" --json'
         for stem in ("01-vague-idea-asks", "05-valid-draft"):
             with self.subTest(scenario=stem):
                 metric = checks(stem, "metrics_entries")[0]
@@ -829,10 +829,10 @@ class ReviewFixesTest(unittest.TestCase):
 
     def test_SKILL_SPEC_AC04_scenario_05_checks_the_move_not_the_end_state(self) -> None:
         # SKILL-SPEC-AC04: a correct run may go on to approval, so scenario 05 checks
-        # the history entry to po_review, not the final state.
+        # the history entry to spec_review, not the final state.
         history = checks("05-valid-draft", "history")
         self.assertEqual(len(history), 1)
-        self.assertEqual((history[0]["spec"], history[0]["to"]), ("*", "po_review"))
+        self.assertEqual((history[0]["spec"], history[0]["to"]), ("*", "spec_review"))
         for check in checks("05-valid-draft", "command"):
             with self.subTest(run=check["run"]):
                 self.assertNotIn("json_match", check)
@@ -898,33 +898,33 @@ class E2EFixesTest(ProjectCase):
         # approved; plain `next` names A, `next B` names B (what Finish shows).
         proj = self.project()
         self.drafted(proj, "EXPORT-CSV", 2)
-        self.run_json(proj, "state", "set", "EXPORT-CSV", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "EXPORT-CSV", "spec_review", "--by", "specone")
         (proj / "specs" / "features" / "export-csv" / "review-request.md").write_text(
             "# Review request\n", encoding="utf-8"
         )
         path = self.drafted(proj, "IMPORT-CSV", 2)
         text = path.read_text(encoding="utf-8")
         path.write_text(text.replace("- [ ] Should done todos be in the file?\n", ""), "utf-8")
-        self.run_json(proj, "state", "set", "IMPORT-CSV", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "IMPORT-CSV", "spec_review", "--by", "specone")
         self.assertTrue(self.run_json(proj, "approve", "IMPORT-CSV", "--by", "anna")["approved"])
         self.assertEqual(self.run_json(proj, "next")["spec_id"], "EXPORT-CSV")
         scoped = self.run_json(proj, "next", "IMPORT-CSV")
         self.assertEqual(scoped["spec_id"], "IMPORT-CSV")
         self.assertIn("IMPORT-CSV", scoped["command"])
 
-    def test_SKILL_SPEC_AC04_po_review_move_skips_a_spec_already_there(self) -> None:
+    def test_SKILL_SPEC_AC04_spec_review_move_skips_a_spec_already_there(self) -> None:
         # SKILL-SPEC-AC04: step 8 reads the state first and skips the move when the
-        # spec is already in po_review (a reopened spec), because the CLI refuses
-        # po_review -> po_review; it then goes on to the review, not to Finish.
+        # spec is already in spec_review (a reopened spec), because the CLI refuses
+        # spec_review -> spec_review; it then goes on to the review, not to Finish.
         step8 = normalize(section(skill_text(), "New spec").split("8. **Move to review.**")[1])
         self.assertIn("`specone state get <ID> --json`", step8)
-        self.assertIn("already `po_review`, skip the move", step8)
-        self.assertLess(step8.find("skip the move"), step8.find(PO_REVIEW_CALL))
+        self.assertIn("already `spec_review`, skip the move", step8)
+        self.assertLess(step8.find("skip the move"), step8.find(SPEC_REVIEW_CALL))
         proj = self.project()
         self.drafted(proj, "EXPORT-CSV", 2)
-        self.run_json(proj, "state", "set", "EXPORT-CSV", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "EXPORT-CSV", "spec_review", "--by", "specone")
         again = self.run_json(
-            proj, "state", "set", "EXPORT-CSV", "po_review", "--by", "specone", code=1
+            proj, "state", "set", "EXPORT-CSV", "spec_review", "--by", "specone", code=1
         )
         self.assertEqual([r["code"] for r in again["refusals"]], ["not_allowed"])
 

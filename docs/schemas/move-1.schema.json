@@ -16,7 +16,7 @@
     "from": {
       "enum": [
         "draft",
-        "po_review",
+        "spec_review",
         "approved",
         "planned",
         "implementing",
@@ -30,7 +30,7 @@
     "to": {
       "enum": [
         "draft",
-        "po_review",
+        "spec_review",
         "approved",
         "planned",
         "implementing",
@@ -79,7 +79,7 @@
       "items": {
         "enum": [
           "draft",
-          "po_review",
+          "spec_review",
           "approved",
           "planned",
           "implementing",
@@ -100,7 +100,7 @@
         "state": {
           "enum": [
             "draft",
-            "po_review",
+            "spec_review",
             "approved",
             "planned",
             "implementing",
@@ -174,12 +174,12 @@
             "object",
             "null"
           ],
-          "description": "The per-AC hashes of the approval a move to po_review cleared (CLI-APPROVE-AC02); used by `specone lane` (CLI-WORKFLOW-AC02)."
+          "description": "The per-AC hashes of the approval a move to spec_review cleared (CLI-APPROVE-AC02); used by `specone lane` (CLI-WORKFLOW-AC02)."
         },
         "blocked_from": {
           "enum": [
             "draft",
-            "po_review",
+            "spec_review",
             "approved",
             "planned",
             "implementing",
@@ -282,7 +282,7 @@
               "from": {
                 "enum": [
                   "draft",
-                  "po_review",
+                  "spec_review",
                   "approved",
                   "planned",
                   "implementing",
@@ -297,7 +297,7 @@
               "to": {
                 "enum": [
                   "draft",
-                  "po_review",
+                  "spec_review",
                   "approved",
                   "planned",
                   "implementing",

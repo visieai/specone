@@ -46,7 +46,7 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 
 - **Given** a project with several specs, or a folder where specone is not set up
 - **When** `specone next --json` runs without an ID
-- **Then** it returns the single most urgent action using this order: not initialized (action `init`, command `/specone:spec <idea>`, exit 0), blocked questions, open review blockers, waiting approvals, specs in progress, approved specs not started, nothing to do (suggest the installed `specone-spec` entry point, otherwise `/specone:spec`)
+- **Then** it returns the single most urgent action using this order: not initialized (action `init`, command `/specone:spec <idea>`, exit 0), a project whose state or metrics files still use names from before specone 0.6 (action `init`, command the init skill, `cli_command` `specone init`, CLI-INIT-AC07), blocked questions, open review blockers, waiting approvals, specs in progress, approved specs not started, nothing to do (suggest the installed `specone-spec` entry point, otherwise `/specone:spec`)
 
 ### CLI-CONTEXT-AC04: Handoff note and context budget
 
@@ -86,7 +86,7 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 - `specone next` must work where no `.specone/config.toml` exists, so CLI-PROJECT lists it among the commands that do not need a project.
 - Review blockers are the open blocker findings in each spec's `review.sarif` (CLI-FINDINGS-AC03). They count as zero while that file does not exist.
 - Commands in the `reason` text and in `cli_command` name `.specone/bin/specone` when the project has that launcher, else `specone`.
-- For a spec in `po_review` without `review-request.md`, `command` is `/specone:spec <ID>` (the spec review comes before approval) and `cli_command` is the `specone approve` command; with `review-request.md` the reason is "the spec waits for a developer to review and approve it".
+- For a spec in `spec_review` without `review-request.md`, `command` is `/specone:spec <ID>` (the spec review comes before approval) and `cli_command` is the `specone approve` command; with `review-request.md` the reason is "the spec waits for a developer to review and approve it".
 
 ## Glossary
 
@@ -117,3 +117,5 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 - 2026-12-04: AC07 uses the placed `specone-status` entry point for Superpowers projects (accepted follow-up items 2 and 26).
 - 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 4: new AC08, reviewers get a smaller context (`--role review`).
+- 2026-12-06: Changed by owner decision D0048 and the accepted path-to-1.0 proposal (upgrade notice): AC03 `specone next` asks for `specone init` while old state names remain.
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

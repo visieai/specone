@@ -487,7 +487,7 @@ class StdinTextAC04Test(unittest.TestCase):
         r = ("--root", str(root))
         text = 'it\'s $(rm -rf /) and `whoami` "quoted"\nsecond line'
         code, payload = self.run_stdin(
-            text + "\n", "state", "set", "DEMO", "po_review", "--note", "-", *r
+            text + "\n", "state", "set", "DEMO", "spec_review", "--note", "-", *r
         )
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["state"]["history"][-1]["note"], text)
@@ -497,7 +497,7 @@ class StdinTextAC04Test(unittest.TestCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["state"]["question"], "Which DB?")
         code, payload = self.run_stdin(
-            "use postgres\n\n", "state", "set", "DEMO", "po_review", "--note", "-", *r
+            "use postgres\n\n", "state", "set", "DEMO", "spec_review", "--note", "-", *r
         )
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["state"]["history"][-1]["note"], "use postgres\n")
@@ -546,9 +546,9 @@ class StdinTextAC04Test(unittest.TestCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["findings"][0]["waiver"]["reason"], "internal only")
 
-    def test_CLI_CORE_AC04_title_po_finding_and_knowledge_from_stdin(self) -> None:
+    def test_CLI_CORE_AC04_title_spec_finding_and_knowledge_from_stdin(self) -> None:
         # CLI-CORE-AC04 (recheck round 2): agent text for `new --title`,
-        # `metrics add --po-finding` and `knowledge record` also goes on stdin.
+        # `metrics add --spec-finding` and `knowledge record` also goes on stdin.
         from tests.flow_support import spec_rel
 
         root = self.project()
@@ -560,7 +560,7 @@ class StdinTextAC04Test(unittest.TestCase):
         self.assertIn(title, spec)
         text = "testable: AC02 says `fast` with no number"
         code, payload = self.run_stdin(
-            text + "\n", "metrics", "add", "DEMO", "--po-finding", "-", *r
+            text + "\n", "metrics", "add", "DEMO", "--spec-finding", "-", *r
         )
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["entries"][-1]["value"], text)
@@ -576,7 +576,7 @@ class StdinTextAC04Test(unittest.TestCase):
     def test_CLI_CORE_AC04_empty_stdin_or_two_dashes_exit_2(self) -> None:
         root = self.project()
         r = ("--root", str(root))
-        code, payload = self.run_stdin("", "state", "set", "DEMO", "po_review", "--note", "-", *r)
+        code, payload = self.run_stdin("", "state", "set", "DEMO", "spec_review", "--note", "-", *r)
         self.assertEqual(code, 2, payload)
         self.assertEqual(payload["schema"], "specone.error/1")
         code, payload = self.run_stdin(

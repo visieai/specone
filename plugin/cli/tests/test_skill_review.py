@@ -1126,7 +1126,7 @@ class EvalToolsTest(ProjectCase):
         commit_all(proj, "fixture")
         self.run_json(proj, "init")
         self.run_json(proj, "lane", TODO, "full")
-        self.run_json(proj, "state", "set", TODO, "po_review", "--by", "eval")
+        self.run_json(proj, "state", "set", TODO, "spec_review", "--by", "eval")
         self.run_json(proj, "approve", TODO, "--by", "eval")
         for state in ("planned", "implementing", "reviewing"):
             self.run_json(

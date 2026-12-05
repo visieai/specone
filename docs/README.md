@@ -13,6 +13,8 @@
   requests
 - [Spec format](spec-format.md): the open spec format, version 1, with its
   [JSON Schema](schemas/spec-format-1.schema.json) and the commit format
+- [What semver covers](contract.md): the public contract
+- [Troubleshooting](troubleshooting.md): common setup problems and fixes
 - [CLI JSON output](cli-json.md) and the [JSON schemas](schemas/): for
   scripts and CI that read `specone --json`
 - [Security policy](../SECURITY.md), [Code of Conduct](../CODE_OF_CONDUCT.md)

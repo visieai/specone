@@ -188,7 +188,7 @@ class DoneCase(unittest.TestCase):
             **(extra or {}),
         }
         self.root = make_project(tmp / "proj", files)
-        self.ok("state", "set", SPEC, "po_review", "--by", "eval")
+        self.ok("state", "set", SPEC, "spec_review", "--by", "eval")
         self.ok("approve", SPEC, "--by", "eval")
         for step in ("planned", "implementing", "reviewing", "verifying"):
             self.ok("state", "set", SPEC, step, "--by", "eval", "--note", "setup", "--force")

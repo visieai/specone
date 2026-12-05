@@ -75,7 +75,7 @@ NEXT_COMMAND = {
     "verifying": "build",
     "blocked": "build",
     "draft": "/specone:spec",
-    "po_review": "/specone:spec",
+    "spec_review": "/specone:spec",
     "done": None,
     "cancelled": None,
 }
@@ -230,8 +230,8 @@ class BuildCase(unittest.TestCase):
         self.ok("lane", SPEC, lane)
         if target == "draft":
             return
-        self.ok("state", "set", SPEC, "po_review", "--by", "eval")
-        if target == "po_review":
+        self.ok("state", "set", SPEC, "spec_review", "--by", "eval")
+        if target == "spec_review":
             return
         self.ok("approve", SPEC, "--by", "eval")
         if target == "cancelled":
@@ -388,7 +388,7 @@ class SkillTextAC02Test(unittest.TestCase):
         self.assertIn("first task with `done: false` in `design.tasks`", table["implementing"])
         self.assertIn("`state.last_run` is a matched `green` run", table["implementing"])
         self.assertIn("`state.question`", table["blocked"])
-        for state in ("draft", "po_review"):
+        for state in ("draft", "spec_review"):
             self.assertEqual(table[state], "not approved yet: see **Reopen**")
         for state in ("done", "cancelled"):
             self.assertEqual(table[state], "change nothing; report the state")
@@ -398,12 +398,12 @@ class SkillTextAC02Test(unittest.TestCase):
 
     def test_SKILL_BUILD_AC02_blocked_flow_uses_answer_and_next_target(self) -> None:
         # SKILL-BUILD-AC02 (P14-20): the user's answer is the note, the target
-        # comes from `specone next`, po_review stops for re-approval.
+        # comes from `specone next`, spec_review stops for re-approval.
         blocked = part("Blocked")
         self.assertIn("`specone next <ID> --json`", blocked)
         self.assertIn("`cli_command`", blocked)
         self.assertIn(LEAVE_BLOCKED, blocked)
-        self.assertIn("Target `po_review`: the spec needs approval again", blocked)
+        self.assertIn("Target `spec_review`: the spec needs approval again", blocked)
         self.assertIn(
             "`specone state set <ID> blocked --by specone --question - --json` (stdin: <text>)",
             blocked,
@@ -416,7 +416,7 @@ class CliAC02Test(BuildCase):
 
     def test_SKILL_BUILD_AC02_start_table_agrees_with_specone_next(self) -> None:
         # SKILL-BUILD-AC02: per state, `specone next` offers the build command for
-        # the build states, /specone:spec for draft and po_review, nothing for
+        # the build states, /specone:spec for draft and spec_review, nothing for
         # done and cancelled; the table says the same.
         table = start_table()
         for state, command in NEXT_COMMAND.items():
@@ -470,7 +470,7 @@ class CliAC02Test(BuildCase):
     def test_SKILL_BUILD_AC02_blocked_target_from_specone_next(self) -> None:
         # SKILL-BUILD-AC02 (P14-20, P15-17): `cli_command` names the origin; a
         # spec blocked in approved is unblocked to approved; a stale approval
-        # goes to po_review.
+        # goes to spec_review.
         self.bring_to("implementing")
         self.block()
         cmd = self.ok("next", SPEC)["cli_command"]
@@ -487,7 +487,7 @@ class CliAC02Test(BuildCase):
         text = read(spec_path).replace("- **Then** it works\n", "- **Then** it works well\n", 1)
         spec_path.write_text(text, encoding="utf-8")
         cmd = self.ok("next", SPEC)["cli_command"]
-        self.assertIn(f"state set {SPEC} po_review ", cmd)
+        self.assertIn(f"state set {SPEC} spec_review ", cmd)
 
     def test_SKILL_BUILD_AC02_draft_and_done_change_nothing(self) -> None:
         # SKILL-BUILD-AC02 (P14-14): done changes nothing; its one next step is
@@ -762,7 +762,7 @@ class ScenarioTest(unittest.TestCase):
         module = runner()
         expected = {
             "03-resume-implementing": "implementing",
-            "04-draft-refused": "po_review",
+            "04-draft-refused": "spec_review",
             "05-done-reports": "done",
             "06-blocked-asks": "blocked",
             "10-blocked-from-approved": "blocked",

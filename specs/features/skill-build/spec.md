@@ -43,7 +43,7 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - **Given** a spec in any state
 - **When** `/specone:spec <id>` runs, for the first time or again
 - **Then** it starts at: `approved` → the first step of the lane; `planned` → implement; `implementing` → implement, at the first unchecked task in `design.md` (full lane; a quick-lane spec resumes implement, then review); `reviewing` → review; `verifying` → verify; `blocked` → it asks the recorded question
-- **And** for `draft` or `po_review` it runs the review and approval first (SKILL-SPEC-REVIEW-AC03); for `cancelled` it reports the state and changes nothing; for `done` it asks what should change and reopens the spec
+- **And** for `draft` or `spec_review` it runs the review and approval first (SKILL-SPEC-REVIEW-AC03); for `cancelled` it reports the state and changes nothing; for `done` it asks what should change and reopens the spec
 
 ### SKILL-BUILD-AC03: Progress and next step
 
@@ -91,3 +91,4 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections B, C1, C2 and C3)): the build flow moves into `/specone:spec` (title, Purpose, `code:`); AC01 the C1 stop list and no "continue?"; AC02 resumes with `/specone:spec <id>`; AC04 switches to the full lane without asking; AC05 a fresh agent per step and the no-invention rule.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.2, recheck round 2): the quick lane's review uses fresh reviewer agents where the tool has subagents (wording only here; the rule is SKILL-REVIEW-AC01).
 - 2026-12-02: Prose only (owner plan 2026-12-02 (PROGRESS section C.2), recheck round 3): the step list says "Quick lane: implement, review, verify, done" without "inline".
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

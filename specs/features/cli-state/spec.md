@@ -14,7 +14,7 @@ last_reviewed: 2026-11-30
 
 ## Purpose
 
-Every spec moves through a fixed series of steps, called the pipeline (brief section 5). For example: `draft`, then `po_review`, then `approved`, and so on until `done`. The current step is the spec's state. specone saves it in a state file, and only the CLI writes that file. This has two benefits. Work can continue in a new session exactly where it stopped. And nobody can skip a step by accident, because the CLI refuses moves that the rules do not allow. Approval and the forced override are in CLI-APPROVE.
+Every spec moves through a fixed series of steps, called the pipeline (brief section 5). For example: `draft`, then `spec_review`, then `approved`, and so on until `done`. The current step is the spec's state. specone saves it in a state file, and only the CLI writes that file. This has two benefits. Work can continue in a new session exactly where it stopped. And nobody can skip a step by accident, because the CLI refuses moves that the rules do not allow. Approval and the forced override are in CLI-APPROVE.
 
 ## Users and scenarios
 
@@ -44,7 +44,7 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 
 - **Given** a spec in an active state S
 - **When** `specone state set <id> blocked --question <text>` runs
-- **Then** the state file stores `blocked_from` = S and the question (secret values in the question and in move notes are masked as `***`, since the state file is committed); without `--question` it is a usage error (exit 2); from `blocked` only S, `po_review` (a rework move that clears the approval, CLI-APPROVE-AC02) or `cancelled` are allowed, and leaving `blocked` without `--note` (the answer to the question) is a usage error (exit 2); `cancelled` allows no move at all; and `done` allows only `draft`
+- **Then** the state file stores `blocked_from` = S and the question (secret values in the question and in move notes are masked as `***`, since the state file is committed); without `--question` it is a usage error (exit 2); from `blocked` only S, `spec_review` (a rework move that clears the approval, CLI-APPROVE-AC02) or `cancelled` are allowed, and leaving `blocked` without `--note` (the answer to the question) is a usage error (exit 2); `cancelled` allows no move at all; and `done` allows only `draft`
 
 ### CLI-STATE-AC03: Quick-lane shortcuts
 
@@ -76,7 +76,7 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 - Each write goes to a temporary file first, which is then renamed over the old file in one step. A reader never sees a half-written file.
 - The state file format is a public contract (D0011).
 - Phase 1 runs steps one after another (SKILL-BUILD), so a simple lock is enough. Many parallel writers, lock timeouts and stale-lock recovery are Phase 2.
-- Guards that need other parts of specone are in other specs: approval, clearing the approval on a move to `po_review`, and the forced override in CLI-APPROVE (AC01, AC02, AC04); the plan, red-before-green and done guards in CLI-WORKFLOW (AC03, AC05); open review blockers in CLI-FINDINGS-AC03.
+- Guards that need other parts of specone are in other specs: approval, clearing the approval on a move to `spec_review`, and the forced override in CLI-APPROVE (AC01, AC02, AC04); the plan, red-before-green and done guards in CLI-WORKFLOW (AC03, AC05); open review blockers in CLI-FINDINGS-AC03.
 
 ## Glossary
 
@@ -104,3 +104,4 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section D.3, security recheck round 3): AC02 masks secret values in the question and move notes.
 - 2026-12-04: AC01 refused moves name the command for the first allowed state (accepted follow-up item 6).
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): Constraints, the state file is `<spec folder>/state.json`; its lock stays in the local `.specone/state/` folder.
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

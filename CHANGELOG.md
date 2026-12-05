@@ -10,7 +10,29 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
+### Changed
+
+- **Breaking:** the spec state `po_review` is now `spec_review`, and the
+  metrics kind `po_finding` and the option `--po-finding` are now
+  `spec_finding` and `--spec-finding` (D0048). Run `specone init` once in
+  each project: it updates old `state.json` and `metrics.json` files and
+  lists them under `migrated` (CLI-INIT-AC07). Until then, `specone next`
+  says specone was upgraded and asks for `specone init` (CLI-CONTEXT-AC03).
+- `/specone:fix`: after "bug not reproduced" it names the evidence that
+  would reproduce the bug (the exact request, logs, data without secrets,
+  the version that ran) (SKILL-FIX-AC03).
+- README: the Stability section is now a short Versions section.
+
+### Added
+
+- `docs/contract.md`: what semver covers. `docs/troubleshooting.md`:
+  common setup and upgrade problems.
+
 ### Fixed
+
+- `make mass` no longer waits on an open terminal input.
 
 - A/B security task `shop-api-fastapi-py/03-order-access`: its hidden tests
   create the product as a signed-in user, so a fix that also guards

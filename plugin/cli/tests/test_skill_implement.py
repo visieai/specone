@@ -278,7 +278,7 @@ class ImplementCase(ProjectCase):
             lane: The lane to set first.
         """
         self.run_json(proj, "lane", spec_id, lane)
-        self.run_json(proj, "state", "set", spec_id, "po_review", "--by", "eval")
+        self.run_json(proj, "state", "set", spec_id, "spec_review", "--by", "eval")
         self.run_json(proj, "approve", spec_id, "--by", "eval")
         pipeline = list(STATES[: STATES.index("done") + 1])
         for step in pipeline[pipeline.index("approved") + 1 : pipeline.index(state) + 1]:

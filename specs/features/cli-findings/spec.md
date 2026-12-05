@@ -48,7 +48,7 @@ while a blocker finding is still open.
 
 - **Given** open blocker findings
 - **When** the spec is moved from `reviewing` to `verifying`, a quick-lane spec from `implementing` to `verifying`, or any spec to `done`
-- **Then** the move exits 1 and lists the open blocker IDs; after `specone findings waive <id> <finding> --by <name> --reason <text>` the finding records the name, reason and date and no longer blocks; when a review was recorded for the spec (`specone findings add` also notes it in the spec's state file) but `review.sarif` is missing, each of these moves exits 1 with "review.sarif is missing; run the review again"; open major findings refuse the move to `done` with the forceable refusal `open_majors` until fixed, accepted (`specone findings accept`) or waived; and moves from `reviewing` back to `implementing` or `po_review` are never refused because of findings
+- **Then** the move exits 1 and lists the open blocker IDs; after `specone findings waive <id> <finding> --by <name> --reason <text>` the finding records the name, reason and date and no longer blocks; when a review was recorded for the spec (`specone findings add` also notes it in the spec's state file) but `review.sarif` is missing, each of these moves exits 1 with "review.sarif is missing; run the review again"; open major findings refuse the move to `done` with the forceable refusal `open_majors` until fixed, accepted (`specone findings accept`) or waived; and moves from `reviewing` back to `implementing` or `spec_review` are never refused because of findings
 
 ### CLI-FINDINGS-AC04: Generic secret assignments masked
 
@@ -94,3 +94,4 @@ while a blocker finding is still open.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section D1, recheck round 2 B3): AC05 also leaves caches out of a task's `changed_files`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.3, recheck round 2): AC01 refuses a finding whose file does not exist (neither in the working tree nor in git) or whose line is past the end of the file.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.3, C.5 and C.6, recheck round 3): AC01 a folder or a file only on another branch is not a real file; AC03 open majors refuse done (forceable); AC05 task reviews are recorded in `last_review.task_reviews` and checked when leaving `implementing`.
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

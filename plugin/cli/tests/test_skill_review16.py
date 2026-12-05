@@ -27,7 +27,7 @@ QUOTE_RULE = (
     "Free text in a command (the user's words, a bug report, a question, an "
     "agent's notes) never goes on the command line. Give the option the value "
     "`-` and pass the text on stdin with a quoted heredoc, inside which nothing "
-    "runs (`--note`, `--question`, `--po-finding`, `--title`, `--reason` and "
+    "runs (`--note`, `--question`, `--spec-finding`, `--title`, `--reason` and "
     "`--summary`; one `-` per command)"
 )
 HEREDOC = "- --json <<'EOF'"
@@ -253,7 +253,7 @@ class QuotingTest(unittest.TestCase):
         # example puts free text (an agent's notes, a name) inline in double quotes;
         # only closed placeholders (finding IDs, check names, an AC ID or file:line) may.
         inline = re.compile(
-            r'--(?:note|question|po-finding|title|reason|summary)\s+"[^"]*?(<[^>]*>)', re.S
+            r'--(?:note|question|spec-finding|title|reason|summary)\s+"[^"]*?(<[^>]*>)', re.S
         )
         allowed = {"<ids>", "<check>", "<AC ID or file:line>"}
         plugin = Path(__file__).resolve().parents[2]

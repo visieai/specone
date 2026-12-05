@@ -188,8 +188,8 @@ class BrokenHistoryTest(HardeningCase):
         history: list[Any] = [
             {"to": "draft", "at": "2026-12-01T09:00:00Z"},
             "not a dict",
-            {"to": "po_review", "at": "2026-12-01T09:00:00"},  # naive time
-            {"to": "po_review", "at": "2026-12-01T09:10:00Z"},
+            {"to": "spec_review", "at": "2026-12-01T09:00:00"},  # naive time
+            {"to": "spec_review", "at": "2026-12-01T09:10:00Z"},
         ]
         self.assertEqual(seconds_per_state(history), {"draft": 600.0})
         root = self.project()
@@ -286,5 +286,5 @@ class RuntimeDirTest(HardeningCase):
         state = root / ".specone/state"
         state.mkdir(parents=True, exist_ok=True)
         (state / f"{SPEC}.json.lock").symlink_to(outside / "planted")
-        self.cli(root, "state", "set", SPEC, "po_review", "--by", "x")
+        self.cli(root, "state", "set", SPEC, "spec_review", "--by", "x")
         self.assertFalse((outside / "planted").exists())

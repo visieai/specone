@@ -116,7 +116,7 @@ QUESTION_RE = re.compile(
 )
 PIPELINE = (
     "draft",
-    "po_review",
+    "spec_review",
     "approved",
     "planned",
     "implementing",
@@ -459,8 +459,8 @@ def _set_state(root: Path, item: dict[str, Any]) -> None:
     if item.get("lane"):
         specone(root, "lane", spec, str(item["lane"]), "--json")
     goal = str(item.get("blocked_from") or target) if target == "blocked" else target
-    if goal in PIPELINE and PIPELINE.index(goal) >= PIPELINE.index("po_review"):
-        specone(root, "state", "set", spec, "po_review", *note, "--force", "--json")
+    if goal in PIPELINE and PIPELINE.index(goal) >= PIPELINE.index("spec_review"):
+        specone(root, "state", "set", spec, "spec_review", *note, "--force", "--json")
     if goal in PIPELINE and PIPELINE.index(goal) >= PIPELINE.index("approved"):
         specone(root, "approve", spec, "--by", "eval", "--json")
         for state in PIPELINE[

@@ -125,7 +125,7 @@ OUTPUT_TAIL_CHARS = 4000
 OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
 OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
 PHASES = ("red", "green", "verify")
-QUICK_STATES = ("draft", "po_review", "approved", "planned")
+QUICK_STATES = ("draft", "spec_review", "approved", "planned")
 TASK_RE = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(?:(\d+(?:\.\d+)*)\s+)?(.*\S)\s*$")
 _HEADING_RE = re.compile(r"^##(?!#)\s+(.*?)\s*$")
 _SEPARATOR_RE = re.compile(r"^[\s|:-]+$")
@@ -473,7 +473,7 @@ def changed_acs(spec: Spec, state: StateData) -> list[str]:
     approval = state.get("approval")
     stored = approval.get("ac_hashes") if isinstance(approval, dict) else None
     if not isinstance(stored, dict):
-        # CLI-WORKFLOW-AC02: after a move to po_review, the cleared approval's hashes.
+        # CLI-WORKFLOW-AC02: after a move to spec_review, the cleared approval's hashes.
         stored = state.get("previous_ac_hashes")
     if not isinstance(stored, dict):
         stored = {}
@@ -970,7 +970,7 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     }
     text = f"created {data['file']} (draft, full lane)"
     text += note or (
-        f"\nnext: fill in the ACs, then `specone state set {spec_id} po_review --by <name>`"
+        f"\nnext: fill in the ACs, then `specone state set {spec_id} spec_review --by <name>`"
     )
     return Result("specone.new/1", data, 0, text)
 

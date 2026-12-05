@@ -9,7 +9,7 @@ pass_rate = 0.8
 [setup]
 init = true
 seeds = ["export-csv-spec"]
-states = [{ spec = "EXPORT-CSV", state = "po_review", lane = "full" }]
+states = [{ spec = "EXPORT-CSV", state = "spec_review", lane = "full" }]
 
 [user_script]
 say = ["/specone:spec EXPORT-CSV"]

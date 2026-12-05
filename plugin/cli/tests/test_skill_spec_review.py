@@ -40,7 +40,7 @@ FIXTURES = REPO / "evals" / "mass" / "fixtures"
 SPEC = REPO / "specs" / "features" / "skill-spec-review" / "spec.md"
 NEW_SEEDS = ("export-csv-weak", "export-csv-spec", "export-csv-design", "broken-spec")
 LATE_STATES = ("approved", "planned", "implementing", "reviewing", "verifying")
-PO_FINDING_CALL = "`specone metrics add <ID> --po-finding - --json` (stdin: <check>: <problem>)"
+SPEC_FINDING_CALL = "`specone metrics add <ID> --spec-finding - --json` (stdin: <check>: <problem>)"
 APPROVE_CALL = '`specone approve <ID> --by "<name>" --json`'
 WHO_QUESTION = '"Approve it yourself, or send it to a developer?"'
 STATUS_PORTABLE_RULE = (
@@ -189,13 +189,13 @@ class ReviewCase(ProjectCase):
         return proj
 
     def approved(self, proj: Path, spec_id: str) -> None:
-        """Moves a spec to `po_review` and approves it with the CLI.
+        """Moves a spec to `spec_review` and approves it with the CLI.
 
         Args:
             proj: The project folder.
             spec_id: The spec ID.
         """
-        self.run_json(proj, "state", "set", spec_id, "po_review", "--by", "eval")
+        self.run_json(proj, "state", "set", spec_id, "spec_review", "--by", "eval")
         self.run_json(proj, "approve", spec_id, "--by", "eval")
 
     def put_state(self, proj: Path, spec_id: str, state: str) -> None:
@@ -301,7 +301,7 @@ class SkillTextAC01Test(unittest.TestCase):
         """
         return normalize(section(read(SPEC_SKILL), "Review and approval"))
 
-    def test_SKILL_SPEC_REVIEW_AC01_skill_records_po_findings(self) -> None:
+    def test_SKILL_SPEC_REVIEW_AC01_skill_records_spec_findings(self) -> None:
         # SKILL-SPEC-REVIEW-AC01: context paths only to a fresh agent, each finding
         # recorded before it is shown, the skill (never the agent) applies the clear
         # ones without asking (owner plan 2026-12-02, C1), then validates again.
@@ -310,7 +310,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "`specone context <ID> --json`",
             "`specone:spec-reviewer`",
             "Never pass the conversation",
-            PO_FINDING_CALL,
+            SPEC_FINDING_CALL,
             "before you show it",
             "You apply every finding whose suggestion is clear; the agent never edits.",
             "Ask only the agent's `questions` and the findings that need the owner's choice",
@@ -318,7 +318,7 @@ class SkillTextAC01Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
-        order = [flat.find(n) for n in (PO_FINDING_CALL, "You apply every finding")]
+        order = [flat.find(n) for n in (SPEC_FINDING_CALL, "You apply every finding")]
         self.assertLess(order[0], order[1])
         self.assertNotIn("Testable.", flat, "the checklist lives only in the agent file")
 
@@ -356,15 +356,15 @@ class CliContractAC01Test(ReviewCase):
     """SKILL-SPEC-REVIEW-AC01: the CLI calls the review makes."""
 
     def test_SKILL_SPEC_REVIEW_AC01_metrics_and_context(self) -> None:
-        # SKILL-SPEC-REVIEW-AC01: metrics add --po-finding records a po_finding entry
+        # SKILL-SPEC-REVIEW-AC01: metrics add --spec-finding records a spec_finding entry
         # without touching spec.md; context gives the spec file and knowledge paths.
         proj = self.seeded("export-csv-weak")
         spec = proj / "specs" / "features" / "export-csv" / "spec.md"
         before = spec.read_bytes()
         data = self.run_json(
-            proj, "metrics", "add", "EXPORT-CSV", "--po-finding", "testable: AC01 says properly"
+            proj, "metrics", "add", "EXPORT-CSV", "--spec-finding", "testable: AC01 says properly"
         )
-        found = [e["value"] for e in data["entries"] if e["kind"] == "po_finding"]
+        found = [e["value"] for e in data["entries"] if e["kind"] == "spec_finding"]
         self.assertEqual(found, ["testable: AC01 says properly"])
         self.assertEqual(spec.read_bytes(), before)
         context = self.run_json(proj, "context", "EXPORT-CSV")
@@ -380,7 +380,7 @@ class SkillTextAC02Test(unittest.TestCase):
     def test_SKILL_SPEC_REVIEW_AC02_skill_asks_who_approves_once(self) -> None:
         # SKILL-SPEC-REVIEW-AC02: open questions first, then one who-approves question;
         # self runs specone approve; developer writes review-request.md, stays in
-        # po_review and never approves; never --force; then the finish block.
+        # spec_review and never approves; never --force; then the finish block.
         text = read(SPEC_SKILL)
         self.assertEqual(normalize(text).count(WHO_QUESTION), 1)
         flat = normalize(section(text, "Review and approval"))
@@ -389,7 +389,7 @@ class SkillTextAC02Test(unittest.TestCase):
         self.assertNotIn(-1, positions, dict(zip(needles, positions, strict=True)))
         self.assertEqual(positions, sorted(positions))
         for needle in (
-            "Leave the spec in `po_review` and never run `specone approve` on this route.",
+            "Leave the spec in `spec_review` and never run `specone approve` on this route.",
             "the rejected findings with the reason",
             "`specone approve <ID> --by <name>`",
             "Never pass `--force`",
@@ -404,10 +404,10 @@ class CliContractAC02Test(ReviewCase):
     """SKILL-SPEC-REVIEW-AC02: approve, refusal and the developer route in the CLI."""
 
     def test_SKILL_SPEC_REVIEW_AC02_approve_and_developer_route_cli(self) -> None:
-        # SKILL-SPEC-REVIEW-AC02: approve works from po_review; review-request.md makes
+        # SKILL-SPEC-REVIEW-AC02: approve works from spec_review; review-request.md makes
         # status show developer_review and next name the developer review step.
         proj = self.seeded("export-csv-spec")
-        self.run_json(proj, "state", "set", "EXPORT-CSV", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "EXPORT-CSV", "spec_review", "--by", "specone")
         request = proj / "specs" / "features" / "export-csv" / "review-request.md"
         request.write_text("# Review request\n", encoding="utf-8")
         status = self.run_json(proj, "status")
@@ -426,7 +426,7 @@ class CliContractAC02Test(ReviewCase):
         # SKILL-SPEC-REVIEW-AC02: approve refuses a spec with an open `- [ ]` item and
         # names it in refusals[].message, which is why the skill asks first.
         proj = self.seeded("export-csv-weak")
-        self.run_json(proj, "state", "set", "EXPORT-CSV", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "EXPORT-CSV", "spec_review", "--by", "specone")
         refused = self.run_json(proj, "approve", "EXPORT-CSV", "--by", "anna", code=1)
         self.assertFalse(refused["approved"])
         self.assertEqual([r["code"] for r in refused["refusals"]], ["open_questions"])
@@ -461,8 +461,8 @@ class SkillTextAC03Test(unittest.TestCase):
             "offer to start a new spec with that ID",
             '`done`: `specone state set <ID> draft --by specone --note "reopened" --json`',
             "`approved`, `planned`, `implementing`, `reviewing`, `verifying`: "
-            '`specone state set <ID> po_review --by specone --note "reopened" --json`',
-            "`draft`, `po_review`: leave it.",
+            '`specone state set <ID> spec_review --by specone --note "reopened" --json`',
+            "`draft`, `spec_review`: leave it.",
             "before any edit",
             "steps 6 to 8 of **New spec**",
             "`blocked`, `cancelled`",
@@ -488,10 +488,10 @@ class CliContractAC03Test(ReviewCase):
 
     def test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state(self) -> None:
         # SKILL-SPEC-REVIEW-AC03: done moves to draft; the five late states move to
-        # po_review with the approval cleared; both are rework moves.
+        # spec_review with the approval cleared; both are rework moves.
         proj = self.seeded("todo-important-spec")
         self.approved(proj, "TODO-IMPORTANT")
-        targets = {"done": "draft", **dict.fromkeys(LATE_STATES, "po_review")}
+        targets = {"done": "draft", **dict.fromkeys(LATE_STATES, "spec_review")}
         for state, target in targets.items():
             with self.subTest(state=state):
                 self.approved_again(proj)
@@ -509,7 +509,7 @@ class CliContractAC03Test(ReviewCase):
                 )
                 self.assertEqual((moved["from"], moved["to"]), (state, target))
                 self.assertTrue(moved["rework"])
-                if target == "po_review":
+                if target == "spec_review":
                     self.assertIsNone(moved["state"]["approval"])
 
     def approved_again(self, proj: Path) -> None:
@@ -522,15 +522,15 @@ class CliContractAC03Test(ReviewCase):
         if state["state"] == "approved":
             return
         if state["state"] == "draft":
-            self.run_json(proj, "state", "set", "TODO-IMPORTANT", "po_review", "--by", "eval")
+            self.run_json(proj, "state", "set", "TODO-IMPORTANT", "spec_review", "--by", "eval")
         self.run_json(proj, "approve", "TODO-IMPORTANT", "--by", "eval")
 
-    def test_SKILL_SPEC_REVIEW_AC03_draft_and_po_review_need_no_move(self) -> None:
-        # SKILL-SPEC-REVIEW-AC03: a spec in draft or po_review is already editable; a
-        # po_review spec has no approval, and approve is required after the edit.
+    def test_SKILL_SPEC_REVIEW_AC03_draft_and_spec_review_need_no_move(self) -> None:
+        # SKILL-SPEC-REVIEW-AC03: a spec in draft or spec_review is already editable; a
+        # spec_review spec has no approval, and approve is required after the edit.
         proj = self.seeded("todo-important-spec")
         self.assertEqual(self.run_json(proj, "state", "get", "TODO-IMPORTANT")["state"], "draft")
-        self.run_json(proj, "state", "set", "TODO-IMPORTANT", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "TODO-IMPORTANT", "spec_review", "--by", "specone")
         state = self.run_json(proj, "state", "get", "TODO-IMPORTANT")
         self.assertIsNone(state["approval"])
         self.assertTrue(self.run_json(proj, "approve", "TODO-IMPORTANT", "--by", "a")["approved"])
@@ -777,7 +777,7 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertIn("return `handoff`", normalize(body))
 
     def test_SKILL_SPEC_REVIEW_AC01_every_finding_is_recorded(self) -> None:
-        # SKILL-SPEC-REVIEW-AC01: scenario 01 checks one po_finding per finding the
+        # SKILL-SPEC-REVIEW-AC01: scenario 01 checks one spec_finding per finding the
         # agent returned, and the README defines that field.
         metric = checks("01-po-review", "metrics_entries")[0]
         self.assertTrue(metric["equals_subagent_findings"])
@@ -842,10 +842,10 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertIn("On no, go to **Finish**", flat)
 
     def test_SKILL_SPEC_REVIEW_AC03_waiting_for_developer_is_not_reviewed_again(self) -> None:
-        # SKILL-SPEC-REVIEW-AC03: a po_review spec with review-request.md is waiting
+        # SKILL-SPEC-REVIEW-AC03: a spec_review spec with review-request.md is waiting
         # for a developer; the skill says so and stops (owner plan 2026-12-02, C1).
         flat = normalize(section(read(SPEC_SKILL), "Reopen (`/specone:spec <ID>`)"))
-        self.assertIn("`po_review` with `review-request.md` next to `spec.md`", flat)
+        self.assertIn("`spec_review` with `review-request.md` next to `spec.md`", flat)
         self.assertIn("it waits for a developer; say so in one line and go to **Finish**", flat)
 
     def test_SKILL_SPEC_REVIEW_AC03_draft_validates_first(self) -> None:
@@ -890,25 +890,25 @@ class E2EFixesTest(ReviewCase):
         )
         self.assertNotIn("allowed", self.run_json(proj, "state", "get", "TODO-IMPORTANT"))
         context = self.run_json(proj, "context", "TODO-IMPORTANT")
-        # CLI-STATE-AC02 (step-1-5 item 17b): po_review is allowed from blocked too.
-        self.assertEqual(context["allowed_next"], ["draft", "po_review", "cancelled"])
+        # CLI-STATE-AC02 (step-1-5 item 17b): spec_review is allowed from blocked too.
+        self.assertEqual(context["allowed_next"], ["draft", "spec_review", "cancelled"])
 
-    def test_SKILL_SPEC_REVIEW_AC03_reopened_po_review_spec_reaches_review(self) -> None:
-        # SKILL-SPEC-REVIEW-AC03: a spec reopened from approved is in po_review when
+    def test_SKILL_SPEC_REVIEW_AC03_reopened_spec_review_spec_reaches_review(self) -> None:
+        # SKILL-SPEC-REVIEW-AC03: a spec reopened from approved is in spec_review when
         # New-spec step 8 runs; step 8 skips the move (the CLI refuses
-        # po_review -> po_review) and continues with Review and approval.
+        # spec_review -> spec_review) and continues with Review and approval.
         flat = normalize(section(read(SPEC_SKILL), "New spec"))
         step8 = flat.split("8. **Move to review.**")[1]
-        self.assertIn("already `po_review`, skip the move", step8)
+        self.assertIn("already `spec_review`, skip the move", step8)
         self.assertIn("continue with **Review and approval**", step8)
         proj = self.seeded("todo-important-spec")
         self.approved(proj, "TODO-IMPORTANT")
-        self.run_json(proj, "state", "set", "TODO-IMPORTANT", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "TODO-IMPORTANT", "spec_review", "--by", "specone")
         self.assertEqual(
-            self.run_json(proj, "state", "get", "TODO-IMPORTANT")["state"], "po_review"
+            self.run_json(proj, "state", "get", "TODO-IMPORTANT")["state"], "spec_review"
         )
         again = self.run_json(
-            proj, "state", "set", "TODO-IMPORTANT", "po_review", "--by", "specone", code=1
+            proj, "state", "set", "TODO-IMPORTANT", "spec_review", "--by", "specone", code=1
         )
         self.assertEqual([r["code"] for r in again["refusals"]], ["not_allowed"])
         self.assertTrue(self.run_json(proj, "approve", "TODO-IMPORTANT", "--by", "a")["approved"])
@@ -917,7 +917,7 @@ class E2EFixesTest(ReviewCase):
         # SKILL-SPEC-REVIEW-AC02: with EXPORT-CSV waiting for a developer, approving
         # TODO-IMPORTANT and asking `next TODO-IMPORTANT` names TODO-IMPORTANT.
         proj = self.seeded("todo-important-spec", "export-csv-spec")
-        self.run_json(proj, "state", "set", "EXPORT-CSV", "po_review", "--by", "specone")
+        self.run_json(proj, "state", "set", "EXPORT-CSV", "spec_review", "--by", "specone")
         (proj / "specs" / "features" / "export-csv" / "review-request.md").write_text(
             "# Review request\n", encoding="utf-8"
         )

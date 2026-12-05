@@ -44,6 +44,7 @@ from specone.trace import (
     is_test_file,
     scan_tests,
 )
+from specone.upgrade import migrate
 from specone.workflow import (
     Design,
     Task,
@@ -690,12 +691,12 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     spec_command = f"{skill_ref(project, 'spec')} {spec_id}"
     build = spec_command  # owner plan 2026-12-02 (B.3): spec resumes
     approve = f"specone approve {spec_id} --by <name>"
-    to_review = f"specone state set {spec_id} po_review --by <name>"
+    to_review = f"specone state set {spec_id} spec_review --by <name>"
     if current == "blocked":
         question = state.get("question") or "no question recorded"
         back = state.get("blocked_from") or "<state>"
-        if is_stale(spec, state) and back not in ("draft", "po_review"):
-            back = "po_review"  # CLI-APPROVE-AC02: a stale approval returns through review
+        if is_stale(spec, state) and back not in ("draft", "spec_review"):
+            back = "spec_review"  # CLI-APPROVE-AC02: a stale approval returns through review
         return _step(
             spec_id,
             "answer blocked question",
@@ -713,7 +714,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 build,
                 f"specone findings waive {spec_id} {blockers[0]} --by <name> --reason <text>",
             )
-    if current not in ("po_review", "draft", "cancelled") and is_stale(spec, state):
+    if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
         changed = ", ".join(changed_acs(spec, state)) or "the ACs"
         if current == "done":
             # CLI-STATE-AC02: done allows only draft, which the stale guard refuses.
@@ -729,7 +730,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             f"{changed} changed after approval; the spec must be approved again",
             to_review,
         )
-    if current == "po_review":
+    if current == "spec_review":
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,
@@ -827,6 +828,16 @@ def next_for_project(project: Project) -> dict[str, Any]:
         The `specone.next/1` payload fields.
     """
     specs, _failures = load_specs(project)
+    old = migrate(project, write=False, specs=specs)
+    if old:  # CLI-CONTEXT-AC03, CLI-INIT-AC07: records from before 0.6
+        return _step(
+            None,
+            "init",
+            f"specone was upgraded: {len(old)} spec record(s) still use names from "
+            "before 0.6; run `specone init` to update them",
+            skill_ref(project, "init"),
+            "specone init",
+        )
     own = [
         s
         for s in specs

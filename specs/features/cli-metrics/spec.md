@@ -19,7 +19,7 @@ specone counts a few things per spec so the team can see how well the process wo
 ## Users and scenarios
 
 - The spec skill asks the user a question and records it with `specone metrics add PWRESET --question "Who can reset a password?"`.
-- The spec review records each finding with `specone metrics add PWRESET --po-finding <text>`.
+- The spec review records each finding with `specone metrics add PWRESET --spec-finding <text>`.
 - The build flow of `/specone:spec` finishes a step and records the token use the host reported.
 - The done step runs `specone metrics record PWRESET` to write the summary.
 
@@ -33,8 +33,8 @@ specone counts a few things per spec so the team can see how well the process wo
 ### CLI-METRICS-AC01: Add an entry
 
 - **Given** an existing spec
-- **When** `specone metrics add <id> --question <text>`, `specone metrics add <id> --po-finding <text>` or `specone metrics add <id> --tokens <n> --step <step>` runs
-- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `<spec folder>/metrics.json`, creating the file if needed; none of `--question`, `--po-finding` or `--tokens`, more than one of them, or `--tokens` that is not a whole number of 0 or more, is a usage error (exit 2); and an unknown ID exits 1 and nothing is written
+- **When** `specone metrics add <id> --question <text>`, `specone metrics add <id> --spec-finding <text>` or `specone metrics add <id> --tokens <n> --step <step>` runs
+- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `<spec folder>/metrics.json`, creating the file if needed; none of `--question`, `--spec-finding` or `--tokens`, more than one of them, or `--tokens` that is not a whole number of 0 or more, is a usage error (exit 2); and an unknown ID exits 1 and nothing is written
 
 ### CLI-METRICS-AC02: Record the summary
 
@@ -70,3 +70,4 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC01, AC02 and Constraints, the metrics file is `<spec folder>/metrics.json`.
 - 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

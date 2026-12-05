@@ -177,6 +177,7 @@ def command_names(cli_src: Path = CLI_SRC) -> list[str]:
     proc = subprocess.run(  # noqa: S603 (fixed argv, no shell)
         [sys.executable, "-P", "-c", code],
         capture_output=True,
+        stdin=subprocess.DEVNULL,
         text=True,
         timeout=TIMEOUT_S,
         env=_env(cli_src),
@@ -209,6 +210,7 @@ def run_specone(project: Path, argv: Sequence[str], fixture: str, cli_src: Path 
             cmd,
             cwd=project,
             capture_output=True,
+            stdin=subprocess.DEVNULL,  # never wait on the caller's input
             text=True,
             timeout=TIMEOUT_S,
             env=_env(cli_src),
