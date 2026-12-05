@@ -83,13 +83,20 @@ Release notes for the record:
 
 **v0.5 in progress (2026-12-05; the owner accepted
 `docs/proposals/2026-12-05-fewer-agent-calls.md` and asked the lead to
-finish v0.5).** Scope, lowest risk first: item 0 leaner specs (drafting
-rule and spec-reviewer folding rule; done), item 4 smaller context per
-agent, item 5 a model per agent, item 1 combined review lenses in the quick
-lane; then one lean measurement (the current release against the changed
-version, the same six A/B tasks, side B, one run each) and the v0.5.0
-release. Items 2, 3 and 6 come later. The A/B runner now refuses to score
-runs that ended in an agent error.
+finish v0.5).** Built and merged to `main` (PR #21, D0047): item 0 leaner
+specs (SKILL-SPEC-AC04, SKILL-SPEC-REVIEW-AC01), item 5 `[models] light`
+(default `sonnet`) for the spec review and the knowledge step, item 4
+`specone context --role review` (CLI-CONTEXT-AC08), item 1 one quick-lane
+reviewer for both lenses with the second pass for blockers and majors
+(SKILL-REVIEW-AC01). The A/B runner refuses to score runs that ended in an
+agent error. Items 2, 3 and 6 come later.
+- **Next:** the lean measurement is running (v0.4.0 against the merged
+  candidate, the same six A/B tasks, side B, one run each, same runner).
+  If its gates hold (proposal, "Measure before release"), release v0.5.0;
+  if one fails, stop and repeat that task three times on both versions.
+  If quality drops, set `light` back to `inherit` before the release.
+- Local note: `make mass` needs stdin closed (`make mass < /dev/null`) when
+  run from a shell whose stdin stays open; the guard calls wait on it.
 
 **Section I progress (2026-12-05):**
 - Steps 1, 2 and 5 done; step 3 done as a lean pilot (above).
