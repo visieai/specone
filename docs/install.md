@@ -211,6 +211,25 @@ specone can prove the output of these tools without changing their files.
   `specone validate --require-tests`, in CI and in `/specone:status`.
   The plugin stays quiet without Superpowers.
 
+## Secret files
+
+specone keeps agents away from secret files: `.env` and `.env.*`, keys
+(`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`),
+`credentials*`, `.npmrc`, `.netrc` and `.pypirc`. Every skill says never to
+open them, and in Claude Code this is enforced:
+
+- **The plugin's hook** refuses any Read, Edit, Write, Grep, Glob or Bash
+  call that names one of these files, in the main session and in subagents.
+  Claude is told why and asks you to handle the file yourself.
+- **`specone init`** adds matching `Read(...)` and `Edit(...)` deny rules to
+  `.claude/settings.json` when the project uses Claude Code (`--tools claude`
+  or an existing `.claude/` folder). Your other settings are kept.
+
+This is not airtight: a script that opens the file itself, or a search over
+a whole folder, is not caught. For a hard boundary use Claude Code's
+sandbox. Other AI tools have their own controls (for example GitHub Copilot's
+content exclusion); specone's rule there is the instruction in each skill.
+
 ## Network use
 
 `specone audit` is the only command that uses the network. It sends

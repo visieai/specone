@@ -162,7 +162,7 @@ class ToolItem:
 
 
 SKILL_FOLDERS: frozenset[str] = frozenset(t.folder for t in TOOLS)
-INIT_ROOT_FILES = frozenset({"AGENTS.md"})
+INIT_ROOT_FILES = frozenset({"AGENTS.md", ".claude/settings.json"})
 # Caches and installed packages a test or build run leaves behind (recheck
 # round 2 B3). A project without a .gitignore for them still must not count
 # them as feature files.

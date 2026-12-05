@@ -108,8 +108,9 @@ def _build() -> tuple[argparse.ArgumentParser, Subparsers]:
         prog="specone",
         description="Feature-spec driven development for AI coding agents.",
         epilog=(
-            "getting started: run `/specone:spec <idea>` in your AI tool (it sets "
-            "specone up on first use); `specone next` shows the next step"
+            "getting started: run `/specone:spec <idea>` in Claude Code, or the skill "
+            "`specone-spec <idea>` in other AI tools (it sets specone up on first use); "
+            "`specone next` shows the next step"
         ),
         parents=[global_flags()],
     )
@@ -207,6 +208,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         The process exit code.
     """
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw == ["guard"]:
+        # The PreToolUse hook (SECRET-GUARD-AC03): no project loading, so a broken
+        # config can never become exit 2, which Claude Code reads as "block".
+        from specone.guard import hook_main
+
+        return hook_main(sys.stdin, sys.stdout)
     want_json = _wants_json(raw)
     try:
         parser = build_parser()

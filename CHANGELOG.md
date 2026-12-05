@@ -10,6 +10,13 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- Secret files are enforced in Claude Code, not only by instruction: the
+  plugin's PreToolUse hook (`specone guard`) refuses tool calls on `.env`,
+  keys and credentials files, in subagents too, and `specone init` adds the
+  same deny rules to `.claude/settings.json` (SECRET-GUARD).
+
 ### Fixed
 
 - `/specone:security` changes only what each picked finding needs; it no

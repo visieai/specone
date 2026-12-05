@@ -150,7 +150,8 @@
               "knowledge_mode_invalid",
               "skills_conflict",
               "speckit_found",
-              "symlinks_disabled"
+              "symlinks_disabled",
+              "claude_settings_invalid"
             ]
           },
           "app": {

@@ -2073,5 +2073,61 @@ class LocalStateFolderTests(InitTestCase):
             self.assertFalse((root / ".specone/metrics").exists())
 
 
+class ClaudeDenyRulesTests(InitTestCase):
+    """SECRET-GUARD-AC04: init adds the secret deny rules for Claude Code."""
+
+    def project(self, tmp: Path) -> Path:
+        return write_files(tmp / "proj", {"pyproject.toml": '[project]\nname = "p"\n'})
+
+    def deny(self, root: Path) -> list[str]:
+        data = json.loads((root / ".claude/settings.json").read_text(encoding="utf-8"))
+        rules: list[str] = data["permissions"]["deny"]
+        return rules
+
+    def test_SECRET_GUARD_AC04_tools_claude_writes_read_and_edit_rules(self) -> None:
+        from specone.secrets import DENYLIST
+
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            payload = self.init_ok(root, "--tools", "claude")
+            rules = self.deny(root)
+            for pattern in DENYLIST:
+                self.assertIn(f"Read({pattern})", rules)
+                self.assertIn(f"Edit({pattern})", rules)
+            self.assertIn(".claude/settings.json", payload["created"])
+            again = self.init_ok(root, "--tools", "claude")
+            self.assertNotIn(".claude/settings.json", again["created"] + again["updated"])
+
+    def test_SECRET_GUARD_AC04_existing_settings_are_kept(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            mine = {
+                "model": "x",
+                "permissions": {"deny": ["Bash(rm:*)"], "allow": ["Read(src/**)"]},
+            }
+            write_files(root, {".claude/settings.json": json.dumps(mine)})
+            payload = self.init_ok(root)
+            data = json.loads((root / ".claude/settings.json").read_text(encoding="utf-8"))
+            self.assertEqual(data["model"], "x")
+            self.assertEqual(data["permissions"]["allow"], ["Read(src/**)"])
+            self.assertEqual(data["permissions"]["deny"][0], "Bash(rm:*)")
+            self.assertIn("Read(.env)", data["permissions"]["deny"])
+            self.assertIn(".claude/settings.json", payload["updated"])
+
+    def test_SECRET_GUARD_AC04_invalid_settings_left_alone(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            write_files(root, {".claude/settings.json": "{not json"})
+            payload = self.init_ok(root)
+            self.assertEqual((root / ".claude/settings.json").read_text(), "{not json")
+            self.assertIn("claude_settings_invalid", [w["code"] for w in payload["warnings"]])
+
+    def test_SECRET_GUARD_AC04_no_claude_no_file(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            self.init_ok(root, "--tools", "codex")
+            self.assertFalse((root / ".claude/settings.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
