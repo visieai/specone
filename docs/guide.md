@@ -25,6 +25,56 @@ recommended answer), then approve the ACs. That is your main job: the ACs
 are the contract. Bugs go to `/specone:fix <bug>`. When lost, run
 `/specone:status` or `/specone:help`.
 
+## In a team: someone else approves the spec, engineers build
+
+The standard split: whoever owns the requirement approves **what** (the
+ACs), and the engineering team builds **how** (plan, tests, code). The
+approver can be any other person on the team: a tech lead or any engineer,
+as with design docs and RFCs, or a product owner, as in Scrum and BDD.
+specone makes the split checkable: approved ACs are
+frozen by hash, and code cannot reach done until each AC has a test seen
+red, then green.
+
+A second approver is optional. The default, `[reviewers] spec =
+"self"`, lets the person who runs `/specone:spec` approve the ACs, after
+specone's product-owner agent has reviewed the draft. That fits a solo
+developer or a small team where the engineer decides what to build. Use
+the setup below when another person should confirm the ACs: the
+requirements come from someone else (a client, a PM), the team wants peer
+review of specs, as with code, or the feature is high risk (billing,
+security, customer data).
+
+**One-time setup**
+
+- In `.specone/config.toml`, set `[reviewers] spec = "developer"`. The spec
+  then waits for someone other than its author to approve it (the name
+  means "another person", not only a developer).
+- Add the [review Action](../review/README.md) to pull requests.
+
+**Per feature: two pull requests**
+
+1. **Spec PR.** Someone (an engineer, or the person who owns the
+   requirement) runs `/specone:spec <idea>`. The product-owner agent
+   reviews the draft first. The spec stops in `po_review` with a
+   `review-request.md` next to it. Commit the spec folder on a branch such
+   as `spec/<id>` and open a pull request.
+2. **Spec review.** A teammate who is not the author reviews the ACs in
+   the pull request, like any code review, and comments until they are
+   right. To approve, they run `specone approve <ID> --by "<name>"` (or the
+   author runs it with `--note "approved by <name> in PR #<n>"`) and commit
+   the changed `state.json`. Then the spec PR is merged.
+3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec
+   <ID>`. It builds on branch `specone/<id>`: plan, failing tests, code,
+   review, verify, knowledge, done. The engineer pushes and opens the pull
+   request with `pr.md` as its description.
+4. **Code review.** Engineers review the code. The review Action checks
+   that every AC is tested and that no approved AC changed. An AC changed
+   in the code PR is a `spec-drift` blocker until it is approved again.
+
+`--by` is not an identity check: anyone can type a name. The protection is
+the pull request review your team already uses, and the review Action,
+which never counts an approval made in a pull request from a fork.
+
 ## What the agent does
 
 After you approve, the run goes on by itself. It never asks "continue?".
