@@ -79,5 +79,5 @@ Every specone command must know which project it works on. A developer often run
 - 2026-11-30: Fixed cross-spec issues and trimmed (AC03 now tests the shared denylist module directly; added the list of commands that run without config; ACs unchanged at 3).
 - 2026-12-01: ACs approved by the product owner (akmamun) to start Phase 1.
 - 2026-12-01: Clarification from the Step 1.1 review added to Constraints (owner may object).
-- 2026-12-01: Added AC04 (git-aware walker) from the kothokai-website check; approved by the product owner.
+- 2026-12-01: Added AC04 (git-aware walker) from the pilot website check; approved by the product owner.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.

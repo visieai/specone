@@ -33,7 +33,7 @@ Unit tests check one case at a time. specone must also work on the many shapes r
 
 ### QA-MASS-AC01: Fixture matrix
 
-- **Given** fixture projects for each shape in D0022, listed by their real names in `evals/mass/fixtures/README.md` (one fixture may cover several shapes): Python with requirements only (pinned and unpinned), pyproject (PEP 621), Poetry, uv, Pipfile, a Dockerfile-only runtime (the kothokai-backend shape), FastAPI, Django and Flask; Node with npm, pnpm and yarn; a monorepo; and broken and empty manifests
+- **Given** fixture projects for each shape in D0022, listed by their real names in `evals/mass/fixtures/README.md` (one fixture may cover several shapes): Python with requirements only (pinned and unpinned), pyproject (PEP 621), Poetry, uv, Pipfile, a Dockerfile-only runtime (the pilot backend shape), FastAPI, Django and Flask; Node with npm, pnpm and yarn; a monorepo; and broken and empty manifests
 - **When** the fixture matrix runs in CI
 - **Then** every CLI command that exists in this version runs on every fixture; no run crashes (a Python traceback, or `--json` output that does not match its schema); and the run fails, naming the command and fixture, when a crash happens
 

@@ -138,7 +138,7 @@ working absolute launcher (breaks CLI-INIT-AC03).
   characters / 4 itself. Eval 05 checks it on a 500+ file fixture.
 - **Agent eval runner.** `evals/init/*.toml` need the agent runner
   (QA-MASS-AC04), which is not built. Without it, Step 1.4 can only run
-  the skill by hand on fixtures and the kothokai-backend pilot (open
+  the skill by hand on fixtures and the backend pilot (open
   question 3).
 - **Missing eval seeds.** The scenarios name seeds `app-with-docs`,
   `secret-files`, `edited-architecture` and `many-files`; `evals/seeds/`

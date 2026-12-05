@@ -1,7 +1,7 @@
 {
   "schema": "specone.mass-fixture/1",
   "fixture": "python-requirements-pinned",
-  "description": "kothokai-backend shape: only a pinned requirements.txt; Python version only in Dockerfile FROM python:3.14-slim.",
+  "description": "pilot backend shape: only a pinned requirements.txt; Python version only in Dockerfile FROM python:3.14-slim.",
   "covers": [
     "CLI-STACK-AC01",
     "CLI-STACK-AC02",

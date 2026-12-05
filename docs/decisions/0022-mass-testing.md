@@ -9,7 +9,7 @@ Besides unit tests, fspec is tested at scale in three ways:
 
 1. **Fixture matrix (CI).** Synthetic projects covering each supported shape:
    Python with requirements only (pinned and unpinned), pyproject (PEP 621),
-   Poetry, uv, Pipfile, Dockerfile-only runtime (kothokai-backend shape),
+   Poetry, uv, Pipfile, Dockerfile-only runtime (pilot backend shape),
    FastAPI, Django, Flask; Node with npm, pnpm and yarn; a monorepo; broken
    and empty manifests. Every CLI command runs on every fixture.
 2. **Real-world corpus (on demand, read-only).** `evals/corpus/` lists public

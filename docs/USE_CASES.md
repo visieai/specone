@@ -25,7 +25,7 @@ worked.
   real code with sources. Nothing invented.
 - **Done when:** you confirm the stack in one step, and agents stop using
   APIs that do not exist in your versions.
-- **Example:** kothokai-backend → `backend-api`, Python 3.14 (Dockerfile),
+- **Example:** pilot backend → `backend-api`, Python 3.14 (Dockerfile),
   FastAPI 0.165.0 (`requirements.txt`).
 
 ## 2. Add a small feature, safely

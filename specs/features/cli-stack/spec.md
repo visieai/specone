@@ -23,7 +23,7 @@ Plans and reviews can then check against facts, not guesses.
 
 - `specone init` runs detection once and writes `stack.md` for each app.
 - At done, specone runs detection again, shows which versions changed, and rewrites `stack.md` once the user confirms.
-- Pilot project: kothokai-backend. It has a fully pinned `requirements.txt`, and its Python version appears only in the Dockerfile.
+- Pilot project: a FastAPI backend. It has a fully pinned `requirements.txt`, and its Python version appears only in the Dockerfile.
 
 ## Requirements
 
@@ -92,7 +92,7 @@ Plans and reviews can then check against facts, not guesses.
   - A folder with both `pyproject.toml` and `package.json` is one app with both ecosystems; its kind uses all direct dependencies.
 - Standard library only: TOML through `tomllib`, JSON through `json`, and pnpm's YAML lockfile through a small line parser.
 - The secret denylist and file walker come from CLI-PROJECT (CLI-PROJECT-AC03); this spec does not keep its own copy.
-- The pilot-shaped fixture (kothokai-backend) is checked inside CLI-STACK-AC01 and CLI-STACK-AC02.
+- The pilot-shaped fixture (pilot backend) is checked inside CLI-STACK-AC01 and CLI-STACK-AC02.
 - Non-goal: marking "key" libraries; plans and reviews read the full dependency list in `stack-deps.md`.
 - Go, Java, .NET, PHP, Ruby and Rust are Phase 2.
 - Test fixtures are made up for the tests. No code is copied from the pilot project.
@@ -116,7 +116,7 @@ Plans and reviews can then check against facts, not guesses.
 - 2026-11-30: Fixed cross-spec issues and trimmed (7 -> 5 ACs: pilot fixture folded into AC01/AC02, commands folded into the Python and Node ACs, "key library" marking dropped; depends on CLI-PROJECT and cites CLI-PROJECT-AC03 for the denylist).
 - 2026-11-30: Final consistency pass (AC04 also returns `changed` without `--write`, so the done step can show the diff before writing (SKILL-DONE-AC03)).
 - 2026-12-01: ACs approved by the product owner (akmamun) to start Phase 1.
-- 2026-12-01: Amended after the kothokai-website check and D0026: Node runtime from Dockerfile, app kind (AC06). Re-approved by the product owner.
+- 2026-12-01: Amended after the pilot website check and D0026: Node runtime from Dockerfile, app kind (AC06). Re-approved by the product owner.
 - 2026-12-01: Clarifications from the fixture build added to Constraints (no change to approved intent; Pipfile support follows D0022).
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-4-review-followups.md items 12 and 23): AC04 splits the dependency list into `stack-deps.md`; new AC07 `--test-command` (with `--replace`, used after a yes for `test_command_not_found`).
 - 2026-12-01: Changed by owner-accepted recommendation (specs/features/skill-init/design.md open question 1): new AC07 `specone stack detect --test-command`.

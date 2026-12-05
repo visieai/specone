@@ -98,7 +98,7 @@ Files that already exist are left alone.
 - 2026-11-30: Revised after product-owner review (findings [2], [17], [18], [19], [52]).
 - 2026-11-30: Fixed cross-spec issues and trimmed (7 -> 5 ACs: config, knowledge files and AGENTS.md creation merged into AC02; existing AGENTS.md folded into "never overwrite"; non-goals now point to INSTALL-ANY-TOOL; denylist cites CLI-PROJECT-AC03).
 - 2026-12-01: ACs approved by the product owner (akmamun) to start Phase 1.
-- 2026-12-01: Amended after the kothokai-website check and D0026: app kind in config, `no_test_command` warning. Re-approved by the product owner.
+- 2026-12-01: Amended after the pilot website check and D0026: app kind in config, `no_test_command` warning. Re-approved by the product owner.
 - 2026-12-01: Clarifications from the fixture build added to Constraints (no change to approved intent; Pipfile support follows D0022).
 - 2026-12-01: CLI-INIT-AC04 changed by the product owner (D0035): common knowledge ships inside specone.
 - 2026-12-01: CLI-INIT-AC03 and CLI-INIT-AC06 changed by the product owner (D0036): knowledge mode common or app-based.

@@ -18,7 +18,7 @@ last_reviewed: 2026-11-30
 
 ## Users and scenarios
 
-- A developer runs `/specone:init` in kothokai-backend, which has code in `app/` and domain docs in `docs/`.
+- A developer runs `/specone:init` in the pilot backend, which has code in `app/` and domain docs in `docs/`.
 
 ## Requirements
 
@@ -86,7 +86,7 @@ last_reviewed: 2026-11-30
 - 2026-11-30: Revised after product-owner review (findings [2], [21], [44], [52]).
 - 2026-11-30: Final consistency pass (missing shared knowledge cites CLI-INIT-AC04; token budget AC05 became a Constraints line checked by the knowledge eval (5 to 4 ACs); now owns `plugin/agents/knowledge-curator.md`).
 - 2026-12-01: ACs approved by the product owner (akmamun) to start Phase 1.
-- 2026-12-01: Amended after the kothokai-website check: propose a dependency-free test command when none exists. Re-approved by the product owner.
+- 2026-12-01: Amended after the pilot website check: propose a dependency-free test command when none exists. Re-approved by the product owner.
 - 2026-12-01: Changed by the approved cleanup proposal (item 24).
 - 2026-12-01: Constraints (common knowledge note) changed by the product owner (D0035): common knowledge ships inside specone.
 - 2026-12-01: SKILL-INIT-AC01 changed by the product owner (D0036): knowledge mode common or app-based.

@@ -1,7 +1,7 @@
 {
   "schema": "specone.mass-fixture/1",
   "fixture": "node-npm-next",
-  "description": "kothokai-website shape: ranges in package.json, exact versions in package-lock v3, Node only in a two-stage Dockerfile, no engines, no test script, a *.test.ts file, plus .next/ and .claude/worktrees/x/ that must be ignored.",
+  "description": "pilot website shape: ranges in package.json, exact versions in package-lock v3, Node only in a two-stage Dockerfile, no engines, no test script, a *.test.ts file, plus .next/ and .claude/worktrees/x/ that must be ignored.",
   "covers": [
     "CLI-STACK-AC03",
     "CLI-STACK-AC06",

@@ -160,7 +160,7 @@ None.
 - [x] 2.3 Finish the use-case list, `all` handling in and outside Claude Code, portable `specone-<name>` rule, 20-line limit (covers: SKILL-HELP-AC02)
 - [x] 2.4 Run `make check` (PLUGIN-BASE-AC03 and AC06 tests cover the help file) and `claude plugin validate ./plugin --strict` (covers: SKILL-HELP-AC01, SKILL-HELP-AC02)
 - [x] 2.5 Re-run the five scenarios by hand (5 runs each when the runner exists, D0022: 80%) (covers: SKILL-HELP-AC01, SKILL-HELP-AC02)
-- [ ] 2.6 Pilot: `/specone:help` in kothokai-backend, read-only; note the output in `docs/pilot-notes.md` (covers: SKILL-HELP-AC01, SKILL-HELP-AC02)
+- [ ] 2.6 Pilot: `/specone:help` in the pilot backend, read-only; note the output in `docs/pilot-notes.md` (covers: SKILL-HELP-AC01, SKILL-HELP-AC02)
 
 ## Risks
 
@@ -260,8 +260,8 @@ Edge and failure cases covered beyond the ACs' main path:
   every check; 05 (no plugin, `.claude/skills/specone-help` from a scratch
   dist submodule) printed `specone-<name>` commands and changed no file. The
   5-run pass rate (D0022) waits for the agent runner (QA-MASS-AC04).
-- Task 2.6 (pilot in kothokai-backend) not done: manual, read-only. Steps:
-  in kothokai-backend run `claude --plugin-dir <specone checkout>/plugin`,
+- Task 2.6 (pilot on the backend) not done: manual, read-only. Steps:
+  in the pilot backend run `claude --plugin-dir <specone checkout>/plugin`,
   type `/specone:help`, then `/specone:help all`; note both outputs in
   `docs/pilot-notes.md`.
 - Found, not fixed (other specs' scope): running the CLI from a dist

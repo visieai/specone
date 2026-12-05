@@ -9,7 +9,7 @@ the code is one or two lines at most.
 
 | Fixture | Shape | Main checks |
 |---|---|---|
-| `python-requirements-pinned` | kothokai-backend shape: pinned `requirements.txt` only, `FROM python:3.14-slim` | runtime `3.14` from the Dockerfile; FastAPI, Pydantic, SQLAlchemy, Alembic, Celery and pytest resolved from `==` pins; `backend-api` |
+| `python-requirements-pinned` | pilot backend shape: pinned `requirements.txt` only, `FROM python:3.14-slim` | runtime `3.14` from the Dockerfile; FastAPI, Pydantic, SQLAlchemy, Alembic, Celery and pytest resolved from `==` pins; `backend-api` |
 | `python-requirements-unpinned` | ranges in `requirements.txt` + `requirements-dev.txt`, no runtime source | resolved `null`; `runtime_missing` and `no_test_command`; ruff and mypy commands; `FastAPI` normalized |
 | `python-pep621` | `[project]` + `[dependency-groups]` + `uv.lock` | resolved from `uv.lock`; `.python-version` wins; it disagrees with the Dockerfile, so `runtime_conflict`; starlette is only transitive |
 | `python-poetry` | `[tool.poetry]` + dev group + `poetry.lock` | runtime from `[tool.poetry.dependencies].python`; resolved from the lock; starlette gives `backend-api` |
@@ -19,7 +19,7 @@ the code is one or two lines at most.
 | `python-flat-fastapi` | flat FastAPI: `main.py` next to `routers/`, `models/` | the top-level packages are modules (CLI-INIT-AC06) |
 | `node-pages-router` | Next.js pages router | the folders under `pages/` are modules (CLI-INIT-AC06) |
 | `python-flask` | Flask with PEP 621, no lockfile | `==` pin resolves and the range stays `null`; `Flask_Login` becomes `flask-login`; optional extra `test` |
-| `node-npm-next` | kothokai-website shape (no `name` in `package.json`, so the app keeps the folder name the eval seeds use) | Node `26.13.1` from a two-stage Dockerfile; versions from package-lock v3; `no_test_command` even though a `*.test.ts` exists; `.next/` and `.claude/worktrees/` are ignored |
+| `node-npm-next` | pilot website shape (no `name` in `package.json`, so the app keeps the folder name the eval seeds use) | Node `26.13.1` from a two-stage Dockerfile; versions from package-lock v3; `no_test_command` even though a `*.test.ts` exists; `.next/` and `.claude/worktrees/` are ignored |
 | `node-pnpm` | pnpm-lock v9, `packageManager`, `.nvmrc`, engines | `.nvmrc` beats `engines`; `pnpm run test/lint/typecheck`; Express gives `backend-api` |
 | `node-yarn` | yarn.lock v1, `.node-version` | Vue + Vite give `frontend-web`; `yarn run test`, no lint |
 | `monorepo` | `apps/api` (Python), `apps/web` (Node), `docs-site` (mkdocs) | three apps found, none at the root; docs-site is `docs` with `no_test_command` |
