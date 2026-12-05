@@ -162,6 +162,32 @@ class RunnerAC04Test(unittest.TestCase):
             RUNNER.main([str(path)], agent=scripted(["hi"]))
         self.assertIn("below the pass rate: 02-fails", text.getvalue())
 
+    def test_QA_MASS_AC04_keep_failed_saves_the_transcript(self) -> None:
+        # QA-MASS-AC04 (v0.7.1): `--keep-failed DIR` saves each failed run's turns
+        # (user message, agent text, tool calls) so a failure is read, not rerun.
+        path = self.scenario(
+            """
+            name = "03-keep"
+            fixture = "empty"
+            runs = 1
+            [user_script]
+            say = ["hello"]
+            [[checks]]
+            kind = "transcript"
+            match = 'never said'
+            """
+        )
+        keep = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        code, _report = self.run_main([str(path), "--keep-failed", str(keep)], scripted(["hi"]))
+        self.assertEqual(code, 1)
+        files = sorted(keep.glob("*.json"))
+        self.assertEqual([f.name for f in files], ["03-keep-1.json"])
+        saved = json.loads(files[0].read_text(encoding="utf-8"))
+        self.assertEqual(saved["failed_checks"], ["1:transcript"])
+        self.assertEqual(saved["turns"][0]["user"], "hello")
+        self.assertEqual(saved["turns"][0]["text"], "hi")
+        self.assertEqual(saved["turns"][0]["tools"][0]["name"], "Bash")
+
     def test_QA_MASS_AC04_jobs_run_scenarios_in_parallel_same_report(self) -> None:
         # QA-MASS-AC04 (owner plan 2026-12-02, PROGRESS section C7): `--jobs N` runs
         # scenarios at once, each run in its own temp copy; the report is the same.

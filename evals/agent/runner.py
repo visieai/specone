@@ -1120,8 +1120,36 @@ class Outcome:
         }
 
 
+def save_failed(keep: Path, name: str, number: int, failed: list[str], run: Run) -> None:
+    """Writes one failed run's turns to `<keep>/<name>-<number>.json` (QA-MASS-AC04).
+
+    A failure can then be read instead of paid for again.
+    """
+    keep.mkdir(parents=True, exist_ok=True)
+    data = {
+        "scenario": name,
+        "run": number,
+        "failed_checks": failed,
+        "turns": [
+            {
+                "user": turn.user,
+                "text": turn.text,
+                "tools": [
+                    {"name": tool, "input": data, "parent": parent}
+                    for tool, data, parent in turn.tools
+                ],
+            }
+            for turn in run.turns
+        ],
+    }
+    (keep / f"{name}-{number}.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+
 def run_once(
-    scenario: dict[str, Any], agent: AgentFn | None
+    scenario: dict[str, Any],
+    agent: AgentFn | None,
+    keep: Path | None = None,
+    number: int = 1,
 ) -> tuple[bool, list[str], list[str]]:
     """Runs a scenario once in a fresh temporary folder.
 
@@ -1157,10 +1185,14 @@ def run_once(
                 run.skipped.append(f"check {label}")
             elif not result:
                 failed.append(label)
+        if failed and keep is not None:
+            save_failed(keep, str(scenario.get("name", "scenario")), number, failed, run)
         return not failed, failed, run.skipped
 
 
-def run_scenario(path: Path, runs: int | None, agent: AgentFn | None) -> Outcome:
+def run_scenario(
+    path: Path, runs: int | None, agent: AgentFn | None, keep: Path | None = None
+) -> Outcome:
     """Runs one scenario N times and computes its pass rate (QA-MASS-AC04)."""
     scenario = tomllib.loads(path.read_text(encoding="utf-8"))
     count = runs or int(scenario.get("runs", DEFAULT_RUNS))
@@ -1173,9 +1205,9 @@ def run_scenario(path: Path, runs: int | None, agent: AgentFn | None) -> Outcome
     missing = [str(p) for p in requires if shutil.which(str(p)) is None]
     if missing:  # `[host] requires`: programs the scenario needs on PATH
         return Outcome(name, 0, 0, 0.0, True, {}, [f"needs {', '.join(missing)}"])
-    for _ in range(count):
+    for number in range(1, count + 1):
         try:
-            ok, failed, skip = run_once(scenario, agent)
+            ok, failed, skip = run_once(scenario, agent, keep, number)
         except SkipScenario as why:
             return Outcome(name, 0, 0, 0.0, True, {}, [f"scenario: {why}"])
         except UsageError:
@@ -1298,6 +1330,12 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
     )
     parser.add_argument("--json", action="store_true", help="print JSON")
     parser.add_argument(
+        "--keep-failed",
+        type=Path,
+        default=None,
+        help="save each failed run's transcript as JSON in this folder",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="print the plan and the cost; start nothing",
@@ -1334,7 +1372,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
             if chosen is None and shutil.which(args.agent_cmd):
                 subagents = bool((scenario.get("host") or {}).get("subagents", True))
                 chosen = claude_agent(args.agent_cmd, args.agent_arg, subagents)
-            outcome = run_scenario(path, args.runs, chosen)
+            outcome = run_scenario(path, args.runs, chosen, args.keep_failed)
             # One progress line per scenario, so a long paid batch can be read
             # (and resumed by hand) even if it is stopped part way.
             print(

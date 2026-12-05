@@ -36,6 +36,8 @@ itself, with the fixes. Report: `docs/research/validation-v0.7.0.md`.
   (the CLI loads its commands lazily); the Superpowers hook no longer
   starts the CLI for files that are not plans.
 - Wording: "a specone" everywhere; test canaries renamed `SPECONE_*`.
+- The eval runner can save each failed run's transcript
+  (`--keep-failed DIR`), so a failure is read instead of run again.
 
 
 ## [0.6.0] - 2026-12-06

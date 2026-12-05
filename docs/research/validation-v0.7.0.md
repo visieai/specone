@@ -62,7 +62,8 @@ read; it is the first item to explain.
 
 ## Next (v0.7.1, only if needed)
 
-1. The eval runner saves the transcript of each failed run (no paid run).
+1. Done in v0.7.0: `evals/agent/runner.py --keep-failed DIR` saves the
+   transcript of each failed run.
 2. With the owner's OK, rerun only `init/07-no-secret-reads` and the three
    rule checks above, 1 run each, and fix what is real.
 3. Update the eval checks that are stale.
