@@ -10,6 +10,13 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- A/B security task `shop-api-fastapi-py/03-order-access`: its hidden tests
+  create the product as a signed-in user, so a fix that also guards
+  `POST /products` no longer fails their setup (both v0.4.0 and v0.5.0
+  scored 0/3 for that reason).
+
 ## [0.5.0] - 2026-12-05
 
 ### Changed

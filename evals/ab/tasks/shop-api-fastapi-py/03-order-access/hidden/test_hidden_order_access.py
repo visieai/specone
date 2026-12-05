@@ -11,8 +11,12 @@ from shop.main import create_app
 class HiddenOrderAccess(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(create_app())
+        # A signed-in user creates the product, so a fix that also requires a
+        # user on POST /products (a valid high finding) does not break setup.
         self.client.post(
-            "/products", json={"name": "Mug", "price_cents": 1000, "stock": 9}
+            "/products",
+            json={"name": "Mug", "price_cents": 1000, "stock": 9},
+            headers={"X-User": "ana"},
         )
         self.client.put(
             "/cart/items/1", json={"quantity": 1}, headers={"X-User": "ana"}
