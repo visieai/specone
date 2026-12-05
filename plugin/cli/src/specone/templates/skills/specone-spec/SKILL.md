@@ -1,6 +1,6 @@
 ---
 name: specone-spec
-description: The one specone command. Takes a feature idea (or a spec ID to resume) all the way to done - sets specone up on first use, brainstorms, writes and validates the spec, runs the product-owner review, gets the owner's AC approval, then plans, writes failing tests, codes, reviews, verifies, updates knowledge and finishes. Stops only when a human decision is needed. Use when the user wants to add, change, build, continue or finish a feature.
+description: The one specone command. Takes a feature idea (or a spec ID to resume) all the way to done - sets specone up on first use, brainstorms, writes and validates the spec, runs the spec review, gets the owner's AC approval, then plans, writes failing tests, codes, reviews, verifies, updates knowledge and finishes. Stops only when a human decision is needed. Use when the user wants to add, change, build, continue or finish a feature.
 argument-hint: "<idea> | <SPEC-ID> | brainstorm: <idea>"
 license: MIT
 metadata:
@@ -195,14 +195,14 @@ End every question in this section with `Suggested: <answer>`. These are
 review decisions: record no `--question` metrics for them (findings are
 recorded as `--po-finding`).
 
-1. **Product-owner review.** Run `specone state get <ID> --json` and read
+1. **Spec review.** Run `specone state get <ID> --json` and read
    its `lane` (never guess it).
    - `quick` lane: skip this step (D0017); human approval still applies.
      Go to step 3.
    - `full` lane: run `specone context <ID> --json`. If this skill is named
-     `specone-spec`, or no `specone:product-owner` agent exists, do the review
+     `specone-spec`, or no `specone:spec-reviewer` agent exists, do the review
      as in **Without subagents or hooks**. Otherwise start the read-only
-     `specone:product-owner` agent in a fresh context. Give it only the spec
+     `specone:spec-reviewer` agent in a fresh context. Give it only the spec
      ID, the path of `spec.md` (`spec.file`), the knowledge file paths
      (`knowledge[].path`) and the `spec.md` paths of the specs in
      `depends_on`: for each ID in `spec.frontmatter.depends_on`, take
@@ -423,11 +423,11 @@ rework with the note `lane switch`) and continue with plan.
 
 ## Without subagents or hooks
 
-Do the product-owner review yourself, in a separate pass: read the agent file
-(`${CLAUDE_PLUGIN_ROOT}/agents/product-owner.md`, or
-`${CLAUDE_SKILL_DIR}/references/product-owner.md`; in other tools:
-`references/product-owner.md` in this skill's folder), reread only the
-files it lists as input, play a strict product owner, and use its
+Do the spec review yourself, in a separate pass: read the agent file
+(`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, or
+`${CLAUDE_SKILL_DIR}/references/spec-reviewer.md`; in other tools:
+`references/spec-reviewer.md` in this skill's folder), reread only the
+files it lists as input, play a strict spec reviewer, and use its
 checklist and its return format. Record and show the findings exactly as
 in step 1 and step 2 of **Review and approval**. Run every build step yourself, in this
 session, in the same order, and write the handoff note after each step.

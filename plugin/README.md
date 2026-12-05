@@ -24,7 +24,7 @@ plugin/
     verify/SKILL.md               # hidden step     (SKILL-VERIFY)
     done/SKILL.md                 # hidden step     (SKILL-DONE)
   agents/
-    product-owner.md              # read-only spec review (SKILL-SPEC-REVIEW)
+    spec-reviewer.md              # read-only spec review (SKILL-SPEC-REVIEW)
     architect.md                  # drafts design.md (SKILL-PLAN)
     test-writer.md                # failing tests per task (SKILL-IMPLEMENT)
     implementer.md                # code until tests pass (SKILL-IMPLEMENT)

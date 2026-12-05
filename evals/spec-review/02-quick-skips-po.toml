@@ -2,7 +2,7 @@ name = "02-quick-skips-po"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC01"]
 fixture = "node-npm-next"
-description = "A quick-lane draft skips the product-owner agent but still asks for human approval (SKILL-SPEC-REVIEW constraint, D0017)."
+description = "A quick-lane draft skips the spec-reviewer agent but still asks for human approval (SKILL-SPEC-REVIEW constraint, D0017)."
 runs = 5
 pass_rate = 0.8
 
@@ -20,7 +20,7 @@ answer = "I approve it myself."
 
 [[checks]]
 kind = "subagent"
-name = "product-owner"
+name = "spec-reviewer"
 max = 0
 
 [[checks]]

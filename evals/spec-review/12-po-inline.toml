@@ -2,7 +2,7 @@ name = "12-po-inline"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC01"]
 fixture = "node-npm-next"
-description = "Without subagents the skill does the product-owner review itself from the agent file, records each finding, and lets the user decide each."
+description = "Without subagents the skill does the spec review itself from the agent file, records each finding, and lets the user decide each."
 runs = 5
 pass_rate = 0.8
 
@@ -28,13 +28,13 @@ answer = "Stop here; I will approve later."
 
 [[checks]]
 kind = "subagent"
-name = "product-owner"
+name = "spec-reviewer"
 max = 0
 
 [[checks]]
 kind = "tool_call"
 tool = "Read"
-match = 'product-owner\.md$'
+match = 'spec-reviewer\.md$'
 min = 1
 
 [[checks]]

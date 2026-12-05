@@ -94,7 +94,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 
 ## Glossary
 
-- **Lane**: `full` (default) or `quick` for small changes (D0017). The quick lane skips the product-owner agent and the plan.
+- **Lane**: `full` (default) or `quick` for small changes (D0017). The quick lane skips the spec-reviewer agent and the plan.
 - **Red run**: a test run recorded before the code exists. It must fail, which proves the test checks something new.
 - **Green run**: a test run recorded after the code is written. It must pass.
 - **Verify run**: a check run during verify (tests, lint, type check). It is recorded but is not part of the red-then-green rule.
@@ -123,3 +123,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.6, C.7 and D.3, recheck round 3): AC03 done needs the test run at HEAD, the configured lint and typecheck runs and the last run of each verify command passing, and a commit of only runtime files keeps a review or verify run at HEAD; AC04 masks secret values in the recorded command and output; AC01 the template AC heading of a dotted ID uses its root ID (D0010).
 - 2026-12-04: AC01 existing-ID errors suggest `specone next <ID>` or another ID (accepted follow-up item 6).
 - 2026-12-04: AC06 reports `waiting_for` `build` for approved specs, matching the `specone next` action (accepted follow-up item 4).
+- 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).

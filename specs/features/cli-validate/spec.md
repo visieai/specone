@@ -76,7 +76,7 @@ Specs are the source of truth, so format mistakes must be caught by code before 
 - `specone validate` also reports `approval_stale` (CLI-APPROVE-AC02) and the state-aware untested-AC errors (CLI-APPROVE-AC03). Those rules live in CLI-APPROVE: approve.py registers an extra check with validate, so validate.py never imports approve.py. Without that check, validate still works.
 - The trace checks (CLI-TRACE-AC03) reach validate the same way: trace.py registers its checks with validate through the same hook approve.py uses, so validate.py never imports trace.py.
 - Speed: see the CLI-CORE Constraints; the benchmark is QA-MASS-AC05.
-- Non-goal: judging AC quality (testability, ambiguity, readability). That is the product-owner agent's job.
+- Non-goal: judging AC quality (testability, ambiguity, readability). That is the spec-reviewer agent's job.
 
 ## Glossary
 
@@ -99,3 +99,4 @@ Specs are the source of truth, so format mistakes must be caught by code before 
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section H.1, recheck round 2 B1): AC01 adds `acs_missing`, so a spec with no AC never validates, is approved or is built.
 - 2026-12-02: Prose only (recheck round 3): `docs/spec-format.md` states the `acs_missing` rule and that an AC ID uses the spec ID without its `.<number>` suffix (AC06).
 - 2026-12-04: AC05 unknown-spec errors list known IDs (accepted follow-up item 6).
+- 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).

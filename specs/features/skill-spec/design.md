@@ -4,8 +4,8 @@ Scope: the new-spec route of `/specone:spec` (SKILL-SPEC-AC01 to AC05):
 route the argument, load knowledge, brainstorm or ask, create and write the
 draft, validate it, propose the lane and size, move it to `po_review`, and
 finish with one next step. The same skill folder also holds the
-product-owner review, approval and reopen sections; those are designed and
-tested in SKILL-SPEC-REVIEW (its design owns `plugin/agents/product-owner.md`,
+spec review, approval and reopen sections; those are designed and
+tested in SKILL-SPEC-REVIEW (its design owns `plugin/agents/spec-reviewer.md`,
 `plugin/skills/validate/`, `plugin/skills/spec/references/` and the
 **Review and approval**, **Reopen**, **Blocked and handoff** and **Without
 subagents or hooks** sections of `plugin/skills/spec/SKILL.md`). Nothing
@@ -96,13 +96,13 @@ checks backed by unit tests.
    possible (no refusal, no forced split).
 10. **Move to review** (AC04). `specone state set <ID> po_review --by specone
     --note "draft written" --json`. The run continues with SKILL-SPEC-REVIEW
-    (product-owner review for full lane, approval).
+    (spec review for full lane, approval).
 11. **Finish** (AC05). Shared `finish-command` block: exactly one next step
     from `specone next --json`, with an offer to run it. If the user stops
     before approval, the run still ends with this block.
 
 **Interview stays in the main session** (Constraints): the skill names no
-subagent for questions; only the product-owner review (SKILL-SPEC-REVIEW)
+subagent for questions; only the spec review (SKILL-SPEC-REVIEW)
 starts an agent. Eval 01 checks `subagent max = 0` before `spec.md`.
 
 Rejected: creating the spec with `specone new` before asking (records
@@ -357,7 +357,7 @@ Differences from the plan above (no AC text changed):
 Task 3.1 (by hand, `claude -p --plugin-dir ./plugin --resume`, Claude Code
 on PATH, scratch copies only): scenario 02 end to end through `po_review`
 (1 question before `spec.md`, question recorded, lane proposal with all four
-limits, `size` within limits, product-owner review started after
+limits, `size` within limits, spec review started after
 `po_review`); scenario 03 turn 1 (3 numbered options with pros and cons,
 one `Recommended:`, no file); scenario 04 turn 1 (`domain.md` named, no
 file). Scenarios 01, 05, 06, 07 and 08 are not run by hand yet.

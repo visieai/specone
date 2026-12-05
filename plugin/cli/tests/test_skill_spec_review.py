@@ -31,7 +31,7 @@ CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 SPEC_SKILL = REPO / "plugin" / "skills" / "spec" / "SKILL.md"
 STATUS_SKILL = REPO / "plugin" / "skills" / "status" / "SKILL.md"
-AGENT = REPO / "plugin" / "agents" / "product-owner.md"
+AGENT = REPO / "plugin" / "agents" / "spec-reviewer.md"
 PORTABLE = CLI_DIR / "src" / "specone" / "templates" / "skills"
 EVALS = REPO / "evals" / "spec-review"
 SEEDS = REPO / "evals" / "seeds"
@@ -61,7 +61,7 @@ def read(path: Path) -> str:
 
 
 def agent_fields() -> tuple[dict[str, Any], str]:
-    """Reads the product-owner agent file.
+    """Reads the spec-reviewer agent file.
 
     Returns:
         The front matter fields and the body after it.
@@ -225,14 +225,14 @@ class ReviewCase(ProjectCase):
 
 
 class AgentAC01Test(unittest.TestCase):
-    """SKILL-SPEC-REVIEW-AC01: the product-owner agent file."""
+    """SKILL-SPEC-REVIEW-AC01: the spec-reviewer agent file."""
 
     def test_SKILL_SPEC_REVIEW_AC01_agent_is_read_only_with_checklist(self) -> None:
         # SKILL-SPEC-REVIEW-AC01: read-only tools (no Bash, Write, Edit or Agent), the
         # five checks with the D0024 numbers, inputs equal to what the skill passes,
         # and no draft note.
         fields, body = agent_fields()
-        self.assertEqual(fields["name"], "product-owner")
+        self.assertEqual(fields["name"], "spec-reviewer")
         self.assertEqual(fields["tools"], "Read, Grep, Glob")
         self.assertEqual(fields["model"], "inherit")
         self.assertNotIn("DRAFT", read(AGENT))
@@ -293,7 +293,7 @@ class SkillTextAC01Test(unittest.TestCase):
         flat = self.review()
         for needle in (
             "`specone context <ID> --json`",
-            "`specone:product-owner`",
+            "`specone:spec-reviewer`",
             "Never pass the conversation",
             PO_FINDING_CALL,
             "before you show it",
@@ -317,14 +317,14 @@ class SkillTextAC01Test(unittest.TestCase):
 
     def test_SKILL_SPEC_REVIEW_AC01_inline_fallback_reference_shipped(self) -> None:
         # SKILL-SPEC-REVIEW-AC01: without subagents the skill reads the agent file
-        # (plugin path or references/product-owner.md), and the portable copy ships
+        # (plugin path or references/spec-reviewer.md), and the portable copy ships
         # that reference with the same checklist.
         text = read(SPEC_SKILL)
         flat = normalize(section(text, "Without subagents or hooks"))
-        self.assertIn("`${CLAUDE_PLUGIN_ROOT}/agents/product-owner.md`", flat)
-        self.assertIn("`references/product-owner.md`", flat)
+        self.assertIn("`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`", flat)
+        self.assertIn("`references/spec-reviewer.md`", flat)
         self.assertIn("Record and show the findings exactly as in step 1", flat)
-        ref = PORTABLE / "specone-spec" / "references" / "product-owner.md"
+        ref = PORTABLE / "specone-spec" / "references" / "spec-reviewer.md"
         _, body = agent_fields()
         self.assertIn(normalize(body), normalize(read(ref)))
 
@@ -731,18 +731,18 @@ class ReviewFixesTest(unittest.TestCase):
 
     def test_SKILL_SPEC_REVIEW_AC01_no_agent_means_inline_review(self) -> None:
         # SKILL-SPEC-REVIEW-AC01: in the portable copy, or when no
-        # specone:product-owner agent exists, the skill reviews inline instead of
+        # specone:spec-reviewer agent exists, the skill reviews inline instead of
         # starting a generic agent; the fallback names ${CLAUDE_SKILL_DIR}.
         text = read(SPEC_SKILL)
         review = normalize(section(text, "Review and approval"))
-        self.assertNotIn("(in other tools: the `product-owner` agent)", review)
+        self.assertNotIn("(in other tools: the `spec-reviewer` agent)", review)
         self.assertIn(
-            "If this skill is named `specone-spec`, or no `specone:product-owner` agent "
+            "If this skill is named `specone-spec`, or no `specone:spec-reviewer` agent "
             "exists, do the review as in **Without subagents or hooks**",
             review,
         )
         inline = normalize(section(text, "Without subagents or hooks"))
-        self.assertIn("`${CLAUDE_SKILL_DIR}/references/product-owner.md`", inline)
+        self.assertIn("`${CLAUDE_SKILL_DIR}/references/spec-reviewer.md`", inline)
 
     def test_SKILL_SPEC_REVIEW_AC01_dependency_paths_from_context(self) -> None:
         # SKILL-SPEC-REVIEW-AC01: the depends_on spec paths come from specone context

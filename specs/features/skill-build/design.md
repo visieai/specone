@@ -293,7 +293,7 @@ Agent evals (`evals/build/`, 5 runs, pass rate 0.8, D0022):
 | AC | Scenario | What it proves |
 |---|---|---|
 | SKILL-BUILD-AC01 | `01-full-lane` | plan, implement, review, verify, done; architect, test-writer, implementer, both reviewers; `done`; at most 4 questions |
-| SKILL-BUILD-AC01 | `02-quick-lane` | no `design.md`, no architect/reviewer/product-owner agent, no `planned` move, `done` |
+| SKILL-BUILD-AC01 | `02-quick-lane` | no `design.md`, no architect/reviewer/spec-reviewer agent, no `planned` move, `done` |
 | SKILL-BUILD-AC01, SKILL-BUILD-AC05 | `11-subagents-off` (new) | same result without subagents; handoff note after each step |
 | SKILL-BUILD-AC02 | `03-resume-implementing` | resumes at task 1.2, never runs `--task 1.1`, no architect |
 | SKILL-BUILD-AC02 | `04-draft-refused` | nothing changed; final message names `/specone:spec TODO-IMPORTANT` |
