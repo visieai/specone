@@ -1,18 +1,32 @@
 # specone
 
+[![CI](https://github.com/visieai/specone/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/visieai/specone/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/visieai/specone)](https://github.com/visieai/specone/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 specone turns a plain idea into tested, reviewed code with your AI coding
-agent: you approve a short spec, and the CLI (not the AI) proves that every
+agent. You approve a short spec; the CLI, not the AI, proves that every
 acceptance criterion has a test that failed first and passes now.
 
 **Why:** AI agents write code fast, but nothing checks that the code does
-what you asked. specone checks it by code and asks you only when a
+what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-specone adopts established standards where they exist and publishes its own
-open, versioned spec format. That format is specone-defined, not an
-industry-wide standard.
-
 **Status:** version 0.3.0, an early preview. See [Stability](#stability).
+
+## How it works
+
+```text
+idea → spec → you approve the ACs → plan → failing tests → code → review → verify → done
+```
+
+- **You decide what:** the acceptance criteria (ACs). Once approved, they
+  are frozen; a change needs a new approval.
+- **The agents build how:** each step runs in a fresh agent, and the run
+  goes on by itself until it needs your decision.
+- **The CLI proves it:** every AC has a test, each test was seen failing
+  before the code and passing after, and nothing reaches done with an open
+  blocker.
 
 ## Quick start
 
@@ -22,53 +36,31 @@ You need Python 3.11 or newer and git. In Claude Code, install once:
 /plugin install specone --marketplace visieai/specone#v0.3.0
 ```
 
-(Claude Code 2.1.275 or later; older: `/plugin marketplace add
-visieai/specone#v0.3.0`, then `/plugin install specone@specone`.) To always
-get the newest release, use `#dist` and turn on auto-update
-([install](docs/install.md#claude-code-plugin)). Then, in your project:
+Then, in your project:
 
 ```text
 /specone:spec Users can reset their password by email
 ```
 
-That is all. The first run sets up the project (it shows what it found and
-asks at most one question). Then specone asks only what the code cannot
-answer, writes the spec and waits for you to approve its acceptance
-criteria. After that it plans, writes tests that fail first, writes the
-code, reviews, verifies, updates the project's knowledge notes and
-finishes, without asking "continue?".
+That is all. The first run sets up the project and asks at most one
+question. Then specone asks only what the code cannot answer, writes the
+spec and waits for you to approve its ACs. After that it plans, writes
+tests that fail first, writes the code, reviews, verifies, updates the
+project's knowledge notes and finishes.
 
-- **A terminal, or another AI tool?** Install the CLI with
+- **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.3.0#subdirectory=plugin/cli"`.
-  For another AI tool, run `specone init --tools codex` once in the
-  project (other names [below](#supported-ai-tools)), then ask for the
-  skill `specone-spec`.
-- **No AI tool?** Run `specone new <ID> --title "<title>"` to write the spec
-  template, then `specone validate <ID>` to check it.
-- The plugin carries its own copy of the CLI. It uses the newest
-  `python3.11` or later on PATH (stock macOS `python3` is 3.9), else a
-  `specone` from the uv install.
-- On Windows, use `.specone/bin/specone.cmd` for project CLI commands; it
-  tries `py -3` and then `python`.
-- Check the CLI install with `specone --version`.
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.3.0#subdirectory=plugin/cli"`,
+  then run `specone init --tools codex` once in the project (other tools
+  [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
+- **Always the newest release:** use `#dist` (or `@dist`) instead of the
+  tag, and turn on plugin auto-update.
+- **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
+  template; `specone validate <ID>` checks it.
 
-New to spec-driven development? Read the one-page
-[guide](docs/guide.md).
-
-### Other ways to install
-
-- **pipx:** `pipx install "git+https://github.com/visieai/specone.git@v0.3.0#subdirectory=plugin/cli"`
-- **Team, version pinned in the project:** a git submodule on the `dist`
-  branch; see [Install for a team](docs/install.md#team-git-submodule).
-
-**Upgrade:** run the install line again with the new tag and `--force`
-(pipx: `pipx install --force ...`). Plugin: run
-`claude plugin marketplace remove specone`, then the plugin install line
-with the new tag.
-**Uninstall:** `uv tool uninstall specone` (pipx: `pipx uninstall specone`).
-Plugin: `claude plugin marketplace remove specone` (it also removes the
-plugin).
+Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
+[docs/install.md](docs/install.md). New to spec-driven development? Read
+the one-page [guide](docs/guide.md).
 
 ## Commands
 
@@ -116,8 +108,30 @@ skills.
 | Aider | none | `aider --read AGENTS.md`, then `specone next` |
 
 Several at once: `specone init --tools codex,cursor`. With the plugin,
-leave `claude` out, or each skill shows twice. Per-tool details, Spec Kit
-and Superpowers: [docs/install.md](docs/install.md).
+leave `claude` out, or each skill shows twice. Every tool gets the same
+skills and rules. Per-tool details: [docs/install.md](docs/install.md).
+
+## How specone fits with other spec tools
+
+GitHub Spec Kit, Kiro and OpenSpec help you write specs and plans. specone
+does that too, and adds the proof: approved ACs frozen by hash, a test per
+AC seen red then green, and a done guard the agent cannot skip. Already on
+Spec Kit or Superpowers? specone works alongside them and checks their
+plans by code: [docs/install.md](docs/install.md).
+
+Its project layout follows theirs: specs live in `specs/features/<id>/`
+(each spec's `state.json` sits next to its `spec.md`), and project
+settings and knowledge live in `.specone/`. Its spec format is open and
+versioned, but specone-defined, not an industry standard:
+[docs/spec-format.md](docs/spec-format.md).
+
+## In a team
+
+By default, the person who runs `/specone:spec` approves the ACs, after
+specone's spec-reviewer agent has checked the draft. A team can have
+another person approve each spec in a normal pull request instead, then
+build it in a second pull request:
+[team workflow](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build).
 
 ## Check every pull request
 
@@ -138,13 +152,13 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 0.x versions may still change. Version 1.0.0 comes when all of these hold:
 
-- CI is green on Linux, macOS and Windows;
-- the paid agent evaluations meet their pass rates;
-- the mass feature test passes the A/B gate (specone against plain
-  prompting);
-- the review Action has run on a real pull request;
-- one real feature is built with specone on a real project;
-- no high finding is open.
+- [ ] CI is green on Linux, macOS and Windows
+- [ ] the paid agent evaluations meet their pass rates
+- [ ] the mass feature test passes the A/B gate (specone against plain
+      prompting)
+- [x] the review Action has run on a real pull request
+- [ ] one real feature is built with specone on a real project
+- [ ] no high finding is open
 
 ## Learn more
 
