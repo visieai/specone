@@ -42,6 +42,15 @@ Release notes for the record:
 
 ## Next step
 
+0. **Going public (2026-12-05, in progress):** docs made public-ready: local
+   home paths in the developer docs became `~/` (the project names stay; the
+   old paths remain in the first commits' history, owner accepted the
+   lead's recommendation), "private for now" removed from README and
+   install docs, Code of Conduct, issue forms and PR template added
+   (PROGRESS I.6). Repo stays at `visieai/specone`. Left for the owner: flip
+   visibility to public, then turn on private vulnerability reporting
+   (SECURITY.md and the Code of Conduct use it). Trademark check and PyPI
+   stay later items.
 1. **Paid evals:** run the documented suite (`evals/README.md`) once Claude
    reports the weekly limit has reset; record the result here. Regressions
    it finds are fixed in a later release (D0043).
@@ -240,9 +249,10 @@ recommendation was accepted.
 3. The mass feature test (G3).
 4. kothokai-backend: `uv tool install`, `specone init` on a new branch, and
    one real feature (this replaces the `fspec/currency-totals` setup).
-5. Remove `/Users/mamun/fspec-review` (the backup tarball stays).
+5. Remove `~/fspec-review` (the backup tarball stays).
 6. Later, when going public: PyPI, a trademark check, issue and PR
-   templates, and a CODE_OF_CONDUCT.
+   templates, and a CODE_OF_CONDUCT. (Templates and Code of Conduct added
+   2026-12-05.)
 
 Settled 2026-12-01 (owner accepted every recommendation): step-1-4
 proposal items 1-28 except 27, step-1-5 items 1-17, easy-on-every-platform
@@ -462,7 +472,7 @@ format, which is not a ratified or broadly adopted industry standard.
   runner); specone's own `.specone/knowledge/common/` de-submoduled to plain
   files; `.gitmodules` and the CI submodule step removed; brief, roadmap,
   D0009 status, skills, AGENTS.md templates, CONTRIBUTING and CHANGELOG
-  updated. `/Users/mamun/specone-knowledge-common` is untouched and unused;
+  updated. `~/specone-knowledge-common` is untouched and unused;
   the owner may delete it.
 - **Knowledge mode common or app-based** (2026-12-01, owner direction,
   [D0036](decisions/0036-knowledge-mode-common-or-app-based.md)):
@@ -1230,7 +1240,7 @@ format, which is not a ratified or broadly adopted industry standard.
   - `evals/corpus/runner.py` (AC02): network clones only after `--yes` or a
     typed `yes`; `--local` copies without secrets; stat snapshot; output
     `specone.corpus-run/1`. Run: `--local` on the 14 folders in
-    `/Users/mamun/dev/me/` (read-only copies): 0 crashes, 0 changed files.
+    `~/dev/` (read-only copies): 0 crashes, 0 changed files.
   - `evals/mass/fuzz.py` (AC03): seed 1, 521 cases (pilot repos as
     `--corpus`): 0 failures, about 10 s; 62 real seed files.
   - `evals/agent/runner.py --dry-run` (AC04): 144 scenarios, 133 need an
@@ -1322,7 +1332,7 @@ format, which is not a ratified or broadly adopted industry standard.
 review-fixed 2026-12-01). Phase 1 checkpoint answered 2026-12-01 (owner:
 "accept recommendations and continue with workflow"). Now: build the
 accepted code items, then Step 1.7. The code review product
-([D0033](decisions/0033-code-review-product-next.md), `/Users/mamun/fspec-review`)
+([D0033](decisions/0033-code-review-product-next.md), `~/fspec-review`)
 has its own PROGRESS.**
 
 **Step 1.4 status (2026-12-01):** PLUGIN-BASE, INSTALL-ANY-TOOL,
@@ -1451,7 +1461,7 @@ branch, no push).
    47 items in 4 groups (brief/roadmap, decisions, skills/evals/specs,
    root/templates). Done: applied 2026-12-01 (3 items still open).
 3. specone-review v1: 11 specs, ACs to approve, 17 open questions with
-   suggested answers (`/Users/mamun/fspec-review/specs/features/`). Done:
+   suggested answers (`~/fspec-review/specs/features/`). Done:
    approved 2026-12-01; R1 built.
 4. Host tools for specone integrations (Step 1.4; recommended Spec Kit and
    Superpowers). Can wait until specone work resumes. Chosen: Spec Kit + Superpowers;

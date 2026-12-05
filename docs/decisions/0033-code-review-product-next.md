@@ -18,7 +18,7 @@
    GitHub code scanning. No servers for us to host. A hosted GitHub App
    (paid SaaS) follows once review quality is proven.
 3. **Repo:** a separate private repository (D0011), created locally at
-   `/Users/mamun/fspec-review`, with its own brief, decisions, specs and CI.
+   `~/fspec-review`, with its own brief, decisions, specs and CI.
    It depends on fspec's public contracts (CLI JSON, SARIF findings, spec
    format), never the reverse. The owner adds the GitHub remote.
 4. **Differentiator:** reviews code against the spec's acceptance criteria

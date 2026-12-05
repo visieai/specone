@@ -15,7 +15,8 @@
   [JSON Schema](schemas/spec-format-1.schema.json) and the commit format
 - [CLI JSON output](cli-json.md) and the [JSON schemas](schemas/): for
   scripts and CI that read `specone --json`
-- [Security policy](../SECURITY.md) and [Changelog](../CHANGELOG.md)
+- [Security policy](../SECURITY.md), [Code of Conduct](../CODE_OF_CONDUCT.md)
+  and [Changelog](../CHANGELOG.md)
 
 ## For developers
 

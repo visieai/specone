@@ -300,7 +300,7 @@ written by hand from `plugin/templates/feature-spec.md` and `specone validate
 ### Build notes (Step 1.7, 2026-12-01)
 
 - Corpus: network mode not run (needs the owner's approval each run).
-  `--local` on the 14 folders under `/Users/mamun/dev/me/` (read-only
+  `--local` on the 14 folders under `~/dev/` (read-only
   copies): 0 crashes, 0 changed files, about 13 s. `validate` exits 2 in
   the 12 folders without `.specone/` (not set up; not a crash).
 - Fuzz: seed 1, 500 seeded + 21 fixed cases with the pilot repos as

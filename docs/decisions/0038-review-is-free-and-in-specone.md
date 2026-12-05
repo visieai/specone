@@ -21,5 +21,5 @@
 3. One repo means one CI, one `make check`, one CHANGELOG and one release.
    The review code keeps calling the specone CLI through its JSON output,
    the same contract any user has.
-4. The old folder `/Users/mamun/fspec-review` stays on disk untouched until
+4. The old folder `~/fspec-review` stays on disk untouched until
    the owner deletes it; it is no longer developed.

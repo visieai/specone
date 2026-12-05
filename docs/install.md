@@ -16,8 +16,6 @@ uv tool install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=
 pipx install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=plugin/cli"
 ```
 
-- The repository is private for now: git needs access to it (an SSH key or
-  a GitHub login).
 - `@v0.1.0` pins the version. Always install a release tag.
 - Upgrade: run the install line again with the new tag and `--force`.
 - Uninstall: `uv tool uninstall specone` (or `pipx uninstall specone`).
@@ -38,7 +36,6 @@ This needs Claude Code 2.1.275 or later. On older versions:
 `/plugin marketplace add visieai/specone#v0.1.0`, then
 `/plugin install specone@specone`. From a shell (2.1.292 or later):
 `claude plugin install specone --marketplace visieai/specone#v0.1.0`.
-The repository is private for now, so git must be able to read it.
 
 Then run `/specone:spec <idea>` in your project; the first run sets the
 project up. `/specone:init` is only for setting up again or changing

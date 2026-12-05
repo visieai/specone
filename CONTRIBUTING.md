@@ -1,7 +1,9 @@
 # Contributing to specone
 
 This page is for people who change specone itself. To use specone, see
-the [README](README.md).
+the [README](README.md). Everyone taking part follows the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report bugs and ideas with the issue
+forms; report security problems privately ([SECURITY.md](SECURITY.md)).
 
 ## Setup
 

@@ -50,8 +50,7 @@ finishes, without asking "continue?".
   `specone` from the uv install.
 - On Windows, use `.specone/bin/specone.cmd` for project CLI commands; it
   tries `py -3` and then `python`.
-- The repository is private for now, so git must be able to read it (an
-  SSH key or a GitHub login). Check the CLI install with `specone --version`.
+- Check the CLI install with `specone --version`.
 
 New to spec-driven development? Read the one-page
 [guide](docs/guide.md).

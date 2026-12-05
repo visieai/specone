@@ -14,7 +14,7 @@ repositories and depend on fspec, never the reverse.
    project's spec acceptance criteria (which ACs a change touches, whether
    they are implemented and tested, and what no AC asked for).
 2. It lives in its own private repository, created locally at
-   `/Users/mamun/fspec-review`. The owner adds the GitHub remote.
+   `~/fspec-review`. The owner adds the GitHub remote.
 3. It depends only on fspec's public contracts (CLI `--json` output, spec
    format, findings and SARIF). It never imports fspec's code.
 4. It follows fspec's conventions for its own work: specs in

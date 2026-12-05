@@ -61,7 +61,7 @@ product next, D0034 = stability.
    - Impact: brief; goes with items 21 and 22.
 7. **Section 18 Future direction.**
    - Change: GitHub Action first, then a hosted App, in the separate repo
-     `/Users/mamun/fspec-review`; link D0033.
+     `~/fspec-review`; link D0033.
    - Reason: written before D0033.
    - Impact: brief only.
 8. **ROADMAP Phase 2.**
@@ -286,7 +286,7 @@ product next, D0034 = stability.
     - Reason: its main user was the split graph (D0031 item 3).
     - Impact: template, CLI-VALIDATE front matter rules.
 44. **.gitmodules URL.**
-    - Change: switch `/Users/mamun/specone-knowledge-common` to the GitHub
+    - Change: switch `~/specone-knowledge-common` to the GitHub
       remote.
     - Reason: D0009; CI (`submodules: recursive` and the conventions.md
       check) fails on GitHub until then.

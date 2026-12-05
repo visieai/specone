@@ -3,7 +3,7 @@
 Read-only observations from the owner's real projects (D0018). Never read
 `.env` or other secret files.
 
-## kothokai-backend (`/Users/mamun/dev/me/kothokai-backend`, Python, FastAPI)
+## kothokai-backend (`~/dev/kothokai-backend`, Python, FastAPI)
 
 Pilot project confirmed by the owner; pilot schedule and rules in
 [D0018](decisions/0018-early-pilot-kothokai-backend.md). Read-only facts
@@ -23,7 +23,7 @@ with `/specone:spec` (D0018; `/specone:build` was folded into
 `/specone:spec` by D0040). It runs after the v0.1.0 push (PROGRESS,
 section I.4).
 
-## kothokai-website (`/Users/mamun/dev/me/kothokai-website`, Node, Next.js), checked 2026-12-01
+## kothokai-website (`~/dev/kothokai-website`, Node, Next.js), checked 2026-12-01
 
 Facts:
 - Next.js 16.4.6, React 19.3.1, TypeScript 6.0.3, Tailwind 4.3.5, ESLint

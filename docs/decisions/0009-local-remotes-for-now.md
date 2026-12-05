@@ -6,7 +6,7 @@
 - Decided by: product owner
 
 ## Decision
-`fspec-knowledge-common` lives at `/Users/mamun/fspec-knowledge-common` and
+`fspec-knowledge-common` lives at `~/fspec-knowledge-common` and
 is added as a submodule from that local path. No remotes are configured and
 nothing is pushed.
 

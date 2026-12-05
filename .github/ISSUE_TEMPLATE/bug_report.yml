@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in specone (CLI, plugin or review Action) does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems: do not open an issue. Use the Security tab
+        ("Report a vulnerability"), see SECURITY.md.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options:
+        - CLI (`specone`)
+        - Claude Code plugin (`/specone:*`)
+        - Portable skills (other AI tools)
+        - Review Action (`review/`)
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The commands you ran, and the smallest project that shows it.
+      placeholder: |
+        1. specone init ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The error or the `--json` output. Remove secrets first.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: specone version
+      description: Output of `specone --version`.
+      placeholder: specone 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, Python and AI tool
+      placeholder: macOS 26, Python 3.12, Claude Code 2.1.300

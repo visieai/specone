@@ -7,7 +7,7 @@
 Date read for every source: 2026-12-01. Sources are reference links (`[x]`) listed at the end.
 "Not documented" means the official page did not say. Internal context: D0011 (open core, stable
 JSON/SARIF/spec contracts), D0015 (SARIF 2.1.0), D0031 (proof layer), D0033 (Action first, then
-hosted App; separate private repo `/Users/mamun/fspec-review`), D0034 (stability: reviews converge).
+hosted App; separate private repo `~/fspec-review`), D0034 (stability: reviews converge).
 
 ## 1. GitHub Actions mechanics
 
@@ -278,4 +278,4 @@ per review [cp], Qodo ~$1.55 avg [qd-price], Greptile $1-$10 [gr-price].
 [gt-price]: https://graphite.com/pricing
 [arxiv]: https://arxiv.org/abs/2604.03196
 [noise-blog]: https://dev.to/pyor/alert-fatigue-comes-for-code-review-16kj
-[local:cli-json]: /Users/mamun/coding_agent/docs/cli-json.md
+[local:cli-json]: docs/cli-json.md

@@ -26,7 +26,7 @@ releasable until the owner items below are done (`SPECONE_SOURCE`,
 
 ## Done
 
-- **0.1** (2026-12-01): repo created at `/Users/mamun/fspec-review`
+- **0.1** (2026-12-01): repo created at `~/fspec-review`
   (`git init -b main`, no remote, nothing committed yet; the owner adds the
   GitHub remote). README, `.gitignore`, placeholder `LICENSE` (proprietary),
   `.specone/config.toml`, `docs/PROJECT_BRIEF.md`, decisions 0001 to 0005,
@@ -150,7 +150,7 @@ releasable until the owner items below are done (`SPECONE_SOURCE`,
     budget worst case scales by the largest reported/counted input ratio
     seen.
 
-- **Repository restore** (2026-12-01): `/Users/mamun/fspec-review` was
+- **Repository restore** (2026-12-01): `~/fspec-review` was
   deleted during the first R3 fix round; it was restored from the R2
   snapshot. The R3 designs (REVIEW-PUBLISH, FORK-SECURITY, FORK-PUBLISH)
   and tests were written again, FORK-SECURITY and FORK-PUBLISH were built

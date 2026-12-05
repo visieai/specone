@@ -5,7 +5,7 @@
 - Decided by: product owner
 
 ## Decision
-fspec is tried on the real project `/Users/mamun/dev/me/kothokai-backend`
+fspec is tried on the real project `~/dev/kothokai-backend`
 (Python, FastAPI) as soon as each piece works, not only after Phase 1:
 
 | After step | Pilot run |

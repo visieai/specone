@@ -10,6 +10,16 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- Community files for the public repository: a Code of Conduct
+  (Contributor Covenant 2.0), bug and feature issue forms, and a pull
+  request template.
+
+### Changed
+
+- The install docs no longer say the repository is private.
+
 ## [0.1.0] - 2026-12-05
 
 The first release: an early preview.

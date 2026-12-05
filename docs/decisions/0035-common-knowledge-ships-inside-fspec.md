@@ -32,7 +32,7 @@ rules to its own code anyway.
 
 ## Consequences
 - 0009 keeps only "no remotes yet; nothing is pushed" for the `fspec`
-  repository. The local `/Users/mamun/fspec-knowledge-common` repository is
+  repository. The local `~/fspec-knowledge-common` repository is
   no longer used; the owner may delete it.
 - The brief's Phase 3 idea "committing inside the common submodule" is
   replaced: approved common-knowledge updates are written to the project's

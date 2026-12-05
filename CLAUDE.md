@@ -3,7 +3,7 @@
 specone is a feature-spec driven development framework for AI coding agents:
 a Python CLI (`plugin/cli`), a Claude Code plugin (`plugin/`) and a free
 spec-aware PR review GitHub Action (`review/`, D0038). Repo:
-`https://github.com/visieai/specone.git` (private, remote `origin`).
+`https://github.com/visieai/specone.git` (public, remote `origin`).
 
 **Start every session by reading `docs/PROGRESS.md`.** It says which phase
 and step we are in, what is done, and what is next. Details:
