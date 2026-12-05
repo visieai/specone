@@ -10,7 +10,7 @@ repository never reads them as citations.
 On disk, a case is `<root>/<case-id>/` with `case.json`, `labels.json`, the
 whole base tree under `base/` and only the changed head files under `head/`;
 every file under `base/` and `head/` ends in `.fixture` (EVAL-SUITE design,
-Corpus). The approval of CALC is specone's state file `.specone/state/CALC.json`
+Corpus). The approval of CALC is specone's state file `specs/features/calc/state.json`
 with the per-AC hashes of the base spec, so a changed approved AC is
 `approval_stale` at head.
 """
@@ -34,7 +34,7 @@ SPEC_PATH = "specs/features/calc/spec.md"
 CODE_PATH = "src/calc.py"
 ADD_TEST = "tests/test_calc_add.py"
 SUB_TEST = "tests/test_calc_sub.py"
-STATE_PATH = ".specone/state/CALC.json"
+STATE_PATH = "specs/features/calc/state.json"
 SUFFIX = ".fixture"
 
 DEFECT_KINDS = (

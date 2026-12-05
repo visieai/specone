@@ -34,17 +34,17 @@ specone counts a few things per spec so the team can see how well the process wo
 
 - **Given** an existing spec
 - **When** `specone metrics add <id> --question <text>`, `specone metrics add <id> --po-finding <text>` or `specone metrics add <id> --tokens <n> --step <step>` runs
-- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `.specone/metrics/<id>.json`, creating the file if needed; none of `--question`, `--po-finding` or `--tokens`, more than one of them, or `--tokens` that is not a whole number of 0 or more, is a usage error (exit 2); and an unknown ID exits 1 and nothing is written
+- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `<spec folder>/metrics.json`, creating the file if needed; none of `--question`, `--po-finding` or `--tokens`, more than one of them, or `--tokens` that is not a whole number of 0 or more, is a usage error (exit 2); and an unknown ID exits 1 and nothing is written
 
 ### CLI-METRICS-AC02: Record the summary
 
 - **Given** a spec with added entries, a state history, and possibly a `review.sarif`
 - **When** `specone metrics record <id>` runs
-- **Then** `.specone/metrics/<id>.json` matches schema `specone.metrics/1` (docs/cli-json.md) and its summary has: question count, product-owner finding count and token total from the added entries (tokens null when none were added), findings by severity and lens from `review.sarif` (all zero when it does not exist), rework loops, forced moves and seconds per state from the state history, and AC count, tested AC count and AC coverage from the trace; the added entries are kept
+- **Then** `<spec folder>/metrics.json` matches schema `specone.metrics/1` (docs/cli-json.md) and its summary has: question count, product-owner finding count and token total from the added entries (tokens null when none were added), findings by severity and lens from `review.sarif` (all zero when it does not exist), rework loops, forced moves and seconds per state from the state history, and AC count, tested AC count and AC coverage from the trace; the added entries are kept
 
 ## Constraints and non-goals
 
-- Only the CLI writes `.specone/metrics/<id>.json`, with the same lock and write-then-rename rule as the state file (CLI-STATE-AC05).
+- Only the CLI writes `<spec folder>/metrics.json`, with the same lock and write-then-rename rule as the state file (CLI-STATE-AC05).
 - Running `record` again replaces the summary; it never adds entries twice. With no new entry, state move or finding since the last run, it leaves the file byte for byte unchanged, so a run after the final commit does not dirty it.
 - A project summary for `specone metrics` with no action is Phase 2 (roadmap).
 - The metrics file format is a public contract (D0011).
@@ -68,3 +68,4 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-followups.md item 7): Constraints: a repeated `record` with nothing new leaves the file unchanged; the project summary is Phase 2.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
+- 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC01, AC02 and Constraints, the metrics file is `<spec folder>/metrics.json`.

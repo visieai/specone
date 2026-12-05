@@ -55,7 +55,7 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 
 - **Given** a finished spec
 - **When** done runs
-- **Then** `specone metrics record <id>` runs and writes `.specone/metrics/<id>.json` (content defined in CLI-METRICS-AC02); `pr.md` next to the spec has a Conventional Commit title (`feat(<id>): ...` or `fix(<id>): ...`) and lists ACs with their tests, the red and green runs, review results and waivers; the knowledge update, change note and PR text are made in parallel; specone does not push or open the PR
+- **Then** `specone metrics record <id>` runs and writes `<spec folder>/metrics.json` (content defined in CLI-METRICS-AC02); `pr.md` next to the spec has a Conventional Commit title (`feat(<id>): ...` or `fix(<id>): ...`) and lists ACs with their tests, the red and green runs, review results and waivers; the knowledge update, change note and PR text are made in parallel; specone does not push or open the PR
 
 ## Constraints and non-goals
 
@@ -87,3 +87,4 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections C1, C3, C4, C5, C7 and E2)): AC02 the knowledge update is required in both lanes, written without a question with real sources, adds patterns and is recorded with `specone knowledge record`; AC03 writes `stack.md` without a question; AC04 the PR text has a Conventional Commit title and red/green evidence, and the outputs are made in parallel; AC01 and Purpose name `/specone:spec`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.1, C.3, D.3 and E.2, recheck round 3): AC01 done commits its files as `docs(<id>): ...` after the move and names the real next step (push, PR with `pr.md`); AC02 every missing knowledge source is corrected, as the CLI refuses the record and done while one is open.
+- 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC04, the metrics file is `<spec folder>/metrics.json`.

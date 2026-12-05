@@ -31,7 +31,7 @@ json = { "state" = "draft" }
 
 [[checks]]
 kind = "unchanged"
-paths = [".specone/state/**"]
+paths = ["specs/**/state.json"]
 
 [[checks]]
 kind = "next_step"

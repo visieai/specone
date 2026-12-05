@@ -502,7 +502,7 @@ class StdinTextAC04Test(unittest.TestCase):
             "ship it\n", "approve", "DEMO", "--by", "Ann", "--note", "-", *r
         )
         self.assertEqual(code, 0, payload)
-        state = json.loads((root / ".specone/state/DEMO.json").read_text(encoding="utf-8"))
+        state = json.loads((root / "specs/features/demo/state.json").read_text(encoding="utf-8"))
         self.assertEqual(state["history"][-1]["note"], "ship it")
         code, payload = self.run_stdin("stopped at 1.2\n", "handoff", "DEMO", "--note", "-", *r)
         self.assertEqual(code, 0, payload)
@@ -565,7 +565,7 @@ class StdinTextAC04Test(unittest.TestCase):
             "a rename only\n", "knowledge", "record", "DEMO", "--nothing-new", "--reason", "-", *r
         )
         self.assertEqual(code, 0, payload)
-        state = json.loads((root / ".specone/state/DEMO.json").read_text(encoding="utf-8"))
+        state = json.loads((root / "specs/features/demo/state.json").read_text(encoding="utf-8"))
         self.assertIn("a rename only", json.dumps(state))
         code, payload = self.run_stdin("", "knowledge", "record", "DEMO", "--summary", "-", *r)
         self.assertEqual(code, 2, payload)

@@ -72,7 +72,7 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 
 ## Constraints and non-goals
 
-- Only the CLI writes `.specone/state/<spec-id>.json`.
+- Only the CLI writes `<spec folder>/state.json`.
 - Each write goes to a temporary file first, which is then renamed over the old file in one step. A reader never sees a half-written file.
 - The state file format is a public contract (D0011).
 - Phase 1 runs steps one after another (SKILL-BUILD), so a simple lock is enough. Many parallel writers, lock timeouts and stale-lock recovery are Phase 2.
@@ -103,3 +103,4 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section D.3, security recheck round 3): AC02 masks secret values in the question and move notes.
 - 2026-12-04: AC01 refused moves name the command for the first allowed state (accepted follow-up item 6).
+- 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): Constraints, the state file is `<spec folder>/state.json`; its lock stays in the local `.specone/state/` folder.

@@ -43,7 +43,7 @@ Files that already exist are left alone.
 
 - **Given** detected apps in a project with none of the specone files yet
 - **When** `specone init` runs
-- **Then** `.specone/config.toml` parses with `tomllib`, holds the defaults from brief section 10 including `[quick]` with `max_acs = 2`, `max_apps = 1`, `max_files = 3` and `allow_new_dependencies = false` (D0017), and has one `[[apps]]` entry per app with `name`, `path`, `kind` (CLI-STACK-AC06) and the `test`, `lint` and `typecheck` commands from CLI-STACK-AC02/AC03 (a key is left out when no command was detected, and an app without a test command gets the warning `no_test_command` naming the app); each app gets `product.md`, `workflow.md`, `stack.md` (written by CLI-STACK-AC04), `architecture.md`, `domain.md`, `integrations.md` and `lessons.md` under `.specone/knowledge/apps/<app>/`, each with a source and date comment; the folders `.specone/state/`, `.specone/metrics/`, `.specone/reports/` and `specs/features/` exist; `AGENTS.md` is created from the template
+- **Then** `.specone/config.toml` parses with `tomllib`, holds the defaults from brief section 10 including `[quick]` with `max_acs = 2`, `max_apps = 1`, `max_files = 3` and `allow_new_dependencies = false` (D0017), and has one `[[apps]]` entry per app with `name`, `path`, `kind` (CLI-STACK-AC06) and the `test`, `lint` and `typecheck` commands from CLI-STACK-AC02/AC03 (a key is left out when no command was detected, and an app without a test command gets the warning `no_test_command` naming the app); each app gets `product.md`, `workflow.md`, `stack.md` (written by CLI-STACK-AC04), `architecture.md`, `domain.md`, `integrations.md` and `lessons.md` under `.specone/knowledge/apps/<app>/`, each with a source and date comment; the folders `.specone/state/` (local working files, git-ignored, D0045), `.specone/reports/` and `specs/features/` exist; `AGENTS.md` is created from the template
 
 ### CLI-INIT-AC03: Never overwrite
 
@@ -114,3 +114,4 @@ Files that already exist are left alone.
 - 2026-12-04: CLI-INIT-AC03 leads with writing the first spec and makes stack review step 2 (accepted follow-up item 5).
 - 2026-12-04: CLI-INIT-AC05 writes a Windows `.cmd` launcher; generated agent instructions and README name it (accepted follow-up item 7).
 - 2026-12-04: CLI-INIT-AC05 covers installed-package launchers (uv and pipx; accepted follow-up item 9).
+- 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC02, `.specone/metrics/` is no longer created and `.specone/state/` holds only local, git-ignored files.

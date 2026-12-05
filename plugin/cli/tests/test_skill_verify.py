@@ -260,7 +260,7 @@ class VerifyCase(unittest.TestCase):
         Returns:
             The parsed file, or None when it does not exist.
         """
-        path = self.root / ".specone" / "metrics" / f"{SPEC}.json"
+        path = self.root / spec_rel(SPEC, "metrics.json")
         if not path.is_file():
             return None
         data: dict[str, Any] = json.loads(read(path))

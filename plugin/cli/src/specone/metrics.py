@@ -1,6 +1,6 @@
 """`specone metrics add|record`: per-spec metrics (spec: CLI-METRICS).
 
-The file `.specone/metrics/<ID>.json` is itself an `specone.metrics/1` document:
+The file `<spec folder>/metrics.json` (D0045) is itself an `specone.metrics/1` document:
 `add` appends entries (AC01), `record` replaces the summary computed from the
 entries, the state history, `review.sarif` and the trace (AC02).
 """
@@ -22,17 +22,17 @@ from specone.project import Project
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
-    check_id,
     find_spec,
     load_state,
+    local_file,
     locked,
     now_iso,
-    runtime_dir,
+    record_file,
     write_json_atomic,
 )
 from specone.trace import scan_tests
 
-METRICS_DIR = Path(".specone") / "metrics"
+METRICS_FILE = "metrics.json"
 SCHEMA = "specone.metrics/1"
 SCHEMA_VERSION = 1
 
@@ -45,12 +45,12 @@ def metrics_path(project: Project, spec_id: str) -> Path:
         spec_id: The spec ID.
 
     Returns:
-        `<root>/.specone/metrics/<ID>.json`.
+        `<spec folder>/metrics.json` (D0045).
 
     Raises:
         SpeconeError: When the ID is not a valid spec ID.
     """
-    return runtime_dir(project, METRICS_DIR) / f"{check_id(spec_id)}.json"
+    return record_file(project, spec_id, METRICS_FILE)
 
 
 def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
@@ -109,7 +109,7 @@ def add_entry(
         The written document.
     """
     path = metrics_path(project, spec_id)
-    with locked(path):
+    with locked(local_file(project, f"{spec_id}.metrics.json")):
         doc = load_metrics(project, spec_id)
         doc["entries"].append({"kind": kind, "value": value, "step": step, "at": now_iso()})
         write_json_atomic(path, doc)
@@ -275,7 +275,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         spec = find_spec(project, args.id)
         spec_id = cast(str, spec.id)
         path = metrics_path(project, spec_id)
-        with locked(path):
+        with locked(local_file(project, f"{spec_id}.metrics.json")):
             doc = load_metrics(project, spec_id)
             old = doc.get("summary")
             new = summarize(project, spec, doc, load_state(project, spec_id))

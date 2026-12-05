@@ -2,7 +2,7 @@
 
 ## Approach
 
-`metrics.py` keeps one JSON file per spec, `.specone/metrics/<ID>.json`,
+`metrics.py` keeps one JSON file per spec, `<spec folder>/metrics.json`,
 with a list of entries and one summary. `add` appends an entry; `record`
 recomputes the summary from the entries, the state history, `review.sarif`
 and the trace, and replaces the old summary. The file uses the lock and

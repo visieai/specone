@@ -54,7 +54,7 @@ One folder per case, `corpus/<case-id>/`. The case ID matches
   corpus `spec.md` and `test_*.py` files as ours. No symlinks, no file over
   256 KiB.
 - The approval of a spec is specone's state file
-  `.specone/state/<ID>.json` in the base tree (per-AC hashes), as in a real
+  `specs/features/<id>/state.json` in the base tree (per-AC hashes), as in a real
   repository.
 
 ## Labelling guide
@@ -139,7 +139,7 @@ the corpus is a change to the script.
 
 Every `spec.md` has the sections specone requires
 (`## Purpose`, `## Constraints and non-goals`), each spec folder is named
-after its spec ID in lower case, and each `.specone/state/<ID>.json` holds
+after its spec ID in lower case, and each spec folder's `state.json` holds
 `"schema_version": 1` and specone's real approval `hash` and `ac_hashes`, so
 the real specone reads the approval and reports `approval_stale` only for
 the changed AC. `RealSpeconeContractTest` (run with `SPECONE_EXE` set) checks

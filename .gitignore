@@ -15,8 +15,8 @@ review/build/
 review/out/
 *.egg-info/
 .DS_Store
-# specone runtime files (never committed)
-.specone/state/*.lock
+# specone runtime files (never committed; D0045: .specone/state/ is local only)
+.specone/state/
 .specone/**/*.lock
 specs/**/*.lock
 # coverage data (make check, CI)

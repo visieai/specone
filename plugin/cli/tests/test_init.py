@@ -59,7 +59,7 @@ KNOWLEDGE_FILES = (
     "integrations.md",
     "lessons.md",
 )
-FOLDERS = (".specone/state/", ".specone/metrics/", ".specone/reports/", "specs/features/")
+FOLDERS = (".specone/state/", ".specone/reports/", "specs/features/")
 MARKER = "NOT-A-REAL-SECRET"
 SOURCE_RE = re.compile(r"<!-- source: [^,]+, updated: (\d{4}-\d{2}-\d{2}) -->")
 DEFAULTS: dict[str, Any] = {
@@ -826,17 +826,17 @@ class NeverOverwriteTests(InitTestCase):
 
     def test_CLI_INIT_AC03_review_diff_ignored_and_rerun_adds_line(self) -> None:
         # CLI-INIT Constraints (E2E bug 5): `.specone/.gitignore` also ignores
-        # `state/*.review.diff`; a re-run adds a missing line and keeps user lines.
+        # the local `state/` folder (D0045); a re-run adds a missing line and keeps user lines.
         with temp_dir() as tmp:
             root = copy_fixture("monorepo", tmp)
             self.init_ok(root)
             ignore = root / ".specone/.gitignore"
-            self.assertIn("state/*.review.diff", ignore.read_text(encoding="utf-8").splitlines())
+            self.assertIn("state/", ignore.read_text(encoding="utf-8").splitlines())
             ignore.write_text("# mine\n*.lock\nscratch/\n", encoding="utf-8")
             payload = self.init_ok(root)
             self.assertIn(".specone/.gitignore", payload["updated"])
             lines = ignore.read_text(encoding="utf-8").splitlines()
-            for line in ("# mine", "*.lock", "scratch/", "state/*.review.diff"):
+            for line in ("# mine", "*.lock", "scratch/", "state/"):
                 with self.subTest(line=line):
                     self.assertIn(line, lines)
             self.assertEqual(lines.count("*.lock"), 1)
@@ -845,8 +845,9 @@ class NeverOverwriteTests(InitTestCase):
 
     def test_CLI_INIT_AC03_handoff_ignored_and_proof_files_committed(self) -> None:
         # CLI-INIT-AC03 Constraints (owner-settled 2026-12-02, PROGRESS D.3):
-        # `.specone/.gitignore` ignores `*.lock`, `state/*.review.diff` and
-        # `*.handoff.md`, but never the state or metrics JSON or `review.sarif`.
+        # `.specone/.gitignore` ignores `*.lock`, the local `state/` folder
+        # (D0045: per-spec state.json and metrics.json live in the spec folder)
+        # and `*.handoff.md`, but never reports, knowledge or `review.sarif`.
         import fnmatch
 
         with temp_dir() as tmp:
@@ -854,19 +855,19 @@ class NeverOverwriteTests(InitTestCase):
             self.init_ok(root)
             lines = (root / ".specone/.gitignore").read_text(encoding="utf-8").splitlines()
             patterns = [ln for ln in lines if ln and not ln.startswith("#")]
-            self.assertEqual(patterns, ["*.lock", "state/*.review.diff", "*.handoff.md"])
-            ignored = ("state/X.lock", "state/X.review.diff", "state/X.handoff.md")
-            kept = ("state/X.json", "metrics/X.json", "reports/X.sarif", "review.sarif")
+            self.assertEqual(patterns, ["*.lock", "state/", "*.handoff.md"])
+            ignored = ("state/X.lock", "state/X.review.diff", "state/X.handoff.md", "state/X.json")
+            kept = ("reports/X.sarif", "review.sarif", "knowledge/common/lessons.md")
             for rel in ignored + kept:
                 with self.subTest(path=rel):
                     hit = any(
-                        fnmatch.fnmatch(rel, pat)
-                        if "/" in pat
+                        rel.startswith(pat)
+                        if pat.endswith("/")
                         else fnmatch.fnmatch(rel.rsplit("/", 1)[-1], pat)
                         for pat in patterns
                     )
                     self.assertEqual(hit, rel in ignored)
-            (root / ".specone/.gitignore").write_text("*.lock\nstate/*.review.diff\n", "utf-8")
+            (root / ".specone/.gitignore").write_text("*.lock\nstate/\n", "utf-8")
             payload = self.init_ok(root)
             self.assertIn(".specone/.gitignore", payload["updated"])
             self.assertIn(
@@ -2057,6 +2058,19 @@ class KnowledgeModeTests(InitTestCase):
             code, _out, _err = run_cli(["--root", str(root), "init", "--knowledge", "mixed"])
             self.assertEqual(code, 2)
             self.assertFalse((root / ".specone").exists())
+
+
+class LocalStateFolderTests(InitTestCase):
+    """CLI-INIT-AC02 (D0045): `.specone/state/` holds only local working files."""
+
+    def test_CLI_INIT_AC02_gitignore_ignores_local_state_folder(self) -> None:
+        # CLI-INIT-AC02 (D0045): `.specone/state/` holds only local working files.
+        with temp_dir() as tmp:
+            root = write_files(tmp / "proj", {"pyproject.toml": '[project]\nname = "p"\n'})
+            self.init_ok(root)
+            lines = (root / ".specone/.gitignore").read_text(encoding="utf-8").splitlines()
+            self.assertIn("state/", lines)
+            self.assertFalse((root / ".specone/metrics").exists())
 
 
 if __name__ == "__main__":

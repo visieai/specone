@@ -347,7 +347,7 @@ module; no shared file is edited. This lets steps be built in parallel.
 Full interfaces are in `specs/features/cli-state/design.md` (the Step 1.2
 contract) and each spec's design. The shared rules:
 
-- **State file** `.specone/state/<ID>.json` (`schema_version` 1): `id`,
+- **State file** `<spec folder>/state.json` (`schema_version` 1): `id`,
   `state`, `lane`, `approval` (`{by, at, hash, ac_hashes}` or null),
   `blocked_from`, `question`, `runs` (testrun records with `move_index` and
   `matched`) and `history` (`{from, to, at, by, note, rework, forced}`).

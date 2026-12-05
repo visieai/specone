@@ -142,8 +142,8 @@ Good to know:
 a spec is malformed, an acceptance criterion of a spec in `implementing`
 or later has no test, a test names an unknown criterion, or approved
 criteria changed. Draft specs have no tests yet, so `--from-state
-implementing` keeps them as warnings. It reads `.specone/state/*.json`, so
-commit those files.
+implementing` keeps them as warnings. It reads each spec folder's
+`state.json`, so commit those files.
 
 GitHub Actions, with specone as a submodule in `tools/specone`:
 
@@ -165,7 +165,7 @@ Use `tools/specone/specone` (not `.specone/bin/specone`) in CI when init
 warned `launcher_absolute`.
 
 Privacy: `specone approve` stores the approver's `git config user.name`
-and `user.email` in `.specone/state/<ID>.json`, because the file records
+and `user.email` in `<spec folder>/state.json`, because the file records
 who approved.
 
 For a spec-aware review of each pull request, see the free

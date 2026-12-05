@@ -673,7 +673,7 @@ class CliAC04Test(SeededCase):
         self.ok(root, "state", "set", PW, "po_review", "--by", "specone", "--note", "fix: x")
         state = self.ok(root, "state", "get", PW)
         self.assertIsNone(state["approval"])
-        stored = read(root / ".specone" / "state" / f"{PW}.json")
+        stored = read(root / "specs/features/pwreset/state.json")
         self.assertIn("previous_ac_hashes", stored)
         self.add_ac(root)
         payload = self.ok(root, "lane", PW, "quick", "--estimated-files", "2")

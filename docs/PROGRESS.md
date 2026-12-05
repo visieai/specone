@@ -42,6 +42,23 @@ Release notes for the record:
 
 ## Next step
 
+**In progress (2026-12-05): v0.2.0 layout change, D0045.** Owner: "follow
+what the popular spec tools do". Each spec's state and metrics now live in
+its folder (`specs/features/<id>/state.json`, `metrics.json`), like Spec
+Kit, Kiro and OpenSpec; `.specone/state/` keeps only local, git-ignored
+working files (locks, review diffs, handoff notes); no old-path support
+(owner: "dont need old path v1 path check"). Branch
+`feat/state-in-spec-folder`, not pushed. Done: CLI (`state.py`
+`spec_folder`/`record_file`/`local_file`, `metrics.py`, `init.py`,
+`findings.py`, `context.py`, `map.py`, `workflow.py`, `tools.is_spec_record`),
+review Action corpus and eval helpers, approved AC path text with History
+lines (proposal `docs/proposals/2026-12-05-state-in-spec-folder.md`),
+skills, agents, docs, evals, CHANGELOG (Unreleased, Breaking), specone's own
+`CLI-KNOWLEDGE` state moved. Next: owner reviews, then commit and PR; the
+version bump to 0.2.0 happens at release (CONTRIBUTING "Commits, versions
+and pull requests"). The paid evals that name these paths were edited but
+not run.
+
 0. **Public since 2026-12-05.** `visieai/specone` is public (the owner ran
    the visibility change) and private vulnerability reporting is on
    (SECURITY.md and the Code of Conduct use it). Before that, docs were made

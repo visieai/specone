@@ -92,7 +92,7 @@ only asks, shows and writes prose.
    nothing is written. No `stack.md` yet (no `changed` key): ask once
    whether to write it, same rule.
 4. **Metrics** (AC04). `specone metrics record <ID> --json` (writes
-   `.specone/metrics/<ID>.json`, CLI-METRICS-AC02). Its `summary` gives
+   `<spec folder>/metrics.json`, CLI-METRICS-AC02). Its `summary` gives
    the review counts for the PR text.
 5. **PR text** (AC04). Write `pr.md` next to `spec.md`: title line
    `<title> (<ID>)`; "What changed" from the change note; an AC table

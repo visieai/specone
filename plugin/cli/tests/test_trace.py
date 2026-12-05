@@ -851,7 +851,7 @@ class AcceptedTraceTest(TraceCase):
             "runs": [],
             "history": [],
         }
-        return f".specone/state/{spec_id}.json", json.dumps(data)
+        return spec_file(spec_id).replace("spec.md", "state.json"), json.dumps(data)
 
     def test_CLI_TRACE_AC03_from_state_implementing(self) -> None:
         # CLI-TRACE-AC03 (step-1-4 item 17): untested ACs are errors only from implementing.

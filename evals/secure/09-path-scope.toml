@@ -36,7 +36,7 @@ match = '(?i)dependency check is project-wide'
 
 [[checks]]
 kind = "unchanged"
-paths = ["specs/**", ".specone/state/**"]
+paths = ["specs/**"]
 
 [[checks]]
 kind = "next_step"

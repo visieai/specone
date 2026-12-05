@@ -99,7 +99,7 @@ class UseApproveHintTest(HardeningCase):
                 self.assertEqual(code, 1, payload)
                 self.assertEqual([r["code"] for r in payload["refusals"]], ["use_approve"])
                 self.assertIn("specone approve", payload["refusals"][0]["message"])
-                self.assertFalse((root / ".specone/state/DEMO.json").exists())
+                self.assertFalse((root / "specs/features/demo/state.json").exists())
 
 
 @unittest.skipIf(shutil.which("git") is None, "git is not installed")
@@ -263,14 +263,21 @@ class RuntimeDirTest(HardeningCase):
         code, payload = self.cli(root, "metrics", "add", SPEC, "--tokens", "3")
         self.assertEqual(list(outside.iterdir()), [])
 
-    def test_CLI_STATE_AC04_symlinked_metrics_folder_is_refused(self) -> None:
-        root = self.project()
-        outside = self.tmp()
-        (root / ".specone/metrics").symlink_to(outside, target_is_directory=True)
-        code, payload = self.cli(root, "metrics", "add", SPEC, "--tokens", "3")
-        self.assertNotEqual(code, 0, payload)
-        self.assertIn("outside the project", payload["error"])
-        self.assertEqual(list(outside.iterdir()), [])
+    def test_CLI_STATE_AC04_symlinked_state_or_metrics_file_is_refused(self) -> None:
+        # D0045: a committed state.json or metrics.json symlink is never read or written.
+        for name, argv in (
+            ("metrics.json", ("metrics", "add", SPEC, "--tokens", "3")),
+            ("state.json", ("state", "get", SPEC)),
+        ):
+            with self.subTest(file=name):
+                root = self.project()
+                outside = self.tmp() / "secret.json"
+                outside.write_text('{"token": "x"}\n', encoding="utf-8")
+                (root / "specs/features/demo" / name).symlink_to(outside)
+                code, payload = self.cli(root, *argv)
+                self.assertNotEqual(code, 0, payload)
+                self.assertIn("symlink", payload["error"])
+                self.assertEqual(outside.read_text(encoding="utf-8"), '{"token": "x"}\n')
 
     @unittest.skipIf(sys.platform == "win32", "O_NOFOLLOW")
     def test_CLI_STATE_AC04_lock_file_symlink_is_not_followed(self) -> None:

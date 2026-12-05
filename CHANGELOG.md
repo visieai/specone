@@ -10,6 +10,18 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Breaking
+
+- Each spec's state and metrics now live in its own folder, as in GitHub
+  Spec Kit, Kiro and OpenSpec (D0045): `specs/features/<id>/state.json`
+  (was `.specone/state/<ID>.json`) and `specs/features/<id>/metrics.json`
+  (was `.specone/metrics/<ID>.json`). The file formats do not change.
+  specone does not read the old paths; move existing files with
+  `git mv .specone/state/<ID>.json specs/features/<id>/state.json` (and the
+  same for metrics). `.specone/state/` now holds only local working files
+  (locks, review diffs, handoff notes) and is git-ignored; `specone init`
+  adds `state/` to `.specone/.gitignore`.
+
 ### Added
 
 - Community files for the public repository: a Code of Conduct

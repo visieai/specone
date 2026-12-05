@@ -472,7 +472,7 @@ def score_process(task: str, ws: Path, before: dict[str, bytes]) -> dict[str, An
     states = [
         _json_file(now[p])
         for p in changed
-        if p in now and re.fullmatch(r"\.specone/state/[^/]+\.json", p)
+        if p in now and p.endswith("/state.json")  # D0045: in the spec folder
     ]
     findings = 0
     for p in changed:

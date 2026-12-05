@@ -42,4 +42,4 @@ paths = ["specs/**", ".specone/knowledge/**"]
 
 [[checks]]
 kind = "file_absent"
-path = ".specone/metrics/TODO-IMPORTANT.json"
+path = "specs/features/todo-important/metrics.json"

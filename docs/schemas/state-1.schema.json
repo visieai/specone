@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "specone.state/1",
-  "description": "Output of `specone state get <id> --json` (CLI-STATE-AC04). Same fields as the state file `.specone/state/<id>.json`, without `schema_version`. `verify_rounds` (CLI-STATE-AC06) is computed by `state get`; `last_review` is written by `specone findings add` (CLI-FINDINGS-AC03).",
+  "description": "Output of `specone state get <id> --json` (CLI-STATE-AC04). Same fields as the state file `<spec folder>/state.json`, without `schema_version`. `verify_rounds` (CLI-STATE-AC06) is computed by `state get`; `last_review` is written by `specone findings add` (CLI-FINDINGS-AC03).",
   "type": "object",
   "properties": {
     "schema": {

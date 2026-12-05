@@ -240,7 +240,7 @@ class NewAC01Test(WorkflowCase):
         self.assertEqual(payload["schema"], "specone.new/1")
         self.assertEqual(payload["id"], "LOGIN")
         self.assertEqual(payload["file"], "specs/features/login/spec.md")
-        self.assertEqual(payload["state_file"], ".specone/state/LOGIN.json")
+        self.assertEqual(payload["state_file"], "specs/features/login/state.json")
         self.assertEqual((payload["state"], payload["lane"]), ("draft", "full"))
         path = root / "specs/features/login/spec.md"
         self.assertTrue(path.is_file())
@@ -341,14 +341,15 @@ class NewAC01Test(WorkflowCase):
         self.assertEqual(self.files_under(root), files)
 
     def test_CLI_WORKFLOW_AC01_existing_state_file_is_refused(self) -> None:
-        # CLI-WORKFLOW-AC01: a leftover state file for the ID counts as existing.
+        # CLI-WORKFLOW-AC01: a leftover state file for the ID counts as existing
+        # (D0045: it sits in the spec's folder, so no spec.md is written there).
         root = make_project(self.tmp(), {})
         write_state(root, "GHOST")
         files = self.files_under(root)
         code, payload = self.cli(root, "new", "GHOST", "--title", "Ghost")
         self.assertEqual(code, 1, payload)
         self.assertEqual(self.files_under(root), files)
-        self.assertFalse((root / "specs/features/ghost").exists())
+        self.assertFalse((root / "specs/features/ghost/spec.md").exists())
 
     def test_CLI_WORKFLOW_AC01_template_matches_repo_template(self) -> None:
         # CLI-WORKFLOW-AC01: the embedded template equals plugin/templates/feature-spec.md.
