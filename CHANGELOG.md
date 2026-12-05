@@ -10,6 +10,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-05
+
 ### Added
 
 - Secret files are enforced in Claude Code, not only by instruction: the
@@ -22,7 +24,6 @@ The detailed log of how 0.1.0 was built is in
 - `/specone:security` changes only what each picked finding needs; it no
   longer changes other routes or files to make them safer (that becomes a
   new finding). In the A/B test it failed 2 of 3 runs by doing that.
-
 - The portable skills for Codex, Copilot, Cursor, Gemini and the other tools
   name commands as those tools call them (`specone-spec`), not with the
   Claude Code plugin form (`/specone:spec`); a live check showed Copilot

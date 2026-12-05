@@ -18,7 +18,7 @@ product owner.
 
 ## Phase 1: MVP (one idea to verified code, single app, sequential)
 
-**Status (2026-12-05):** Steps 1.1 to 1.8 are done; v0.1.0, v0.2.0 (per-spec files in the spec folder, D0045) and v0.3.0 (agents follow conventions.md; spec-reviewer rename, D0046) are released
+**Status (2026-12-05):** Steps 1.1 to 1.8 are done; v0.1.0, v0.2.0 (per-spec files in the spec folder, D0045) v0.3.0 (agents follow conventions.md; spec-reviewer rename, D0046) and v0.4.0 (secret files enforced in Claude Code; portable command names; security fixes stay in scope) are released
 (the paid eval re-run was skipped for v0.1.0, D0043). Next is `docs/PROGRESS.md`
 section I. The table keeps each step as it was
 planned: commands it names that were later removed or renamed
