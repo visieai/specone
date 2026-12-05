@@ -10,6 +10,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-05
+
 ### Added
 
 - The coding agents follow the team's written rules: the test-writer and
