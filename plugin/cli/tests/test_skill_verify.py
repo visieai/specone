@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, design_md, json_out, spec_md, spec_rel
+from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
 from tests.support import make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -392,7 +392,7 @@ class SkillTextAC01Test(unittest.TestCase):
             flat,
         )
         copy = read(PORTABLE / "SKILL.md")
-        self.assertEqual(copy, text.replace("name: verify\n", "name: specone-verify\n", 1))
+        self.assertEqual(copy, portable_skill_text("verify"))
 
     def test_SKILL_VERIFY_AC01_skill_runs_checks_through_cli_only(self) -> None:
         # SKILL-VERIFY-AC01: commands from context; each check through testrun

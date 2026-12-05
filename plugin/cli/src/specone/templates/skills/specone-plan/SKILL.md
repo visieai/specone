@@ -1,6 +1,6 @@
 ---
 name: specone-plan
-description: Internal specone step run by /specone:spec. Writes a short design.md for an approved full-lane spec - approach, files, stack check and a task list that covers every AC - or points to the host tool's plan when one exists. Not for direct use.
+description: Internal specone step run by specone-spec. Writes a short design.md for an approved full-lane spec - approach, files, stack check and a task list that covers every AC - or points to the host tool's plan when one exists. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:
@@ -17,8 +17,8 @@ ask, write `design.md` and report.
 Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
-If this skill is named `specone-plan`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -73,13 +73,13 @@ For example, the CLI plan guard checks that every AC ID is under Tasks.
    `state.lane` and `state.state`.
    - `state.lane` is `quick`: write nothing and say "The quick lane skips
      planning (D0017)." Return.
-   - `state.state` is `implementing` and `/specone:spec` passed a reason
+   - `state.state` is `implementing` and `specone-spec` passed a reason
      (an out-of-plan file from implement's scope lock): go on; it
      is a revision.
    - `state.state` is not `approved` or `planned` otherwise: write nothing,
      print the state and one command:
-     - `draft`, `po_review`: `/specone:spec <ID>`
-     - `implementing`, `reviewing`, `verifying`, `blocked`: `/specone:spec <ID>`
+     - `draft`, `po_review`: `specone-spec <ID>`
+     - `implementing`, `reviewing`, `verifying`, `blocked`: `specone-spec <ID>`
      - `done`, `cancelled`: the step from `specone next <ID> --json`
      Return.
    - `planned` with no reason for change: there is nothing to plan. Return
@@ -177,7 +177,7 @@ filled in. Everything else is the same.
 
 ## Finish
 
-When `/specone:spec` runs this step, return to it only:
+When `specone-spec` runs this step, return to it only:
 `{"step": "plan", "status": "ok" | "blocked" | "stopped", "summary": "...",
 "next": "implement"}`.
 

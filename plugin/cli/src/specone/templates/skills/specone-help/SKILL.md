@@ -12,8 +12,8 @@ metadata:
 Tell the user what to do now. Keep the whole answer to 20 lines or fewer,
 with no heading or greeting before line 1.
 
-If this skill is named `specone-help`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -51,24 +51,24 @@ task, stop and report it.
    specone is the proof layer for spec-driven development. It checks by code
    that every acceptance criterion has a test, that the tests failed first,
    and that nothing ships with open blockers.
-   Run `/specone:spec <idea>`: it sets specone up on first use.
+   Run `specone-spec <idea>`: it sets specone up on first use.
 
 3. **CLI error.** If `specone next` exits 1 or 2, show the `error` of its
    `specone.error/1` JSON and the fix it names, and stop. Never guess a step.
 4. **Line 1.** Otherwise line 1 is the `specone next` result, in this form:
    `Next: <reason>. Run: <command>`
    Use its `reason` and `command` word for word, except the
-   `/specone:<name>` rewrite above.
+   `specone-<name>` rewrite above.
 5. **Main commands.** After line 1, leave one empty line, then write these
    lines, in this order:
-   - Add or change a feature, from idea to done: `/specone:spec <idea>` (resume with `/specone:spec <ID>`)
-   - Fix a bug so it stays fixed: `/specone:fix <bug>`
-   - See every spec, its problems and what waits for you: `/specone:status`
-   - Check security, code and dependencies: `/specone:security [folder]`
+   - Add or change a feature, from idea to done: `specone-spec <idea>` (resume with `specone-spec <ID>`)
+   - Fix a bug so it stays fixed: `specone-fix <bug>`
+   - See every spec, its problems and what waits for you: `specone-status`
+   - Check security, code and dependencies: `specone-security [folder]`
 6. **All.** Only when the argument is `all` (in Claude Code the arguments
    are: $ARGUMENTS; in other tools, the word `all` in the user's request),
    add these lines at the end:
-   - `/specone:init` (advanced): set up again or change settings
+   - `specone-init` (advanced): set up again or change settings
    - Prove Spec Kit or Superpowers output: `.specone/bin/specone adopt`, then `.specone/bin/specone validate --require-tests`
 
 ## Rules

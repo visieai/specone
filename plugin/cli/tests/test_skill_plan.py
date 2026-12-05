@@ -24,6 +24,7 @@ from typing import Any
 
 from specone.frontmatter import parse_frontmatter
 from specone.state import STATES
+from tests.flow_support import portable_skill_text
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import ProjectCase, section
 
@@ -302,7 +303,7 @@ class SkillTextAC01Test(unittest.TestCase):
             flat,
         )
         copy = read(PORTABLE / "SKILL.md")
-        self.assertEqual(copy, text.replace("name: plan\n", "name: specone-plan\n", 1))
+        self.assertEqual(copy, portable_skill_text("plan"))
 
     def test_SKILL_PLAN_AC01_skill_routes_every_state(self) -> None:
         # SKILL-PLAN-AC01: every pipeline state has a route; quick lane gets the

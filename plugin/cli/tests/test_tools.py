@@ -369,6 +369,37 @@ class PortableSkillsAC02Test(unittest.TestCase):
             },
         )
 
+    def test_INSTALL_ANY_TOOL_AC06_portable_copy_names_its_own_commands(self) -> None:
+        # INSTALL-ANY-TOOL-AC06: `/specone:<name>` becomes `specone-<name>`, the
+        # convert-the-names sentence is left out, agent names stay.
+        tools = tools_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            body = (
+                "---\nname: spec\ndescription: x\n---\n\n"
+                "If this skill is named `specone-spec`, write each `/specone:<name>` command as\n"
+                "the skill `specone-<name>`.\n\n"
+                "Run `/specone:fix <bug>` or /specone:spec <ID>; start `specone:spec-reviewer`.\n"
+            )
+            skill = write_files(Path(tmp) / "spec", {"SKILL.md": body})
+            text = tools.render_portable(skill)["SKILL.md"].decode()
+        rule = "in this tool always write it as `specone-<name>`."
+        self.assertIn(rule, " ".join(text.split()))
+        self.assertNotIn("If this skill is named", text)
+        self.assertEqual(text.count("/specone:"), 1)  # only in the rule itself
+        self.assertIn("Run `specone-fix <bug>` or specone-spec <ID>", text)
+        self.assertIn("`specone:spec-reviewer`", text)
+
+    def test_INSTALL_ANY_TOOL_AC06_shipped_copies_have_no_plugin_commands(self) -> None:
+        # INSTALL-ANY-TOOL-AC06: no portable SKILL.md shows a `/specone:` command;
+        # the plugin skills still do.
+        for name in SKILL_NAMES:
+            with self.subTest(skill=name):
+                portable = (PORTABLE / f"specone-{name}" / "SKILL.md").read_text(encoding="utf-8")
+                self.assertEqual(portable.count("/specone:"), 1)  # only in the rule
+                self.assertIn("always write it as `specone-<name>`", " ".join(portable.split()))
+        plugin = (SKILLS / "spec" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("/specone:spec", plugin)
+
     def test_INSTALL_ANY_TOOL_AC02_portable_tree_matches_plugin_skills(self) -> None:
         # INSTALL-ANY-TOOL-AC02: templates/skills/specone-<x>/ equals the render of
         # plugin/skills/<x>/ (run `make skills` after editing a skill), and every

@@ -25,7 +25,15 @@ from pathlib import Path
 from typing import Any
 
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, design_md, json_out, spec_md, spec_rel, write_state
+from tests.flow_support import (
+    ac_ids,
+    design_md,
+    json_out,
+    portable_skill_text,
+    spec_md,
+    spec_rel,
+    write_state,
+)
 from tests.git_support import commit_all, git, path_env
 from tests.schema_check import check, load_schema
 from tests.support import make_project, run_cli
@@ -686,7 +694,7 @@ class SkillTextAC01Test(unittest.TestCase):
             flat,
         )
         copy = read(PORTABLE / "SKILL.md")
-        self.assertEqual(copy, text.replace("name: review\n", "name: specone-review\n", 1))
+        self.assertEqual(copy, portable_skill_text("review"))
         for agent in (COMPLIANCE, SECURITY):
             with self.subTest(agent=agent.name):
                 self.assertEqual(read(PORTABLE / "references" / agent.name), read(agent))

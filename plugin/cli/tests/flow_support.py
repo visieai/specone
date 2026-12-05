@@ -243,3 +243,18 @@ def green_runs(move_index: int) -> list[dict[str, Any]]:
         Two run dicts that satisfy the red-before-green guard.
     """
     return [_run("red", 1, move_index), _run("green", 0, move_index)]
+
+
+def portable_skill_text(name: str) -> str:
+    """Returns the portable `specone-<name>/SKILL.md` that `make skills` renders.
+
+    Args:
+        name: The plugin skill folder name, such as `spec`.
+
+    Returns:
+        The rendered text (INSTALL-ANY-TOOL-AC06: commands as `specone-<name>`).
+    """
+    from specone.tools import render_portable
+
+    skills = Path(__file__).resolve().parents[2] / "skills"
+    return render_portable(skills / name)["SKILL.md"].decode("utf-8")

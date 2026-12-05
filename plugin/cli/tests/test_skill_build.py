@@ -30,7 +30,7 @@ from typing import Any
 
 from specone.state import FORWARD, QUICK_FORWARD, STATES
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, design_md, json_out, spec_md, spec_rel
+from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
 from tests.support import make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -278,9 +278,7 @@ class SkillTextAC01Test(unittest.TestCase):
             flat(),
         )
         self.assertIn("$ARGUMENTS", text)
-        self.assertEqual(
-            read(PORTABLE / "SKILL.md"), text.replace("name: spec\n", "name: specone-spec\n", 1)
-        )
+        self.assertEqual(read(PORTABLE / "SKILL.md"), portable_skill_text("spec"))
 
     def test_SKILL_BUILD_AC01_lane_step_orders_match_cli_moves(self) -> None:
         # SKILL-BUILD-AC01: the full lane is the pipeline order; the quick lane
