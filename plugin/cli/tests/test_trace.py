@@ -759,7 +759,9 @@ class TraceRobustnessTest(TraceCase):
         start = time.perf_counter()
         self.assertEqual(find_ac_refs("A_" * 500_000), [])
         self.assertEqual(find_ac_refs("A-" * 500_000 + "x"), [])
-        self.assertLess(time.perf_counter() - start, 1.0)
+        # Linear time is ~0.3 s here; Python 3.11 under coverage on a CI
+        # runner is ~1.1 s. A quadratic scan of 1M characters takes hours.
+        self.assertLess(time.perf_counter() - start, 5.0)
         login3 = ac_id("LOGIN", 3)
         self.assertEqual(find_ac_refs("A_" * 1000 + login3), ["A-" * 1000 + login3])
 
