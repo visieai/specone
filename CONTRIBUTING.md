@@ -105,7 +105,7 @@ The full index of docs is [docs/README.md](docs/README.md).
 - Move the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow
   uses that section as the release notes.
-- Docs and examples name a release tag (`@v0.4.0`) or the release-only
+- Docs and examples name a release tag (`@v0.5.0`) or the release-only
   `dist` branch, never `main`.
 - One logical change per pull request. CI must be green. The PR
   description has a summary, the ACs with their tests, red/green
