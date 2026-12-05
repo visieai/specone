@@ -1,0 +1,43 @@
+{
+ "entries": {
+  "4903cbbfb487a7863ff23309f0f082ea4200f0ee83461c5f90981a4c86f8d4c5": {
+   "ac_id": "CLI-KNOWLEDGE-AC06",
+   "code_hash": "",
+   "date": "2026-12-05",
+   "fingerprint": "4903cbbfb487a7863ff23309f0f082ea4200f0ee83461c5f90981a4c86f8d4c5",
+   "lens": "ac-tested",
+   "origin": "deterministic",
+   "path": "",
+   "pr": "4",
+   "reason": "",
+   "sha": "42e3e81cb73b1a0491321887e419a0eac440318e",
+   "status": "open",
+   "who": "specone-review"
+  },
+  "f6c5276ba1f1c8fc5564bd4f1a7eece0ea5938e946ad235c619bb934ea8bd5d6": {
+   "ac_id": "CLI-KNOWLEDGE-AC01",
+   "code_hash": "",
+   "date": "2026-12-05",
+   "fingerprint": "f6c5276ba1f1c8fc5564bd4f1a7eece0ea5938e946ad235c619bb934ea8bd5d6",
+   "lens": "spec-drift",
+   "origin": "deterministic",
+   "path": "",
+   "pr": "4",
+   "reason": "",
+   "sha": "42e3e81cb73b1a0491321887e419a0eac440318e",
+   "status": "open",
+   "who": "specone-review"
+  }
+ },
+ "prs": {
+  "4": {
+   "findings": [],
+   "last_reviewed_sha": "42e3e81cb73b1a0491321887e419a0eac440318e",
+   "merge_base": "",
+   "reuse_key": "",
+   "settings_key": "",
+   "verdicts": {}
+  }
+ },
+ "schema": "specone-review.store/1"
+}
