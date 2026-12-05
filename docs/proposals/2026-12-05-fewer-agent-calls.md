@@ -1,7 +1,7 @@
 # A faster specone: fewer and cheaper agent calls (for the next checkpoint)
 
-**Status: proposed 2026-12-05; waits for the owner at the next checkpoint
-(D0034).** Target: the next 0.x release, after an A/B measurement.
+**Status: accepted 2026-12-05.** Target: the next 0.x release, after an
+A/B measurement.
 
 ## Problem
 
@@ -27,8 +27,9 @@ Keep every step and every proof (approved ACs, red then green, review,
 verify, the knowledge record). Cut agent calls, context and model cost
 where they add nothing. In order, lowest risk first:
 
-0. **Leaner specs.** One AC per behaviour: channel or variant differences
-   go under that AC or into Constraints, and a stated default in
+0. **Leaner specs.** One AC per behaviour: differences between delivery
+   surfaces (such as web chat and WhatsApp) or variants go under that AC
+   or into Constraints, and a stated default in
    Constraints is preferred over a new AC. The spec-reviewer suggests
    folding an edge case into an existing AC or Constraints before it
    suggests a new AC, and flags ACs that describe the same behaviour.
@@ -85,6 +86,18 @@ where they add nothing. In order, lowest risk first:
    (the scope lock and per-task commits assume one task at a time), so it
    comes after the others are measured.
 
+## v0.5.0 scope and order
+
+Build items **0, 4, 5, then 1** for v0.5.0: leaner specs, smaller
+role-specific context, per-agent models, then combined quick-lane review
+lenses. Item 0 is already implemented. Keep verify separate from review,
+and keep the second independent pass for blockers and majors.
+
+Defer items **2, 3 and 6** (skipping end reviews, skipping the curator,
+and parallel tasks) to a later checkpoint. They change review coverage,
+knowledge capture and task coordination; they are not required to deliver
+the v0.5 speed improvement.
+
 ## Measure before release (lean)
 
 The security task's 0/3 in the pilot is already explained and fixed: the
@@ -93,16 +106,32 @@ SKILL-SECURE-AC05). Measure the changes together first, cheaply:
 
 - Run the current release and the changed version side by side on the
   same six A/B tasks, side B only, 1 run each (about 2 hours in all).
+  Use v0.4.0 as the baseline and the v0.5.0 candidate as the changed
+  version. Keep the Claude CLI, task prompts, scripted answers and run
+  limits fixed; the candidate's per-agent model routing is part of the
+  change being measured. Run each task as a baseline/candidate pair and
+  alternate which version runs first across tasks.
+- Treat this one-run comparison as a release screening gate, not a stable
+  quality estimate. Record the exact version and model used for each run.
+  The runner must report zero agent errors; an errored run has no score.
 - Record per task: agent starts, tokens, time, hidden-test results,
-  regressions, AC trace and red/green.
-- Only when a gate fails, split the changes and re-run the failing task
-  to find the cause. No separate 5-run measurement per change.
+  regressions, AC trace, red/green and reproduced review findings.
+- If any task regresses or a gate fails, stop release and repeat that task
+  three times on both versions to diagnose it. Investigate the security
+  task first. Do not average away a security regression.
 
 - Gate: hidden-test results not worse than the current release in the same
   batch, no new regression, every AC still traced with red then green.
 - Gate: the security task must not repeat the pilot's 0/3 result.
 - Goal: at least half the tokens and half the time of the pilot's side B,
   without reducing reproduced findings or AC trace coverage.
+
+Before tagging v0.5.0, run `make skills` and confirm every generated
+portable copy matches its source. Then pass `make check`, `make mass`,
+`specone validate --require-tests` and the plugin/tool checks available in
+CI. Synchronize every package version and the Unreleased changelog entry
+per `CONTRIBUTING.md`; review the final diff and confirm the worktree
+contains no unrelated changes.
 
 ## Expected impact and trade-offs
 

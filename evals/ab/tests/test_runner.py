@@ -430,6 +430,27 @@ class AbAC06Test(unittest.TestCase):
         self.assertFalse(AB.gate(a, {**better, "hidden_pass_rate": 0.5})["met"])
         self.assertIsNone(AB.gate(None, better)["met"])
 
+    def test_QA_MASS_AC06_agent_error_is_unscored_and_gate_is_incomplete(self) -> None:
+        run = {
+            "side": "b",
+            "hidden_passed": 0,
+            "hidden_total": 0,
+            "error": "agent process exited with status 1",
+            "seconds": 1,
+            "out_of_scope": [],
+            "helper_reuse": None,
+        }
+        summary = AB.summarize([run], "b")
+        self.assertEqual(summary["valid_runs"], 0)
+        self.assertIsNone(summary["hidden_pass_rate"])
+        self.assertEqual(summary["errors"], 1)
+        verdict = AB.gate(
+            {"hidden_pass_rate": 0.5, "regressions": 0, "out_of_scope": 0},
+            {**summary, "regressions": 0},
+        )
+        self.assertIsNone(verdict["met"])
+        self.assertIn("must be rerun", verdict["reason"])
+
     # --- end to end ------------------------------------------------------------------
 
     def test_QA_MASS_AC06_end_to_end_with_a_fake_agent_and_jobs(self) -> None:

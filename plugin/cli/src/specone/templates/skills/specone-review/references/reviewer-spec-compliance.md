@@ -13,7 +13,7 @@ gives you only:
 - the diff file `.specone/state/<ID>.review.diff` (written by the specone CLI)
   and the list of changed files;
 - the knowledge file paths and the `patterns` entries from `specone
-  context <ID> --json`;
+  context <ID> --role review --json`;
 - the open findings of your lens (`id`, `slug`, `file`, `line`, `summary`).
 
 The diff covers only the change since the last review. An open finding that
@@ -70,8 +70,16 @@ reviewer covers it.
   `.pypirc`.
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
-- One spec, one lens per run. Stop after the tool-call limit the caller
-  gives (default 60) and return `handoff`.
+- One spec, one lens per run (two in both-lenses mode). Stop after the
+  tool-call limit the caller gives (default 60) and return `handoff`.
+
+## Both lenses (quick lane)
+
+When the caller says "both lenses", it also gives the security inputs and
+the path of the security reviewer's agent file. Read that file and follow
+its checklist and rules for the security lens, after your own checklist.
+Return `findings` as `{"spec-compliance": [...], "security": [...]}`,
+each list in the findings format with its own `"lens"`.
 
 ## Task mode (one plan task, during the build)
 

@@ -282,6 +282,24 @@ class RunnerAC04Test(unittest.TestCase):
         self.assertEqual((session, text), ("abc", "Final answer"))
         self.assertEqual(tools, [("Bash", {"command": "ls"}, None)])
 
+    def test_QA_MASS_AC04_nonzero_agent_exit_is_reported(self) -> None:
+        # QA-MASS-AC04: a failed Claude process must not look like a clean,
+        # empty agent response (which could otherwise score an untouched app).
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        program = tmp / "failed-agent"
+        program.write_text(
+            "#!/bin/sh\n"
+            "echo '{\"type\":\"result\",\"error\":\"authentication_failed\"}'\n"
+            "exit 1\n",
+            encoding="utf-8",
+        )
+        program.chmod(0o755)
+
+        with self.assertRaisesRegex(
+            RuntimeError, r"status 1 \(authentication_failed\)"
+        ):
+            RUNNER._stream([str(program)], tmp, None)
+
     def test_SKILL_BUILD_AC02_interrupt_after_ends_session(self) -> None:
         # SKILL-BUILD-AC02: `interrupt_after` ends the session after the first
         # matching tool call: its question is not answered, the next `say`

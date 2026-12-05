@@ -160,6 +160,14 @@ def agent_front() -> dict[str, str]:
     return fields
 
 
+class LightModelDoneAC02Test(unittest.TestCase):
+    """SKILL-DONE-AC02 (faster-specone item 5): the knowledge-curator runs on the light model."""
+
+    def test_SKILL_DONE_AC02_curator_started_with_light_model(self) -> None:
+        text = " ".join((REPO / "plugin" / "skills" / "done" / "SKILL.md").read_text().split())
+        self.assertIn("with the model `[models] light`", text)
+
+
 class DoneCase(unittest.TestCase):
     """A project with spec `DEMO` (app `proj`) brought to `verifying`."""
 

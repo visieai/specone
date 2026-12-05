@@ -13,6 +13,17 @@
     "id": {
       "type": "string"
     },
+    "role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "review",
+        null
+      ],
+      "description": "`review` with `--role review` (CLI-CONTEXT-AC08), else null"
+    },
     "spec": {
       "type": "object",
       "properties": {

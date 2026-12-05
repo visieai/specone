@@ -42,7 +42,7 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 
 - **Given** a finished spec
 - **When** the knowledge step runs
-- **Then** in both lanes a fresh knowledge-curator agent proposes items, among them "how we do X here" entries for the app's `patterns.md` when the change added a reusable helper or a new way; app items are written without a question to the app's knowledge files, each with a real source (`path:line` or an AC ID) and a date; an item meant for the shared common knowledge is shown as a proposal only, and nothing is written in `.specone/knowledge/common`
+- **Then** in both lanes a fresh knowledge-curator agent, started with the model `[models] light` when set, proposes items, among them "how we do X here" entries for the app's `patterns.md` when the change added a reusable helper or a new way; app items are written without a question to the app's knowledge files, each with a real source (`path:line` or an AC ID) and a date; an item meant for the shared common knowledge is shown as a proposal only, and nothing is written in `.specone/knowledge/common`
 - **And** every cited source that does not exist (`knowledge_source_missing` from `specone validate`) is corrected or dropped; the step is recorded with `specone knowledge record <id>` (a summary, or `--nothing-new` with a reason, when specone prints "no knowledge updates") before the move to done, which the CLI refuses without it (CLI-KNOWLEDGE)
 
 ### SKILL-DONE-AC03: Stack re-detect
@@ -88,3 +88,4 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections C1, C3, C4, C5, C7 and E2)): AC02 the knowledge update is required in both lanes, written without a question with real sources, adds patterns and is recorded with `specone knowledge record`; AC03 writes `stack.md` without a question; AC04 the PR text has a Conventional Commit title and red/green evidence, and the outputs are made in parallel; AC01 and Purpose name `/specone:spec`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.1, C.3, D.3 and E.2, recheck round 3): AC01 done commits its files as `docs(<id>): ...` after the move and names the real next step (push, PR with `pr.md`); AC02 every missing knowledge source is corrected, as the CLI refuses the record and done while one is open.
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC04, the metrics file is `<spec folder>/metrics.json`.
+- 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC02 the knowledge-curator runs on the light model.

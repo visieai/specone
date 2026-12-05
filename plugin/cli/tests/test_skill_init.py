@@ -144,6 +144,14 @@ def run_setup(command: str, cwd: Path) -> tuple[int, str]:
     return proc.returncode, proc.stderr
 
 
+class LightModelInitAC02Test(unittest.TestCase):
+    """SKILL-INIT-AC02 (faster-specone item 5): the knowledge-curator runs on the light model."""
+
+    def test_SKILL_INIT_AC02_curator_started_with_light_model(self) -> None:
+        text = " ".join((REPO / "plugin" / "skills" / "init" / "SKILL.md").read_text().split())
+        self.assertIn("with the model `[models] light`", text)
+
+
 class TempMixin(unittest.TestCase):
     """Gives each test a temporary folder."""
 

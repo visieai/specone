@@ -40,7 +40,7 @@ last_reviewed: 2026-11-30
 
 - **Given** a project with code, configuration and docs, but nothing that shows the product's goals
 - **When** knowledge is drafted
-- **Then** `architecture.md`, `domain.md`, `integrations.md` and `product.md` are drafted from those files; every entry cites its source path (for example `<!-- source: app/services/billing.py, updated: <date> -->`); the product's goals are asked from the user or left as a short TODO, and never stated as fact
+- **Then** `architecture.md`, `domain.md`, `integrations.md` and `product.md` are drafted from those files by knowledge-curator agents started with the model `[models] light` when set; every entry cites its source path (for example `<!-- source: app/services/billing.py, updated: <date> -->`); the product's goals are asked from the user or left as a short TODO, and never stated as fact
 
 ### SKILL-INIT-AC03: User approves knowledge, then one next step
 
@@ -97,3 +97,4 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section B.2)): new AC05 setup on first use from `/specone:spec` and `/specone:fix` (auto mode, at most one question); `/specone:init` stays for setting up again and settings.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section B.1 and B.2, recheck round 3): AC05 `/specone:security` also sets up on first use, and with nothing to ask the shown stack is written as confirmed, so `specone next` never sends the user to a CLI command.
+- 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC02 the knowledge-curator runs on the light model.

@@ -72,6 +72,12 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 - **When** `specone next <id> --json` and `specone next --json` run
 - **Then** the generated spec is never sent to `/specone:spec`: `next <id>` returns action `prove` with the reason that its host tool owns the flow, `command` is the host check (`/speckit.specone.verify` for Spec Kit, the installed `specone-status` entry point for Superpowers, otherwise `/specone:status`) and `cli_command` runs `specone adopt <source>` then `specone validate --require-tests <ID>`; the project-wide rule order (AC03) skips generated specs; a project with host files returns action `adopt` with `specone adopt` (instead of suggesting `/specone:spec`) only when it has no specs or `specone adopt --check` (ADOPT-AC07) would change something; with adopted specs and a current adoption it returns action `prove` with the host check as `command` and `specone validate --require-tests` as `cli_command`
 
+### CLI-CONTEXT-AC08: Smaller context for reviewers
+
+- **Given** a spec whose knowledge has `stack.md`, `conventions.md` and other files
+- **When** `specone context <id> --role review --json` runs
+- **Then** `role` is `review`, and `knowledge`, `files` and `estimated_tokens` keep only the `stack.md` and `conventions.md` files and the module files AC01 loads; `patterns` is unchanged; without `--role`, `role` is null and the bundle is the one of AC01
+
 ## Constraints and non-goals
 
 - Read-only: these commands never change files.
@@ -110,3 +116,4 @@ When a skill starts, it needs to know a lot: the spec, its state, which ACs have
 - 2026-12-04: AC02 and AC03 name placed portable skill entry points (accepted follow-up items 2 and 26).
 - 2026-12-04: AC07 uses the placed `specone-status` entry point for Superpowers projects (accepted follow-up items 2 and 26).
 - 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).
+- 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 4: new AC08, reviewers get a smaller context (`--role review`).

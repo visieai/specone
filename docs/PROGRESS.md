@@ -81,6 +81,16 @@ Release notes for the record:
 
 ## Next step
 
+**v0.5 in progress (2026-12-05; the owner accepted
+`docs/proposals/2026-12-05-fewer-agent-calls.md` and asked the lead to
+finish v0.5).** Scope, lowest risk first: item 0 leaner specs (drafting
+rule and spec-reviewer folding rule; done), item 4 smaller context per
+agent, item 5 a model per agent, item 1 combined review lenses in the quick
+lane; then one lean measurement (the current release against the changed
+version, the same six A/B tasks, side B, one run each) and the v0.5.0
+release. Items 2, 3 and 6 come later. The A/B runner now refuses to score
+runs that ended in an agent error.
+
 **Section I progress (2026-12-05):**
 - Steps 1, 2 and 5 done; step 3 done as a lean pilot (above).
 - Step 4 waits for v0.5 (owner, 2026-12-05: "wait for v0.5"). Both pilot

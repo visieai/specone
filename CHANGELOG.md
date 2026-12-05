@@ -10,6 +10,29 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed
+
+- Leaner specs: the spec draft has one acceptance criterion per behaviour,
+  and the spec reviewer suggests folding variants, defaults and edge cases
+  into an existing AC or Constraints instead of adding ACs (SKILL-SPEC-AC04,
+  SKILL-SPEC-REVIEW-AC01; faster-specone item 0). Fewer ACs mean fewer
+  tests, reviews and tokens.
+- `[models]` in `.specone/config.toml` now works: `light` (default
+  `sonnet`) runs the simple jobs (the spec review and the knowledge step)
+  on a faster, cheaper Claude Code model; `default` (`inherit`) runs the
+  rest. Set `light = "inherit"` to use your main model everywhere. The
+  unused `reviewer` key is replaced (faster-specone item 5).
+- Reviewers get a smaller context: `specone context <ID> --role review`
+  keeps only `stack.md`, `conventions.md` and the matching module notes
+  (CLI-CONTEXT-AC08); the security lens still gets `stack-deps.md`
+  (faster-specone item 4).
+- Quick lane: one fresh reviewer checks both lenses (spec compliance and
+  security) and returns findings per lens; only its blockers and majors
+  get the second pass; verify stays separate. The full lane keeps two
+  reviewers (SKILL-REVIEW-AC01, D0047; faster-specone item 1).
+- The A/B runner no longer scores a run that ended in an agent error (for
+  example an expired login) and does not judge the gate on incomplete runs.
+
 ## [0.4.0] - 2026-12-05
 
 ### Added

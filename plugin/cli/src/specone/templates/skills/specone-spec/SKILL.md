@@ -147,6 +147,9 @@ brainstorm pick included). Ask every question yourself, in this session.
    - Purpose explains the feature to someone new to the project.
    - Each AC is `### <ID>-ACnn: <title>` with Given, When and Then lines.
      ACs describe what a user or caller can see, not how the code works.
+   - One AC per behaviour. Differences between channels, variants or edge
+     cases of the same behaviour go under that AC or into Constraints;
+     a stated default in Constraints is better than a new AC.
    - Use the terms and facts from the knowledge files.
    - Each rejected brainstorm option goes under Constraints and non-goals
      as `Rejected option: <option> (<reason>)`.
@@ -202,7 +205,7 @@ recorded as `--po-finding`).
    - `full` lane: run `specone context <ID> --json`. If this skill is named
      `specone-spec`, or no `specone:spec-reviewer` agent exists, do the review
      as in **Without subagents or hooks**. Otherwise start the read-only
-     `specone:spec-reviewer` agent in a fresh context. Give it only the spec
+     `specone:spec-reviewer` agent in a fresh context, with the model `[models] light` from `.specone/config.toml` (skip it when the value is `inherit` or missing; other tools ignore it). Give it only the spec
      ID, the path of `spec.md` (`spec.file`), the knowledge file paths
      (`knowledge[].path`) and the `spec.md` paths of the specs in
      `depends_on`: for each ID in `spec.frontmatter.depends_on`, take

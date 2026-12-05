@@ -112,7 +112,7 @@ not run it a third time (verify already did).
      overwritten: name the new one `<YYYY-MM-DD>-<slug>-2.md`, then `-3`,
      ... (the first free name), and use that name in the History line.
 3. **Knowledge (required).** Start a fresh read-only
-   `specone:knowledge-curator` agent in update mode, in both lanes, in the
+   `specone:knowledge-curator` agent in update mode, in both lanes, with the model `[models] light` from `.specone/config.toml` (skip it when the value is `inherit` or missing; other tools ignore it), in the
    background, right after step 1, and write steps 2, 5 and 6 while it
    works: knowledge, change note and PR text are made in parallel. Give it
    only the spec path, the files the branch changed
