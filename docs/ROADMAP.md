@@ -18,8 +18,8 @@ product owner.
 
 ## Phase 1: MVP (one idea to verified code, single app, sequential)
 
-**Status (2026-12-05):** Steps 1.1 to 1.8 are done; v0.1.0 is released
-(the paid eval re-run was skipped for it, D0043). Next is `docs/PROGRESS.md`
+**Status (2026-12-05):** Steps 1.1 to 1.8 are done; v0.1.0 and v0.2.0 (per-spec files in the spec folder, D0045) are released
+(the paid eval re-run was skipped for v0.1.0, D0043). Next is `docs/PROGRESS.md`
 section I. The table keeps each step as it was
 planned: commands it names that were later removed or renamed
 (`/specone:validate`, `/specone:build`, `/specone:secure`) are history;

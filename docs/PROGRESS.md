@@ -7,7 +7,15 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**v0.1.0 is released (2026-12-05).** Tag `v0.1.0` is commit `0e970fc` on
+**v0.2.0 is released (2026-12-05).** Tag `v0.2.0` is merge commit
+`b66fc97` (#5); the release workflow passed, built `dist` and published
+"specone v0.2.0". It holds D0045 (#3): each spec's `state.json` and
+`metrics.json` live in its folder, like Spec Kit, Kiro and OpenSpec, with no
+old-path support; and an install option that always gets the newest
+release (`#dist` / `@dist`, plugin auto-update). The `mass` CI job failed on
+`main` after #3 (A/B tests still read the old path); fixed in #5.
+
+**v0.1.0 was released (2026-12-05).** Tag `v0.1.0` is commit `0e970fc` on
 `main`; CI is green on it (Python 3.11 and 3.15, `mass`); the release
 workflow passed, pushed the slim `dist` branch and published the GitHub
 Release "specone v0.1.0" with the CHANGELOG 0.1.0 section as notes.
@@ -42,22 +50,23 @@ Release notes for the record:
 
 ## Next step
 
-**In progress (2026-12-05): v0.2.0 layout change, D0045.** Owner: "follow
-what the popular spec tools do". Each spec's state and metrics now live in
-its folder (`specs/features/<id>/state.json`, `metrics.json`), like Spec
-Kit, Kiro and OpenSpec; `.specone/state/` keeps only local, git-ignored
-working files (locks, review diffs, handoff notes); no old-path support
-(owner: "dont need old path v1 path check"). Branch
-`feat/state-in-spec-folder`, not pushed. Done: CLI (`state.py`
-`spec_folder`/`record_file`/`local_file`, `metrics.py`, `init.py`,
-`findings.py`, `context.py`, `map.py`, `workflow.py`, `tools.is_spec_record`),
-review Action corpus and eval helpers, approved AC path text with History
-lines (proposal `docs/proposals/2026-12-05-state-in-spec-folder.md`),
-skills, agents, docs, evals, CHANGELOG (Unreleased, Breaking), specone's own
-`CLI-KNOWLEDGE` state moved. Next: owner reviews, then commit and PR; the
-version bump to 0.2.0 happens at release (CONTRIBUTING "Commits, versions
-and pull requests"). The paid evals that name these paths were edited but
-not run.
+**Section I progress (2026-12-05):** step 2 done: test PR #4 ran the
+review Action for real with no API key; it posted a review with a
+`spec-drift` blocker and an `ac-tested` major, uploaded SARIF and failed
+the job, as designed; closed unmerged. Step 3: the owner chose a pilot
+first (1 run per task and side, 60 runs); it is running, report to
+`docs/research/ab-pilot-2026-12-05.md`; then the owner decides on the
+remaining 120 runs. Step 4 candidates for kothokai-backend (checked in the
+code; most of its `docs/e2e-journey-audit.md` items are already fixed):
+Meta typing indicator and mark-seen (F8, recommended), email the visitor
+after an agent reply (M2), burst debounce (F9). The team workflow (a spec PR
+reviewed and approved by another teammate, then a code PR; `self` stays
+the default; no CODEOWNERS, as no other spec tool sets it up) is in
+`docs/guide.md` (owner: "follow standard").
+
+Open for the next checkpoint (D0034): the test-writer and implementer
+prompts do not name `conventions.md`; a `grok` tools target (Grok Build
+reads `.grok/` and Claude Code skills; needs a live check).
 
 0. **Public since 2026-12-05.** `visieai/specone` is public (the owner ran
    the visibility change) and private vulnerability reporting is on
@@ -189,14 +198,14 @@ recommendation was accepted.
    a "proven" badge with a per-PR report.
 
 **F. Install and release** ([D0039](decisions/0039-install-with-uv-from-git.md))
-1. Install: `uv tool install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=plugin/cli"`.
+1. Install: `uv tool install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"`.
    Alternatives: pipx with the same URL; a git submodule on `dist` for
    teams that pin a version; the plugin from GitHub
    (`/plugin marketplace add visieai/specone`). The README has upgrade and
    uninstall lines. setuptools is the build backend (build time only).
 2. Version 0.1.0 everywhere (CLI, pyproject, plugin.json, review), and a
    CHANGELOG section "0.1.0". Docs always install a tag, never `main`.
-3. The review Action takes the CLI from `visieai/specone@v0.1.0`.
+3. The review Action takes the CLI from `visieai/specone@v0.2.0`.
    Third-party Actions are pinned to full SHAs. The LLM price table uses
    current official prices. A release workflow runs on `v*` tags (checks,
    `dist`, GitHub Release). Dependabot watches GitHub Actions only.
@@ -269,6 +278,7 @@ recommendation was accepted.
    it and ran `status`, `new`, `validate` and `next`, also from outside
    the project. Slash commands were not run, as they need model calls).
 2. A small test PR so `review/` runs for real (shown to the owner first).
+   (Done 2026-12-05: PR #4, closed unmerged.)
 3. The mass feature test (G3).
 4. kothokai-backend: `uv tool install`, `specone init` on a new branch, and
    one real feature (this replaces the `fspec/currency-totals` setup).
