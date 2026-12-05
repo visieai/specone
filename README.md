@@ -12,18 +12,18 @@ specone adopts established standards where they exist and publishes its own
 open, versioned spec format. That format is specone-defined, not an
 industry-wide standard.
 
-**Status:** version 0.2.0, an early preview. See [Stability](#stability).
+**Status:** version 0.3.0, an early preview. See [Stability](#stability).
 
 ## Quick start
 
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.2.0
+/plugin install specone --marketplace visieai/specone#v0.3.0
 ```
 
 (Claude Code 2.1.275 or later; older: `/plugin marketplace add
-visieai/specone#v0.2.0`, then `/plugin install specone@specone`.) To always
+visieai/specone#v0.3.0`, then `/plugin install specone@specone`.) To always
 get the newest release, use `#dist` and turn on auto-update
 (install). Then, in your project:
 
@@ -40,7 +40,7 @@ finishes, without asking "continue?".
 
 - **A terminal, or another AI tool?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"`.
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.3.0#subdirectory=plugin/cli"`.
   For another AI tool, run `specone init --tools codex` once in the
   project (other names [below](#supported-ai-tools)), then ask for the
   skill `specone-spec`.
@@ -58,7 +58,7 @@ guide.
 
 ### Other ways to install
 
-- **pipx:** `pipx install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"`
+- **pipx:** `pipx install "git+https://github.com/visieai/specone.git@v0.3.0#subdirectory=plugin/cli"`
 - **Team, version pinned in the project:** a git submodule on the `dist`
   branch; see Install for a team.
 

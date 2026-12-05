@@ -38,9 +38,13 @@ was rejected, fix each field it names.
    done a different way (a `patterns` entry, or a helper the code already
    has), is a finding of severity `major`. Name both places as
    `file:line` in `evidence` and say which one to reuse.
+6. **Written conventions.** Read every `conventions.md` in the knowledge
+   paths. Code that breaks a rule written there is a `minor` finding that
+   quotes the rule and names the `file:line`. Style that no written rule
+   covers is not reported (linters cover it).
 
-Report only what you can point to. Do not report style or security; another
-reviewer covers security.
+Report only what you can point to. Do not report security; another
+reviewer covers it.
 
 ## Severity
 

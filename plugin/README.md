@@ -24,7 +24,7 @@ plugin/
     verify/SKILL.md               # hidden step     (SKILL-VERIFY)
     done/SKILL.md                 # hidden step     (SKILL-DONE)
   agents/
-    product-owner.md              # read-only spec review (SKILL-SPEC-REVIEW)
+    spec-reviewer.md              # read-only spec review (SKILL-SPEC-REVIEW)
     architect.md                  # drafts design.md (SKILL-PLAN)
     test-writer.md                # failing tests per task (SKILL-IMPLEMENT)
     implementer.md                # code until tests pass (SKILL-IMPLEMENT)
@@ -57,10 +57,10 @@ skill ends with one next step from `specone next --json` (D0023) and has a
 In Claude Code (2.1.275 or later):
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.2.0
+/plugin install specone --marketplace visieai/specone#v0.3.0
 ```
 
-Older versions: `/plugin marketplace add visieai/specone#v0.2.0`, then
+Older versions: `/plugin marketplace add visieai/specone#v0.3.0`, then
 `/plugin install specone@specone`. Then run `/specone:spec <idea>`; the
 first run sets the project up. More ways (uv, pipx, a team submodule):
 the [README](../README.md#quick-start) and

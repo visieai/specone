@@ -20,7 +20,10 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
    the app's `test` command and the files to read. Read the Files to change
    table in `design.md` (`design.file` in that output).
 2. Read the failing tests and the code around them. Follow the patterns the
-   project already uses and the plan in `design.md`.
+   project already uses and the plan in `design.md`. Read every
+   `conventions.md` in the `knowledge` paths of that output and follow its
+   rules. Where the file you edit already does it another way, the file's
+   own style wins.
 3. Write the smallest code that makes the tests pass. Add nothing no AC
    needs: no extra options, layers or abstractions (D0021).
 4. Run the task's tests with the app's test command. Then run the app's
