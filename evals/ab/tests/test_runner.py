@@ -104,6 +104,41 @@ class AbAC06Test(unittest.TestCase):
             code = AB.main(args)
         return code, out.getvalue()
 
+    # --- side A is plain ----------------------------------------------------------------
+
+    def test_QA_MASS_AC06_both_sides_turn_off_installed_plugins(self) -> None:
+        # Side A must be plain prompting: a specone plugin installed in the user's
+        # Claude Code must not load on either side; only side B adds the plugin
+        # under test (found on 2026-12-05: side A recorded red/green runs).
+        settings_dir = self.tmp()
+        (settings_dir / "settings.json").write_text(
+            json.dumps({"enabledPlugins": {"specone@specone": True, "other@market": True}})
+        )
+        for side in ("a", "b"):
+            with self.subTest(side=side):
+                argv = AB.agent_argv("claude", side, [], user_settings=settings_dir / "settings.json")
+                i = argv.index("--settings")
+                plugins = json.loads(argv[i + 1])["enabledPlugins"]
+                self.assertEqual(plugins, {"specone@specone": False, "other@market": False})
+                self.assertEqual("--plugin-dir" in argv, side == "b")
+
+    def test_QA_MASS_AC06_specone_off_without_user_settings(self) -> None:
+        # No settings file (or a broken one): specone is still turned off.
+        missing = self.tmp() / "none.json"
+        argv = AB.agent_argv("claude", "a", [], user_settings=missing)
+        plugins = json.loads(argv[argv.index("--settings") + 1])["enabledPlugins"]
+        self.assertEqual(plugins, {"specone@specone": False})
+
+    def test_QA_MASS_AC06_side_a_with_specone_loaded_is_an_error(self) -> None:
+        # A side A stream whose init event lists a specone plugin is not plain.
+        init = json.dumps({"type": "system", "subtype": "init", "plugins": [{"name": "specone"}]})
+        self.assertIn("specone", AB.side_problem("a", [init]))
+        self.assertIsNone(AB.side_problem("b", [init]))
+        plain = json.dumps({"type": "system", "subtype": "init", "plugins": [{"name": "firecrawl"}]})
+        self.assertIsNone(AB.side_problem("a", [plain]))
+        no_b = json.dumps({"type": "system", "subtype": "init", "plugins": []})
+        self.assertIn("specone", AB.side_problem("b", [no_b]))
+
     # --- plan and dry run ---------------------------------------------------------------
 
     def test_QA_MASS_AC06_dry_run_prints_runs_and_minimum_calls_and_starts_nothing(
