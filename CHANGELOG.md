@@ -10,6 +10,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-05
+
 ### Changed
 
 - Leaner specs: the spec draft has one acceptance criterion per behaviour,
