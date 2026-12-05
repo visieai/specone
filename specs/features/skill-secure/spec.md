@@ -18,7 +18,7 @@ last_reviewed: 2026-11-30
 
 ## Users and scenarios
 
-- `/specone:security` on kothokai-backend.
+- `/specone:security` on the pilot backend.
 - `/specone:security app/api` on one folder.
 
 ## Requirements

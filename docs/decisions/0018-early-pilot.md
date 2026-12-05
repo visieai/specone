@@ -1,11 +1,11 @@
-# 0018: Pilot on kothokai-backend early, step by step
+# 0018: Pilot on a real backend early, step by step
 
 - Status: accepted
 - Date: 2026-11-30
 - Decided by: product owner
 
 ## Decision
-fspec is tried on the real project `~/dev/kothokai-backend`
+fspec is tried on the real project the pilot backend
 (Python, FastAPI) as soon as each piece works, not only after Phase 1:
 
 | After step | Pilot run |

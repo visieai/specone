@@ -228,7 +228,7 @@ per review [cp], Qodo ~$1.55 avg [qd-price], Greptile $1-$10 [gr-price].
   push an unrelated commit -> zero new comments; move code -> same fingerprints.
 - Baselines: PR-Agent with the same model and key [pra]; plain-prompt reviewer (D0030 A/B style).
 - Online: track accepted/waived/ignored per lens from thread state and reactions; dogfood on fspec and the
-  kothokai-backend pilot before Marketplace listing.
+  backend pilot before Marketplace listing.
 
 ## Sources (read 2026-12-01)
 [act-types]: https://docs.github.com/en/actions/sharing-automations/creating-actions/about-custom-actions

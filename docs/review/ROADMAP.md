@@ -31,7 +31,7 @@ an interface changes.
 | R2 | REVIEW-CHECKS, REVIEW-INCREMENTAL, COST-NOISE, PARTIAL-RUNS | The four spec lenses and optional correctness (LLM client, stub for tests); incremental review and reuse key; severity filter, comment limit, two-pass reproduction, budget and token stops, cost; LLM errors, GitHub rate limits, size caps |
 | R3 | REVIEW-PUBLISH, FORK-SECURITY, FORK-PUBLISH | One batched review, escaping, summary update, fixed-thread replies, SARIF, job summary; refusal of `pull_request_target`, analyze artifact, fork gate, example workflows; trusted publish job that rebuilds the data |
 | R4 | EVAL-SUITE | Seeded corpus (30 pull requests), metrics and gate, stability tests, PR-Agent and plain-prompt baselines, published results |
-| Dogfood | (all) | Dogfood on specone and the kothokai-backend pilot; fix what they find |
+| Dogfood | (all) | Dogfood on specone and the backend pilot; fix what they find |
 
 **Exit:** eval gate met (median of 3 runs: precision at least 80%, recall
 at least 60% per defect type, 0 comments on clean PRs; 0 re-raised

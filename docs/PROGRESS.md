@@ -83,15 +83,14 @@ Release notes for the record:
 
 **Section I progress (2026-12-05):**
 - Steps 1, 2 and 5 done; step 3 done as a lean pilot (above).
-- Step 4 waits for v0.5 (owner, 2026-12-05: "wait for v0.5"). Both kothokai
-  repos use specone 0.4.0; kothokai-backend's `main` has the 0.4.0 setup and
-  the retired Polar settings declared (merged locally, not pushed), so its
-  215 tests run; kothokai-website has Vitest + React Testing Library on
-  `chore/add-vitest` (`npm test`, uncommitted). CHANNEL-TYPING (Meta seen and
-  typing indicators, 4 ACs, approved) was cancelled before the build as too
-  expensive with today's specone (about 10M tokens, 20-40 min); build it after
-  the faster-specone work. The candidate small gaps in kothokai's
-  `docs/e2e-journey-audit.md` that were checked are already fixed there.
+- Step 4 waits for v0.5 (owner, 2026-12-05: "wait for v0.5"). Both pilot
+  projects run specone 0.4.0. A 4-AC full-lane pilot feature was written,
+  spec-reviewed and approved, then cancelled before the build as too
+  expensive with today's specone (about 10M tokens, 20-40 min); build it
+  after the faster-specone work. Lessons for specone: spec-review findings
+  inflated the ACs (7, folded back to 4: faster-specone item 0); a pilot
+  whose own test suite cannot start blocks red/green (troubleshooting docs,
+  path to 1.0); a front-end pilot needed a test runner first.
 - Step 6: name research done (PyPI and npm free; specone.io uses
   "SpecOne(TM)"); trademark search and PyPI wait for the owner.
 
@@ -114,7 +113,7 @@ proposal file). A user-level global knowledge folder: not wanted
    reports the weekly limit has reset; record the result here. Regressions
    it finds are fixed in a later release (D0043).
 2. **Section I below, in order:** a test PR for `review/`, the mass
-   feature test, the kothokai-backend feature, then removing the old
+   feature test, the pilot backend feature, then removing the old
    `fspec-review` folder. Branch protection and the plugin install test
    are done; changes to `main` now go through a pull request. The owner may turn on the review smoke job with the repository variable
    `SPECONE_REVIEW_SMOKE=true`.
@@ -247,7 +246,7 @@ recommendation was accepted.
    CI is green on Linux, macOS and Windows, the paid evals meet their pass
    rates, the mass feature test passes the A/B gate (D0030), the review
    Action has run on a real PR, one real feature is built on
-   kothokai-backend, and no high finding is open.
+   pilot backend, and no high finding is open.
 
 **G. Mass feature test**
 1. Build before the push (no model runs): extend `evals/ab` into a corpus
@@ -314,7 +313,7 @@ recommendation was accepted.
 2. A small test PR so `review/` runs for real (shown to the owner first).
    (Done 2026-12-05: PR #4, closed unmerged.)
 3. The mass feature test (G3).
-4. kothokai-backend: `uv tool install`, `specone init` on a new branch, and
+4. pilot backend: `uv tool install`, `specone init` on a new branch, and
    one real feature (this replaces the `fspec/currency-totals` setup).
 5. Remove `~/fspec-review` (the backup tarball stays). (Done 2026-12-05.)
 6. Later, when going public: PyPI, a trademark check, issue and PR
@@ -344,7 +343,7 @@ Settled 2026-12-01 at the Phase 1 exit checkpoint (owner: "accept
 recommendations and continue with workflow"): step-1-7-followups items
 1-27 and step-1-7-qa-followups items 1-5 (Outcome lines in the files), the
 paid agent evals and A/B benchmark (run by the lead), the free network
-corpus run and the kothokai-backend pilot (quick lane, new branch, no
+corpus run and the backend pilot (quick lane, new branch, no
 push).
 
 Still open:
@@ -370,7 +369,7 @@ Still open:
 - Manual live checks: Claude Code plugin install (`/plugin marketplace
   add`, PLUGIN-BASE task 6.3), each other tool listing the linked skills
   (INSTALL-ANY-TOOL), the `allowed-tools` pattern (step-1-4 item 2).
-- D0036 follow-up: `apps` mode not yet run for real in the kothokai repos.
+- D0036 follow-up: `apps` mode not yet run for real in the pilot projects.
 - Cleanup proposal item 11 (A/B Side B). (Item 45, the same as
   step-1-7-followups item 14, was settled 2026-12-02 by D.3 and is built:
   init ignores `*.lock`, `state/*.review.diff` and `*.handoff.md`.)
@@ -518,7 +517,7 @@ run by a different `python3`, and the Action's install steps.
 **Positioning clarified (2026-12-04).** Project docs now distinguish
 established standards specone adopts from its own open, versioned spec
 format, which is not a ratified or broadly adopted industry standard.
-- **Pilot checks:** kothokai-backend and kothokai-website, see
+- **Pilot checks:** pilot backend and pilot website, see
   [pilot-notes](pilot-notes.md).
 - **specone map** (2026-12-01): CLI-MAP built (`specone map <files...>`,
   `specone.map/1`), review findings fixed; `make check` green,
@@ -528,8 +527,8 @@ format, which is not a ratified or broadly adopted industry standard.
 - **Cleanup applied** (2026-12-01): 41 of 47 items of the
   [cleanup proposal](proposals/2026-12-01-cleanup-after-proof-layer.md);
   3 need no change, 3 wait for the owner (below).
-- **Pilot init** (2026-12-01): real `specone init` done in both kothokai repos
-  (kothokai-backend and kothokai-website), see [pilot-notes](pilot-notes.md).
+- **Pilot init** (2026-12-01): real `specone init` done in both pilot projects
+  (pilot backend and pilot website), see [pilot-notes](pilot-notes.md).
 - **Common knowledge inside specone** (2026-12-01, owner direction, D0035):
   starter files in `plugin/templates/knowledge/common/` (packaged copy in
   `plugin/cli/src/specone/templates/knowledge/common/`, a test keeps them
@@ -555,8 +554,8 @@ format, which is not a ratified or broadly adopted industry standard.
   /specone:init skill, CHANGELOG, mass fixture `python-django` (two Django
   apps, runner `init_args`/`modules`). `make check` green, validate 0
   errors, CLI-INIT and CLI-CONTEXT pass `--require-tests`, mass matrix 0
-  failures. Read-only dry runs: kothokai-backend 11 modules
-  (`app/<pkg>`), kothokai-website 6 route folders, docs-site `no_modules`.
+  failures. Read-only dry runs: pilot backend 11 modules
+  (`app/<pkg>`), pilot website 6 route folders, docs-site `no_modules`.
 - **E2E 2026-12-01** (fixer pass on the six E2E reports: uc1-setup,
   uc2-feature, uc3-proof, uc4-bugfix, uc6-ci, submodule-anytool,
   knowledge-modes): owner defaults applied (PEP 420 folders are Python
@@ -1443,13 +1442,13 @@ items that need an owner decision are in
 [step-1-7-followups](proposals/2026-12-01-step-1-7-followups.md). `make
 check` green (1176 tests, branch coverage 96%). **Next: the Phase 1 exit
 checkpoint** (owner approval for live agent evals, the A/B benchmark and
-the kothokai-backend pilot; plus the follow-up batch).
+the backend pilot; plus the follow-up batch).
 
 **Phase 1 exit checkpoint answered (2026-12-01, owner: "accept
 recommendations and continue with workflow").** Accepted: paid agent evals
 (`--runs 1` per scenario first, 133 runs, then the full set) and the A/B
 benchmark (100 runs) after that, both run by the lead; the
-kothokai-backend pilot (`/specone:build`, one small feature, quick lane
+backend pilot (`/specone:build`, one small feature, quick lane
 first, new branch, no push; the lead proposes the feature); every
 recommendation in step-1-7-followups and step-1-7-qa-followups, including
 the speed work (about 480 ms now, target 300 ms) and the free network
@@ -1457,7 +1456,7 @@ corpus run. **Text pass done** (see Done, "Phase 1 exit checkpoint text
 pass"). **Step 1.7b code pass done (2026-12-01, see Done "Step 1.7b code
 pass").** Next: the lead's free network corpus run, then the paid agent
 evals first pass (`--runs 1`, 135 scenarios), then the A/B benchmark, then
-the full agent evals, then the kothokai-backend pilot. Earlier: **Now: Step 1.7b code items** (list kept by the lead:
+the full agent evals, then the backend pilot. Earlier: **Now: Step 1.7b code items** (list kept by the lead:
 `accepted-code-items-1-7b.md` in the session scratchpad; the items are
 also traceable from the Outcome lines in both proposals).
 
@@ -1466,7 +1465,7 @@ also traceable from the Outcome lines in both proposals).
 (AC05), A/B runner (AC06) and the per-tool check script, all test-first,
 no model runs. Open in Step 1.7: the paid live runs (AC04, AC06), the
 network corpus run (approval), end to end on the two A/B apps and the
-kothokai-backend pilot (owner approval). Details in Done ("Step 1.7
+backend pilot (owner approval). Details in Done ("Step 1.7
 QA-MASS").
 
 - (history) Direction: specone is the proof layer for spec-driven development plus a
@@ -1483,7 +1482,7 @@ QA-MASS").
 **Now (after Step 1.7b):** the lead runs the free network corpus run
 (`python3 evals/corpus/runner.py --yes`), then the paid agent eval first
 pass (`--runs 1`, 135 scenarios), then the A/B benchmark (100 runs), then
-the full agent evals, then the kothokai-backend pilot (quick lane, new
+the full agent evals, then the backend pilot (quick lane, new
 branch, no push).
 
 
@@ -1495,7 +1494,7 @@ branch, no push).
    base, status text, task context, secret masking, `symlinks_disabled`,
    tool URLs, speed toward 300 ms, pinned spec corpus). Then the lead runs
    the free network corpus run, the paid agent evals (`--runs 1` first)
-   and the A/B benchmark, then the kothokai-backend pilot (quick lane, new
+   and the A/B benchmark, then the backend pilot (quick lane, new
    branch, no push). Earlier text kept below.
 1a. **Phase 1 exit checkpoint (answered 2026-12-01).** Step 1.7 is built, reviewed
    and review-fixed (see Done). Raise in one batch:
@@ -1504,20 +1503,20 @@ branch, no push).
    Then the owner decides the paid live runs
    (agent evals 665 runs / at least 710 calls; A/B 100 runs / at least 150
    calls) and the network corpus run; then end to end on the two A/B apps
-   (also paid agent runs) and the kothokai-backend pilot (owner approval). Manual Superpowers check (item
+   (also paid agent runs) and the backend pilot (owner approval). Manual Superpowers check (item
    27) needs the owner's go-ahead to install the plugin in a scratch
    session.
 2. Finish specone-review R3 and R4 (its own `docs/PROGRESS.md`).
-3. **Earlier note (kept):** the owner tries specone (kothokai-backend) and then
+3. **Earlier note (kept):** the owner tries specone (pilot backend) and then
    decides the next step (2026-12-01). Planned candidate: specone Step 1.4
    (owner, 2026-12-01: "do step 1.4 next after review action"): PLUGIN-BASE, INSTALL-ANY-TOOL, SKILL-INIT, SKILL-HELP, so the
    `/specone:*` commands work in Claude Code and `specone init --tools` places
-   skills for Codex, Cursor, Gemini and Copilot; pilot in kothokai-backend.
+   skills for Codex, Cursor, Gemini and Copilot; pilot on the backend.
    Host tools first: Spec Kit + Superpowers (owner, 2026-12-01).
    Owner goal for 1.4: "make sure all platform can easy to use it"; items
    beyond the approved ACs are in
    [proposals/2026-12-01-easy-on-every-platform.md](proposals/2026-12-01-easy-on-every-platform.md).
-4. Owner: review and commit the `specone init` output in both kothokai repos.
+4. Owner: review and commit the `specone init` output in both pilot projects.
 
 
 ### Checkpoint batch for the owner (history, 2026-12-01; all answered)
@@ -1533,7 +1532,7 @@ branch, no push).
 4. Host tools for specone integrations (Step 1.4; recommended Spec Kit and
    Superpowers). Can wait until specone work resumes. Chosen: Spec Kit + Superpowers;
    draft specs ADOPT, HOST-SPECKIT, HOST-SUPERPOWERS wait for AC approval.
-5. Real `specone init` in kothokai-backend / kothokai-website writes files
+5. Real `specone init` in the pilot backend / pilot website writes files
    (D0018); the read-only pilot passed ([pilot-notes](pilot-notes.md)). Done: init run in both repos 2026-12-01.
 
 **Local no-model checks (2026-12-04).** `make check` passed: CLI 1,328

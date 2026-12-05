@@ -166,7 +166,7 @@ If `specone map` is not accepted, specone-review reads spec front matter
   runs is at least 80%.
 - **Baselines:** PR-Agent (MIT) with the same model and key, and a
   plain-prompt reviewer (specone D0030 style).
-- **Dogfood** on specone itself and the kothokai-backend pilot before any
+- **Dogfood** on specone itself and the backend pilot before any
   Marketplace listing. Results are published, losses included.
 
 ## 8. Roadmap (summary)

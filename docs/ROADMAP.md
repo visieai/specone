@@ -26,8 +26,8 @@ planned: commands it names that were later removed or renamed
 the current user commands are in
 [D0040](decisions/0040-owner-plan-2026-12-02.md).
 
-Includes the quick lane for small changes (D0017). The kothokai-backend
-pilot schedule is in [D0018](decisions/0018-early-pilot-kothokai-backend.md).
+Includes the quick lane for small changes (D0017). The pilot backend
+pilot schedule is in [D0018](decisions/0018-early-pilot-pilot backend.md).
 After Steps 1.2 and 1.3, focus moved to the code review product for a
 while ([D0033](decisions/0033-code-review-product-next.md), later changed
 by [D0038](decisions/0038-review-is-free-and-in-specone.md)); Steps 1.4 to
@@ -42,7 +42,7 @@ by [D0038](decisions/0038-review-is-free-and-in-specone.md)); Steps 1.4 to
 | 1.4 | Check official docs for Agent Skills / `AGENTS.md` support across tools (D0014) and for the Claude Code plugin format. Portable skills plus the Claude Code plugin and marketplace file, with `/specone:init` and `/specone:status`; the CLI ships inside the plugin; `specone init --tools` places skills for other tools; install eval: first `/specone:spec` within 5 minutes and 3 commands (D0020); `specone adopt` (read specs from other spec tools) and the first integrations with host tools, chosen by the owner at this step (D0031 item 2); `make dist` builds the slim `dist` branch (D0029) |
 | 1.5 | `/specone:spec` with interview in the main session and a read-only `spec-reviewer` agent; `/specone:validate`. Evals: ACs have IDs and are testable; a vague idea produces questions |
 | 1.6 | Internal skills, one at a time, each with an eval: a thin plan that defers to the host's plan when one exists (basic version check), a thin implement that follows that plan (red/green recorded; separate test-writer and implementer only without a host plan; D0031 item 3), review (spec-compliance and security), verify, done (with knowledge-curator). Then `/specone:build`, which runs them in order; `/specone:fix` (quick lane); `/specone:secure` (full-project code scan plus dependency vulnerabilities via `specone audit` and OSV; no spec needed; D0019 amendment) |
-| 1.7 | First the owner-accepted Phase 1 checkpoint code items (step-1-6-followups, checkpoint Q2-Q4, E2E bugs 4-5). Then end to end on `evals/ab/apps/tasks-web-node` (Node) and `evals/ab/apps/notes-api-py` (Python): a feature such as "Users can mark a task as important", from `/specone:spec` to done. Report every question asked and whether it was needed. Then, with the product owner's approval, a pilot on the real `kothokai-backend` project. **1.7b** (Phase 1 exit checkpoint, 2026-12-01): the owner-accepted code items of step-1-7-followups and step-1-7-qa-followups (including the speed work toward 300 ms), then the free network corpus run, the paid agent evals (`--runs 1` first) and the A/B benchmark, then the kothokai-backend pilot (`/specone:build`, quick lane, new branch, no push) |
+| 1.7 | First the owner-accepted Phase 1 checkpoint code items (step-1-6-followups, checkpoint Q2-Q4, E2E bugs 4-5). Then end to end on `evals/ab/apps/tasks-web-node` (Node) and `evals/ab/apps/notes-api-py` (Python): a feature such as "Users can mark a task as important", from `/specone:spec` to done. Report every question asked and whether it was needed. Then, with the product owner's approval, a pilot on the real `pilot backend` project. **1.7b** (Phase 1 exit checkpoint, 2026-12-01): the owner-accepted code items of step-1-7-followups and step-1-7-qa-followups (including the speed work toward 300 ms), then the free network corpus run, the paid agent evals (`--runs 1` first) and the A/B benchmark, then the backend pilot (`/specone:build`, quick lane, new branch, no push) |
 | 1.8 | Release v0.1.0 (owner plan 2026-12-02, [D0040](decisions/0040-owner-plan-2026-12-02.md), `docs/PROGRESS.md` sections A to I): rename to specone (D0037), the review Action in `review/` (D0038), install with uv or pipx from git (D0039), the six user commands, the fully agentic flow with a fresh agent per step, the required knowledge step and patterns, the spec format v1, the mass feature corpus, then recheck rounds. Then the paid eval re-run, commit, tag `v0.1.0` and push; after the push, PROGRESS section I |
 
 ### Phase 1 specs by step (build in this order; 28 specs, 115 ACs, approved together at the end of Phase 0)
@@ -56,14 +56,14 @@ by [D0038](decisions/0038-review-is-free-and-in-specone.md)); Steps 1.4 to
 | 1.4 (host tools) | ADOPT, HOST-SPECKIT, HOST-SUPERPOWERS (drafted 2026-12-01; host tools Spec Kit and Superpowers chosen by the owner; ACs approved 2026-12-01) |
 | 1.5 | SKILL-SPEC, SKILL-SPEC-REVIEW |
 | 1.6 | SKILL-PLAN, SKILL-IMPLEMENT, SKILL-REVIEW, SKILL-VERIFY, SKILL-DONE, SKILL-BUILD, SKILL-FIX, CLI-AUDIT, SKILL-SECURE |
-| 1.7 | QA-MASS complete (corpus, parser fuzz, eval pass rates), end to end, an end-to-end check per supported tool (init, write a spec, validate; scripted where the tool has a CLI; easy-on-every-platform item 5), kothokai-backend pilot |
+| 1.7 | QA-MASS complete (corpus, parser fuzz, eval pass rates), end to end, an end-to-end check per supported tool (init, write a spec, validate; scripted where the tool has a CLI; easy-on-every-platform item 5), backend pilot |
 
 **Exit:** the full flow works on the fixtures, evals pass, `specone validate`
 passes on this repo. Gates, each defined in its decision: open standards
 ([D0015](decisions/0015-open-standards.md)), the A/B benchmark
 ([D0030](decisions/0030-ab-benchmark.md)), mass testing
 ([D0022](decisions/0022-mass-testing.md)) and the pilot feature
-([D0018](decisions/0018-early-pilot-kothokai-backend.md)). From then on, new
+([D0018](decisions/0018-early-pilot-pilot backend.md)). From then on, new
 specone features use `/specone:spec`.
 
 ## Phase 2: Safety gates

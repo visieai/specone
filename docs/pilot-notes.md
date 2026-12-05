@@ -3,10 +3,10 @@
 Read-only observations from the owner's real projects (D0018). Never read
 `.env` or other secret files.
 
-## kothokai-backend (`~/dev/kothokai-backend`, Python, FastAPI)
+## pilot backend (the pilot backend, Python, FastAPI)
 
 Pilot project confirmed by the owner; pilot schedule and rules in
-[D0018](decisions/0018-early-pilot-kothokai-backend.md). Read-only facts
+[D0018](decisions/0018-early-pilot-pilot backend.md). Read-only facts
 (2026-11-30):
 - one `requirements.txt`, all 215 packages pinned with `==`; no
   `pyproject.toml`, no lockfile;
@@ -23,7 +23,7 @@ with `/specone:spec` (D0018; `/specone:build` was folded into
 `/specone:spec` by D0040). It runs after the v0.1.0 push (PROGRESS,
 section I.4).
 
-## kothokai-website (`~/dev/kothokai-website`, Node, Next.js), checked 2026-12-01
+## pilot website (the pilot website, Node, Next.js), checked 2026-12-01
 
 Facts:
 - Next.js 16.4.6, React 19.3.1, TypeScript 6.0.3, Tailwind 4.3.5, ESLint
@@ -66,15 +66,15 @@ its `spec_gap` field; the Step 1.3 test-writer makes it the expected result.
 
 | Project | Detected | Correct? |
 |---|---|---|
-| kothokai-backend | `backend-api`; Python 3.14 (Dockerfile:4); FastAPI 0.165.0 (requirements.txt:46), Starlette 1.10.0 (:188); test `pytest`; no lint/typecheck (none declared) | Yes |
-| kothokai-website | `frontend-web`; Node 26.13.1 (Dockerfile:2); npm (package-lock.json); Next 16.4.6, React 19.3.1; lint `npm run lint`; `no_test_command` | Yes |
-| kothokai-website/docs-site | `docs`; mkdocs 1.6.1; `runtime_missing`, `no_test_command` | Yes |
+| pilot backend | `backend-api`; Python 3.14 (Dockerfile:4); FastAPI 0.165.0 (requirements.txt:46), Starlette 1.10.0 (:188); test `pytest`; no lint/typecheck (none declared) | Yes |
+| pilot website | `frontend-web`; Node 26.13.1 (Dockerfile:2); npm (package-lock.json); Next 16.4.6, React 19.3.1; lint `npm run lint`; `no_test_command` | Yes |
+| pilot website / docs site | `docs`; mkdocs 1.6.1; `runtime_missing`, `no_test_command` | Yes |
 
 `init --dry-run` would create 14 files (backend) and 20 (website), skipping
 the website's existing `AGENTS.md`. Running real `specone init` there writes
 files, so it needs the owner's approval (D0018).
 
-## Pilot build on kothokai-backend (2026-12-01): CURRENCY-TOTALS, quick lane
+## Pilot build on the pilot backend (2026-12-01): CURRENCY-TOTALS, quick lane
 
 Run inline by an agent that also answered as the owner (every answer
 ASSUMED). Branch `specone/currency-totals` from main; nothing pushed; main
