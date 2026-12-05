@@ -689,9 +689,15 @@ class RealCorpusTest(unittest.TestCase):
 def make_corpus() -> Any:
     """Loads `evals/make_corpus.py`, which is a script, not a package module."""
     path = ROOT / "evals" / "make_corpus.py"
-    spec = importlib.util.spec_from_file_location("make_corpus", path)
+    name = "make_corpus"
+    cached = sys.modules.get(name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    # Python 3.11 dataclasses look the module up in sys.modules.
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
