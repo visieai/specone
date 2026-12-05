@@ -11,12 +11,12 @@ https://www.python.org/downloads/.
 ## One person: uv or pipx
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.3.0#subdirectory=plugin/cli"
 # or
-pipx install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"
+pipx install "git+https://github.com/visieai/specone.git@v0.3.0#subdirectory=plugin/cli"
 ```
 
-- `@v0.2.0` pins the version: you stay on it until you upgrade.
+- `@v0.3.0` pins the version: you stay on it until you upgrade.
 - Upgrade: run the install line again with the new tag and `--force`.
 - Always the newest release: install `@dist` instead of a tag. The `dist`
   branch moves only when a release is published, so
@@ -33,13 +33,13 @@ below).
 In Claude Code:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.2.0
+/plugin install specone --marketplace visieai/specone#v0.3.0
 ```
 
 This needs Claude Code 2.1.275 or later. On older versions:
-`/plugin marketplace add visieai/specone#v0.2.0`, then
+`/plugin marketplace add visieai/specone#v0.3.0`, then
 `/plugin install specone@specone`. From a shell (2.1.292 or later):
-`claude plugin install specone --marketplace visieai/specone#v0.2.0`.
+`claude plugin install specone --marketplace visieai/specone#v0.3.0`.
 
 Then run `/specone:spec <idea>` in your project; the first run sets the
 project up. `/specone:init` is only for setting up again or changing
@@ -60,7 +60,7 @@ Then run `/plugin`, open **Marketplaces**, select `specone` and turn on
 auto-update. Claude Code keeps auto-update off for marketplaces other than
 the official ones, and a marketplace cannot turn it on by itself. Without
 auto-update, `claude plugin update specone@specone` updates by hand. A tag
-such as `#v0.2.0` stays on that release. Uninstall: `claude plugin marketplace remove
+such as `#v0.3.0` stays on that release. Uninstall: `claude plugin marketplace remove
 specone` (it also removes the plugin).
 
 The plugin brings its own copy of the CLI, so it works without the uv or
@@ -175,7 +175,7 @@ GitHub Actions, with specone as a submodule in `tools/specone`:
 ```
 
 Without a submodule, install it in the job instead:
-`pipx install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"`,
+`pipx install "git+https://github.com/visieai/specone.git@v0.3.0#subdirectory=plugin/cli"`,
 then run `specone validate ...`. Third-party actions are pinned to a full
 commit SHA; keep it that way.
 
