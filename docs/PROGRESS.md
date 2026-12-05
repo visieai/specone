@@ -42,15 +42,14 @@ Release notes for the record:
 
 ## Next step
 
-0. **Going public (2026-12-05, in progress):** docs made public-ready: local
-   home paths in the developer docs became `~/` (the project names stay; the
-   old paths remain in the first commits' history, owner accepted the
-   lead's recommendation), "private for now" removed from README and
-   install docs, Code of Conduct, issue forms and PR template added
-   (PROGRESS I.6). Repo stays at `visieai/specone`. Left for the owner: flip
-   visibility to public, then turn on private vulnerability reporting
-   (SECURITY.md and the Code of Conduct use it). Trademark check and PyPI
-   stay later items.
+0. **Public since 2026-12-05.** `visieai/specone` is public (the owner ran
+   the visibility change) and private vulnerability reporting is on
+   (SECURITY.md and the Code of Conduct use it). Before that, docs were made
+   public-ready: local home paths in the developer docs became `~/` (the
+   project names stay; the old paths remain in the first commits'
+   history, as the owner accepted), "private for now" removed from README
+   and install docs, Code of Conduct, issue forms and PR template added
+   (PROGRESS I.6). Trademark check and PyPI stay later items.
 1. **Paid evals:** run the documented suite (`evals/README.md`) once Claude
    reports the weekly limit has reset; record the result here. Regressions
    it finds are fixed in a later release (D0043).
@@ -79,8 +78,8 @@ recommendation was accepted.
 
 **A. Name and repo**
 1. Everything is named specone ([D0037](decisions/0037-rename-to-specone.md)).
-   The repo is private: `https://github.com/visieai/specone.git`
-   (git remote `origin`).
+   The repo is `https://github.com/visieai/specone.git` (git remote
+   `origin`), private until 2026-12-05, public since.
 2. The review Action is free and lives in this repo as `review/`
    ([D0038](decisions/0038-review-is-free-and-in-specone.md)). A paid review
    by our own hosted model is a later idea; nothing is built for it.
