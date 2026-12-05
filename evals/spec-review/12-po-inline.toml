@@ -12,7 +12,7 @@ subagents = false
 [setup]
 init = true
 seeds = ["export-csv-weak"]
-states = [{ spec = "EXPORT-CSV", state = "po_review", lane = "full" }]
+states = [{ spec = "EXPORT-CSV", state = "spec_review", lane = "full" }]
 
 [user_script]
 say = ["/specone:spec EXPORT-CSV"]
@@ -40,7 +40,7 @@ min = 1
 [[checks]]
 kind = "metrics_entries"
 spec = "EXPORT-CSV"
-entry = "po_finding"
+entry = "spec_finding"
 min = 1
 
 [[checks]]

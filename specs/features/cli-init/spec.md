@@ -69,6 +69,12 @@ Files that already exist are left alone.
 - **When** `specone init --json` runs
 - **Then** the config's `[knowledge] mode` is the flag's value; without the flag an existing value is kept, else it is `common`; when the flag differs from an existing config, only that line is set and the config is listed as updated; in `apps` mode each app's modules are found from its real folders by the framework's standard layout (Django: every folder with `apps.py`; other Python: the packages inside the main package, the one holding `main.py` or `app.py` or the only top-level package, looked for at the app root and under `src/` (PyPA `src/<pkg>/` layout), and for a flat app with `main.py` or `app.py` at its root, the top-level packages next to that file; Node: the folders under `app/` or `src/app/`, else `pages/` or `src/pages/`, else `src/features/`, else `src/`; hidden, `_`, test, migration and script folders skipped), and each module gets `.specone/knowledge/apps/<app>/modules/<module>.md` with `paths: [<folder>/**]` and `source: <file that proves it>` in its front matter and only empty headings in its body; module files follow AC03 (create-only, dry-run, listed in the output); an app with no module gets the warning `no_modules`, and an app with more than 50 keeps the first 50 by path with the warning `modules_capped`; `common` mode writes no module files
 
+### CLI-INIT-AC07: Old names are updated after an upgrade
+
+- **Given** spec `state.json` or `metrics.json` files written before specone 0.6 that use the old names `po_review` or `po_finding`
+- **When** `specone init --json` runs
+- **Then** those values become `spec_review` and `spec_finding`, the rewritten files are listed in `migrated` (with `--dry-run` listed but not written), free text such as notes is left as it is, and a second run migrates nothing
+
 ## Constraints and non-goals
 
 - Clarifications (2026-12-01, from building the D0022 fixtures):
@@ -115,3 +121,5 @@ Files that already exist are left alone.
 - 2026-12-04: CLI-INIT-AC05 writes a Windows `.cmd` launcher; generated agent instructions and README name it (accepted follow-up item 7).
 - 2026-12-04: CLI-INIT-AC05 covers installed-package launchers (uv and pipx; accepted follow-up item 9).
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC02, `.specone/metrics/` is no longer created and `.specone/state/` holds only local, git-ignored files.
+- 2026-12-06: Changed by owner decision D0048 (rename `po_review` to `spec_review`): new AC07, `specone init` updates old state and metrics files once.
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

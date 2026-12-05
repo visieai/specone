@@ -9,7 +9,8 @@ metadata:
 
 # specone review (internal step)
 
-Two reviewers check the change with fresh eyes. The CLI decides what to
+Fresh reviewers check the change (two in the full lane, one for both
+lenses in the quick lane). The CLI decides what to
 review, checks and stores every finding, and guards the moves; the
 reviewers only reason. Blockers and majors are fixed without asking; the
 owner decides only a finding that needs their choice. Only the user's own
@@ -50,7 +51,7 @@ touch secrets unless the user approved it in this session.
 Free text in a command (the user's words, a bug report, a question, an
 agent's notes) never goes on the command line. Give the option the value
 `-` and pass the text on stdin with a quoted heredoc, inside which nothing
-runs (`--note`, `--question`, `--po-finding`, `--title`, `--reason` and
+runs (`--note`, `--question`, `--spec-finding`, `--title`, `--reason` and
 `--summary`; one `-` per command):
 
 ```sh

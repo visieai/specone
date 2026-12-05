@@ -45,7 +45,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 
 - **Given** a spec before `implementing` (for `quick`) or before `done` (for `full`)
 - **When** `specone lane <id> quick` or `specone lane <id> full` runs
-- **Then** `quick` succeeds only if the ACs added or changed since the last approval (compared with the per-AC hashes from CLI-APPROVE-AC01, or, after a move to `po_review` cleared the approval, with its `previous_ac_hashes` (CLI-APPROVE-AC02); all ACs for a spec never approved) are at most `quick.max_acs` and the `app` field names at most `quick.max_apps` apps, and, when `--estimated-files <n>` is given, n is at most `quick.max_files`; otherwise it exits 1 and names each exceeded limit; and `full` always succeeds, and for a spec in `implementing` or `verifying` it also moves the spec back to `approved`, logged as rework with the note `lane switch`
+- **Then** `quick` succeeds only if the ACs added or changed since the last approval (compared with the per-AC hashes from CLI-APPROVE-AC01, or, after a move to `spec_review` cleared the approval, with its `previous_ac_hashes` (CLI-APPROVE-AC02); all ACs for a spec never approved) are at most `quick.max_acs` and the `app` field names at most `quick.max_apps` apps, and, when `--estimated-files <n>` is given, n is at most `quick.max_files`; otherwise it exits 1 and names each exceeded limit; and `full` always succeeds, and for a spec in `implementing` or `verifying` it also moves the spec back to `approved`, logged as rework with the note `lane switch`
 
 ### CLI-WORKFLOW-AC03: Plan and done guards
 
@@ -87,7 +87,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 
 - `testrun` never installs anything. It runs only the configured command or the one given with `--cmd`.
 - The CLI checks the AC and app limits of the quick lane, and with `--check` also the changed-file count (AC08). The new-dependency limit (D0017) is checked by the skills, which then run `specone lane <id> full`.
-- `waiting_for` is one value, the first that applies in this order: `blocked_question` (state `blocked`), `developer_review` (state `po_review` and `review-request.md` exists), `approval` (state `po_review`), `open_blockers` (the spec has open blocker findings in `review.sarif`, CLI-FINDINGS-AC03), `build` (state `approved`), `none`. Open blockers count as zero while that file does not exist.
+- `waiting_for` is one value, the first that applies in this order: `blocked_question` (state `blocked`), `developer_review` (state `spec_review` and `review-request.md` exists), `approval` (state `spec_review`), `open_blockers` (the spec has open blocker findings in `review.sarif`, CLI-FINDINGS-AC03), `build` (state `approved`), `none`. Open blockers count as zero while that file does not exist.
 - A review fix that changes no behavior cannot get a failing test first. It leaves `implementing` through the forced override (CLI-APPROVE-AC04) with a note naming the finding, as SKILL-REVIEW-AC04 describes. A verify fix that changes no behavior does the same (SKILL-VERIFY-AC03).
 - A red run that failed at collection or import, or whose test file does not compile, never counts (AC04). Other wrong reasons, such as an error thrown inside one test, are left to the implement skill.
 - Non-goal: metrics trends (Phase 3).
@@ -124,3 +124,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-04: AC01 existing-ID errors suggest `specone next <ID>` or another ID (accepted follow-up item 6).
 - 2026-12-04: AC06 reports `waiting_for` `build` for approved specs, matching the `specone next` action (accepted follow-up item 4).
 - 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

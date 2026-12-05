@@ -94,7 +94,7 @@
     "state": {
       "enum": [
         "draft",
-        "po_review",
+        "spec_review",
         "approved",
         "planned",
         "implementing",

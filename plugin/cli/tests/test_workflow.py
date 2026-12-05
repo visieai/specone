@@ -53,7 +53,7 @@ REPO = Path(__file__).resolve().parents[3]
 PY = shlex.quote(sys.executable)
 ORDER = (
     "draft",
-    "po_review",
+    "spec_review",
     "approved",
     "planned",
     "implementing",
@@ -1339,8 +1339,8 @@ class StatusAC06Test(WorkflowCase):
             question="Which DB?",
             history=path_to("implementing"),
         )
-        write_state(root, "BRAVO", state="po_review", history=path_to("po_review"))
-        write_state(root, "CHARLIE", state="po_review", history=path_to("po_review"))
+        write_state(root, "BRAVO", state="spec_review", history=path_to("spec_review"))
+        write_state(root, "CHARLIE", state="spec_review", history=path_to("spec_review"))
         write_state(root, "DELTA", state="reviewing", lane="quick", history=path_to("reviewing"))
         write_state(root, "FOXTROT", state="approved", history=path_to("approved"))
         return root
@@ -1498,7 +1498,7 @@ class StatusOrderPluginBaseAC04Test(WorkflowCase):
             question="Which DB?",
             history=path_to("implementing"),
         )
-        write_state(root, "MIKE", state="po_review", history=path_to("po_review"))
+        write_state(root, "MIKE", state="spec_review", history=path_to("spec_review"))
         code, payload = self.cli(root, "status")
         self.assertEqual(code, 0, payload)
         got = [(row["id"], row["waiting_for"]) for row in payload["specs"]]
@@ -1525,7 +1525,7 @@ class StatusOrderPluginBaseAC04Test(WorkflowCase):
         code, payload = self.cli(root, "status")
         self.assertEqual([r["id"] for r in payload["specs"]], ["ALPHA", "BRAVO", "CHARLIE"])
         for spec_id in ("ALPHA", "BRAVO", "CHARLIE"):
-            write_state(root, spec_id, state="po_review", history=path_to("po_review"))
+            write_state(root, spec_id, state="spec_review", history=path_to("spec_review"))
         code, payload = self.cli(root, "status")
         self.assertEqual(code, 0, payload)
         self.assertEqual([r["id"] for r in payload["specs"]], ["ALPHA", "BRAVO", "CHARLIE"])
@@ -1570,7 +1570,7 @@ class AcceptedWorkflowTest(WorkflowCase):
         self.assertIn("owner: osuser", text)
 
     def test_CLI_WORKFLOW_AC02_quick_after_reopen_uses_previous_hashes(self) -> None:
-        # CLI-WORKFLOW-AC02 (step-1-4 item 13): after po_review, compare previous_ac_hashes.
+        # CLI-WORKFLOW-AC02 (step-1-4 item 13): after spec_review, compare previous_ac_hashes.
         from specone.approve import ac_hashes
 
         root = self.project(spec=spec_md(SPEC, acs=3), design=False)
@@ -1578,12 +1578,16 @@ class AcceptedWorkflowTest(WorkflowCase):
         hashes = ac_hashes(parse_spec(path.read_text(encoding="utf-8"), path, root))
         first = sorted(hashes)[0]
         hashes[first] = "0" * 64
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         code, payload = self.cli(root, "lane", SPEC, "quick")
         self.assertEqual(code, 1, payload)
         self.assertEqual(len(payload["changed_acs"]), 3)
         write_state(
-            root, SPEC, state="po_review", history=path_to("po_review"), previous_ac_hashes=hashes
+            root,
+            SPEC,
+            state="spec_review",
+            history=path_to("spec_review"),
+            previous_ac_hashes=hashes,
         )
         code, payload = self.cli(root, "lane", SPEC, "quick")
         self.assertEqual(code, 0, payload)

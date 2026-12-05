@@ -1281,7 +1281,7 @@ class RealSpeconeContractTest(MapCase):
             },
             {
                 "from": "draft",
-                "to": "po_review",
+                "to": "spec_review",
                 "at": "2026-11-01T00:00:00Z",
                 "by": "t",
                 "note": "",
@@ -1292,7 +1292,7 @@ class RealSpeconeContractTest(MapCase):
         state = {
             "schema_version": 1,
             "id": spec_id,
-            "state": "po_review",
+            "state": "spec_review",
             "lane": "full",
             "approval": None,
             "blocked_from": None,

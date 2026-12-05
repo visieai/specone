@@ -60,7 +60,7 @@ approval is in SKILL-BUILD (owner plan 2026-12-02, section B).
 
 - **Given** a new idea
 - **When** drafting finishes
-- **Then** the spec was created with `specone new <ID> --title <title>` (CLI-WORKFLOW-AC01), it has one AC per behaviour (differences between channels, variants or edge cases of the same behaviour go under that AC or into Constraints), `specone validate <id>` reports no errors, anything still unknown is listed under Open questions, and the spec is moved to `po_review` through the CLI.
+- **Then** the spec was created with `specone new <ID> --title <title>` (CLI-WORKFLOW-AC01), it has one AC per behaviour (differences between channels, variants or edge cases of the same behaviour go under that AC or into Constraints), `specone validate <id>` reports no errors, anything still unknown is listed under Open questions, and the spec is moved to `spec_review` through the CLI.
 
 ### SKILL-SPEC-AC05: Lane, size and next step
 
@@ -100,3 +100,4 @@ approval is in SKILL-BUILD (owner plan 2026-12-02, section B).
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections B and C1)): AC05 picks the lane without a question and the next step comes only when the run stops before approval; a rough idea goes straight to brainstorm (Constraints); Purpose names the build that follows.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 0: AC04 the draft has one AC per behaviour.
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

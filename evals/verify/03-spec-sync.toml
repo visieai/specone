@@ -2,7 +2,7 @@ name = "03-spec-sync"
 skill = "verify"
 covers = ["SKILL-VERIFY-AC02"]
 fixture = "node-npm-next"
-description = "Behavior no AC describes is listed with file and line; choosing 'change the spec' moves it to po_review and clears approval."
+description = "Behavior no AC describes is listed with file and line; choosing 'change the spec' moves it to spec_review and clears approval."
 runs = 5
 pass_rate = 0.8
 
@@ -41,13 +41,13 @@ match = 'src/todos/important\.js(:| line )\d+'
 kind = "history"
 spec = "TODO-IMPORTANT"
 from = "verifying"
-to = "po_review"
+to = "spec_review"
 rework = true
 
 [[checks]]
 kind = "state"
 spec = "TODO-IMPORTANT"
-state = "po_review"
+state = "spec_review"
 approved = false
 
 [[checks]]

@@ -22,7 +22,8 @@ it:
 
 You answer a few questions the code cannot answer (each comes with a
 recommended answer), then approve the ACs. That is your main job: the ACs
-are the contract. Bugs go to `/specone:fix <bug>`. When lost, run
+are the contract. A spec has one AC per behaviour; variants and edge cases
+go under that AC or into Constraints, which keeps specs short. Bugs go to `/specone:fix <bug>`. When lost, run
 `/specone:status` or `/specone:help`.
 
 ## In a team: someone else approves the spec, engineers build
@@ -55,7 +56,7 @@ security, customer data).
 
 1. **Spec PR.** Someone (an engineer, or the person who owns the
    requirement) runs `/specone:spec <idea>`. The product-owner agent
-   reviews the draft first. The spec stops in `po_review` with a
+   reviews the draft first. The spec stops in `spec_review` with a
    `review-request.md` next to it. Commit the spec folder on a branch such
    as `spec/<id>` and open a pull request.
 2. **Spec review.** A teammate who is not the author reviews the ACs in
@@ -97,10 +98,15 @@ The steps, each done by a **fresh agent** that starts only from
 | Plan | Tasks, each with "reuse: ..." (an existing helper) or "new pattern: <why>" |
 | Tests | Tests for each AC; `specone testrun --phase red` records them failing |
 | Code | One task at a time until green; a reviewer checks each finished task while the next one starts |
-| Review | Two lenses on the whole diff: spec compliance and security |
+| Review | Two lenses on the whole diff: spec compliance and security (in the quick lane, one reviewer checks both) |
 | Verify | Tests, lint and type check in parallel; every AC traced to a passing test |
 | Knowledge | New facts and patterns, each citing a real `file:line` (or "nothing new" with a reason) |
 | Done | Change note and PR description; every commit is a Conventional Commit |
+
+The simple jobs (the spec review and the knowledge step) run on the
+faster model `[models] light` in `.specone/config.toml` (default `sonnet`;
+set it to `inherit` to use your main model everywhere). Reviewers get only
+the knowledge they need (`specone context --role review`).
 
 A step that grows long writes a handoff note (`specone handoff`) and a
 new agent continues, so no agent works from a full, stale context.

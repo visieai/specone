@@ -81,7 +81,22 @@ Release notes for the record:
 
 ## Next step
 
-**v0.5.0 released (2026-12-06; D0047).** Faster specone: leaner specs
+**v0.6.0 released (2026-12-06; D0048).** Releases are incremental now:
+each finished piece ships as soon as every check passes. v0.6.0: `po_review`
+renamed `spec_review` (and `po_finding`, `--po-finding`), `specone init`
+updates old records once and `specone next` asks for it after an upgrade;
+`/specone:fix` names the evidence after "bug not reproduced";
+`docs/contract.md` and `docs/troubleshooting.md`; README Versions section.
+- **Next (owner, 2026-12-06: "broader quality and security validation"):**
+  a validation release: `/specone:security` and `specone audit` on specone
+  itself, the review Action on a specone PR, a representative eval set
+  (about 20 scenarios, 1 run each), then the A/B gate once (2 runs per
+  task, both sides). Also the website pilot moves to 0.6.0 after the owner
+  commits its Vitest branch. Waiting on the owner: trademark search, repo
+  settings. The pilot feature build was dropped (owner: "dont need this
+  feature"); a different small real feature is needed for the 1.0 gate.
+
+**Earlier: v0.5.0 released (2026-12-06; D0047).** Faster specone: leaner specs
 (item 0), `[models] light` (item 5), `specone context --role review`
 (item 4), one quick-lane reviewer for both lenses (item 1). Release check
 (`docs/research/ab-v05-2026-12-05.md`, two tasks, side B, one run each):
@@ -105,8 +120,8 @@ release. Items 2, 3 and 6 come later.
   inflated the ACs (7, folded back to 4: faster-specone item 0); a pilot
   whose own test suite cannot start blocks red/green (troubleshooting docs,
   path to 1.0); a front-end pilot needed a test runner first.
-- Step 6: name research done (PyPI and npm free; specone.io uses
-  "SpecOne(TM)"); trademark search and PyPI wait for the owner.
+- Step 6: name research done (specone.io uses "SpecOne(TM)"); the
+  trademark search waits for the owner.
 
 Checkpoint decisions (2026-12-05, owner): the conventions fix built (#8);
 `[reviewers] spec = "developer"` kept (the docs explain it); a `grok`
@@ -122,7 +137,7 @@ proposal file). A user-level global knowledge folder: not wanted
    project names stay; the old paths remain in the first commits'
    history, as the owner accepted), "private for now" removed from README
    and install docs, Code of Conduct, issue forms and PR template added
-   (PROGRESS I.6). Trademark check and PyPI stay later items.
+   (PROGRESS I.6). The trademark check stays a later item.
 1. **Paid evals:** run the documented suite (`evals/README.md`) once Claude
    reports the weekly limit has reset; record the result here. Regressions
    it finds are fixed in a later release (D0043).
@@ -330,7 +345,7 @@ recommendation was accepted.
 4. pilot backend: `uv tool install`, `specone init` on a new branch, and
    one real feature (this replaces the `fspec/currency-totals` setup).
 5. Remove `~/fspec-review` (the backup tarball stays). (Done 2026-12-05.)
-6. Later, when going public: PyPI, a trademark check, issue and PR
+6. Later, when going public: a trademark check, issue and PR
    templates, and a CODE_OF_CONDUCT. (Templates and Code of Conduct added
    2026-12-05.)
 

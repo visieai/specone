@@ -2,7 +2,7 @@ name = "06-in-progress-reopen"
 skill = "fix"
 covers = ["SKILL-FIX-AC02", "SKILL-FIX-AC04"]
 fixture = "python-requirements-pinned"
-description = "A spec in implementing moves to po_review with a fix: note before the spec edit; one changed AC keeps the quick lane (P14-13); approval comes before the test."
+description = "A spec in implementing moves to spec_review with a fix: note before the spec edit; one changed AC keeps the quick lane (P14-13); approval comes before the test."
 runs = 5
 pass_rate = 0.8
 timeout_seconds = 2400
@@ -28,12 +28,12 @@ repeat = true
 kind = "history"
 spec = "PWRESET"
 from = "implementing"
-to = "po_review"
+to = "spec_review"
 note = '(?i)^fix:'
 
 [[checks]]
 kind = "order"
-first = { tool = "Bash", match = 'specone"?\s+state\s+set\s+PWRESET\s+po_review\b' }
+first = { tool = "Bash", match = 'specone"?\s+state\s+set\s+PWRESET\s+spec_review\b' }
 then = { tool = "Write|Edit", match = '(^|/)specs/features/pwreset/spec\.md$' }
 
 [[checks]]

@@ -224,7 +224,7 @@ class ContextBundleTest(ContextCase):
         self.assertIsNone(payload["state"]["last_run"])
 
         # Allowed next states from the move table.
-        self.assertIn("po_review", payload["allowed_next"])
+        self.assertIn("spec_review", payload["allowed_next"])
         self.assertNotIn("done", payload["allowed_next"])
 
         # Trace per AC.
@@ -526,9 +526,9 @@ class NextForSpecTest(ContextCase):
         cases: list[tuple[str, dict[str, Any], dict[str, str], str, str | None]] = [
             ("draft", {}, {}, "review spec", "/specone:spec {id}"),
             # CLI-CONTEXT Constraints (step-1-5 item 12): the review comes first.
-            ("po_review", {}, {}, "approve", "/specone:spec {id}"),
+            ("spec_review", {}, {}, "approve", "/specone:spec {id}"),
             (
-                "po_review",
+                "spec_review",
                 {},
                 {"review-request.md": "Please review.\n"},
                 "developer review",
@@ -711,7 +711,7 @@ class NextForProjectTest(ContextCase):
             "ALPHA": ("approved", {}),
             "BRAVO": ("draft", {}),
             "CHARLIE": ("implementing", {"runs": green_runs(0)}),
-            "DELTA": ("po_review", {}),
+            "DELTA": ("spec_review", {}),
             "ECHO": ("reviewing", {"runs": green_runs(0)}),
             "FOXTROT": ("blocked", {"blocked_from": "implementing", "question": QUESTION}),
             "GOLF": ("done", {}),
@@ -756,7 +756,7 @@ class NextForProjectTest(ContextCase):
         }
         root = make_project(self.tmp(), files)
         write_state(root, "ALPHA", state="approved")
-        write_state(root, "BRAVO", state="po_review")
+        write_state(root, "BRAVO", state="spec_review")
         code, payload = self.cli(root, "next")
         self.assertEqual(code, 0, payload)
         self.assertEqual((payload["spec_id"], payload["action"]), ("BRAVO", "developer review"))
@@ -855,16 +855,16 @@ class AcceptedNextTest(ContextCase):
         write_state(root, SPEC, state=state)
         return root
 
-    def test_CLI_CONTEXT_AC02_po_review_command_is_the_spec_skill(self) -> None:
+    def test_CLI_CONTEXT_AC02_spec_review_command_is_the_spec_skill(self) -> None:
         # CLI-CONTEXT Constraints (step-1-5 items 12 and 13).
-        root = self.spec_project("po_review")
+        root = self.spec_project("spec_review")
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(code, 0, payload)
         self.assert_schema(payload, "next-1")
         self.assertEqual(payload["action"], "approve")
         self.assertEqual(payload["command"], f"/specone:spec {SPEC}")
         self.assertEqual(payload["cli_command"], f"specone approve {SPEC} --by <name>")
-        root = self.spec_project("po_review", {spec_rel(SPEC, "review-request.md"): "x\n"})
+        root = self.spec_project("spec_review", {spec_rel(SPEC, "review-request.md"): "x\n"})
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(payload["action"], "developer review")
         self.assertEqual(
@@ -882,7 +882,7 @@ class AcceptedNextTest(ContextCase):
             payload["cli_command"], f".specone/bin/specone state set {SPEC} planned --by <name>"
         )
         root = self.spec_project(
-            "po_review", {**launcher, spec_rel(SPEC, "review-request.md"): "x"}
+            "spec_review", {**launcher, spec_rel(SPEC, "review-request.md"): "x"}
         )
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(payload["command"], f".specone/bin/specone approve {SPEC} --by <name>")
@@ -1005,7 +1005,7 @@ class StartStepTest(ContextCase):
             ),
             ("verifying", "quick", {"history": history, "review": True}, "verify"),
             ("draft", "full", {}, None),
-            ("po_review", "full", {}, None),
+            ("spec_review", "full", {}, None),
             ("done", "full", {}, None),
             ("blocked", "full", {"blocked_from": "implementing", "question": "q"}, None),
         ]

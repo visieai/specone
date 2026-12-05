@@ -19,7 +19,7 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 ## Users and scenarios
 
 - The product owner reads a spec and runs `specone approve PWRESET --by anna`.
-- A developer edits an AC after approval. `specone validate` reports that the approval is stale, and the spec goes back to `po_review`.
+- A developer edits an AC after approval. `specone validate` reports that the approval is stale, and the spec goes back to `spec_review`.
 - A spec reaches `reviewing` while one AC has no test. `specone validate` now reports an error instead of a warning.
 - After review, a developer fixes a typo in a message. No failing test can show a typo fix, so the red-before-green guard refuses the move. The skill uses `--force` with a note.
 
@@ -35,15 +35,15 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 
 ### CLI-APPROVE-AC01: Approve a spec
 
-- **Given** a spec in `po_review` with no validation errors and no `- [ ]` lines under Open questions
+- **Given** a spec in `spec_review` with no validation errors and no `- [ ]` lines under Open questions
 - **When** `specone approve <id> --by <name>` runs
-- **Then** the spec moves to `approved`, and the state file's `approval` has `by`, `at` (UTC ISO 8601), `hash` (the AC hash of the whole Acceptance criteria section) and `ac_hashes` (one AC hash per AC ID) and `git` (`{name, email}` from `git config user.name` and `user.email`, each null when not set or outside git); for a spec not in `po_review`, or with a validation error or an open question, it exits 1, names each reason and leaves the state file unchanged; missing or empty `--by` exits 2 and gives the example `--by "Your Name"`; and `specone state set <id> approved`, with or without `--force`, exits 1 with a hint to use `specone approve`, except a spec returning from `blocked` to `approved` whose approval is not stale: that move is an unblock, not an approval
+- **Then** the spec moves to `approved`, and the state file's `approval` has `by`, `at` (UTC ISO 8601), `hash` (the AC hash of the whole Acceptance criteria section) and `ac_hashes` (one AC hash per AC ID) and `git` (`{name, email}` from `git config user.name` and `user.email`, each null when not set or outside git); for a spec not in `spec_review`, or with a validation error or an open question, it exits 1, names each reason and leaves the state file unchanged; missing or empty `--by` exits 2 and gives the example `--by "Your Name"`; and `specone state set <id> approved`, with or without `--force`, exits 1 with a hint to use `specone approve`, except a spec returning from `blocked` to `approved` whose approval is not stale: that move is an unblock, not an approval
 
 ### CLI-APPROVE-AC02: ACs changed after approval
 
 - **Given** an approved spec whose AC headings or Given/When/Then/And/But lines changed after approval
 - **When** `specone validate` runs, or a move is requested
-- **Then** validate reports the error `approval_stale`; every move except to `po_review`, `blocked` or `cancelled`, and to `draft` from `done` or from `blocked` when `blocked_from` is `draft`, exits 1; and any move to `po_review` clears the approval and keeps its `ac_hashes` as `previous_ac_hashes` (used by the quick-lane check, CLI-WORKFLOW-AC02), so the spec must be approved again
+- **Then** validate reports the error `approval_stale`; every move except to `spec_review`, `blocked` or `cancelled`, and to `draft` from `done` or from `blocked` when `blocked_from` is `draft`, exits 1; and any move to `spec_review` clears the approval and keeps its `ac_hashes` as `previous_ac_hashes` (used by the quick-lane check, CLI-WORKFLOW-AC02), so the spec must be approved again
 
 ### CLI-APPROVE-AC03: Untested ACs in late states
 
@@ -59,7 +59,7 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 
 ### CLI-APPROVE-AC05: Developer review request closed on approval
 
-- **Given** a spec in `po_review` with `review-request.md` next to `spec.md` (SKILL-SPEC-REVIEW-AC02)
+- **Given** a spec in `spec_review` with `review-request.md` next to `spec.md` (SKILL-SPEC-REVIEW-AC02)
 - **When** `specone approve <id> --by <name>` succeeds
 - **Then** `review-request.md` is renamed to `review-request.done.md` (replacing an older one), so the reviewer's notes are kept and a later reopen does not show `developer_review` in `specone status`; a refused approve leaves the file in place
 
@@ -92,3 +92,4 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-5-followups.md items 7 and 17): new AC05 renames `review-request.md` on approval; AC01 allows the unblock from `blocked` back to `approved`.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-04: AC01 missing-`--by` errors include an example approval command (accepted follow-up item 6).
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

@@ -190,7 +190,7 @@ LATER_STATES = ("planned", "implementing", "reviewing", "verifying", "done")
 def state_commands(states: dict[str, str]) -> list[list[str]]:
     """The specone commands that move each setup spec to its state.
 
-    A spec is put in po_review and approved by `owner`; later states are
+    A spec is put in spec_review and approved by `owner`; later states are
     forced moves noted "built before the benchmark", as a project that
     already used specone would have them.
     """
@@ -198,8 +198,8 @@ def state_commands(states: dict[str, str]) -> list[list[str]]:
     for spec_id, target in sorted(states.items()):
         if target == "draft":
             continue
-        commands.append(["state", "set", spec_id, "po_review", "--by", "owner"])
-        if target == "po_review":
+        commands.append(["state", "set", spec_id, "spec_review", "--by", "owner"])
+        if target == "spec_review":
             continue
         commands.append(["approve", spec_id, "--by", "owner"])
         if target in LATER_STATES:

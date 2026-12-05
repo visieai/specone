@@ -192,20 +192,20 @@ def stale_text(spec: Spec, state: StateData) -> str:
 def reapprove_hint(spec_id: str | None, state: StateData | None = None) -> str:
     """The runnable commands that re-approve a spec, for its current state.
 
-    A stale approval refuses every move except to `po_review`, `blocked` or
+    A stale approval refuses every move except to `spec_review`, `blocked` or
     `cancelled`, and to `draft` from `done` or from a spec blocked in `draft`
     (CLI-APPROVE-AC02). A `done` spec may only move to `draft`; a `blocked`
-    one may go to `po_review` with the answer as its note (CLI-STATE-AC02).
+    one may go to `spec_review` with the answer as its note (CLI-STATE-AC02).
 
     Args:
         spec_id: The spec ID.
-        state: The state data; None means a state that may move to `po_review`.
+        state: The state data; None means a state that may move to `spec_review`.
 
     Returns:
         The hint, starting with a lowercase verb.
     """
     approve = f"`specone approve {spec_id} --by <name>`"
-    to_review = f"`specone state set {spec_id} po_review --by <name>`"
+    to_review = f"`specone state set {spec_id} spec_review --by <name>`"
     current = state["state"] if state is not None else None
     if current == "done":
         return (
@@ -214,7 +214,7 @@ def reapprove_hint(spec_id: str | None, state: StateData | None = None) -> str:
         )
     if current == "blocked":
         return (
-            f"run `specone state set {spec_id} po_review --by <name> --note <answer>`, "
+            f"run `specone state set {spec_id} spec_review --by <name> --note <answer>`, "
             f"then {approve}"
         )
     if current == "cancelled":
@@ -258,10 +258,10 @@ def _stale_allows(move: Move) -> bool:
         move: The requested move.
 
     Returns:
-        True for moves to `po_review`, `blocked` or `cancelled`, and to
+        True for moves to `spec_review`, `blocked` or `cancelled`, and to
         `draft` from `done` or from a spec blocked in `draft`.
     """
-    if move.to in ("po_review", "blocked", "cancelled"):
+    if move.to in ("spec_review", "blocked", "cancelled"):
         return True
     if move.to != "draft":
         return False
@@ -293,7 +293,7 @@ def _stale_guard(move: Move) -> list[Refusal]:
 def forced_since_approval(state: StateData) -> list[dict[str, Any]]:
     """Lists the forced history entries since the last approval (CLI-APPROVE-AC04).
 
-    The last approval is the last move from `po_review` to `approved`; with
+    The last approval is the last move from `spec_review` to `approved`; with
     none, every entry counts.
 
     Args:
@@ -305,7 +305,7 @@ def forced_since_approval(state: StateData) -> list[dict[str, Any]]:
     history = [h for h in state.get("history", []) if isinstance(h, dict)]
     start = 0
     for index, item in enumerate(history):
-        if item.get("from") == "po_review" and item.get("to") == "approved":
+        if item.get("from") == "spec_review" and item.get("to") == "approved":
             start = index + 1
     return [item for item in history[start:] if item.get("forced") is True]
 
@@ -411,14 +411,14 @@ def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
     approval = state.get("approval")
     if state["state"] == "approved" and isinstance(approval, dict) and not is_stale(spec, state):
         message = f"{spec.id} is already approved by {approval.get('by')} at {approval.get('at')}"
-        refusals.append(Refusal("not_in_po_review", message, False))
-    elif state["state"] != "po_review":
-        message = f"{spec.id} is in {state['state']}, not po_review"
+        refusals.append(Refusal("not_in_spec_review", message, False))
+    elif state["state"] != "spec_review":
+        message = f"{spec.id} is in {state['state']}, not spec_review"
         if is_stale(spec, state):
             message += f"; {reapprove_hint(spec.id, state)}"
         elif state["state"] == "draft":
-            message += f"; run `specone state set {spec.id} po_review --by <name>` first"
-        refusals.append(Refusal("not_in_po_review", message, False))
+            message += f"; run `specone state set {spec.id} spec_review --by <name>` first"
+        refusals.append(Refusal("not_in_spec_review", message, False))
     issues, _count = validate(project, [cast(str, spec.id)])
     refusals.extend(
         Refusal("validation_errors", f"{issue.code}: {issue.message}", False)

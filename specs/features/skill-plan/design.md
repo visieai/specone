@@ -60,7 +60,7 @@ reports.
    - `state.lane` is `quick`: write nothing, say "The quick lane skips
      planning (D0017)." and return.
    - `state.state` not `approved` or `planned`: write nothing, print the
-     state and one command: `draft`, `po_review` → `/specone:spec <ID>`;
+     state and one command: `draft`, `spec_review` → `/specone:spec <ID>`;
      `implementing`, `reviewing`, `verifying`, `blocked` → `/specone:build
      <ID>`; `done`, `cancelled` → the step from `specone next <ID> --json`
      (AC01 names only the two commands; these two states have neither).

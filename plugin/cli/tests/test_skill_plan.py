@@ -231,8 +231,8 @@ class PlanCase(ProjectCase):
             lane: The lane to set first.
         """
         self.run_json(proj, "lane", "EXPORT-CSV", lane)
-        self.run_json(proj, "state", "set", "EXPORT-CSV", "po_review", "--by", "eval")
-        if state == "po_review":
+        self.run_json(proj, "state", "set", "EXPORT-CSV", "spec_review", "--by", "eval")
+        if state == "spec_review":
             return
         self.run_json(proj, "approve", "EXPORT-CSV", "--by", "eval")
         pipeline = list(STATES[: STATES.index("done") + 1])
@@ -315,7 +315,7 @@ class SkillTextAC01Test(unittest.TestCase):
         for state in STATES:
             with self.subTest(state=state):
                 self.assertIn(f"`{state}`", step)
-        self.assertRegex(step, r"`draft`, `po_review`: `/specone:spec <ID>`")
+        self.assertRegex(step, r"`draft`, `spec_review`: `/specone:spec <ID>`")
         self.assertRegex(
             step, r"`implementing`, `reviewing`, `verifying`, `blocked`: `/specone:spec <ID>`"
         )

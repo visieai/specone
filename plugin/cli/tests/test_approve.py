@@ -76,7 +76,7 @@ def path_to(state: str) -> list[dict[str, Any]]:
     """
     order = [
         "draft",
-        "po_review",
+        "spec_review",
         "approved",
         "planned",
         "implementing",
@@ -156,7 +156,7 @@ class ApproveCase(unittest.TestCase):
             The project root, with `DEMO` in `approved`.
         """
         root = self.project()
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         code, payload = self.approve(root)
         self.assertEqual(code, 0, payload)
         return root
@@ -265,7 +265,7 @@ class ApproveAC01Test(ApproveCase):
         from specone.approve import ac_hashes, spec_hash
 
         root = self.project()
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         code, payload = self.approve(root)
         self.assertEqual(code, 0, payload)
         self.assertEqual(check(payload, load_schema("approve-1")), [], payload)
@@ -286,10 +286,12 @@ class ApproveAC01Test(ApproveCase):
         self.assertEqual(set(approval["ac_hashes"]), {AC1, AC2})
         self.assertEqual(payload["approval"], approval)
         last = data["history"][-1]
-        self.assertEqual((last["from"], last["to"], last["by"]), ("po_review", "approved", "anna"))
+        self.assertEqual(
+            (last["from"], last["to"], last["by"]), ("spec_review", "approved", "anna")
+        )
 
     def test_CLI_APPROVE_AC01_refusals_named_file_unchanged(self) -> None:
-        # CLI-APPROVE-AC01: not in po_review -> not_in_po_review; exit 1; file bytes unchanged.
+        # CLI-APPROVE-AC01: not in spec_review -> not_in_spec_review; exit 1; file bytes unchanged.
         root = self.project()
         path = write_state(root, SPEC, state="draft", history=path_to("draft"))
         before = path.read_bytes()
@@ -297,7 +299,7 @@ class ApproveAC01Test(ApproveCase):
         self.assertEqual(code, 1, payload)
         self.assertEqual(check(payload, load_schema("approve-1")), [], payload)
         self.assertFalse(payload["approved"], payload)
-        self.assertIn("not_in_po_review", self.codes(payload["refusals"]))
+        self.assertIn("not_in_spec_review", self.codes(payload["refusals"]))
         self.assertIn("draft", " ".join(r["message"] for r in payload["refusals"]))
         self.assertEqual(path.read_bytes(), before)
 
@@ -305,14 +307,14 @@ class ApproveAC01Test(ApproveCase):
         # CLI-APPROVE-AC01: a validation error (AC without Then) -> validation_errors.
         text = spec_md(SPEC).replace("- **Then** it works\n", "", 1)
         root = self.project(text)
-        path = write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        path = write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         before = path.read_bytes()
         code, payload = self.approve(root)
         self.assertEqual(code, 1, payload)
         self.assertIn("validation_errors", self.codes(payload["refusals"]))
         messages = " ".join(r["message"] for r in payload["refusals"])
         self.assertIn("gwt_missing", messages)
-        self.assertNotIn("not_in_po_review", self.codes(payload["refusals"]))
+        self.assertNotIn("not_in_spec_review", self.codes(payload["refusals"]))
         self.assertTrue(all(r["forceable"] is False for r in payload["refusals"]))
         self.assertEqual(path.read_bytes(), before)
 
@@ -322,7 +324,7 @@ class ApproveAC01Test(ApproveCase):
             "## Acceptance criteria\n\n", "## Acceptance criteria\n\nNone yet.\n\n"
         )
         root = self.project(text)
-        path = write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        path = write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         before = path.read_bytes()
         code, payload = self.approve(root)
         self.assertEqual(code, 1, payload)
@@ -333,7 +335,7 @@ class ApproveAC01Test(ApproveCase):
     def test_CLI_APPROVE_AC01_refused_with_template_placeholders(self) -> None:
         text = spec_md(SPEC).replace("- **Given** a thing", "- **Given** ...", 1)
         root = self.project(text)
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         code, payload = self.approve(root)
         self.assertEqual(code, 1, payload)
         self.assertIn("validation_errors", self.codes(payload["refusals"]))
@@ -342,7 +344,7 @@ class ApproveAC01Test(ApproveCase):
     def test_CLI_APPROVE_AC01_refused_with_open_question(self) -> None:
         # CLI-APPROVE-AC01: an unchecked open question -> open_questions refusal naming it.
         root = self.project(spec_md(SPEC, open_questions=["Which email provider?"]))
-        path = write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        path = write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         before = path.read_bytes()
         code, payload = self.approve(root)
         self.assertEqual(code, 1, payload)
@@ -361,21 +363,21 @@ class ApproveAC01Test(ApproveCase):
         self.assertEqual(code, 1, payload)
         codes = set(self.codes(payload["refusals"]))
         self.assertTrue(
-            {"not_in_po_review", "validation_errors", "open_questions"} <= codes, payload
+            {"not_in_spec_review", "validation_errors", "open_questions"} <= codes, payload
         )
         self.assertEqual(path.read_bytes(), before)
 
     def test_CLI_APPROVE_AC01_by_is_required(self) -> None:
         # CLI-APPROVE-AC01: `--by` is required (usage error, exit 2).
         root = self.project()
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         code, out, err = run_cli(["approve", SPEC, "--root", str(root)])
         self.assertEqual(code, 2)
         self.assertIn('--by "Your Name"', out + err)
         code, out, err = run_cli(["approve", SPEC, "--by", "", "--root", str(root)])
         self.assertEqual(code, 2)
         self.assertIn('--by "Your Name"', out + err)
-        self.assertEqual(read_state(root, SPEC)["state"], "po_review")
+        self.assertEqual(read_state(root, SPEC)["state"], "spec_review")
 
     def test_CLI_APPROVE_AC01_unknown_id_lists_known(self) -> None:
         # CLI-APPROVE-AC01 edge case: an unknown ID exits 1 and lists known IDs.
@@ -388,7 +390,7 @@ class ApproveAC01Test(ApproveCase):
     def test_CLI_APPROVE_AC01_state_set_approved_refused_even_forced(self) -> None:
         # CLI-APPROVE-AC01: `state set <id> approved`, with or without --force -> use_approve.
         root = self.project()
-        path = write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        path = write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         before = path.read_bytes()
         for extra in ([], ["--force", "--note", "x"]):
             code, payload = self.cli(root, "state", "set", SPEC, "approved", *extra)
@@ -423,11 +425,13 @@ class StaleAC02Test(ApproveCase):
         _code, payload = self.cli(root, "validate")
         stale = [i for i in payload["issues"] if i["code"] == "approval_stale"]
         self.assertIn(AC1, stale[0]["message"])
-        self.assertIn(f"specone state set {SPEC} po_review", stale[0]["hint"])
+        self.assertIn(f"specone state set {SPEC} spec_review", stale[0]["hint"])
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["action"], "re-approve")
-        self.assertEqual(payload["cli_command"], f"specone state set {SPEC} po_review --by <name>")
+        self.assertEqual(
+            payload["cli_command"], f"specone state set {SPEC} spec_review --by <name>"
+        )
 
     def test_CLI_APPROVE_AC01_refusal_messages_say_what_to_do(self) -> None:
         root = self.approved_project()
@@ -437,7 +441,7 @@ class StaleAC02Test(ApproveCase):
         draft = self.project()
         code, out, _err = run_cli(["approve", SPEC, "--by", "bob", "--root", str(draft)])
         self.assertEqual(code, 1, out)
-        self.assertIn(f"specone state set {SPEC} po_review", out)
+        self.assertIn(f"specone state set {SPEC} spec_review", out)
 
     def done_stale_project(self) -> Path:
         """Writes a project whose `DEMO` is done with an approval made stale.
@@ -453,28 +457,28 @@ class StaleAC02Test(ApproveCase):
 
     def test_CLI_APPROVE_AC02_done_stale_hint_names_a_working_path(self) -> None:
         # CLI-APPROVE-AC02 with CLI-STATE-AC02 (done allows only draft): the hint
-        # never names `state set <id> po_review` first, which a done spec cannot do;
+        # never names `state set <id> spec_review` first, which a done spec cannot do;
         # since 2026-12-01 (step-1-4 item 11) draft is allowed while stale.
         root = self.done_stale_project()
         _code, payload = self.cli(root, "validate")
         stale = [i for i in payload["issues"] if i["code"] == "approval_stale"]
         self.assertFalse(
-            stale[0]["hint"].startswith(f"Run `specone state set {SPEC} po_review"), stale
+            stale[0]["hint"].startswith(f"Run `specone state set {SPEC} spec_review"), stale
         )
         self.assertIn(f"specone state set {SPEC} draft", stale[0]["hint"])
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["action"], "re-approve")
         self.assertNotEqual(
-            payload["cli_command"], f"specone state set {SPEC} po_review --by <name>"
+            payload["cli_command"], f"specone state set {SPEC} spec_review --by <name>"
         )
         code, out, _err = run_cli(["approve", SPEC, "--by", "bob", "--root", str(root)])
         self.assertEqual(code, 1, out)
-        self.assertNotIn(f"run `specone state set {SPEC} po_review --by <name>`, then", out)
+        self.assertNotIn(f"run `specone state set {SPEC} spec_review --by <name>`, then", out)
         self.assertIn(f"specone state set {SPEC} draft", out)
 
     def test_CLI_APPROVE_AC02_done_stale_reopen_path_works(self) -> None:
-        # CLI-APPROVE-AC02: the path the hint names (undo, draft, edit, po_review,
+        # CLI-APPROVE-AC02: the path the hint names (undo, draft, edit, spec_review,
         # approve) reaches a fresh approval.
         root = self.done_stale_project()
         self.edit_spec(root, "- **Given** another thing", "- **Given** a thing")
@@ -483,8 +487,8 @@ class StaleAC02Test(ApproveCase):
         self.edit_spec(root, "- **Given** a thing", "- **Given** another thing")
         _code, payload = self.cli(root, "validate")
         stale = [i for i in payload["issues"] if i["code"] == "approval_stale"]
-        self.assertIn(f"specone state set {SPEC} po_review", stale[0]["hint"])
-        code, payload = self.cli(root, "state", "set", SPEC, "po_review")
+        self.assertIn(f"specone state set {SPEC} spec_review", stale[0]["hint"])
+        code, payload = self.cli(root, "state", "set", SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
         code, payload = self.approve(root, by="bob")
         self.assertEqual(code, 0, payload)
@@ -505,8 +509,8 @@ class StaleAC02Test(ApproveCase):
         self.edit_spec(root, "- **Given** a thing", "- **Given** another thing")
         _code, payload = self.cli(root, "validate")
         stale = [i for i in payload["issues"] if i["code"] == "approval_stale"]
-        # Since 2026-12-01 (step-1-5 item 17b) blocked may go straight to po_review.
-        self.assertIn(f"specone state set {SPEC} po_review", stale[0]["hint"])
+        # Since 2026-12-01 (step-1-5 item 17b) blocked may go straight to spec_review.
+        self.assertIn(f"specone state set {SPEC} spec_review", stale[0]["hint"])
         self.assertIn("--note <answer>", stale[0]["hint"])
 
     def test_CLI_APPROVE_AC02_whitespace_edit_is_not_stale(self) -> None:
@@ -561,14 +565,14 @@ class StaleAC02Test(ApproveCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(read_state(root, SPEC)["state"], "cancelled")
 
-    def test_CLI_APPROVE_AC02_po_review_clears_approval(self) -> None:
-        # CLI-APPROVE-AC02: a move to po_review clears the approval; re-approval works.
+    def test_CLI_APPROVE_AC02_spec_review_clears_approval(self) -> None:
+        # CLI-APPROVE-AC02: a move to spec_review clears the approval; re-approval works.
         root = self.approved_project()
         self.edit_spec(root, "- **Given** a thing", "- **Given** another thing")
-        code, payload = self.cli(root, "state", "set", SPEC, "po_review")
+        code, payload = self.cli(root, "state", "set", SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
         data = read_state(root, SPEC)
-        self.assertEqual(data["state"], "po_review")
+        self.assertEqual(data["state"], "spec_review")
         self.assertIsNone(data["approval"])
         code, payload = self.cli(root, "validate")
         self.assertEqual(
@@ -580,10 +584,10 @@ class StaleAC02Test(ApproveCase):
         code, payload = self.cli(root, "state", "set", SPEC, "planned")
         self.assertEqual(code, 0, payload)
 
-    def test_CLI_APPROVE_AC02_po_review_clears_fresh_approval_too(self) -> None:
-        # CLI-APPROVE-AC02: any move to po_review clears the approval, stale or not.
+    def test_CLI_APPROVE_AC02_spec_review_clears_fresh_approval_too(self) -> None:
+        # CLI-APPROVE-AC02: any move to spec_review clears the approval, stale or not.
         root = self.approved_project()
-        code, payload = self.cli(root, "state", "set", SPEC, "po_review")
+        code, payload = self.cli(root, "state", "set", SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
         self.assertIsNone(read_state(root, SPEC)["approval"])
 
@@ -820,7 +824,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(
             payload["cli_command"],
-            f"specone state set {SPEC} po_review --by <name> --note <answer>",
+            f"specone state set {SPEC} spec_review --by <name> --note <answer>",
         )
 
     def test_CLI_APPROVE_AC01_use_approve_without_blocked(self) -> None:
@@ -845,15 +849,15 @@ class AcceptedRecommendationsTest(ApproveCase):
         )
         self.assertEqual([r.code for r in none], ["use_approve"])
 
-    def test_CLI_APPROVE_AC02_blocked_to_po_review_clears_approval(self) -> None:
+    def test_CLI_APPROVE_AC02_blocked_to_spec_review_clears_approval(self) -> None:
         # CLI-APPROVE-AC02 with CLI-STATE-AC02 (step-1-5 item 17b): rework from blocked.
         root = self.blocked_from("planned", stale=True)
         _code, payload = self.cli(root, "validate")
         stale = [i for i in payload["issues"] if i["code"] == "approval_stale"]
-        self.assertIn(f"specone state set {SPEC} po_review", stale[0]["hint"])
+        self.assertIn(f"specone state set {SPEC} spec_review", stale[0]["hint"])
         self.assertNotIn("undo", stale[0]["hint"])
         old = read_state(root, SPEC)["approval"]["ac_hashes"]
-        code, payload = self.cli(root, "state", "set", SPEC, "po_review", "--note", "rework")
+        code, payload = self.cli(root, "state", "set", SPEC, "spec_review", "--note", "rework")
         self.assertEqual(code, 0, payload)
         self.assertTrue(payload["rework"], payload)
         data = read_state(root, SPEC)
@@ -877,7 +881,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         self.assertNotIn("undo", payload["reason"])
         code, payload = self.cli(root, "state", "set", SPEC, "draft", "--note", "reopen")
         self.assertEqual(code, 0, payload)
-        code, payload = self.cli(root, "state", "set", SPEC, "po_review")
+        code, payload = self.cli(root, "state", "set", SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
         code, payload = self.approve(root, by="bob")
         self.assertEqual(code, 0, payload)
@@ -889,11 +893,11 @@ class AcceptedRecommendationsTest(ApproveCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(read_state(root, SPEC)["state"], "draft")
 
-    def test_CLI_APPROVE_AC02_po_review_keeps_previous_ac_hashes(self) -> None:
+    def test_CLI_APPROVE_AC02_spec_review_keeps_previous_ac_hashes(self) -> None:
         # CLI-APPROVE-AC02 (step-1-4 item 13): the cleared approval's hashes are kept.
         root = self.approved_project()
         old = read_state(root, SPEC)["approval"]["ac_hashes"]
-        code, payload = self.cli(root, "state", "set", SPEC, "po_review")
+        code, payload = self.cli(root, "state", "set", SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
         self.assertEqual(check(payload, load_schema("move-1")), [], payload)
         data = read_state(root, SPEC)
@@ -907,7 +911,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         from tests.git_support import git, git_env
 
         root = self.project()
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         with mock.patch.dict(os.environ, git_env(), clear=True):
             git(root, "init", "-q")
             git(root, "config", "user.name", "Anna Git")
@@ -925,7 +929,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         from tests.git_support import git_env
 
         root = self.project()
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         env = git_env({"GIT_CEILING_DIRECTORIES": str(root.parent)})
         with mock.patch.dict(os.environ, env, clear=True):
             code, payload = self.approve(root)
@@ -938,7 +942,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         data = read_state(root, SPEC)
         forced = {**history_entry("implementing", "reviewing"), "forced": True, "note": "F1"}
         old = {**history_entry("planned", "implementing"), "forced": True, "note": "old"}
-        history = [*path_to("po_review"), old, history_entry("po_review", "approved")]
+        history = [*path_to("spec_review"), old, history_entry("spec_review", "approved")]
         history += [history_entry("approved", "planned"), history_entry("planned", "implementing")]
         history.append(forced)
         write_state(
@@ -962,12 +966,12 @@ class AcceptedRecommendationsTest(ApproveCase):
         done = root / spec_rel(SPEC, "review-request.done.md")
         done.write_text("older\n", encoding="utf-8")
         request.write_text("please review\n", encoding="utf-8")
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         code, payload = self.approve(root)
         self.assertEqual(code, 0, payload)
         self.assertFalse(request.exists())
         self.assertEqual(done.read_text(encoding="utf-8"), "please review\n")
-        code, payload = self.cli(root, "state", "set", SPEC, "po_review")
+        code, payload = self.cli(root, "state", "set", SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
         code, payload = self.cli(root, "status")
         self.assertEqual(payload["specs"][0]["waiting_for"], "approval")
@@ -977,7 +981,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         root = self.project(spec_md(SPEC, open_questions=["Which email?"]))
         request = root / spec_rel(SPEC, "review-request.md")
         request.write_text("please review\n", encoding="utf-8")
-        write_state(root, SPEC, state="po_review", history=path_to("po_review"))
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
         code, payload = self.approve(root)
         self.assertEqual(code, 1, payload)
         self.assertTrue(request.exists())

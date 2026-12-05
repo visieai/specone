@@ -78,7 +78,7 @@
         "state": {
           "enum": [
             "draft",
-            "po_review",
+            "spec_review",
             "approved",
             "planned",
             "implementing",
@@ -150,7 +150,7 @@
         "blocked_from": {
           "enum": [
             "draft",
-            "po_review",
+            "spec_review",
             "approved",
             "planned",
             "implementing",
@@ -261,7 +261,7 @@
       "items": {
         "enum": [
           "draft",
-          "po_review",
+          "spec_review",
           "approved",
           "planned",
           "implementing",

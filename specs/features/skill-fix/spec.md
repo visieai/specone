@@ -38,13 +38,13 @@ last_reviewed: 2026-11-30
 
 - **Given** the owning spec
 - **When** the fix is prepared
-- **Then** an AC describing the correct behavior is added or corrected; a `done` spec is first moved from `done` to `draft`, a spec in progress moves to `po_review`; and `specone approve` is required before the test is written
+- **Then** an AC describing the correct behavior is added or corrected; a `done` spec is first moved from `done` to `draft`, a spec in progress moves to `spec_review`; and `specone approve` is required before the test is written
 
 ### SKILL-FIX-AC03: Reproduce first
 
 - **Given** the approved AC
 - **When** the test is written
-- **Then** `specone testrun <id> --phase red` fails because of the new test's assertions (as in SKILL-IMPLEMENT-AC03), recorded before any code change; if the new test passes on the current code, specone reports that the bug was not reproduced, asks the user for steps or input, and changes no code
+- **Then** `specone testrun <id> --phase red` fails because of the new test's assertions (as in SKILL-IMPLEMENT-AC03), recorded before any code change; if the new test passes on the current code, specone reports that the bug was not reproduced, asks the user for steps or input, names the evidence that would reproduce it (the exact request or input, the logs, the data involved without secrets or personal data, the version that ran), and changes no code
 
 ### SKILL-FIX-AC04: Lane and finish
 
@@ -74,3 +74,5 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections B.2 and C1)): AC01 picks the new spec's ID and app without a question; AC04 finishes with the build of `/specone:spec`. `/specone:fix` sets specone up on first use (SKILL-INIT-AC05).
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS sections C.2), recheck round 3): the reproducing test is written by a fresh test-writer where the tool has subagents; one matching spec that says nothing about the behavior does not own the bug (AC01 "owns the behavior").
+- 2026-12-06: Changed by the accepted path-to-1.0 proposal (item 3.4, production-only bugs): AC03 names the evidence to collect after "bug not reproduced".
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

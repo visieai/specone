@@ -542,7 +542,7 @@ class TestCommandSkillTextTest(unittest.TestCase):
 class FixSkillOrderTest(unittest.TestCase):
     """SKILL-FIX-AC04: the quick-lane check runs while the limits can apply."""
 
-    def test_SKILL_FIX_AC04_lane_check_before_po_review_and_approve(self) -> None:
+    def test_SKILL_FIX_AC04_lane_check_before_spec_review_and_approve(self) -> None:
         # SKILL-FIX-AC04 with CLI-WORKFLOW-AC02: `lane quick` counts the ACs changed
         # since the last approval, so after a new approval it would always pass.
         text = " ".join((SKILLS / "fix" / "SKILL.md").read_text(encoding="utf-8").split())
@@ -551,7 +551,8 @@ class FixSkillOrderTest(unittest.TestCase):
         self.assertLess(
             lane,
             text.index(
-                'specone state set <ID> po_review --by specone --note "fix: AC ready for approval"'
+                "specone state set <ID> spec_review --by specone "
+                '--note "fix: AC ready for approval"'
             ),
         )
 

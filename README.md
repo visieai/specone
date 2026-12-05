@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.5.0, an early preview. See [Stability](#stability).
+**Status:** version 0.6.0, an early preview. See [Versions](#versions).
 
 ## How it works
 
@@ -39,7 +39,7 @@ files and tasks that cover every AC). Small changes skip the plan.
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.5.0
+/plugin install specone --marketplace visieai/specone#v0.6.0
 ```
 
 Then, in your project:
@@ -57,7 +57,7 @@ project's knowledge notes and finishes.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.5.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.6.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -155,17 +155,15 @@ Full example: [docs/install.md](docs/install.md#ci).
 request against your specs' acceptance criteria, with your own LLM API key.
 It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
-## Stability
+## Versions
 
-0.x versions may still change. Version 1.0.0 comes when all of these hold:
+specone is at 0.x: each improvement ships as soon as it is ready (D0048).
+A breaking change is listed in the [changelog](CHANGELOG.md) with the step
+to take, usually `specone init`. [What semver covers](docs/contract.md).
 
-- [ ] CI is green on Linux, macOS and Windows
-- [ ] the paid agent evaluations meet their pass rates
-- [ ] the mass feature test passes the A/B gate (specone against plain
-      prompting)
-- [x] the review Action has run on a real pull request
-- [ ] one real feature is built with specone on a real project
-- [ ] no high finding is open
+1.0.0 comes when CI is green on Linux, macOS and Windows, the agent
+evaluations and the A/B test pass, one real feature is built with specone
+on a real project, and no high security finding is open.
 
 ## Learn more
 
@@ -175,6 +173,7 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 - [Use cases](docs/USE_CASES.md): the six jobs specone does
 - [Spec format](docs/spec-format.md): specone's open spec format, version 1
 - [Review Action](review/README.md)
+- [Troubleshooting](docs/troubleshooting.md): setup and upgrade problems
 - [All documentation](docs/README.md), including the developer docs
 - [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and the
   [Changelog](CHANGELOG.md)

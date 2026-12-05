@@ -123,8 +123,8 @@ Only the CLI writes this file, with a lock, so work can resume after a
 session ends.
 
 ```
-draft → po_review → approved → planned → implementing → reviewing → verifying → done
-any active state → blocked → (back to the same state) | po_review | cancelled
+draft → spec_review → approved → planned → implementing → reviewing → verifying → done
+any active state → blocked → (back to the same state) | spec_review | cancelled
 ```
 
 Lanes: every spec is in the `full` lane (default) or the `quick` lane for
@@ -135,13 +135,13 @@ Backward moves for rework:
 
 | From | Back to | When |
 |---|---|---|
-| `po_review` | `draft` | The reviewer asks for changes |
-| `approved`, `planned`, `implementing`, `reviewing`, `verifying` | `po_review` | An AC must change. Approval is cleared and must be given again. |
+| `spec_review` | `draft` | The reviewer asks for changes |
+| `approved`, `planned`, `implementing`, `reviewing`, `verifying` | `spec_review` | An AC must change. Approval is cleared and must be given again. |
 | `implementing`, `verifying` (quick lane only) | `approved` | The change outgrew the quick lane; the lane switches to `full` and planning runs next (D0017) |
 | `reviewing`, `verifying` | `implementing` | Fixes are needed |
 | `implementing` | `planned` | The plan must change |
 | `done` | `draft` | The living spec is reopened for a new change |
-| `blocked` | `po_review` | An AC must change while the spec is blocked. Approval is cleared. |
+| `blocked` | `spec_review` | An AC must change while the spec is blocked. Approval is cleared. |
 
 Every backward move is marked as rework in the history (it feeds the
 rework-loop metric).
@@ -153,7 +153,7 @@ Guards enforced by the CLI:
   moves a spec back to `approved` without changing its approval; the other is a
   spec returning from `blocked` to `approved` with an approval that is not
   stale (an unblock). If the ACs later change, validation fails
-  until the spec goes back through `po_review`. Leaving `blocked` needs a
+  until the spec goes back through `spec_review`. Leaving `blocked` needs a
   note with the answer.
 - `planned` and `implementing` need `design.md`.
 - Leaving `implementing` needs a recorded failing ("red") test run followed
@@ -196,7 +196,7 @@ The read-only `spec-reviewer` agent, in a fresh context, checks that:
 
 It returns findings with suggestions. The user accepts, edits or rejects
 each one. Then the user approves the spec, or routes it to a developer
-(D0004: a `review-request.md` file; the spec waits in `po_review`).
+(D0004: a `review-request.md` file; the spec waits in `spec_review`).
 
 ### Stage 3: Size check
 A spec is too large if it has more than 7 ACs, more than 15 estimated files,
@@ -235,7 +235,8 @@ specone's job is the evidence.
 
 ### Stage 6: Review
 Read-only reviewer agents, each in a fresh context, run in parallel:
-spec-compliance and security (Phase 1); quality, compatibility and
+spec-compliance and security (Phase 1; in the quick lane one reviewer
+checks both lenses, D0047); quality, compatibility and
 test-quality (Phase 2). A finding is reported only when a second
 independent pass reproduces it, and a review covers only the diff since the
 last approved review (D0034, Step 1.6). Severities: blocker, major, minor, nit. Blockers must
@@ -296,7 +297,7 @@ CLI (Python, D0001), all with `--json`:
 | `specone knowledge record` (the required knowledge step before done) | 1 |
 | `specone findings add/waive/accept/scope`, `specone audit [--sarif]` | 1 |
 | `specone map [files] [--fill]`, `specone superpowers hook/newest` | 1 |
-| `specone metrics add (--question, --tokens, --po-finding)`, `specone metrics record` | 1 |
+| `specone metrics add (--question, --tokens, --spec-finding)`, `specone metrics record` | 1 |
 | `specone adopt [--app] [--check]` (read specs from other spec tools, use case 3) | 1 |
 | `specone verify [ids]` (one proof gate: adopt, validate, trace, open blockers; use cases 3 and 6; spec CLI-VERIFY) | 2 |
 | `specone deps check/approve` | 2 |

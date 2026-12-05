@@ -53,7 +53,7 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 
 ### CLI-CORE-AC04: Free text from stdin
 
-- **Given** a free-text option given as `-`: `--note` (`specone state set`, `specone approve`, `specone handoff`), `--question` (`specone state set`, `specone metrics add`), `--po-finding` (`specone metrics add`), `--title` (`specone new`), `--reason` (`specone findings waive`, `specone knowledge record`) or `--summary` (`specone knowledge record`)
+- **Given** a free-text option given as `-`: `--note` (`specone state set`, `specone approve`, `specone handoff`), `--question` (`specone state set`, `specone metrics add`), `--spec-finding` (`specone metrics add`), `--title` (`specone new`), `--reason` (`specone findings waive`, `specone knowledge record`) or `--summary` (`specone knowledge record`)
 - **When** the command runs with the text on stdin
 - **Then** the value is read from stdin, with one trailing newline removed, and used exactly as if it had been given inline; text with `$(...)`, backticks or quotes is stored unchanged; empty stdin is a usage error (exit 2); and two options given as `-` in one command is a usage error (exit 2)
 
@@ -97,3 +97,4 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section B4)): new AC05 groups `specone --help`; AC04 also covers `--summary` and `--reason` of `specone knowledge record`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.3, recheck round 2): AC04 also reads `--po-finding` and `--title` from stdin, so agent text never goes on the command line.
 - 2026-12-04: AC02 unknown-command errors end with the top-level help command (accepted follow-up item 6).
+- 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.

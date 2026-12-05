@@ -47,8 +47,8 @@ def entry(frm: str | None, to: str) -> dict[str, Any]:
 
 PATH_TO_VERIFYING = [
     entry(None, "draft"),
-    entry("draft", "po_review"),
-    entry("po_review", "approved"),
+    entry("draft", "spec_review"),
+    entry("spec_review", "approved"),
     entry("approved", "planned"),
     entry("planned", "implementing"),
     entry("implementing", "reviewing"),

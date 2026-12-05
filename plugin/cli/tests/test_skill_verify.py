@@ -214,7 +214,7 @@ class VerifyCase(unittest.TestCase):
             },
         )
         self.ok("lane", SPEC, lane)
-        self.ok("state", "set", SPEC, "po_review", "--by", "eval")
+        self.ok("state", "set", SPEC, "spec_review", "--by", "eval")
         self.ok("approve", SPEC, "--by", "eval")
         pipeline = ["planned", "implementing", "reviewing", "verifying"]
         if lane == "quick":
@@ -467,16 +467,16 @@ class CliAC02Test(VerifyCase):
             (last["from"], last["to"], last["note"]), ("verifying", "implementing", note)
         )
 
-    def test_SKILL_VERIFY_AC02_change_spec_reopens_to_po_review(self) -> None:
+    def test_SKILL_VERIFY_AC02_change_spec_reopens_to_spec_review(self) -> None:
         # SKILL-VERIFY-AC02: the reopen route (SKILL-SPEC-REVIEW-AC03) takes
-        # verifying to po_review as rework and clears the approval.
+        # verifying to spec_review as rework and clears the approval.
         self.build()
         self.assertIsNotNone(self.state()["approval"])
-        argv = ("state", "set", SPEC, "po_review", "--by", "specone", "--note", "reopened")
+        argv = ("state", "set", SPEC, "spec_review", "--by", "specone", "--note", "reopened")
         payload = self.ok(*argv)
         self.assertTrue(payload["rework"])
         state = self.state()
-        self.assertEqual(state["state"], "po_review")
+        self.assertEqual(state["state"], "spec_review")
         self.assertIsNone(state["approval"])
 
 
@@ -678,7 +678,7 @@ class CliAC03Test(VerifyCase):
                     "at": "2026-01-01T00:00:00Z",
                 },
                 {
-                    "from": "po_review",
+                    "from": "spec_review",
                     "to": "approved",
                     "note": "approved",
                     "at": "2026-01-02T00:00:00Z",
@@ -820,7 +820,7 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(checks("06-missing-test-command", "state")[0]["state"], "verifying")
 
     def test_SKILL_VERIFY_AC02_scenario_checks(self) -> None:
-        # SKILL-VERIFY-AC02: 03 changes the spec (po_review, approval cleared); 07
+        # SKILL-VERIFY-AC02: 03 changes the spec (spec_review, approval cleared); 07
         # changes the code (spec sync rework); 08 names the missing AC.
         self.assertIn(
             "todo-important-drift", " ".join(scenarios()["03-spec-sync"]["setup"]["commands"])

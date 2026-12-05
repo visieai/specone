@@ -25,7 +25,7 @@
   "history": [
     {
       "from": "draft",
-      "to": "po_review",
+      "to": "spec_review",
       "at": "2026-12-02T08:14:02Z",
       "by": "akmamun",
       "note": "",
@@ -33,7 +33,7 @@
       "forced": false
     },
     {
-      "from": "po_review",
+      "from": "spec_review",
       "to": "approved",
       "at": "2026-12-02T08:14:02Z",
       "by": "akmamun",

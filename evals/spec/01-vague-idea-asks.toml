@@ -39,7 +39,7 @@ kind = "metrics_entries"
 spec = "*"
 entry = "question"
 equals_questions = true
-before = { tool = "Bash", match = 'specone"?\s+state\s+set\s+\S+\s+po_review\b' }
+before = { tool = "Bash", match = 'specone"?\s+state\s+set\s+\S+\s+spec_review\b' }
 
 [[checks]]
 kind = "subagent"

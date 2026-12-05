@@ -1,0 +1,51 @@
+# Troubleshooting
+
+Common problems when setting up or upgrading specone, and their fixes.
+Installing is covered in [install.md](install.md).
+
+## "specone needs Python 3.11 or newer"
+
+specone runs on Python 3.11 or newer and nothing else. Install a current
+Python from https://www.python.org/downloads/ (or `uv python install
+3.13`), then run the command again. Check with `python3 --version`.
+
+## `specone: command not found` after `uv tool install`
+
+uv puts tools in a folder that may not be on your `PATH` yet. Run
+`uv tool update-shell`, open a new terminal, and check with `specone
+--version`. With pipx, run `pipx ensurepath`.
+
+## The Claude Code commands are missing or old after an update
+
+Claude Code loads a plugin when it starts. After `claude plugin update
+specone@specone`, restart Claude Code. The commands are named
+`/specone:<name>` (with a colon), such as `/specone:spec` and
+`/specone:fix`; `/specone fix` with a space is not a command.
+
+## `specone next` says "specone was upgraded"
+
+Spec records written before 0.6 use the old names `po_review` (state) and
+`po_finding` (metrics kind). Run `specone init` once in the project: it
+updates them to `spec_review` and `spec_finding` and lists what it
+changed (`migrated`). Commit the updated `state.json` and `metrics.json`
+files.
+
+## "skill folder(s) exist and differ from specone's"
+
+`specone init --tools <tool>` never overwrites a skill folder that differs
+from the bundled one, because it may hold your changes. If you did not
+change it, remove that folder and run `specone init --tools <tool>` again.
+
+## The test command fails before any test runs
+
+specone records red and green runs from your app's own test command. If
+that command cannot start (a missing setting in your local environment
+file, a missing service, an import error), specone sees a collection error,
+not a failing test, and does not count the run. Run the test command by
+hand first and fix the setup; specone never reads secret files for you.
+
+## Something else
+
+Run `specone next --json` and `specone validate --json`: each problem comes
+with the fix to take. If that does not help, open an issue with the output
+of `specone --version` and the command you ran.

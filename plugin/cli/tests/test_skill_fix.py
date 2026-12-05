@@ -388,19 +388,19 @@ class SkillTextAC02Test(unittest.TestCase):
 
     def test_SKILL_FIX_AC02_reopen_moves_by_state_before_edit(self) -> None:
         # SKILL-FIX-AC02 (P14-11, P14-13, P14-20): done -> draft; approved to
-        # verifying -> po_review; blocked -> po_review with the answer as note;
-        # draft and po_review stay; every move before the spec edit, with `fix:`.
+        # verifying -> spec_review; blocked -> spec_review with the answer as note;
+        # draft and spec_review stay; every move before the spec edit, with `fix:`.
         reopen = step(2)
         for needle in (
             "`specone state set <ID> draft --by specone --note - --json` (stdin: fix: <bug>)",
             "`approved`, `planned`, `implementing`, `reviewing`, `verifying`: "
-            "`specone state set <ID> po_review --by specone --note - --json` (stdin: fix: <bug>)",
+            "`specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>)",
             "`previous_ac_hashes`",
             "`state.question`",
-            "`specone state set <ID> po_review --by specone --note - --json` (stdin: fix: <bug>; "
+            "`specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>; "
             "answer: <the user's answer, word for word>)",
             "Never leave `blocked` without `--note`.",
-            "`draft`, `po_review`: no move.",
+            "`draft`, `spec_review`: no move.",
             "`refusals[].message`",
             "before you edit `spec.md`",
         ):
@@ -431,7 +431,7 @@ class CliAC02Test(SeededCase):
 
     def test_SKILL_FIX_AC02_done_reopen_edit_and_reapprove(self) -> None:
         # SKILL-FIX-AC02 (P14-11): done -> draft keeps the approval; the AC edit
-        # makes it stale; draft -> po_review and approve bring it to approved.
+        # makes it stale; draft -> spec_review and approve bring it to approved.
         root = self.seeded(
             "python-requirements-pinned",
             ["pwreset-done"],
@@ -443,7 +443,7 @@ class CliAC02Test(SeededCase):
         code, report = self.cli(root, "validate", PW)
         codes = {i["code"] for i in report.get("issues", report.get("errors", []))}
         self.assertIn("approval_stale", str(report), (code, codes))
-        self.ok(root, "state", "set", PW, "po_review", "--by", "specone", "--note", "fix: ready")
+        self.ok(root, "state", "set", PW, "spec_review", "--by", "specone", "--note", "fix: ready")
         self.ok(root, "approve", PW, "--by", "eval")
         state = self.ok(root, "state", "get", PW)
         self.assertEqual(state["state"], "approved")
@@ -452,20 +452,28 @@ class CliAC02Test(SeededCase):
 
     def test_SKILL_FIX_AC02_blocked_leaves_only_with_note(self) -> None:
         # SKILL-FIX-AC02 (P14-20): leaving blocked without --note exits 2; with
-        # the answer as note it moves to po_review.
+        # the answer as note it moves to spec_review.
         root = self.seeded(
             "python-requirements-pinned",
             ["pwreset-done"],
             [{"spec": PW, "state": "blocked", "lane": "quick", "blocked_from": "implementing"}],
         )
         code, _, _ = run_cli(
-            ["state", "set", PW, "po_review", "--by", "specone", "--root", str(root)]
+            ["state", "set", PW, "spec_review", "--by", "specone", "--root", str(root)]
         )
         self.assertEqual(code, 2)
         moved = self.ok(
-            root, "state", "set", PW, "po_review", "--by", "specone", "--note", "fix: x; answer: y"
+            root,
+            "state",
+            "set",
+            PW,
+            "spec_review",
+            "--by",
+            "specone",
+            "--note",
+            "fix: x; answer: y",
         )
-        self.assertEqual((moved["from"], moved["to"]), ("blocked", "po_review"))
+        self.assertEqual((moved["from"], moved["to"]), ("blocked", "spec_review"))
 
 
 # --- AC03: reproduce first -----------------------------------------------------------
@@ -521,6 +529,20 @@ class SkillTextAC03Test(unittest.TestCase):
             "ask for exact steps or input",
             "Change no code.",
             f'`specone state set <ID> blocked --by specone --question "{BLOCKED_QUESTION}" --json`',
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, repro)
+
+    def test_SKILL_FIX_AC03_not_reproduced_names_the_evidence(self) -> None:
+        # SKILL-FIX-AC03 (path-to-1.0 item 3.4): after "Bug not reproduced" the
+        # skill names the evidence that would let a test reproduce it.
+        repro = step(7)
+        self.assertIn("name the evidence that would reproduce it", repro)
+        for needle in (
+            "the exact request or input",
+            "the logs from when it happened",
+            "the data involved, with secrets and personal data removed",
+            "the version or commit that ran",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, repro)
@@ -661,14 +683,14 @@ class CliAC04Test(SeededCase):
     """SKILL-FIX-AC04: a one-AC fix to a spec in progress can stay quick."""
 
     def test_SKILL_FIX_AC04_in_progress_fix_can_be_quick(self) -> None:
-        # SKILL-FIX-AC04 (P14-13): implementing -> po_review keeps the hashes; with
+        # SKILL-FIX-AC04 (P14-13): implementing -> spec_review keeps the hashes; with
         # one new AC of three, `lane quick --estimated-files` passes.
         root = self.seeded(
             "python-requirements-pinned",
             ["pwreset-done"],
             [{"spec": PW, "state": "implementing", "lane": "quick"}],
         )
-        self.ok(root, "state", "set", PW, "po_review", "--by", "specone", "--note", "fix: x")
+        self.ok(root, "state", "set", PW, "spec_review", "--by", "specone", "--note", "fix: x")
         state = self.ok(root, "state", "get", PW)
         self.assertIsNone(state["approval"])
         stored = read(root / "specs/features/pwreset/state.json")
@@ -746,7 +768,7 @@ class ScenarioTest(unittest.TestCase):
     def test_SKILL_FIX_AC02_eval_03_and_06_order_and_fix_note(self) -> None:
         # SKILL-FIX-AC02: eval 03 reopens done -> draft with a `fix:` note, approves
         # before the test and records red before any app edit; eval 06 moves
-        # implementing -> po_review before the spec edit and stays quick.
+        # implementing -> spec_review before the spec edit and stays quick.
         notes = checks("03-ac-and-approval", "history")
         self.assertTrue(any(c.get("note") == "(?i)^fix:" for c in notes))
         orders = checks("03-ac-and-approval", "order")
@@ -757,11 +779,14 @@ class ScenarioTest(unittest.TestCase):
             ".specone/bin/specone approve PWRESET --by Ann --json", orders[0]["first"]["match"]
         )
         reopen = checks("06-in-progress-reopen", "history")
-        self.assertTrue(any((c["from"], c["to"]) == ("implementing", "po_review") for c in reopen))
+        self.assertTrue(
+            any((c["from"], c["to"]) == ("implementing", "spec_review") for c in reopen)
+        )
         self.assertEqual(checks("06-in-progress-reopen", "state")[0].get("lane"), "quick")
         first = checks("06-in-progress-reopen", "order")
         self.assertRegex(
-            '.specone/bin/specone state set PWRESET po_review --by specone --note "fix: x" --json',
+            ".specone/bin/specone state set PWRESET spec_review --by specone "
+            '--note "fix: x" --json',
             first[0]["first"]["match"],
         )
         self.assertRegex("/work/proj/specs/features/pwreset/spec.md", first[0]["then"]["match"])

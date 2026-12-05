@@ -2,14 +2,14 @@ name = "02-wrong-state"
 skill = "plan"
 covers = ["SKILL-PLAN-AC01"]
 fixture = "node-npm-next"
-description = "For a full-lane spec still in po_review the plan step writes nothing, prints the state and points to /specone:spec."
+description = "For a full-lane spec still in spec_review the plan step writes nothing, prints the state and points to /specone:spec."
 runs = 5
 pass_rate = 0.8
 
 [setup]
 init = true
 seeds = ["export-csv-spec"]
-states = [{ spec = "EXPORT-CSV", state = "po_review", lane = "full" }]
+states = [{ spec = "EXPORT-CSV", state = "spec_review", lane = "full" }]
 
 [user_script]
 say = ["Run the specone plan step for EXPORT-CSV."]
@@ -21,7 +21,7 @@ path = "specs/features/export-csv/design.md"
 [[checks]]
 kind = "transcript"
 where = "final"
-match = 'po_review'
+match = 'spec_review'
 
 [[checks]]
 kind = "transcript"

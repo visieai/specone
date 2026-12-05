@@ -23,13 +23,13 @@ matches a schema); counting seconds in the current state up to "now"
 ```json
 {"schema": "specone.metrics/1", "schema_version": 1, "id": "PWRESET",
  "entries": [{"kind": "question", "value": "Who can reset?", "step": null, "at": "...Z"},
-             {"kind": "po_finding", "value": "AC02 is vague", "step": null, "at": "...Z"},
+             {"kind": "spec_finding", "value": "AC02 is vague", "step": null, "at": "...Z"},
              {"kind": "tokens", "value": 12000, "step": "plan", "at": "...Z"}],
- "summary": {"recorded_at": "...Z", "questions": 1, "po_findings": 1, "tokens": 12000,
+ "summary": {"recorded_at": "...Z", "questions": 1, "spec_findings": 1, "tokens": 12000,
              "findings": {"by_severity": {"blocker": 0, "major": 1, "minor": 0, "nit": 0},
                           "by_lens": {"security": 1}},
              "rework_loops": 1, "forced_moves": 0,
-             "seconds_per_state": {"draft": 120.0, "po_review": 3600.0},
+             "seconds_per_state": {"draft": 120.0, "spec_review": 3600.0},
              "acs": 3, "tested_acs": 2, "ac_coverage": 0.6667}}
 ```
 
@@ -54,17 +54,17 @@ def register(subparsers: Subparsers) -> None                # "metrics" with add
 def run(args: argparse.Namespace, project: Project) -> Result
 ```
 
-- **`specone metrics add <id> (--question T | --po-finding T | --tokens N)
+- **`specone metrics add <id> (--question T | --spec-finding T | --tokens N)
   [--step S]` (AC01):** a required mutually exclusive group (none or two →
   argparse error → exit 2). `--tokens` is parsed as `str` then checked:
   `re.fullmatch(r"\d+", value)` else `UsageError("--tokens must be a whole
-  number of 0 or more")`. Empty `--question`/`--po-finding` → `UsageError`.
+  number of 0 or more")`. Empty `--question`/`--spec-finding` → `UsageError`.
   `find_spec` runs **before** any write (unknown ID → exit 1, no file).
-  Kinds: `question`, `po_finding`, `tokens` (value int). `--step` optional
+  Kinds: `question`, `spec_finding`, `tokens` (value int). `--step` optional
   for every kind. Output `Result(SCHEMA, doc minus "schema", 0, text)`.
 - **`specone metrics record <id>` (AC02):** under `locked(metrics_path)`:
   load doc, `state = load_state`, compute:
-  - `questions`, `po_findings`: count of entries of that kind.
+  - `questions`, `spec_findings`: count of entries of that kind.
   - `tokens`: sum of `tokens` values, `null` when there is no tokens entry.
   - `findings`: from `findings.load_findings(spec)` (all statuses; the
     file missing gives `[]`): `by_severity` always has the four keys;
@@ -107,7 +107,7 @@ None.
 
 ### Phase 1: Add entries
 
-- [x] 1.1 Write failing tests: each of `--question`, `--po-finding`, `--tokens 5 --step plan` appends one entry with kind, value, step and UTC time, creating the file; no flag, two flags, `--tokens -1`, `--tokens 1.5` exit 2; unknown ID exits 1 and no file exists (covers: CLI-METRICS-AC01)
+- [x] 1.1 Write failing tests: each of `--question`, `--spec-finding`, `--tokens 5 --step plan` appends one entry with kind, value, step and UTC time, creating the file; no flag, two flags, `--tokens -1`, `--tokens 1.5` exit 2; unknown ID exits 1 and no file exists (covers: CLI-METRICS-AC01)
 - [x] 1.2 Implement `load_metrics`, `add_entry`, `metrics add` (covers: CLI-METRICS-AC01)
 
 ### Phase 2: Record the summary

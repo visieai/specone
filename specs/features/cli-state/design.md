@@ -90,14 +90,14 @@ never import a Step 1.2 module.
 ```python
 STATE_DIR = Path(".specone") / "state"
 SCHEMA_VERSION = 1
-STATES = ("draft", "po_review", "approved", "planned", "implementing",
+STATES = ("draft", "spec_review", "approved", "planned", "implementing",
           "reviewing", "verifying", "done", "blocked", "cancelled")
 ACTIVE = frozenset(STATES) - {"blocked", "cancelled", "done"}
 LANES = ("full", "quick")
-FORWARD: frozenset[tuple[str, str]]   # draft>po_review>approved>planned>implementing>reviewing>verifying>done
+FORWARD: frozenset[tuple[str, str]]   # draft>spec_review>approved>planned>implementing>reviewing>verifying>done
 QUICK_FORWARD: frozenset[tuple[str, str]]   # (approved, implementing), (implementing, verifying)
 BACKWARD: frozenset[tuple[str, str]]  # rework table, brief section 5:
-    # (po_review, draft); (approved|planned|implementing|reviewing|verifying, po_review);
+    # (spec_review, draft); (approved|planned|implementing|reviewing|verifying, spec_review);
     # (reviewing|verifying, implementing); (implementing, planned); (done, draft)
 QUICK_BACKWARD: frozenset[tuple[str, str]]  # (implementing, approved), (verifying, approved)
 StateData = dict[str, Any]
@@ -174,7 +174,7 @@ def run(args: argparse.Namespace, project: Project) -> Result
      `state["state"] = to`.
   5. `to == "blocked"`: `blocked_from = frm`, `question = question`.
      Leaving `blocked`: both set to `None`.
-  6. `to == "po_review"`: `approval = None` (CLI-APPROVE-AC02; tested in
+  6. `to == "spec_review"`: `approval = None` (CLI-APPROVE-AC02; tested in
      `test_approve.py`).
   7. `mutate(state)` if given; `write_json_atomic`.
 

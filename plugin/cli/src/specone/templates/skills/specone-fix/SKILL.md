@@ -47,7 +47,7 @@ touch secrets unless the user approved it in this session.
 Free text in a command (the user's words, a bug report, a question, an
 agent's notes) never goes on the command line. Give the option the value
 `-` and pass the text on stdin with a quoted heredoc, inside which nothing
-runs (`--note`, `--question`, `--po-finding`, `--title`, `--reason` and
+runs (`--note`, `--question`, `--spec-finding`, `--title`, `--reason` and
 `--summary`; one `-` per command):
 
 ```sh
@@ -115,13 +115,13 @@ with `Suggested:`.
    step:
    - `done`: `specone state set <ID> draft --by specone --note - --json` (stdin: fix: <bug>).
    - `approved`, `planned`, `implementing`, `reviewing`, `verifying`:
-     `specone state set <ID> po_review --by specone --note - --json` (stdin: fix: <bug>).
+     `specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>).
      The CLI clears the approval but keeps `previous_ac_hashes`.
    - `blocked`: show `state.question` from `specone context <ID> --json` and
      ask it. Then run
-     `specone state set <ID> po_review --by specone --note - --json` (stdin: fix: <bug>; answer: <the user's answer, word for word>).
+     `specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>; answer: <the user's answer, word for word>).
      Never leave `blocked` without `--note`.
-   - `draft`, `po_review`: no move.
+   - `draft`, `spec_review`: no move.
    - The CLI refuses: show each `refusals[].message`, change nothing, and
      go to Finish.
 
@@ -149,11 +149,11 @@ with `Suggested:`.
 
    Say one line: the lane and why.
 5. **Approval.** A spec in `draft`: run
-   `specone state set <ID> po_review --by specone --note "fix: AC ready for approval" --json`.
+   `specone state set <ID> spec_review --by specone --note "fix: AC ready for approval" --json`.
    Show the AC and ask "Approve <ID>-ACnn? Suggested: yes", with the
    approver name suggested from `git config user.name`. Yes: run
    `specone approve <ID> --by "<name>" --json`. No: change the AC with the
-   user and ask again. "Stop": end the run; the spec stays in `po_review`
+   user and ask again. "Stop": end the run; the spec stays in `spec_review`
    (Finish). Write no test before `specone approve` exits 0.
 6. **Get to `implementing`.** Write no code in this step.
    - Quick lane: run the branch and state steps of the implement step
@@ -187,7 +187,10 @@ with `Suggested:`.
      test task (`- [ ]` to `- [x]`) in `design.md`.
    - specone exits 1 with `run.exit_code` 0 (the tests passed on the current
      code): say "Bug not reproduced", show what the test checks, and ask
-     for exact steps or input (Suggested: the input the test used). Change
+     for exact steps or input (Suggested: the input the test used), and
+     name the evidence that would reproduce it: the exact request or input,
+     the logs from when it happened, the data involved, with secrets and
+     personal data removed, and the version or commit that ran. Change
      no code. With new steps, change the test and run red again. If the
      user has none, run
      `specone state set <ID> blocked --by specone --question "Bug not reproduced: exact steps or input?" --json`

@@ -129,6 +129,13 @@
         "type": "string"
       }
     },
+    "migrated": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "spec records whose names from before 0.6 were updated (CLI-INIT-AC07); listed but not written with --dry-run"
+    },
     "warnings": {
       "type": "array",
       "items": {
@@ -267,6 +274,7 @@
     "created",
     "skipped",
     "updated",
+    "migrated",
     "warnings",
     "agents_section",
     "launcher",

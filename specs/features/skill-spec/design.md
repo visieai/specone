@@ -2,7 +2,7 @@
 
 Scope: the new-spec route of `/specone:spec` (SKILL-SPEC-AC01 to AC05):
 route the argument, load knowledge, brainstorm or ask, create and write the
-draft, validate it, propose the lane and size, move it to `po_review`, and
+draft, validate it, propose the lane and size, move it to `spec_review`, and
 finish with one next step. The same skill folder also holds the
 spec review, approval and reopen sections; those are designed and
 tested in SKILL-SPEC-REVIEW (its design owns `plugin/agents/spec-reviewer.md`,
@@ -94,7 +94,7 @@ checks backed by unit tests.
    own estimate, stated as such) and app count; for each exceeded limit
    name it and its value and suggest splitting by hand. Approval stays
    possible (no refusal, no forced split).
-10. **Move to review** (AC04). `specone state set <ID> po_review --by specone
+10. **Move to review** (AC04). `specone state set <ID> spec_review --by specone
     --note "draft written" --json`. The run continues with SKILL-SPEC-REVIEW
     (spec review for full lane, approval).
 11. **Finish** (AC05). Shared `finish-command` block: exactly one next step
@@ -123,7 +123,7 @@ scratch file before `specone new` (state outside `.specone/` that nothing reads)
   (init check) → read knowledge → [brainstorm] → question batches → `specone
   new` → `specone metrics add` per question → write `spec.md` → `specone
   validate` loop → lane proposal → `specone lane` → size warning → `specone
-  state set po_review` → (SKILL-SPEC-REVIEW) → `specone next --json`.
+  state set spec_review` → (SKILL-SPEC-REVIEW) → `specone next --json`.
 - **Interfaces (skill frontmatter, unchanged keys):**
   ```yaml
   name: spec
@@ -143,12 +143,12 @@ scratch file before `specone new` (state outside `.specone/` that nothing reads)
   specone metrics add <ID> --question "<text>" --json
   specone validate <ID> --json                               # specone.validate/1
   specone lane <ID> quick|full --json                        # specone.lane/1, exit 1 + exceeded
-  specone state set <ID> po_review --by specone --note "draft written" --json
+  specone state set <ID> spec_review --by specone --note "draft written" --json
   ```
 - **Errors and limits:** Python missing → `python-check` message, nothing
   written. `specone new` refused → show the reason, pick another ID with the
   user. `specone validate` still failing after 3 fix rounds → show the
-  remaining errors and stop before `po_review` (no endless loop).
+  remaining errors and stop before `spec_review` (no endless loop).
   `specone lane quick` exit 1 → show `exceeded`, set `full`. `specone state
   set` refused → show its refusals and the `specone next` step. Any
   `specone.error/1` → its message and fix, never a guessed step.
@@ -181,7 +181,7 @@ fixed in the seed and checked by a unit test.
 |---|---|---|
 | SKILL.md frontmatter (`name`, `description`, `argument-hint`, `license`, `metadata`), `$ARGUMENTS`, `${CLAUDE_PLUGIN_ROOT}` | Claude Code docs, read 2026-12-01 | https://code.claude.com/docs/en/skills |
 | Agent Skills fields | spec as of 2026-12-01 | `docs/research/plugin-formats.md` section 2 |
-| `specone new`, `lane`, `state set`, `metrics add`, `validate`, `next` | this repo | `./specone <cmd> --help` and `plugin/cli/src/specone/workflow.py` (`QUICK_STATES` includes `po_review`; quick checks only `max_acs` and `max_apps`), `state.py` (`po_review` clears approval), `metrics.py` |
+| `specone new`, `lane`, `state set`, `metrics add`, `validate`, `next` | this repo | `./specone <cmd> --help` and `plugin/cli/src/specone/workflow.py` (`QUICK_STATES` includes `spec_review`; quick checks only `max_acs` and `max_apps`), `state.py` (`spec_review` clears approval), `metrics.py` |
 | `[quick]`, `[size]` defaults | this repo | `plugin/cli/src/specone/init.py` `CONFIG_TAIL` |
 | `tomllib`, `unittest`, `subprocess`, `tempfile` | Python 3.11+ stdlib | Python docs |
 
@@ -196,7 +196,7 @@ None.
 - [x] 1.1 Write failing tests in `plugin/cli/tests/test_skill_spec.py` for the skill text: no DRAFT note; shared blocks and `finish-command` present; portable `specone-spec` rule; route order (ID, brainstorm, new); no subagent named before `specone new`; `Suggested:` rule, 4-per-message and dependent-later rules; questions recorded with `specone metrics add <ID> --question` after `specone new`; "at most one question" when knowledge answers all (covers: SKILL-SPEC-AC01)
 - [x] 1.2 Write failing tests: brainstorm gives 2 or 3 options with trade-offs and exactly one `Recommended:`; no file before the pick; rejected options under Constraints and non-goals with reasons; one-line offer for a rough idea (covers: SKILL-SPEC-AC02)
 - [x] 1.3 Write failing tests: the knowledge step names `product.md`, `domain.md` and the `[[apps]]` row, never `stack.md`; contradiction shown with the file name; the `knowledge-todo` seed holds "list owner", no due date, and the app name of `node-npm-next` (covers: SKILL-SPEC-AC03)
-- [x] 1.4 Write failing CLI-contract tests in a temp project: `specone new` then `specone metrics add --question` records entries; `specone validate <ID>` on the filled template sample gives 0 errors and lists Open questions; `specone state set <ID> po_review` from `draft` succeeds; no `design.md` written (covers: SKILL-SPEC-AC04)
+- [x] 1.4 Write failing CLI-contract tests in a temp project: `specone new` then `specone metrics add --question` records entries; `specone validate <ID>` on the filled template sample gives 0 errors and lists Open questions; `specone state set <ID> spec_review` from `draft` succeeds; no `design.md` written (covers: SKILL-SPEC-AC04)
 - [x] 1.5 Write failing tests: the skill names all four `[quick]` limits and the three `[size]` limits as config keys; `specone lane <ID> quick` on a 2-AC spec exits 0 and on a 3-AC spec exits 1 with `exceeded` `quick.max_acs`; the skill text says approval stays possible; the eval 06 and 07 regexes match good sample outputs and reject bad ones (covers: SKILL-SPEC-AC05)
 - [x] 1.6 Write failing scenario tests: every `evals/spec/*.toml` parses, has `covers` from this spec, runs 5, pass rate 0.8, no DRAFT note, fixtures and seeds exist; every AC has a scenario (covers: SKILL-SPEC-AC01, SKILL-SPEC-AC02, SKILL-SPEC-AC03, SKILL-SPEC-AC04, SKILL-SPEC-AC05)
 - [x] 1.7 Update scenarios 01 to 07, write `08-lane-refused.toml` and the `knowledge-todo` seed (covers: SKILL-SPEC-AC01, SKILL-SPEC-AC03, SKILL-SPEC-AC05)
@@ -206,7 +206,7 @@ None.
 - [x] 2.1 Re-read https://code.claude.com/docs (skills, subagents, plugins reference); note changes in `docs/research/plugin-formats.md` (covers: SKILL-SPEC-AC01)
 - [x] 2.2 Finish route, knowledge and contradiction steps in `plugin/skills/spec/SKILL.md` (covers: SKILL-SPEC-AC03)
 - [x] 2.3 Finish brainstorm and question steps, question recording after `specone new` (covers: SKILL-SPEC-AC01, SKILL-SPEC-AC02)
-- [x] 2.4 Finish create, write, validate loop and `po_review` move (covers: SKILL-SPEC-AC04)
+- [x] 2.4 Finish create, write, validate loop and `spec_review` move (covers: SKILL-SPEC-AC04)
 - [x] 2.5 Finish lane, size and finish steps (covers: SKILL-SPEC-AC05)
 - [x] 2.6 `make skills`; `make check` green (PLUGIN-BASE-AC03/AC06 cover the file); `claude plugin validate ./plugin --strict` when `claude` is on PATH (covers: SKILL-SPEC-AC01, SKILL-SPEC-AC05)
 
@@ -263,7 +263,7 @@ Unit and integration (run by `make check`):
 | SKILL-SPEC-AC02 | `plugin/cli/tests/test_skill_spec.py` | `test_SKILL_SPEC_AC02_rejected_options_in_non_goals` | unit |
 | SKILL-SPEC-AC03 | `plugin/cli/tests/test_skill_spec.py` | `test_SKILL_SPEC_AC03_knowledge_files_named_no_stack_md` | unit |
 | SKILL-SPEC-AC03 | `plugin/cli/tests/test_skill_spec.py` | `test_SKILL_SPEC_AC03_knowledge_todo_seed` | unit |
-| SKILL-SPEC-AC04 | `plugin/cli/tests/test_skill_spec.py` | `test_SKILL_SPEC_AC04_new_validate_po_review_flow` | integration |
+| SKILL-SPEC-AC04 | `plugin/cli/tests/test_skill_spec.py` | `test_SKILL_SPEC_AC04_new_validate_spec_review_flow` | integration |
 | SKILL-SPEC-AC04 | `plugin/cli/tests/test_skill_spec.py` | `test_SKILL_SPEC_AC04_no_design_or_code_written` | unit |
 | SKILL-SPEC-AC05 | `plugin/cli/tests/test_skill_spec.py` | `test_SKILL_SPEC_AC05_limits_named_from_config` | unit |
 | SKILL-SPEC-AC05 | `plugin/cli/tests/test_skill_spec.py` | `test_SKILL_SPEC_AC05_lane_quick_ok_and_refused` | integration |
@@ -279,7 +279,7 @@ Agent evals (`evals/spec/`, 5 runs, pass rate 0.8, D0022):
 | SKILL-SPEC-AC01 | `02-clear-idea-few-questions` | at most one question before `spec.md` when knowledge answers all |
 | SKILL-SPEC-AC02 | `03-brainstorm` | 2 or 3 options, trade-offs, one recommendation, rejected options in non-goals |
 | SKILL-SPEC-AC03 | `04-knowledge-contradiction` | knowledge read, `domain.md` named before writing, "list owner" used |
-| SKILL-SPEC-AC01, SKILL-SPEC-AC04 | `05-valid-draft` | `specone new --title`, validate 0 errors, sections, `po_review`, no `design.md`, questions recorded |
+| SKILL-SPEC-AC01, SKILL-SPEC-AC04 | `05-valid-draft` | `specone new --title`, validate 0 errors, sections, `spec_review`, no `design.md`, questions recorded |
 | SKILL-SPEC-AC05 | `06-lane-quick` | four quick limits with values, `specone lane ... quick`, one next step last |
 | SKILL-SPEC-AC05 | `07-too-large` | exceeded size limits named, split suggested, lane full, one next step last |
 | SKILL-SPEC-AC05 | `08-lane-refused` (new) | CLI refusal shown with `exceeded`, lane set to full |
@@ -287,7 +287,7 @@ Agent evals (`evals/spec/`, 5 runs, pass rate 0.8, D0022):
 Edge and failure cases beyond the main path: Python missing (shared block,
 nothing written); project not set up (`/specone:init` and stop); `specone new`
 refuses a taken ID (new ID chosen with the user); validate still failing
-after 3 rounds (stop before `po_review`); user declines the brainstorm
+after 3 rounds (stop before `spec_review`); user declines the brainstorm
 offer (normal interview); user stops before approval (finish block still
 runs).
 
@@ -355,10 +355,10 @@ Differences from the plan above (no AC text changed):
   refused `specone new`, an unfilled template and a large draft).
 
 Task 3.1 (by hand, `claude -p --plugin-dir ./plugin --resume`, Claude Code
-on PATH, scratch copies only): scenario 02 end to end through `po_review`
+on PATH, scratch copies only): scenario 02 end to end through `spec_review`
 (1 question before `spec.md`, question recorded, lane proposal with all four
 limits, `size` within limits, spec review started after
-`po_review`); scenario 03 turn 1 (3 numbered options with pros and cons,
+`spec_review`); scenario 03 turn 1 (3 numbered options with pros and cons,
 one `Recommended:`, no file); scenario 04 turn 1 (`domain.md` named, no
 file). Scenarios 01, 05, 06, 07 and 08 are not run by hand yet.
 

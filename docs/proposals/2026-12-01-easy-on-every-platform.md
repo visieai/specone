@@ -46,7 +46,6 @@ need the owner's yes before any AC changes (D0034).
       absolute launcher path (item 2).
    2. Claude Code: plugin marketplace (D0028).
    3. Optional: submodule on the slim `dist` branch (D0029, unchanged).
-   4. Later: PyPI once stable.
    Needs: a build backend in `plugin/cli/pyproject.toml` (setuptools,
    build-time only; same approval specone-review waits on), and version tags
    (pushed by the owner).

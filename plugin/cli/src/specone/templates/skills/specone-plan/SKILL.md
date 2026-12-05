@@ -49,7 +49,7 @@ touch secrets unless the user approved it in this session.
 Free text in a command (the user's words, a bug report, a question, an
 agent's notes) never goes on the command line. Give the option the value
 `-` and pass the text on stdin with a quoted heredoc, inside which nothing
-runs (`--note`, `--question`, `--po-finding`, `--title`, `--reason` and
+runs (`--note`, `--question`, `--spec-finding`, `--title`, `--reason` and
 `--summary`; one `-` per command):
 
 ```sh
@@ -78,7 +78,7 @@ For example, the CLI plan guard checks that every AC ID is under Tasks.
      is a revision.
    - `state.state` is not `approved` or `planned` otherwise: write nothing,
      print the state and one command:
-     - `draft`, `po_review`: `specone-spec <ID>`
+     - `draft`, `spec_review`: `specone-spec <ID>`
      - `implementing`, `reviewing`, `verifying`, `blocked`: `specone-spec <ID>`
      - `done`, `cancelled`: the step from `specone next <ID> --json`
      Return.

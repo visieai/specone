@@ -42,7 +42,7 @@ SPEC = "DEMO"
 OTHER = "OTHERSPEC"
 ISO_Z = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 SRC = Path(__file__).resolve().parents[1] / "src"
-ACTIVE = ("draft", "po_review", "approved", "planned", "implementing", "reviewing", "verifying")
+ACTIVE = ("draft", "spec_review", "approved", "planned", "implementing", "reviewing", "verifying")
 
 
 class StateCase(unittest.TestCase):
@@ -94,20 +94,20 @@ class AllowedAndRefusedMoves(StateCase):
     def test_CLI_STATE_AC01_allowed_move_adds_history(self) -> None:
         root = self.project()
         write_state(root, SPEC)
-        code, payload = self.move(root, SPEC, "po_review", "--by", "anna", "--note", "ready")
+        code, payload = self.move(root, SPEC, "spec_review", "--by", "anna", "--note", "ready")
         self.assertEqual(code, 0, payload)
         self.assert_schema(payload, "move-1")
         self.assertEqual(payload["schema"], "specone.move/1")
         self.assertTrue(payload["moved"])
-        self.assertEqual((payload["from"], payload["to"]), ("draft", "po_review"))
+        self.assertEqual((payload["from"], payload["to"]), ("draft", "spec_review"))
         self.assertFalse(payload["rework"])
         self.assertFalse(payload["forced"])
         saved = read_state(root, SPEC)
         self.assertEqual(saved["schema_version"], 1)
-        self.assertEqual(saved["state"], "po_review")
+        self.assertEqual(saved["state"], "spec_review")
         entry = saved["history"][-1]
         self.assertEqual(entry["from"], "draft")
-        self.assertEqual(entry["to"], "po_review")
+        self.assertEqual(entry["to"], "spec_review")
         self.assertEqual(entry["by"], "anna")
         self.assertEqual(entry["note"], "ready")
         self.assertFalse(entry["rework"])
@@ -118,16 +118,16 @@ class AllowedAndRefusedMoves(StateCase):
         # CLI-STATE-AC01: after a move, `allowed` lists the next states from the new state.
         root = self.project()
         write_state(root, SPEC)
-        code, payload = self.move(root, SPEC, "po_review")
+        code, payload = self.move(root, SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["allowed"], ["draft", "approved", "blocked", "cancelled"])
 
     def test_CLI_STATE_AC01_move_without_state_file_starts_from_draft(self) -> None:
         root = self.project()
-        code, payload = self.move(root, SPEC, "po_review")
+        code, payload = self.move(root, SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
         saved = read_state(root, SPEC)
-        self.assertEqual(saved["state"], "po_review")
+        self.assertEqual(saved["state"], "spec_review")
         self.assertEqual(saved["history"][-1]["by"], "specone")
         self.assertEqual(saved["history"][-1]["note"], "")
 
@@ -145,12 +145,12 @@ class AllowedAndRefusedMoves(StateCase):
         from specone.state import is_rework
 
         for frm, to in [
-            ("po_review", "draft"),
-            ("approved", "po_review"),
-            ("planned", "po_review"),
-            ("implementing", "po_review"),
-            ("reviewing", "po_review"),
-            ("verifying", "po_review"),
+            ("spec_review", "draft"),
+            ("approved", "spec_review"),
+            ("planned", "spec_review"),
+            ("implementing", "spec_review"),
+            ("reviewing", "spec_review"),
+            ("verifying", "spec_review"),
             ("reviewing", "implementing"),
             ("verifying", "implementing"),
             ("implementing", "planned"),
@@ -158,7 +158,11 @@ class AllowedAndRefusedMoves(StateCase):
         ]:
             with self.subTest(frm=frm, to=to):
                 self.assertTrue(is_rework(frm, to))
-        forward = [("draft", "po_review"), ("planned", "implementing"), ("reviewing", "verifying")]
+        forward = [
+            ("draft", "spec_review"),
+            ("planned", "implementing"),
+            ("reviewing", "verifying"),
+        ]
         for frm, to in forward:
             with self.subTest(frm=frm, to=to):
                 self.assertFalse(is_rework(frm, to))
@@ -171,7 +175,7 @@ class AllowedAndRefusedMoves(StateCase):
         self.assertEqual(code, 1, payload)
         self.assert_schema(payload, "move-1")
         self.assertFalse(payload["moved"])
-        self.assertEqual(payload["allowed"], ["po_review", "blocked", "cancelled"])
+        self.assertEqual(payload["allowed"], ["spec_review", "blocked", "cancelled"])
         self.assertEqual([r["code"] for r in payload["refusals"]], ["not_allowed"])
         self.assertFalse(payload["refusals"][0]["forceable"])
         self.assertEqual(path.read_bytes(), before)
@@ -182,8 +186,8 @@ class AllowedAndRefusedMoves(StateCase):
         code, out, _err = run_cli(["state", "set", SPEC, "done", "--root", str(root)])
         self.assertEqual(code, 1)
         self.assertIn("allowed", out)
-        self.assertIn("po_review", out)
-        self.assertIn(f"specone state set {SPEC} po_review --by <name>", out)
+        self.assertIn("spec_review", out)
+        self.assertIn(f"specone state set {SPEC} spec_review --by <name>", out)
 
     def test_CLI_STATE_AC01_move_to_same_state_is_refused(self) -> None:
         root = self.project()
@@ -204,7 +208,7 @@ class AllowedAndRefusedMoves(StateCase):
         root = self.project()
         path = write_state(root, SPEC)
         before = path.read_bytes()
-        code, payload = self.move(root, SPEC, "po_review", "--force")
+        code, payload = self.move(root, SPEC, "spec_review", "--force")
         self.assertEqual(code, 2, payload)
         self.assertIn("--note", payload["error"])
         self.assertEqual(path.read_bytes(), before)
@@ -254,7 +258,7 @@ class BlockedCancelledDone(StateCase):
     def test_CLI_STATE_AC02_question_with_other_state_is_usage_error(self) -> None:
         root = self.project()
         write_state(root, SPEC)
-        code, payload = self.move(root, SPEC, "po_review", "--question", "Why?")
+        code, payload = self.move(root, SPEC, "spec_review", "--question", "Why?")
         self.assertEqual(code, 2, payload)
         self.assertIn("--question", payload["error"])
 
@@ -267,8 +271,8 @@ class BlockedCancelledDone(StateCase):
         before = path.read_bytes()
         code, payload = self.move(root, SPEC, "reviewing", "--note", "answered")
         self.assertEqual(code, 1, payload)
-        # CLI-STATE-AC02 (step-1-5 item 17b): po_review is a rework move from blocked.
-        self.assertEqual(payload["allowed"], ["po_review", "implementing", "cancelled"])
+        # CLI-STATE-AC02 (step-1-5 item 17b): spec_review is a rework move from blocked.
+        self.assertEqual(payload["allowed"], ["spec_review", "implementing", "cancelled"])
         self.assertEqual(path.read_bytes(), before)
         code, payload = self.move(root, SPEC, "implementing", "--note", "answered")
         self.assertEqual(code, 0, payload)
@@ -299,21 +303,21 @@ class BlockedCancelledDone(StateCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(read_state(root, SPEC)["history"][-1]["note"], "use Postgres")
 
-    def test_CLI_STATE_AC02_blocked_to_po_review_is_rework(self) -> None:
-        # CLI-STATE-AC02 (step-1-5 item 17b): blocked -> po_review is allowed, as rework.
+    def test_CLI_STATE_AC02_blocked_to_spec_review_is_rework(self) -> None:
+        # CLI-STATE-AC02 (step-1-5 item 17b): blocked -> spec_review is allowed, as rework.
         from specone.state import allowed_moves, default_state, is_rework
 
         data = default_state(SPEC)
         data.update(state="blocked", blocked_from="planned")
-        self.assertEqual(allowed_moves(data), ["po_review", "planned", "cancelled"])
-        data.update(blocked_from="po_review")
-        self.assertEqual(allowed_moves(data), ["po_review", "cancelled"])
-        self.assertTrue(is_rework("blocked", "po_review", "planned"))
-        self.assertFalse(is_rework("blocked", "po_review", "draft"))
+        self.assertEqual(allowed_moves(data), ["spec_review", "planned", "cancelled"])
+        data.update(blocked_from="spec_review")
+        self.assertEqual(allowed_moves(data), ["spec_review", "cancelled"])
+        self.assertTrue(is_rework("blocked", "spec_review", "planned"))
+        self.assertFalse(is_rework("blocked", "spec_review", "draft"))
         self.assertFalse(is_rework("blocked", "planned", "planned"))
 
     def test_CLI_STATE_AC02_cancelled_allows_no_move(self) -> None:
-        for target in ("draft", "po_review", "implementing", "blocked", "done"):
+        for target in ("draft", "spec_review", "implementing", "blocked", "done"):
             with self.subTest(target=target):
                 root = self.project()
                 path = write_state(root, SPEC, state="cancelled")
@@ -328,7 +332,7 @@ class BlockedCancelledDone(StateCase):
         root = self.project()
         path = write_state(root, SPEC, state="done")
         before = path.read_bytes()
-        code, payload = self.move(root, SPEC, "po_review")
+        code, payload = self.move(root, SPEC, "spec_review")
         self.assertEqual(code, 1, payload)
         self.assertEqual(payload["allowed"], ["draft"])
         self.assertEqual(path.read_bytes(), before)
@@ -348,7 +352,7 @@ class BlockedCancelledDone(StateCase):
         self.assertEqual(allowed_moves(state("done")), ["draft"])
         self.assertEqual(
             allowed_moves(state("blocked", blocked_from="reviewing", question="Q?")),
-            ["po_review", "reviewing", "cancelled"],
+            ["spec_review", "reviewing", "cancelled"],
         )
         for active in ACTIVE:
             with self.subTest(state=active):
@@ -445,7 +449,7 @@ class ReadState(StateCase):
 
     def test_CLI_STATE_AC04_bad_file_or_unknown_id_exit_1(self) -> None:
         root = self.project(two=True)
-        for command in (["state", "get", "NOPE"], ["state", "set", "NOPE", "po_review"]):
+        for command in (["state", "get", "NOPE"], ["state", "set", "NOPE", "spec_review"]):
             with self.subTest(command=command):
                 code, payload = json_out([*command, "--root", str(root)])
                 self.assertEqual(code, 1, payload)
@@ -460,7 +464,7 @@ class ReadState(StateCase):
             "unknown state": json.dumps({**_default(), "state": "bogus"}),
         }
         for label, content in bad_files.items():
-            for command in (["state", "get", SPEC], ["state", "set", SPEC, "po_review"]):
+            for command in (["state", "get", SPEC], ["state", "set", SPEC, "spec_review"]):
                 with self.subTest(file=label, command=command[1]):
                     path = state_file(root, SPEC)
                     path.parent.mkdir(parents=True, exist_ok=True)
@@ -506,7 +510,7 @@ class VerifyRounds(StateCase):
         history = [
             move(None, "draft"),
             move("verifying", "implementing", failed, "2026-12-01T09:00:00Z"),
-            move("po_review", "approved", "", "2026-12-01T09:30:00Z"),
+            move("spec_review", "approved", "", "2026-12-01T09:30:00Z"),
             move("verifying", "implementing", failed, "2026-12-01T10:00:00Z"),
             move("verifying", "implementing", "review fixes F1", "2026-12-01T10:30:00Z"),
             move("verifying", "implementing", failed, "2026-12-01T12:00:00Z"),
@@ -584,13 +588,13 @@ class SafeWrites(StateCase):
             self.addCleanup(proc.kill)
             time.sleep(0.5)
             self.assertIsNone(proc.poll(), "second writer did not wait for the lock")
-            # The first writer: draft -> po_review, written while holding the lock.
+            # The first writer: draft -> spec_review, written while holding the lock.
             first = _default()
-            first["state"] = "po_review"
+            first["state"] = "spec_review"
             first["history"] = [
                 {
                     "from": "draft",
-                    "to": "po_review",
+                    "to": "spec_review",
                     "at": "2026-12-01T10:00:00Z",
                     "by": "first",
                     "note": "",
@@ -611,7 +615,7 @@ class SafeWrites(StateCase):
         # D0045: the state file sits next to spec.md; no lock is left there.
         root = self.project()
         code, out, _err = run_cli(
-            ["--root", str(root), "state", "set", SPEC, "po_review", "--by", "a", "--json"]
+            ["--root", str(root), "state", "set", SPEC, "spec_review", "--by", "a", "--json"]
         )
         self.assertEqual(code, 0, out)
         folder = root / spec_rel(SPEC, "")
@@ -629,24 +633,24 @@ class SafeWrites(StateCase):
             mock.patch("os.replace", side_effect=OSError("disk full")),
             self.assertRaises(OSError),
         ):
-            write_json_atomic(path, {**_default(), "state": "po_review"})
+            write_json_atomic(path, {**_default(), "state": "spec_review"})
         self.assertEqual(path.read_bytes(), before)
         self.assertEqual(sorted(p.name for p in path.parent.iterdir() if p.suffix == ".tmp"), [])
 
         with mock.patch("os.replace", wraps=os.replace) as replace:
-            write_json_atomic(path, {**_default(), "state": "po_review"})
+            write_json_atomic(path, {**_default(), "state": "spec_review"})
         self.assertEqual(replace.call_count, 1)
         src, dst = (Path(str(arg)) for arg in replace.call_args.args)
         self.assertEqual(src.parent.resolve(), path.parent.resolve())
         self.assertNotEqual(src.name, path.name)
         self.assertEqual(dst.resolve(), path.resolve())
         saved = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual((saved["schema_version"], saved["state"]), (1, "po_review"))
+        self.assertEqual((saved["schema_version"], saved["state"]), (1, "spec_review"))
 
     def test_CLI_STATE_AC05_every_move_leaves_valid_json(self) -> None:
         root = self.project()
         write_state(root, SPEC)
-        for target in ("po_review", "draft", "po_review", "draft"):
+        for target in ("spec_review", "draft", "spec_review", "draft"):
             code, payload = self.move(root, SPEC, target)
             self.assertEqual(code, 0, payload)
             saved = read_state(root, SPEC)

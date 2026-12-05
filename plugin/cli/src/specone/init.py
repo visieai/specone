@@ -27,12 +27,13 @@ from specone import __version__, tools
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
-from specone.project import Project
+from specone.project import DEFAULT_CONFIG, Project, load_config
 from specone.stack.apps import AppRef
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
 from specone.stack.model import AppStack, Detection
 from specone.stack.stackmd import render_stack_deps_md, render_stack_md, today
+from specone.upgrade import migrate
 
 SCHEMA = "specone.init/1"
 TEMPLATES = Path(__file__).parent / "templates"
@@ -183,6 +184,21 @@ class InitPlan:
     knowledge_mode: str = DEFAULT_KNOWLEDGE_MODE
     modules: tuple[Module, ...] = ()
     tools: tuple[tools.ToolItem, ...] = ()
+
+
+def _migrate_old_names(root: Path, write: bool) -> list[str]:
+    """Updates spec records that use names from before 0.6 (CLI-INIT-AC07).
+
+    Args:
+        root: The project root.
+        write: False for a dry run.
+
+    Returns:
+        The records that use old names (rewritten when `write`).
+    """
+    path = root / CONFIG_PATH
+    config = load_config(path) if path.is_file() else dict(DEFAULT_CONFIG)
+    return migrate(Project(root, config, path.is_file()), write)
 
 
 def register(subparsers: Subparsers) -> None:
@@ -1203,6 +1219,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if not args.dry_run:
         apply_plan(root, plan)
         items = tools.apply_tools(root, items)
+    migrated = _migrate_old_names(root, write=not args.dry_run)
     if names:
         ignored = tools.ignored_warning(root, items, (".specone", AGENTS_PATH))
         conflict = tools.conflict_warning(items)
@@ -1231,6 +1248,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "created": paths("create"),
         "skipped": paths("skip"),
         "updated": paths("update"),
+        "migrated": migrated,
         "warnings": list(plan.warnings),
         "agents_section": plan.agents_section,
         "launcher": {

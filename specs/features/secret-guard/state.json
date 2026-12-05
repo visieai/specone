@@ -34,7 +34,7 @@
     },
     {
       "from": "draft",
-      "to": "po_review",
+      "to": "spec_review",
       "at": "2026-12-05T14:43:54Z",
       "by": "specone",
       "note": "ready for approval",
@@ -42,7 +42,7 @@
       "forced": false
     },
     {
-      "from": "po_review",
+      "from": "spec_review",
       "to": "approved",
       "at": "2026-12-05T14:43:54Z",
       "by": "akmamun",

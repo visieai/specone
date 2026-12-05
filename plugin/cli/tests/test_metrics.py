@@ -52,15 +52,15 @@ def entry(
     }
 
 
-# draft 60 s, po_review 30 s, draft 60 s (rework), po_review 150 s; approved not counted.
+# draft 60 s, spec_review 30 s, draft 60 s (rework), spec_review 150 s; approved not counted.
 HISTORY = [
     entry(None, "draft", "2026-12-01T10:00:00Z"),
-    entry("draft", "po_review", "2026-12-01T10:01:00Z"),
-    entry("po_review", "draft", "2026-12-01T10:01:30Z", rework=True),
-    entry("draft", "po_review", "2026-12-01T10:02:30Z"),
-    entry("po_review", "approved", "2026-12-01T10:05:00Z", forced=True),
+    entry("draft", "spec_review", "2026-12-01T10:01:00Z"),
+    entry("spec_review", "draft", "2026-12-01T10:01:30Z", rework=True),
+    entry("draft", "spec_review", "2026-12-01T10:02:30Z"),
+    entry("spec_review", "approved", "2026-12-01T10:05:00Z", forced=True),
 ]
-SECONDS = {"draft": 120.0, "po_review": 180.0}
+SECONDS = {"draft": 120.0, "spec_review": 180.0}
 
 
 def finding(number: int, lens: str, severity: str, status: str = "open") -> dict[str, Any]:
@@ -176,12 +176,12 @@ class AddAC01Test(MetricsCase):
     """CLI-METRICS-AC01: `specone metrics add`."""
 
     def test_CLI_METRICS_AC01_each_kind_appends_entry(self) -> None:
-        # CLI-METRICS-AC01: question, po_finding and tokens entries, file created.
+        # CLI-METRICS-AC01: question, spec_finding and tokens entries, file created.
         root = self.project()
         self.assertFalse(self.metrics_file(root).exists())
         calls = [
             (["--question", "Who can reset?"], "question", "Who can reset?", None),
-            (["--po-finding", "AC02 is vague"], "po_finding", "AC02 is vague", None),
+            (["--spec-finding", "AC02 is vague"], "spec_finding", "AC02 is vague", None),
             (["--tokens", "5", "--step", "plan"], "tokens", 5, "plan"),
             (["--question", "Which email?", "--step", "spec"], "question", "Which email?", "spec"),
         ]
@@ -221,9 +221,9 @@ class AddAC01Test(MetricsCase):
         bad = [
             [],
             ["--step", "plan"],
-            ["--question", "q", "--po-finding", "f"],
+            ["--question", "q", "--spec-finding", "f"],
             ["--question", "q", "--tokens", "3"],
-            ["--po-finding", "f", "--tokens", "3"],
+            ["--spec-finding", "f", "--tokens", "3"],
             ["--tokens", "-1"],
             ["--tokens", "1.5"],
             ["--tokens", "abc"],
@@ -282,7 +282,7 @@ class RecordAC02Test(MetricsCase):
         for args in (
             ["--question", "q1"],
             ["--question", "q2"],
-            ["--po-finding", "f1"],
+            ["--spec-finding", "f1"],
             ["--tokens", "100", "--step", "spec"],
             ["--tokens", "250"],
         ):
@@ -302,7 +302,7 @@ class RecordAC02Test(MetricsCase):
         summary = saved["summary"]
         self.assertRegex(summary["recorded_at"], ISO_Z)
         self.assertEqual(summary["questions"], 2)
-        self.assertEqual(summary["po_findings"], 1)
+        self.assertEqual(summary["spec_findings"], 1)
         self.assertEqual(summary["tokens"], 350)
         self.assertEqual(
             summary["findings"]["by_severity"], {"blocker": 1, "major": 1, "minor": 1, "nit": 0}
@@ -332,7 +332,7 @@ class RecordAC02Test(MetricsCase):
         )
         self.assertEqual(summary["findings"]["by_lens"], {})
         self.assertEqual(summary["questions"], 1)
-        self.assertEqual(summary["po_findings"], 0)
+        self.assertEqual(summary["spec_findings"], 0)
         self.assertEqual(summary["rework_loops"], 0)
         self.assertEqual(summary["forced_moves"], 0)
         self.assertEqual(summary["seconds_per_state"], {})

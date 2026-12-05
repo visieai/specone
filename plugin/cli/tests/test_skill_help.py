@@ -249,9 +249,9 @@ class TempMixin(unittest.TestCase):
         self.assertEqual(code, 0, err)
         shutil.copytree(SEEDS / "todo-important-spec", proj, dirs_exist_ok=True)
         steps = {
-            "po_review": [("po_review", False)],
+            "spec_review": [("spec_review", False)],
             "implementing": [
-                ("po_review", False),
+                ("spec_review", False),
                 ("approve", False),
                 ("planned", True),
                 ("implementing", True),
@@ -359,9 +359,9 @@ class CliContractAC01Test(TempMixin):
             self.assertEqual(re.findall(r"/specone:[a-z-]+", out), ["/specone:spec"])
 
     def test_SKILL_HELP_AC01_waiting_approval_is_line_one(self) -> None:
-        # SKILL-HELP-AC01: a spec in po_review: line 1 names the review step (since
+        # SKILL-HELP-AC01: a spec in spec_review: line 1 names the review step (since
         # 2026-12-01 the spec review comes first, step-1-5 item 12).
-        proj = self.seeded("node-npm-next", "po_review")
+        proj = self.seeded("node-npm-next", "spec_review")
         line = first_line(self.next_json(proj))
         self.assertEqual(
             line,

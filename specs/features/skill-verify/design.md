@@ -107,7 +107,7 @@ reports.
      --note "spec sync: <AC ID or file:line>" --json` (rework), then the
      implement step in fix mode; a behavior change, so a red test first.
    - Change the spec: hand over to `/specone:spec <ID>`; its reopen route
-     (SKILL-SPEC-REVIEW-AC03) moves `verifying` to `po_review` and clears
+     (SKILL-SPEC-REVIEW-AC03) moves `verifying` to `spec_review` and clears
      the approval. Verify never edits the spec itself.
    - No answer now: `specone state set <ID> blocked --question "<text>"
      --json` and stop. The way back out of `blocked` passes the user's
@@ -150,7 +150,7 @@ reports.
    last move into `verifying` that was not forced by a verify fix and not
    a rework. At 3, stop and offer, with one suggested: keep fixing (record
    the question, which resets the count), change the AC (`/specone:spec
-   <ID>`, to `po_review`), or cancel (`specone state set <ID> cancelled
+   <ID>`, to `spec_review`), or cancel (`specone state set <ID> cancelled
    --json`). Spec sync questions are not rounds. This count is
    deterministic and belongs in the CLI (owner question 1); until then the
    rule is written once in the skill and pinned by a unit test that runs it
@@ -190,7 +190,7 @@ fresh view).
          all pass ──> spec sync (diff base...HEAD vs ACs)
                         ├─ none ─> stays verifying, "next": "done"
                         └─ each mismatch ─> ask ─┬─ code ─> implementing "spec sync: ..."
-                                                 ├─ spec ─> /specone:spec <ID> reopen ─> po_review
+                                                 ├─ spec ─> /specone:spec <ID> reopen ─> spec_review
                                                  └─ no answer ─> blocked --question
 ```
 
@@ -277,7 +277,7 @@ install anywhere.
 ### Phase 1: Tests and evals first
 
 - [x] 1.1 Write `test_skill_verify.py` AC01 tests: context gives the three commands (null when unset); `testrun --phase verify --cmd` records once, exit 0 pass, 1 fail, 127 recorded for a command that cannot start; no test command exits 2 naming `[[apps]].test` and records nothing; verify runs leave the state in `verifying`; `validate --require-tests` stays exit 0 with only `forced_move` warnings; skill text: each check through `testrun --phase verify --cmd`, `validate <ID> --require-tests` (no `--from-state`), "skipped" for lint and typecheck, never runs commands itself. Red on the draft (covers: SKILL-VERIFY-AC01)
-- [x] 1.2 AC02 tests: `verifying -> implementing` with note `spec sync:` is rework; the reopen route takes `verifying` to `po_review` with `approval: null`; skill text lists `<file>:<line>` and `<AC ID>` lines, asks code or spec per mismatch in batches of 4, hands spec changes to `/specone:spec <ID>`, uses the merge-base diff and leaves out `specs/` and `.specone/` (covers: SKILL-VERIFY-AC02)
+- [x] 1.2 AC02 tests: `verifying -> implementing` with note `spec sync:` is rework; the reopen route takes `verifying` to `spec_review` with `approval: null`; skill text lists `<file>:<line>` and `<AC ID>` lines, asks code or spec per mismatch in batches of 4, hands spec changes to `/specone:spec <ID>`, uses the merge-base diff and leaves out `specs/` and `.specone/` (covers: SKILL-VERIFY-AC02)
 - [x] 1.3 AC03 tests: failure print uses `command`, `exit_code`, `output_tail` from the recorded run; `verifying -> implementing` with `verify failed:` is rework; back to `verifying` without red/green is refused `red_green_missing`; green with no `--cmd` then `--force --note "verify fix lint, no behavior change"` moves and `validate` warns `forced_move`; the note matches eval 04's regex; leaving `blocked` without `--note` exits 2 and the skill text passes `--note` (P14-20); `verify_rounds` on real CLI output gives 3 after three failed rounds and 0 after a recorded decision; skill text offers keep fixing, change the AC, cancel (covers: SKILL-VERIFY-AC03)
 - [x] 1.4 Eval and seed tests: every `evals/verify/*.toml` parses, cites a SKILL-VERIFY AC, names an existing fixture and seeds, uses only runner-supported setup fields; every AC has a scenario; with Node present, the `-code` seed passes `node --test` and the lint script, `-lint-error` fails only the lint script, `-drift` passes all checks, `-partial` fails no check but lacks the AC02 ordering (covers: SKILL-VERIFY-AC01, SKILL-VERIFY-AC02, SKILL-VERIFY-AC03)
 - [x] 1.5 Write the verify seeds and scenarios 06 to 08; align 01 to 05 (test command, lint and typecheck commands, fixture of 02, DRAFT notes); add the shared `todo-important-design` and `-code` seeds and the runner's `[setup] branch` only if no other Step 1.6 builder has (covers: SKILL-VERIFY-AC01, SKILL-VERIFY-AC02, SKILL-VERIFY-AC03)
@@ -310,7 +310,7 @@ each scenario's `covers` names its AC.
 |---|---|---|---|
 | SKILL-VERIFY-AC01 | `plugin/cli/tests/test_skill_verify.py` | `test_SKILL_VERIFY_AC01_context_gives_check_commands`, `..._verify_run_recorded_once_with_exit_codes`, `..._command_that_cannot_start_is_a_failure`, `..._missing_test_command_exit_2_no_run`, `..._verify_runs_keep_state`, `..._forced_move_warning_not_an_error`, `..._skill_runs_checks_through_cli_only`, `..._skill_reports_skipped_lint_typecheck` | integration, unit |
 | SKILL-VERIFY-AC01 | `evals/verify/01-all-checks-pass.toml`, `02-missing-lint.toml`, `06-missing-test-command.toml` | scenario names | e2e (agent eval) |
-| SKILL-VERIFY-AC02 | `plugin/cli/tests/test_skill_verify.py` | `test_SKILL_VERIFY_AC02_change_code_is_rework`, `..._change_spec_reopens_to_po_review`, `..._skill_lists_file_line_and_ac_id`, `..._skill_asks_code_or_spec_in_batches`, `..._skill_diff_base_and_exclusions` | integration, unit |
+| SKILL-VERIFY-AC02 | `plugin/cli/tests/test_skill_verify.py` | `test_SKILL_VERIFY_AC02_change_code_is_rework`, `..._change_spec_reopens_to_spec_review`, `..._skill_lists_file_line_and_ac_id`, `..._skill_asks_code_or_spec_in_batches`, `..._skill_diff_base_and_exclusions` | integration, unit |
 | SKILL-VERIFY-AC02 | `evals/verify/03-spec-sync.toml`, `07-spec-sync-change-code.toml`, `08-then-not-implemented.toml` | scenario names | e2e (agent eval) |
 | SKILL-VERIFY-AC03 | `plugin/cli/tests/test_skill_verify.py` | `test_SKILL_VERIFY_AC03_failure_print_from_recorded_run`, `..._failed_round_is_rework`, `..._unforced_leave_refused`, `..._no_behavior_fix_forced_and_logged`, `..._note_matches_eval_regex`, `..._blocked_return_needs_note`, `..._round_count_on_real_history`, `..._skill_offers_three_choices` | integration, unit |
 | SKILL-VERIFY-AC03 | `evals/verify/04-lint-fix-loop.toml`, `05-three-rounds.toml` | scenario names | e2e (agent eval) |
@@ -375,7 +375,7 @@ at or above 90% (the new file adds tests only).
 - **Shared eval pieces:** `[setup] branch` in the runner and the
   `todo-important-design` / `-code` seeds, built once by the first Step 1.6
   builder.
-- Built already: SKILL-SPEC-REVIEW (reopen to `po_review`), CLI-STACK-AC07
+- Built already: SKILL-SPEC-REVIEW (reopen to `spec_review`), CLI-STACK-AC07
   (`--test-command`).
 
 ## Build notes (2026-12-01)

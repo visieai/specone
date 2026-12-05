@@ -776,7 +776,7 @@ class BlockerGuard(FindingsCase):
     def test_CLI_FINDINGS_AC03_backward_moves_never_refused(self) -> None:
         code, _ = self.add("security", [finding()])
         self.assertEqual(code, 0)
-        for target in ("implementing", "po_review"):
+        for target in ("implementing", "spec_review"):
             with self.subTest(target=target):
                 write_state(self.root, SPEC, state="reviewing")
                 code, payload = self.move(target, "--note", "fix blockers")
@@ -985,8 +985,8 @@ class TaskReviewAC05Test(FindingsCase):
                 }
                 for f, t in (
                     (None, "draft"),
-                    ("draft", "po_review"),
-                    ("po_review", "approved"),
+                    ("draft", "spec_review"),
+                    ("spec_review", "approved"),
                     ("approved", "planned"),
                     ("planned", "implementing"),
                 )
