@@ -7,7 +7,17 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**v0.2.0 is released (2026-12-05).** Tag `v0.2.0` is merge commit
+**v0.3.0 is released (2026-12-05).** Tag `v0.3.0` is merge commit
+`7a068a9` (#9); the release workflow passed, built `dist` (`8288fce`) and
+published "specone v0.3.0". It holds: the coding agents follow the team's
+`conventions.md` (test-writer and implementer follow it; the
+spec-compliance reviewer reports a broken written rule as `minor`; same
+text in the portable skills for Codex, Cursor, Gemini and the others;
+SKILL-IMPLEMENT-AC08, SKILL-REVIEW-AC06, #8), and the `product-owner` agent
+renamed `spec-reviewer` (D0046, #7; `po_review` and `--po-finding` keep
+their names). The team workflow docs are in #6.
+
+**v0.2.0 was released (2026-12-05).** Tag `v0.2.0` is merge commit
 `b66fc97` (#5); the release workflow passed, built `dist` and published
 "specone v0.2.0". It holds D0045 (#3): each spec's `state.json` and
 `metrics.json` live in its folder, like Spec Kit, Kiro and OpenSpec, with no
@@ -50,23 +60,44 @@ Release notes for the record:
 
 ## Next step
 
-**Section I progress (2026-12-05):** step 2 done: test PR #4 ran the
-review Action for real with no API key; it posted a review with a
-`spec-drift` blocker and an `ac-tested` major, uploaded SARIF and failed
-the job, as designed; closed unmerged. Step 3: the owner chose a pilot
-first (1 run per task and side, 60 runs); it is running, report to
-`docs/research/ab-pilot-2026-12-05.md`; then the owner decides on the
-remaining 120 runs. Step 4 candidates for kothokai-backend (checked in the
-code; most of its `docs/e2e-journey-audit.md` items are already fixed):
-Meta typing indicator and mark-seen (F8, recommended), email the visitor
-after an agent reply (M2), burst debounce (F9). The team workflow (a spec PR
-reviewed and approved by another teammate, then a code PR; `self` stays
-the default; no CODEOWNERS, as no other spec tool sets it up) is in
-`docs/guide.md` (owner: "follow standard").
+**Section I progress (2026-12-05):**
+- Step 2 done: test PR #4 ran the review Action for real with no API key
+  (a `spec-drift` blocker and an `ac-tested` major, SARIF uploaded, the job
+  failed as designed); closed unmerged.
+- Step 3 running: the owner chose a pilot first (1 run per task and side,
+  60 runs; `python3 evals/ab/runner.py --runs 1 --yes --report
+  docs/research/ab-pilot-2026-12-05.md`, started 14:14). About 11 minutes
+  per run, so about 11 hours in all; the report is written at the end.
+  Then the owner decides on the remaining 120 runs (about 22 hours in
+  sequence, or `--jobs 2-3`).
+- Step 4 waits for the owner: kothokai-backend got specone 0.2.0 by `uv
+  tool install` (`~/.local/bin`, not on PATH) and `apps` knowledge mode
+  with 12 filled module notes. The owner chose a bug, "a user changes their
+  email, gets the confirmation, but the email does not change in the
+  database". `/specone:fix` made spec EMAIL-CHANGE (quick lane), AC01
+  approved by akmamun, branch `specone/email-change` (spec committed,
+  `8bfea77a`), state `implementing`. The offline test
+  `tests/test_email_change.py` (uncommitted) passes on the current code:
+  the backend flow is correct end to end (website settings, link, confirm
+  button, `POST /auth/confirm-email-change`, `/auth/me`). So it needs a
+  production check: which page the user saw, whether "Confirm email" was
+  pressed, and the log status of that POST. The app's own test command
+  cannot run locally (undeclared `polar_*` keys in the owner's local env
+  file; the owner removes them).
+- Step 5 done: `~/fspec-review` removed (the owner has the backup).
+- Step 6 research (no change made): `specone` and `specone-review` are
+  free on PyPI and npm; `specone.io` is "SpecOne(TM)", an AI-assisted
+  packaging specification platform (a different market, but AI software
+  about specifications, Classes 9/42); `specone.com` is parked. Before PyPI
+  or branding: a proper trademark search (a lawyer or service), then
+  register the PyPI name.
 
-Open for the next checkpoint (D0034): the test-writer and implementer
-prompts do not name `conventions.md`; a `grok` tools target (Grok Build
-reads `.grok/` and Claude Code skills; needs a live check).
+Checkpoint decisions (2026-12-05, owner): the conventions fix built (#8);
+`[reviewers] spec = "developer"` kept (the docs explain it); a `grok`
+`--tools` target later, after a live check in Grok Build; step-1-7 item 18
+not reproduced (an accepted finding already stands; outcome in its
+proposal file). A user-level global knowledge folder: not wanted
+(knowledge stays per repo, as in Spec Kit and OpenSpec).
 
 0. **Public since 2026-12-05.** `visieai/specone` is public (the owner ran
    the visibility change) and private vulnerability reporting is on
@@ -282,7 +313,7 @@ recommendation was accepted.
 3. The mass feature test (G3).
 4. kothokai-backend: `uv tool install`, `specone init` on a new branch, and
    one real feature (this replaces the `fspec/currency-totals` setup).
-5. Remove `~/fspec-review` (the backup tarball stays).
+5. Remove `~/fspec-review` (the backup tarball stays). (Done 2026-12-05.)
 6. Later, when going public: PyPI, a trademark check, issue and PR
    templates, and a CODE_OF_CONDUCT. (Templates and Code of Conduct added
    2026-12-05.)
