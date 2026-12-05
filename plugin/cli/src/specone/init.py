@@ -1,0 +1,1170 @@
+"""`specone init`: set up specone in a project (spec: CLI-INIT).
+
+Init plans every file it would write, marks each one `create`, `skip`
+(exists) or `update` (a broken launcher, or the config's `[knowledge] mode`
+line), and then writes the plan unless `--dry-run` is set. Apps and their
+stack come from CLI-STACK, so init never opens a manifest or a secret file
+itself.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+import os
+import re
+import shlex
+import shutil
+import stat
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Literal
+
+import specone
+from specone import __version__, tools
+from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.frontmatter import FrontMatterError, parse_frontmatter
+from specone.modules import Module, render_module, scan_modules
+from specone.project import Project
+from specone.stack.apps import AppRef
+from specone.stack.detect import apps_from_config, detect
+from specone.stack.files import ReadError, list_files, read_text
+from specone.stack.model import AppStack, Detection
+from specone.stack.stackmd import render_stack_deps_md, render_stack_md, today
+
+SCHEMA = "specone.init/1"
+TEMPLATES = Path(__file__).parent / "templates"
+KNOWLEDGE_FILES = (
+    "product.md",
+    "workflow.md",
+    "stack.md",
+    "architecture.md",
+    "domain.md",
+    "integrations.md",
+    "lessons.md",
+)
+STATE_DIRS = (".specone/state/", ".specone/metrics/", ".specone/reports/")
+SPECS_DIR = "specs/features/"
+CONFIG_PATH = ".specone/config.toml"
+AGENTS_PATH = "AGENTS.md"
+LAUNCHER_PATH = ".specone/bin/specone"
+WINDOWS_LAUNCHER_PATH = f"{LAUNCHER_PATH}.cmd"
+LAUNCHER_MARKER = "# specone-launcher: 1"
+GITIGNORE_PATH = ".specone/.gitignore"
+SPECIFY_DIR = ".specify"
+GITIGNORE_TEXT = (
+    "# specone runtime files (written by `specone init`)\n"
+    "*.lock\nstate/*.review.diff\n*.handoff.md\n"
+)
+GITIGNORE_LINES = ("*.lock", "state/*.review.diff", "*.handoff.md")
+AGENTS_MARKERS = ("## specone", ".specone/bin/specone", "<!-- specone -->")
+COMMON_PATH = ".specone/knowledge/common"
+COMMON_FILES = (
+    "README.md",
+    "conventions.md",
+    "security.md",
+    "dependency-policy.md",
+    "review-checklist.md",
+    "lessons.md",
+    "patterns.md",
+)
+APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+KNOWLEDGE_MODES = ("common", "apps")
+DEFAULT_KNOWLEDGE_MODE = "common"
+MODE_RE = re.compile(r'^MODE = (".*")$', re.MULTILINE)
+_TABLE_RE = re.compile(r"^\s*\[")
+_KNOWLEDGE_TABLE_RE = re.compile(r"^\s*\[\s*knowledge\s*\]\s*(#.*)?$")
+_MODE_KEY_RE = re.compile(r"^\s*mode\s*=")
+_TOOLS_KEY_RE = re.compile(r"^\s*tools\s*=")
+TARGET_RE = re.compile(r'^TARGET = (".*")$', re.MULTILINE)
+GITMODULES_PATH_RE = re.compile(r'^\s*path\s*=\s*("?)(.+?)\1\s*$', re.MULTILINE)
+SUBMODULE_CLI = ("plugin", "cli", "bin", "specone")
+
+CONFIG_HEAD = """\
+# specone configuration (brief section 10). Written by `specone init`.
+autonomy = "balanced"
+specs_dir = "specs/features"
+"""
+
+CONFIG_TAIL = """\
+[quick]
+max_acs = 2
+max_apps = 1
+max_files = 3
+allow_new_dependencies = false
+
+[reviewers]
+spec = "self"
+code = "self"
+
+[size]
+max_acs = 7
+max_estimated_files = 15
+max_apps = 1
+
+[dependencies]
+require_approval = true
+min_release_age_days = 14
+allowed_licenses = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"]
+
+[knowledge]
+mode = "{{KNOWLEDGE_MODE}}"
+common_path = ".specone/knowledge/common"
+file_token_budget = 1500
+
+[agents]
+max_context_tokens = 40000
+max_tool_calls = 60
+max_failed_attempts = 3
+
+[models]
+default = "inherit"
+reviewer = "inherit"
+"""
+
+Action = Literal["create", "skip", "update"]
+LauncherMode = Literal["relative", "plugin", "absolute", "module"]
+
+
+@dataclass(frozen=True)
+class PlannedFile:
+    """One file or folder init would write (CLI-INIT-AC02, AC03).
+
+    Attributes:
+        path: Root-relative POSIX path; folders end with `/`.
+        action: `create`, `skip` (exists) or `update` (broken launcher).
+        content: The text to write, None for folders and skipped files.
+        mode: `0o755` for the launcher, else None.
+    """
+
+    path: str
+    action: Action
+    content: str | None
+    mode: int | None
+
+
+@dataclass(frozen=True)
+class Launcher:
+    """How the launcher finds the CLI (CLI-INIT-AC05).
+
+    Attributes:
+        mode: `relative`, `plugin`, `absolute` or `module`.
+        target: A path relative to `.specone/bin/` (relative), an absolute path
+            (absolute), or `specone` (plugin and module).
+    """
+
+    mode: LauncherMode
+    target: str
+
+
+@dataclass(frozen=True)
+class InitPlan:
+    """Everything init would do.
+
+    Attributes:
+        files: Planned files, in write order.
+        warnings: Warnings in their JSON form (from detection).
+        agents_section: The section to add to an existing AGENTS.md, else None.
+        launcher: The chosen launcher.
+        knowledge_mode: `common` or `apps` (CLI-INIT-AC06).
+        modules: The modules found in `apps` mode, else empty.
+        tools: The skill items for `--tools` (INSTALL-ANY-TOOL-AC02).
+    """
+
+    files: tuple[PlannedFile, ...]
+    warnings: tuple[dict[str, Any], ...]
+    agents_section: str | None
+    launcher: Launcher
+    knowledge_mode: str = DEFAULT_KNOWLEDGE_MODE
+    modules: tuple[Module, ...] = ()
+    tools: tuple[tools.ToolItem, ...] = ()
+
+
+def register(subparsers: Subparsers) -> None:
+    """Adds `specone init [--app NAME=PATH]... [--knowledge MODE] [--tools LIST] [--dry-run]`.
+
+    Args:
+        subparsers: The CLI's subparsers object.
+    """
+    parser = add_command(
+        subparsers,
+        "init",
+        "set up specone in this project (config, knowledge files, launcher)",
+        needs_config=False,
+    )
+    parser.add_argument(
+        "--app",
+        action="append",
+        default=[],
+        metavar="NAME=PATH",
+        help="an app to set up (repeatable); replaces app detection",
+    )
+    parser.add_argument(
+        "--knowledge",
+        choices=KNOWLEDGE_MODES,
+        default=None,
+        help="knowledge mode: common, or apps (one file per module of each app)",
+    )
+    parser.add_argument(
+        "--tools",
+        default=None,
+        metavar="LIST",
+        help="place the specone skills for these AI tools, comma-separated: "
+        + ", ".join(tools.TOOL_NAMES),
+    )
+    parser.add_argument("--dry-run", action="store_true", help="list what would be written")
+    parser.set_defaults(run=run)
+
+
+def parse_app_args(values: Sequence[str], root: Path) -> list[AppRef] | None:
+    """Parses the `--app NAME=PATH` values (CLI-INIT-AC01).
+
+    Args:
+        values: The raw values.
+        root: The project root.
+
+    Returns:
+        The apps, or None when no value was given (detect them instead).
+
+    Raises:
+        UsageError: For a value without `=`, a bad or duplicate name, or a
+            path that is outside the root or not an existing folder (exit 2).
+    """
+    if not values:
+        return None
+    base = root.resolve()
+    refs: list[AppRef] = []
+    for value in values:
+        name, sep, raw = value.partition("=")
+        if not sep or not raw:
+            raise UsageError(f"--app needs NAME=PATH, got: {value}")
+        if not APP_NAME_RE.match(name):
+            raise UsageError(f"--app: invalid app name: {name!r}")
+        if any(ref.name == name for ref in refs):
+            raise UsageError(f"--app: duplicate app name: {name}")
+        folder = (base / raw).resolve()
+        if not folder.is_relative_to(base):
+            raise UsageError(f"--app: path is outside the project: {raw}")
+        if not folder.is_dir():
+            raise UsageError(f"--app: folder does not exist: {raw}")
+        refs.append(AppRef(name, folder.relative_to(base).as_posix() or "."))
+    return refs
+
+
+def toml_str(value: str) -> str:
+    """Renders a TOML basic string (a JSON string is a valid one)."""
+    return json.dumps(value)
+
+
+def tools_line(names: Sequence[str]) -> str:
+    """Renders the config's `tools` line (INSTALL-ANY-TOOL-AC03).
+
+    Args:
+        names: The tool names, in table order.
+
+    Returns:
+        `tools = ["claude", "codex"]`.
+    """
+    return f"tools = [{', '.join(toml_str(n) for n in names)}]"
+
+
+def set_tools_line(text: str, names: Sequence[str]) -> str:
+    """Sets the top-level `tools` line of an existing config (INSTALL-ANY-TOOL-AC03).
+
+    Only that line changes: it is replaced when present before the first
+    table, else added right before the first table (top-level keys must come
+    before any table in TOML).
+
+    Args:
+        text: The config text.
+        names: The tool names to record, in table order.
+
+    Returns:
+        The new text; equal to `text` when nothing needs to change.
+    """
+    line = tools_line(names)
+    lines = text.splitlines()
+    first = next((i for i, ln in enumerate(lines) if _TABLE_RE.match(ln)), len(lines))
+    found = next((i for i in range(first) if _TOOLS_KEY_RE.match(lines[i])), None)
+    if found is not None:
+        if lines[found] == line:
+            return text
+        lines[found] = line
+    else:
+        at = first
+        while at > 0 and not lines[at - 1].strip():
+            at -= 1
+        lines.insert(at, line)
+    return "\n".join(lines) + "\n"
+
+
+def recorded_tools(config: Mapping[str, Any]) -> list[str]:
+    """Reads the tool names recorded in the config (INSTALL-ANY-TOOL-AC03).
+
+    Args:
+        config: The loaded config.
+
+    Returns:
+        The known names, in table order; unknown values are ignored.
+    """
+    value = config.get("tools")
+    if not isinstance(value, list):
+        return []
+    return tools.order_tools([v for v in value if isinstance(v, str)])
+
+
+def app_block(app: AppStack) -> str:
+    """Renders one `[[apps]]` block (CLI-INIT-AC02, AC03).
+
+    Args:
+        app: The detected app.
+
+    Returns:
+        The block: name, path, kind and each detected command, ending in a
+        newline.
+    """
+    lines = [
+        "[[apps]]",
+        f"name = {toml_str(app.name)}",
+        f"path = {toml_str(app.path)}",
+        f"kind = {toml_str(app.kind)}",
+    ]
+    lines += [
+        f"{key} = {toml_str(value)}"
+        for key, value in app.commands.to_dict().items()
+        if value is not None
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def render_config(
+    apps: Sequence[AppStack],
+    mode: str = DEFAULT_KNOWLEDGE_MODE,
+    tool_names: Sequence[str] = (),
+) -> str:
+    """Renders `.specone/config.toml` (CLI-INIT-AC02, AC06).
+
+    Args:
+        apps: The detected apps.
+        mode: The knowledge mode, `common` or `apps`.
+        tool_names: The `--tools` names to record (INSTALL-ANY-TOOL-AC03).
+
+    Returns:
+        The TOML text: brief section 10 defaults plus one `[[apps]]` entry
+        per app, leaving out commands that were not detected.
+    """
+    parts = [CONFIG_HEAD + (tools_line(tool_names) + "\n" if tool_names else "")]
+    parts += [app_block(app) for app in apps]
+    parts.append(CONFIG_TAIL.replace("{{KNOWLEDGE_MODE}}", mode))
+    return "\n".join(parts)
+
+
+def set_knowledge_mode(text: str, mode: str) -> str:
+    """Sets `[knowledge] mode` in an existing config's text (CLI-INIT-AC06).
+
+    Only the `mode` line changes: it is replaced when present, added right
+    after the `[knowledge]` header when missing, and a `[knowledge]` table is
+    appended when the config has none. A missing line already means
+    `common`, so setting `common` there changes nothing.
+
+    Args:
+        text: The config text.
+        mode: `common` or `apps`.
+
+    Returns:
+        The new text; equal to `text` when nothing needs to change.
+    """
+    line = f"mode = {toml_str(mode)}"
+    lines = text.splitlines()
+    header = next((i for i, ln in enumerate(lines) if _KNOWLEDGE_TABLE_RE.match(ln)), None)
+    if header is None:
+        if mode == DEFAULT_KNOWLEDGE_MODE:
+            return text
+        return text.rstrip("\n") + f"\n\n[knowledge]\n{line}\n"
+    end = next((i for i in range(header + 1, len(lines)) if _TABLE_RE.match(lines[i])), len(lines))
+    found = next((i for i in range(header + 1, end) if _MODE_KEY_RE.match(lines[i])), None)
+    if found is None:
+        if mode == DEFAULT_KNOWLEDGE_MODE:
+            return text
+        lines.insert(header + 1, line)
+    elif lines[found] == line:
+        return text
+    else:
+        lines[found] = line
+    return "\n".join(lines) + "\n"
+
+
+def knowledge_mode(flag: str | None, config: Mapping[str, Any]) -> str:
+    """Chooses the knowledge mode (CLI-INIT-AC06).
+
+    Args:
+        flag: The `--knowledge` value, or None.
+        config: The existing config (empty when there is none).
+
+    Returns:
+        The flag; else a valid existing `[knowledge] mode`; else `common`.
+    """
+    if flag is not None:
+        return flag
+    table = config.get("knowledge")
+    value = table.get("mode") if isinstance(table, dict) else None
+    return value if value in KNOWLEDGE_MODES else DEFAULT_KNOWLEDGE_MODE
+
+
+def _invalid_mode(flag: str | None, config: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Warns when the config's `[knowledge] mode` is not a known value.
+
+    Args:
+        flag: The `--knowledge` value, or None.
+        config: The existing config.
+
+    Returns:
+        A `knowledge_mode_invalid` warning, or None (also when the flag is given).
+    """
+    table = config.get("knowledge")
+    value = table.get("mode") if isinstance(table, dict) else None
+    if flag is not None or value is None or value in KNOWLEDGE_MODES:
+        return None
+    message = (
+        f"[knowledge] mode {value!r} in .specone/config.toml is not common or apps; "
+        "it is treated as common (fix it, or run specone init --knowledge apps)"
+    )
+    return {
+        "code": "knowledge_mode_invalid",
+        "app": None,
+        "files": [CONFIG_PATH],
+        "message": message,
+    }
+
+
+def agents_section(template: str) -> str:
+    """Builds the specone section to add to an existing AGENTS.md (CLI-INIT-AC03).
+
+    Args:
+        template: The AGENTS.md template text.
+
+    Returns:
+        `## specone`, then the template without its title and with each `## `
+        heading turned into `### `; ends with one newline.
+    """
+    lines = template.splitlines()
+    if lines and lines[0].startswith("# "):
+        lines = lines[1:]
+    body = "\n".join("#" + ln if ln.startswith("## ") else ln for ln in lines).strip()
+    return f"## specone\n\n{body}\n"
+
+
+def default_cli_bin() -> Path:
+    """Returns the `bin/specone` script next to this package's `src` folder."""
+    return Path(specone.__file__).resolve().parents[2] / "bin" / "specone"
+
+
+def submodule_cli(root: Path) -> Path | None:
+    """Finds the CLI of an specone git submodule in the project (CLI-INIT-AC05).
+
+    Reads `path = <value>` lines of `.gitmodules` (git config syntax) with a
+    regex, so it also works in a plain copy without `git`.
+
+    Args:
+        root: The project root.
+
+    Returns:
+        `<submodule>/plugin/cli/bin/specone` of the first listed path inside the
+        project that holds it and a root `specone` launcher, else None (also
+        for a missing or unreadable `.gitmodules`).
+    """
+    try:
+        text = (root / ".gitmodules").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    base = root.resolve()
+    for match in GITMODULES_PATH_RE.finditer(text):
+        folder = (base / match.group(2)).resolve()
+        if not folder.is_relative_to(base) or folder == base:
+            continue
+        cli = folder.joinpath(*SUBMODULE_CLI)
+        if cli.is_file() and (folder / "specone").is_file():
+            return cli
+    return None
+
+
+def choose_launcher(root: Path, cli_bin: Path, env: Mapping[str, str]) -> Launcher:
+    """Chooses how the launcher finds the CLI (CLI-INIT-AC05).
+
+    Order: the running CLI inside the project, an specone git submodule in
+    the project, the Claude Code plugin, else the running CLI's absolute
+    path. The first two give a launcher that works in every clone.
+
+    Args:
+        root: The project root.
+        cli_bin: The `bin/specone` script of the running CLI.
+        env: The environment (`CLAUDE_PLUGIN_ROOT`, `CLAUDE_CODE_PLUGIN_CACHE_DIR`).
+
+    Returns:
+        `module` when there is no script, `relative` when it (or an specone
+        submodule) is inside the project, `plugin` when it is in a Claude
+        Code plugin, else `absolute`.
+    """
+    if not cli_bin.is_file():
+        return Launcher("module", "specone")
+    cli = cli_bin.resolve()
+    base = root.resolve()
+    if cli.is_relative_to(base):
+        return _relative_launcher(base, cli)
+    submodule = submodule_cli(root)
+    if submodule is not None:
+        return _relative_launcher(base, submodule)
+    if _in_plugin(cli, env):
+        return Launcher("plugin", "specone")
+    return Launcher("absolute", str(cli))
+
+
+def _in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
+    """Tells whether a CLI runs from an installed Claude Code plugin.
+
+    Plugins are copied to `<plugins root>/cache/<marketplace>/<plugin>/<version>/`;
+    the root is `~/.claude/plugins` unless `CLAUDE_CODE_PLUGIN_CACHE_DIR` moves
+    it (code.claude.com plugins loading reference, read 2026-12-01).
+    `CLAUDE_PLUGIN_ROOT` is not set in the Bash tool, so the cache layout
+    itself is checked too: the version folder holds an specone manifest.
+
+    Args:
+        cli: The resolved `cli/bin/specone` path.
+        env: The environment.
+
+    Returns:
+        True for a plugin install, False for a checkout or a copy.
+    """
+    if "/.claude/plugins/" in cli.as_posix():
+        return True
+    for name in ("CLAUDE_PLUGIN_ROOT", "CLAUDE_CODE_PLUGIN_CACHE_DIR"):
+        value = env.get(name)
+        if value and cli.is_relative_to(Path(value).resolve()):
+            return True
+    parents = cli.parents
+    if len(parents) < 6 or parents[5].name != "cache" or parents[3].name != "specone":
+        return False
+    try:
+        manifest = json.loads((parents[2] / ".claude-plugin" / "plugin.json").read_bytes())
+    except (OSError, ValueError):
+        return False
+    return isinstance(manifest, dict) and manifest.get("name") == "specone"
+
+
+def _relative_launcher(base: Path, cli: Path) -> Launcher:
+    """Builds a `relative` launcher from `.specone/bin/` to a CLI inside the project."""
+    rel = os.path.relpath(cli, base / ".specone" / "bin")
+    return Launcher("relative", Path(rel).as_posix())
+
+
+def render_launcher(launcher: Launcher) -> str:
+    """Renders the launcher script from `templates/launcher.tmpl`.
+
+    Args:
+        launcher: The chosen launcher.
+
+    Returns:
+        The Python script text.
+    """
+    text = (TEMPLATES / "launcher.tmpl").read_text(encoding="utf-8")
+    return (
+        text.replace("{{MODE}}", json.dumps(launcher.mode))
+        .replace("{{TARGET}}", json.dumps(launcher.target))
+        .replace("{{VERSION}}", __version__)
+    )
+
+
+def _json_value(pattern: re.Pattern[str], text: str) -> str | None:
+    """Reads a JSON string assigned on a launcher line, or None."""
+    match = pattern.search(text)
+    if match is None:
+        return None
+    try:
+        value = json.loads(match.group(1))
+    except ValueError:
+        return None
+    return value if isinstance(value, str) else None
+
+
+def launcher_is_broken(text: str, launcher_dir: Path) -> bool:
+    """Tells whether an existing launcher points at a CLI that is gone (AC05).
+
+    Args:
+        text: The launcher's text.
+        launcher_dir: The folder that holds the launcher.
+
+    Returns:
+        True only for an specone launcher in `relative` or `absolute` mode
+        whose target file does not exist.
+    """
+    if LAUNCHER_MARKER not in text.splitlines():
+        return False
+    mode = _json_value(MODE_RE, text)
+    target = _json_value(TARGET_RE, text)
+    if target is None or mode not in ("relative", "absolute"):
+        return False
+    path = os.path.normpath(os.path.join(launcher_dir, target)) if mode == "relative" else target
+    return not os.path.isfile(path)
+
+
+def _knowledge_text(name: str, app: AppStack, date: str) -> str:
+    """Renders one knowledge file for an app."""
+    if name == "stack.md":
+        return render_stack_md(app, confirmed=False, date=date)
+    text = (TEMPLATES / "knowledge" / name).read_text(encoding="utf-8")
+    return text.replace("{{APP}}", app.name).replace("{{PATH}}", app.path).replace("{{DATE}}", date)
+
+
+def _is_real_dir(path: Path) -> bool:
+    """Tells whether a path is a folder and not a symlink (lstat, never followed).
+
+    Args:
+        path: The path.
+
+    Returns:
+        True for a real folder.
+    """
+    try:
+        return stat.S_ISDIR(os.lstat(path).st_mode)
+    except OSError:
+        return False
+
+
+def _file(root: Path, path: str, content: str, mode: int | None = None) -> PlannedFile:
+    """Plans a file: `skip` when the path exists, else `create`."""
+    if os.path.lexists(root / path):
+        return PlannedFile(path, "skip", None, None)
+    return PlannedFile(path, "create", content, mode)
+
+
+def _gitignore_file(root: Path) -> PlannedFile:
+    """Plans `.specone/.gitignore`: create it, or add the missing specone lines (AC03).
+
+    User lines are kept; a file that cannot be read is skipped.
+    """
+    path = root / GITIGNORE_PATH
+    if not os.path.lexists(path):
+        return PlannedFile(GITIGNORE_PATH, "create", GITIGNORE_TEXT, None)
+    try:
+        text = read_text(path)
+    except ReadError:
+        return PlannedFile(GITIGNORE_PATH, "skip", None, None)
+    present = {line.strip() for line in text.splitlines()}
+    missing = [line for line in GITIGNORE_LINES if line not in present]
+    if not missing or path.is_symlink():
+        return PlannedFile(GITIGNORE_PATH, "skip", None, None)
+    sep = "" if not text or text.endswith("\n") else "\n"
+    return PlannedFile(GITIGNORE_PATH, "update", text + sep + "\n".join(missing) + "\n", None)
+
+
+def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
+    """Plans the launcher (AC05): create, update or skip.
+
+    It is updated when broken, or when it is an specone-written absolute
+    launcher and specone is now inside the project; else it is skipped.
+    """
+    path = root / LAUNCHER_PATH
+    content = render_launcher(launcher)
+    if not os.path.lexists(path):
+        return PlannedFile(LAUNCHER_PATH, "create", content, 0o755)
+    try:
+        text = read_text(path)
+    except ReadError:
+        return PlannedFile(LAUNCHER_PATH, "skip", None, None)
+    ours_absolute = (
+        LAUNCHER_MARKER in text.splitlines() and _json_value(MODE_RE, text) == "absolute"
+    )
+    if launcher_is_broken(text, path.parent) or (ours_absolute and launcher.mode == "relative"):
+        return PlannedFile(LAUNCHER_PATH, "update", content, 0o755)
+    return PlannedFile(LAUNCHER_PATH, "skip", None, None)
+
+
+def _windows_launcher_file(root: Path) -> PlannedFile:
+    """Plans the Windows wrapper that runs the hybrid project launcher."""
+    content = (TEMPLATES / "launcher.cmd.tmpl").read_text(encoding="utf-8")
+    return _file(root, WINDOWS_LAUNCHER_PATH, content)
+
+
+def _config_file(
+    root: Path,
+    apps: Sequence[AppStack],
+    mode: str,
+    set_mode: bool,
+    tool_names: Sequence[str] | None = None,
+    new_apps: Sequence[AppStack] = (),
+) -> PlannedFile:
+    """Plans the config: create, update or skip.
+
+    An existing config gets only its mode line (AC06), its `tools` line
+    (INSTALL-ANY-TOOL-AC03) or new `[[apps]]` blocks at its end (`--app`,
+    AC03) changed; every other line stays as it is.
+    """
+    planned = _file(root, CONFIG_PATH, render_config(apps, mode, tool_names or ()))
+    if planned.action == "create" or not (set_mode or tool_names or new_apps):
+        return planned
+    try:
+        text = read_text(root / CONFIG_PATH)
+    except ReadError:
+        return planned
+    new = set_knowledge_mode(text, mode) if set_mode else text
+    if tool_names:
+        new = set_tools_line(new, tool_names)
+    if new_apps:
+        sep = "" if not new or new.endswith("\n") else "\n"
+        new += sep + "".join("\n" + app_block(app) for app in new_apps)
+    return planned if new == text else PlannedFile(CONFIG_PATH, "update", new, None)
+
+
+def existing_modules(root: Path, apps: Sequence[AppStack]) -> dict[str, dict[str, str]]:
+    """Reads the module files that already exist, so their names stay stable.
+
+    Args:
+        root: The project root.
+        apps: The detected apps.
+
+    Returns:
+        Per app, the module folder (from a file whose `paths` is exactly
+        `[<folder>/**]`) mapped to the file's name without `.md`.
+    """
+    found: dict[str, dict[str, str]] = {}
+    for app in apps:
+        folder = root / ".specone" / "knowledge" / "apps" / app.name / "modules"
+        if not folder.is_dir():
+            continue
+        for path in sorted(folder.glob("*.md")):
+            try:
+                front = parse_frontmatter(read_text(path))
+            except (ReadError, FrontMatterError):
+                continue
+            paths = front.values.get("paths") if front else None
+            if isinstance(paths, list) and len(paths) == 1 and paths[0].endswith("/**"):
+                found.setdefault(app.name, {})[paths[0][:-3]] = path.stem
+    return found
+
+
+def has_specone_section(root: Path) -> bool:
+    """Tells whether the project's AGENTS.md already has the specone section.
+
+    Args:
+        root: The project root.
+
+    Returns:
+        True when AGENTS.md has a `## specone` heading, a `<!-- specone -->`
+        marker line (the user merged the section in their own words, AC03) or
+        names the launcher (the file init writes does).
+    """
+    try:
+        text = read_text(root / AGENTS_PATH)
+    except ReadError:
+        return False
+    lines = {line.strip() for line in text.splitlines()}
+    return AGENTS_MARKERS[0] in lines or AGENTS_MARKERS[2] in lines or AGENTS_MARKERS[1] in text
+
+
+def _command_warnings(apps: Sequence[AppStack], env: Mapping[str, str]) -> list[dict[str, Any]]:
+    """Warns about detected test commands whose program is not on PATH."""
+    warnings: list[dict[str, Any]] = []
+    for app in apps:
+        command = app.commands.test
+        if not command:
+            continue
+        try:
+            program = shlex.split(command)[0]
+        except (ValueError, IndexError):
+            continue
+        if shutil.which(program, path=env.get("PATH")) is None:
+            message = (
+                f"test command `{command}` for {app.name}: `{program}` is not on PATH; "
+                "install it, or set `test` under [[apps]] in .specone/config.toml"
+            )
+            warnings.append(
+                {"code": "test_command_not_found", "app": app.name, "files": [], "message": message}
+            )
+    return warnings
+
+
+def plan_init(
+    root: Path,
+    detection: Detection,
+    date: str,
+    *,
+    cli_bin: Path,
+    env: Mapping[str, str],
+    mode: str = DEFAULT_KNOWLEDGE_MODE,
+    set_mode: bool = False,
+    tool_names: Sequence[str] | None = None,
+    append_apps: Sequence[str] = (),
+) -> InitPlan:
+    """Plans what init writes, without writing anything (CLI-INIT-AC02 to AC06).
+
+    Args:
+        root: The project root.
+        detection: The detected apps.
+        date: Today's date, `YYYY-MM-DD`.
+        cli_bin: The `bin/specone` script of the running CLI.
+        env: The environment.
+        mode: The knowledge mode, `common` or `apps`.
+        set_mode: Whether `--knowledge` was given, so an existing config's
+            mode line is set to `mode`.
+        tool_names: The tool names to record in the config's `tools` line
+            (with `--tools`), or None to leave it.
+        append_apps: Names of apps (`--app`) to append to an existing
+            config as new `[[apps]]` blocks (CLI-INIT-AC03).
+
+    Returns:
+        The plan: config, app knowledge files, module files (`apps` mode),
+        common knowledge starter files, folders, AGENTS.md, launcher.
+    """
+    new_apps = [app for app in detection.apps if app.name in append_apps]
+    files = [_config_file(root, detection.apps, mode, set_mode, tool_names, new_apps)]
+    for app in detection.apps:
+        for name in KNOWLEDGE_FILES:
+            rel = f".specone/knowledge/apps/{app.name}/{name}"
+            files.append(_file(root, rel, _knowledge_text(name, app, date)))
+        # The full dependency list sits next to stack.md (CLI-STACK-AC04).
+        files.append(
+            _file(root, app.deps_file, render_stack_deps_md(app, confirmed=False, date=date))
+        )
+    scan = (
+        scan_modules(detection.apps, list_files(root), existing_modules(root, detection.apps))
+        if mode == "apps"
+        else None
+    )
+    for module in scan.modules if scan else ():
+        rel = f".specone/knowledge/apps/{module.app}/modules/{module.name}.md"
+        files.append(_file(root, rel, render_module(module, date)))
+    for name in COMMON_FILES:  # starter files ship inside specone (AC04, D0035)
+        text = (TEMPLATES / "knowledge" / "common" / name).read_text(encoding="utf-8")
+        files.append(_file(root, f"{COMMON_PATH}/{name}", text))
+    for folder in (*STATE_DIRS, SPECS_DIR):
+        if not os.path.lexists(root / folder):
+            files.append(PlannedFile(folder, "create", None, None))
+    template = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
+    agents = _file(root, AGENTS_PATH, template)
+    files.append(agents)
+    files.append(_gitignore_file(root))
+    launcher = choose_launcher(root, cli_bin, env)
+    files.append(_launcher_file(root, launcher))
+    files.append(_windows_launcher_file(root))
+    warnings = [w.to_dict() for w in detection.warnings]
+    warnings += scan.warnings if scan else ()
+    warnings += _command_warnings(detection.apps, env)
+    if launcher.mode == "absolute":
+        message = (
+            f"the launcher runs specone from {launcher.target}, outside this project; "
+            "it works only on this machine (not in clones or CI); add specone as a "
+            "git submodule or install the plugin, or keep .specone/bin/specone out of git"
+        )
+        warnings.append({"code": "launcher_absolute", "app": None, "files": [], "message": message})
+    if _is_real_dir(root / SPECIFY_DIR):  # P14-24 (CLI-INIT Constraints)
+        warnings.append(
+            {
+                "code": "speckit_found",
+                "app": None,
+                "files": [],
+                "message": "Spec Kit found (.specify/): run specone adopt so specone can prove "
+                "its acceptance scenarios",
+            }
+        )
+    section = (
+        agents_section(template)
+        if agents.action == "skip" and not has_specone_section(root)
+        else None
+    )
+    modules = scan.modules if scan else ()
+    return InitPlan(tuple(files), tuple(warnings), section, launcher, mode, modules)
+
+
+def apply_plan(root: Path, plan: InitPlan) -> None:
+    """Writes the planned folders and files that are `create` or `update`.
+
+    Args:
+        root: The project root.
+        plan: The plan from `plan_init`.
+
+    Raises:
+        SpeconeError: When a file or folder cannot be written (exit 1).
+    """
+    for item in plan.files:
+        if item.action == "skip":
+            continue
+        path = root / item.path
+        try:
+            if item.content is None:
+                path.mkdir(parents=True, exist_ok=True)
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with open(path, "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(item.content)
+            if item.mode is not None:
+                os.chmod(path, item.mode)
+        except OSError as exc:
+            raise SpeconeError(f"cannot write {item.path}: {exc}") from exc
+
+
+WARNING_HINTS = {
+    "no_test_command": 'set `test = "..."` under [[apps]] in .specone/config.toml, '
+    "or add a test script",
+}
+
+
+def _app_lines(apps: Sequence[AppStack], plan: InitPlan) -> list[str]:
+    """Summarises the detected facts: apps, commands, knowledge mode, modules."""
+    lines = ["", "apps:" if apps else "apps: none found"]
+    for app in apps:
+        cmds = app.commands.to_dict()
+        found = ", ".join(f"{k}: {v}" for k, v in cmds.items() if v) or "no commands found"
+        lines.append(f"  {app.name} ({app.path}): {app.language} {app.kind}; {found}")
+    lines.append(f"knowledge mode: {plan.knowledge_mode}")
+    for app in apps if plan.knowledge_mode == "apps" else ():
+        names = [m.name for m in plan.modules if m.app == app.name]
+        if names:
+            lines.append(f"  {app.name}: {len(names)} module(s): {', '.join(names)}")
+    return lines
+
+
+def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[str]:
+    """Builds the "next" block printed after init: commands that run as printed.
+
+    Bare `specone` is not on PATH, so the commands use the launcher init wrote;
+    the `git add` line names only paths that exist; the skill hint follows the
+    tools chosen with `--tools` (the Claude Code plugin when none).
+    """
+    stack = ", ".join(app.stack_file for app in apps)
+    review = f"review {stack}" if apps else "add [[apps]] to .specone/config.toml"
+    cli = LAUNCHER_PATH
+    placed = sorted({i.tool for i in plan.tools if i.method != "conflict"})
+    others = [t for t in placed if t != "claude"]
+    hints: list[str] = []
+    if "claude" in placed:
+        hints.append("/{skill} in Claude Code")
+    if others:
+        hints.append(f"skill {{skill}} in {', '.join(others)}")
+    hint = "; ".join(hints) if hints else "Claude Code plugin: /specone:{plugin}"
+    # Only the specone skills: the tool folders may hold the user's own skills.
+    folders = sorted(
+        {f"{i.path.rsplit('/', 1)[0]}/specone-*" for i in plan.tools if i.method != "conflict"}
+    )
+    add = [".specone"]
+    if plan.launcher.mode == "absolute":
+        # launcher_absolute says to keep the launcher out of git (it works only here).
+        add.append(f"':(exclude){LAUNCHER_PATH}'")
+    add += [AGENTS_PATH, *folders]
+    if (root / ".gitmodules").is_file():
+        add.append(".gitmodules")
+    spec_hint = hint.format(skill="specone-spec", plugin="spec <idea>")
+    steps = [
+        f'write the first spec: {spec_hint} (or {cli} new <ID> --title "<title>"); '
+        f"{cli} next shows the next step",
+        f"check the detected stack: {review}; confirm it with "
+        f"{cli} stack detect --write --confirmed",
+        "fill the TODO notes in .specone/knowledge/ "
+        f"({hint.format(skill='specone-init', plugin='init')})",
+        f"commit: git add {' '.join(add)}",
+    ]
+    if any(w.get("code") == "speckit_found" for w in plan.warnings):
+        steps.insert(
+            0,
+            f"adopt your Spec Kit specs: {cli} adopt, then "
+            f"{cli} validate --require-tests <ID> shows what is proven",
+        )
+    return ["", "next:", *(f"  {n}. {step}" for n, step in enumerate(steps, start=1))]
+
+
+def _report(
+    plan: InitPlan, dry_run: bool, apps: Sequence[AppStack] = (), root: Path = Path()
+) -> str:
+    """Builds the text report: paths, facts, warnings, AGENTS.md, next steps."""
+    words = {"create": "created", "skip": "skipped", "update": "updated"}
+    lines = []
+    if dry_run:
+        words = {"create": "would create", "skip": "skipped", "update": "would update"}
+        lines.append("dry run: nothing is written")
+    lines += [f"{words[f.action]} {f.path}" for f in plan.files]
+    lines += tools.report_lines(plan.tools, dry_run)
+    lines += _app_lines(apps, plan)
+    for w in plan.warnings:
+        hint = WARNING_HINTS.get(w["code"])
+        lines.append(f"warning: {w['code']}: {w['message']}" + (f" ({hint})" if hint else ""))
+    if plan.agents_section is not None:
+        lines += ["", "AGENTS.md exists; add this section to it:", "", plan.agents_section]
+    elif any(f.path == AGENTS_PATH and f.action == "skip" for f in plan.files):
+        lines.append("AGENTS.md already has the specone section")
+    if not dry_run:
+        lines += _next_lines(apps, plan, root)
+    return "\n".join(lines).rstrip("\n")
+
+
+_DATE_SENTINEL = "\x00DATE\x00"
+
+
+def _same_as_template(path: Path, rendered: str) -> bool:
+    """Tells whether a file equals a rendered template, whatever its date.
+
+    Args:
+        path: The file.
+        rendered: The template rendered with `_DATE_SENTINEL` as the date.
+
+    Returns:
+        True when the file text matches, with any `YYYY-MM-DD` for the date.
+    """
+    try:
+        text = read_text(path)
+    except ReadError:
+        return False
+    pattern = re.escape(rendered).replace(re.escape(_DATE_SENTINEL), r"\d{4}-\d{2}-\d{2}")
+    return re.fullmatch(pattern, text) is not None
+
+
+def knowledge_templates(root: Path, apps: Sequence[AppStack], plan: InitPlan) -> list[str]:
+    """Lists the knowledge files still identical to their init template (CLI-INIT Constraints).
+
+    `/specone:init` may replace these after the user approves a draft, without
+    comparing text itself (SKILL-INIT-AC03). `stack.md` is generated by
+    `specone stack detect`, not a template, so it is never listed.
+
+    Args:
+        root: The project root.
+        apps: The detected apps.
+        plan: The init plan (its modules in `apps` mode).
+
+    Returns:
+        Root-relative POSIX paths that exist, sorted.
+    """
+    found: list[str] = []
+    for app in apps:
+        for name in KNOWLEDGE_FILES:
+            if name == "stack.md":
+                continue
+            rel = f".specone/knowledge/apps/{app.name}/{name}"
+            if _same_as_template(root / rel, _knowledge_text(name, app, _DATE_SENTINEL)):
+                found.append(rel)
+    for module in plan.modules:
+        rel = f".specone/knowledge/apps/{module.app}/modules/{module.name}.md"
+        if _same_as_template(root / rel, render_module(module, _DATE_SENTINEL)):
+            found.append(rel)
+    for name in COMMON_FILES:
+        text = (TEMPLATES / "knowledge" / "common" / name).read_text(encoding="utf-8")
+        rel = f"{COMMON_PATH}/{name}"
+        if _same_as_template(root / rel, text.replace(_DATE_SENTINEL, "")):
+            found.append(rel)
+    return sorted(found)
+
+
+def skills_source(root: Path, launcher: Launcher) -> Path:
+    """Chooses the portable skills folder that `--tools` links or copies.
+
+    Args:
+        root: The project root.
+        launcher: The launcher init chose.
+
+    Returns:
+        The `templates/skills` folder of the specone the launcher runs when it
+        is inside the project (a submodule), so links stay relative; else
+        the running package's folder.
+    """
+    if launcher.mode == "relative":
+        cli = Path(os.path.normpath(root.resolve() / ".specone" / "bin" / launcher.target))
+        folder = cli.parents[1] / "src" / "specone" / "templates" / "skills"
+        if folder.is_dir():
+            return folder
+    return tools.portable_skills_dir()
+
+
+def run(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone init` (CLI-INIT-AC01 to AC06).
+
+    Args:
+        args: Parsed arguments (`app`, `knowledge`, `tools`, `dry_run`).
+        project: The project (a config is not required).
+
+    Returns:
+        The `specone.init/1` result; exit 0, warnings included.
+
+    Raises:
+        UsageError: For a bad `--app` or `--tools` value (exit 2); nothing
+            is written then (INSTALL-ANY-TOOL-AC02).
+        SpeconeError: When a file cannot be written (exit 1).
+    """
+    root = project.root
+    given = tools.parse_tools(args.tools) if args.tools is not None else ()
+    recorded = recorded_tools(project.config) if project.has_config else []
+    # INSTALL-ANY-TOOL-AC03: record the tools; without --tools re-check the recorded ones.
+    record = tools.order_tools([*recorded, *given]) if given else None
+    names = tuple(given) if given else tuple(recorded)
+    refs = parse_app_args(args.app, root)
+    appended: tuple[str, ...] = ()
+    if project.has_config:
+        # A clone may sit in a folder with another name: keep the committed
+        # app names so a re-run creates nothing (CLI-INIT-AC03). `--app` on an
+        # existing config appends only the apps it does not list yet.
+        known = apps_from_config(project.config) or []
+        if refs is None:
+            refs = known or None
+        else:
+            listed = {ref.name for ref in known}
+            appended = tuple(ref.name for ref in refs if ref.name not in listed)
+            refs = [*known, *(ref for ref in refs if ref.name in appended)]
+    detection = detect(root, refs)
+    plan = plan_init(
+        root,
+        detection,
+        today(),
+        cli_bin=default_cli_bin(),
+        env=os.environ,
+        mode=knowledge_mode(args.knowledge, project.config),
+        set_mode=args.knowledge is not None,
+        tool_names=record,
+        append_apps=appended,
+    )
+    bad_mode = _invalid_mode(args.knowledge, project.config)
+    if bad_mode is not None:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, bad_mode))
+    items = tools.plan_tools(root, names, skills_source(root, plan.launcher)) if names else ()
+    duplicated = tools.duplicate_warning(items)
+    if duplicated is not None:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, duplicated))
+    if not args.dry_run:
+        apply_plan(root, plan)
+        items = tools.apply_tools(root, items)
+    if names:
+        ignored = tools.ignored_warning(root, items, (".specone", AGENTS_PATH))
+        conflict = tools.conflict_warning(items)
+        links = tools.symlinks_warning(root, items)
+        extra = tuple(w for w in (ignored, conflict, links) if w is not None)
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, *extra))
+    plan = dataclasses.replace(plan, tools=items)
+
+    def paths(action: Action) -> list[str]:
+        return [f.path for f in plan.files if f.action == action]
+
+    data = {
+        "dry_run": bool(args.dry_run),
+        "apps": [
+            {
+                "name": app.name,
+                "path": app.path,
+                "language": app.language,
+                "kind": app.kind,
+                "commands": app.commands.to_dict(),
+            }
+            for app in detection.apps
+        ],
+        "knowledge_mode": plan.knowledge_mode,
+        "modules": [module.to_dict() for module in plan.modules],
+        "created": paths("create"),
+        "skipped": paths("skip"),
+        "updated": paths("update"),
+        "warnings": list(plan.warnings),
+        "agents_section": plan.agents_section,
+        "launcher": {
+            "path": LAUNCHER_PATH,
+            "mode": plan.launcher.mode,
+            "target": plan.launcher.target,
+        },
+        "tools": [item.to_dict() for item in plan.tools],
+        "knowledge_templates": knowledge_templates(root, detection.apps, plan),
+    }
+    return Result(SCHEMA, data, 0, _report(plan, bool(args.dry_run), detection.apps, root))

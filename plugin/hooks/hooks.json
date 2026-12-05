@@ -1,0 +1,17 @@
+{
+  "description": "specone: adopt Superpowers plans when they are written (HOST-SUPERPOWERS)",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/superpowers-plan.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

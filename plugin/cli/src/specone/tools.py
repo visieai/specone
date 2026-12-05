@@ -1,0 +1,729 @@
+"""Place the portable specone skills for each AI tool (spec: INSTALL-ANY-TOOL).
+
+`specone init --tools claude,codex` puts one `specone-<skill>` folder per specone
+skill into the project skills folder each tool documents. A target is a
+relative symlink to the portable skill when specone sits inside the project
+(a git submodule), so an specone update reaches every tool; it is a copy when
+specone is outside the project or a symlink cannot be made. A target that
+already exists is reported `unchanged` when it is exactly what specone would
+write, else `conflict`, and is never changed (AC03). Only `specone-*` entries
+are looked at, so the skills of Spec Kit (`speckit-*`), Superpowers or a
+team stay untouched.
+
+This module defines no `register`: it is not a command; `init` uses it.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any, Literal
+
+from specone.command import SpeconeError, UsageError
+from specone.secrets import git
+
+Method = Literal["link", "copy", "unchanged", "conflict"]
+PREFIX = "specone-"
+SKIP_NAMES = frozenset({"__pycache__", ".DS_Store"})
+SKIP_SUFFIXES = (".pyc",)
+CHECKED = "2026-12-01"
+# A plugin file a skill names as `${CLAUDE_PLUGIN_ROOT}/agents/<f>` or `/templates/<f>`.
+# Outside the Claude Code plugin the variable is not filled in, so the portable
+# copy ships each named file in its own `references/` folder (Agent Skills).
+PLUGIN_FILE_RE = re.compile(rb"\$\{CLAUDE_PLUGIN_ROOT\}/((?:agents|templates)/[A-Za-z0-9._-]+)")
+REFERENCES = "references"
+# Tools whose docs say they also read `.claude/skills/` (research note section 5).
+READS_CLAUDE_SKILLS = ("cursor", "copilot", "cline", "opencode")
+
+
+@dataclass(frozen=True)
+class ToolTarget:
+    """One AI tool and the project skills folder its docs name.
+
+    Attributes:
+        name: The `--tools` name, for example `codex`.
+        folder: The project skills folder, root-relative POSIX.
+        source: The official docs page the folder was taken from.
+        checked: The date the docs were read, `YYYY-MM-DD`.
+        note: A one-line setup note for the text report, or empty.
+    """
+
+    name: str
+    folder: str
+    source: str
+    checked: str
+    note: str = ""
+
+
+# Folders from each tool's official docs, read on CHECKED
+# (docs/research/plugin-formats.md sections 3 and 5).
+TOOLS: tuple[ToolTarget, ...] = (
+    ToolTarget(
+        "claude",
+        ".claude/skills",
+        "https://code.claude.com/docs/en/skills",
+        CHECKED,
+        "Claude Code: with the specone plugin installed, skip claude in --tools "
+        "(the skills would show twice); it reads AGENTS.md only without a CLAUDE.md, "
+        "so add @AGENTS.md to CLAUDE.md",
+    ),
+    # The old codex and cursor docs URLs 308-redirect here (checked CHECKED);
+    # both pages still name `.agents/skills`.
+    ToolTarget("codex", ".agents/skills", "https://learn.chatgpt.com/docs/build-skills", CHECKED),
+    ToolTarget(
+        "cursor", ".agents/skills", "https://docs.grok.com/build/agents-window/skills", CHECKED
+    ),
+    ToolTarget(
+        "gemini",
+        ".agents/skills",
+        "https://geminicli.com/docs/cli/skills/",
+        CHECKED,
+        "Gemini: Antigravity CLI (agy, which replaced Gemini CLI) reads AGENTS.md; "
+        "the older Gemini CLI reads it only with the setting context.fileName "
+        '= ["AGENTS.md", "GEMINI.md"] in .gemini/settings.json',
+    ),
+    ToolTarget(
+        "antigravity",
+        ".agents/skills",
+        "https://antigravity.google/docs/skills",
+        CHECKED,
+        "Antigravity: a second name for the folder gemini uses; Antigravity CLI "
+        "(agy) reads .agents/skills/ and AGENTS.md",
+    ),
+    ToolTarget(
+        "copilot",
+        ".agents/skills",
+        "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills",
+        CHECKED,
+        "Copilot: VS Code reads the root AGENTS.md only with the setting "
+        "chat.useAgentsMdFile turned on",
+    ),
+)
+# More tools (INSTALL-ANY-TOOL Constraints, easy-on-every-platform item 3),
+# docs read on CHECKED. Aider has no skills folder: it reads files given with
+# `--read` (or `read:` in .aider.conf.yml), so it relies on AGENTS.md.
+TOOLS += (
+    ToolTarget(
+        "windsurf",
+        ".agents/skills",
+        "https://docs.devin.ai/desktop/cascade/skills",
+        CHECKED,
+        "Windsurf (Devin Desktop): reads .agents/skills/ and AGENTS.md",
+    ),
+    ToolTarget(
+        "cline",
+        ".cline/skills",
+        "https://docs.cline.bot/features/skills",
+        CHECKED,
+        "Cline: reads .cline/skills/ (and .claude/skills/)",
+    ),
+    ToolTarget(
+        "opencode",
+        ".agents/skills",
+        "https://opencode.ai/docs/skills/",
+        CHECKED,
+        "OpenCode: reads .agents/skills/ (and .opencode/skills/, .claude/skills/)",
+    ),
+    ToolTarget(
+        "zed",
+        ".agents/skills",
+        "https://zed.dev/docs/ai/skills",
+        CHECKED,
+        "Zed: reads .agents/skills/ only in a trusted worktree",
+    ),
+)
+TOOL_NAMES = tuple(t.name for t in TOOLS)
+
+
+@dataclass(frozen=True)
+class ToolItem:
+    """One skill folder placed for one tool (AC02, AC03).
+
+    Attributes:
+        tool: The tool name.
+        path: The target, root-relative POSIX (`.agents/skills/specone-spec`).
+        method: `link`, `copy`, `unchanged` or `conflict`; before `apply_tools`
+            `link` and `copy` are what would be written.
+        source: The portable skill folder the target links to or copies.
+    """
+
+    tool: str
+    path: str
+    method: Method
+    source: Path
+
+    def to_dict(self) -> dict[str, str]:
+        """Returns the JSON form `{tool, path, method}`."""
+        return {"tool": self.tool, "path": self.path, "method": self.method}
+
+
+SKILL_FOLDERS: frozenset[str] = frozenset(t.folder for t in TOOLS)
+INIT_ROOT_FILES = frozenset({"AGENTS.md"})
+# Caches and installed packages a test or build run leaves behind (recheck
+# round 2 B3). A project without a .gitignore for them still must not count
+# them as feature files.
+TOOL_OUTPUT_DIRS = frozenset(
+    {
+        "__pycache__",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".hypothesis",
+        ".tox",
+        ".nox",
+        "node_modules",
+        ".next",
+        ".nyc_output",
+    }
+)
+TOOL_OUTPUT_SUFFIXES = (".pyc", ".pyo")
+TOOL_OUTPUT_NAMES = frozenset({".DS_Store", "Thumbs.db"})
+
+
+def is_init_file(rel: str) -> bool:
+    """Tells whether `specone init` writes this path (owner plan 2026-12-02, D1).
+
+    Such files never count as feature files: in lane checks, review scopes,
+    handoffs and `map --fill`.
+
+    Args:
+        rel: A root-relative POSIX path.
+
+    Returns:
+        True for `.specone/**`, `AGENTS.md` and a placed `specone-*` skill
+        under a tool's skills folder.
+    """
+    if rel.startswith(".specone/") or rel in INIT_ROOT_FILES:
+        return True
+    folder, _sep, rest = rel.partition(f"/{PREFIX}")
+    return bool(rest) and folder in SKILL_FOLDERS
+
+
+def is_tool_output(rel: str) -> bool:
+    """Tells whether a path is a cache or installed package, not a feature file.
+
+    Such files never count in lane checks, review scopes, handoffs and
+    `map --fill` (recheck round 2 B3).
+
+    Args:
+        rel: A root-relative POSIX path.
+
+    Returns:
+        True for a path inside a cache or `node_modules` folder, a compiled
+        Python file, or an OS folder-view file.
+    """
+    parts = rel.split("/")
+    return (
+        any(part in TOOL_OUTPUT_DIRS for part in parts[:-1])
+        or parts[-1] in TOOL_OUTPUT_NAMES
+        or parts[-1].endswith(TOOL_OUTPUT_SUFFIXES)
+    )
+
+
+def not_feature_file(rel: str) -> bool:
+    """Tells whether a changed path is never a feature file.
+
+    Args:
+        rel: A root-relative POSIX path.
+
+    Returns:
+        True for a file `specone init` writes or a cache (`is_tool_output`).
+    """
+    return is_init_file(rel) or is_tool_output(rel)
+
+
+def parse_tools(value: str) -> tuple[str, ...]:
+    """Parses the `--tools` value (AC02).
+
+    Args:
+        value: Comma-separated tool names, lower case; spaces around a name
+            are ignored.
+
+    Returns:
+        The names in input order, duplicates dropped.
+
+    Raises:
+        UsageError: For an empty or unknown name (exit 2), naming the valid ones.
+    """
+    valid = ", ".join(TOOL_NAMES)
+    names: list[str] = []
+    for raw in value.split(","):
+        name = raw.strip()
+        if not name:
+            raise UsageError(f"--tools: empty tool name in {value!r}; valid names: {valid}")
+        if name not in TOOL_NAMES:
+            raise UsageError(f"--tools: unknown tool {name!r}; valid names: {valid}")
+        if name not in names:
+            names.append(name)
+    return tuple(names)
+
+
+def portable_skills_dir() -> Path:
+    """Returns the portable skills shipped with this package (`templates/skills`)."""
+    return Path(__file__).parent / "templates" / "skills"
+
+
+def _skip(path: Path) -> bool:
+    """Tells whether a file is a cache file that is never compared or copied."""
+    return bool(SKIP_NAMES.intersection(path.parts)) or path.name.endswith(SKIP_SUFFIXES)
+
+
+LINK_MARK = b"\0symlink\0"
+
+
+def folder_files(folder: Path) -> dict[str, bytes]:
+    """Reads the files of a skill folder, without cache files.
+
+    A symlink below the folder is never followed (its target could be a
+    secret outside specone): it is recorded as a marker plus its link text,
+    so it never equals a real file.
+
+    Args:
+        folder: The folder.
+
+    Returns:
+        Relative POSIX path to bytes, sorted by path.
+    """
+    files: dict[str, bytes] = {}
+    for current, dirs, names in os.walk(folder, followlinks=False):
+        base = Path(current)
+        for name in sorted(dirs + names):
+            path = base / name
+            rel = path.relative_to(folder)
+            if _skip(rel):
+                continue
+            if path.is_symlink():
+                files[rel.as_posix()] = LINK_MARK + os.readlink(path).encode()
+            elif path.is_file():
+                files[rel.as_posix()] = path.read_bytes()
+    return dict(sorted(files.items()))
+
+
+def symlinks_in(files: dict[str, bytes]) -> list[str]:
+    """Names the entries of a `folder_files` result that are symlinks.
+
+    Args:
+        files: A `folder_files` result.
+
+    Returns:
+        The relative paths of the symlinks, sorted.
+    """
+    return sorted(p for p, data in files.items() if data.startswith(LINK_MARK))
+
+
+def render_portable(skill_dir: Path) -> dict[str, bytes]:
+    """Renders the portable copy of one plugin skill (D0028).
+
+    Agent Skills require `name` to equal the folder name, so the copy in
+    `specone-<skill>/` gets `name: specone-<skill>`; every other byte and file
+    stays as it is. Each plugin file the skill names as
+    `${CLAUDE_PLUGIN_ROOT}/agents/<file>` or `.../templates/<file>` is added
+    as `references/<file>`, because outside the plugin that variable is not
+    filled in (INSTALL-ANY-TOOL-AC02).
+
+    Args:
+        skill_dir: A folder `plugin/skills/<skill>/`.
+
+    Returns:
+        Relative POSIX path to bytes for the folder `specone-<skill>/`.
+
+    Raises:
+        SpeconeError: When the skill folder holds a symlink, or a named plugin
+            file is missing or would clash with a file of the skill.
+    """
+    files = folder_files(skill_dir)
+    links = symlinks_in(files)
+    if links:
+        raise SpeconeError(
+            f"refusing symlink(s) in skill {skill_dir.name}: {', '.join(links)}; "
+            "replace them with files"
+        )
+    text = files.get("SKILL.md")
+    if text is not None:
+        plugin_root = skill_dir.parent.parent
+        for match in sorted(set(PLUGIN_FILE_RE.findall(text))):
+            rel = match.decode()
+            source = plugin_root / rel
+            dest = f"{REFERENCES}/{Path(rel).name}"
+            if source.is_symlink() or not source.is_file():
+                raise SpeconeError(
+                    f"skill {skill_dir.name} names ${{CLAUDE_PLUGIN_ROOT}}/{rel}, "
+                    "which is missing or a symlink"
+                )
+            data = source.read_bytes()
+            if files.get(dest, data) != data:
+                raise SpeconeError(f"skill {skill_dir.name}: {dest} clashes with {rel}")
+            files[dest] = data
+        lines = text.split(b"\n")
+        end = lines.index(b"---", 1) if lines and lines[0] == b"---" and b"---" in lines[1:] else 0
+        for i in range(1, end):
+            if lines[i].startswith(b"name:"):
+                lines[i] = f"name: {PREFIX}{skill_dir.name}".encode()
+                break
+        files["SKILL.md"] = b"\n".join(lines)
+    return dict(sorted(files.items()))
+
+
+def _same_copy(target: Path, source: Path) -> bool:
+    """Tells whether a real folder holds exactly the files of the source."""
+    if target.is_symlink() or not target.is_dir():
+        return False
+    try:
+        return folder_files(target) == folder_files(source)
+    except OSError:
+        return False
+
+
+# A link git wrote as a plain file is one short line; larger files are never read.
+LINK_FILE_MAX_BYTES = 4096
+
+
+def _is_link_file(target: Path, source: Path, real_parent: Path) -> bool:
+    """Tells whether a plain file holds exactly the link init would write.
+
+    A clone without symlink support (git `core.symlinks=false`, the Windows
+    default) writes each committed link as a small file whose content is the
+    link text. That file is the link init placed, not a user's file, so it
+    may be replaced by a copy (INSTALL-ANY-TOOL-AC03).
+
+    Args:
+        target: The target path.
+        source: The portable skill folder.
+        real_parent: The resolved folder of the target.
+
+    Returns:
+        True for such a file.
+    """
+    if target.is_symlink() or not target.is_file():
+        return False
+    try:
+        if target.stat().st_size > LINK_FILE_MAX_BYTES:
+            return False
+        link = os.path.relpath(source, real_parent)
+        text = target.read_bytes().decode("utf-8").strip()
+    except (OSError, ValueError):
+        return False
+    return text.replace("\\", "/") == link.replace("\\", "/")
+
+
+def _plan_one(root: Path, rel: str, source: Path, inside: bool) -> Method:
+    """Plans one target path: what would be written, or what is already there.
+
+    The target's folder is resolved first: when a symlinked tool folder (for
+    example `.agents -> ../elsewhere`) leads outside the project, the item is
+    a `conflict` and nothing is written there. A link that does not resolve
+    is a `conflict` too.
+    """
+    target = root / rel
+    real_parent = target.parent.resolve()
+    if not real_parent.is_relative_to(root):
+        return "conflict"
+    if not os.path.lexists(target):
+        return "link" if inside else "copy"
+    if target.is_symlink():
+        try:
+            link = os.path.relpath(source, real_parent)
+        except ValueError:  # Windows: another drive
+            return "conflict"
+        same = os.readlink(target) == link and target.exists()
+        return "unchanged" if same else "conflict"
+    if _is_link_file(target, source, real_parent):
+        return "copy"
+    return "unchanged" if _same_copy(target, source) else "conflict"
+
+
+def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[ToolItem, ...]:
+    """Plans one item per tool and portable skill, without writing (AC02, AC03).
+
+    Args:
+        root: The project root.
+        names: Tool names from `parse_tools`.
+        skills_dir: The folder holding the `specone-*` portable skills.
+
+    Returns:
+        Items in tool order, then skill order; a path shared by two tools
+        gets the same method for both.
+    """
+    base = root.resolve()
+    source_dir = skills_dir.resolve()
+    inside = source_dir.is_relative_to(base)
+    skills = sorted(
+        p.name for p in source_dir.iterdir() if p.name.startswith(PREFIX) and p.is_dir()
+    )
+    table = {t.name: t for t in TOOLS}
+    planned: dict[str, Method] = {}
+    items: list[ToolItem] = []
+    for name in names:
+        for skill in skills:
+            rel = f"{table[name].folder}/{skill}"
+            source = source_dir / skill
+            if rel not in planned:
+                planned[rel] = _plan_one(base, rel, source, inside)
+            items.append(ToolItem(name, rel, planned[rel], source))
+    return tuple(items)
+
+
+def _write(root: Path, item: ToolItem, symlink: Callable[..., None]) -> Method:
+    """Writes one target: a relative link, or a copy when linking fails."""
+    target = root / item.path
+    real_parent = target.parent.resolve()
+    if not real_parent.is_relative_to(root):
+        raise SpeconeError(f"{Path(item.path).parent.as_posix()} resolves outside the project")
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise SpeconeError(f"cannot create {Path(item.path).parent.as_posix()}: {exc}") from exc
+    if _is_link_file(target, item.source, real_parent):
+        try:
+            target.unlink()
+        except OSError as exc:
+            raise SpeconeError(f"cannot replace {item.path}: {exc}") from exc
+    if item.method == "link":
+        try:
+            symlink(
+                os.path.relpath(item.source, real_parent), str(target), target_is_directory=True
+            )
+            return "link"
+        except (OSError, ValueError):
+            pass
+    try:
+        shutil.copytree(
+            item.source,
+            target,
+            symlinks=True,
+            ignore=shutil.ignore_patterns(*SKIP_NAMES, "*.pyc"),
+        )
+    except OSError as exc:
+        raise SpeconeError(f"cannot copy {item.path}: {exc}") from exc
+    return "copy"
+
+
+def apply_tools(
+    root: Path, items: Sequence[ToolItem], symlink: Callable[..., None] = os.symlink
+) -> tuple[ToolItem, ...]:
+    """Writes the planned `link` and `copy` items, each path once (AC02).
+
+    Args:
+        root: The project root.
+        items: Items from `plan_tools`.
+        symlink: The function that makes a link (tests pass one that fails).
+
+    Returns:
+        The items with the method each write really used; `unchanged` and
+        `conflict` items are returned as they are and nothing is touched.
+
+    Raises:
+        SpeconeError: When a folder cannot be created or copied (exit 1).
+    """
+    base = root.resolve()
+    done: dict[str, Method] = {}
+    result: list[ToolItem] = []
+    for item in items:
+        if item.method in ("link", "copy") and item.path not in done:
+            done[item.path] = _write(base, item, symlink)
+        method = done.get(item.path, item.method)
+        result.append(replace(item, method=method))
+    return tuple(result)
+
+
+# One `git check-ignore -v` line: `<source>:<line>:<pattern><TAB><path>`.
+CHECK_IGNORE_RE = re.compile(r"^(.*?):(\d+):(.*)\t(.*)$")
+
+
+def ignored_warning(
+    root: Path, items: Sequence[ToolItem], extra: Sequence[str]
+) -> dict[str, Any] | None:
+    """Warns when git ignores the paths init wrote, so `git add` skips them.
+
+    A rule such as `skills/` in a project `.gitignore` also matches
+    `.agents/skills/`, and the placed skills then never reach a clone. Runs
+    `git check-ignore` only; outside a git repository or without git there
+    is no warning.
+
+    Args:
+        root: The project root.
+        items: The placed (or planned) skill items.
+        extra: Other root-relative paths init writes (`.specone`, `AGENTS.md`).
+
+    Returns:
+        A `tools_ignored` warning in the `specone.init/1` form, or None.
+    """
+    shown: dict[str, str] = {}
+    for rel in extra:
+        shown[rel] = rel
+    for item in items:
+        if item.method != "conflict":
+            shown[item.path] = f"{item.path.rsplit('/', 1)[0]}/{PREFIX}*"
+    if not shown:
+        return None
+    out = git(root, "check-ignore", "-v", "--", *shown)  # exit 1 (none ignored) is None
+    rules: dict[str, str] = {}
+    sources: list[str] = []
+    for raw in os.fsdecode(out or b"").splitlines():
+        match = CHECK_IGNORE_RE.match(raw)
+        if match is None:
+            continue
+        source, line, pattern, path = match.groups()
+        if pattern.startswith("!") or path not in shown:
+            continue
+        rules.setdefault(shown[path], f"{source}:{line}: {pattern}")
+        if source not in sources:
+            sources.append(source)
+    if not rules:
+        return None
+    named = ", ".join(f"{path} ({rule})" for path, rule in rules.items())
+    return {
+        "code": "tools_ignored",
+        "app": None,
+        "files": sources,
+        "message": (
+            f"git ignores {named}, so `git add` skips them and clones miss them; "
+            "narrow the rule or add a `!<path>` line after it, then check with "
+            "`git check-ignore -v <path>`"
+        ),
+    }
+
+
+def symlinks_warning(root: Path, items: Sequence[ToolItem]) -> dict[str, Any] | None:
+    """Warns when git does not keep the skill links (INSTALL-ANY-TOOL Constraints).
+
+    With `core.symlinks=false` git shows a placed link as changed, and
+    `git add -A` would commit a copy for everyone.
+
+    Args:
+        root: The project root.
+        items: The placed (or planned) skill items.
+
+    Returns:
+        A `symlinks_disabled` warning in the `specone.init/1` form, or None
+        (no linked skill, outside git, or links allowed).
+    """
+    paths = sorted({i.path for i in items if i.method == "link"})
+    if not paths:
+        return None
+    value = os.fsdecode(git(root, "config", "--get", "core.symlinks") or b"").strip().lower()
+    if value not in ("false", "no", "off", "0"):
+        return None
+    return {
+        "code": "symlinks_disabled",
+        "app": None,
+        "files": paths,
+        "message": (
+            "git has core.symlinks=false here, so it shows the linked skills as changed "
+            "and `git add -A` would replace them with copies for everyone; add only the "
+            "paths init prints"
+        ),
+    }
+
+
+def duplicate_warning(items: Sequence[ToolItem]) -> dict[str, Any] | None:
+    """Warns when Cursor or Copilot would list every specone skill twice.
+
+    Both read `.claude/skills/` as well as `.agents/skills/` (research note
+    section 5), so placing `claude` together with either puts each skill in
+    two folders they read.
+
+    Args:
+        items: The placed (or planned) items.
+
+    Returns:
+        A `skills_duplicated` warning in the `specone.init/1` form, or None.
+    """
+    names = {i.tool for i in items}
+    both = [t for t in READS_CLAUDE_SKILLS if t in names]
+    if "claude" not in names or not both:
+        return None
+    readers = " and ".join(both)
+    return {
+        "code": "skills_duplicated",
+        "app": None,
+        "files": [],
+        "message": (
+            f"{readers} also {'read' if len(both) > 1 else 'reads'} .claude/skills/, "
+            "so with claude in --tools every "
+            f"specone-* skill shows twice there; leave claude or {readers} out of --tools"
+        ),
+    }
+
+
+def report_lines(items: Sequence[ToolItem], dry_run: bool) -> list[str]:
+    """Builds the text report: one line per path with its tools, then notes.
+
+    Args:
+        items: The placed (or planned) items.
+        dry_run: Whether nothing was written.
+
+    Returns:
+        The lines; empty when there are no items.
+    """
+    if not items:
+        return []
+    words: dict[str, str] = {
+        "link": "would link" if dry_run else "linked",
+        "copy": "would copy" if dry_run else "copied",
+        "unchanged": "unchanged",
+        "conflict": "conflict",
+    }
+    paths: dict[str, tuple[Method, list[str]]] = {}
+    for item in items:
+        paths.setdefault(item.path, (item.method, []))[1].append(item.tool)
+    lines = ["", "skills:"]
+    conflicts = False
+    for path, (method, tools) in paths.items():
+        line = f"  {words[method]} {path} ({', '.join(tools)})"
+        if method == "conflict":
+            conflicts = True
+            line += ": exists and differs, left as is"
+        lines.append(line)
+    if conflicts:
+        lines.append(
+            "  to replace a conflict: remove it (after saving your changes), then run "
+            "the same specone init --tools command again"
+        )
+    placed = {i.tool for i in items if i.method in ("link", "copy")}
+    lines += [f"note: {t.note}" for t in TOOLS if t.name in placed and t.note]
+    return lines
+
+
+def conflict_warning(items: Sequence[ToolItem]) -> dict[str, Any] | None:
+    """Names the skill targets left as they are because they differ (AC03).
+
+    Init still exits 0 (it never fails on existing files), so scripts and CI
+    read this warning to see that some skills were not placed.
+
+    Args:
+        items: The placed (or planned) items.
+
+    Returns:
+        A `skills_conflict` warning in the `specone.init/1` form, or None.
+    """
+    paths = sorted({i.path for i in items if i.method == "conflict"})
+    if not paths:
+        return None
+    return {
+        "code": "skills_conflict",
+        "app": None,
+        "files": paths,
+        "message": (
+            f"{len(paths)} skill folder(s) exist and differ from specone's, so they were "
+            "left as they are; remove one (after saving your changes) and run init again "
+            "to replace it"
+        ),
+    }
+
+
+def order_tools(names: Sequence[str]) -> list[str]:
+    """Sorts tool names in `TOOLS` order, dropping duplicates and unknown names.
+
+    Args:
+        names: Tool names.
+
+    Returns:
+        The known names, each once, in table order.
+    """
+    wanted = set(names)
+    return [name for name in TOOL_NAMES if name in wanted]

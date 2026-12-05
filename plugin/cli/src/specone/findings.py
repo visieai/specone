@@ -1,0 +1,1407 @@
+"""Review findings, the SARIF file and the blocker guard (spec: CLI-FINDINGS).
+
+Checks reviewer output, merges it into `review.sarif` next to `spec.md`, and
+registers a state guard that refuses moves to `verifying` while a blocker is
+open. `scope` decides what a review covers and `accept` records findings the
+user chose not to fix (SKILL-REVIEW-AC01, AC04). The SARIF file is the
+only store: each result carries the full specone finding under `properties`.
+The check and SARIF functions are public so `audit.py` (CLI-AUDIT) can reuse
+them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import hashlib
+import json
+import os
+import re
+import sys
+from collections.abc import Collection, Iterator, Sequence
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Any, cast
+
+from specone import __version__, secrets
+from specone.command import (
+    Result,
+    SpeconeError,
+    Subparsers,
+    UsageError,
+    add_command,
+    global_flags,
+)
+from specone.project import Project
+from specone.secrets import read_text_bounded
+from specone.spec import Spec
+from specone.state import (
+    Move,
+    Refusal,
+    find_spec,
+    load_state,
+    locked,
+    now_iso,
+    register_guard,
+    state_path,
+    update_state,
+    write_json_atomic,
+    write_text_atomic,
+)
+from specone.tools import not_feature_file
+
+SEVERITIES = ("blocker", "major", "minor", "nit")
+LEVELS: dict[str, str] = {"blocker": "error", "major": "error", "minor": "warning", "nit": "note"}
+SARIF_NAME = "review.sarif"
+SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SLUG_MAX = 64
+AC_ID_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-AC\d{2,3}$")
+CWE_RE = re.compile(r"^CWE-\d+$")
+FINDING_ID_RE = re.compile(r"^F(\d+)$")
+INPUT_FIELDS = (
+    "lens",
+    "severity",
+    "slug",
+    "file",
+    "line",
+    "ac",
+    "summary",
+    "evidence",
+    "verified",
+    "cwe",
+    "fix",
+)
+STATUSES = ("open", "fixed", "waived", "accepted")
+CLOSED = ("waived", "accepted")  # never marked fixed, never reopened (D0034)
+COMMIT_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")  # SHA-1 or SHA-256 object name
+
+
+@dataclass(frozen=True)
+class FieldError:
+    """A problem with one field of one finding.
+
+    Attributes:
+        index: The finding's position in the input, or None for the input.
+        field: The failing field name.
+        message: What is wrong.
+    """
+
+    index: int | None
+    field: str
+    message: str
+
+    def to_dict(self) -> dict[str, Any]:
+        """Returns the JSON form.
+
+        Returns:
+            `{"index", "field", "message"}`.
+        """
+        return {"index": self.index, "field": self.field, "message": self.message}
+
+
+def parse_input(text: str) -> list[object]:
+    """Parses reviewer output: a return object with `findings`, or a bare list.
+
+    Args:
+        text: The JSON text.
+
+    Returns:
+        The findings, not yet checked.
+
+    Raises:
+        SpeconeError: When the text is not JSON or has another shape.
+    """
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, RecursionError) as err:
+        raise SpeconeError(f"findings input: not valid JSON: {err}") from err
+    if isinstance(data, list):
+        return list(data)
+    if isinstance(data, dict) and isinstance(data.get("findings"), list):
+        return list(data["findings"])
+    raise SpeconeError("findings input: expected a list or an object with a `findings` list")
+
+
+def _is_text(value: object) -> bool:
+    """Tells whether a value is a non-empty string.
+
+    Args:
+        value: Any value.
+
+    Returns:
+        True for a string with non-space content.
+    """
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _file_problem(value: object) -> str | None:
+    """Checks a finding's `file` value (a non-empty relative POSIX path).
+
+    Args:
+        value: The value (not None).
+
+    Returns:
+        The problem, or None when the path is fine.
+    """
+    if not _is_text(value):
+        return "must be a non-empty relative path"
+    path = cast(str, value)
+    if "\\" in path or path.startswith("/") or re.match(r"^[A-Za-z]:", path):
+        return "must be a relative POSIX path"
+    if ".." in PurePosixPath(path).parts:
+        return "must not contain `..`"
+    return None
+
+
+def _check_one(
+    index: int, item: dict[str, Any], lens: str | None, ac_ids: Collection[str] | None
+) -> Iterator[FieldError]:
+    """Checks one finding.
+
+    Args:
+        index: The finding's position in the input.
+        item: The finding.
+        lens: The expected lens, or None to accept any lens slug.
+        ac_ids: The spec's AC IDs, or None to accept any AC-shaped ID.
+
+    Yields:
+        One error per failing field.
+    """
+    for key in item:
+        if key not in INPUT_FIELDS:
+            yield FieldError(index, str(key), "unknown field")
+    value = item.get("lens")
+    if not isinstance(value, str) or not SLUG_RE.match(value):
+        yield FieldError(index, "lens", "must be a lens name such as `security`")
+    elif lens is not None and value != lens:
+        yield FieldError(index, "lens", f"is {value!r} but --lens is {lens!r}")
+    if item.get("severity") not in SEVERITIES:
+        yield FieldError(index, "severity", f"must be one of {', '.join(SEVERITIES)}")
+    slug = item.get("slug")
+    if not isinstance(slug, str) or not SLUG_RE.match(slug) or len(slug) > SLUG_MAX:
+        yield FieldError(index, "slug", "must be lower-case words joined by `-`, at most 64")
+    ac = item.get("ac")
+    if ac is not None:
+        if not isinstance(ac, str) or not AC_ID_RE.match(ac):
+            yield FieldError(index, "ac", "must be an AC ID or null")
+        elif ac_ids is not None and ac not in ac_ids:
+            yield FieldError(index, "ac", f"{ac} is not an AC of this spec")
+    file = item.get("file")
+    line = item.get("line")
+    if file is None:
+        if ac is None:
+            yield FieldError(index, "file", "is required unless the finding names an AC")
+        if line is not None:
+            yield FieldError(index, "line", "needs a file")
+    else:
+        problem = _file_problem(file)
+        if problem is not None:
+            yield FieldError(index, "file", problem)
+        if isinstance(line, bool) or not isinstance(line, int) or line < 1:
+            yield FieldError(index, "line", "must be an integer >= 1 when a file is given")
+    for name in ("summary", "evidence"):
+        if not _is_text(item.get(name)):
+            yield FieldError(index, name, "must be a non-empty string")
+    if item.get("verified") is not False:
+        yield FieldError(index, "verified", "must be false in Phase 1")
+    cwe = item.get("cwe")
+    if cwe is not None and (not isinstance(cwe, str) or not CWE_RE.match(cwe)):
+        yield FieldError(index, "cwe", "must look like CWE-89")
+    fix = item.get("fix")
+    if fix is not None and not isinstance(fix, str):
+        yield FieldError(index, "fix", "must be a string")
+
+
+MAX_LOCATION_BYTES = 8 * 1024 * 1024
+
+
+def _known_to_git(root: Path, rel: str) -> bool:
+    """Tells whether git has any commit that touched a path (a deleted file)."""
+    # Only this branch's history: a file on another branch is not part of the change.
+    out = secrets.git(root, "--literal-pathspecs", "log", "-1", "--format=%H", "HEAD", "--", rel)
+    return bool(out and out.strip())
+
+
+def check_locations(root: Path, findings: Sequence[dict[str, Any]]) -> list[FieldError]:
+    """Checks that each finding names a real file and a line inside it (AC01).
+
+    A file is real when it is in the working tree inside the root, or git
+    knows it (a file the change deletes). The line is checked only for a
+    readable file in the tree; a secret file is never opened (CLI-PROJECT-AC03).
+
+    Args:
+        root: The project root.
+        findings: The checked findings.
+
+    Returns:
+        One error per invented file or line past the end of its file.
+    """
+    errors: list[FieldError] = []
+    top = root.resolve()
+    for index, item in enumerate(findings):
+        rel = item.get("file")
+        if not isinstance(rel, str) or not rel:
+            continue
+        posix = PurePosixPath(rel)
+        full = root / rel
+        inside = not posix.is_absolute() and ".." not in posix.parts
+        if inside and not full.resolve().is_relative_to(top):
+            inside = False
+        if not inside:
+            errors.append(FieldError(index, "file", f"{rel} is not a file inside the project"))
+            continue
+        if not full.exists():
+            if not _known_to_git(root, rel):
+                errors.append(FieldError(index, "file", f"{rel} does not exist"))
+            continue
+        if full.is_dir():
+            errors.append(FieldError(index, "file", f"{rel} is a folder, not a file"))
+            continue
+        line = item.get("line")
+        if not isinstance(line, int) or secrets.is_secret(full.name):
+            continue
+        if not secrets.is_regular_file(full):
+            continue
+        try:
+            if full.stat().st_size > MAX_LOCATION_BYTES:
+                continue  # too big to count its lines: the line is not checked
+            data = secrets.read_bounded(full, MAX_LOCATION_BYTES)
+        except OSError:
+            continue
+        count = len(data.decode("utf-8", errors="replace").splitlines())
+        if line > count:
+            errors.append(FieldError(index, "line", f"{rel} has {count} lines, not {line}"))
+    return errors
+
+
+def check_findings(
+    items: Sequence[object], *, lens: str | None, ac_ids: Collection[str] | None
+) -> tuple[list[dict[str, Any]], list[FieldError]]:
+    """Checks reviewer findings.
+
+    Args:
+        items: The findings from `parse_input`.
+        lens: The expected lens, or None to accept any lens slug.
+        ac_ids: The spec's AC IDs, or None to accept any AC-shaped ID.
+
+    Returns:
+        The normalized findings (every input field present, missing ones
+        None) and the errors. The findings list is empty when there are
+        errors.
+    """
+    errors: list[FieldError] = []
+    normalized: list[dict[str, Any]] = []
+    for index, item in enumerate(items):
+        if not isinstance(item, dict):
+            errors.append(FieldError(index, "finding", "must be an object"))
+            continue
+        found = list(_check_one(index, item, lens, ac_ids))
+        errors.extend(found)
+        if not found:
+            clean = {key: item.get(key) for key in INPUT_FIELDS}
+            for name in ("summary", "evidence", "fix"):
+                if name in clean:
+                    clean[name] = secrets.mask_secret_values(clean[name])  # AC01, D0019
+            normalized.append(clean)
+    return ([] if errors else normalized), errors
+
+
+def sarif_result(finding: dict[str, Any]) -> dict[str, Any]:
+    """Maps a stored finding to a SARIF 2.1.0 result.
+
+    Args:
+        finding: The stored finding.
+
+    Returns:
+        The result with `ruleId`, `level`, `message`, `locations` (when a
+        file is set), `suppressions` (when waived) and `properties`.
+    """
+    result: dict[str, Any] = {
+        "ruleId": f"{finding['lens']}/{finding['slug']}",
+        "level": LEVELS[finding["severity"]],
+        "message": {"text": finding["summary"]},
+    }
+    if finding.get("file"):
+        location: dict[str, Any] = {"artifactLocation": {"uri": finding["file"]}}
+        if finding.get("line") is not None:
+            location["region"] = {"startLine": finding["line"]}
+        result["locations"] = [{"physicalLocation": location}]
+    if finding.get("status") == "waived":
+        waiver = finding.get("waiver") or {}
+        result["suppressions"] = [
+            {"kind": "external", "status": "accepted", "justification": waiver.get("reason", "")}
+        ]
+    elif finding.get("status") == "accepted":
+        acceptance = finding.get("acceptance") or {}
+        result["suppressions"] = [
+            {
+                "kind": "external",
+                "status": "accepted",
+                "justification": f"accepted in review by {acceptance.get('by', '')}",
+            }
+        ]
+    result["properties"] = dict(finding)
+    return result
+
+
+def sarif_log(
+    findings: Sequence[dict[str, Any]], *, run_properties: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Builds a SARIF 2.1.0 log with one run.
+
+    Args:
+        findings: The stored findings, in the order to write them.
+        run_properties: Properties of the run, for example the spec ID.
+
+    Returns:
+        The SARIF log.
+    """
+    results = [sarif_result(f) for f in findings]
+    rules = [{"id": rule} for rule in sorted({r["ruleId"] for r in results})]
+    run: dict[str, Any] = {
+        "tool": {"driver": {"name": "specone", "version": __version__, "rules": rules}},
+        "results": results,
+    }
+    if run_properties is not None:
+        run["properties"] = dict(run_properties)
+    return {"$schema": SARIF_SCHEMA, "version": "2.1.0", "runs": [run]}
+
+
+def sarif_path(spec: Spec) -> Path:
+    """Returns the SARIF file of a spec.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        `review.sarif` next to `spec.md`.
+    """
+    return spec.path.parent / SARIF_NAME
+
+
+def _sarif_rel(spec: Spec) -> str:
+    """Returns the SARIF file path relative to the project root.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The POSIX path.
+    """
+    return (PurePosixPath(spec.rel_path).parent / SARIF_NAME).as_posix()
+
+
+def _number(finding_id: str) -> int:
+    """Returns the number of a finding ID.
+
+    Args:
+        finding_id: An ID such as `F3`.
+
+    Returns:
+        The number, or 0 when the ID has another shape.
+    """
+    match = FINDING_ID_RE.match(finding_id)
+    return int(match.group(1)) if match else 0
+
+
+def load_findings(spec: Spec) -> list[dict[str, Any]]:
+    """Reads the stored findings from `review.sarif`.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The findings sorted by number; [] when the file does not exist.
+
+    Raises:
+        SpeconeError: When the file cannot be read, is not JSON or is not a
+            SARIF file written by specone. The message names the file.
+    """
+    path = sarif_path(spec)
+    rel = _sarif_rel(spec)
+    try:
+        text = read_text_bounded(path)
+    except FileNotFoundError:
+        return []
+    except (OSError, UnicodeDecodeError) as err:
+        raise SpeconeError(f"{rel}: cannot read it: {err}") from err
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, RecursionError) as err:
+        raise SpeconeError(f"{rel}: not valid JSON: {err}") from err
+    bad = SpeconeError(f"{rel}: not a SARIF file written by specone")
+    if not isinstance(data, dict) or not isinstance(data.get("runs"), list):
+        raise bad
+    findings: list[dict[str, Any]] = []
+    for run in data["runs"]:
+        results = run.get("results") if isinstance(run, dict) else None
+        if not isinstance(results, list):
+            raise bad
+        for result in results:
+            props = result.get("properties") if isinstance(result, dict) else None
+            if (
+                not isinstance(props, dict)
+                or not FINDING_ID_RE.match(str(props.get("id", "")))
+                or props.get("status") not in STATUSES
+                or props.get("severity") not in SEVERITIES
+                or not isinstance(props.get("lens"), str)
+                or not isinstance(props.get("slug"), str)
+            ):
+                raise bad
+            findings.append(dict(props))
+    findings.sort(key=lambda f: _number(f["id"]))
+    return findings
+
+
+def _blocker_ids(findings: Sequence[dict[str, Any]]) -> list[str]:
+    """Lists open blocker IDs.
+
+    Args:
+        findings: Stored findings.
+
+    Returns:
+        The IDs, sorted by number.
+    """
+    ids = [f["id"] for f in findings if f["severity"] == "blocker" and f["status"] == "open"]
+    return sorted(ids, key=_number)
+
+
+def open_blockers(spec: Spec) -> list[str]:
+    """Lists the spec's open blocker findings.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The IDs of findings with severity blocker and status open.
+    """
+    return _blocker_ids(load_findings(spec))
+
+
+def _key(finding: dict[str, Any]) -> tuple[str, str, str, str]:
+    """Returns the merge key of a finding.
+
+    Args:
+        finding: A normalized or stored finding.
+
+    Returns:
+        `(lens, slug, file or "", ac or "")`.
+    """
+    return (finding["lens"], finding["slug"], finding.get("file") or "", finding.get("ac") or "")
+
+
+def merge(
+    stored: list[dict[str, Any]],
+    reported: Sequence[dict[str, Any]],
+    lens: str,
+    task: str | None = None,
+) -> tuple[list[dict[str, Any]], list[str], list[str]]:
+    """Merges one review run of a lens into the stored findings.
+
+    Args:
+        stored: The stored findings (changed in place).
+        reported: The normalized findings of this run.
+        lens: The lens of this run.
+        task: The plan task a per-task review covers (AC05), or None. Only
+            findings of the same lens and task are marked fixed.
+
+    Returns:
+        The stored findings, the IDs added and the IDs marked fixed.
+    """
+    now = now_iso()
+    by_key = {_key(f): f for f in stored}
+    waived = {_key(f)[:3]: f for f in stored if f["status"] in CLOSED}
+    next_number = max((_number(f["id"]) for f in stored), default=0) + 1
+    added: list[str] = []
+    seen: set[tuple[str, str, str, str]] = set()
+    for item in reported:
+        key = _key(item)
+        seen.add(key)
+        current = by_key.get(key) or waived.get(key[:3])
+        if current is None:
+            current = {
+                "id": f"F{next_number}",
+                **item,
+                "status": "open",
+                "first_seen": now,
+                "fixed_at": None,
+                "waiver": None,
+                "acceptance": None,
+            }
+            if task is not None:
+                current["task"] = task
+            next_number += 1
+            stored.append(current)
+            by_key[key] = current
+            added.append(current["id"])
+            continue
+        for name in ("severity", "line", "summary", "evidence", "verified", "cwe", "fix"):
+            current[name] = item[name]
+        if current["status"] == "fixed":
+            current["status"] = "open"
+            current["fixed_at"] = None
+    fixed: list[str] = []
+    for finding in stored:
+        same = finding["lens"] == lens and finding.get("task") == task
+        if same and finding["status"] == "open" and _key(finding) not in seen:
+            finding["status"] = "fixed"
+            finding["fixed_at"] = now
+            fixed.append(finding["id"])
+    stored.sort(key=lambda f: _number(f["id"]))
+    return stored, added, fixed
+
+
+def load_last_review(spec: Spec) -> dict[str, Any] | None:
+    """Reads the last review record stored by `findings add` (SKILL-REVIEW-AC01).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        `{commit, spec_sha256, at}` from `runs[0].properties.last_review`, or
+        None when there is no file or no record.
+    """
+    load_findings(spec)  # the same checks and messages for a bad file
+    try:
+        data = json.loads(read_text_bounded(sarif_path(spec)))
+    except FileNotFoundError:
+        return None
+    runs = data["runs"]
+    props = runs[0].get("properties") if runs else None
+    record = props.get("last_review") if isinstance(props, dict) else None
+    return dict(record) if isinstance(record, dict) else None
+
+
+def spec_sha256(spec: Spec) -> str:
+    """Returns the SHA-256 of the whole `spec.md` file.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The hex digest.
+    """
+    return hashlib.sha256(spec.path.read_bytes()).hexdigest()
+
+
+def _write(
+    spec: Spec, findings: Sequence[dict[str, Any]], last_review: dict[str, Any] | None
+) -> None:
+    """Writes `review.sarif` (the caller holds the lock).
+
+    Args:
+        spec: The spec.
+        findings: The stored findings.
+        last_review: The last review record to keep, or None.
+    """
+    props: dict[str, Any] = {"spec_id": spec.id}
+    if last_review is not None:
+        props["last_review"] = last_review
+    write_json_atomic(sarif_path(spec), sarif_log(findings, run_properties=props))
+
+
+@register_guard
+def _major_guard(move: Move) -> list[Refusal]:
+    """Refuses `done` while a major finding is open (AC03, owner plan C.5 and C.6).
+
+    A major finding is fixed before going on; `findings accept` (the owner's
+    choice) or `findings waive` closes it.
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        One forceable `open_majors` refusal, or nothing.
+    """
+    if move.to != "done" or not sarif_path(move.spec).is_file():
+        return []
+    ids = sorted(
+        (
+            f["id"]
+            for f in load_findings(move.spec)
+            if f["severity"] == "major" and f["status"] == "open"
+        ),
+        key=_number,
+    )
+    if not ids:
+        return []
+    return [
+        Refusal(
+            "open_majors",
+            f"open major findings: {', '.join(ids)}; fix them and run the review again, or "
+            f"close one with `specone findings accept {move.spec.id} {ids[0]} --by <name>` "
+            "(the owner's choice) or `findings waive`",
+            True,
+        )
+    ]
+
+
+_TEST_TASK_RE = re.compile(r"\b(?:failing tests?|tests? for|host tasks)\b", re.IGNORECASE)
+
+
+@register_guard
+def _task_review_guard(move: Move) -> list[Refusal]:
+    """Refuses leaving `implementing` before each code task was reviewed (AC05).
+
+    With 2 or more code tasks in a full-lane plan without a host plan, every
+    finished code task but the last needs a task review (`findings add
+    --task`), and no task-lens blocker or major may be open (owner plan C.6).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        One forceable `task_review_missing` refusal, or nothing.
+    """
+    from specone.workflow import load_design, with_committed_tasks  # workflow imports us
+
+    if move.frm != "implementing" or move.to not in ("reviewing", "verifying"):
+        return []
+    if move.state.get("lane") != "full":
+        return []
+    design = with_committed_tasks(move.project, move.spec, load_design(move.spec))
+    if design is None or _host_plan(design.path):
+        return []
+    code = [t for t in design.tasks if t.id and not _TEST_TASK_RE.search(t.text)]
+    if len(code) < 2:
+        return []
+    last = load_last_review(move.spec) if sarif_path(move.spec).is_file() else None
+    reviews = last.get("task_reviews") if last else None
+    reviewed = set(reviews) if isinstance(reviews, dict) else set()
+    missing = [str(t.id) for t in code[:-1] if t.done and t.id not in reviewed]
+    open_ids = []
+    if sarif_path(move.spec).is_file():
+        open_ids = [
+            f["id"]
+            for f in load_findings(move.spec)
+            if f.get("task") is not None
+            and f["status"] == "open"
+            and f["severity"] in ("blocker", "major")
+        ]
+    if not missing and not open_ids:
+        return []
+    parts = []
+    if missing:
+        parts.append(
+            f"no task review for task {', '.join(missing)}; run `specone findings scope "
+            f"{move.spec.id} --task <n>` and record the reviewer with `findings add --task <n>`"
+        )
+    if open_ids:
+        parts.append(f"open task-review findings: {', '.join(open_ids)}; fix them first")
+    return [Refusal("task_review_missing", "; ".join(parts), True)]
+
+
+def _host_plan(path: Path) -> bool:
+    """Tells whether design.md names a host plan (its `## Host plan` is not "None.")."""
+    try:
+        text = read_text_bounded(path)
+    except (OSError, UnicodeDecodeError):
+        return False
+    body: list[str] = []
+    inside = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            inside = line[3:].strip().lower() == "host plan"
+            continue
+        if inside and line.strip() and not line.lstrip().startswith("<!--"):
+            body.append(line.strip())
+    return bool(body) and body[0] != "None."
+
+
+@register_guard
+def _blocker_guard(move: Move) -> list[Refusal]:
+    """Refuses a move to `verifying` or `done` while a blocker finding is open (AC03).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        One `open_blockers` refusal (not forceable), or nothing.
+    """
+    to_verifying = move.to == "verifying" and move.frm in ("reviewing", "implementing")
+    if not to_verifying and move.to != "done":
+        return []
+    if move.state.get("last_review") and not os.path.lexists(sarif_path(move.spec)):
+        return [Refusal("review_missing", "review.sarif is missing; run the review again", False)]
+    ids = open_blockers(move.spec)
+    if not ids:
+        return []
+    return [
+        Refusal(
+            "open_blockers",
+            f"open blocker findings: {', '.join(ids)}; fix them, or run "
+            f"`specone findings waive {move.spec.id} {ids[0]} --by <name> --reason <text>`",
+            False,
+        )
+    ]
+
+
+def register(subparsers: Subparsers) -> None:
+    """Registers `specone findings add|waive|accept|scope`.
+
+    Args:
+        subparsers: The top-level subparsers object.
+    """
+    parser = add_command(subparsers, "findings", "record, waive or accept review findings")
+    actions = parser.add_subparsers(dest="findings_action", metavar="<action>", required=True)
+    add = actions.add_parser(
+        "add", parents=[global_flags()], help="record the findings of one review lens"
+    )
+    add.add_argument("id", help="spec ID or folder name")
+    add.add_argument("--lens", required=True, help="review lens, for example security")
+    add.add_argument(
+        "--input",
+        default="-",
+        metavar="FILE",
+        help=(
+            "reviewer output as JSON (default: stdin): a list of findings, each "
+            '{"severity": "blocker|major|minor|nit", "slug": "...", "file": "path", '
+            '"line": 1, "ac": "ID-AC01", "summary": "...", "evidence": "...", '
+            '"verified": false}; file and line may be left out when ac is given'
+        ),
+    )
+    add.add_argument(
+        "--task",
+        metavar="N",
+        help="a per-task review of plan task N: keeps the last review record",
+    )
+    waive = actions.add_parser("waive", parents=[global_flags()], help="waive a finding")
+    waive.add_argument("id", help="spec ID or folder name")
+    waive.add_argument("finding", help="finding ID, for example F1")
+    waive.add_argument("--by", required=True, help="who waives it")
+    waive.add_argument("--reason", required=True, help="why it is waived (`-` reads stdin)")
+    accept = actions.add_parser(
+        "accept",
+        parents=[global_flags()],
+        help="record findings the user chose not to fix (never a blocker)",
+    )
+    accept.add_argument("id", help="spec ID or folder name")
+    accept.add_argument("findings", nargs="+", metavar="finding", help="finding IDs, e.g. F2")
+    accept.add_argument("--by", required=True, help="who accepts them")
+    scope = actions.add_parser(
+        "scope",
+        parents=[global_flags()],
+        help="what a review covers: base commit, changed files and the diff file",
+    )
+    scope.add_argument("id", help="spec ID or folder name")
+    scope.add_argument("--base", metavar="REF", help="review from this commit or branch")
+    scope.add_argument(
+        "--task",
+        metavar="N",
+        help="only plan task N: its commits (subject scope `(<ID>)`, trailer `Task: N`)",
+    )
+    parser.set_defaults(run=run)
+
+
+def run(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone findings add|waive|accept|scope`.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.findings/1` result, or `specone.findings-scope/1` for scope.
+
+    Raises:
+        UsageError: For a bad lens name or an empty `--by` / `--reason`.
+        SpeconeError: For unreadable input, a corrupt SARIF file, or a finding
+            that cannot be waived or accepted.
+    """
+    action = args.findings_action
+    if action == "add":
+        if not SLUG_RE.match(args.lens):
+            raise UsageError(f"--lens {args.lens!r} must be lower-case words joined by `-`")
+        spec = find_spec(project, args.id)
+        lock = _lock_target(project, spec)
+        task = _task_arg(args.task)
+        result = _add(spec, args.lens, _read_input(args.input), lock, root=project.root, task=task)
+        last = load_last_review(spec) if result.exit_code == 0 and task is None else None
+        if last is not None:
+            # CLI-FINDINGS-AC03: the state notes the review, so a lost review.sarif shows.
+            noted = {"commit": last.get("commit"), "at": last.get("at")}
+            update_state(project, str(spec.id), lambda s: s.update(last_review=noted))
+        return result
+    if action == "scope":
+        task = _task_arg(args.task)
+        if task is not None and args.base is not None:
+            raise UsageError("--task and --base cannot be used together")
+        return _scope(project, find_spec(project, args.id), args.base, task)
+    if not args.by.strip():
+        raise UsageError("--by must not be empty")
+    if action == "accept":
+        spec = find_spec(project, args.id)
+        return _accept(spec, args.findings, args.by, _lock_target(project, spec))
+    if not args.reason.strip():
+        raise UsageError("--reason must not be empty")
+    spec = find_spec(project, args.id)
+    return _waive(spec, args.finding, args.by, args.reason, _lock_target(project, spec))
+
+
+TASK_RE = re.compile(r"^\d+(?:\.\d+)*$")
+
+
+def _task_arg(value: str | None) -> str | None:
+    """Checks a `--task` value: a plan task number such as `1.2` (AC05).
+
+    Raises:
+        UsageError: For anything else.
+    """
+    if value is not None and not TASK_RE.fullmatch(value):
+        raise UsageError(f"--task {value!r} must be a task number such as 1.2")
+    return value
+
+
+def _lock_target(project: Project, spec: Spec) -> Path:
+    """Returns the path whose `.lock` guards `review.sarif`.
+
+    It is under `.specone/state/`, so no lock file is left next to `spec.md`.
+    """
+    return state_path(project, cast(str, spec.id)).with_name(f"{spec.id}.review.sarif")
+
+
+def _read_input(source: str) -> str:
+    """Reads the reviewer output.
+
+    Args:
+        source: A file path, or `-` for stdin.
+
+    Returns:
+        The text.
+
+    Raises:
+        SpeconeError: When the file cannot be read.
+    """
+    if source == "-":
+        return sys.stdin.read()
+    if secrets.is_secret(Path(source).name):
+        raise SpeconeError(f"--input {source}: the name matches the secret denylist; not opened")
+    try:
+        return Path(source).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as err:
+        raise SpeconeError(f"findings input: cannot read {source}: {err}") from err
+
+
+read_input = _read_input  # public for `audit.py` (CLI-AUDIT-AC02); no behaviour change
+
+
+def _result(
+    spec: Spec,
+    findings: Sequence[dict[str, Any]],
+    *,
+    errors: Sequence[FieldError] = (),
+    added: Sequence[str] = (),
+    fixed: Sequence[str] = (),
+    accepted: Sequence[str] = (),
+    counts: bool = True,
+) -> Result:
+    """Builds the `specone.findings/1` result.
+
+    Args:
+        spec: The spec.
+        findings: The stored findings.
+        errors: Field errors (exit 1 when any).
+        added: IDs added by this run.
+        fixed: IDs marked fixed by this run.
+        accepted: IDs accepted by this call.
+        counts: Whether the text names the added and fixed counts (false for
+            a waiver, which adds and fixes nothing).
+
+    Returns:
+        The result.
+    """
+    blockers = _blocker_ids(findings)
+    data = {
+        "id": spec.id,
+        "file": _sarif_rel(spec),
+        "errors": [e.to_dict() for e in errors],
+        "added": list(added),
+        "fixed": list(fixed),
+        "accepted": list(accepted),
+        "findings": list(findings),
+        "open_blockers": blockers,
+    }
+    if errors:
+        lines = [
+            f"finding {'' if e.index is None else e.index + 1}: {e.field}: {e.message}"
+            for e in errors
+        ]
+        lines.append("nothing was written")
+    else:
+        open_count = sum(1 for f in findings if f["status"] == "open")
+        line = f"{spec.id}: {open_count} open finding(s)"
+        if counts:
+            line += f", added {len(added)}, fixed {len(fixed)}"
+        lines = [line]
+        if blockers:
+            lines.append(f"open blockers: {', '.join(blockers)}")
+    return Result("specone.findings/1", data, 1 if errors else 0, "\n".join(lines))
+
+
+def _add(
+    spec: Spec,
+    lens: str,
+    text: str,
+    lock: Path | None = None,
+    *,
+    root: Path | None = None,
+    task: str | None = None,
+) -> Result:
+    """Checks and records one review run, and stores it as the last review.
+
+    Args:
+        spec: The spec.
+        lens: The lens.
+        text: The reviewer output.
+        lock: The path whose `.lock` guards the SARIF file (default: next to it).
+        root: The project root, for the commit of the last review record
+            (SKILL-REVIEW-AC01); None stores no commit.
+        task: The plan task of a per-task review (AC05): the findings get
+            `task`, and the last review record is kept as it was.
+
+    Returns:
+        The result; nothing is written when a field is invalid.
+    """
+    items = parse_input(text)
+    for item in items:  # `lens` defaults to --lens
+        if isinstance(item, dict) and "lens" not in item:
+            item["lens"] = lens
+    ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
+    reported, errors = check_findings(items, lens=lens, ac_ids=ac_ids)
+    if not errors and root is not None:
+        errors = check_locations(root, reported)
+    if errors:
+        return _result(spec, load_findings(spec), errors=errors)
+    head = _git_text(root, "rev-parse", "--verify", "-q", "HEAD") if root else None
+    last_review: dict[str, Any] | None = {
+        "commit": head,
+        "spec_sha256": spec_sha256(spec),
+        "at": now_iso(),
+    }
+    with locked(lock or sarif_path(spec)):
+        previous = load_last_review(spec)
+        if task is not None and head is None:
+            last_review = previous
+        elif task is not None:
+            # The commit of each task review, so the CLI can check the review
+            # next to the build (owner plan C.6, recheck round 3).
+            kept_tasks = previous.get("task_reviews") if previous else None
+            reviews = dict(kept_tasks) if isinstance(kept_tasks, dict) else {}
+            last_review = {**(previous or {}), "task_reviews": {**reviews, task: head}}
+        else:
+            # The commit of each lens's last review (owner plan C.6): done needs
+            # every end-review lens at HEAD, not just one.
+            lenses = previous.get("lenses") if previous else None
+            kept = dict(lenses) if isinstance(lenses, dict) else {}
+            last_review = {**cast(dict[str, Any], last_review), "lenses": {**kept, lens: head}}
+        stored, added, fixed = merge(load_findings(spec), reported, lens, task)
+        _write(spec, stored, last_review)
+    return _result(spec, stored, added=added, fixed=fixed)
+
+
+def _waive(spec: Spec, finding_id: str, by: str, reason: str, lock: Path | None = None) -> Result:
+    """Waives one finding.
+
+    Args:
+        spec: The spec.
+        finding_id: The finding ID.
+        by: Who waives it.
+        reason: Why.
+        lock: The path whose `.lock` guards the SARIF file (default: next to it).
+
+    Returns:
+        The result.
+
+    Raises:
+        SpeconeError: When the finding is unknown or already fixed.
+    """
+    with locked(lock or sarif_path(spec)):
+        stored = load_findings(spec)
+        finding = _find(stored, finding_id, "waive")
+        _refuse_closed(finding)
+        finding["status"] = "waived"
+        finding["waiver"] = {
+            "by": secrets.mask_secret_values(by),
+            "reason": secrets.mask_secret_values(reason),
+            "at": now_iso(),
+        }
+        _write(spec, stored, load_last_review(spec))
+    result = _result(spec, stored, counts=False)
+    return Result(
+        result.schema,
+        result.data,
+        result.exit_code,
+        f"{spec.id}: {finding_id} waived by {by}\n{result.text}",
+    )
+
+
+def _find(stored: Sequence[dict[str, Any]], finding_id: str, verb: str) -> dict[str, Any]:
+    """Finds one stored finding that is not fixed.
+
+    Args:
+        stored: The stored findings.
+        finding_id: The finding ID.
+        verb: `waive` or `accept`, for the message.
+
+    Returns:
+        The finding.
+
+    Raises:
+        SpeconeError: When the finding is unknown or already fixed.
+    """
+    match = [f for f in stored if f["id"] == finding_id]
+    if not match:
+        raise SpeconeError(f"unknown finding: {finding_id}")
+    if match[0]["status"] == "fixed":
+        raise SpeconeError(f"finding {finding_id} is fixed, nothing to {verb}")
+    return match[0]
+
+
+def _refuse_closed(finding: dict[str, Any]) -> None:
+    """Refuses a finding that is already waived or accepted.
+
+    Args:
+        finding: The stored finding.
+
+    Raises:
+        SpeconeError: Naming who closed it, when and (for a waiver) why.
+    """
+    if finding["status"] == "waived":
+        old = finding.get("waiver") or {}
+        raise SpeconeError(
+            f"finding {finding['id']} is already waived by {old.get('by')} on {old.get('at')}: "
+            f"{old.get('reason')}"
+        )
+    if finding["status"] == "accepted":
+        old = finding.get("acceptance") or {}
+        raise SpeconeError(
+            f"finding {finding['id']} is already accepted by {old.get('by')} on {old.get('at')}"
+        )
+
+
+def _accept(spec: Spec, finding_ids: Sequence[str], by: str, lock: Path | None = None) -> Result:
+    """Records findings the user chose not to fix (SKILL-REVIEW-AC04).
+
+    All or nothing: every ID is checked before any finding changes. A blocker
+    is refused, so only `waive` with the user's reason clears one (AC05).
+
+    Args:
+        spec: The spec.
+        finding_ids: The finding IDs, in the order given.
+        by: Who accepts them.
+        lock: The path whose `.lock` guards the SARIF file (default: next to it).
+
+    Returns:
+        The result with `accepted` set.
+
+    Raises:
+        SpeconeError: When an ID is unknown, fixed, waived, accepted or a blocker.
+    """
+    ids = list(dict.fromkeys(finding_ids))
+    with locked(lock or sarif_path(spec)):
+        stored = load_findings(spec)
+        chosen = [_find(stored, fid, "accept") for fid in ids]
+        for finding in chosen:
+            _refuse_closed(finding)
+            if finding["severity"] == "blocker":
+                raise SpeconeError(
+                    f"finding {finding['id']} is a blocker: fix it, or waive it with the "
+                    "user's reason"
+                )
+        at = now_iso()
+        for finding in chosen:
+            finding["status"] = "accepted"
+            finding["acceptance"] = {"by": by, "at": at}
+        _write(spec, stored, load_last_review(spec))
+    result = _result(spec, stored, accepted=ids, counts=False)
+    return Result(
+        result.schema,
+        result.data,
+        result.exit_code,
+        f"{spec.id}: {', '.join(ids)} accepted by {by}\n{result.text}",
+    )
+
+
+def _git_text(root: Path | None, *args: str) -> str | None:
+    """Runs git and returns its stripped text output.
+
+    Args:
+        root: The folder to run in (None: no git).
+        *args: The git arguments.
+
+    Returns:
+        The text, or None when git is missing or fails.
+    """
+    if root is None:
+        return None
+    out = secrets.git(root, *args)
+    return None if out is None else os.fsdecode(out).strip() or None
+
+
+def _base(
+    project: Project, spec: Spec, option: str | None, last: dict[str, Any] | None
+) -> tuple[str | None, str | None]:
+    """Finds the commit a review starts from (SKILL-REVIEW-AC01, D0034 item 2).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        option: The `--base` value, or None.
+        last: The last review record, or None.
+
+    Returns:
+        The commit and where it came from, in this order: `option`,
+        `last_review`, `merge_base:<branch>` (on the spec's branch), the
+        first matched red run `first_red_run`, or (None, None).
+
+    Raises:
+        SpeconeError: When `--base` names no commit.
+    """
+    root = project.root
+    if option is not None:
+        if option.startswith("-"):
+            raise SpeconeError(f"--base {option!r} is not a commit or branch")
+        commit = _git_text(root, "rev-parse", "--verify", "-q", f"{option}^{{commit}}")
+        if commit is None:
+            raise SpeconeError(f"--base {option!r} is not a commit or branch")
+        return commit, "option"
+    if last is not None and COMMIT_RE.fullmatch(str(last.get("commit") or "")):
+        return str(last["commit"]), "last_review"
+    # The merge base comes before the first red run, so a first review also
+    # shows the tests written before that run (SKILL-REVIEW Constraints).
+    branch = _git_text(root, "branch", "--show-current")
+    if branch == f"specone/{str(spec.id).lower()}":
+        for name in ("main", "master"):
+            commit = _git_text(root, "merge-base", "HEAD", f"refs/heads/{name}")
+            if commit is not None:
+                return commit, f"merge_base:{name}"
+    runs = load_state(project, cast(str, spec.id)).get("runs") or []
+    for run_record in runs:
+        if not isinstance(run_record, dict) or run_record.get("phase") != "red":
+            continue
+        if run_record.get("matched") is not True or run_record.get("exit_code") == 127:
+            continue  # a red run that could not start is never the base
+        commit = str(run_record.get("commit") or "")
+        if COMMIT_RE.fullmatch(commit):
+            return commit, "first_red_run"
+    return None, None
+
+
+def _untracked(root: Path) -> set[str]:
+    """Lists untracked files that git does not ignore.
+
+    Args:
+        root: The project root.
+
+    Returns:
+        Paths relative to the root.
+    """
+    out = secrets.git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".")
+    return {os.fsdecode(raw) for raw in (out or b"").split(b"\0") if raw}
+
+
+def _new_file_diff(root: Path, rel: str) -> str:
+    """Builds a unified diff that adds one whole file.
+
+    Args:
+        root: The project root.
+        rel: The file path relative to the root.
+
+    Returns:
+        The diff text; a one-line note for a binary or unreadable file.
+    """
+    try:
+        lines = read_text_bounded(root / rel).splitlines(keepends=True)
+    except (OSError, UnicodeDecodeError):
+        return f"{rel}: binary or unreadable file, not shown\n"
+    if "\0" in "".join(lines):
+        return f"{rel}: binary or unreadable file, not shown\n"
+    diff = difflib.unified_diff([], lines, "/dev/null", f"b/{rel}")
+    text = "".join(line if line.endswith("\n") else line + "\n" for line in diff)
+    return f"new file {rel}\n{text}"
+
+
+def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str:
+    """Builds the diff of some files between two commits (CLI-FINDINGS-AC05)."""
+    out = secrets.git(
+        root,
+        "--literal-pathspecs",
+        "diff",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-textconv",
+        base,
+        end,
+        "--",
+        *files,
+    )
+    return os.fsdecode(out or b"")
+
+
+def _diff_text(root: Path, base: str | None, files: Sequence[str], has_head: bool) -> str:
+    """Builds the review diff of the given files (never a secret file).
+
+    Args:
+        root: The project root.
+        base: The base commit, or None (diff against HEAD).
+        files: The files to show, relative to the root.
+        has_head: Whether the repository has a commit.
+
+    Returns:
+        The unified diff text.
+    """
+    untracked = _untracked(root) if has_head else set(files)
+    tracked = [f for f in files if f not in untracked]
+    parts: list[str] = []
+    ref = base or "HEAD"
+    if tracked and has_head:
+        out = secrets.git(
+            root,
+            "--literal-pathspecs",
+            "diff",
+            "--no-color",
+            "--no-ext-diff",
+            "--no-textconv",
+            ref,
+            "--",
+            *tracked,
+        )
+        parts.append(os.fsdecode(out or b""))
+    parts.extend(_new_file_diff(root, f) for f in files if f in untracked)
+    return "".join(parts)
+
+
+def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
+    """Finds the commits of one plan task (CLI-FINDINGS-AC05).
+
+    A task commit has a Conventional Commits subject with the scope `(<ID>)`
+    and a `Task: <N>` trailer line (docs/spec-format.md).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        task: The task number.
+
+    Returns:
+        (base, end): the parent of the oldest task commit (the empty tree
+        when it has none) and the newest task commit.
+
+    Raises:
+        SpeconeError: When no commit of the task is found.
+    """
+    out = secrets.git(project.root, "log", "-n", "2000", "--format=%H%x00%P%x00%B%x1e", "HEAD")
+    subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
+    trailer = f"Task: {task}"
+    found: list[tuple[str, str]] = []
+    for record in os.fsdecode(out or b"").split("\x1e"):
+        parts = record.strip("\n").split("\0")
+        if len(parts) < 3:
+            continue
+        commit, parents, body = parts[0].strip(), parts[1].split(), parts[2]
+        lines = [line.strip() for line in body.splitlines()]
+        if lines and subject_re.match(lines[0]) and trailer in lines[1:]:
+            found.append((commit, parents[0] if parents else EMPTY_TREE))
+    if not found:
+        raise SpeconeError(
+            f"no commit for task {task} of {spec.id}: expected a subject like "
+            f"`feat({spec.id}): ...` and a `{trailer}` line"
+        )
+    return found[-1][1], found[0][0]
+
+
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def _scope(project: Project, spec: Spec, option: str | None, task: str | None = None) -> Result:
+    """Decides what a review covers and writes the diff file (SKILL-REVIEW-AC01).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        option: The `--base` value, or None.
+        task: The plan task of a per-task review (CLI-FINDINGS-AC05), or None.
+
+    Returns:
+        The `specone.findings-scope/1` result.
+
+    Raises:
+        SpeconeError: Outside a git repository, or for a bad `--base`.
+    """
+    from specone.context import changed_files
+
+    root = project.root
+    if secrets.git(root, "rev-parse", "--is-inside-work-tree") is None:
+        raise SpeconeError("review needs a git repository")
+    spec_id = cast(str, spec.id)
+    head = _git_text(root, "rev-parse", "--verify", "-q", "HEAD")
+    last = load_last_review(spec)
+    sarif_rel = _sarif_rel(spec)
+    spec_changed = last is None or last.get("spec_sha256") != spec_sha256(spec)
+    end = head
+    if task is None:
+        base, base_from = _base(project, spec, option, last)
+        changed = [p for p in changed_files(project, base) or [] if p != sarif_rel]
+        reuse_ok = True
+        name = f"{spec_id}.review.diff"
+    else:
+        base, end = task_range(project, spec, task)
+        base_from = f"task:{task}"
+        names = secrets.git(root, "diff", "--name-only", "-z", "--relative", base, end)
+        found = {os.fsdecode(raw) for raw in (names or b"").split(b"\0") if raw}
+        changed = sorted(p for p in found if p != sarif_rel and not not_feature_file(p))
+        reuse_ok = False
+        name = f"{spec_id}.task-{task}.review.diff"
+    secret = [p for p in changed if secrets.is_secret(PurePosixPath(p).name)]
+    shown = [p for p in changed if p not in secret]
+    reuse = reuse_ok and last is not None and not changed and not spec_changed
+    diff_path = state_path(project, spec_id).with_name(name)
+    diff_rel: str | None = None
+    if shown:
+        diff_path.parent.mkdir(parents=True, exist_ok=True)
+        text = (
+            _diff_text(root, base, shown, head is not None)
+            if task is None
+            else _range_diff(root, cast(str, base), cast(str, end), shown)
+        )
+        if not diff_path.parent.resolve().is_relative_to(root.resolve()):
+            raise SpeconeError(
+                f"{diff_path.parent} is outside the project; review diff not written"
+            )
+        write_text_atomic(diff_path, text)  # replaces a symlink, never writes through it
+        diff_rel = diff_path.relative_to(root).as_posix()
+    elif diff_path.exists():
+        diff_path.unlink()
+    keep = ("id", "lens", "severity", "slug", "file", "line", "summary")
+    open_findings = [
+        {key: f.get(key) for key in keep} for f in load_findings(spec) if f["status"] == "open"
+    ]
+    data = {
+        "id": spec_id,
+        "head": head,
+        "base": base,
+        "base_from": base_from,
+        "task": task,
+        "end": end,
+        "changed_files": changed,
+        "secret_files": secret,
+        "diff_file": diff_rel,
+        "spec_changed": spec_changed,
+        "reuse": reuse,
+        "last_review": last,
+        "open_findings": open_findings,
+    }
+    lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
+    if base_from:
+        lines[0] += f" ({base_from})"
+    if reuse:
+        lines.append("nothing changed since the last review; reuse its result")
+    elif not changed:
+        lines.append("nothing to review")
+    else:
+        lines.append(f"{len(changed)} changed file(s); diff: {diff_rel or 'none'}")
+    if secret:
+        lines.append(f"secret files (path only): {', '.join(secret)}")
+    if open_findings:
+        lines.append(f"open findings: {', '.join(str(f['id']) for f in open_findings)}")
+    return Result("specone.findings-scope/1", data, 0, "\n".join(lines))

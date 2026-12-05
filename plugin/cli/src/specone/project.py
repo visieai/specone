@@ -1,0 +1,142 @@
+"""Project root and config (spec: CLI-PROJECT).
+
+The project root is the nearest folder, from the current folder upward, that
+holds `.specone/config.toml`. `--root` is used as given, with no upward search.
+"""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from specone.command import SpeconeError, UsageError
+
+CONFIG_PATH = Path(".specone") / "config.toml"
+DEFAULT_CONFIG: dict[str, Any] = {"specs_dir": "specs/features"}
+
+
+@dataclass(frozen=True)
+class Project:
+    """The project a command works on.
+
+    Attributes:
+        root: The absolute, resolved project root.
+        config: `DEFAULT_CONFIG` merged with the config file (the file wins).
+        has_config: Whether `.specone/config.toml` exists.
+    """
+
+    root: Path
+    config: dict[str, Any]
+    has_config: bool
+
+    @property
+    def specs_dir(self) -> Path:
+        """The folder that holds the feature specs."""
+        return self.root / str(self.config["specs_dir"])
+
+
+def find_root(start: Path) -> Path | None:
+    """Finds the nearest folder, from `start` upward, that holds the config.
+
+    Args:
+        start: The folder to start from.
+
+    Returns:
+        The resolved project root, or None when no folder holds the config.
+    """
+    start = start.resolve()
+    for folder in (start, *start.parents):
+        if (folder / CONFIG_PATH).is_file():
+            return folder
+    return None
+
+
+def load_config(path: Path) -> dict[str, Any]:
+    """Loads a config file and merges it over `DEFAULT_CONFIG`.
+
+    Args:
+        path: The path of `.specone/config.toml`.
+
+    Returns:
+        The merged config.
+
+    Raises:
+        SpeconeError: (exit 1) when the file cannot be read, is not valid TOML,
+            or `specs_dir` is not a string or points outside the project root.
+    """
+    try:
+        with path.open("rb") as handle:
+            loaded = tomllib.load(handle)
+    except tomllib.TOMLDecodeError as err:
+        raise SpeconeError(f"invalid TOML in {path}: {err}") from err
+    except OSError as err:
+        raise SpeconeError(f"cannot read {path}: {err.strerror}") from err
+    config: dict[str, Any] = {**DEFAULT_CONFIG, **loaded}
+    specs_dir = config["specs_dir"]
+    if not isinstance(specs_dir, str):
+        raise SpeconeError(f"{path}: specs_dir must be a string")
+    root = path.resolve().parent.parent
+    if not (root / specs_dir).resolve().is_relative_to(root):
+        raise SpeconeError(f"{path}: specs_dir {specs_dir!r} is outside the project root")
+    return config
+
+
+def load_project(root: str | None, *, need_config: bool = True, cwd: Path | None = None) -> Project:
+    """Finds the project root and loads its config.
+
+    Args:
+        root: The `--root` value, or None to search upward from `cwd`.
+        need_config: Whether the command needs `.specone/config.toml`.
+        cwd: The folder to start from. Defaults to the current folder.
+
+    Returns:
+        The project.
+
+    Raises:
+        UsageError: When `root` is not a folder, or the config is needed but
+            not found.
+        SpeconeError: When the config file is invalid (see `load_config`).
+    """
+    base = (cwd if cwd is not None else Path.cwd()).resolve()
+    if root is not None:
+        folder = (base / root).resolve()
+        if not folder.is_dir():
+            raise UsageError(f"--root is not a folder: {root}")
+        found: Path | None = folder if (folder / CONFIG_PATH).is_file() else None
+        start = folder
+    else:
+        found = find_root(base)
+        start = base
+    if found is None:
+        if need_config:
+            raise UsageError(
+                f"no {CONFIG_PATH.as_posix()} found in {start}"
+                + ("" if root is not None else " or any parent folder")
+                + "; run `specone init` first"
+            )
+        return Project(root=start, config=dict(DEFAULT_CONFIG), has_config=False)
+    return Project(root=found, config=load_config(found / CONFIG_PATH), has_config=True)
+
+
+def skill_ref(project: Project, name: str) -> str:
+    """Names an specone command the way this project's AI tools see it.
+
+    Placed Claude Code skills (`.claude/skills/specone-<name>`) run as
+    `/specone-<name>`; when only another tool's skill folder exists
+    (`.agents/skills/`), hints name that skill; else the plugin command.
+
+    Args:
+        project: The project.
+        name: The command name, for example `spec`.
+
+    Returns:
+        `/specone-<name>`, `the skill specone-<name>` or `/specone:<name>`.
+    """
+    skill = f"specone-{name}"
+    if (project.root / ".claude" / "skills" / skill).is_dir():
+        return f"/{skill}"
+    if (project.root / ".agents" / "skills" / skill).is_dir():
+        return f"the skill {skill}"
+    return f"/specone:{name}"

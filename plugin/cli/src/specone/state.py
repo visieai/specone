@@ -1,0 +1,813 @@
+"""Pipeline state machine and `specone state` (spec: CLI-STATE).
+
+Owns the state file `.specone/state/<ID>.json`, the transition table, the
+lock, the atomic write and `apply_move`, the one function every move goes
+through. Guards that need other modules (approval, findings, plan, red/green,
+done) are registered with `register_guard` by those modules at import time;
+this module never imports them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import itertools
+import json
+import os
+import sys
+import time
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, cast
+
+from specone import secrets
+from specone.command import (
+    Result,
+    SpeconeError,
+    Subparsers,
+    UsageError,
+    add_command,
+    global_flags,
+)
+from specone.project import Project
+from specone.spec import SPEC_ID_RE, Spec, SpecLoadError, load_specs, relative, select
+
+STATE_DIR = Path(".specone") / "state"
+SCHEMA_VERSION = 1
+STATES = (
+    "draft",
+    "po_review",
+    "approved",
+    "planned",
+    "implementing",
+    "reviewing",
+    "verifying",
+    "done",
+    "blocked",
+    "cancelled",
+)
+ACTIVE = frozenset(STATES) - {"blocked", "cancelled", "done"}
+LANES = ("full", "quick")
+_PIPELINE = (
+    "draft",
+    "po_review",
+    "approved",
+    "planned",
+    "implementing",
+    "reviewing",
+    "verifying",
+    "done",
+)
+FORWARD: frozenset[tuple[str, str]] = frozenset(itertools.pairwise(_PIPELINE))
+QUICK_FORWARD: frozenset[tuple[str, str]] = frozenset(
+    {("approved", "implementing"), ("implementing", "verifying")}
+)
+BACKWARD: frozenset[tuple[str, str]] = frozenset(
+    {("po_review", "draft")}
+    | {(s, "po_review") for s in ("approved", "planned", "implementing", "reviewing", "verifying")}
+    | {("reviewing", "implementing"), ("verifying", "implementing")}
+    | {("implementing", "planned"), ("done", "draft")}
+)
+QUICK_BACKWARD: frozenset[tuple[str, str]] = frozenset(
+    {("implementing", "approved"), ("verifying", "approved")}
+)
+
+StateData = dict[str, Any]
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """Why a guard refuses a move.
+
+    Attributes:
+        code: A stable refusal code, for example `open_blockers`.
+        message: Human-readable explanation.
+        forceable: Whether `--force` (with a note) may override it.
+    """
+
+    code: str
+    message: str
+    forceable: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        """Returns the JSON form.
+
+        Returns:
+            `{"code", "message", "forceable"}`.
+        """
+        return {"code": self.code, "message": self.message, "forceable": self.forceable}
+
+
+@dataclass(frozen=True)
+class Move:
+    """What a guard sees.
+
+    Attributes:
+        project: The project.
+        spec: The spec being moved.
+        state: The state data before the move (do not change it).
+        frm: The current state.
+        to: The target state.
+        via: `state`, `approve` or `lane`: the command that asks for the move.
+    """
+
+    project: Project
+    spec: Spec
+    state: StateData
+    frm: str
+    to: str
+    via: str
+
+
+Guard = Callable[[Move], Iterable[Refusal]]
+_GUARDS: list[Guard] = []
+
+
+def register_guard(fn: Guard) -> Guard:
+    """Registers a guard that every move runs (idempotent).
+
+    Args:
+        fn: The guard; it yields a `Refusal` for each reason to refuse.
+
+    Returns:
+        The same function, so this works as a decorator.
+    """
+    if fn not in _GUARDS:
+        _GUARDS.append(fn)
+    return fn
+
+
+@dataclass(frozen=True)
+class MoveResult:
+    """The outcome of `apply_move`.
+
+    Attributes:
+        moved: Whether the state changed.
+        frm: The state before.
+        to: The requested state.
+        rework: Whether the move is a backward (rework) move.
+        forced: Whether `force` overrode at least one refusal.
+        refusals: Every refusal found (blocking or overridden).
+        allowed: The table moves from the state the spec is in afterwards
+            (`to` when moved, else `frm`).
+        state: The state data after the move (unchanged when refused).
+    """
+
+    moved: bool
+    frm: str
+    to: str
+    rework: bool
+    forced: bool
+    refusals: list[Refusal] = field(default_factory=list)
+    allowed: list[str] = field(default_factory=list)
+    state: StateData = field(default_factory=dict)
+
+
+def now_iso() -> str:
+    """Returns the current UTC time.
+
+    Returns:
+        The time with second precision and a `Z` suffix.
+    """
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def find_spec(
+    project: Project,
+    arg: str,
+    loaded: tuple[list[Spec], list[SpecLoadError]] | None = None,
+) -> Spec:
+    """Finds a spec by ID or folder name.
+
+    Args:
+        project: The project.
+        arg: The ID argument.
+        loaded: The result of `load_specs` when the caller already has it,
+            so one run reads each spec once (speed, Q1).
+
+    Returns:
+        The spec.
+
+    Raises:
+        SpeconeError: When no spec matches (the message lists the known IDs),
+            or the matching spec cannot be read or has no ID.
+    """
+    specs, failures = loaded if loaded is not None else load_specs(project)
+    found, broken, _unknown = select(specs, failures, [arg])
+    if found:
+        spec = found[0]
+        if spec.id is None:
+            raise SpeconeError(f"spec {spec.rel_path} has no id")
+        check_id(spec.id)
+        return spec
+    if broken:
+        raise SpeconeError(f"cannot read {broken[0].rel_path}: {broken[0].message}")
+    known = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
+    raise SpeconeError(f"unknown spec: {arg}; known IDs: {known}")
+
+
+def check_id(spec_id: str) -> str:
+    """Refuses a spec ID that could name a path outside the project.
+
+    Front matter is user-edited, so every ID is checked before it becomes
+    part of a file name.
+
+    Args:
+        spec_id: The spec ID.
+
+    Returns:
+        The same ID.
+
+    Raises:
+        SpeconeError: When the ID does not match `SPEC_ID_RE`.
+    """
+    if not SPEC_ID_RE.fullmatch(spec_id):
+        raise SpeconeError(f"invalid spec id {spec_id!r}; run specone validate")
+    return spec_id
+
+
+def state_path(project: Project, spec_id: str) -> Path:
+    """Returns the state file path of a spec.
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+
+    Returns:
+        `<root>/.specone/state/<ID>.json`.
+
+    Raises:
+        SpeconeError: When the ID is not a valid spec ID.
+    """
+    return runtime_dir(project, STATE_DIR) / f"{check_id(spec_id)}.json"
+
+
+def runtime_dir(project: Project, rel: Path) -> Path:
+    """Returns a runtime folder such as `.specone/state`, kept inside the root.
+
+    A cloned repository may ship `.specone/state` (or `.specone`) as a symlink
+    to a folder outside the project; specone never writes there.
+
+    Args:
+        project: The project.
+        rel: The folder relative to the root.
+
+    Returns:
+        `<root>/<rel>`.
+
+    Raises:
+        SpeconeError: When the folder (or a parent) leads outside the root.
+    """
+    path = project.root / rel
+    if not path.resolve().is_relative_to(project.root.resolve()):
+        raise SpeconeError(f"{rel.as_posix()} leads outside the project (a symlink); remove it")
+    return path
+
+
+def default_state(spec_id: str) -> StateData:
+    """Returns the state of a spec that has no state file.
+
+    Args:
+        spec_id: The spec ID.
+
+    Returns:
+        A `draft`, `full` state with no approval, runs or history.
+    """
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "id": spec_id,
+        "state": "draft",
+        "lane": "full",
+        "approval": None,
+        "blocked_from": None,
+        "question": None,
+        "runs": [],
+        "history": [],
+    }
+
+
+def load_state(project: Project, spec_id: str) -> StateData:
+    """Reads a spec's state file without taking the lock.
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+
+    Returns:
+        The state data; the default state when the file does not exist.
+
+    Raises:
+        SpeconeError: When the file is not valid JSON, not an object, has a
+            `schema_version` other than 1, or an unknown state or lane. The
+            file is never changed.
+    """
+    path = state_path(project, spec_id)
+    rel = relative(path, project.root)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return default_state(spec_id)
+    except (OSError, UnicodeDecodeError) as err:
+        raise SpeconeError(f"state file {rel}: cannot read it: {err}") from err
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as err:
+        raise SpeconeError(f"state file {rel}: not valid JSON: {err}") from err
+    if not isinstance(data, dict):
+        raise SpeconeError(f"state file {rel}: not a JSON object")
+    version = data.get("schema_version")
+    if isinstance(version, bool) or version != SCHEMA_VERSION:
+        raise SpeconeError(
+            f"state file {rel}: schema_version {version!r} is not supported (expected 1)"
+        )
+    state = {**default_state(spec_id), **data}
+    if state["state"] not in STATES:
+        raise SpeconeError(f"state file {rel}: unknown state {state['state']!r}")
+    if state["lane"] not in LANES:
+        raise SpeconeError(f"state file {rel}: unknown lane {state['lane']!r}")
+    if not isinstance(state["runs"], list) or not isinstance(state["history"], list):
+        raise SpeconeError(f"state file {rel}: runs and history must be lists")
+    return state
+
+
+def allowed_moves(state: StateData) -> list[str]:
+    """Lists the moves the transition table allows (guards not applied).
+
+    Args:
+        state: The state data.
+
+    Returns:
+        The target states, in `STATES` order.
+    """
+    current = state["state"]
+    if current == "cancelled":
+        return []
+    if current == "done":
+        return ["draft"]
+    if current == "blocked":
+        # CLI-STATE-AC02: back to the origin, a rework move to po_review, or cancelled.
+        origin = state.get("blocked_from")
+        return [s for s in STATES if s in (origin, "po_review") and s in ACTIVE] + ["cancelled"]
+    pairs = FORWARD | BACKWARD
+    if state.get("lane") == "quick":
+        pairs = pairs | QUICK_FORWARD | QUICK_BACKWARD
+    targets = {to for frm, to in pairs if frm == current} | {"blocked", "cancelled"}
+    return [s for s in STATES if s in targets]
+
+
+def is_rework(frm: str, to: str, blocked_from: str | None = None) -> bool:
+    """Tells whether a move is a backward (rework) move.
+
+    Args:
+        frm: The state before.
+        to: The state after.
+        blocked_from: The state a `blocked` spec came from (for `frm` blocked).
+
+    Returns:
+        True for the brief section 5 backward moves and the quick-lane ones;
+        from `blocked`, true when the move goes back before `blocked_from`
+        (for example to `po_review` from a spec blocked in `planned`).
+    """
+    if frm == "blocked":
+        if blocked_from not in _PIPELINE or to not in _PIPELINE:
+            return False
+        return _PIPELINE.index(to) < _PIPELINE.index(blocked_from)
+    return (frm, to) in BACKWARD or (frm, to) in QUICK_BACKWARD
+
+
+@contextlib.contextmanager
+def locked(path: Path) -> Iterator[None]:
+    """Holds an exclusive lock on `<path>.lock` (blocking, no timeout).
+
+    The lock file is never deleted; the OS releases the lock when the
+    process ends.
+
+    Args:
+        path: The file to protect.
+
+    Yields:
+        None, while the lock is held.
+    """
+    lock_path = path.with_name(path.name + ".lock")
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_RDWR | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
+    try:  # O_NOFOLLOW: a committed `*.lock` symlink is never followed
+        fd = os.open(lock_path, flags, 0o644)
+    except OSError as err:
+        raise SpeconeError(f"cannot open the lock file {lock_path.name}: {err}") from err
+    with os.fdopen(fd, "a+b") as handle:
+        if sys.platform == "win32":
+            import msvcrt
+
+            handle.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.05)
+            try:
+                yield
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def _umask() -> int:
+    """Returns the process umask without changing it.
+
+    Returns:
+        The current umask.
+    """
+    mask = os.umask(0)
+    os.umask(mask)
+    return mask
+
+
+def write_text_atomic(path: Path, text: str) -> None:
+    """Writes a file through a temporary file in the same folder and a rename.
+
+    Args:
+        path: The target file.
+        text: The content.
+
+    Raises:
+        OSError: When writing or renaming fails; the temporary file is removed
+            and the target is unchanged.
+    """
+    import tempfile  # lazy: read-only commands never write (speed, Q1)
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(tmp, 0o666 & ~_umask())  # mkstemp gives 0600; match normal files
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
+
+
+def write_json_atomic(path: Path, data: object) -> None:
+    """Writes JSON (2-space indent, trailing newline) atomically.
+
+    Args:
+        path: The target file.
+        data: The JSON value.
+    """
+    write_text_atomic(path, json.dumps(data, indent=2) + "\n")
+
+
+def update_state(project: Project, spec_id: str, fn: Callable[[StateData], None]) -> StateData:
+    """Changes a state file under its lock.
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+        fn: Changes the loaded state in place.
+
+    Returns:
+        The written state.
+    """
+    path = state_path(project, spec_id)
+    with locked(path):
+        state = load_state(project, spec_id)
+        fn(state)
+        write_json_atomic(path, state)
+    return state
+
+
+def create_state(project: Project, spec_id: str, *, by: str) -> StateData:
+    """Writes the first state file of a new spec (used by `specone new`).
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+        by: The actor.
+
+    Returns:
+        The written state.
+    """
+    state = default_state(spec_id)
+    state["history"] = [
+        {
+            "from": None,
+            "to": "draft",
+            "at": now_iso(),
+            "by": by,
+            "note": "created",
+            "rework": False,
+            "forced": False,
+        }
+    ]
+    path = state_path(project, spec_id)
+    with locked(path):
+        write_json_atomic(path, state)
+    return state
+
+
+def apply_move(
+    project: Project,
+    spec: Spec,
+    to: str,
+    *,
+    by: str,
+    note: str = "",
+    force: bool = False,
+    question: str | None = None,
+    via: str = "state",
+    check_guards: bool = True,
+    mutate: Callable[[StateData], None] | None = None,
+) -> MoveResult:
+    """Moves a spec to another state: table check, guards, history, write.
+
+    Args:
+        project: The project.
+        spec: The spec (must have an ID).
+        to: The target state.
+        by: The actor.
+        note: The history note.
+        force: Whether forceable refusals are overridden.
+        question: The question, for a move to `blocked`.
+        via: The command asking: `state`, `approve` or `lane`.
+        check_guards: Whether the registered guards run.
+        mutate: Extra change applied to the state before it is written.
+
+    Returns:
+        The outcome; nothing is written when the move is refused.
+    """
+    spec_id = cast(str, spec.id)
+    path = state_path(project, spec_id)
+    with locked(path):
+        state = load_state(project, spec_id)
+        frm = state["state"]
+        allowed = allowed_moves(state)
+        rework = is_rework(frm, to, state.get("blocked_from"))
+        if to not in allowed:
+            refusal = Refusal(
+                "not_allowed",
+                f"cannot move {spec_id} from {frm} to {to}; allowed: "
+                f"{', '.join(allowed) or 'none'}",
+                False,
+            )
+            return MoveResult(False, frm, to, rework, False, [refusal], allowed, state)
+        refusals: list[Refusal] = []
+        if check_guards:
+            move = Move(project, spec, state, frm, to, via)
+            for guard in list(_GUARDS):
+                refusals.extend(guard(move))
+            refusals.sort(key=lambda r: r.code)
+            if any(not (force and r.forceable) for r in refusals):
+                return MoveResult(False, frm, to, rework, False, refusals, allowed, state)
+        forced = force and bool(refusals)
+        state["history"].append(
+            {
+                "from": frm,
+                "to": to,
+                "at": now_iso(),
+                "by": secrets.mask_secret_values(by),
+                "note": secrets.mask_secret_values(note),  # committed file (recheck round 3)
+                "rework": rework,
+                "forced": forced,
+            }
+        )
+        state["state"] = to
+        if to == "blocked":
+            state["blocked_from"] = frm
+            state["question"] = secrets.mask_secret_values(question)
+        elif frm == "blocked":
+            state["blocked_from"] = None
+            state["question"] = None
+        if to == "po_review":
+            # CLI-APPROVE-AC02: the cleared approval's per-AC hashes stay for the lane check.
+            approval = state.get("approval")
+            if isinstance(approval, dict) and isinstance(approval.get("ac_hashes"), dict):
+                state["previous_ac_hashes"] = approval["ac_hashes"]
+            state["approval"] = None
+        if mutate is not None:
+            mutate(state)
+        write_json_atomic(path, state)
+    return MoveResult(True, frm, to, rework, forced, refusals, allowed_moves(state), state)
+
+
+def _when(value: object) -> datetime | None:
+    """Parses an ISO 8601 time stamp, or returns None."""
+    try:
+        parsed = datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def verify_rounds(project: Project, state: StateData) -> int:
+    """Counts the failed verify rounds the user has not answered yet (CLI-STATE-AC06).
+
+    Counts `verifying -> implementing` moves whose note starts `verify failed:`
+    after the last move into `approved` and after the latest metrics
+    `question` entry with step `verify`.
+
+    Args:
+        project: The project.
+        state: The state data.
+
+    Returns:
+        The count.
+    """
+    from specone.metrics import load_metrics  # metrics imports this module
+
+    history = [h for h in state.get("history", []) if isinstance(h, dict)]
+    start = 0
+    for index, item in enumerate(history):
+        if item.get("to") == "approved":
+            start = index + 1
+    asked: datetime | None = None
+    with contextlib.suppress(SpeconeError):
+        for entry in load_metrics(project, str(state["id"]))["entries"]:
+            if not isinstance(entry, dict):
+                continue
+            if entry.get("kind") == "question" and entry.get("step") == "verify":
+                when = _when(entry.get("at"))
+                if when is not None and (asked is None or when > asked):
+                    asked = when
+    count = 0
+    for item in history[start:]:
+        if item.get("from") != "verifying" or item.get("to") != "implementing":
+            continue
+        if not str(item.get("note") or "").startswith("verify failed:"):
+            continue
+        when = _when(item.get("at"))
+        if asked is not None and (when is None or when <= asked):
+            continue
+        count += 1
+    return count
+
+
+def state_payload(state: StateData) -> dict[str, Any]:
+    """Returns the state as shown by `specone state get`.
+
+    Args:
+        state: The state data.
+
+    Returns:
+        The state without `schema_version`.
+    """
+    return {key: value for key, value in state.items() if key != "schema_version"}
+
+
+def register(subparsers: Subparsers) -> None:
+    """Registers `specone state get|set|list`.
+
+    Args:
+        subparsers: The top-level subparsers object.
+    """
+    parser = add_command(subparsers, "state", "read or change a spec's pipeline state")
+    actions = parser.add_subparsers(dest="state_action", metavar="<action>", required=True)
+    get = actions.add_parser("get", parents=[global_flags()], help="print a spec's state")
+    get.add_argument("id", help="spec ID or folder name")
+    actions.add_parser("list", parents=[global_flags()], help="print every spec's state")
+    move = actions.add_parser("set", parents=[global_flags()], help="move a spec")
+    move.add_argument("id", help="spec ID or folder name")
+    move.add_argument("target", metavar="state", choices=STATES, help="target state")
+    move.add_argument("--by", default="specone", help="who moves it (default: specone)")
+    move.add_argument("--note", default="", help="why it moves (`-` reads stdin)")
+    move.add_argument(
+        "--question", default=None, help="the open question (blocked only; `-` reads stdin)"
+    )
+    move.add_argument(
+        "--force", action="store_true", help="override forceable guards (needs --note)"
+    )
+    parser.set_defaults(run=run)
+
+
+def run(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone state get|set|list`.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The command result.
+
+    Raises:
+        UsageError: For `blocked` without `--question`, `--question` with
+            another state, or `--force` without `--note`.
+    """
+    action = args.state_action
+    if action == "list":
+        specs, _failures = load_specs(project)
+        entries = [state_payload(load_state(project, s.id)) for s in specs if s.id is not None]
+        text = "\n".join(f"{e['id']}: {e['state']} ({e['lane']})" for e in entries)
+        return Result("specone.state-list/1", {"specs": entries}, 0, text or "no specs")
+    spec = find_spec(project, args.id)
+    spec_id = cast(str, spec.id)
+    if action == "get":
+        loaded = load_state(project, spec_id)
+        payload = {**state_payload(loaded), "verify_rounds": verify_rounds(project, loaded)}
+        text = f"{spec_id}: {payload['state']} ({payload['lane']})"
+        if payload["state"] == "blocked":
+            text += f"\nblocked from {payload['blocked_from']}: {payload['question']}"
+        return Result("specone.state/1", payload, 0, text)
+    return _run_set(args, project, spec)
+
+
+def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
+    """Runs `specone state set`.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+        spec: The spec to move.
+
+    Returns:
+        The `specone.move/1` result.
+
+    Raises:
+        UsageError: For a bad combination of flags, or leaving `blocked`
+            without `--note` (CLI-STATE-AC02).
+    """
+    target: str = args.target
+    if target == "blocked" and not (args.question or "").strip():
+        raise UsageError("moving to blocked needs --question")
+    if target != "blocked" and args.question is not None:
+        raise UsageError("--question is only allowed when moving to blocked")
+    if args.force and not args.note.strip():
+        raise UsageError("--force needs --note to say why")
+    state = load_state(project, cast(str, spec.id))
+    if state["state"] == "blocked" and not args.note.strip():
+        # CLI-STATE-AC02: the answer to the blocked question is kept in the history.
+        raise UsageError("leaving blocked needs --note with the answer to the question")
+    if target == "approved" and state["state"] != "blocked":
+        # CLI-APPROVE-AC01: the hint holds even where the table forbids the move.
+        hint = Refusal(
+            "use_approve", f"use `specone approve {spec.id} --by <name>` to approve", False
+        )
+        refused = MoveResult(
+            False, state["state"], target, False, False, [hint], allowed_moves(state), state
+        )
+        return move_result(project, cast(str, spec.id), refused)
+    outcome = apply_move(
+        project,
+        spec,
+        target,
+        by=args.by,
+        note=args.note,
+        force=args.force,
+        question=args.question,
+    )
+    return move_result(project, cast(str, spec.id), outcome)
+
+
+def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
+    """Builds the `specone.move/1` result of a move.
+
+    Args:
+        project: The project, used to name its launcher in the next-step hint.
+        spec_id: The spec ID.
+        outcome: What `apply_move` returned.
+
+    Returns:
+        The result: exit 0 when moved, else 1.
+    """
+    data = {
+        "id": spec_id,
+        "from": outcome.frm,
+        "to": outcome.to,
+        "moved": outcome.moved,
+        "rework": outcome.rework,
+        "forced": outcome.forced,
+        "refusals": [r.to_dict() for r in outcome.refusals],
+        "allowed": outcome.allowed,
+        "state": state_payload(outcome.state),
+    }
+    if outcome.moved:
+        lines = [f"{spec_id}: {outcome.frm} -> {outcome.to}"]
+        lines += [f"forced past: {r.message}" for r in outcome.refusals]
+    else:
+        lines = [f"refused: {r.message}" for r in outcome.refusals]
+        if any(r.code == "not_allowed" for r in outcome.refusals) and outcome.allowed:
+            launcher = (
+                ".specone/bin/specone"
+                if (project.root / ".specone/bin/specone").is_file()
+                else "specone"
+            )
+            lines.append(f"next: {launcher} state set {spec_id} {outcome.allowed[0]} --by <name>")
+        if not any(r.code == "not_allowed" for r in outcome.refusals):
+            lines.append(f"allowed by the transition table: {', '.join(outcome.allowed) or 'none'}")
+        if outcome.refusals and all(r.forceable for r in outcome.refusals):
+            lines.append("to override: add --force --note <why>")
+    return Result("specone.move/1", data, 0 if outcome.moved else 1, "\n".join(lines))

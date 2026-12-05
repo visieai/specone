@@ -1,0 +1,333 @@
+"""`specone map`: map changed files to the specs and ACs that cover them (spec: CLI-MAP).
+
+Without `--fill` the command is read-only: path arguments are normalized by
+text only and the given files are never opened. Globs are compiled with
+trace's matcher, so `map` and `trace` never disagree on what a glob means.
+
+`specone map --fill <id>` (CLI-MAP-AC05) adds the files changed on the spec's
+branch to its `code` and `tests` front matter lists; only those two lines
+(or list blocks) of `spec.md` change.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+from collections.abc import Sequence
+from pathlib import PurePath
+from typing import Any
+
+from specone import trace
+from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.project import Project
+from specone.secrets import git, is_secret
+from specone.spec import Spec, load_specs
+from specone.state import find_spec, write_text_atomic
+from specone.tools import not_feature_file
+
+SCHEMA = "specone.map/1"
+
+
+def _relative_paths(args: Sequence[str], root: PurePath) -> list[str]:
+    """Turns path arguments into root-relative POSIX paths.
+
+    Each argument is joined to the current folder and normalized by text, so
+    nothing is opened and symlinks are not followed. An absolute argument
+    that reaches the root only through a symlinked prefix (or a different
+    letter case) is therefore refused. Duplicates are dropped, keeping the
+    first occurrence.
+
+    Args:
+        args: The path arguments, relative to the current folder or absolute.
+        root: The resolved project root.
+
+    Returns:
+        The root-relative POSIX paths, in input order.
+
+    Raises:
+        SpeconeError: A path is not below the project root, or is the root
+            itself (exit 1).
+    """
+    cwd = os.getcwd()
+    found: list[str] = []
+    seen: set[str] = set()
+    for arg in args:
+        full = PurePath(os.path.normpath(os.path.join(cwd, arg)))
+        try:
+            rel = full.relative_to(root).as_posix()
+        except ValueError:
+            raise SpeconeError(f"path outside the project root: {arg}") from None
+        if rel == ".":
+            raise SpeconeError(f"not a file inside the project root: {arg}")
+        if rel not in seen:
+            seen.add(rel)
+            found.append(rel)
+    return found
+
+
+def _spec_globs(specs: Sequence[Spec]) -> list[tuple[Spec, list[trace.Glob]]]:
+    """Compiles the `code` and `tests` entries of every spec with an ID.
+
+    An entry ending in `/` is a folder entry and matches every file below it.
+
+    Args:
+        specs: The loaded specs.
+
+    Returns:
+        Each spec with an ID, paired with its compiled globs.
+    """
+    compiled: list[tuple[Spec, list[trace.Glob]]] = []
+    for spec in specs:
+        if spec.id is None:
+            continue
+        entries = spec.list_field("code") + spec.list_field("tests")
+        globs = [trace.compile_glob(trace.entry_glob(e)) for e in entries]
+        compiled.append((spec, globs))
+    return compiled
+
+
+def map_files(files: Sequence[str], specs: Sequence[Spec]) -> dict[str, Any]:
+    """Maps files to the specs whose `code` or `tests` globs match them.
+
+    Args:
+        files: Root-relative POSIX paths.
+        specs: The loaded specs.
+
+    Returns:
+        `{"files", "specs", "unmapped"}` as in `specone.map/1`: matched files in
+        input order with their sorted spec IDs, the matched specs sorted by ID
+        with their ACs in spec order, and the files no spec matches.
+    """
+    spec_globs = _spec_globs(specs)
+    mapped: list[dict[str, Any]] = []
+    unmapped: list[str] = []
+    matched: dict[str, Spec] = {}
+    for rel in files:
+        hits = [spec for spec, globs in spec_globs if any(g.fullmatch(rel) for g in globs)]
+        if not hits:
+            unmapped.append(rel)
+            continue
+        for spec in hits:
+            matched.setdefault(str(spec.id), spec)
+        mapped.append({"file": rel, "specs": sorted({str(spec.id) for spec in hits})})
+    spec_rows = [
+        {
+            "id": spec_id,
+            "file": spec.rel_path,
+            "acs": [{"id": ac.id, "title": ac.title} for ac in spec.acs if ac.id is not None],
+        }
+        for spec_id, spec in sorted(matched.items())
+    ]
+    return {"files": mapped, "specs": spec_rows, "unmapped": unmapped}
+
+
+def register(subparsers: Subparsers) -> None:
+    """Registers `specone map`.
+
+    Args:
+        subparsers: The top-level subparsers object.
+    """
+    parser = add_command(subparsers, "map", "map changed files to their specs and ACs")
+    parser.add_argument("files", nargs="*", metavar="FILE", help="changed files")
+    parser.add_argument(
+        "--fill",
+        metavar="ID",
+        default=None,
+        help="add the files changed on branch specone/<id> to the spec's code and tests",
+    )
+    parser.set_defaults(run=run)
+
+
+MAIN_BRANCHES = ("main", "master")
+_UNSAFE_ENTRY = frozenset(",[]\"'#")
+
+
+def _branch_files(project: Project, branch: str) -> list[str]:
+    """Lists the files changed on a branch since its merge base with main.
+
+    Args:
+        project: The project.
+        branch: The spec branch, `specone/<id-lower>`.
+
+    Returns:
+        Root-relative POSIX paths that exist on the branch (deletions left
+        out), sorted; working-tree changes count when the branch is checked out.
+
+    Raises:
+        SpeconeError: Outside git, without the branch or without a merge base
+            with `main`/`master` (exit 1).
+    """
+    root = project.root
+    if git(root, "rev-parse", "--is-inside-work-tree") is None:
+        raise SpeconeError("specone map --fill needs a git repository")
+    if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}") is None:
+        raise SpeconeError(f"no branch {branch}")
+    main = next(
+        (
+            name
+            for name in MAIN_BRANCHES
+            if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}") is not None
+        ),
+        None,
+    )
+    base_raw = git(root, "merge-base", main, branch) if main else None
+    base = os.fsdecode(base_raw or b"").strip()
+    if not base:
+        raise SpeconeError(f"no merge base between {branch} and main or master")
+    current = os.fsdecode(git(root, "branch", "--show-current") or b"").strip()
+    target = [] if current == branch else [branch]
+    diff = git(
+        root, "diff", "--name-only", "-z", "--relative", "--diff-filter=d", base, *target, "--"
+    )
+    if diff is None:
+        raise SpeconeError(f"git diff against the merge base of {branch} failed")
+    return sorted({os.fsdecode(raw) for raw in diff.split(b"\0") if raw})
+
+
+def _left_out(rel: str, spec: Spec) -> bool:
+    """Tells whether a changed file is never added (CLI-MAP-AC05)."""
+    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
+    name = rel.rsplit("/", 1)[-1]
+    return not_feature_file(rel) or rel.startswith(folder) or is_secret(name) or rel != rel.strip()
+
+
+def _safe_entry(rel: str) -> str | None:
+    """The front matter entry for a changed file (CLI-MAP-AC05).
+
+    A path with a character a front matter list cannot hold (a Next.js
+    `[slug].js` route, say) becomes its nearest safe parent folder `dir/`, a
+    folder entry that covers it; None when no parent folder is safe.
+    """
+    if _UNSAFE_ENTRY.isdisjoint(rel):
+        return rel
+    parts = rel.split("/")[:-1]
+    while parts and not _UNSAFE_ENTRY.isdisjoint("/".join(parts)):
+        parts.pop()
+    return "/".join(parts) + "/" if parts else None
+
+
+def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
+    """Appends paths to one front matter list, changing no other byte.
+
+    Args:
+        text: The whole `spec.md`.
+        key: `code` or `tests`.
+        paths: The entries to append.
+
+    Returns:
+        The new text: an inline list `key: [a]` gets `, b`; a block list gets
+        one `- b` line per path after its last item; a missing key gets a
+        `key: [b]` line before the closing `---`.
+    """
+    if not paths:
+        return text
+    lines = text.splitlines(keepends=True)
+    end = next(i for i in range(1, len(lines)) if lines[i].rstrip() == "---")
+    for index in range(1, end):
+        line = lines[index]
+        name, colon, rest = line.partition(":")
+        if not colon or name.strip() != key or line[:1].isspace():
+            continue
+        body = rest.strip()
+        newline = line[len(line.rstrip("\r\n")) :]
+        if body.startswith("[") and body.endswith("]"):
+            inner = body[1:-1].strip()
+            items = ([inner] if inner else []) + list(paths)
+            lines[index] = f"{name}: [{', '.join(items)}]{newline or chr(10)}"
+            return "".join(lines)
+        last = index
+        indent = "  "
+        for follow in range(index + 1, end):
+            stripped = lines[follow].strip()
+            if stripped == "-" or stripped.startswith("- "):
+                last = follow
+                indent = lines[follow][: len(lines[follow]) - len(lines[follow].lstrip())]
+            elif stripped and not stripped.startswith("#"):
+                break
+        added = [f"{indent}- {path}\n" for path in paths]
+        lines[last + 1 : last + 1] = added
+        return "".join(lines)
+    lines.insert(end, f"{key}: [{', '.join(paths)}]\n")
+    return "".join(lines)
+
+
+def fill(project: Project, spec_arg: str) -> dict[str, Any]:
+    """Adds the branch's unmatched changed files to a spec (CLI-MAP-AC05).
+
+    Args:
+        project: The project.
+        spec_arg: The spec ID or folder name.
+
+    Returns:
+        `{"id", "branch", "added", "code", "tests"}`.
+
+    Raises:
+        SpeconeError: Outside git, without the branch or merge base (exit 1);
+            nothing is written then.
+    """
+    spec = find_spec(project, spec_arg)
+    spec_id = str(spec.id)
+    branch = f"specone/{spec_id.lower()}"
+    changed = _branch_files(project, branch)
+    specs, _failures = load_specs(project)
+    test_globs = trace._test_globs(specs)
+    own = [
+        trace.compile_glob(trace.entry_glob(e))
+        for e in spec.list_field("code") + spec.list_field("tests")
+    ]
+    code: list[str] = []
+    tests: list[str] = []
+    for rel in changed:
+        if _left_out(rel, spec) or any(g.fullmatch(rel) for g in own):
+            continue
+        entry = _safe_entry(rel)
+        if entry is None or entry in code or entry in tests:
+            continue
+        (tests if trace.is_test_file(rel, test_globs) else code).append(entry)
+    if code or tests:
+        path = project.root / spec.rel_path
+        text = path.read_text(encoding="utf-8")
+        new = add_entries(add_entries(text, "code", code), "tests", tests)
+        if new != text:
+            write_text_atomic(path, new)
+    return {
+        "id": spec_id,
+        "branch": branch,
+        "added": sorted(code + tests),
+        "code": code,
+        "tests": tests,
+    }
+
+
+def run(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone map`.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.map/1` result (exit 0); with `--fill`, `fill` holds the
+        added paths and the map covers them.
+
+    Raises:
+        SpeconeError: A path is outside the project root, or `--fill` cannot
+            find the branch diff (exit 1).
+        UsageError: Neither files nor `--fill`, or both (exit 2).
+    """
+    if args.fill is not None:
+        if args.files:
+            raise UsageError("specone map: give files or --fill <id>, not both")
+        filled = fill(project, args.fill)
+        specs, _failures = load_specs(project)
+        data = {**map_files(filled["added"], specs), "fill": filled}
+        added = ", ".join(filled["added"]) or "nothing"
+        return Result(SCHEMA, data, 0, f"{filled['id']}: added {added}")
+    if not args.files:
+        raise UsageError("specone map: give at least one file, or --fill <id>")
+    files = _relative_paths(args.files, project.root)
+    specs, _failures = load_specs(project)
+    data = map_files(files, specs)
+    lines = [f"{entry['file']}  {', '.join(entry['specs'])}" for entry in data["files"]]
+    lines += [f"{rel}  (unmapped)" for rel in data["unmapped"]]
+    return Result(SCHEMA, data, 0, "\n".join(lines))

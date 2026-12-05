@@ -1,0 +1,38 @@
+#!/bin/sh
+# Root launcher for using specone from a git submodule (D0007, D0028, D0029).
+# This file is both a POSIX shell script and a Python script, like
+# plugin/cli/bin/specone: run as a program, the shell part uses only shell
+# built-ins (plus `readlink` when started through a symlink), so a missing
+# Python gets a clear message (PLUGIN-BASE-AC02, INSTALL-ANY-TOOL-AC01).
+# Python reads the shell part as a string, so `python3 tools/specone/specone`
+# (the form for Windows) works too. A symlink to this file is followed, and
+# `CDPATH` is cleared so `cd` prints nothing into the path.
+''':'
+self="$0"
+while [ -L "$self" ]; do
+  link="$(readlink "$self")" || exit 2
+  case "$link" in
+    /*) self="$link" ;;
+    *) case "$self" in */*) self="${self%/*}/$link" ;; *) self="$link" ;; esac ;;
+  esac
+done
+case "$self" in
+  */*) here="${self%/*}" ;;
+  *) here="." ;;
+esac
+here="$(CDPATH= cd -- "$here" && pwd)" || exit 2
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "specone needs Python 3.11 or newer (found none); get it at https://www.python.org/downloads/" >&2
+  exit 2
+fi
+exec python3 "$here/plugin/cli/bin/specone" "$@"
+'''
+"""Runs plugin/cli/bin/specone next to this file (followed through symlinks)."""
+
+import os
+import runpy
+import sys
+
+CLI = os.path.join(os.path.dirname(os.path.realpath(__file__)), "plugin", "cli", "bin", "specone")
+sys.argv[0] = CLI
+runpy.run_path(CLI, run_name="__main__")

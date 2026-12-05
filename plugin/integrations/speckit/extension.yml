@@ -1,0 +1,27 @@
+schema_version: "1.0"
+
+# specone's Spec Kit extension (HOST-SPECKIT). Rules: Spec Kit v1.4.5,
+# docs/extensions/api.md and developing.md (read 2026-12-01).
+extension:
+  id: "specone"
+  name: "specone proof"
+  version: "0.1.0"
+  description: "After /speckit.implement, lists acceptance scenarios that no test covers (specone)."
+  effect: "read-only"
+  author: "specone"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=1.4.5"
+
+provides:
+  commands:
+    - name: "speckit.specone.verify"
+      file: "commands/verify.md"
+      description: "Adopt the current feature and check every acceptance scenario has a test"
+
+hooks:
+  after_implement:
+    command: "speckit.specone.verify"
+    optional: false
+    description: "Check every acceptance scenario is traced to a test"

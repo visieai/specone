@@ -1,0 +1,146 @@
+"""`specone status`: what each spec needs next (spec: CLI-WORKFLOW-AC06)."""
+
+from __future__ import annotations
+
+import argparse
+from typing import Any, cast
+
+from specone.adopt import TOOL_NAMES, generated_tool
+from specone.approve import open_questions
+from specone.command import Result, Subparsers, add_command
+from specone.findings import open_blockers
+from specone.project import Project, skill_ref
+from specone.spec import Spec, load_specs
+from specone.state import StateData, load_state
+from specone.trace import scan_tests
+from specone.workflow import load_design
+
+SCHEMA = "specone.status/1"
+WAITING = ("blocked_question", "developer_review", "approval", "open_blockers", "build", "none")
+
+
+def waiting_for(spec: Spec, state: StateData) -> str:
+    """Tells what a spec waits for: the first value of `WAITING` that applies.
+
+    Args:
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        One of `WAITING`.
+    """
+    if generated_tool(spec.frontmatter.values if spec.frontmatter else None):
+        return "none"  # CLI-WORKFLOW-AC06: the host tool owns the flow
+    if state["state"] == "blocked":
+        return "blocked_question"
+    if state["state"] == "po_review":
+        if (spec.path.parent / "review-request.md").exists():
+            return "developer_review"
+        return "approval"
+    if open_blockers(spec):
+        return "open_blockers"
+    if state["state"] == "approved":
+        return "build"
+    return "none"
+
+
+def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any]:
+    """Builds one status row.
+
+    Args:
+        project: The project.
+        spec: The spec (must have an ID).
+        tested: AC IDs mentioned by tests.
+
+    Returns:
+        The row as in `specone.status/1`.
+    """
+    spec_id = cast(str, spec.id)
+    state = load_state(project, spec_id)
+    ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
+    design = load_design(spec)
+    title = spec.frontmatter.values.get("title") if spec.frontmatter else None
+    return {
+        "id": spec_id,
+        "title": title if isinstance(title, str) else "",
+        "status": spec.status,
+        "state": state["state"],
+        "lane": state["lane"],
+        "acs": len(ac_ids),
+        "tested_acs": sum(1 for ac_id in ac_ids if ac_id in tested),
+        "open_questions": len(open_questions(spec)),
+        "tasks_done": design.done if design else None,
+        "tasks_total": design.total if design else None,
+        "waiting_for": waiting_for(spec, state),
+        "adopted": generated_tool(spec.frontmatter.values if spec.frontmatter else None)
+        is not None,
+        "host_tool": generated_tool(spec.frontmatter.values if spec.frontmatter else None),
+    }
+
+
+def status_rows(project: Project) -> list[dict[str, Any]]:
+    """Builds the status rows of every spec with an ID (PLUGIN-BASE-AC04).
+
+    Args:
+        project: The project.
+
+    Returns:
+        The rows: those waiting for the user (`waiting_for` other than
+        `none`) first, then the rest; each group sorted by ID.
+    """
+    specs, _failures = load_specs(project)
+    specs = [s for s in specs if s.id is not None]
+    if not specs:
+        return []
+    tested = {m.ac_id for m in scan_tests(project, specs).mentions}
+    rows = [spec_status(project, s, tested) for s in specs]
+    return sorted(rows, key=lambda r: (r["waiting_for"] == "none", r["id"]))
+
+
+def register(subparsers: Subparsers) -> None:
+    """Registers `specone status`.
+
+    Args:
+        subparsers: The top-level subparsers object.
+    """
+    parser = add_command(subparsers, "status", "show what each spec needs next")
+    parser.set_defaults(run=run)
+
+
+def run(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone status`.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.status/1` result (always exit 0).
+    """
+    rows = status_rows(project)
+    table = [("ID", "STATUS", "STATE", "LANE", "TESTED", "WAITING FOR")]
+    table += [
+        (
+            r["id"],
+            r["status"] or "-",
+            f"adopted ({TOOL_NAMES[r['host_tool']]})" if r["adopted"] else r["state"],
+            "-" if r["adopted"] else r["lane"],
+            f"{r['tested_acs']}/{r['acs']}",
+            r["waiting_for"],
+        )
+        for r in rows
+    ]
+    for r in rows:
+        r.pop("host_tool")
+    widths = [max(len(row[i]) for row in table) for i in range(len(table[0]))]
+    lines = [
+        "  ".join(c.ljust(w) for c, w in zip(row, widths, strict=True)).rstrip() for row in table
+    ]
+    if not rows:
+        text = (
+            'no specs; write the first one: specone new <ID> --title "<title>" '
+            f"(or {skill_ref(project, 'spec')})"
+        )
+    else:
+        text = "\n".join(lines)
+    return Result(SCHEMA, {"specs": rows}, 0, text)

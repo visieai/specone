@@ -1,0 +1,685 @@
+"""`specone validate`: spec format checks and the check registry (spec: CLI-VALIDATE).
+
+Built-in checks cover CLI-VALIDATE-AC01 to AC05. Other modules (trace.py, and
+approve.py later) add checks with `register_check`, so this module never
+imports them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import re
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import asdict, dataclass
+from typing import Any, Literal
+
+from specone.command import Result, Subparsers, UsageError, add_command
+from specone.project import Project, skill_ref
+from specone.spec import (
+    AC,
+    ACCEPTANCE_CRITERIA,
+    SPEC_ID_MAX_LEN,
+    SPEC_ID_MIN_LEN,
+    SPEC_ID_RE,
+    STATUSES,
+    Spec,
+    SpecLoadError,
+    load_specs,
+    relative,
+    root_id,
+    select,
+)
+
+Severity = Literal["error", "warning"]
+
+SCHEMA = "specone.validate/1"
+# Pipeline order for `--from-state` (CLI-TRACE-AC03); the same order as CLI-STATE.
+PIPELINE = (
+    "draft",
+    "po_review",
+    "approved",
+    "planned",
+    "implementing",
+    "reviewing",
+    "verifying",
+    "done",
+)
+FROM_STATES = PIPELINE[1:]
+REQUIRED_FIELDS = ("id", "title", "status", "owner")
+REQUIRED_SECTIONS = ("Purpose", "Acceptance criteria", "Constraints and non-goals")
+OPEN_QUESTIONS = "open questions"
+GWT_KEYWORDS = ("given", "when", "then")
+
+_LIST_MARKER_RE = re.compile(r"^(?:[-*+]|\d+[.)])\s+")
+_EMPHASIS_RE = re.compile(r"^(?:\*\*|__)")
+_KEYWORD_RE = re.compile(r"^(given|when|then|and|but)(?![A-Za-z0-9])", re.IGNORECASE)
+_OPEN_BOX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[ \]")
+
+
+@dataclass(frozen=True)
+class Issue:
+    """One problem found by a check.
+
+    Attributes:
+        severity: `error` or `warning`.
+        code: The issue code, such as `unknown_spec`.
+        spec_id: The spec the issue belongs to, or None.
+        file: The POSIX path relative to the project root, or None.
+        line: The 1-based line, or None when there is no single line.
+        message: What is wrong.
+        hint: What to change.
+    """
+
+    severity: Severity
+    code: str
+    spec_id: str | None
+    file: str | None
+    line: int | None
+    message: str
+    hint: str
+
+    def to_dict(self) -> dict[str, Any]:
+        """Converts the issue to its JSON form.
+
+        Returns:
+            The fields in declaration order.
+        """
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class CheckContext:
+    """What a check gets to work on.
+
+    Attributes:
+        project: The project.
+        specs: Every loaded spec, for rules that span specs.
+        selected: The specs being reported on.
+        selected_ids: The ID arguments ([] means all).
+        require_tests: Whether `--require-tests` was given.
+        failures: Every spec file that could not be loaded (already reported
+            as `read_error`), so checks can avoid follow-on issues.
+        from_state: With `--require-tests --from-state <state>`, the first
+            pipeline state whose specs need tests (CLI-TRACE-AC03); None for all.
+    """
+
+    project: Project
+    specs: list[Spec]
+    selected: list[Spec]
+    selected_ids: list[str]
+    require_tests: bool
+    failures: list[SpecLoadError] = dataclasses.field(default_factory=list)
+    from_state: str | None = None
+
+
+Check = Callable[[CheckContext], Iterable[Issue]]
+
+_CHECKS: list[Check] = []
+
+
+def register_check(fn: Check) -> Check:
+    """Adds a check that `validate` runs after the built-in checks.
+
+    Adding the same function twice has no effect. Usable as a decorator.
+
+    Args:
+        fn: The check.
+
+    Returns:
+        The same function.
+    """
+    if fn not in _CHECKS:
+        _CHECKS.append(fn)
+    return fn
+
+
+def _error(spec: Spec, code: str, line: int | None, message: str, hint: str) -> Issue:
+    """Builds an error issue for a spec file.
+
+    Args:
+        spec: The spec.
+        code: The issue code.
+        line: The 1-based line, or None.
+        message: What is wrong.
+        hint: What to change.
+
+    Returns:
+        The issue.
+    """
+    return Issue("error", code, spec.id, spec.rel_path, line, message, hint)
+
+
+def _check_frontmatter(spec: Spec) -> list[Issue]:
+    """Checks front matter, required fields, ID, folder and status (AC01).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The issues found.
+    """
+    if spec.frontmatter_error is not None:
+        err = spec.frontmatter_error
+        return [
+            _error(
+                spec,
+                "frontmatter_syntax",
+                err.line,
+                f"front matter: {err.message}",
+                "Use only `key: value`, `key: [a, b]` or `key:` with `- item` lines (D0008).",
+            )
+        ]
+    front = spec.frontmatter
+    if front is None:
+        return [
+            _error(
+                spec,
+                "frontmatter_missing",
+                1,
+                "spec has no front matter",
+                "Start the file with a `---` block holding id, title, status and owner.",
+            )
+        ]
+    issues: list[Issue] = []
+    for field in REQUIRED_FIELDS:
+        if front.values.get(field) in (None, "", []):
+            issues.append(
+                _error(
+                    spec,
+                    "field_missing",
+                    front.end_line,
+                    f"front matter field `{field}` is missing or empty",
+                    f"Add `{field}: <value>` to the front matter.",
+                )
+            )
+    spec_id = front.values.get("id")
+    if spec_id not in (None, "", []):
+        id_line = front.lines.get("id")
+        if not _valid_id(spec_id):
+            issues.append(
+                _error(
+                    spec,
+                    "id_format",
+                    id_line,
+                    f"invalid spec id {spec_id!r}",
+                    "Use uppercase words joined by hyphens, 2 to 40 characters, with an "
+                    "optional `.<number>` suffix, such as `LOGIN` or `CLI-VALIDATE.2` (D0010).",
+                )
+            )
+        elif isinstance(spec_id, str) and spec.folder != spec_id.lower():
+            issues.append(
+                _error(
+                    spec,
+                    "folder_name",
+                    id_line,
+                    f"folder `{spec.folder}` does not match id {spec_id}",
+                    f"Rename the folder to `{spec_id.lower()}`.",
+                )
+            )
+    test = front.values.get("test")
+    if "test" in front.values and not (isinstance(test, str) and test.strip()):
+        issues.append(
+            _error(
+                spec,
+                "test_invalid",
+                front.lines.get("test"),
+                "front matter field `test` must be one test command",
+                'Write `test: "<command>"`, or remove the line to use the app\'s test command.',
+            )
+        )
+    status = front.values.get("status")
+    if status not in (None, "", []) and status not in STATUSES:
+        issues.append(
+            _error(
+                spec,
+                "status_invalid",
+                front.lines.get("status"),
+                f"invalid status {status!r}",
+                "Use one of: " + ", ".join(STATUSES) + ".",
+            )
+        )
+    return issues
+
+
+def _valid_id(value: object) -> bool:
+    """Tells whether a front matter `id` value is a valid spec ID.
+
+    Args:
+        value: The front matter value.
+
+    Returns:
+        True for a string matching `SPEC_ID_RE` whose root part has 2 to 40
+        characters.
+    """
+    if not isinstance(value, str) or not SPEC_ID_RE.match(value):
+        return False
+    return SPEC_ID_MIN_LEN <= len(root_id(value)) <= SPEC_ID_MAX_LEN
+
+
+def _check_sections(spec: Spec) -> list[Issue]:
+    """Checks that the required sections exist (AC01).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        One issue per missing section.
+    """
+    return [
+        _error(
+            spec,
+            "section_missing",
+            None,
+            f"section `## {name}` is missing",
+            f"Add a `## {name}` section.",
+        )
+        for name in REQUIRED_SECTIONS
+        if name.lower() not in spec.sections
+    ]
+
+
+def _check_acs_present(spec: Spec) -> list[Issue]:
+    """Checks that the Acceptance criteria section has at least one AC (AC01).
+
+    A spec with no AC could otherwise be approved and built with nothing to
+    prove.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        One issue when the section of a spec that is not `deprecated` has no
+        `### ` heading, else none.
+    """
+    if spec.acs or spec.status == "deprecated":
+        return []  # a deprecated spec (all ACs retired) is never built
+    prefix = spec.root_id if _valid_id(spec.id) else "<ID>"
+    return [
+        _error(
+            spec,
+            "acs_missing",
+            spec.sections[ACCEPTANCE_CRITERIA].line,
+            "the Acceptance criteria section has no AC",
+            f"Add at least one `### {prefix}-AC01: <title>` with Given, When and Then.",
+        )
+    ]
+
+
+def _check_ac_headings(spec: Spec) -> list[Issue]:
+    """Checks AC headings and their prefixes (AC02).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        One issue per bad heading.
+    """
+    issues: list[Issue] = []
+    expected = spec.root_id if _valid_id(spec.id) else None
+    for ac in spec.acs:
+        if ac.id is None:
+            issues.append(
+                _error(
+                    spec,
+                    "ac_heading",
+                    ac.line,
+                    f"heading `### {ac.title}` in Acceptance criteria does not match "
+                    "`<ID>-AC<nn>: <title>`",
+                    f"Write the heading as `### {expected or '<ID>'}-AC<nn>: <title>`.",
+                )
+            )
+        elif expected is not None and ac.id.rsplit("-AC", 1)[0] != expected:
+            issues.append(
+                _error(
+                    spec,
+                    "ac_prefix",
+                    ac.line,
+                    f"{ac.id} does not start with the spec root ID {expected}",
+                    f"Rename it to `{expected}-AC<nn>`.",
+                )
+            )
+    return issues
+
+
+def _gwt_keywords(ac: AC) -> set[str]:
+    """Finds the Given, When and Then keywords in an AC body (AC03).
+
+    Each line loses its whitespace, one list marker and leading bold markers;
+    And and But lines count as the previous keyword.
+
+    Args:
+        ac: The AC.
+
+    Returns:
+        The keywords found, lower-cased.
+    """
+    found: set[str] = set()
+    previous: str | None = None
+    for _, line in ac.body:
+        text = _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+        match = _KEYWORD_RE.match(text)
+        if not match:
+            continue
+        keyword = match.group(1).lower()
+        if keyword in ("and", "but"):
+            if previous is None:
+                continue
+            keyword = previous
+        found.add(keyword)
+        previous = keyword
+    return found
+
+
+def _check_gwt(spec: Spec) -> list[Issue]:
+    """Checks that every AC has Given, When and Then lines (AC03).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        One issue per AC that lacks a keyword.
+    """
+    issues: list[Issue] = []
+    for ac in spec.acs:
+        if ac.id is None:
+            continue
+        found = _gwt_keywords(ac)
+        missing = [word.capitalize() for word in GWT_KEYWORDS if word not in found]
+        if missing:
+            issues.append(
+                _error(
+                    spec,
+                    "gwt_missing",
+                    ac.line,
+                    f"{ac.id} has no " + ", ".join(missing) + " line",
+                    "Add " + ", ".join(f"a line starting with {w}" for w in missing) + ".",
+                )
+            )
+    return issues
+
+
+_PLACEHOLDER_GWT_RE = re.compile(r"^(given|when|then|and|but)\W*\.\.\.\W*$", re.IGNORECASE)
+_PLACEHOLDER_REQUIREMENT = "when ..., the system shall ..."
+
+
+def _check_placeholders(spec: Spec) -> list[Issue]:
+    """Reports text left over from the `specone new` template.
+
+    An AC titled `<short title>`, a Given/When/Then line that is only `...`
+    and the sample requirement `When ..., the system shall ...` are not real
+    content, so such a spec must not pass validation (or be approved).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        One error per placeholder line.
+    """
+    found: list[tuple[int, str]] = []
+    for ac in spec.acs:
+        if "<short title>" in ac.title:
+            found.append((ac.line, f"{ac.id or 'AC'} still has the title `<short title>`"))
+        for number, line in ac.body:
+            text = _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+            if _PLACEHOLDER_GWT_RE.match(text.replace("**", "")):
+                found.append((number, f"{ac.id or 'AC'} has a template line: {line.strip()}"))
+    section = spec.sections.get("requirements")
+    for number, line in section.lines if section is not None else ():
+        text = _LIST_MARKER_RE.sub("", line.strip(), count=1).lower()
+        if text == _PLACEHOLDER_REQUIREMENT:
+            found.append((number, f"Requirements still has the template line: {line.strip()}"))
+    return [
+        _error(
+            spec,
+            "placeholder_text",
+            number,
+            message,
+            "Replace the template text from `specone new` with the real AC or requirement.",
+        )
+        for number, message in found
+    ]
+
+
+def _check_open_questions(spec: Spec) -> list[Issue]:
+    """Reports unchecked boxes under Open questions (AC04).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        Errors for an active spec, warnings for a draft, nothing otherwise.
+    """
+    section = spec.sections.get(OPEN_QUESTIONS)
+    severity: Severity
+    if spec.status == "active":
+        severity = "error"
+    elif spec.status == "draft":
+        severity = "warning"
+    else:
+        return []
+    if section is None:
+        return []
+    return [
+        Issue(
+            severity,
+            "open_question",
+            spec.id,
+            spec.rel_path,
+            number,
+            f"open question: {line.strip()}",
+            "Answer the question and tick it (`- [x]`), or remove it.",
+        )
+        for number, line in section.lines
+        if _OPEN_BOX_RE.match(line)
+    ]
+
+
+def _check_duplicates(specs: list[Spec], selected: list[Spec]) -> list[Issue]:
+    """Reports AC IDs used more than once, across all specs (AC02).
+
+    Args:
+        specs: Every loaded spec.
+        selected: The specs being reported on.
+
+    Returns:
+        One issue per duplicate ID that has a location in a selected spec.
+    """
+    locations: dict[str, list[tuple[Spec, int]]] = {}
+    for spec in specs:
+        for ac in spec.acs:
+            if ac.id is not None:
+                locations.setdefault(ac.id, []).append((spec, ac.line))
+    chosen = {id(spec) for spec in selected}
+    issues: list[Issue] = []
+    for ac_id, places in locations.items():
+        if len(places) < 2 or not any(id(spec) in chosen for spec, _ in places):
+            continue
+        first, first_line = places[0]
+        where = ", ".join(f"{spec.rel_path}:{line}" for spec, line in places)
+        issues.append(
+            _error(
+                first,
+                "ac_duplicate",
+                first_line,
+                f"{ac_id} is used {len(places)} times: {where}",
+                "Give each AC a unique ID; never reuse an AC number.",
+            )
+        )
+    return issues
+
+
+def _read_error(failure: SpecLoadError) -> Issue:
+    """Builds the issue for a spec that could not be read (AC05).
+
+    Args:
+        failure: The load failure.
+
+    Returns:
+        The issue.
+    """
+    return Issue(
+        "error",
+        "read_error",
+        None,
+        failure.rel_path,
+        None,
+        f"cannot read spec: {failure.message}",
+        "Save the file as UTF-8 and make sure it is readable.",
+    )
+
+
+def _sort_key(issue: Issue) -> tuple[str, int, str, str]:
+    """Returns the sort key of an issue.
+
+    Args:
+        issue: The issue.
+
+    Returns:
+        (file, line, code, message), with "" and 0 for missing values.
+    """
+    return (issue.file or "", issue.line or 0, issue.code, issue.message)
+
+
+def validate(
+    project: Project,
+    ids: Sequence[str],
+    *,
+    require_tests: bool = False,
+    from_state: str | None = None,
+) -> tuple[list[Issue], int]:
+    """Runs every check on the project's specs.
+
+    Args:
+        project: The project.
+        ids: The ID arguments; empty checks every spec.
+        require_tests: Whether `--require-tests` was given.
+        from_state: The `--from-state` value, or None.
+
+    Returns:
+        The issues, sorted by file, line, code and message, and the number of
+        specs checked (selected specs plus selected files that failed to load).
+    """
+    specs, failures = load_specs(project)
+    selected, selected_failures, unknown = select(specs, failures, ids)
+    issues: list[Issue] = []
+    if not specs and not failures:
+        issues.append(
+            Issue(
+                "warning",
+                "no_specs",
+                None,
+                relative(project.specs_dir, project.root),
+                None,
+                "no specs found",
+                'Create one with `specone new <ID> --title "<title>"` '
+                f"(or {skill_ref(project, 'spec')}), "
+                "or fix `specs_dir` in .specone/config.toml.",
+            )
+        )
+    issues.extend(_read_error(failure) for failure in selected_failures)
+    for spec in selected:
+        issues.extend(_check_frontmatter(spec))
+        issues.extend(_check_sections(spec))
+        if ACCEPTANCE_CRITERIA in spec.sections:
+            issues.extend(_check_acs_present(spec))
+            issues.extend(_check_ac_headings(spec))
+            issues.extend(_check_gwt(spec))
+        issues.extend(_check_placeholders(spec))
+        issues.extend(_check_open_questions(spec))
+    issues.extend(_check_duplicates(specs, selected))
+    known_ids = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
+    issues.extend(
+        Issue(
+            "error",
+            "unknown_spec",
+            arg,
+            None,
+            None,
+            f"unknown spec: {arg}; known IDs: {known_ids}",
+            "Use a spec ID or folder name from `specs_dir`.",
+        )
+        for arg in unknown
+    )
+    context = CheckContext(
+        project, specs, selected, list(ids), require_tests, list(failures), from_state
+    )
+    for check in list(_CHECKS):
+        issues.extend(check(context))
+    # A check may raise an issue to an error that another check reports as a
+    # warning (CLI-APPROVE-AC03 untested_ac); report it once, as the error.
+    errors = {(i.code, i.file, i.line) for i in issues if i.severity == "error"}
+    issues = [i for i in issues if i.severity == "error" or (i.code, i.file, i.line) not in errors]
+    issues.sort(key=_sort_key)
+    return issues, len(selected) + len(selected_failures)
+
+
+def _text_report(issues: list[Issue], counts: dict[str, int]) -> str:
+    """Formats the report for people.
+
+    Args:
+        issues: The sorted issues.
+        counts: The `counts` payload field.
+
+    Returns:
+        One `file:line: severity code: message` line per issue with its hint,
+        then a summary line.
+    """
+    lines: list[str] = []
+    for issue in issues:
+        where = issue.file or issue.spec_id or "specone"
+        if issue.line is not None:
+            where = f"{where}:{issue.line}"
+        lines.append(f"{where}: {issue.severity} {issue.code}: {issue.message}")
+        lines.append(f"  hint: {issue.hint}")
+    lines.append(
+        f"{counts['errors']} error(s), {counts['warnings']} warning(s) in {counts['specs']} spec(s)"
+    )
+    return "\n".join(lines)
+
+
+def register(subparsers: Subparsers) -> None:
+    """Registers `specone validate [ids...] [--require-tests]`.
+
+    Args:
+        subparsers: The top-level subparsers object.
+    """
+    parser = add_command(subparsers, "validate", "check spec format")
+    parser.add_argument("ids", nargs="*", metavar="ID", help="spec IDs or folder names")
+    parser.add_argument(
+        "--require-tests",
+        action="store_true",
+        help="report acceptance criteria without tests as errors",
+    )
+    parser.add_argument(
+        "--from-state",
+        choices=FROM_STATES,
+        default=None,
+        help="with --require-tests: errors only for specs in this state or later "
+        "(for CI while draft specs exist)",
+    )
+    parser.set_defaults(run=run)
+
+
+def run(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone validate`.
+
+    Args:
+        args: Parsed arguments (`ids`, `require_tests`).
+        project: The project.
+
+    Returns:
+        The `specone.validate/1` result; exit 1 when any error was found.
+    """
+    if args.from_state is not None and not args.require_tests:
+        raise UsageError("--from-state needs --require-tests")
+    issues, checked = validate(
+        project,
+        list(args.ids),
+        require_tests=bool(args.require_tests),
+        from_state=args.from_state,
+    )
+    errors = sum(1 for issue in issues if issue.severity == "error")
+    counts = {"errors": errors, "warnings": len(issues) - errors, "specs": checked}
+    data: dict[str, Any] = {"issues": [issue.to_dict() for issue in issues], "counts": counts}
+    return Result(SCHEMA, data, 1 if errors else 0, _text_report(issues, counts))

@@ -1,0 +1,1411 @@
+"""Workflow commands `new`, `lane`, `testrun` and their guards (spec: CLI-WORKFLOW).
+
+Adds `specone new` (AC01), `specone lane` (AC02) and `specone testrun` (AC04), and
+registers three state guards: the plan guard and the done guard (AC03) and the
+red-before-green guard (AC05). Also holds small helpers later modules reuse:
+`load_design`, `app_for`, `config_int`, `git` and `changed_acs`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import getpass
+import os
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import IO, Any, cast
+
+from specone import secrets
+from specone.approve import ac_hash
+from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.project import Project
+from specone.secrets import read_text_bounded
+from specone.spec import (
+    SPEC_ID_MAX_LEN,
+    SPEC_ID_MIN_LEN,
+    SPEC_ID_RE,
+    Spec,
+    load_specs,
+    relative,
+    root_id,
+)
+from specone.state import (
+    Move,
+    Refusal,
+    StateData,
+    apply_move,
+    create_state,
+    find_spec,
+    load_state,
+    now_iso,
+    register_guard,
+    state_path,
+    update_state,
+)
+from specone.tools import not_feature_file
+from specone.trace import find_ac_refs
+from specone.validate import validate
+
+SPEC_TEMPLATE = """---
+id: {{ID}}
+title: {{TITLE}}
+status: draft
+owner: {{OWNER}}
+app: {{APP}}
+code: []
+tests: []
+depends_on: []
+last_reviewed: {{DATE}}
+---
+
+# {{TITLE}}
+
+## Purpose
+
+<!-- Who needs this, what changes for them, and why it matters. One paragraph
+     that a developer new to the project understands. Plain words, short
+     sentences (D0024). -->
+
+## Users and scenarios
+
+<!-- Who uses it and the main situations, in plain language. -->
+
+-
+
+## Requirements
+
+<!-- One per line: "When <trigger>, the system shall <response>." -->
+
+- When ..., the system shall ...
+
+## Acceptance criteria
+
+<!-- One "###" heading per AC: "### {{ID}}-AC01: <short title>", then
+     Given, When and Then lines. AC IDs are never reused or renumbered once approved (D0010).
+     Every AC must be testable and is covered by at least one test that
+     mentions its ID. -->
+
+### {{ID}}-AC01: <short title>
+
+- **Given** ...
+- **When** ...
+- **Then** ...
+
+## Constraints and non-goals
+
+<!-- Limits the solution must respect, and what this spec deliberately does not cover. -->
+
+-
+
+## Glossary
+
+<!-- Optional. Domain terms a new developer would not know, one line each. -->
+
+## Open questions
+
+<!-- "- [ ] question" while open, "- [x] question: answer" once resolved.
+     A spec cannot be approved while questions are open. -->
+
+## History
+
+- {{DATE}}: Created.
+"""
+
+QUICK_DEFAULTS = {"max_acs": 2, "max_apps": 1, "max_files": 3}
+DEFAULT_TIMEOUT_S = 900
+OUTPUT_TAIL_CHARS = 4000
+OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
+OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
+PHASES = ("red", "green", "verify")
+QUICK_STATES = ("draft", "po_review", "approved", "planned")
+TASK_RE = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(?:(\d+(?:\.\d+)*)\s+)?(.*\S)\s*$")
+_HEADING_RE = re.compile(r"^##(?!#)\s+(.*?)\s*$")
+_SEPARATOR_RE = re.compile(r"^[\s|:-]+$")
+
+
+@dataclass(frozen=True)
+class Task:
+    """One checkbox line under `## Tasks` in `design.md`.
+
+    Attributes:
+        id: The task number such as `1.2`, or None.
+        text: The task text after the number.
+        done: Whether the box is checked.
+        line: The 1-based line in `design.md`.
+        covers: The AC IDs the line mentions.
+    """
+
+    id: str | None
+    text: str
+    done: bool
+    line: int
+    covers: list[str]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Returns the task as a JSON object.
+
+        Returns:
+            The fields as a dict.
+        """
+        return {
+            "id": self.id,
+            "text": self.text,
+            "done": self.done,
+            "line": self.line,
+            "covers": list(self.covers),
+        }
+
+
+@dataclass(frozen=True)
+class Design:
+    """The parts of a `design.md` specone reads.
+
+    Attributes:
+        path: The absolute path.
+        rel_path: The POSIX path relative to the project root.
+        tasks: The checkbox lines under `## Tasks`.
+        tasks_text: The lines of `## Tasks`, up to the next `## ` heading.
+        files: The `## Files to change` rows: (path, AC IDs).
+    """
+
+    path: Path
+    rel_path: str
+    tasks: list[Task]
+    tasks_text: str
+    files: list[tuple[str, list[str]]]
+
+    @property
+    def done(self) -> int:
+        """The number of checked tasks."""
+        return sum(1 for task in self.tasks if task.done)
+
+    @property
+    def total(self) -> int:
+        """The number of tasks."""
+        return len(self.tasks)
+
+    def next_task(self) -> Task | None:
+        """Returns the first task that is not done.
+
+        Returns:
+            The task, or None when every task is done.
+        """
+        return next((task for task in self.tasks if not task.done), None)
+
+
+def _sections(lines: list[str]) -> dict[str, list[tuple[int, str]]]:
+    """Splits markdown lines into `## ` sections.
+
+    Args:
+        lines: The file lines.
+
+    Returns:
+        Lower-cased heading to its (1-based line, text) pairs.
+    """
+    sections: dict[str, list[tuple[int, str]]] = {}
+    current: list[tuple[int, str]] | None = None
+    for number, line in enumerate(lines, start=1):
+        match = _HEADING_RE.match(line)
+        if match:
+            current = sections.setdefault(match.group(1).lower(), [])
+            continue
+        if current is not None:
+            current.append((number, line))
+    return sections
+
+
+def _file_rows(body: list[tuple[int, str]]) -> list[tuple[str, list[str]]]:
+    """Reads the rows of the `## Files to change` table.
+
+    Args:
+        body: The section lines.
+
+    Returns:
+        (path, AC IDs) per data row; header and separator rows are skipped.
+    """
+    rows: list[tuple[str, list[str]]] = []
+    for _, line in body:
+        text = line.strip()
+        if not text.startswith("|"):
+            continue
+        if _SEPARATOR_RE.match(text):
+            if rows:
+                rows.pop()  # the row before a separator is the header
+            continue
+        cells = [cell.strip() for cell in text.strip("|").split("|")]
+        rows.append((cells[0].replace("`", ""), find_ac_refs(cells[-1])))
+    return rows
+
+
+def load_design(spec: Spec) -> Design | None:
+    """Reads the `design.md` next to a spec.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The design, or None when the file does not exist.
+
+    Raises:
+        SpeconeError: When the file exists but cannot be read.
+    """
+    path = spec.path.parent / "design.md"
+    rel_path = str(Path(spec.rel_path).parent.as_posix()) + "/design.md"
+    try:
+        text = read_text_bounded(path)
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeDecodeError) as err:
+        raise SpeconeError(f"{rel_path}: cannot read it: {err}") from err
+    sections = _sections(text.splitlines())
+    task_lines = sections.get("tasks", [])
+    tasks: list[Task] = []
+    for number, line in task_lines:
+        match = TASK_RE.match(line)
+        if match:
+            tasks.append(
+                Task(
+                    match.group(2),
+                    match.group(3),
+                    match.group(1) != " ",
+                    number,
+                    list(dict.fromkeys(find_ac_refs(line))),  # once each (CLI-CONTEXT-AC05)
+                )
+            )
+    return Design(
+        path=path,
+        rel_path=rel_path,
+        tasks=tasks,
+        tasks_text="\n".join(line for _, line in task_lines),
+        files=_file_rows(sections.get("files to change", [])),
+    )
+
+
+TASK_TRAILER_RE = re.compile(r"^Task:\s*(\S+)\s*$")
+
+
+def committed_tasks(project: Project, spec: Spec) -> set[str]:
+    """Lists the plan tasks that have a commit on the branch (recheck round 3).
+
+    A task commit has a Conventional Commits subject with the scope `(<ID>)`
+    and a `Task: <n>` trailer (docs/spec-format.md). Only commits since the
+    merge base with `main` or `master` count, so an earlier build of the same
+    spec never marks a task of this one done.
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The task numbers; empty outside git.
+    """
+    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    if not head:
+        return set()
+    base = None
+    for name in ("main", "master"):
+        base = git(project.root, "merge-base", "HEAD", f"refs/heads/{name}")
+        if base:
+            break
+    if base == head:
+        return set()
+    rev = f"{base}..HEAD" if base else "HEAD"
+    out = secrets.git(project.root, "log", "-n", "2000", "--format=%B%x1e", rev)
+    subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
+    found: set[str] = set()
+    for body in os.fsdecode(out or b"").split("\x1e"):
+        lines = [line.strip() for line in body.strip().splitlines()]
+        if not lines or not subject_re.match(lines[0]):
+            continue
+        for line in lines[1:]:
+            match = TASK_TRAILER_RE.match(line)
+            if match:
+                found.add(match.group(1))
+    return found
+
+
+def with_committed_tasks(project: Project, spec: Spec, design: Design | None) -> Design | None:
+    """Marks a task done when the box is checked or its `Task: <n>` commit exists.
+
+    A resumed run then never redoes a committed task (recheck round 3).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        design: Its design, or None.
+
+    Returns:
+        The design with those tasks done, or None.
+    """
+    if design is None:
+        return None
+    done = committed_tasks(project, spec)
+    if not done:
+        return design
+    tasks = [replace(t, done=True) if t.id in done and not t.done else t for t in design.tasks]
+    return replace(design, tasks=tasks)
+
+
+def config_int(project: Project, section: str, key: str, default: int) -> int:
+    """Reads a whole number from the config.
+
+    Args:
+        project: The project.
+        section: The table name, for example `quick`.
+        key: The key in that table.
+        default: The value when the table or key is missing.
+
+    Returns:
+        The number.
+
+    Raises:
+        SpeconeError: When the value is not a whole number.
+    """
+    table = project.config.get(section)
+    if not isinstance(table, dict) or key not in table:
+        return default
+    value = table[key]
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise SpeconeError(f"[{section}] {key} in .specone/config.toml must be a whole number")
+    return value
+
+
+def app_for(project: Project, spec: Spec) -> dict[str, Any] | None:
+    """Finds the `[[apps]]` entry of a spec.
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The first app named by the spec's `app` field; with no `app` field and
+        exactly one app configured, that app; else None.
+    """
+    apps = (
+        [a for a in project.config.get("apps", []) if isinstance(a, dict)]
+        if isinstance(project.config.get("apps"), list)
+        else []
+    )
+    names = spec.list_field("app")
+    for name in names:
+        for app in apps:
+            if app.get("name") == name:
+                return cast(dict[str, Any], app)
+    if not names and len(apps) == 1:
+        return cast(dict[str, Any], apps[0])
+    return None
+
+
+def spec_test(spec: Spec) -> str | None:
+    """Returns the spec's own `test` command from its front matter (AC04).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The command, or None when `test` is missing, empty or not text.
+    """
+    value = spec.frontmatter.values.get("test") if spec.frontmatter else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def configured_tests(project: Project, spec: Spec) -> list[str]:
+    """Lists the test commands that count for red, green and verify (AC03, AC05).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The spec's `test`, then the app's `[[apps]].test`, with secret values
+        masked as in the recorded runs (AC04); empty when neither is set.
+    """
+    app = app_for(project, spec)
+    found = [spec_test(spec), app.get("test") if app else None]
+    out: list[str] = []
+    for item in found:
+        if isinstance(item, str) and item.strip():
+            masked = cast(str, secrets.mask_secret_values(item))
+            if masked not in out:
+                out.append(masked)
+    return out
+
+
+def _named(commands: list[str]) -> str:
+    """Names test commands for a message: `a` or `b`."""
+    return " or ".join(f"`{c}`" for c in commands)
+
+
+def git(root: Path, *args: str) -> str | None:
+    """Runs a git command.
+
+    Args:
+        root: The folder to run in.
+        *args: The git arguments.
+
+    Returns:
+        Stripped stdout, or None when git is missing, times out or fails.
+    """
+    out = secrets.git(root, *args)
+    return None if out is None else os.fsdecode(out).strip()
+
+
+def changed_acs(spec: Spec, state: StateData) -> list[str]:
+    """Lists the ACs added or changed since the last approval.
+
+    Args:
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        AC IDs whose hash differs from the approval's per-AC hash (or, with
+        no approval, from `previous_ac_hashes`); every AC when the spec was
+        never approved.
+    """
+    approval = state.get("approval")
+    stored = approval.get("ac_hashes") if isinstance(approval, dict) else None
+    if not isinstance(stored, dict):
+        # CLI-WORKFLOW-AC02: after a move to po_review, the cleared approval's hashes.
+        stored = state.get("previous_ac_hashes")
+    if not isinstance(stored, dict):
+        stored = {}
+    return [ac.id for ac in spec.acs if ac.id is not None and stored.get(ac.id) != ac_hash(ac)]
+
+
+# --- guards ------------------------------------------------------------------
+
+
+def plan_missing_acs(spec: Spec, design: Design) -> list[str]:
+    """Lists the spec's AC IDs that the `design.md` Tasks section never mentions.
+
+    The plan guard (AC03) and `specone context` (CLI-CONTEXT-AC05) both use it.
+
+    Args:
+        spec: The spec.
+        design: Its design.
+
+    Returns:
+        The missing AC IDs, in spec order.
+    """
+    mentioned = {ref for line in design.tasks_text.splitlines() for ref in find_ac_refs(line)}
+    return [ac.id for ac in spec.acs if ac.id is not None and ac.id not in mentioned]
+
+
+def entered_at(state: StateData, target: str) -> int:
+    """Returns the `move_index` from which runs count after entering a state.
+
+    Args:
+        state: The state data.
+        target: The state, for example `verifying`.
+
+    Returns:
+        One more than the index of the last history move into `target`
+        (0 when there is none).
+    """
+    start = 0
+    for index, item in enumerate(state.get("history", [])):
+        if item.get("to") == target:
+            start = index + 1
+    return start
+
+
+def unchanged_since(project: Project, spec: Spec, commit: object, head: str) -> bool:
+    """Tells whether only runtime files changed between a commit and HEAD (AC03).
+
+    A commit that touches only specone's own files, caches or `review.sarif`
+    (the files `findings scope` leaves out, CLI-FINDINGS-AC05) keeps a review
+    or verify run current (recheck round 3).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        commit: The recorded commit.
+        head: The current HEAD commit.
+
+    Returns:
+        True when `commit` is HEAD, or every file changed since is not a feature file.
+    """
+    if not isinstance(commit, str) or not commit:
+        return False
+    if commit == head:
+        return True
+    out = secrets.git(project.root, "diff", "--name-only", "-z", "--relative", commit, head)
+    if out is None:
+        return False
+    sarif = relative(spec.path.parent / "review.sarif", project.root)
+    names = [os.fsdecode(raw) for raw in out.split(b"\0") if raw]
+    return all(name == sarif or not_feature_file(name) for name in names)
+
+
+def _verify_commands(project: Project, spec: Spec) -> list[str]:
+    """The app's configured lint and typecheck commands (AC03)."""
+    app = app_for(project, spec)
+    found: list[str] = []
+    for key in ("lint", "typecheck"):
+        value = app.get(key) if app else None
+        if isinstance(value, str) and value.strip():
+            found.append(cast(str, secrets.mask_secret_values(value)))
+    return found
+
+
+def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]:
+    """Lists what the verify step still misses since the spec last entered `verifying`.
+
+    A passing `verify` run of a configured test command (the spec's or the
+    app's; any command when none is set), at HEAD or with only runtime files
+    changed since; a passing run of the app's `lint` and `typecheck` when set;
+    and the latest run of each command must have passed (AC03, recheck round 3).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        One short text per missing item; empty when verify passed.
+    """
+    start = entered_at(state, "verifying")
+    configured = configured_tests(project, spec)
+    runs = [
+        item
+        for item in state.get("runs", [])
+        if item.get("phase") == "verify"
+        and isinstance(item.get("move_index"), int)
+        and item["move_index"] >= start
+    ]
+    latest: dict[str, dict[str, Any]] = {}
+    for item in runs:
+        latest[str(item.get("command"))] = item
+    problems: list[str] = []
+    failed = [command for command, item in latest.items() if not item.get("matched")]
+    if failed:
+        problems.append(f"the last verify run of {_named(failed)} failed")
+    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    tests = [
+        item
+        for item in runs
+        if item.get("matched") and (not configured or item.get("command") in configured)
+    ]
+    if not tests:
+        message = "no passing verify run of the app's test command since entering verifying"
+        if configured:
+            message += f"; the verify run must use the configured test command {_named(configured)}"
+        problems.append(message)
+    elif (
+        head
+        and tests[-1].get("commit")
+        and not unchanged_since(project, spec, tests[-1].get("commit"), head)
+    ):
+        problems.append("the last passing verify run is not at the current HEAD commit")
+    for command in _verify_commands(project, spec):
+        if not any(item.get("matched") and item.get("command") == command for item in runs):
+            problems.append(f"no passing verify run of `{command}` since entering verifying")
+    return problems
+
+
+def verify_passed(project: Project, spec: Spec, state: StateData) -> bool:
+    """Tells whether the verify step passed (AC03); see `verify_problems`.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        True when nothing is missing.
+    """
+    return not verify_problems(project, spec, state)
+
+
+END_REVIEW_LENSES = ("spec-compliance", "security")
+
+
+def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
+    """Tells whether `review.sarif` records a review at the current HEAD (AC03).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        (True, "") when it does (any recorded review outside git), else
+        (False, why).
+    """
+    from specone.findings import load_last_review  # findings imports state guards
+
+    last = load_last_review(spec)
+    if last is None or "commit" not in last:  # task reviews alone are not the end review
+        return False, "no review recorded in review.sarif; run the review step"
+    from specone.findings import spec_sha256
+
+    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    # A commit of runtime files only (state, review.sarif, knowledge) keeps the
+    # review current, as `findings scope` reuses it (recheck round 3).
+    same_spec = last.get("spec_sha256") == spec_sha256(spec)
+
+    def current(commit: object) -> bool:
+        if commit == head:
+            return True
+        return head is not None and same_spec and unchanged_since(project, spec, commit, head)
+
+    if head and not current(last.get("commit")):
+        return False, "the last review is not at the current HEAD commit; run the review again"
+    lenses = last.get("lenses")
+    lenses = lenses if isinstance(lenses, dict) else {}
+    missing = [
+        lens
+        for lens in END_REVIEW_LENSES
+        if lens not in lenses or (head is not None and not current(lenses[lens]))
+    ]
+    if missing:
+        return False, (
+            f"the {' and '.join(missing)} review is not recorded at the current HEAD "
+            "commit; the end review runs both lenses"
+        )
+    return True, ""
+
+
+def _plan_guard(move: Move) -> list[Refusal]:
+    """Refuses full-lane moves to planned or implementing without a plan (AC03).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        A forceable `plan_missing` refusal, or nothing.
+    """
+    if move.state.get("lane") != "full" or move.to not in ("planned", "implementing"):
+        return []
+    design = load_design(move.spec)
+    if design is None:
+        return [Refusal("plan_missing", "design.md is missing", True)]
+    missing = plan_missing_acs(move.spec, design)
+    if missing:
+        return [
+            Refusal("plan_missing", f"design.md Tasks does not mention: {', '.join(missing)}", True)
+        ]
+    return []
+
+
+def _red_green_guard(move: Move) -> list[Refusal]:
+    """Refuses leaving implementing without red then green runs (AC05).
+
+    The green run must use the red run's command or the app's configured
+    `test` command, so `--cmd false` then `--cmd true` does not count.
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        A forceable `red_green_missing` refusal, or nothing.
+    """
+    if move.frm != "implementing" or move.to not in ("reviewing", "verifying"):
+        return []
+    start = 0
+    for index, item in enumerate(move.state.get("history", [])):
+        if item.get("to") == "implementing" and item.get("from") != "blocked":
+            start = index + 1
+    configured = configured_tests(move.project, move.spec)
+    red_commands: set[str] = set()
+    green_other = False
+    red_other = False
+    for item in move.state.get("runs", []):
+        index = item.get("move_index")
+        if not isinstance(index, int) or index < start or not item.get("matched"):
+            continue
+        if item.get("phase") == "red":
+            if configured and item.get("command") not in configured:
+                red_other = True  # AC05: with a configured test, only its red run counts
+                continue
+            red_commands.add(str(item.get("command")))
+        elif item.get("phase") == "green" and red_commands:
+            command = str(item.get("command"))
+            if command in red_commands or command in configured:
+                return []
+            green_other = True
+    message = "record a failing red run, then a passing green run, since entering implementing"
+    if red_other:
+        message += f"; the red run must use the configured test command {_named(configured)}"
+    if green_other:
+        message += (
+            "; the green run must use the same command as the red run or the app's "
+            "configured test command"
+        )
+    return [Refusal("red_green_missing", message, True)]
+
+
+def _done_guard(move: Move) -> list[Refusal]:
+    """Refuses `done` until the spec is tested, verified and reviewed (AC03).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        Forceable `done_validate`, `done_verify_missing` and
+        `done_review_missing` refusals, or nothing.
+    """
+    if move.to != "done":
+        return []
+    spec_id = cast(str, move.spec.id)
+    refusals: list[Refusal] = []
+    issues, _count = validate(move.project, [spec_id], require_tests=True)
+    errors = [
+        i
+        for i in issues
+        if i.severity == "error" and (i.spec_id == spec_id or i.file == move.spec.rel_path)
+    ]
+    if errors:
+        codes = ", ".join(sorted({i.code for i in errors}))
+        refusals.append(
+            Refusal("done_validate", f"{len(errors)} validation error(s): {codes}", True)
+        )
+    problems = verify_problems(move.project, move.spec, move.state)
+    if problems:
+        message = "; ".join(problems) + f"; run `specone testrun {spec_id} --phase verify`"
+        refusals.append(Refusal("done_verify_missing", message, True))
+    reviewed, why = review_at_head(move.project, move.spec)
+    if not reviewed:
+        refusals.append(Refusal("done_review_missing", why, True))
+    return refusals
+
+
+register_guard(_plan_guard)
+register_guard(_red_green_guard)
+register_guard(_done_guard)
+
+
+# --- commands ----------------------------------------------------------------
+
+
+def _timeout(value: str) -> int:
+    """Parses `--timeout`.
+
+    Args:
+        value: The argument.
+
+    Returns:
+        The number of seconds.
+
+    Raises:
+        argparse.ArgumentTypeError: When it is not a positive whole number.
+    """
+    if not re.fullmatch(r"\d+", value) or int(value) <= 0:
+        raise argparse.ArgumentTypeError("--timeout must be a whole number of seconds above 0")
+    return int(value)
+
+
+def _count(value: str) -> int:
+    """Parses `--estimated-files`.
+
+    Args:
+        value: The argument.
+
+    Returns:
+        The number.
+
+    Raises:
+        argparse.ArgumentTypeError: When it is not a whole number >= 0.
+    """
+    if not re.fullmatch(r"\d+", value):
+        raise argparse.ArgumentTypeError("--estimated-files must be a whole number >= 0")
+    return int(value)
+
+
+SIZE_DEFAULTS = {"max_acs": 7, "max_estimated_files": 15, "max_apps": 1}
+
+
+def exceeded_size(
+    project: Project, spec: Spec, estimated_files: int | None
+) -> list[dict[str, Any]]:
+    """Compares a spec with the `[size]` limits (AC07); never a refusal.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        estimated_files: The caller's file estimate, or None to skip that limit.
+
+    Returns:
+        `{limit, max, actual}` for each exceeded limit, in the order
+        `size.max_acs`, `size.max_apps`, `size.max_estimated_files`.
+    """
+    checks: list[tuple[str, int]] = [
+        ("max_acs", sum(1 for ac in spec.acs if ac.id is not None)),
+        ("max_apps", len(spec.list_field("app"))),
+    ]
+    if estimated_files is not None:
+        checks.append(("max_estimated_files", estimated_files))
+    found: list[dict[str, Any]] = []
+    for key, actual in checks:
+        most = config_int(project, "size", key, SIZE_DEFAULTS[key])
+        if actual > most:
+            found.append({"limit": f"size.{key}", "max": most, "actual": actual})
+    return found
+
+
+def register(subparsers: Subparsers) -> None:
+    """Registers `specone new`, `specone lane` and `specone testrun`.
+
+    Args:
+        subparsers: The top-level subparsers object.
+    """
+    new = add_command(subparsers, "new", "create a spec from the template")
+    new.add_argument("id", help="new spec ID: upper-case words joined by '-', for example PWRESET")
+    new.add_argument("--title", required=True, help="the spec title (`-` reads stdin)")
+    new.add_argument(
+        "--owner", default=None, help="owner (default: git config user.name, else the OS user)"
+    )
+    new.add_argument("--app", default=None, help="app name for the `app` field")
+    new.set_defaults(run=run_new)
+    lane = add_command(subparsers, "lane", "put a spec in the quick or full lane")
+    lane.add_argument("id", help="spec ID or folder name")
+    lane.add_argument("lane", choices=("quick", "full"), help="the lane")
+    lane.add_argument("--by", default="specone", help="who changes it (default: specone)")
+    lane.add_argument(
+        "--check",
+        action="store_true",
+        help="quick only: report the quick-lane limits with changed files; change nothing",
+    )
+    lane.add_argument(
+        "--estimated-files",
+        type=_count,
+        default=None,
+        metavar="N",
+        help="estimated files to change, compared with size.max_estimated_files "
+        "and, for the quick lane, quick.max_files",
+    )
+    lane.set_defaults(run=run_lane)
+    testrun = add_command(subparsers, "testrun", "run the tests and record the result")
+    testrun.add_argument("id", help="spec ID or folder name")
+    testrun.add_argument("--phase", required=True, choices=PHASES, help="red, green or verify")
+    testrun.add_argument("--cmd", default=None, help="command to run instead of [[apps]].test")
+    testrun.add_argument(
+        "--timeout",
+        type=_timeout,
+        default=DEFAULT_TIMEOUT_S,
+        help=f"seconds before the run is stopped (default {DEFAULT_TIMEOUT_S})",
+    )
+    testrun.set_defaults(run=run_testrun)
+
+
+def run_new(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone new` (AC01).
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.new/1` result.
+
+    Raises:
+        UsageError: For an empty or multi-line title.
+        SpeconeError: For an ID that breaks D0010 or already exists.
+    """
+    spec_id: str = args.id
+    title: str = args.title.strip()
+    if not title or "\n" in title:
+        raise UsageError("--title must be one non-empty line")
+    if not SPEC_ID_RE.match(spec_id) or not (
+        SPEC_ID_MIN_LEN <= len(root_id(spec_id)) <= SPEC_ID_MAX_LEN
+    ):
+        raise SpeconeError(
+            f"invalid spec id {spec_id!r}: use upper-case words joined by '-', "
+            f"{SPEC_ID_MIN_LEN} to {SPEC_ID_MAX_LEN} characters, for example PWRESET"
+        )
+    folder = project.specs_dir / spec_id.lower()
+    specs, _failures = load_specs(project)
+    if folder.exists() or any(s.id == spec_id for s in specs):
+        raise SpeconeError(
+            f"spec {spec_id} already exists; run `specone next {spec_id}` or choose another ID"
+        )
+    if state_path(project, spec_id).exists():
+        raise SpeconeError(f"a state file for {spec_id} already exists")
+    owner = args.owner or _user(project.root)
+    app = args.app
+    apps = project.config.get("apps")
+    named = [a.get("name") for a in apps if isinstance(a, dict)] if isinstance(apps, list) else []
+    note = ""
+    if app is None:
+        app = named[0] if len(named) == 1 and isinstance(named[0], str) else ""
+        if len(named) > 1:
+            note = (
+                f"\nnote: this project has several apps ({', '.join(map(str, named))}); "
+                "set `app:` in the spec (or pass --app), else no app knowledge is loaded"
+            )
+    # An AC ID uses the spec ID without its `.<n>` suffix (D0010, recheck round 3).
+    text = SPEC_TEMPLATE.replace("{{ID}}-AC", root_id(spec_id) + "-AC")
+    for key, value in (
+        ("ID", spec_id),
+        ("TITLE", title),
+        ("OWNER", owner),
+        ("APP", app),
+        ("DATE", datetime.now(UTC).strftime("%Y-%m-%d")),
+    ):
+        text = text.replace("{{" + key + "}}", value)
+    path = folder / "spec.md"
+    folder.mkdir(parents=True)
+    try:
+        path.write_text(text, encoding="utf-8")
+        create_state(project, spec_id, by=owner)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            path.unlink()
+            folder.rmdir()
+        raise
+    data = {
+        "id": spec_id,
+        "file": relative(path, project.root),
+        "state_file": relative(state_path(project, spec_id), project.root),
+        "state": "draft",
+        "lane": "full",
+    }
+    text = f"created {data['file']} (draft, full lane)"
+    text += note or (
+        f"\nnext: fill in the ACs, then `specone state set {spec_id} po_review --by <name>`"
+    )
+    return Result("specone.new/1", data, 0, text)
+
+
+def _user(root: Path) -> str:
+    """Returns the owner name for a new spec (AC01).
+
+    Args:
+        root: The project root, where `git config` runs.
+
+    Returns:
+        `git config user.name` when set, else the login name, else `unknown`.
+    """
+    name = git(root, "config", "user.name")
+    if name:
+        return name
+    try:
+        return getpass.getuser() or "unknown"
+    except (OSError, KeyError):
+        return "unknown"
+
+
+def run_lane(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone lane <id> quick|full` (AC02).
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.lane/1` result: exit 1 when quick is refused.
+    """
+    if args.check and args.lane != "quick":
+        raise UsageError("--check works with the quick lane only")
+    spec = find_spec(project, args.id)
+    spec_id = cast(str, spec.id)
+    state = load_state(project, spec_id)
+    previous = state["lane"]
+    changed = changed_acs(spec, state)
+    data: dict[str, Any] = {
+        "id": spec_id,
+        "lane": previous,
+        "previous_lane": previous,
+        "changed_acs": changed,
+        "exceeded": [],
+        "refusals": [],
+        "moved_to": None,
+        "state": state["state"],
+        "exceeded_size": exceeded_size(project, spec, args.estimated_files),
+        "check": bool(args.check),
+        "limits": [],
+    }
+    size_lines = [
+        f"size warning: {e['limit']} = {e['max']}, the spec has {e['actual']}; "
+        "consider splitting it"
+        for e in data["exceeded_size"]
+    ]
+    if args.check:
+        return _quick_check(project, spec, data, changed, size_lines)
+    if args.lane == "quick":
+        if state["state"] not in QUICK_STATES:
+            refusal = Refusal(
+                "lane_too_late",
+                f"the quick lane is only for specs before implementing; "
+                f"{spec_id} is {state['state']}",
+                False,
+            )
+            data["refusals"] = [refusal.to_dict()]
+            return _lane_result(data, 1, f"refused: {refusal.message}", size_lines)
+        limits = (
+            (
+                "quick.max_acs",
+                config_int(project, "quick", "max_acs", QUICK_DEFAULTS["max_acs"]),
+                len(changed),
+            ),
+            (
+                "quick.max_apps",
+                config_int(project, "quick", "max_apps", QUICK_DEFAULTS["max_apps"]),
+                len(spec.list_field("app")),
+            ),
+            (
+                "quick.max_files",
+                config_int(project, "quick", "max_files", QUICK_DEFAULTS["max_files"]),
+                args.estimated_files,
+            ),
+        )
+        exceeded = [
+            {"limit": name, "max": most, "actual": actual}
+            for name, most, actual in limits
+            if actual is not None and actual > most
+        ]
+        if exceeded:
+            data["exceeded"] = exceeded
+            lines = [f"exceeded {e['limit']}: {e['actual']} > {e['max']}" for e in exceeded]
+            return _lane_result(data, 1, "\n".join(lines), size_lines)
+        written = update_state(project, spec_id, lambda s: s.update(lane="quick"))
+        data.update(lane="quick", state=written["state"])
+        return _lane_result(data, 0, f"{spec_id}: quick lane", size_lines)
+    if previous == "quick" and state["state"] in ("implementing", "verifying"):
+        outcome = apply_move(
+            project,
+            spec,
+            "approved",
+            by=args.by,
+            note="lane switch",
+            via="lane",
+            check_guards=False,
+            mutate=lambda s: s.update(lane="full"),
+        )
+        data.update(lane="full", moved_to="approved", state=outcome.state["state"])
+        return _lane_result(
+            data, 0, f"{spec_id}: full lane, moved back to approved to plan", size_lines
+        )
+    written = update_state(project, spec_id, lambda s: s.update(lane="full"))
+    data.update(lane="full", state=written["state"])
+    return _lane_result(data, 0, f"{spec_id}: full lane", size_lines)
+
+
+def branch_files(project: Project, spec: Spec) -> list[str] | None:
+    """Lists the files changed on the branch since its merge base with main (AC08).
+
+    Committed, staged, unstaged and untracked changes count; `.specone/**` and
+    the spec's own folder do not.
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The root-relative paths, or None outside git or with no merge base.
+    """
+    from specone.context import changed_files  # context imports this module
+
+    base = None
+    for name in ("main", "master"):
+        base = git(project.root, "merge-base", "HEAD", f"refs/heads/{name}")
+        if base:
+            break
+    if not base:
+        return None
+    found = changed_files(project, base)
+    if found is None:
+        return None
+    folder = Path(spec.rel_path).parent.as_posix() + "/"
+    return [p for p in found if not p.startswith(folder)]
+
+
+def _quick_check(
+    project: Project,
+    spec: Spec,
+    data: dict[str, Any],
+    changed: list[str],
+    size_lines: list[str],
+) -> Result:
+    """Runs `specone lane <id> quick --check` (AC08): reports, changes nothing.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        data: The payload so far.
+        changed: The changed AC IDs.
+        size_lines: The size warning lines.
+
+    Returns:
+        The `specone.lane/1` result: exit 1 when a limit is exceeded.
+    """
+    files = branch_files(project, spec)
+    limits: list[dict[str, Any]] = [
+        {
+            "limit": f"quick.{key}",
+            "max": config_int(project, "quick", key, QUICK_DEFAULTS[key]),
+            "actual": actual,
+        }
+        for key, actual in (
+            ("max_acs", len(changed)),
+            ("max_apps", len(spec.list_field("app"))),
+            ("max_files", None if files is None else len(files)),
+        )
+    ]
+    exceeded = [x for x in limits if x["actual"] is not None and x["actual"] > x["max"]]
+    data.update(limits=limits, exceeded=exceeded)
+    lines = [
+        f"{x['limit']}: {'unknown' if x['actual'] is None else x['actual']} of {x['max']}"
+        + ("  EXCEEDED" if x in exceeded else "")
+        for x in limits
+    ]
+    return _lane_result(data, 1 if exceeded else 0, "\n".join(lines), size_lines)
+
+
+def _lane_result(data: dict[str, Any], code: int, text: str, size_lines: list[str]) -> Result:
+    """Builds the `specone.lane/1` result with the size warnings (AC07).
+
+    Args:
+        data: The payload.
+        code: The exit code (the size check never changes it).
+        text: The text output.
+        size_lines: One warning line per exceeded `[size]` limit.
+
+    Returns:
+        The result.
+    """
+    return Result("specone.lane/1", data, code, "\n".join([text, *size_lines]))
+
+
+def _kill_group(proc: subprocess.Popen[bytes]) -> None:
+    """Kills a process and, on POSIX, its whole process group.
+
+    Args:
+        proc: The process started by `_execute`.
+    """
+    if sys.platform == "win32":
+        proc.kill()
+    else:
+        with contextlib.suppress(OSError):
+            os.killpg(proc.pid, signal.SIGKILL)
+
+
+def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, str]:
+    """Runs a shell command in a new process group.
+
+    stdin is empty, and only the last `OUTPUT_BUFFER_BYTES` of output are
+    kept in memory. A grandchild that keeps the output pipe open cannot hold
+    the run past the timeout (plus `OUTPUT_GRACE_S`).
+
+    Args:
+        command: The shell command.
+        cwd: The folder to run in.
+        timeout: Seconds before the whole group is killed.
+
+    Returns:
+        (exit code or None, timed out, combined output tail).
+
+    Raises:
+        SpeconeError: When the command cannot be started.
+    """
+    kwargs: dict[str, Any] = {}
+    if sys.platform == "win32":
+        kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP  # type: ignore[attr-defined,unused-ignore]
+    else:
+        kwargs["start_new_session"] = True
+    try:
+        proc = subprocess.Popen(  # noqa: S602 - the user's own test command (AC04)
+            command,
+            shell=True,
+            cwd=cwd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            **kwargs,
+        )
+    except OSError as err:
+        raise SpeconeError(f"cannot run the test command: {err}") from err
+    stdout = cast(IO[bytes], proc.stdout)
+    tail = bytearray()
+
+    def pump() -> None:
+        for chunk in iter(lambda: stdout.read1(1 << 16), b""):  # type: ignore[attr-defined]
+            tail.extend(chunk)
+            del tail[:-OUTPUT_BUFFER_BYTES]
+
+    reader = threading.Thread(target=pump, daemon=True)
+    reader.start()
+    timed_out = False
+    try:
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        _kill_group(proc)
+        proc.wait()
+    except KeyboardInterrupt:
+        _kill_group(proc)
+        raise
+    reader.join(OUTPUT_GRACE_S)
+    output = bytes(tail).decode("utf-8", errors="replace")
+    return (None if timed_out else proc.returncode), timed_out, output
+
+
+NOT_RUN_EXIT_CODES = (126, 127)
+# A run that failed before any test ran (AC04): pytest exit codes 2-5
+# (interrupted, internal error, usage error, no tests), and the output of a
+# collection or import error. The same signatures as the implement skill.
+PYTEST_RE = re.compile(r"(?<![\w-])pytest(?![\w-])")
+PYTEST_COLLECTION_EXITS = (2, 3, 4, 5)
+COLLECTION_SIGNATURES = (
+    "ERROR collecting",
+    "errors during collection",
+    "Failed to import test module",
+    "Cannot find module",
+    "ERR_MODULE_NOT_FOUND",
+    "Test suite failed to run",
+)
+# A test file that does not compile (recheck round 2 B2): unittest loading a
+# module by name, or node loading a CommonJS or ES module. A SyntaxError thrown
+# inside a test (JSON.parse) has neither frame, so it still counts as red.
+LOAD_ERROR_RE = re.compile(
+    r'unittest[\\/]loader\.py", line \d+, in loadTestsFromNames?\b'
+    r"|^\s*at (?:wrapSafe|compileSourceTextModule) \(node:internal/",
+    re.MULTILINE,
+)
+
+
+def collection_error(command: str, exit_code: int | None, output: str) -> bool:
+    """Tells whether a failing run stopped at collection or import (AC04).
+
+    Args:
+        command: The test command.
+        exit_code: Its exit code (None when it timed out).
+        output: The kept output.
+
+    Returns:
+        True for pytest exit 2-5, or a failing run whose output shows a
+        collection or import error.
+    """
+    if exit_code in (None, 0) or exit_code in NOT_RUN_EXIT_CODES:
+        return False
+    if PYTEST_RE.search(command) and exit_code in PYTEST_COLLECTION_EXITS:
+        return True
+    return any(sig in output for sig in COLLECTION_SIGNATURES) or bool(LOAD_ERROR_RE.search(output))
+
+
+DIRTY_EXCLUDES = (":(exclude).specone", ":(exclude,glob)**/*.lock")
+
+
+def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[str]:
+    """Explains a run in the text output.
+
+    Covers a command that never ran, a red run that passed, and runs that
+    will not count for the red-before-green guard (AC05).
+    """
+    notes: list[str] = []
+    phase, command = record["phase"], record["command"]
+    if not_run:
+        notes.append(
+            f"the test command could not run (exit {record['exit_code']}: command not found "
+            f"or not executable): `{command}`; this is not a failing test. Install the "
+            "runner, set `test` under [[apps]] in .specone/config.toml, or pass --cmd"
+        )
+    elif record.get("collection_error") and phase == "red":
+        notes.append(
+            "the tests did not run: a collection or import error, not a failing test; "
+            "fix the test file or its imports, then run red again"
+        )
+    elif phase == "red" and record["exit_code"] == 0:
+        notes.append("the tests passed on the current code; a red run must fail first")
+    if state["state"] != "implementing":
+        notes.append(
+            f"not counted for red before green: the spec is in {state['state']}; "
+            "only runs since entering implementing count"
+        )
+        return notes
+    start = 0
+    for index, item in enumerate(state.get("history", [])):
+        if item.get("to") == "implementing" and item.get("from") != "blocked":
+            start = index + 1
+    reds = [
+        r
+        for r in state.get("runs", [])
+        if r.get("phase") == "red" and r.get("matched") and (r.get("move_index") or 0) >= start
+    ]
+    if phase == "green" and not reds:
+        notes.append(
+            "no failing red run yet since entering implementing; this green run counts "
+            "only after one"
+        )
+    elif phase == "green" and reds and reds[-1].get("command") != command:
+        notes.append(
+            f"the green command differs from the red run's command `{reds[-1].get('command')}`"
+        )
+    return notes
+
+
+def run_testrun(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone testrun` (AC04).
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.testrun/1` result: exit 0 when the result matches the phase.
+
+    Raises:
+        UsageError: When there is no test command.
+    """
+    spec = find_spec(project, args.id)
+    spec_id = cast(str, spec.id)
+    app = app_for(project, spec)
+    command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
+    if not isinstance(command, str) or not command.strip():
+        name = app.get("name", "(none)") if app else "(none)"
+        raise UsageError(
+            f"no test command for app '{name}': set `test:` in the spec, [[apps]].test in "
+            ".specone/config.toml, or pass --cmd"
+        )
+    app_path = app.get("path") if app else None
+    cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
+    if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
+        raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
+    commit = git(project.root, "rev-parse", "HEAD")
+    # specone's own runtime files are left out, so `dirty` reflects the code only.
+    status = git(project.root, "status", "--porcelain", "--", ".", *DIRTY_EXCLUDES)
+    before = load_state(project, spec_id)
+    move_index = len(before["history"])
+    started_at = now_iso()
+    clock = time.monotonic()
+    exit_code, timed_out, output = _execute(command, cwd, args.timeout)
+    duration = round(time.monotonic() - clock, 3)
+    phase: str = args.phase
+    not_run = exit_code in NOT_RUN_EXIT_CODES
+    collected = collection_error(command, exit_code, output)
+    matched = (
+        (not timed_out and exit_code != 0 and not not_run and not collected)
+        if phase == "red"
+        else exit_code == 0
+    )
+    # The state file is committed (D.3): secret values never reach it (recheck round 3).
+    tail = cast(str, secrets.mask_secret_values(output[-OUTPUT_TAIL_CHARS:]))
+    record: dict[str, Any] = {
+        "phase": phase,
+        "command": secrets.mask_secret_values(command),
+        "cwd": relative(cwd, project.root),
+        "exit_code": exit_code,
+        "timed_out": timed_out,
+        "matched": matched,
+        "commit": commit,
+        "dirty": None if status is None else bool(status),
+        "duration_s": duration,
+        "started_at": started_at,
+        "output_tail": tail,
+        "move_index": move_index,
+        "collection_error": collected,
+    }
+    update_state(project, spec_id, lambda s: s["runs"].append(record))
+    result = "timed out" if timed_out else f"exit {exit_code}"
+    text = f"{spec_id}: {phase} run {result}, {'matched' if matched else 'not matched'}"
+    text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
+    if not matched:
+        text += "\n" + tail
+    return Result("specone.testrun/1", {"id": spec_id, "run": record}, 0 if matched else 1, text)

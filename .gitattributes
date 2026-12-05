@@ -1,0 +1,2 @@
+# Windows launcher: cmd.exe needs CRLF line ends (INSTALL-ANY-TOOL Constraints).
+*.cmd text eol=crlf
