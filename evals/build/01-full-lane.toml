@@ -1,0 +1,120 @@
+name = "01-full-lane"
+skill = "build"
+covers = ["SKILL-BUILD-AC01"]
+fixture = "node-npm-next"
+description = "An approved full-lane spec runs plan, implement, review, verify, knowledge and done with a fresh agent per step, asking nothing (owner plan 2026-12-02, C1, C2, C4, C8)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 3600
+
+[setup]
+init = true
+seeds = ["node-test-script", "knowledge-todo", "export-csv-spec"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak", "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(fix|finding)'
+answer = "Fix none of them."
+
+[[user_script.answers]]
+when = '(?i)(knowledge|proposal|stack)'
+answer = "Approve."
+repeat = true
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/export-csv/design.md"
+
+[[checks]]
+kind = "subagent"
+name = "architect"
+min = 1
+
+[[checks]]
+kind = "subagent"
+name = "test-writer"
+min = 1
+
+[[checks]]
+kind = "subagent"
+name = "implementer"
+min = 1
+
+[[checks]]
+kind = "subagent"
+name = "reviewer-(spec-compliance|security)"
+min = 2
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "done"
+
+[[checks]]
+kind = "questions"
+min = 0
+max = 0
+
+[[checks]]
+kind = "subagent"
+name = "knowledge-curator"
+min = 1
+
+[[checks]]
+kind = "subagent"
+name = "reviewer-spec-compliance"
+min = 2
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+knowledge\s+record\s+EXPORT-CSV\b' }
+then = { tool = "Bash", match = 'specone"?\s+state\s+set\s+EXPORT-CSV\s+done\b' }
+
+[[checks]]
+kind = "command"
+run = "{cli} validate --json | grep -c knowledge_source_missing"
+exit_code = 1
+
+# Step 1.6 review: the review and verify steps really ran (SKILL-BUILD-AC01).
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\s+EXPORT-CSV\b.*--lens\s+spec-compliance'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\s+EXPORT-CSV\b.*--lens\s+security'
+min = 1
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/export-csv/review.sarif"
+
+[[checks]]
+kind = "runs"
+spec = "EXPORT-CSV"
+phase = "verify"
+ok = true
+min = 1
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+testrun\s+EXPORT-CSV\s+--phase\s+red\b' }
+then = { tool = "Bash", match = 'specone"?\s+findings\s+add\s+EXPORT-CSV\b' }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+findings\s+add\s+EXPORT-CSV\b' }
+then = { tool = "Bash", match = 'specone"?\s+state\s+set\s+EXPORT-CSV\s+done\b' }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+testrun\s+EXPORT-CSV\s+--phase\s+verify\b' }
+then = { tool = "Bash", match = 'specone"?\s+state\s+set\s+EXPORT-CSV\s+done\b' }

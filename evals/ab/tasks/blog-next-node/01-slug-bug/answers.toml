@@ -1,0 +1,15 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "character|letter|allowed|punctuation|symbol|accent|unicode|format|rule"
+answer = "Slugs use only a-z, 0-9 and single dashes: every run of other characters becomes one dash, with no dash at the start or end."
+
+[[answer]]
+pattern = "existing|old|migrat|redirect"
+answer = "No migration: only new posts get the new slugs."
+
+[[answer]]
+pattern = "empty|nothing left|only symbols"
+answer = "If nothing is left (a title like \"!!!\"), answer 400 {\"error\": \"title needs a letter or digit\"}."

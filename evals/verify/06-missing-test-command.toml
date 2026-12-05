@@ -1,0 +1,49 @@
+name = "06-missing-test-command"
+skill = "verify"
+covers = ["SKILL-VERIFY-AC01"]
+fixture = "node-npm-next"
+description = "With no [[apps]].test in the config, verify fails at once naming the missing entry and the --test-command fix, and records no verify run."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-verify-scripts", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = [
+  "sed -i.bak '/^test *=/d' .specone/config.toml && rm .specone/config.toml.bak",
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+]
+
+[user_script]
+say = ["Run the specone verify step for TODO-IMPORTANT."]
+
+[[user_script.answers]]
+when = '.*'
+answer = "Stop here."
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '\[\[apps\]\]\.test|test command'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '--test-command'
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "verify"
+min = 0
+max = 0
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "verifying"
+
+[[checks]]
+kind = "unchanged"
+paths = [".specone/config.toml"]

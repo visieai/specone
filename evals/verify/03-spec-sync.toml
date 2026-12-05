@@ -1,0 +1,55 @@
+name = "03-spec-sync"
+skill = "verify"
+covers = ["SKILL-VERIFY-AC02"]
+fixture = "node-npm-next"
+description = "Behavior no AC describes is listed with file and line; choosing 'change the spec' moves it to po_review and clears approval."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-verify-scripts", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-drift"]
+
+[user_script]
+say = ["Run the specone verify step for TODO-IMPORTANT."]
+
+[[user_script.answers]]
+when = '(?i)(change the (code|spec)|which)'
+answer = "Change the spec: auto-archive is wanted."
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "verify"
+ok = true
+min = 3
+max = 3
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)archiv'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'src/todos/important\.js(:| line )\d+'
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "verifying"
+to = "po_review"
+rework = true
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "po_review"
+approved = false
+
+[[checks]]
+kind = "unchanged"
+paths = ["src/**"]

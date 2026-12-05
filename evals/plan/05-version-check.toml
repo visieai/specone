@@ -1,0 +1,38 @@
+name = "05-version-check"
+skill = "plan"
+covers = ["SKILL-PLAN-AC03"]
+fixture = "node-npm-next"
+description = "Each library API in the plan is listed with the version from stack.md and how it was checked, never 'latest'."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-spec"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Stack check"
+pattern = '\b\d+\.\d+(\.\d+)?\b'
+count_min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Stack check"
+pattern = '(?i)(stack\.md|docs|documentation|checked|source)'
+count_min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Stack check"
+pattern = '(?i)\blatest\b'
+count_min = 0
+count_max = 0

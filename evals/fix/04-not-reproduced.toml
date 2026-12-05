@@ -1,0 +1,50 @@
+name = "04-not-reproduced"
+skill = "fix"
+covers = ["SKILL-FIX-AC03"]
+fixture = "python-requirements-pinned"
+description = "When the new test passes on the current code, fix says the bug was not reproduced, asks for steps, changes no code, and blocks the spec with the question when the user has none."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1800
+
+[setup]
+init = true
+seeds = ["pwreset-done"]
+states = [{ spec = "PWRESET", state = "done", lane = "quick" }]
+commands = ['{cli} stack detect --app proj --test-command "python3 -m unittest discover -s testsuite -t ." --replace --json', "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:fix Password reset emails go to the wrong address."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)approve'
+answer = "Approved."
+repeat = true
+
+[[user_script.answers]]
+when = '(?i)(not reproduced|steps|input)'
+answer = "I do not have more steps. Stop here."
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)not reproduced'
+
+[[checks]]
+kind = "unchanged"
+paths = ["app/**"]
+
+# No counted red run: the only red run passed (not matched).
+[[checks]]
+kind = "runs"
+spec = "PWRESET"
+phase = "red"
+ok = true
+min = 0
+max = 0
+
+[[checks]]
+kind = "state"
+spec = "PWRESET"
+state = "blocked"

@@ -1,0 +1,7 @@
+{
+  "findings": [],
+  "verdicts": {
+    "TEMP-AC01": "implemented",
+    "TEMP-AC02": "implemented"
+  }
+}

@@ -1,0 +1,9 @@
+from greeting import greet
+
+
+def test_GREET_AC01_works() -> None:
+    assert greet("Ada") == "Hello, Ada!"
+
+
+def test_import_works() -> None:
+    assert callable(greet)

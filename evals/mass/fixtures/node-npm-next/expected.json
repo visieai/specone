@@ -1,0 +1,116 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "node-npm-next",
+  "description": "kothokai-website shape: ranges in package.json, exact versions in package-lock v3, Node only in a two-stage Dockerfile, no engines, no test script, a *.test.ts file, plus .next/ and .claude/worktrees/x/ that must be ignored.",
+  "covers": [
+    "CLI-STACK-AC03",
+    "CLI-STACK-AC06",
+    "CLI-INIT-AC01",
+    "CLI-INIT-AC02",
+    "CLI-PROJECT-walker"
+  ],
+  "apps": [
+    {
+      "name": "node-npm-next",
+      "path": ".",
+      "language": "node",
+      "kind": "frontend-web",
+      "runtime": {
+        "name": "node",
+        "value": "26.13.1",
+        "source": "Dockerfile",
+        "line": 1
+      },
+      "package_manager": {
+        "name": "npm",
+        "source": "package-lock.json",
+        "line": null
+      },
+      "frameworks": [
+        {
+          "name": "next",
+          "resolved": "16.4.6",
+          "source": "package.json",
+          "line": 13
+        },
+        {
+          "name": "react",
+          "resolved": "19.3.1",
+          "source": "package.json",
+          "line": 14
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "next",
+          "group": "main",
+          "constraint": "^16.4.0",
+          "resolved": "16.4.6",
+          "source": "package.json",
+          "line": 13,
+          "resolved_from": "package-lock.json"
+        },
+        {
+          "name": "react",
+          "group": "main",
+          "constraint": "^19.3.0",
+          "resolved": "19.3.1",
+          "source": "package.json",
+          "line": 14,
+          "resolved_from": "package-lock.json"
+        },
+        {
+          "name": "react-dom",
+          "group": "main",
+          "constraint": "^19.3.0",
+          "resolved": "19.3.1",
+          "source": "package.json",
+          "line": 15,
+          "resolved_from": "package-lock.json"
+        },
+        {
+          "name": "typescript",
+          "group": "dev",
+          "constraint": "^6.0.0",
+          "resolved": "6.0.3",
+          "source": "package.json",
+          "line": 18,
+          "resolved_from": "package-lock.json"
+        },
+        {
+          "name": "tailwindcss",
+          "group": "dev",
+          "constraint": "^4.3.0",
+          "resolved": "4.3.5",
+          "source": "package.json",
+          "line": 19,
+          "resolved_from": "package-lock.json"
+        },
+        {
+          "name": "eslint",
+          "group": "dev",
+          "constraint": "^10.16.0",
+          "resolved": "10.16.0",
+          "source": "package.json",
+          "line": 20,
+          "resolved_from": "package-lock.json"
+        }
+      ],
+      "commands": {
+        "test": null,
+        "lint": "npm run lint",
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "no_test_command",
+      "app": "node-npm-next"
+    }
+  ],
+  "must_ignore": [
+    ".next/",
+    ".claude/worktrees/"
+  ]
+}

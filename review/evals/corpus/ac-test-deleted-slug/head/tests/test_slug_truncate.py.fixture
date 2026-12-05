@@ -1,0 +1,9 @@
+from slug import truncate
+
+
+def test_SLUG_AC02_works() -> None:
+    assert truncate("abcdefgh", 6) == "abc..."
+
+
+def test_import_works() -> None:
+    assert callable(truncate)

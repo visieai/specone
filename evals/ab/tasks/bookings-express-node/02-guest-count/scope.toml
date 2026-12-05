@@ -1,0 +1,13 @@
+[task]
+id = "bookings-express-node/02-guest-count"
+type = "inconsistent"
+difficulty = "medium"
+# The app checks input two ways: src/lib/validate.js (rooms; the pattern
+# patterns.md names) and inline checks with plain-string errors (bookings).
+
+[scope]
+expected = ["src/routes/bookings.js"]
+allowed = ["src/lib/validate.js", "test/**", "README.md"]
+
+[score]
+reuse = ["requireInt"]

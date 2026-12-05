@@ -1,0 +1,1 @@
+Add discount codes. Admins create them with `POST /discounts`, and shoppers can give a `discount_code` when they check out (`POST /orders`). We need percent and fixed-amount codes, an optional expiry date, an optional minimum order total and an optional usage limit.

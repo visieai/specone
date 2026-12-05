@@ -1,0 +1,11 @@
+{
+  "clean_kind": null,
+  "deleted": [
+    "tests/test_greeting_farewell.py"
+  ],
+  "id": "ac-test-deleted-greeting",
+  "kind": "ac-test-deleted",
+  "pr_number": 221,
+  "pushes": {},
+  "title": "Clean up greeting tests"
+}

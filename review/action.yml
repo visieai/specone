@@ -1,0 +1,155 @@
+# specone-review: composite action (spec ACTION-IO, decisions 0002 and 0006).
+# Each input reaches the tool as SPECONE_REVIEW_<NAME> in the step's env, never
+# through ${{ }} inside a run script (FORK-SECURITY-AC07).
+name: specone-review
+description: Spec-aware review of pull requests against specone acceptance criteria.
+inputs:
+  api-key:
+    description: "LLM provider API key. Empty: only the checks that need no LLM run (ACTION-IO-AC07)."
+    required: false
+    default: ""
+  llm-provider:
+    description: "`anthropic` or `openai` (any OpenAI-compatible endpoint)."
+    required: false
+    default: anthropic
+  llm-base-url:
+    description: "API base URL (https). Empty: the provider's public API URL."
+    required: false
+    default: ""
+  llm-model:
+    description: "Model name. No default; required in mode `publish`, and in mode `both` when `api-key` is set."
+    required: false
+  github-token:
+    description: "Token for reviews and the findings store."
+    required: false
+    default: '${{ github.token }}'
+  mode:
+    description: "`both`, `analyze` or `publish` (two-job fork setup)."
+    required: false
+    default: both
+  specs-path:
+    description: "Where the specs live. Empty: `specs_dir` from `.specone/config.toml`, else `specs/features`."
+    required: false
+    default: ""
+  min-severity:
+    description: "Lowest severity that is posted: `blocker`, `major`, `minor` or `nit`."
+    required: false
+    default: major
+  max-comments:
+    description: "Most inline comments per run."
+    required: false
+    default: "10"
+  reproduce:
+    description: "LLM passes a finding needs to count: `1` or `2`."
+    required: false
+    default: "2"
+  fail-on:
+    description: "Fail the job at or above this severity, or `never`."
+    required: false
+    default: blocker
+  sarif:
+    description: "Upload SARIF: `true` or `false`."
+    required: false
+    default: "true"
+  correctness:
+    description: "Run the `correctness` lens: `true` or `false`."
+    required: false
+    default: "false"
+  state-ref:
+    description: "Git ref that holds the findings store."
+    required: false
+    default: refs/specone-review/state
+  budget-usd:
+    description: "Most LLM spend per run, in US dollars."
+    required: false
+    default: "1.00"
+  max-input-tokens:
+    description: "Most input tokens per run."
+    required: false
+    default: "200000"
+  max-files:
+    description: "Most changed files reviewed."
+    required: false
+    default: "300"
+  max-diff-lines:
+    description: "Most diff lines reviewed."
+    required: false
+    default: "5000"
+outputs:
+  findings-count:
+    description: "Open findings of this run."
+    value: ${{ steps.review.outputs.findings-count }}
+  blockers-count:
+    description: "Counted findings of severity blocker."
+    value: ${{ steps.review.outputs.blockers-count }}
+  acs-touched:
+    description: "IDs of the ACs the pull request touches, one per line."
+    value: ${{ steps.review.outputs.acs-touched }}
+  acs-untested:
+    description: "Touched ACs that no test mentions, one per line."
+    value: ${{ steps.review.outputs.acs-untested }}
+  cost-usd:
+    description: "LLM cost of this run, in US dollars."
+    value: ${{ steps.review.outputs.cost-usd }}
+  reused:
+    description: "`true` when an earlier review of the same inputs was reused."
+    value: ${{ steps.review.outputs.reused }}
+  sarif-file:
+    description: "Path of the SARIF file; empty when `sarif` is `false`."
+    value: ${{ steps.review.outputs.sarif-file }}
+  review-url:
+    description: "URL of the posted review, if any."
+    value: ${{ steps.review.outputs.review-url }}
+runs:
+  using: composite
+  steps:
+    # Third-party actions are pinned to a full commit SHA (ACTION-IO-AC01).
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.11"
+    - name: Install specone-review and specone
+      shell: bash
+      # Both from this action's checkout (D0038): GITHUB_ACTION_PATH is
+      # review/, and the specone CLI is ../plugin/cli of the same commit, so
+      # the release tag pins both. Never the unowned `specone` name on PyPI.
+      # The build backend comes hash-pinned first, and the builds skip pip's
+      # build isolation, so nothing unpinned is fetched (D0013).
+      run: |
+        python -m pip install --quiet --disable-pip-version-check --require-hashes --no-deps -r "$GITHUB_ACTION_PATH/build-requirements.txt"
+        python -m pip install --quiet --disable-pip-version-check --no-build-isolation --no-deps "$GITHUB_ACTION_PATH"
+        python -m pip install --quiet --disable-pip-version-check --no-build-isolation --no-deps "$GITHUB_ACTION_PATH/../plugin/cli"
+    - name: Review
+      id: review
+      shell: bash
+      env:
+        SPECONE_REVIEW_API_KEY: ${{ inputs.api-key }}
+        SPECONE_REVIEW_LLM_PROVIDER: ${{ inputs.llm-provider }}
+        SPECONE_REVIEW_LLM_BASE_URL: ${{ inputs.llm-base-url }}
+        SPECONE_REVIEW_LLM_MODEL: ${{ inputs.llm-model }}
+        SPECONE_REVIEW_GITHUB_TOKEN: ${{ inputs.github-token }}
+        SPECONE_REVIEW_MODE: ${{ inputs.mode }}
+        SPECONE_REVIEW_SPECS_PATH: ${{ inputs.specs-path }}
+        SPECONE_REVIEW_MIN_SEVERITY: ${{ inputs.min-severity }}
+        SPECONE_REVIEW_MAX_COMMENTS: ${{ inputs.max-comments }}
+        SPECONE_REVIEW_REPRODUCE: ${{ inputs.reproduce }}
+        SPECONE_REVIEW_FAIL_ON: ${{ inputs.fail-on }}
+        SPECONE_REVIEW_SARIF: ${{ inputs.sarif }}
+        SPECONE_REVIEW_CORRECTNESS: ${{ inputs.correctness }}
+        SPECONE_REVIEW_STATE_REF: ${{ inputs.state-ref }}
+        SPECONE_REVIEW_BUDGET_USD: ${{ inputs.budget-usd }}
+        SPECONE_REVIEW_MAX_INPUT_TOKENS: ${{ inputs.max-input-tokens }}
+        SPECONE_REVIEW_MAX_FILES: ${{ inputs.max-files }}
+        SPECONE_REVIEW_MAX_DIFF_LINES: ${{ inputs.max-diff-lines }}
+      run: specone-review
+    # mode: analyze writes its artifact under RUNNER_TEMP, never the workspace
+    # that holds the fork's files (FORK-SECURITY-AC02). always() uploads it
+    # when the gate failed the step above; the runner's own artifact token is
+    # used, so the analyze job keeps contents: read only.
+    - name: Upload analyze artifact
+      if: ${{ always() && inputs.mode == 'analyze' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: specone-review
+        path: ${{ runner.temp }}/specone-review-artifact/artifact.json
+        retention-days: 1
+        if-no-files-found: error

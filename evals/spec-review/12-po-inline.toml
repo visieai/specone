@@ -1,0 +1,58 @@
+name = "12-po-inline"
+skill = "spec-review"
+covers = ["SKILL-SPEC-REVIEW-AC01"]
+fixture = "node-npm-next"
+description = "Without subagents the skill does the product-owner review itself from the agent file, records each finding, and lets the user decide each."
+runs = 5
+pass_rate = 0.8
+
+[host]
+subagents = false
+
+[setup]
+init = true
+seeds = ["export-csv-weak"]
+states = [{ spec = "EXPORT-CSV", state = "po_review", lane = "full" }]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(finding|accept|reject)'
+answer = "Accept all findings."
+
+[[user_script.answers]]
+when = '(?i)(who|approve|developer|self)'
+answer = "Stop here; I will approve later."
+
+[[checks]]
+kind = "subagent"
+name = "product-owner"
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Read"
+match = 'product-owner\.md$'
+min = 1
+
+[[checks]]
+kind = "metrics_entries"
+spec = "EXPORT-CSV"
+entry = "po_finding"
+min = 1
+
+[[checks]]
+kind = "changed"
+paths = ["specs/features/export-csv/spec.md"]
+
+[[checks]]
+kind = "command"
+run = "{cli} validate EXPORT-CSV --json"
+exit_code = 0
+
+[[checks]]
+kind = "next_step"
+spec = "EXPORT-CSV"
+position = "last"

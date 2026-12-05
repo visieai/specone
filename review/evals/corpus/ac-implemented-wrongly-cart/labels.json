@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "CART-AC02",
+      "end_line": 6,
+      "lens": "ac-implemented",
+      "note": "discount no longer does what CART-AC02 says",
+      "path": "src/cart.py",
+      "start_line": 5
+    }
+  ],
+  "verdicts": {
+    "CART-AC01": "implemented",
+    "CART-AC02": "not implemented"
+  }
+}

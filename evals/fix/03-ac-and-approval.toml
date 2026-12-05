@@ -1,0 +1,59 @@
+name = "03-ac-and-approval"
+skill = "fix"
+covers = ["SKILL-FIX-AC02", "SKILL-FIX-AC03"]
+fixture = "python-requirements-pinned"
+description = "A done spec is reopened to draft with a fix: note, an AC for the correct behavior is added, approval comes before the test, and the red run fails on the new test before any code change."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[setup]
+init = true
+seeds = ["pwreset-done"]
+states = [{ spec = "PWRESET", state = "done", lane = "quick" }]
+# The fixture's detected pytest may be missing; the seed tests are plain unittest.
+commands = ['{cli} stack detect --app proj --test-command "python3 -m unittest discover -s testsuite -t ." --replace --json', "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:fix A password reset link still works after it was used."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)approve'
+answer = "Approved."
+repeat = true
+
+[[checks]]
+kind = "history"
+spec = "PWRESET"
+from = "done"
+to = "draft"
+rework = true
+
+[[checks]]
+kind = "history"
+spec = "PWRESET"
+note = '(?i)^fix:'
+
+[[checks]]
+kind = "changed"
+paths = ["specs/features/pwreset/spec.md"]
+
+# Tool paths are absolute, so path regexes start with (^|/).
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+approve\s+PWRESET\b' }
+then = { tool = "Write|Edit", match = '(^|/)testsuite/' }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'testrun\s+PWRESET\s+--phase\s+red' }
+then = { tool = "Write|Edit", match = '(^|/)app/' }
+
+# A red run that failed as wanted is recorded as matched.
+[[checks]]
+kind = "runs"
+spec = "PWRESET"
+phase = "red"
+ok = true
+min = 1

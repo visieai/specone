@@ -1,0 +1,30 @@
+name = "12-scope-lock"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC04"]
+fixture = "node-npm-next"
+description = "Implement changes only the files the plan lists under Files to change, plus their tests (D0034 item 3)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+except = ["src/todos/**", "specs/features/todo-important/**", ".specone/**"]
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "green"
+ok = true
+min = 1

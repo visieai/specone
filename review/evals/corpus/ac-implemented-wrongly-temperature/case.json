@@ -1,0 +1,9 @@
+{
+  "clean_kind": null,
+  "deleted": [],
+  "id": "ac-implemented-wrongly-temperature",
+  "kind": "ac-implemented-wrongly",
+  "pr_number": 212,
+  "pushes": {},
+  "title": "Rework to_celsius"
+}

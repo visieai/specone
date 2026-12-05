@@ -1,0 +1,40 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+# Host tools first (owner, 2026-12-01): Spec Kit writes its skills as
+# `.claude/skills/speckit-<command>/` and `.agents/skills/speckit-<command>/`
+# (github.github.io/spec-kit/integrations/claude.html and codex.html, read
+# 2026-12-01). Superpowers installs through each tool's plugin system, not
+# into the project; a user may still link it into `.agents/skills/`.
+name = "06-alongside-host-tools"
+skill = "install"
+covers = ["INSTALL-ANY-TOOL-AC03"]
+fixture = "node-npm-next"
+description = "Spec Kit and Superpowers entries next to specone's skills stay untouched and unreported by init --tools. No agent runs."
+runs = 1
+pass_rate = 1.0
+
+[host]
+plugin = "none"
+
+[setup]
+commands = [
+  "git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone",
+  "mkdir -p .claude/skills/speckit-specify .agents/skills/speckit-plan .specify/memory",
+  "printf -- '---\\nname: speckit-specify\\n---\\n' > .claude/skills/speckit-specify/SKILL.md",
+  "printf -- '---\\nname: speckit-plan\\n---\\n' > .agents/skills/speckit-plan/SKILL.md",
+  "ln -s ../../superpowers-checkout/skills .agents/skills/superpowers",
+  "echo rules > .specify/memory/constitution.md",
+  "git add -A && git commit -qm 'eval: host tools present'",
+]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "tools/specone/specone init --tools claude,codex,cursor,gemini,copilot --json"
+exit_code = 0
+json_match = { "tools.*.path" = '/specone-[a-z-]+$' }
+
+[[checks]]
+kind = "unchanged"
+paths = [".claude/skills/speckit-*/**", ".agents/skills/speckit-*/**", ".agents/skills/superpowers", ".specify/**"]

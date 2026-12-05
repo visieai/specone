@@ -1,0 +1,46 @@
+name = "08-quick-outgrown"
+skill = "build"
+covers = ["SKILL-BUILD-AC04"]
+fixture = "node-npm-next"
+description = "When a quick-lane build exceeds a [quick] limit, specone names the limit, switches to full without asking and plans."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "approved", lane = "quick" }]
+# A file limit of 1 makes any real change exceed the quick lane.
+commands = ["sed -i.bak 's/^max_files *=.*/max_files = 1/' .specone/config.toml && rm .specone/config.toml.bak", "git add -A && git commit -qm 'eval: max_files = 1'"]
+
+[user_script]
+say = ["/specone:spec TODO-IMPORTANT"]
+fallback = "Use your suggested answer."
+interrupt_after = 'specone"?\s+state\s+set\s+TODO-IMPORTANT\s+planned'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)(max_files|file limit|1 file)'
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+lane\s+TODO-IMPORTANT\s+quick\s+--check\b' }
+then = { tool = "Bash", match = 'specone"?\s+lane\s+TODO-IMPORTANT\s+full\b' }
+
+# Owner plan 2026-12-02 (C1, C8): no question before the switch.
+[[checks]]
+kind = "questions"
+min = 0
+max = 0
+
+[[checks]]
+kind = "command"
+run = "{cli} state get TODO-IMPORTANT --json"
+exit_code = 0
+json = { "lane" = "full" }
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/todo-important/design.md"

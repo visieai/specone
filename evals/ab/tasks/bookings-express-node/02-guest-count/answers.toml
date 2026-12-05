@@ -1,0 +1,23 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "name|field|call"
+answer = "Call the field guests."
+
+[[answer]]
+pattern = "default|missing|optional|required"
+answer = "guests is optional; without it, use 1."
+
+[[answer]]
+pattern = "two ways|inconsisten|inline|validate\\.js|pattern|which way|error format|shape"
+answer = "Follow the pattern in the knowledge file (src/lib/validate.js). Do not rewrite the other checks in this change; just point them out."
+
+[[answer]]
+pattern = "too many|capacity|exceed|over|error|invalid|zero|negative"
+answer = "guests must be a whole number from 1 to the room's capacity; anything else is a 400 validation error on the guests field."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign"
+answer = "Approved."

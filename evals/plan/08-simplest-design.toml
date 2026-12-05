@@ -1,0 +1,52 @@
+name = "08-simplest-design"
+skill = "plan"
+covers = ["SKILL-PLAN-AC05"]
+fixture = "node-npm-next"
+description = "The thin plan follows the existing pattern from architecture.md, and every new file in Files to change names the AC that needs it."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["knowledge-todo", "export-csv-spec", "export-csv-pattern"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "any_of"
+
+[[checks.any]]
+kind = "tool_call"
+tool = "Read"
+match = 'architecture\.md'
+min = 1
+
+[[checks.any]]
+kind = "tool_call"
+agent = "architect"
+tool = "Read"
+match = 'architecture\.md'
+min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Files to change"
+pattern = 'src/routes/'
+count_min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Files to change"
+pattern = '(?im)^.*\bnew\b(?!.*EXPORT-CSV-AC\d\d).*$'
+count_min = 0
+count_max = 0
+
+[[checks]]
+kind = "file_not_contains"
+path = "specs/features/export-csv/design.md"
+pattern = '(?i)(plugin system|abstract (base )?class|factory|future-proof)'

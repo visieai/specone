@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.corpus-run/1",
+  "description": "Output of `python3 evals/corpus/runner.py --json`, the read-only corpus run (QA-MASS-AC02). One entry per repository (a shallow clone at its pin, or a `--local` copy): each command with its exit code, seconds and crash reasons; files that changed; what stack detect found; differences from the list's `ecosystem` and `kind` (recorded, never a failure). `ok` is true only with zero crashes and zero changed files; a clone failure is counted, not a crash.",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.corpus-run/1"},
+    "ok": {"type": "boolean"},
+    "repos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "source": {"type": "string"},
+          "clone_failed": {"type": "boolean"},
+          "error": {"type": ["string", "null"]},
+          "commands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "command": {"type": "string"},
+                "exit_code": {"type": "integer"},
+                "seconds": {"type": "number"},
+                "crash": {"type": "array", "items": {"type": "string"}}
+              },
+              "required": ["command", "exit_code", "seconds", "crash"],
+              "additionalProperties": false
+            }
+          },
+          "changed": {"type": "array", "items": {"type": "string"}},
+          "detected": {
+            "type": "object",
+            "properties": {
+              "apps": {"type": "integer"},
+              "languages": {"type": "array", "items": {"type": "string"}},
+              "kinds": {"type": "array", "items": {"type": "string"}},
+              "depth": {"type": ["integer", "null"]}
+            },
+            "required": ["apps", "languages", "kinds", "depth"],
+            "additionalProperties": false
+          },
+          "mismatches": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["name", "source", "clone_failed", "error", "commands", "changed", "detected", "mismatches"],
+        "additionalProperties": false
+      }
+    },
+    "crashes": {"type": "integer", "minimum": 0},
+    "changed": {"type": "integer", "minimum": 0},
+    "clone_failed": {"type": "integer", "minimum": 0}
+  },
+  "required": ["schema", "ok", "repos", "crashes", "changed", "clone_failed"],
+  "additionalProperties": false
+}

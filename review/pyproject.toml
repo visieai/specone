@@ -1,0 +1,50 @@
+[project]
+name = "specone-review"
+version = "0.1.0"
+description = "Spec-aware review of pull requests against specone acceptance criteria"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []   # stdlib only at runtime (ACTION-IO constraints, review decision 0006)
+
+[project.scripts]
+specone-review = "specone_review.cli:main"
+
+# setuptools builds the package for `pip install` from the action checkout;
+# build-time only, no runtime dependency (D0039).
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Google Python Style Guide, enforced (as specone D0013): pycodestyle, pyflakes,
+# isort, bugbear, pyupgrade, simplify, naming, Google docstrings, bandit.
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "D", "S", "RUF"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Test names carry AC IDs in upper case (test_ACTION_IO_AC01_...), tests use
+# assert-style helpers and subprocess, and test methods need no docstrings.
+"tests/*" = ["N802", "D101", "D102", "D103", "D107", "S101", "S603", "S607"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests", "evals"]
+mypy_path = "src"
+
+[tool.coverage.run]
+branch = true
+source = ["src/specone_review"]
+
+[tool.coverage.report]
+fail_under = 90   # branch coverage gate (as specone D0025)
+show_missing = true
+skip_covered = true

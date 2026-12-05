@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.knowledge/1",
+  "description": "Output of `specone knowledge record <id> (--summary TEXT | --nothing-new --reason TEXT) [--by NAME]` (CLI-KNOWLEDGE-AC02).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.knowledge/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "knowledge": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string"
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nothing_new": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "move_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "at",
+        "by",
+        "summary",
+        "nothing_new",
+        "reason",
+        "move_index"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "knowledge"
+  ],
+  "additionalProperties": false
+}

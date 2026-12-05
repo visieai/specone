@@ -1,0 +1,70 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-poetry",
+  "description": "[tool.poetry] + dev group + poetry.lock; runtime only from [tool.poetry.dependencies].python (a constraint).",
+  "covers": [
+    "CLI-STACK-AC01",
+    "CLI-STACK-AC02",
+    "CLI-STACK-AC06"
+  ],
+  "apps": [
+    {
+      "name": "python-poetry",
+      "path": ".",
+      "language": "python",
+      "kind": "backend-api",
+      "runtime": {
+        "name": "python",
+        "value": "^3.12",
+        "source": "pyproject.toml",
+        "line": 8
+      },
+      "frameworks": [
+        {
+          "name": "starlette",
+          "resolved": "0.49.1",
+          "source": "pyproject.toml",
+          "line": 9
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "starlette",
+          "group": "main",
+          "constraint": "^0.49",
+          "resolved": "0.49.1",
+          "source": "pyproject.toml",
+          "line": 9,
+          "resolved_from": "poetry.lock"
+        },
+        {
+          "name": "pydantic",
+          "group": "main",
+          "constraint": "^2.12",
+          "resolved": "2.12.4",
+          "source": "pyproject.toml",
+          "line": 10,
+          "resolved_from": "poetry.lock"
+        },
+        {
+          "name": "pytest",
+          "group": "dev",
+          "constraint": "^9.0",
+          "resolved": "9.0.1",
+          "source": "pyproject.toml",
+          "line": 13,
+          "resolved_from": "poetry.lock"
+        }
+      ],
+      "not_direct": [
+        "pydantic-core"
+      ],
+      "commands": {
+        "test": "pytest",
+        "lint": null,
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": []
+}

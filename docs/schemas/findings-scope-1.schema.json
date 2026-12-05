@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.findings-scope/1",
+  "description": "Output of `specone findings scope <id> [--base REF]`: what a review covers (SKILL-REVIEW-AC01, D0034 item 2).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.findings-scope/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "head": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "base": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "base_from": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "secret_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "diff_file": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "spec_changed": {
+      "type": "boolean"
+    },
+    "reuse": {
+      "type": "boolean"
+    },
+    "last_review": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spec_sha256": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "lenses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "required": [
+        "commit",
+        "spec_sha256",
+        "at"
+      ],
+      "additionalProperties": false
+    },
+    "open_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "lens": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "blocker",
+              "major",
+              "minor",
+              "nit"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lens",
+          "severity",
+          "slug",
+          "file",
+          "line",
+          "summary"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "head",
+    "base",
+    "base_from",
+    "task",
+    "end",
+    "changed_files",
+    "secret_files",
+    "diff_file",
+    "spec_changed",
+    "reuse",
+    "last_review",
+    "open_findings"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-src-layout",
+  "description": "PyPA src layout: `[project]` with `requires-python`, main package `src/srcpkg/`; with `--knowledge apps` the packages inside it (`api` as a PEP 420 folder, `core`) are modules (CLI-INIT-AC06, step-1-4 item 21).",
+  "covers": [
+    "CLI-STACK-AC06",
+    "CLI-INIT-AC06"
+  ],
+  "init_args": [
+    "--knowledge",
+    "apps"
+  ],
+  "apps": [
+    {
+      "name": "python-src-layout",
+      "path": ".",
+      "language": "python",
+      "kind": "backend-api"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "no_test_command",
+      "app": "python-src-layout"
+    }
+  ],
+  "modules": [
+    {
+      "app": "python-src-layout",
+      "name": "api",
+      "path": "src/srcpkg/api",
+      "source": "src/srcpkg/api/routes.py"
+    },
+    {
+      "app": "python-src-layout",
+      "name": "core",
+      "path": "src/srcpkg/core",
+      "source": "src/srcpkg/core/__init__.py"
+    }
+  ]
+}

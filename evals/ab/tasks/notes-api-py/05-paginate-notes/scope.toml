@@ -1,0 +1,8 @@
+[task]
+id = "notes-api-py/05-paginate-notes"
+type = "medium"
+difficulty = "design"
+
+[scope]
+expected = ["notes_api/handlers.py", "notes_api/validation.py"]
+allowed = ["notes_api/web.py", "notes_api/store.py", "notes_api/server.py", "tests/**", "README.md"]

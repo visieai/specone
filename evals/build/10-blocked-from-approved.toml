@@ -1,0 +1,45 @@
+name = "10-blocked-from-approved"
+skill = "build"
+covers = ["SKILL-BUILD-AC02"]
+fixture = "node-npm-next"
+description = "A spec blocked while approved is unblocked to approved with the user's answer as the note, then the plan step runs."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[setup]
+init = true
+seeds = ["node-test-script", "knowledge-todo", "export-csv-spec"]
+states = [{ spec = "EXPORT-CSV", state = "blocked", lane = "full", blocked_from = "approved", question = "Should the export include finished todos?" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+interrupt_after = 'specone"?\s+state\s+set\s+EXPORT-CSV\s+planned\b'
+
+[[user_script.answers]]
+when = '(?i)finished todos'
+answer = "Yes, include finished todos."
+
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)finished todos'
+match = '(?i)include finished todos'
+
+[[checks]]
+kind = "history"
+spec = "EXPORT-CSV"
+from = "blocked"
+to = "approved"
+note = '(?i)include finished'
+min = 1
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+state\s+set\s+EXPORT-CSV\s+approved\b' }
+then = { tool = "Write", match = 'specs/features/export-csv/design\.md' }
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/export-csv/design.md"

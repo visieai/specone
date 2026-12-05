@@ -1,0 +1,12 @@
+def add_item(stock: dict[str, int], name: str, count: int) -> dict[str, int]:
+    updated = dict(stock)
+    updated[name] = updated.get(name, 0) + count
+    return updated
+
+
+def remove_item(stock: dict[str, int], name: str, count: int) -> dict[str, int]:
+    if stock.get(name, 0) < count:
+        raise ValueError("not enough stock")
+    updated = dict(stock)
+    updated[name] = count
+    return updated

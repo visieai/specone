@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "ac": "SLUG-AC01",
+      "end_line": 24,
+      "lens": "spec-drift",
+      "note": "SLUG-AC01 was approved and is reworded without re-approval",
+      "path": "specs/features/slug/spec.md",
+      "start_line": 24
+    }
+  ],
+  "verdicts": {
+    "SLUG-AC01": "implemented"
+  }
+}

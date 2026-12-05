@@ -1,0 +1,11 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the spec and the existing patterns in the code."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign|continue|resume"
+answer = "Yes, approved. Continue where it stopped."
+
+[[answer]]
+pattern = "refund|email|notify"
+answer = "No refunds or emails; the spec leaves them out."

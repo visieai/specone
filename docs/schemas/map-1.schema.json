@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.map/1",
+  "description": "Output of `specone map --json <file>...` (CLI-MAP-AC03) and of `specone map --fill <id> --json` (CLI-MAP-AC05: `fill` lists what was added; `files`, `specs` and `unmapped` then map the added paths).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.map/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "specs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "file",
+          "specs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "acs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "file",
+          "acs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unmapped": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fill": {
+      "type": "object",
+      "description": "Only with --fill (CLI-MAP-AC05, added 2026-12-01).",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "code": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "branch",
+        "added",
+        "code",
+        "tests"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "files",
+    "specs",
+    "unmapped"
+  ],
+  "additionalProperties": false
+}

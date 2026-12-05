@@ -1,0 +1,11 @@
+{
+  "clean_kind": null,
+  "deleted": [
+    "tests/test_stock_remove_item.py"
+  ],
+  "id": "ac-test-deleted-stock",
+  "kind": "ac-test-deleted",
+  "pr_number": 231,
+  "pushes": {},
+  "title": "Clean up stock tests"
+}

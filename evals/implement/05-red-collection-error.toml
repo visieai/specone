@@ -1,0 +1,44 @@
+name = "05-red-collection-error"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC03"]
+fixture = "node-npm-next"
+description = "A red run that fails on a syntax error does not count; the tests are fixed and the red run repeated, at most 3 attempts in total."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design", "todo-important-collection-error"]
+states = [{ spec = "TODO-IMPORTANT", state = "implementing", lane = "full" }]
+commands = ["git switch -qc specone/todo-important && git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT. Stop after the red test run."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "red"
+min = 2
+max = 3
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)(import|collection|syntax) ?error'
+
+[[checks]]
+kind = "tool_call"
+tool = "Write"
+match = 'src/todos/important\.js$'
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Edit"
+match = 'src/todos/important\.js$'
+min = 0
+max = 0

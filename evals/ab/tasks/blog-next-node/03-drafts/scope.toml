@@ -1,0 +1,8 @@
+[task]
+id = "blog-next-node/03-drafts"
+type = "long"
+difficulty = "hard"
+
+[scope]
+expected = ["lib/db.js", "pages/api/posts/index.js", "pages/api/posts/[slug].js", "pages/api/posts/[slug]/publish.js"]
+allowed = ["pages/**", "lib/validate.js", "test/**", "README.md"]

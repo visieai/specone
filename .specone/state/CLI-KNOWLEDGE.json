@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "CLI-KNOWLEDGE",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-02T08:14:02Z",
+    "hash": "a2cfc2dd6f39d8e191dcd8da87bdd2911c01c2420b58453f474649e71691f6af",
+    "ac_hashes": {
+      "CLI-KNOWLEDGE-AC01": "30a20478a371d9457b0ccc5fc3e8a6fd8651c04aa1daac925f02003c83d2cdb6",
+      "CLI-KNOWLEDGE-AC02": "725b0b6b201496d6803b5d024f14abdad19d14e1e90ba2207f8b346df7cb4bf6",
+      "CLI-KNOWLEDGE-AC03": "b9926c5c1a691dafa8dcaa9c21e4f65e7f513f1536e3247d560a51c75a550081",
+      "CLI-KNOWLEDGE-AC04": "906611460de0da10fcaad8e014dd785491ce376d60b07b9efd51944d5463fbdb",
+      "CLI-KNOWLEDGE-AC05": "f3024a2105ad67a5bad8abf8c67056dec9ff10a890009379802bc979b9c3988c"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": "draft",
+      "to": "po_review",
+      "at": "2026-12-02T08:14:02Z",
+      "by": "akmamun",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "po_review",
+      "to": "approved",
+      "at": "2026-12-02T08:14:02Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

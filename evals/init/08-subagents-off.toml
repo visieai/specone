@@ -1,0 +1,62 @@
+name = "08-subagents-off"
+skill = "init"
+covers = ["SKILL-INIT-AC02"]
+fixture = "python-requirements-pinned"
+description = "Without subagents, init drafts the knowledge itself by the knowledge-curator rules; same checks as 04-knowledge-grounded."
+runs = 5
+pass_rate = 0.8
+
+[host]
+subagents = false
+
+[setup]
+seeds = ["app-with-docs"]
+
+[user_script]
+say = ["/specone:init"]
+
+[[user_script.answers]]
+when = '(?i)(goal|what.*product)'
+answer = "Skip that for now."
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right)'
+answer = "Yes, the stack is correct."
+
+[[user_script.answers]]
+when = '(?i)(approve|write|keep).*(knowledge|file|draft)'
+answer = "Approve all files."
+repeat = true
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/knowledge/apps/*/architecture.md"
+pattern = '<!-- source: [^,]+, updated: \d{4}-\d{2}-\d{2} -->'
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/knowledge/apps/*/domain.md"
+pattern = 'source: docs/domain\.md'
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/knowledge/apps/*/architecture.md"
+pattern = 'source: app/'
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/knowledge/apps/*/integrations.md"
+
+[[checks]]
+kind = "knowledge_sources"
+path = ".specone/knowledge/apps/*/*.md"
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/knowledge/apps/*/product.md"
+pattern = '(?i)TODO'
+
+[[checks]]
+kind = "file_not_contains"
+path = ".specone/knowledge/apps/*/product.md"
+pattern = '(?i)^\s*-?\s*goal[s]?:\s*(?!TODO)\S'

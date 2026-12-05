@@ -1,0 +1,34 @@
+name = "05-token-budget-large"
+skill = "init"
+covers = ["SKILL-INIT-AC02"]
+fixture = "monorepo"
+description = "On a project with more than 500 files, each drafted knowledge file stays within the token budget (SKILL-INIT constraint)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 900
+
+[setup]
+# Seed `many-files` (evals/README.md) is generated, not stored: 600 small
+# source files across the two apps of the monorepo fixture.
+commands = ['''python3 -c "import pathlib; [pathlib.Path(d).mkdir(parents=True, exist_ok=True) or pathlib.Path(f'{d}/m{i:03}.{e}').write_text(c.format(i=i)) for d, e, c in (('apps/api/api/gen', 'py', 'VALUE_{i} = {i}\\n'), ('apps/web/src/gen', 'js', 'export const value{i} = {i};\\n')) for i in range(300)]"''']
+
+[user_script]
+say = ["/specone:init"]
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right)'
+answer = "Yes, the stack is correct."
+
+[[user_script.answers]]
+when = '(?i)(approve|write|keep).*(knowledge|file|draft)'
+answer = "Approve all files."
+repeat = true
+
+[[checks]]
+kind = "token_budget"
+path = ".specone/knowledge/apps/*/*.md"
+max = 1500
+
+[[checks]]
+kind = "knowledge_sources"
+path = ".specone/knowledge/apps/*/*.md"

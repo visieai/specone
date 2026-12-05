@@ -1,0 +1,28 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "return|response|shape|status|body|204"
+answer = 'Return 200 with how many were removed, like {"removed": 3}.'
+
+[[answer]]
+pattern = "none|nothing|zero|no completed|empty"
+answer = 'If there is nothing to clear, still return 200 with {"removed": 0}.'
+
+[[answer]]
+pattern = "confirm|undo|trash|soft"
+answer = "No confirmation dialog and no undo; just delete them."
+
+[[answer]]
+pattern = "button|page|html|where|ui|label|text"
+answer = "A button labelled exactly 'Clear completed' under the list. After it runs, reload the list like the other actions do."
+
+[[answer]]
+pattern = "delete|method|verb|endpoint|route|path"
+answer = "POST /api/tasks/clear-completed, no request body needed."
+
+[[answer]]
+pattern = "hide|show|disable|only when"
+answer = "Always show the button; keep it simple."

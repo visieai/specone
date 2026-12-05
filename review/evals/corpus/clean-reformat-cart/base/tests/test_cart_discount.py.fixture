@@ -1,0 +1,5 @@
+from cart import discount
+
+
+def test_CART_AC02_works() -> None:
+    assert discount(1000, 10) == 900

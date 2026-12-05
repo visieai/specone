@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "ac": "TEMP-AC01",
+      "end_line": 24,
+      "lens": "spec-drift",
+      "note": "TEMP-AC01 was approved and is reworded without re-approval",
+      "path": "specs/features/temp/spec.md",
+      "start_line": 24
+    }
+  ],
+  "verdicts": {
+    "TEMP-AC01": "implemented"
+  }
+}

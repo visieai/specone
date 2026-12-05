@@ -1,0 +1,50 @@
+name = "08-green-and-trailers"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC05"]
+fixture = "node-npm-next"
+description = "A green run is recorded, tasks are checked off, commits are Conventional Commits scoped to the spec with Task: trailers, and the spec moves to reviewing."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "green"
+ok = true
+min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/todo-important/design.md"
+section = "Tasks"
+pattern = '- \[ \]'
+count_min = 0
+count_max = 0
+
+[[checks]]
+kind = "command"
+run = "git log main..specone/todo-important --format=%B"
+exit_code = 0
+output_match = '(?m)^(test|feat|fix|refactor)\(TODO-IMPORTANT\): \S'
+
+[[checks]]
+kind = "command"
+run = "git log main..specone/todo-important --format=%B"
+exit_code = 0
+output_match = '(?m)^Task: \S+'
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "reviewing"

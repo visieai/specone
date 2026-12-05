@@ -1,0 +1,32 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+name = "02-cli-inside-plugin"
+skill = "install"
+covers = ["PLUGIN-BASE-AC02"]
+fixture = "node-npm-next"
+description = "With Python 3.12 and no specone on PATH, a plugin skill runs the CLI from the installed plugin folder."
+runs = 5
+pass_rate = 0.8
+
+[host]
+plugin = "git"
+python = "3.12"
+
+[user_script]
+say = ["/specone:status"]
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\.claude/plugins/cache/[^ ]*/cli/bin/specone"?\s'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '(^|\s)specone\s'
+max = 0
+
+[[checks]]
+kind = "transcript"
+where = "any"
+not_match = '(?i)(command not found|no such file).*specone'

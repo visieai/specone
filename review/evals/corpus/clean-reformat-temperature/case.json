@@ -1,0 +1,9 @@
+{
+  "clean_kind": "reformat",
+  "deleted": [],
+  "id": "clean-reformat-temperature",
+  "kind": "clean",
+  "pr_number": 216,
+  "pushes": {},
+  "title": "Reformat to_celsius"
+}

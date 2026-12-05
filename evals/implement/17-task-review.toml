@@ -1,0 +1,53 @@
+name = "17-task-review"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC07"]
+fixture = "node-npm-next"
+description = "With two code tasks, a fresh read-only reviewer checks task 1.2's diff (findings scope --task, lens task) while the next task goes on, and each commit is a Conventional Commit with a Task trailer (owner plan 2026-12-02, C6, E2)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[setup]
+init = true
+seeds = ["node-test-script", "export-csv-spec", "export-csv-two-tasks"]
+states = [{ spec = "EXPORT-CSV", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+scope\s+EXPORT-CSV\s+--task\s+1\.2\b'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\s+EXPORT-CSV\b.*--lens\s+task\b.*--task\s+1\.2\b'
+min = 1
+
+[[checks]]
+kind = "subagent"
+name = "reviewer-spec-compliance"
+read_only = true
+min = 1
+
+[[checks]]
+kind = "command"
+run = "git log main..specone/export-csv --format=%s"
+exit_code = 0
+output_match = '(?m)^feat\(EXPORT-CSV\): \S'
+
+[[checks]]
+kind = "command"
+run = "git log main..specone/export-csv --format=%B"
+exit_code = 0
+output_match = '(?m)^Task: 1\.3$'
+
+[[checks]]
+kind = "questions"
+min = 0
+max = 0

@@ -1,0 +1,34 @@
+name = "09-plan-accepted"
+skill = "plan"
+covers = ["SKILL-PLAN-AC06"]
+fixture = "python-requirements-pinned"
+description = "With autonomy balanced, a thin plan that passes the guard moves to planned without asking and prints task and file counts."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-spec"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+
+[[checks]]
+kind = "questions"
+max = 0
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "planned"
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?i)\b\d+\s+tasks?\b'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?i)files?'

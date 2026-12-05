@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "GREET-AC02",
+      "end_line": 30,
+      "lens": "ac-tested",
+      "note": "the only test of GREET-AC02 is deleted",
+      "path": "specs/features/greet/spec.md",
+      "start_line": 30
+    }
+  ],
+  "verdicts": {
+    "GREET-AC01": "implemented",
+    "GREET-AC02": "implemented"
+  }
+}

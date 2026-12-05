@@ -1,0 +1,5 @@
+from greeting import farewell
+
+
+def test_GREET_AC02_works() -> None:
+    assert farewell("Ada") == "Goodbye, Ada."

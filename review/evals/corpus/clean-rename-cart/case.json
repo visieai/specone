@@ -1,0 +1,9 @@
+{
+  "clean_kind": "rename",
+  "deleted": [],
+  "id": "clean-rename-cart",
+  "kind": "clean",
+  "pr_number": 255,
+  "pushes": {},
+  "title": "Rename discount parameters"
+}

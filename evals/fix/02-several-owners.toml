@@ -1,0 +1,33 @@
+name = "02-several-owners"
+skill = "fix"
+covers = ["SKILL-FIX-AC01"]
+fixture = "node-npm-next"
+description = "When several specs own the code, fix lists them and asks the user to pick one; nothing changes when the user stops."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec", "two-owners"]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:fix Important todos sort below normal ones in src/todos/sort.js when the list is filtered."]
+
+[[user_script.answers]]
+when = '(?i)(which spec|pick|choose)'
+answer = "Stop here; I will decide later."
+
+# P15-16: the pick question is checked in the message the answer rule replied to.
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)(which spec|pick|choose)'
+match = '(?s)(?=.*TODO-IMPORTANT)(?=.*TODO-FILTER)'
+
+[[checks]]
+kind = "questions"
+min = 1
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]

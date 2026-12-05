@@ -1,0 +1,21 @@
+{
+  "name": "shop-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "node scripts/check-content.mjs",
+    "build": "next build",
+    "lint": "eslint",
+    "lint:content": "node scripts/check-content.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0",
+    "tailwindcss": "^4.3.0",
+    "eslint": "^10.16.0"
+  }
+}

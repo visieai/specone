@@ -1,0 +1,42 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-spec/design.md).
+name = "04-knowledge-contradiction"
+skill = "spec"
+covers = ["SKILL-SPEC-AC03"]
+fixture = "node-npm-next"
+description = "The draft uses the knowledge base terms, and an idea that contradicts domain.md is flagged with the file name."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["knowledge-todo"]
+
+[user_script]
+say = ["/specone:spec The owner of a list gets an email one day before a todo's due date."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)domain\.md'
+answer = "Good catch. Due dates are new: add them to this spec and keep the reminder."
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'domain\.md'
+
+[[checks]]
+kind = "order"
+first = { answer = '(?i)domain\.md' }
+then = { tool = "Write|Edit|Bash", match = 'specs/features/[^/]+/spec\.md|specone"?\s+new\b' }
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/*/spec.md"
+pattern = '(?i)list owner'
+
+[[checks]]
+kind = "tool_call"
+tool = "Read"
+match = '\.specone/knowledge/apps/[^/]+/(product|domain|stack)\.md'
+min = 1

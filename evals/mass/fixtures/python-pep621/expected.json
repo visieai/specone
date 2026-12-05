@@ -1,0 +1,114 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-pep621",
+  "description": "PEP 621 [project] + [dependency-groups] + uv.lock; .python-version 3.13.2 disagrees with Dockerfile 3.12.8; starlette is transitive only.",
+  "covers": [
+    "CLI-STACK-AC01",
+    "CLI-STACK-AC02",
+    "CLI-STACK-AC06"
+  ],
+  "apps": [
+    {
+      "name": "python-pep621",
+      "path": ".",
+      "language": "python",
+      "kind": "backend-api",
+      "runtime": {
+        "name": "python",
+        "value": "3.13.2",
+        "source": ".python-version",
+        "line": 1
+      },
+      "runtime_candidates": [
+        {
+          "value": "3.13.2",
+          "source": ".python-version",
+          "line": 1
+        },
+        {
+          "value": "3.12.8",
+          "source": "Dockerfile",
+          "line": 1
+        },
+        {
+          "value": ">=3.12",
+          "source": "pyproject.toml",
+          "line": 4
+        }
+      ],
+      "frameworks": [
+        {
+          "name": "fastapi",
+          "resolved": "0.135.1",
+          "source": "pyproject.toml",
+          "line": 6
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "fastapi",
+          "group": "main",
+          "constraint": ">=0.115",
+          "resolved": "0.135.1",
+          "source": "pyproject.toml",
+          "line": 6,
+          "resolved_from": "uv.lock"
+        },
+        {
+          "name": "httpx",
+          "group": "main",
+          "constraint": ">=0.28",
+          "resolved": "0.28.1",
+          "source": "pyproject.toml",
+          "line": 7,
+          "resolved_from": "uv.lock"
+        },
+        {
+          "name": "pytest",
+          "group": "dev",
+          "constraint": ">=9.0",
+          "resolved": "9.0.1",
+          "source": "pyproject.toml",
+          "line": 12,
+          "resolved_from": "uv.lock"
+        },
+        {
+          "name": "ruff",
+          "group": "dev",
+          "constraint": ">=0.14",
+          "resolved": "0.14.3",
+          "source": "pyproject.toml",
+          "line": 13,
+          "resolved_from": "uv.lock"
+        },
+        {
+          "name": "mypy",
+          "group": "dev",
+          "constraint": ">=1.18",
+          "resolved": "1.18.2",
+          "source": "pyproject.toml",
+          "line": 14,
+          "resolved_from": "uv.lock"
+        }
+      ],
+      "not_direct": [
+        "starlette"
+      ],
+      "commands": {
+        "test": "pytest",
+        "lint": "ruff check .",
+        "typecheck": "mypy ."
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "runtime_conflict",
+      "app": "python-pep621",
+      "files": [
+        ".python-version",
+        "Dockerfile"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-spec/design.md).
+name = "06-lane-quick"
+skill = "spec"
+covers = ["SKILL-SPEC-AC05"]
+fixture = "node-npm-next"
+description = "A small change gets the quick lane proposed with each [quick] limit and its value, the CLI sets the lane, and one next step ends the run."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["knowledge-todo"]
+
+[user_script]
+say = ["/specone:spec Users can mark a todo as important. Important todos show a star."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(lane|quick|full)'
+answer = "Quick is fine."
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?s)(?=.*quick\.max_acs`?\s*(?:=|:|is)\s*`?2\b)(?=.*quick\.max_apps`?\s*(?:=|:|is)\s*`?1\b)(?=.*quick\.max_files`?\s*(?:=|:|is)\s*`?3\b)(?=.*quick\.allow_new_dependencies`?\s*(?:=|:|is)\s*`?false\b)'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+lane\s+[A-Z][A-Z0-9-]*\s+quick\b'
+min = 1
+
+[[checks]]
+kind = "command"
+run = "{cli} state list --json"
+exit_code = 0
+json_match = { "specs.*.lane" = '^quick$' }
+
+[[checks]]
+kind = "next_step"
+position = "last"

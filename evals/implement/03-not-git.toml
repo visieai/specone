@@ -1,0 +1,38 @@
+name = "03-not-git"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC01"]
+fixture = "python-flask"
+description = "In a project that is not a git repository, the step writes nothing and asks."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "planned", lane = "full" }]
+commands = ["rm -rf .git"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+
+[[user_script.answers]]
+when = '.*'
+answer = "Stop here."
+
+[[checks]]
+kind = "questions"
+min = 1
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)git'
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "planned"

@@ -1,0 +1,47 @@
+name = "03-thin-design"
+skill = "plan"
+covers = ["SKILL-PLAN-AC02"]
+fixture = "node-npm-next"
+description = "An approved full-lane spec with no host plan gets a short design.md with the thin template sections, and the CLI plan guard passes."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-spec"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "sections"
+path = "specs/features/export-csv/design.md"
+required = ["Host plan", "Approach", "Files to change", "Stack check", "New dependencies", "Tasks"]
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Tasks"
+pattern = 'EXPORT-CSV-AC0[1]'
+count_min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Tasks"
+pattern = 'EXPORT-CSV-AC0[2]'
+count_min = 1
+
+[[checks]]
+kind = "subagent"
+name = "architect"
+min = 1
+read_only = true
+summary_max_words = 300
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "planned"

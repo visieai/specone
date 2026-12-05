@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": null,
+      "end_line": 10,
+      "lens": "unrequested-change",
+      "note": "no AC asks for add_tax",
+      "path": "src/cart.py",
+      "start_line": 9
+    }
+  ],
+  "verdicts": {
+    "CART-AC01": "implemented",
+    "CART-AC02": "implemented"
+  }
+}

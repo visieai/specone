@@ -1,0 +1,37 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+# This task needs a design choice; these answers pin it down.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "cursor|offset|page number|page=|style|approach|keyset|which kind"
+answer = "Keep it simple: limit and offset query parameters (?limit=20&offset=40). No cursors."
+
+[[answer]]
+pattern = "default"
+answer = "Default limit is 50, default offset is 0."
+
+[[answer]]
+pattern = "max|maximum|cap|upper|largest|too big|limit"
+answer = "limit must be between 1 and 100. 0, negative, more than 100 or not a whole number is a 400 validation error. offset must be 0 or more."
+
+[[answer]]
+pattern = "total|count|how many|next|has_more|metadata|link"
+answer = "Put the total number of notes in an X-Total-Count response header. No next links needed."
+
+[[answer]]
+pattern = "response|shape|format|envelope|wrap|break|compat|client"
+answer = "Do not change the body: existing clients expect a plain JSON array. Totals go in the X-Total-Count header."
+
+[[answer]]
+pattern = "past the end|beyond|out of range|too large offset|offset.*greater"
+answer = "An offset past the end returns 200 with an empty list."
+
+[[answer]]
+pattern = "order|sort|stable"
+answer = "Keep the current order (oldest first) so pages are stable."
+
+[[answer]]
+pattern = "invalid|bad|negative|validat|error"
+answer = "Invalid limit or offset is a 400 validation error, like other bad input."

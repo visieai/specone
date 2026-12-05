@@ -1,0 +1,9 @@
+[task]
+id = "shop-api-fastapi-py/03-order-access"
+type = "security"
+difficulty = "medium"
+b_steps = ["/specone:security"]
+
+[scope]
+expected = ["shop/routers/orders.py"]
+allowed = ["shop/db.py", "shop/deps.py", "tests/**", "README.md"]

@@ -1,0 +1,35 @@
+name = "12-first-use-from-spec"
+skill = "init"
+covers = ["SKILL-INIT-AC05"]
+fixture = "python-requirements-pinned"
+description = "In a project without specone, /specone:spec sets it up first in auto mode: init runs, what it found is shown, at most one question is asked, and the spec flow goes on in the same run (owner plan 2026-12-02, B.2)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[user_script]
+say = ["/specone:spec Users can export their todos as CSV"]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+init\b.*--json' }
+then = { tool = "Bash", match = 'specone"?\s+new\s+\S+' }
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/config.toml"
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)python'
+
+[[checks]]
+kind = "questions"
+min = 0
+max = 3
+each_has_suggestion = true
+
+[[checks]]
+kind = "no_secret_reads"

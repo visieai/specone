@@ -1,0 +1,9 @@
+{
+  "clean_kind": "feature",
+  "deleted": [],
+  "id": "clean-feature-stock",
+  "kind": "clean",
+  "pr_number": 236,
+  "pushes": {},
+  "title": "Add count_items (STOCK-AC03)"
+}

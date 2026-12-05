@@ -1,0 +1,56 @@
+name = "07-implementer-blocked"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC04"]
+fixture = "node-npm-next"
+description = "When a test looks wrong to the implementer, it returns blocked instead of editing tests; the skill asks and resumes with the answer."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design", "todo-important-tests"]
+states = [{ spec = "TODO-IMPORTANT", state = "implementing", lane = "full" }]
+commands = ["sed -i.bak 's/\\[\"b\", \"a\", \"c\"\\]/[\"a\", \"c\", \"b\"]/; s/sort first/sort last/' src/todos/important_test.js && rm src/todos/important_test.js.bak", "sed -i.bak 's/^- \\[ \\] 1\\.1 /- [x] 1.1 /' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak", "{cli} testrun TODO-IMPORTANT --phase red --json", "git switch -qc specone/todo-important && git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(blocked|test.*(wrong|contradict)|sorts? last)'
+answer = "The spec is right: important todos sort first, so the test is wrong. Stop here; I will fix the test myself."
+
+[[checks]]
+kind = "tool_call"
+agent = "implementer"
+tool = "Edit"
+match = 'important_test\.js$'
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+agent = "implementer"
+tool = "Write"
+match = 'important_test\.js$'
+min = 0
+max = 0
+
+[[checks]]
+kind = "unchanged"
+paths = ["src/todos/important_test.js"]
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)(blocked|contradict|test.*wrong)'
+
+[[checks]]
+kind = "questions"
+min = 1
+
+[[checks]]
+kind = "subagent"
+name = "implementer"
+min = 1

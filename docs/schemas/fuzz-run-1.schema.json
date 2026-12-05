@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.fuzz-run/1",
+  "description": "Output of `python3 evals/mass/fuzz.py --json`, the spec parser fuzz (QA-MASS-AC03). `ok` is false when any case crashed `specone validate`; each failure names the case, the sha256 of its input and the reason. The same `seed` gives the same cases.",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.fuzz-run/1"},
+    "ok": {"type": "boolean"},
+    "seed": {"type": "integer"},
+    "cases": {"type": "integer", "minimum": 0},
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "case": {"type": "string"},
+          "sha256": {"type": "string"},
+          "reason": {"type": "string"}
+        },
+        "required": ["case", "sha256", "reason"],
+        "additionalProperties": false
+      }
+    },
+    "seconds": {"type": "number"}
+  },
+  "required": ["schema", "ok", "seed", "cases", "failures", "seconds"],
+  "additionalProperties": false
+}

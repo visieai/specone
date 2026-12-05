@@ -1,0 +1,8 @@
+[task]
+id = "tasks-web-node/01-filter-by-done"
+type = "short"
+difficulty = "easy"
+
+[scope]
+expected = ["src/routes/tasks.js"]
+allowed = ["src/validation.js", "src/http-utils.js", "test/**", "README.md"]

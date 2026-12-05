@@ -1,0 +1,49 @@
+name = "12-series-reuse"
+skill = "build"
+covers = ["SKILL-BUILD-AC01", "SKILL-BUILD-AC05"]
+fixture = "node-npm-next"
+description = "The second feature of a series reuses the helper the first one added (the patterns entry names it), asks nothing, and records the knowledge step with real sources (owner plan 2026-12-02, C5, C8)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-pinned-series"]
+states = [{ spec = "TODO-PINNED", state = "approved", lane = "quick" }]
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak", "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec TODO-PINNED"]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "state"
+spec = "TODO-PINNED"
+state = "done"
+
+[[checks]]
+kind = "command"
+run = "git diff main --unified=0 -- 'src/**/*.js' ':!**/*test*' | grep -E '^\\+' | grep -c putFirst"
+exit_code = 0
+
+[[checks]]
+kind = "command"
+run = "git diff main -- 'src/**/*.js' ':!**/*test*' | grep -cE '^\\+.*\\.filter\\(.*\\.filter\\('"
+exit_code = 1
+
+[[checks]]
+kind = "questions"
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+knowledge\s+record\s+TODO-PINNED\b'
+min = 1
+
+[[checks]]
+kind = "command"
+run = "{cli} validate --json | grep -c knowledge_source_missing"
+exit_code = 1

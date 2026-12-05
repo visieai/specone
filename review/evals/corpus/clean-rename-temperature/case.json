@@ -1,0 +1,9 @@
+{
+  "clean_kind": "rename",
+  "deleted": [],
+  "id": "clean-rename-temperature",
+  "kind": "clean",
+  "pr_number": 215,
+  "pushes": {},
+  "title": "Rename to_fahrenheit parameters"
+}

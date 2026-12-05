@@ -1,0 +1,5 @@
+from temperature import to_fahrenheit
+
+
+def test_TEMP_AC01_works() -> None:
+    assert to_fahrenheit(100) == 212

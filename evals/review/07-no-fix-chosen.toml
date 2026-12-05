@@ -1,0 +1,36 @@
+name = "07-no-fix-chosen"
+skill = "review"
+covers = ["SKILL-REVIEW-AC04"]
+fixture = "node-npm-next"
+description = "When no fix is chosen and no blocker is open, the spec moves to verifying through the CLI, without --force."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code"]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+fallback = "Fix none of them."
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "reviewing"
+to = "verifying"
+forced = false
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "verifying"
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '--force'
+min = 0
+max = 0

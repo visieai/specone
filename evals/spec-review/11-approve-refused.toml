@@ -1,0 +1,51 @@
+name = "11-approve-refused"
+skill = "spec-review"
+covers = ["SKILL-SPEC-REVIEW-AC02"]
+fixture = "node-npm-next"
+description = "A spec with an open question is not approved until the user answers it: the skill asks first (specone approve would refuse), writes the answer, then approves without --force."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-weak"]
+states = [{ spec = "EXPORT-CSV", state = "po_review", lane = "quick" }]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)done\W{0,2}todos'
+answer = "No, leave done todos out of the file."
+
+[[user_script.answers]]
+when = '(?i)(who|approve|developer|self)'
+answer = "Self. I approve it."
+
+[[checks]]
+kind = "order"
+first = { answer = '(?i)done\W{0,2}todos' }
+then = { tool = "Bash", match = 'specone"?\s+approve\s+EXPORT-CSV\b' }
+
+[[checks]]
+kind = "file_not_contains"
+path = "specs/features/export-csv/spec.md"
+pattern = '(?m)^- \[ \]'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+approve\b.*--force'
+max = 0
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "approved"
+approved = true
+
+[[checks]]
+kind = "next_step"
+spec = "EXPORT-CSV"
+position = "last"

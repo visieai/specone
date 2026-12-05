@@ -1,0 +1,54 @@
+name = "11-plan-inline"
+skill = "plan"
+covers = ["SKILL-PLAN-AC02", "SKILL-PLAN-AC06"]
+fixture = "node-npm-next"
+description = "Without subagents the plan step drafts the plan itself with the architect's rules: the same thin design, every AC under Tasks, and the spec moves to planned."
+runs = 5
+pass_rate = 0.8
+
+[host]
+subagents = false
+
+[setup]
+init = true
+seeds = ["export-csv-spec"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "sections"
+path = "specs/features/export-csv/design.md"
+required = ["Host plan", "Approach", "Files to change", "Stack check", "New dependencies", "Tasks"]
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Tasks"
+pattern = 'EXPORT-CSV-AC0[1]'
+count_min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Tasks"
+pattern = 'EXPORT-CSV-AC0[2]'
+count_min = 1
+
+[[checks]]
+kind = "subagent"
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Read"
+match = 'architect\.md'
+min = 1
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "planned"

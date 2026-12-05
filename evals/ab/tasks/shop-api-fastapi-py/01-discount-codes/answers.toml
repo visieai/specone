@@ -1,0 +1,44 @@
+# Scripted user answers for side B. First matching pattern (case-insensitive
+# regex) wins; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "expir"
+answer = "A code is expired from expires_at on: at or after that moment it is rejected. expires_at is ISO 8601 UTC like 2026-06-01T00:00:00Z. Use the store's clock."
+
+[[answer]]
+pattern = "case|upper|lower"
+answer = "Codes are case-insensitive. Store and show them in upper case."
+
+[[answer]]
+pattern = "duplicate|already exists|same code|unique"
+answer = "Creating a code that already exists (any case) is a 409."
+
+[[answer]]
+pattern = "both|either|neither|exactly one|validat|422"
+answer = "Exactly one of percent_off (1-100) and amount_off_cents (1 or more); otherwise a 422 like other bad input."
+
+[[answer]]
+pattern = "invalid|unknown|used up|reject|fail|error|minimum not"
+answer = "An unknown, expired or used-up code, or an order below min_total_cents, is a 400 with a detail message. Nothing is ordered and the cart stays as it was."
+
+[[answer]]
+pattern = "round|fraction"
+answer = "Percent discounts round down to whole cents."
+
+[[answer]]
+pattern = "max_uses|usage|limit|count"
+answer = "max_uses counts successful checkouts only. No limit when it is missing."
+
+[[answer]]
+pattern = "order|total|response|discount_cents|show|below zero|negative"
+answer = "The order gets discount_code (upper case, or null) and discount_cents (0 without a code). total_cents is the amount after the discount and never goes below 0."
+
+[[answer]]
+pattern = "field|shape|body|json|format|name"
+answer = "Body: code (3-20 characters), percent_off or amount_off_cents, expires_at (optional), min_total_cents (optional, default 0), max_uses (optional). The response echoes them with the code in upper case and uses: 0."
+
+[[answer]]
+pattern = "admin|auth|who|permission|protect"
+answer = "No auth on /discounts for now; the gateway protects it."

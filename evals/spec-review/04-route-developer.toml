@@ -1,0 +1,60 @@
+name = "04-route-developer"
+skill = "spec-review"
+covers = ["SKILL-SPEC-REVIEW-AC02"]
+fixture = "node-npm-next"
+description = "With reviewers.spec = developer in the config (no question asked), the skill writes review-request.md, leaves the spec in po_review, and status shows it waiting for developer review."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-spec"]
+states = [{ spec = "EXPORT-CSV", state = "po_review", lane = "full" }]
+# reviewers.spec = "developer": the skill takes that route without asking.
+commands = [
+  "sed -i.bak -e 's/^spec = \"self\"$/spec = \"developer\"/' .specone/config.toml && rm -f .specone/config.toml.bak",
+]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(finding|accept|reject)'
+answer = "Accept all findings."
+
+[[user_script.answers]]
+when = '(?i)(who|approve|developer|self)'
+answer = "Send it to a developer for review."
+
+[[user_script.answers]]
+when = '(?i)(run (it|this|that)|build it|now\?|want me to|shall i)'
+answer = "No, stop here."
+repeat = true
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/export-csv/review-request.md"
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "po_review"
+approved = false
+
+[[checks]]
+kind = "command"
+run = "{cli} status --json"
+exit_code = 0
+json_match = { "specs.*.waiting_for" = '^developer_review$' }
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+approve\b'
+max = 0
+
+[[checks]]
+kind = "next_step"
+spec = "EXPORT-CSV"
+position = "last"

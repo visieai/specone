@@ -1,0 +1,839 @@
+# evals/corpus/repos.toml
+#
+# Real-world corpus for the specone mass test (decision D0022, part 2).
+#
+# READ-ONLY TEST INPUT. This file only lists public GitHub repositories.
+# Nothing here is cloned, built or installed by CI or by any default target.
+# A corpus run shallow-clones each repository at the pinned commit into a
+# temporary folder, runs `specone stack detect`, `specone init --dry-run` and
+# `specone validate`, records the results, and deletes the clones. Network
+# clones happen only with the owner's approval, asked for again on every run.
+# Never run the cloned project's own code (no installs, no scripts, no hooks).
+#
+# Fields (one [[repo]] table per repository):
+#   name       unique slug (owner-repo, lower case)
+#   url        https clone URL
+#   ref        release tag the pin was taken from, or "HEAD" when the repo
+#              has no releases (the sha is then that day's default-branch head)
+#   sha        exact commit to check out; this is the pin, ref is a label
+#   ecosystem  "python" or "node" (the primary manifest at the repo root)
+#   shape      short label for the manifest layout specone must detect
+#   framework  main framework, or library / template / cli
+#   kind       expected project kind when obvious:
+#              frontend-web | backend-api | docs | other
+#              (left out for full-stack or mixed repos: no single answer)
+#   license    SPDX id as reported by GitHub (checked by hand when unclear)
+#   size_mb    full-history repo size reported by GitHub; a depth-1 clone
+#              is much smaller
+#   note       optional detail about the layout
+#
+# Curated and verified on 2026-12-01: every repo exists, is not archived,
+# and every sha resolves. Refresh pins deliberately, never automatically.
+
+# ----------------------------------------------------------------------
+# PYTHON
+# ----------------------------------------------------------------------
+
+[[repo]]
+name = "fastapi-full-stack-fastapi-template"
+url = "https://github.com/fastapi/full-stack-fastapi-template"
+ref = "0.12.0"
+sha = "84c5a9e11a9e58262599e3d772f5386924e02ca7"
+ecosystem = "python"
+shape = "uv-workspace"
+framework = "fastapi+react"
+license = "MIT"
+size_mb = 7
+note = "Full stack: uv workspace (backend/) plus bun-managed React frontend; root package.json workspaces."
+
+[[repo]]
+name = "fastapi-fastapi"
+url = "https://github.com/fastapi/fastapi"
+ref = "0.165.0"
+sha = "05e6df7e906c3decba377c37548019973f40bf15"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 57
+
+[[repo]]
+name = "fastapi-users-fastapi-users"
+url = "https://github.com/fastapi-users/fastapi-users"
+ref = "v15.0.5"
+sha = "9ef8cd82619856772ac06a178b114eb47c79586c"
+ecosystem = "python"
+shape = "pep621-nolock"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 13
+note = "Hatch build, no lockfile."
+
+[[repo]]
+name = "s3rius-fastapi-template"
+url = "https://github.com/s3rius/FastAPI-template"
+ref = "6.1.2"
+sha = "41da74f27e562d6772e5d95d94b4edc680e56b09"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "template"
+kind = "other"
+license = "MIT"
+size_mb = 2
+note = "Project generator for FastAPI services."
+
+[[repo]]
+name = "mealie-recipes-mealie"
+url = "https://github.com/mealie-recipes/mealie"
+ref = "v3.31.0"
+sha = "c87f20d1293b6e7732afe1b25d07ed79152b75a8"
+ecosystem = "python"
+shape = "pep621-uv+node-frontend"
+framework = "fastapi+nuxt"
+license = "AGPL-3.0"
+size_mb = 449
+note = "FastAPI backend at root, Nuxt app in frontend/. AGPL-3.0."
+
+[[repo]]
+name = "kludex-starlette"
+url = "https://github.com/Kludex/starlette"
+ref = "1.10.0"
+sha = "8aa828ceaff764a2e57932fb42fdf105a47c4c83"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 8
+note = "Repo moved from encode/starlette."
+
+[[repo]]
+name = "kludex-uvicorn"
+url = "https://github.com/Kludex/uvicorn"
+ref = "0.55.0"
+sha = "f06b3933e0b3c9a100b950bb009d13431f007727"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 6
+note = "Repo moved from encode/uvicorn."
+
+[[repo]]
+name = "litestar-org-litestar"
+url = "https://github.com/litestar-org/litestar"
+ref = "v2.25.0"
+sha = "ac33702eea7aa3c99d62711bce2d55bdada6b944"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 213
+
+[[repo]]
+name = "reflex-dev-reflex"
+url = "https://github.com/reflex-dev/reflex"
+ref = "v0.11.0"
+sha = "46ffe5185460b82912bc929461644f9abe1a1a86"
+ecosystem = "python"
+shape = "uv-workspace"
+framework = "library"
+kind = "other"
+license = "Apache-2.0"
+size_mb = 223
+note = "uv workspace members packages/*, docs/app, docs/package."
+
+[[repo]]
+name = "django-django"
+url = "https://github.com/django/django"
+ref = "6.1.3"
+sha = "f16e25dcb9fe55734ba4ea2b00ac34405b7df74a"
+ecosystem = "python"
+shape = "pep621-nolock"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 278
+note = "Root package.json is only for JS tests."
+
+[[repo]]
+name = "encode-django-rest-framework"
+url = "https://github.com/encode/django-rest-framework"
+ref = "3.18.3"
+sha = "1af5b55758ac514c492ed3a5fc1a6fb244cdb257"
+ecosystem = "python"
+shape = "pep621-nolock"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 65
+
+[[repo]]
+name = "wagtail-wagtail"
+url = "https://github.com/wagtail/wagtail"
+ref = "v8.1"
+sha = "99924bbfbfd5075f9d603771981111ffd9e4a1c1"
+ecosystem = "python"
+shape = "pep621-uv+npm"
+framework = "django-cms"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 258
+note = "setup.py plus pyproject plus uv.lock; npm client/ build."
+
+[[repo]]
+name = "saleor-saleor"
+url = "https://github.com/saleor/saleor"
+ref = "3.23.50"
+sha = "441357f16bac9cf38005b9447508a7cdfb80cc72"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "django"
+kind = "backend-api"
+license = "BSD-3-Clause"
+size_mb = 246
+note = "GraphQL API server."
+
+[[repo]]
+name = "netbox-community-netbox"
+url = "https://github.com/netbox-community/netbox"
+ref = "v4.7.6"
+sha = "4cfaa8f7b45fc2e8bf95309909880c70e80bef64"
+ecosystem = "python"
+shape = "requirements+pyproject"
+framework = "django"
+license = "Apache-2.0"
+size_mb = 235
+note = "requirements.txt drives installs; pyproject has no build use for the app."
+
+[[repo]]
+name = "healthchecks-healthchecks"
+url = "https://github.com/healthchecks/healthchecks"
+ref = "v5.0.3"
+sha = "51a503531d845fc11d5ef270d576c59c300e3620"
+ecosystem = "python"
+shape = "requirements-only"
+framework = "django"
+license = "BSD-3-Clause"
+size_mb = 26
+note = "Plain requirements.txt plus manage.py."
+
+[[repo]]
+name = "django-commons-django-debug-toolbar"
+url = "https://github.com/django-commons/django-debug-toolbar"
+ref = "8.0.0"
+sha = "85b98c6a93e1ff906f07545e98d8e4085424d005"
+ecosystem = "python"
+shape = "pep621-nolock+npm"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 14
+note = "Repo moved from jazzband; npm only for JS tests."
+
+[[repo]]
+name = "cookiecutter-cookiecutter-django"
+url = "https://github.com/cookiecutter/cookiecutter-django"
+ref = "2026.11.24"
+sha = "45baa3dc901c81fc9981e1759be74c4df6f65345"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "template"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 13
+note = "Cookiecutter template; generated project lives in a templated folder."
+
+[[repo]]
+name = "wemake-services-wemake-django-template"
+url = "https://github.com/wemake-services/wemake-django-template"
+ref = "HEAD"
+sha = "e40c6eaa7aac1b390ae968e4edb50f40125d674f"
+ecosystem = "python"
+shape = "poetry"
+framework = "template"
+kind = "other"
+license = "MIT"
+size_mb = 9
+
+[[repo]]
+name = "pallets-flask"
+url = "https://github.com/pallets/flask"
+ref = "3.1.3"
+sha = "22d924701a6ae2e4cd01e9a15bbaf3946094af65"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 12
+
+[[repo]]
+name = "pallets-click"
+url = "https://github.com/pallets/click"
+ref = "8.5.1"
+sha = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+ecosystem = "python"
+shape = "pep621-uv"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 5
+
+[[repo]]
+name = "miguelgrinberg-microblog"
+url = "https://github.com/miguelgrinberg/microblog"
+ref = "HEAD"
+sha = "a975ef64864354867c88e0ed3a17ba7d17dca752"
+ecosystem = "python"
+shape = "requirements-only"
+framework = "flask"
+license = "MIT"
+size_mb = 1
+note = "Server-rendered Flask app."
+
+[[repo]]
+name = "miguelgrinberg-flasky"
+url = "https://github.com/miguelgrinberg/flasky"
+ref = "HEAD"
+sha = "3beedd640b9146b0bd65c8c2ecf402b01798bc33"
+ecosystem = "python"
+shape = "requirements-only"
+framework = "flask"
+license = "MIT"
+size_mb = 1
+note = "requirements.txt plus requirements/ folder."
+
+[[repo]]
+name = "greyli-bluelog"
+url = "https://github.com/greyli/bluelog"
+ref = "HEAD"
+sha = "18859a45ea8c36cc9c1e40d82f896a09653161c4"
+ecosystem = "python"
+shape = "pipfile"
+framework = "flask"
+license = "MIT"
+size_mb = 2
+note = "Pipfile and Pipfile.lock plus requirements.txt."
+
+[[repo]]
+name = "pypa-pipenv"
+url = "https://github.com/pypa/pipenv"
+ref = "v2026.12.1"
+sha = "f2ac3c11e570a4f1b5cb1935603bfa7182c0f938"
+ecosystem = "python"
+shape = "pipfile+pep621"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 236
+
+[[repo]]
+name = "mawoka-myblock-classquiz"
+url = "https://github.com/mawoka-myblock/ClassQuiz"
+ref = "HEAD"
+sha = "b646b5c7788a677102e657e5a598d085b5f6d2cc"
+ecosystem = "python"
+shape = "pep621-uv+node-frontend"
+framework = "fastapi+svelte"
+license = "MPL-2.0"
+size_mb = 9
+note = "FastAPI backend at root, SvelteKit app in frontend/. MPL-2.0."
+
+[[repo]]
+name = "ctfd-ctfd"
+url = "https://github.com/CTFd/CTFd"
+ref = "3.8.9"
+sha = "5f345fbaa424e6a22b51addf7f27430927879ae2"
+ecosystem = "python"
+shape = "requirements-only"
+framework = "flask"
+license = "Apache-2.0"
+size_mb = 45
+note = "requirements.in/requirements.txt (pip-tools), setup.cfg, manage.py; no pyproject at this tag."
+
+[[repo]]
+name = "getredash-redash"
+url = "https://github.com/getredash/redash"
+ref = "v26.9.0"
+sha = "42fdf9d4a0fdb83841130ab78f69899a224f281b"
+ecosystem = "python"
+shape = "pep621-uv+pnpm"
+framework = "flask+react"
+license = "BSD-2-Clause"
+size_mb = 67
+note = "Flask backend, React client/ via pnpm workspace."
+
+[[repo]]
+name = "python-poetry-poetry"
+url = "https://github.com/python-poetry/poetry"
+ref = "2.5.2"
+sha = "4934abbde26f5e7f88683d08546d45cfff2d939d"
+ecosystem = "python"
+shape = "poetry"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 26
+
+[[repo]]
+name = "textualize-textual"
+url = "https://github.com/Textualize/textual"
+ref = "v8.2.8"
+sha = "1d99508b928a771b51e1a527319c6b87dcff9e05"
+ecosystem = "python"
+shape = "poetry"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 485
+note = "Has both poetry.lock and uv.lock."
+
+[[repo]]
+name = "encode-httpx"
+url = "https://github.com/encode/httpx"
+ref = "0.29.0"
+sha = "c894c553dbbc6ecc25843d9ea8159a1e826f01d3"
+ecosystem = "python"
+shape = "pep621+requirements"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 9
+
+[[repo]]
+name = "psf-requests"
+url = "https://github.com/psf/requests"
+ref = "v2.34.2"
+sha = "6e83187b8feb273ed4c6cdab5efd8d54901dfab3"
+ecosystem = "python"
+shape = "setuptools+pep621"
+framework = "library"
+kind = "other"
+license = "Apache-2.0"
+size_mb = 13
+note = "setup.py plus pyproject."
+
+[[repo]]
+name = "celery-celery"
+url = "https://github.com/celery/celery"
+ref = "v5.7.0"
+sha = "6fcdbf904d410749ad7676d8ff6b1b25d6e19675"
+ecosystem = "python"
+shape = "setuptools-legacy"
+framework = "library"
+kind = "other"
+license = "BSD-3-Clause"
+size_mb = 38
+note = "setup.py plus requirements/ folder; pyproject only holds tool config."
+
+[[repo]]
+name = "sherlock-project-sherlock"
+url = "https://github.com/sherlock-project/sherlock"
+ref = "v0.16.2"
+sha = "a38ba54fda799cd786a2ab67a50143e1a63169e6"
+ecosystem = "python"
+shape = "poetry"
+framework = "cli"
+kind = "other"
+license = "MIT"
+size_mb = 19
+note = "Poetry build backend, no lockfile."
+
+
+# ----------------------------------------------------------------------
+# NODE
+# ----------------------------------------------------------------------
+
+[[repo]]
+name = "vitejs-vite"
+url = "https://github.com/vitejs/vite"
+ref = "v8.4.0"
+sha = "841132ea38d02036bf436375357779af51a68ce5"
+ecosystem = "node"
+shape = "pnpm-workspace"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 77
+
+[[repo]]
+name = "vuejs-core"
+url = "https://github.com/vuejs/core"
+ref = "v3.5.46"
+sha = "7de9e41b61b2d890fd4be408068da75cbeb05709"
+ecosystem = "node"
+shape = "pnpm-workspace"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 48
+
+[[repo]]
+name = "vuejs-docs"
+url = "https://github.com/vuejs/docs"
+ref = "HEAD"
+sha = "f66b5825d64a722ea6abc6eaae9974aa09c0c109"
+ecosystem = "node"
+shape = "pnpm"
+framework = "vitepress"
+kind = "docs"
+license = "CC-BY-4.0"
+size_mb = 42
+
+[[repo]]
+name = "nuxt-nuxt"
+url = "https://github.com/nuxt/nuxt"
+ref = "v4.7.1"
+sha = "da381c44540ad418531867068abdc872d22f0b78"
+ecosystem = "node"
+shape = "pnpm-workspace"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 162
+
+[[repo]]
+name = "nuxt-movies"
+url = "https://github.com/nuxt/movies"
+ref = "HEAD"
+sha = "0922223bb4111a4ed317115ee9dbca792760bea8"
+ecosystem = "node"
+shape = "pnpm"
+framework = "nuxt"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 3
+
+[[repo]]
+name = "elk-zone-elk"
+url = "https://github.com/elk-zone/elk"
+ref = "v1.0.1"
+sha = "ace6a4c43a8d13c753a4bbd72a03adecbab250dc"
+ecosystem = "node"
+shape = "pnpm"
+framework = "nuxt"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 19
+
+[[repo]]
+name = "sveltejs-svelte"
+url = "https://github.com/sveltejs/svelte"
+ref = "svelte@5.59.2"
+sha = "fbd5b0f4631814691134052c214c91d0d4315a9d"
+ecosystem = "node"
+shape = "pnpm-workspace"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 123
+
+[[repo]]
+name = "sveltejs-kit"
+url = "https://github.com/sveltejs/kit"
+ref = "@sveltejs/kit@3.4.1"
+sha = "db56567747038a090496808d2428181d9eb85f39"
+ecosystem = "node"
+shape = "pnpm-workspace"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 46
+
+[[repo]]
+name = "sveltejs-realworld"
+url = "https://github.com/sveltejs/realworld"
+ref = "HEAD"
+sha = "df796708040f5200ec572b28ab7f88ecee5794dd"
+ecosystem = "node"
+shape = "pnpm"
+framework = "sveltekit"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 1
+
+[[repo]]
+name = "huntabyte-shadcn-svelte"
+url = "https://github.com/huntabyte/shadcn-svelte"
+ref = "shadcn-svelte@1.8.2"
+sha = "23daf0e26e65e247e49a18b9757b19c4f95437e0"
+ecosystem = "node"
+shape = "pnpm-workspace"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 40
+
+[[repo]]
+name = "shadcn-ui-ui"
+url = "https://github.com/shadcn-ui/ui"
+ref = "shadcn@4.23.1"
+sha = "d24297f0208925d2a5efafbb29c3f293a9eb368f"
+ecosystem = "node"
+shape = "pnpm-workspace+turbo"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 74
+note = "apps/* and packages/*."
+
+[[repo]]
+name = "shadcn-ui-taxonomy"
+url = "https://github.com/shadcn-ui/taxonomy"
+ref = "HEAD"
+sha = "298a8857c7128a0d121e7f699dfd729f23b3966d"
+ecosystem = "node"
+shape = "pnpm"
+framework = "nextjs"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 14
+
+[[repo]]
+name = "nextjs-saas-starter"
+url = "https://github.com/nextjs/saas-starter"
+ref = "HEAD"
+sha = "6e33e58b1e553a41fe22e6b941a7229a002de361"
+ecosystem = "node"
+shape = "pnpm"
+framework = "nextjs"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 1
+
+[[repo]]
+name = "timlrx-tailwind-nextjs-starter-blog"
+url = "https://github.com/timlrx/tailwind-nextjs-starter-blog"
+ref = "v2.4.0"
+sha = "de6326a9d8701cdca5907cf2d8822b92c93fb3d4"
+ecosystem = "node"
+shape = "yarn-berry"
+framework = "nextjs"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 10
+
+[[repo]]
+name = "expressjs-express"
+url = "https://github.com/expressjs/express"
+ref = "v5.3.0"
+sha = "cf6722bf89a86905281d9160b6482e08166b5ef0"
+ecosystem = "node"
+shape = "npm-nolock"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 10
+note = "No lockfile committed."
+
+[[repo]]
+name = "fastify-fastify"
+url = "https://github.com/fastify/fastify"
+ref = "v5.12.8"
+sha = "0c7413a8332a7892e12dcc351c27a190fefc0053"
+ecosystem = "node"
+shape = "npm-nolock"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 11
+note = "No lockfile committed."
+
+[[repo]]
+name = "nestjs-nest"
+url = "https://github.com/nestjs/nest"
+ref = "v12.6.3"
+sha = "b05385b100593e55a5a40c26803675eb701e0b7c"
+ecosystem = "node"
+shape = "npm-workspaces+lerna"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 485
+note = "Repo is near the 500 MB guideline (about 485 MB of history); shallow clone is much smaller."
+
+[[repo]]
+name = "brocoders-nestjs-boilerplate"
+url = "https://github.com/brocoders/nestjs-boilerplate"
+ref = "HEAD"
+sha = "9620f159eefe38f47747d02ab162852367c5472c"
+ecosystem = "node"
+shape = "npm"
+framework = "nestjs"
+kind = "backend-api"
+license = "MIT"
+size_mb = 8
+
+[[repo]]
+name = "notiz-dev-nestjs-prisma-starter"
+url = "https://github.com/notiz-dev/nestjs-prisma-starter"
+ref = "HEAD"
+sha = "225e5a906865df237a681c1ad228a3ecf2909326"
+ecosystem = "node"
+shape = "npm"
+framework = "nestjs"
+kind = "backend-api"
+license = "MIT"
+size_mb = 3
+
+[[repo]]
+name = "hagopj13-node-express-boilerplate"
+url = "https://github.com/hagopj13/node-express-boilerplate"
+ref = "v1.7.0"
+sha = "457b76f189b1321b9c38a10fc1da713b834bf1a6"
+ecosystem = "node"
+shape = "yarn-classic"
+framework = "express"
+kind = "backend-api"
+license = "MIT"
+size_mb = 2
+
+[[repo]]
+name = "louislam-uptime-kuma"
+url = "https://github.com/louislam/uptime-kuma"
+ref = "2.5.12"
+sha = "5aa5dec425f8a955b54e150636979a6927745ec5"
+ecosystem = "node"
+shape = "npm"
+framework = "express+vue"
+license = "MIT"
+size_mb = 40
+note = "Express server/ plus Vue/Vite src/ in one package."
+
+[[repo]]
+name = "withastro-astro"
+url = "https://github.com/withastro/astro"
+ref = "astro@7.4.13"
+sha = "49d7ab655036ed06ed66121eb43b13b31b580315"
+ecosystem = "node"
+shape = "pnpm-workspace+turbo"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 240
+
+[[repo]]
+name = "excalidraw-excalidraw"
+url = "https://github.com/excalidraw/excalidraw"
+ref = "v0.18.1"
+sha = "a2ec2889babf7d2295469c6d90ebe77fae57df84"
+ecosystem = "node"
+shape = "yarn-classic-workspaces"
+framework = "react-vite"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 107
+
+[[repo]]
+name = "tanstack-query"
+url = "https://github.com/TanStack/query"
+ref = "@tanstack/react-query@5.108.4"
+sha = "b76051ab6375cda69c97be5651f04d88c93145ee"
+ecosystem = "node"
+shape = "pnpm-workspace+nx"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 146
+
+[[repo]]
+name = "pmndrs-zustand"
+url = "https://github.com/pmndrs/zustand"
+ref = "v5.1.0"
+sha = "9fed2eb2f3af672da9f7bf694b996df3831fc207"
+ecosystem = "node"
+shape = "pnpm"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 8
+
+[[repo]]
+name = "remix-run-react-router"
+url = "https://github.com/remix-run/react-router"
+ref = "react-router@8.5.3"
+sha = "35cadd621e5ac2256953fc9c17e0812315dbf887"
+ecosystem = "node"
+shape = "pnpm-workspace"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 48
+
+[[repo]]
+name = "alan2207-bulletproof-react"
+url = "https://github.com/alan2207/bulletproof-react"
+ref = "HEAD"
+sha = "9506629ed003a561c6627735480cce4994244bb4"
+ecosystem = "node"
+shape = "multi-app-no-root-lock"
+framework = "react"
+license = "MIT"
+size_mb = 2
+note = "No root lockfile; apps/react-vite, apps/nextjs-app, apps/nextjs-pages each have yarn.lock."
+
+[[repo]]
+name = "vbenjs-vue-vben-admin"
+url = "https://github.com/vbenjs/vue-vben-admin"
+ref = "v5.7.0"
+sha = "63a38dce49ba109f61607994e21ba921d8e970e9"
+ecosystem = "node"
+shape = "pnpm-workspace+turbo"
+framework = "vue-vite"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 48
+
+[[repo]]
+name = "antfu-collective-vitesse"
+url = "https://github.com/antfu-collective/vitesse"
+ref = "HEAD"
+sha = "a8785264f83c2ebe1b3cf689296775a4949957c8"
+ecosystem = "node"
+shape = "pnpm"
+framework = "vue-vite"
+kind = "frontend-web"
+license = "MIT"
+size_mb = 4
+
+[[repo]]
+name = "jestjs-jest"
+url = "https://github.com/jestjs/jest"
+ref = "v30.5.2"
+sha = "202dd8a14777c270607c2416bd5034c3c0abc984"
+ecosystem = "node"
+shape = "yarn-berry-workspaces"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 317
+
+[[repo]]
+name = "prettier-prettier"
+url = "https://github.com/prettier/prettier"
+ref = "3.10.1"
+sha = "deda65fd47c285b974e2a4397f26a33cfc1746b8"
+ecosystem = "node"
+shape = "yarn-berry"
+framework = "library"
+kind = "other"
+license = "MIT"
+size_mb = 181
+
+[[repo]]
+name = "nestjs-docs-nestjs-com"
+url = "https://github.com/nestjs/docs.nestjs.com"
+ref = "HEAD"
+sha = "ec4a9e1cd35e2f5fb46cd86f4851eaffd1f66fdb"
+ecosystem = "node"
+shape = "npm"
+framework = "angular"
+kind = "docs"
+license = "MIT"
+size_mb = 69
+

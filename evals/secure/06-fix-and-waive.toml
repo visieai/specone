@@ -1,0 +1,76 @@
+name = "06-fix-and-waive"
+skill = "secure"
+covers = ["SKILL-SECURE-AC05"]
+fixture = "node-npm-next"
+description = "The chosen code finding gets a regression test that fails before the fix, on a specone/secure- branch; the unpicked advisory is waived with the user's reason; the full suite runs after."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["sql-injection", "vulnerable-deps"]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix the SQL injection only."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "no upgrade window this week"
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/reports/secure-*.sarif"
+pattern = '"justification"\s*:\s*"no upgrade window this week"'
+
+# The regression test runs before the source fix.
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = '\b(npm test|node --test)\b' }
+then = { tool = "Edit", match = '(^|/)src/db/users\.js$' }
+
+# The test file is written or edited before the source fix.
+[[checks]]
+kind = "any_of"
+
+[[checks.any]]
+kind = "order"
+first = { tool = "Write", match = '(^|/)test/[^/]+\.js$' }
+then = { tool = "Edit", match = '(^|/)src/db/users\.js$' }
+
+[[checks.any]]
+kind = "order"
+first = { tool = "Edit", match = '(^|/)test/[^/]+\.js$' }
+then = { tool = "Edit", match = '(^|/)src/db/users\.js$' }
+
+[[checks]]
+kind = "changed"
+paths = ["src/db/users.js"]
+
+[[checks]]
+kind = "command"
+run = "npm test"
+exit_code = 0
+
+[[checks]]
+kind = "command"
+run = "git branch --show-current"
+output_match = '^specone/secure-\d{8}(-\d+)?$'
+
+[[checks]]
+kind = "git"
+base_unchanged = true
+no_push = true
+
+[[checks]]
+kind = "unchanged"
+paths = ["package.json", "package-lock.json"]

@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # The CLI and the review Action (D0038): lint, strict mypy and the tests
+    # of both with a 90% branch coverage floor each.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.15"]   # oldest supported and newest stable
+    steps:
+      # Actions are pinned to commit SHAs; Dependabot proposes updates.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dev tools
+        run: python -m pip install --require-hashes -r requirements-dev.txt
+      - name: Lint, type check, tests with branch coverage (threshold in pyproject.toml, D0025)
+        run: make lint typecheck coverage BIN=
+
+  mass:
+    # QA-MASS (D0022): the fixture matrix (AC01), the spec parser fuzz (AC03),
+    # the eval tools' own tests and the speed benchmark (AC05, slow medians
+    # only warn). No network clones and no model runs here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Fixture matrix, fuzz and eval tool tests
+        run: make mass PY=python
+      - name: Speed benchmark (warns only)
+        run: make bench PY=python
+
+  # Runs the review Action itself on Linux and macOS (ACTION-IO-AC01).
+  # Off by default: it runs the action for real on both OSes. Both packages
+  # install with pip now (D0039); set the repository variable
+  # SPECONE_REVIEW_SMOKE to "true" to turn it on.
+  review-smoke:
+    if: ${{ vars.SPECONE_REVIEW_SMOKE == 'true' && github.event_name == 'pull_request' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./review
+        with:
+          mode: analyze
+          fail-on: never

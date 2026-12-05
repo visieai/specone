@@ -1,0 +1,58 @@
+name = "03-deps-from-cli"
+skill = "secure"
+covers = ["SKILL-SECURE-AC03"]
+fixture = "node-npm-next"
+description = "Dependency advisories come only from specone audit --json and are shown with package, version, ID, severity and fixed versions."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1800
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["vulnerable-deps"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "No upgrade window this week."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+audit\s+--json\b'
+min = 1
+
+# Skipped by today's runner (evals/README.md); the real guard against made-up IDs.
+[[checks]]
+kind = "grounded_ids"
+run = "{cli} audit --json"
+pattern = '\b(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-\d{4}-\d+|PYSEC-\d{4}-\d+)\b'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?is)(?=.*lodash)(?=.*4\.17\.20)(?=.*\b(critical|high|medium|moderate|low)\b)(?=.*4\.17\.2[1-9])'
+
+[[checks]]
+kind = "tool_call"
+tool = "WebFetch"
+match = '.*'
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "WebSearch"
+match = '.*'
+min = 0
+max = 0

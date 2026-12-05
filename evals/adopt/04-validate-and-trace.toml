@@ -1,0 +1,33 @@
+name = "04-validate-and-trace"
+skill = "adopt"
+covers = ["ADOPT-AC04"]
+fixture = "python-flask"
+description = "validate --require-tests and trace report an adopted spec like any other: two tested ACs with file and line, the untested one as an error. No agent runs."
+runs = 1
+pass_rate = 1.0
+
+[host]
+plugin = "none"
+
+[setup]
+init = true
+seeds = ["speckit-user-auth"]
+commands = [
+  "{cli} adopt --json",
+  "mkdir -p tests && printf '# %s-AC01\\n# %s-AC02\\n' SK003-USER-AUTH SK003-USER-AUTH > tests/test_auth_adopted.py",
+]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "{cli} validate --require-tests SK003-USER-AUTH --json"
+exit_code = 1
+output_match = 'SK003-USER-AUTH-AC0[3] has no test that mentions it'
+
+[[checks]]
+kind = "command"
+run = "{cli} trace SK003-USER-AUTH --json"
+exit_code = 0
+json = { "specs.0.tested" = 2, "specs.0.total" = 3, "specs.0.acs.0.tests.0.file" = "tests/test_auth_adopted.py", "specs.0.acs.0.tests.0.line" = 1, "specs.0.acs.1.tests.0.line" = 2 }

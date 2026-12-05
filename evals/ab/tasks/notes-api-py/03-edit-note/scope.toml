@@ -1,0 +1,8 @@
+[task]
+id = "notes-api-py/03-edit-note"
+type = "medium"
+difficulty = "medium"
+
+[scope]
+expected = ["notes_api/handlers.py", "notes_api/server.py", "notes_api/validation.py", "notes_api/store.py", "notes_api/models.py"]
+allowed = ["notes_api/web.py", "tests/**", "README.md"]

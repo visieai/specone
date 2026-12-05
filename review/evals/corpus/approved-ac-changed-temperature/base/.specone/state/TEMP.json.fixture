@@ -1,0 +1,19 @@
+{
+  "approval": {
+    "ac_hashes": {
+      "TEMP-AC01": "c197fb91da855ca62d56ca0c5db5d762c9430eba382db350cd2c1318a8e533e1",
+      "TEMP-AC02": "284886b938c758c65b25d2feba0873f338b6a07ff20874e34d1a18db47e7b9a8"
+    },
+    "at": "2026-11-01T00:00:00Z",
+    "by": "owner",
+    "hash": "3c06be7dcd824d328f8468476a4216efc1c3c97d4f22c40ade0c85eb33ef0345"
+  },
+  "blocked_from": null,
+  "history": [],
+  "id": "TEMP",
+  "lane": "full",
+  "question": null,
+  "runs": [],
+  "schema_version": 1,
+  "state": "approved"
+}

@@ -1,0 +1,7 @@
+{
+  "findings": [],
+  "verdicts": {
+    "SLUG-AC01": "implemented",
+    "SLUG-AC02": "implemented"
+  }
+}

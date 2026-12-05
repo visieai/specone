@@ -1,0 +1,7 @@
+{
+  "findings": [],
+  "verdicts": {
+    "GREET-AC01": "implemented",
+    "GREET-AC02": "implemented"
+  }
+}

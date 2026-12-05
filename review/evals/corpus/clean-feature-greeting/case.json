@@ -1,0 +1,9 @@
+{
+  "clean_kind": "feature",
+  "deleted": [],
+  "id": "clean-feature-greeting",
+  "kind": "clean",
+  "pr_number": 226,
+  "pushes": {},
+  "title": "Add welcome (GREET-AC03)"
+}

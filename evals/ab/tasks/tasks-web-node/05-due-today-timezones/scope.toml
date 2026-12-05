@@ -1,0 +1,8 @@
+[task]
+id = "tasks-web-node/05-due-today-timezones"
+type = "medium"
+difficulty = "design"
+
+[scope]
+expected = ["src/routes/tasks.js", "src/validation.js"]
+allowed = ["src/dates.js", "src/http-utils.js", "test/**", "README.md"]

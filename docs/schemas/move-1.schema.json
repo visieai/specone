@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.move/1",
+  "description": "Output of `specone state set` (CLI-STATE-AC01, AC02, AC03; CLI-APPROVE-AC04 forced moves).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.move/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "from": {
+      "enum": [
+        "draft",
+        "po_review",
+        "approved",
+        "planned",
+        "implementing",
+        "reviewing",
+        "verifying",
+        "done",
+        "blocked",
+        "cancelled"
+      ]
+    },
+    "to": {
+      "enum": [
+        "draft",
+        "po_review",
+        "approved",
+        "planned",
+        "implementing",
+        "reviewing",
+        "verifying",
+        "done",
+        "blocked",
+        "cancelled"
+      ]
+    },
+    "moved": {
+      "type": "boolean"
+    },
+    "rework": {
+      "type": "boolean"
+    },
+    "forced": {
+      "type": "boolean"
+    },
+    "refusals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "forceable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "forceable"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "allowed": {
+      "description": "Next states the transition table allows from the state the spec is in after the command (the new state when moved).",
+      "type": "array",
+      "items": {
+        "enum": [
+          "draft",
+          "po_review",
+          "approved",
+          "planned",
+          "implementing",
+          "reviewing",
+          "verifying",
+          "done",
+          "blocked",
+          "cancelled"
+        ]
+      }
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "po_review",
+            "approved",
+            "planned",
+            "implementing",
+            "reviewing",
+            "verifying",
+            "done",
+            "blocked",
+            "cancelled"
+          ]
+        },
+        "lane": {
+          "enum": [
+            "full",
+            "quick"
+          ]
+        },
+        "approval": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            },
+            "hash": {
+              "type": "string"
+            },
+            "ac_hashes": {
+              "type": "object"
+            },
+            "git": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "email"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "by",
+            "at",
+            "hash",
+            "ac_hashes"
+          ],
+          "additionalProperties": false
+        },
+        "previous_ac_hashes": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The per-AC hashes of the approval a move to po_review cleared (CLI-APPROVE-AC02); used by `specone lane` (CLI-WORKFLOW-AC02)."
+        },
+        "blocked_from": {
+          "enum": [
+            "draft",
+            "po_review",
+            "approved",
+            "planned",
+            "implementing",
+            "reviewing",
+            "verifying",
+            "done",
+            "blocked",
+            "cancelled",
+            null
+          ]
+        },
+        "question": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "phase": {
+                "enum": [
+                  "red",
+                  "green",
+                  "verify"
+                ]
+              },
+              "command": {
+                "type": "string"
+              },
+              "cwd": {
+                "type": "string"
+              },
+              "exit_code": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "timed_out": {
+                "type": "boolean"
+              },
+              "matched": {
+                "type": "boolean"
+              },
+              "commit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dirty": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "duration_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "started_at": {
+                "type": "string"
+              },
+              "output_tail": {
+                "type": "string"
+              },
+              "move_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "collection_error": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "phase",
+              "command",
+              "cwd",
+              "exit_code",
+              "timed_out",
+              "matched",
+              "commit",
+              "dirty",
+              "duration_s",
+              "started_at",
+              "output_tail",
+              "move_index"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "enum": [
+                  "draft",
+                  "po_review",
+                  "approved",
+                  "planned",
+                  "implementing",
+                  "reviewing",
+                  "verifying",
+                  "done",
+                  "blocked",
+                  "cancelled",
+                  null
+                ]
+              },
+              "to": {
+                "enum": [
+                  "draft",
+                  "po_review",
+                  "approved",
+                  "planned",
+                  "implementing",
+                  "reviewing",
+                  "verifying",
+                  "done",
+                  "blocked",
+                  "cancelled"
+                ]
+              },
+              "at": {
+                "type": "string"
+              },
+              "by": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "rework": {
+                "type": "boolean"
+              },
+              "forced": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "at",
+              "by",
+              "note",
+              "rework",
+              "forced"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "last_review": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The last review `specone findings add` recorded (CLI-FINDINGS-AC03)",
+          "properties": {
+            "commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "commit",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        "knowledge": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "by": {
+              "type": "string"
+            },
+            "summary": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nothing_new": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "move_index": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "at",
+            "by",
+            "summary",
+            "nothing_new",
+            "reason",
+            "move_index"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "lane",
+        "approval",
+        "blocked_from",
+        "question",
+        "runs",
+        "history"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "from",
+    "to",
+    "moved",
+    "rework",
+    "forced",
+    "refusals",
+    "allowed",
+    "state"
+  ],
+  "additionalProperties": false
+}

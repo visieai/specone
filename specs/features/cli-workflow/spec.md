@@ -1,0 +1,125 @@
+---
+id: CLI-WORKFLOW
+title: Workflow commands: new, lane, testrun, guards, status
+status: draft
+owner: akmamun
+app: cli
+code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py]
+tests: [plugin/cli/tests/test_workflow.py]
+depends_on: [CLI-STATE, CLI-APPROVE, CLI-TRACE, CLI-FINDINGS]
+last_reviewed: 2026-12-02
+---
+
+# Workflow commands: new, lane, testrun, guards, status
+
+## Purpose
+
+specone's skills are the AI steps (write a spec, plan, implement and so on). They need a few small CLI commands that always behave the same way. These commands create a spec, choose its lane, run the tests and record the result, and show the status of all specs. This spec also holds three guards. A guard is a rule that refuses a state change: no coding without a plan, no leaving implementation without a failing test first, and no `done` while an AC has no test. Because the CLI checks these rules, the AI cannot skip them.
+
+## Users and scenarios
+
+- The spec skill creates a new spec with `specone new`.
+- The spec skill puts a one-line fix in the quick lane with `specone lane <id> quick`.
+- The implement step records a failing ("red") test run, then a passing ("green") one.
+- The verify step records the lint and type-check runs.
+- The user runs `/specone:status` to see what is waiting for them.
+
+## Requirements
+
+- When a spec is created, the system shall create it from the template with state `draft` and lane `full`.
+- When the quick lane is requested, the system shall allow it only within the `[quick]` limits.
+- When the full lane is requested before `done`, the system shall allow it, and return the spec to `approved` if planning was skipped.
+- When a test run is recorded, the system shall store its result with enough detail to check it later.
+- When a spec leaves `implementing`, the system shall require a red run followed by a green run.
+- When status is requested, the system shall show for each spec what it needs next.
+
+## Acceptance criteria
+
+### CLI-WORKFLOW-AC01: Create a spec
+
+- **Given** a new spec ID that follows D0010 and a title
+- **When** `specone new <ID> --title <title>` runs
+- **Then** `specs/features/<id-lower>/spec.md` is created from the template, with `owner` taken from `git config user.name` when it is set, else the OS user name, and a state file in `draft`, lane `full`; and an ID that breaks D0010 or already exists is refused and no file is written, with an existing ID error suggesting `specone next <ID>` or another ID
+
+### CLI-WORKFLOW-AC02: Choose the lane
+
+- **Given** a spec before `implementing` (for `quick`) or before `done` (for `full`)
+- **When** `specone lane <id> quick` or `specone lane <id> full` runs
+- **Then** `quick` succeeds only if the ACs added or changed since the last approval (compared with the per-AC hashes from CLI-APPROVE-AC01, or, after a move to `po_review` cleared the approval, with its `previous_ac_hashes` (CLI-APPROVE-AC02); all ACs for a spec never approved) are at most `quick.max_acs` and the `app` field names at most `quick.max_apps` apps, and, when `--estimated-files <n>` is given, n is at most `quick.max_files`; otherwise it exits 1 and names each exceeded limit; and `full` always succeeds, and for a spec in `implementing` or `verifying` it also moves the spec back to `approved`, logged as rework with the note `lane switch`
+
+### CLI-WORKFLOW-AC03: Plan and done guards
+
+- **Given** a full-lane spec moving to `planned` or `implementing`, and any spec in `verifying` moving to `done`
+- **When** the move is requested
+- **Then** the move to `planned` or `implementing` is refused unless `design.md` exists and its Tasks section mentions every AC ID, and the refusal lists the missing AC IDs; and the move to `done` is refused unless `specone validate <id> --require-tests` reports no errors for that spec, the spec has no open blocker findings (CLI-FINDINGS-AC03), the knowledge step is recorded (CLI-KNOWLEDGE-AC03), since the spec last entered `verifying` a `verify` run of a configured test command (the spec's front matter `test` or the app's `test`) passed at the current HEAD commit, a `verify` run of the app's `lint` and `typecheck` (when set) passed, and the last `verify` run of each command passed, and `review.sarif` records a `last_review` at the current HEAD commit with both end-review lenses, `spec-compliance` and `security`, recorded at that commit (`last_review.lenses`; outside git, both lenses recorded); a run or review whose commit differs from HEAD only by files that are not feature files (CLI-WORKFLOW-AC08: specone's own files and caches) or `review.sarif`, with `spec.md` unchanged, counts as at HEAD; the refusal names each missing item
+
+### CLI-WORKFLOW-AC04: Record a test run
+
+- **Given** a spec whose front matter sets `test: "<command>"`, or whose app has `test` configured in `[[apps]]`, or a command given with `--cmd`
+- **When** `specone testrun <id> --phase red|green|verify [--cmd <command>] [--timeout <seconds>]` runs
+- **Then** the command (`--cmd`, else the spec's `test`, else the app's `test`) runs in the app's path, and a run is added to the state with `phase`, `command`, `exit_code`, `commit` (null outside git), `dirty`, `duration_s`, `started_at` (UTC ISO 8601) the last 4,000 characters of output and `collection_error`, with secret values in the command and the output masked as `***` (CLI-FINDINGS-AC01 patterns; the state file is committed); a failing run stopped at collection or import (pytest exit 2 to 5, or output with `ERROR collecting`, `errors during collection`, `Failed to import test module`, `Cannot find module`, `ERR_MODULE_NOT_FOUND` or `Test suite failed to run`, or a test file that does not compile: a unittest `loadTestsFromName` traceback, or a node `wrapSafe` or `compileSourceTextModule` frame) has `collection_error` true and never matches as red; the exit code is 0 when the result matches the phase (red fails, green and verify pass) and 1 otherwise; with no test command and no `--cmd` it exits 2 naming the missing `[[apps]].test`; and a run longer than the timeout (default 900 seconds) is stopped, recorded as `timed_out`, and exits 1
+
+### CLI-WORKFLOW-AC05: Red before green
+
+- **Given** a spec in `implementing`
+- **When** it is moved to `reviewing` or `verifying`
+- **Then** the move is refused unless, since the spec last entered `implementing`, a failing red run was recorded and a later green run passed with the same command as that red run or a configured test command (the spec's front matter `test` or the app's `test`); when a test command is configured, a red run counts only when it used one of them; `verify` runs do not count as red or green
+
+### CLI-WORKFLOW-AC06: Status
+
+- **Given** a project with specs in different states
+- **When** `specone status --json` runs
+- **Then** it prints `specone.status/1` with, per spec: `id`, `title`, `status`, `state`, `lane`, `acs`, `tested_acs`, `open_questions` (count of `- [ ]` lines under Open questions), `tasks_done` (count of `- [x]` lines under Tasks in `design.md`), `tasks_total` (count of `- [x]` and `- [ ]` lines there; both null without `design.md`), `waiting_for` and `adopted`; an approved spec has `waiting_for` `build`, matching `next`'s `start build` action; a generated spec (`generated: specone adopt`, ADOPT-AC04) has `adopted` true and `waiting_for` `none`, and the text output marks it adopted with its host tool instead of a pipeline step; the text output shows each other spec's workflow `state` next to its front-matter `status`; and with no specs, `specs` is empty and the exit code is 0
+
+### CLI-WORKFLOW-AC07: Size check in the lane result
+
+- **Given** a spec with more ACs than `size.max_acs` or more apps in its `app` field than `size.max_apps` (`[size]` in config)
+- **When** `specone lane <id> quick|full --json` runs, with or without `--estimated-files <n>`
+- **Then** the `specone.lane/1` output has `exceeded_size`, a list of `{limit, max, actual}` for each exceeded `[size]` limit (`size.max_acs`, `size.max_apps`, and `size.max_estimated_files` only when `--estimated-files` is given), empty when none is exceeded; the size check never refuses the lane and never changes the exit code
+
+### CLI-WORKFLOW-AC08: Quick-lane check with the changed files
+
+- **Given** a spec on branch `specone/<id-lower>` with files changed since the merge base with the main branch, and the `[quick]` limits `max_acs`, `max_apps` and `max_files`
+- **When** `specone lane <id> quick --check --json` runs
+- **Then** the lane and the state do not change; the `specone.lane/1` output lists each quick-lane limit with its max and actual value, counting changed files from the branch diff without the files `specone init` writes (`.specone/**`, `AGENTS.md` and the placed `specone-*` skill folders), caches and installed packages (`__pycache__`, `*.pyc`, `.pytest_cache`, `node_modules` and the like) and the spec's own folder; outside git or with no merge base, `max_files` has actual null and is not checked; and the exit code is 1 when a limit is exceeded, else 0
+
+## Constraints and non-goals
+
+- `testrun` never installs anything. It runs only the configured command or the one given with `--cmd`.
+- The CLI checks the AC and app limits of the quick lane, and with `--check` also the changed-file count (AC08). The new-dependency limit (D0017) is checked by the skills, which then run `specone lane <id> full`.
+- `waiting_for` is one value, the first that applies in this order: `blocked_question` (state `blocked`), `developer_review` (state `po_review` and `review-request.md` exists), `approval` (state `po_review`), `open_blockers` (the spec has open blocker findings in `review.sarif`, CLI-FINDINGS-AC03), `build` (state `approved`), `none`. Open blockers count as zero while that file does not exist.
+- A review fix that changes no behavior cannot get a failing test first. It leaves `implementing` through the forced override (CLI-APPROVE-AC04) with a note naming the finding, as SKILL-REVIEW-AC04 describes. A verify fix that changes no behavior does the same (SKILL-VERIFY-AC03).
+- A red run that failed at collection or import, or whose test file does not compile, never counts (AC04). Other wrong reasons, such as an error thrown inside one test, are left to the implement skill.
+- Non-goal: metrics trends (Phase 3).
+
+## Glossary
+
+- **Lane**: `full` (default) or `quick` for small changes (D0017). The quick lane skips the product-owner agent and the plan.
+- **Red run**: a test run recorded before the code exists. It must fail, which proves the test checks something new.
+- **Green run**: a test run recorded after the code is written. It must pass.
+- **Verify run**: a check run during verify (tests, lint, type check). It is recorded but is not part of the red-then-green rule.
+- **Dirty**: the git working tree had uncommitted changes when the run started.
+- **Guard**: a rule that refuses a state change.
+
+## Open questions
+
+## History
+
+- 2026-11-30: Created in Step 0.4.
+- 2026-11-30: Revised after product-owner review (findings [5], [6], [15], [16], [38], [54]).
+- 2026-11-30: Fixed cross-spec issues and trimmed (7 to 6 ACs: plan guard and done guard merged into AC03; status renumbered AC07 to AC06; waived findings now come from CLI-FINDINGS; forced-override note cites SKILL-REVIEW-AC06).
+- 2026-11-30: Final consistency pass (`waiting_for` uses `open_blockers` instead of `waived_findings`, to match CLI-CONTEXT-AC03; review and verify notes cite SKILL-REVIEW-AC04 and SKILL-VERIFY-AC03; `integrating` removed from AC05 and marked Phase 2).
+- 2026-12-01: ACs approved by the product owner (akmamun) to start Phase 1.
+- 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-4-review-followups.md items 13, 14, 15 and 28): AC01 owner from `git config user.name`; AC02 compares with `previous_ac_hashes`; AC03 done guard refuses open blockers; AC05 green run uses the red run's command or the configured `test`.
+- 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-5-followups.md item 1): new AC07 size check in `specone.lane/1` (`exceeded_size`, `--estimated-files`).
+- 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-cli-workflow-integrating-line.md (single item)): removed the `integrating` line from Constraints (D0031 item 3).
+- 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-6-followups.md items 15, 21, 29 and 31): AC03 done guard also needs a passing `verify` run of the configured test and a `last_review` at HEAD; AC05 a red run counts only with the configured `test` when one is set; AC06 `adopted` in status; new AC08 `specone lane <id> quick --check` counts changed files; Constraints line updated.
+- 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-followups.md items 11 and 16): AC02 checks `--estimated-files` against `quick.max_files`; AC06 text shows the workflow state next to `status`.
+- 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections D1 and C4)): AC04 runs the spec's front matter `test` before the app's `test` and records `collection_error`, and a red run that failed at collection or import never matches; AC05 and AC03 accept runs of the spec's `test`; AC03 also needs the knowledge step; AC08 leaves out the files `specone init` writes; Constraints line on wrong-reason red runs updated.
+- 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section D1, recheck round 2 B2): AC04 also marks a test file that does not compile (unittest by name, node CommonJS and ES modules) as `collection_error`.
+- 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section D1, recheck round 2 B3): AC08 also leaves out caches and installed packages, so a test run never fills the quick-lane file count.
+- 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.6, recheck round 2): AC03 done needs both end-review lenses at HEAD, not any one review; `findings add` stores each lens's commit in `last_review.lenses`.
+- 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.6, C.7 and D.3, recheck round 3): AC03 done needs the test run at HEAD, the configured lint and typecheck runs and the last run of each verify command passing, and a commit of only runtime files keeps a review or verify run at HEAD; AC04 masks secret values in the recorded command and output; AC01 the template AC heading of a dotted ID uses its root ID (D0010).
+- 2026-12-04: AC01 existing-ID errors suggest `specone next <ID>` or another ID (accepted follow-up item 6).
+- 2026-12-04: AC06 reports `waiting_for` `build` for approved specs, matching the `specone next` action (accepted follow-up item 4).

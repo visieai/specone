@@ -1,0 +1,9 @@
+from stock import add_item
+
+
+def test_STOCK_AC01_works() -> None:
+    assert add_item({}, "pen", 2) == {"pen": 2}
+
+
+def test_import_works() -> None:
+    assert callable(add_item)

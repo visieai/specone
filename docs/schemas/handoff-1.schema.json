@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.handoff/1",
+  "description": "Output of `specone handoff <id> --note <text> --json` (CLI-CONTEXT-AC04).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.handoff/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string"
+    },
+    "lane": {
+      "enum": [
+        "full",
+        "quick"
+      ]
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "po_review",
+        "approved",
+        "planned",
+        "implementing",
+        "reviewing",
+        "verifying",
+        "done",
+        "blocked",
+        "cancelled"
+      ]
+    },
+    "tasks_done": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "tasks_total": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "next_task": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "done",
+        "line",
+        "covers"
+      ],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "done",
+        "line",
+        "covers"
+      ],
+      "additionalProperties": false
+    },
+    "changed_files": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "last_run": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "red",
+            "green",
+            "verify"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "cwd": {
+          "type": "string"
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "timed_out": {
+          "type": "boolean"
+        },
+        "matched": {
+          "type": "boolean"
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dirty": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "duration_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "started_at": {
+          "type": "string"
+        },
+        "output_tail": {
+          "type": "string"
+        },
+        "move_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "collection_error": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "phase",
+        "command",
+        "cwd",
+        "exit_code",
+        "timed_out",
+        "matched",
+        "commit",
+        "dirty",
+        "duration_s",
+        "started_at",
+        "output_tail",
+        "move_index"
+      ],
+      "additionalProperties": false
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "file",
+    "lane",
+    "state",
+    "tasks_done",
+    "tasks_total",
+    "next_task",
+    "task",
+    "changed_files",
+    "last_run",
+    "open_questions",
+    "note"
+  ],
+  "additionalProperties": false
+}

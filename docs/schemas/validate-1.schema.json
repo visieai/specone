@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.validate/1",
+  "description": "Output of `specone validate --json` (CLI-VALIDATE-AC05, CLI-TRACE-AC03).",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.validate/1"},
+    "ok": {"type": "boolean"},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severity": {"enum": ["error", "warning"]},
+          "code": {"type": "string"},
+          "spec_id": {"type": ["string", "null"]},
+          "file": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"], "minimum": 1},
+          "message": {"type": "string"},
+          "hint": {"type": "string"}
+        },
+        "required": ["severity", "code", "spec_id", "file", "line", "message", "hint"],
+        "additionalProperties": false
+      }
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "errors": {"type": "integer", "minimum": 0},
+        "warnings": {"type": "integer", "minimum": 0},
+        "specs": {"type": "integer", "minimum": 0}
+      },
+      "required": ["errors", "warnings", "specs"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schema", "ok", "issues", "counts"],
+  "additionalProperties": false
+}

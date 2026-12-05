@@ -1,0 +1,68 @@
+# Development commands. Python 3.11+ is the only requirement for `make test`.
+PY ?= python3
+VENV := .venv
+CLI := plugin/cli
+# The spec-aware PR review Action (D0038): its own package, tests and floors.
+REVIEW := review
+# Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
+BIN ?= $(CURDIR)/$(VENV)/bin/
+
+.PHONY: setup test lint format typecheck coverage check dist skills plugin-check mass bench tool-check
+
+setup:            ## Create .venv with the approved dev tools
+	$(PY) -m venv $(VENV)
+	$(VENV)/bin/pip install --quiet --require-hashes -r requirements-dev.txt
+
+test:             ## Run the CLI and review unit tests (stdlib unittest)
+	cd $(CLI) && PYTHONPATH=src $(PY) -m unittest discover -s tests -t . -q
+	cd $(REVIEW) && PYTHONPATH=src $(PY) -m unittest discover -s tests -t . -q
+
+# scripts/ (dev tooling, not shipped) uses the CLI's ruff settings.
+RUFF_SCRIPTS := --config $(CLI)/pyproject.toml scripts
+
+lint:             ## Lint and check formatting
+	$(BIN)ruff check $(CLI) $(REVIEW)
+	$(BIN)ruff format --check $(CLI) $(REVIEW)
+	$(BIN)ruff check $(RUFF_SCRIPTS)
+	$(BIN)ruff format --check $(RUFF_SCRIPTS)
+
+format:           ## Apply formatting
+	$(BIN)ruff format $(CLI) $(REVIEW)
+	$(BIN)ruff check --fix $(CLI) $(REVIEW)
+	$(BIN)ruff format $(RUFF_SCRIPTS)
+	$(BIN)ruff check --fix $(RUFF_SCRIPTS)
+
+typecheck:        ## Strict type check
+	cd $(CLI) && $(BIN)mypy
+	cd $(REVIEW) && $(BIN)mypy
+
+coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
+	cd $(CLI) && PYTHONPATH=src $(BIN)coverage run -m unittest discover -s tests -t . -q
+	cd $(CLI) && $(BIN)coverage report
+	cd $(REVIEW) && PYTHONPATH=src $(BIN)coverage run -m unittest discover -s tests -t . -q
+	cd $(REVIEW) && $(BIN)coverage report
+
+check: lint typecheck coverage   ## Everything CI runs
+
+dist:             ## Build build/dist/ and the slim dist branch from HEAD (D0029; never pushes)
+	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py build --repo .
+
+skills:           ## Regenerate the portable specone-* skills from plugin/skills (INSTALL-ANY-TOOL)
+	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py skills --repo .
+
+plugin-check:     ## Claude Code's own plugin validation (needs `claude`; not in CI)
+	claude plugin validate ./plugin --strict
+	claude plugin validate . --strict
+
+# QA-MASS (D0022): no network, no model. CI job `mass` runs these.
+mass:             ## Fixture matrix, spec fuzz and the eval tools' own tests
+	PYTHONDONTWRITEBYTECODE=1 $(PY) evals/mass/runner.py
+	PYTHONDONTWRITEBYTECODE=1 $(PY) evals/mass/fuzz.py
+	for d in evals/mass/tests evals/agent/tests evals/corpus/tests evals/ab/tests; do \
+		PYTHONDONTWRITEBYTECODE=1 $(PY) -m unittest discover -s $$d -t . -q || exit 1; done
+
+bench:            ## Speed benchmark (QA-MASS-AC05); slow medians warn, never fail
+	PYTHONDONTWRITEBYTECODE=1 $(PY) evals/mass/bench.py
+
+tool-check:       ## init + hand-written spec + validate for each AI tool (no model)
+	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_check.py

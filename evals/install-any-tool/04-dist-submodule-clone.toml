@@ -1,0 +1,42 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+# Needs a `dist` branch in {specone_git_url}: the runner runs `make dist` in its
+# scratch clone of specone (one commit) before setup. The same flow runs as a
+# unit test today: plugin/cli/tests/test_dist.py
+# (test_INSTALL_ANY_TOOL_AC01_dist_submodule_runs_init).
+name = "04-dist-submodule-clone"
+skill = "install"
+covers = ["INSTALL-ANY-TOOL-AC01", "INSTALL-ANY-TOOL-AC04", "INSTALL-ANY-TOOL-AC05", "CLI-INIT-AC05"]
+fixture = "python-flask"
+description = "specone's slim dist branch added as a submodule at tools/specone; init writes a relative launcher that still runs after git clone --recursive. No agent runs."
+runs = 1
+pass_rate = 1.0
+
+[host]
+plugin = "none"
+
+[setup]
+commands = [
+  "git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone",
+  "tools/specone/specone init --json",
+  "git add -A && git commit -qm 'eval: add specone (dist) and init'",
+  "rm -rf ../clone-recursive && git -c protocol.file.allow=always clone -q --recursive . ../clone-recursive",
+]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/bin/specone"
+pattern = '(?m)^TARGET = "\.\./\.\./tools/specone/plugin/cli/bin/specone"$'
+
+[[checks]]
+kind = "command"
+run = "../clone-recursive/.specone/bin/specone --json status"
+exit_code = 0
+json = { "schema" = "specone.status/1" }
+
+[[checks]]
+kind = "command"
+run = "test ! -e tools/specone/docs && test ! -e tools/specone/plugin/cli/tests"
+exit_code = 0

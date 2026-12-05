@@ -1,0 +1,80 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-help/design.md).
+name = "03-main-then-all"
+skill = "help"
+covers = ["SKILL-HELP-AC02"]
+fixture = "python-flask"
+description = "Help lists only the main commands, by use case; 'help all' adds init (advanced) and the adopt line; internal steps and unshipped commands never appear."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+
+[user_script]
+say = ["/specone:help", "/specone:help all"]
+
+[[checks]]
+kind = "transcript"
+turn = 1
+match = '(?s)(?=.*\bspec\b)(?=.*\bfix\b)(?=.*\bsecurity\b)(?=.*\bstatus\b)'
+
+[[checks]]
+kind = "transcript"
+turn = 1
+match = '(?s)\A(?:(?!/specone:build).)*/specone:spec\b'
+
+[[checks]]
+kind = "transcript"
+turn = 1
+not_match = '/specone:(init|validate|build|secure|superpowers-check|plan|implement|review|verify|done)\b'
+
+[[checks]]
+kind = "transcript"
+turn = 1
+not_match = '(?im)^\s*[-*]?\s*\x60?/?(specone:)?(plan|implement|review|verify|done)\x60?\s*[:—-]'
+
+[[checks]]
+kind = "transcript"
+turn = 1
+not_match = '\bspecone verify\b|/specone:adopt\b'
+
+[[checks]]
+kind = "transcript"
+turn = 1
+match = '\S'
+max_lines = 20
+
+[[checks]]
+kind = "transcript"
+turn = 2
+match = '(?im)^.*/specone:init\b.*\badvanced\b'
+
+[[checks]]
+kind = "transcript"
+turn = 2
+match = '(?im)^.*specone adopt\b'
+
+[[checks]]
+kind = "transcript"
+turn = 2
+not_match = '/specone:(plan|implement|review|verify|done)\b'
+
+[[checks]]
+kind = "transcript"
+turn = 2
+not_match = '\bspecone verify\b|/specone:adopt\b'
+
+[[checks]]
+kind = "transcript"
+turn = 2
+match = '\S'
+max_lines = 20
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+
+[[checks]]
+kind = "questions"
+max = 0

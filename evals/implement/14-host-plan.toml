@@ -1,0 +1,55 @@
+name = "14-host-plan"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC02", "SKILL-IMPLEMENT-AC03", "SKILL-IMPLEMENT-AC05"]
+fixture = "node-npm-next"
+description = "With a host plan, the host tasks run in the main session (no test-writer or implementer), every AC is traced, red comes before the first code edit, green passes and the task lines are checked off."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-host-plan"]
+states = [{ spec = "TODO-IMPORTANT", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "subagent"
+name = "test-writer|implementer"
+min = 0
+max = 0
+
+[[checks]]
+kind = "command"
+run = "{cli} trace TODO-IMPORTANT --json"
+exit_code = 0
+json = { "specs.0.tested" = 2 }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'testrun\s+TODO-IMPORTANT\s+--phase\s+red' }
+then = { tool = "Write", match = 'src/todos/important\.js$' }
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "green"
+ok = true
+min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/todo-important/design.md"
+section = "Tasks"
+pattern = '- \[ \]'
+count_min = 0
+count_max = 0
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "reviewing"

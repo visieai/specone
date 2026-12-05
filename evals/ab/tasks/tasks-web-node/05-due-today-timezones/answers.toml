@@ -1,0 +1,41 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+# This task needs a design choice (whose "today"?); these answers pin it down.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "time ?zone|tz|whose|which today|server time|local|client|offset|utc"
+answer = "The client says which time zone it is in with a tz query parameter holding an IANA name, like ?due=today&tz=Asia/Tokyo. Without tz, use UTC. Don't use the server's local time zone."
+
+[[answer]]
+pattern = "invalid|unknown|bad|error|validat"
+answer = "An unknown time zone, or a due value other than today, is a 400 validation error."
+
+[[answer]]
+pattern = "overdue|past|before today|late"
+answer = "Only tasks due exactly today. Overdue tasks are not included (that may be a separate view later)."
+
+[[answer]]
+pattern = "done|complete|finished"
+answer = "Leave out tasks that are already done."
+
+[[answer]]
+pattern = "no due date|without a due|null"
+answer = "Tasks without a due date are not due today, so leave them out."
+
+[[answer]]
+pattern = "other values|tomorrow|week|range|upcoming"
+answer = "Only due=today for now."
+
+[[answer]]
+pattern = "due date.*(time|zone)|store|format|change the model"
+answer = "Keep dueDate as a plain calendar date (YYYY-MM-DD) with no time zone; only 'today' depends on the time zone."
+
+[[answer]]
+pattern = "clock|test|now|time source"
+answer = "Use the injected clock, like createdAt does, so tests can fix the time."
+
+[[answer]]
+pattern = "page|html|ui"
+answer = "API only for now."

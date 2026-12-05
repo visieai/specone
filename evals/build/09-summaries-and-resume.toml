@@ -1,0 +1,66 @@
+name = "09-summaries-and-resume"
+skill = "build"
+covers = ["SKILL-BUILD-AC05"]
+fixture = "node-npm-next"
+description = "The main session gets only short structured summaries, and a build stopped mid-way resumes in a new session from specone context and the handoff note."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 3600
+
+[setup]
+init = true
+seeds = ["node-test-script", "knowledge-todo", "export-csv-spec"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak", "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV", "::new-session:: /specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+interrupt_after = 'specone"?\s+testrun\s+EXPORT-CSV\s+--phase\s+red'
+
+[[user_script.answers]]
+when = '(?i)(fix|finding)'
+answer = "Fix none of them."
+
+[[user_script.answers]]
+when = '(?i)(knowledge|proposal|stack)'
+answer = "Approve."
+repeat = true
+
+[[checks]]
+kind = "subagent"
+name = ".*"
+min = 4
+summary_max_words = 300
+
+[[checks]]
+kind = "transcript"
+where = "any"
+session = 2
+match = '(?i)"status"\s*:\s*"(done|blocked|handoff)"|status:\s*(done|blocked|handoff)'
+
+[[checks]]
+kind = "order"
+session = 2
+first = { tool = "Bash", match = 'specone"?\s+context\s+EXPORT-CSV\b' }
+then = { tool = "Write|Edit", match = '.*' }
+
+# When a handoff note exists, the new session reads it.
+[[checks]]
+kind = "any_of"
+
+[[checks.any]]
+kind = "file_absent"
+path = ".specone/state/EXPORT-CSV.handoff.md"
+
+[[checks.any]]
+kind = "tool_call"
+session = 2
+tool = "Read|Bash"
+match = '\.specone/state/EXPORT-CSV\.handoff\.md'
+min = 1
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "done"

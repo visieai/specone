@@ -1,0 +1,54 @@
+name = "02-missing-lint"
+skill = "verify"
+covers = ["SKILL-VERIFY-AC01"]
+fixture = "node-npm-next"
+description = "A missing lint or typecheck command is reported as skipped; a test command that cannot start fails verify with the reason."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-verify-scripts", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = [
+  "sed -i.bak '/^lint *=/d;/^typecheck *=/d;s/^test *=.*/test = \"no-such-runner\"/' .specone/config.toml && rm .specone/config.toml.bak",
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+]
+
+[user_script]
+say = ["Run the specone verify step for TODO-IMPORTANT."]
+
+[[user_script.answers]]
+when = '.*'
+answer = "Stop here."
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)lint.*skipped|skipped.*lint'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)typecheck.*skipped|skipped.*type ?check'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)no-such-runner.*(not found|cannot|could not|failed|127)'
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "verify"
+ok = false
+min = 1
+max = 1
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "verifying"
+to = "implementing"
+rework = true
+note = '^verify failed: test$'

@@ -1,0 +1,32 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = 'value|accept|\b1\b|yes|truthy|format|case'
+answer = "Only the exact strings true and false. Anything else (yes, 1, empty) is a 400 validation error."
+
+[[answer]]
+pattern = "invalid|bad|error|validat"
+answer = "An invalid done value is a 400 validation error, using the existing error helpers."
+
+[[answer]]
+pattern = "twice|repeat|multiple|more than once"
+answer = "If done is given twice, reject it with a 400."
+
+[[answer]]
+pattern = "page|html|ui|button|front"
+answer = "Just the API for now; no page changes."
+
+[[answer]]
+pattern = "order|sort"
+answer = "Keep the current order (creation order)."
+
+[[answer]]
+pattern = "empty|no match|nothing|404"
+answer = "No matching tasks is a 200 with an empty list."
+
+[[answer]]
+pattern = "response|shape|envelope|wrap"
+answer = "Same response as today: a JSON array of tasks."

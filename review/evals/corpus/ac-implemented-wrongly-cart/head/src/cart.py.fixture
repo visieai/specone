@@ -1,0 +1,6 @@
+def total(prices: list[int]) -> int:
+    return sum(prices)
+
+
+def discount(amount: int, percent: int) -> int:
+    return amount * percent // 100

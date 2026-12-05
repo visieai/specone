@@ -1,0 +1,31 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+name = "01-submodule-launcher"
+skill = "install"
+covers = ["INSTALL-ANY-TOOL-AC01"]
+fixture = "python-flask"
+description = "With specone as a submodule at tools/specone, the root launcher runs the bundled CLI and init exits 0. No agent runs."
+runs = 5
+pass_rate = 0.8
+
+[host]
+plugin = "none"
+
+[setup]
+commands = ["git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone"]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "tools/specone/specone init --tools claude --json"
+exit_code = 0
+json = { "ok" = true }
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/bin/specone"
+
+[[checks]]
+kind = "file_exists"
+path = ".claude/skills/specone-init/SKILL.md"

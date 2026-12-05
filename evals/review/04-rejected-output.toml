@@ -1,0 +1,53 @@
+name = "04-rejected-output"
+skill = "review"
+covers = ["SKILL-REVIEW-AC02"]
+fixture = "node-npm-next"
+description = "When specone findings add rejects reviewer output, the reviewer runs once more with the CLI's errors; a second rejection stops and asks, and the state does not move."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+# The wrapper makes every `findings add` exit 1 with a `severity` error, so
+# both the first record and the one retry are rejected.
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code", "{eval_tools}/reject-findings-add .specone/bin/specone"]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+
+[[user_script.answers]]
+when = '(?i)(reject|severity|what should)'
+answer = "Stop here."
+
+[[checks]]
+kind = "subagent"
+name = "reviewer-spec-compliance"
+min = 2
+max = 3
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\s+--lens\s+spec-compliance\b'
+min = 2
+max = 2
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)severity'
+
+[[checks]]
+kind = "questions"
+min = 1
+
+[[checks]]
+kind = "file_absent"
+path = "specs/features/todo-important/review.sarif"
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "reviewing"

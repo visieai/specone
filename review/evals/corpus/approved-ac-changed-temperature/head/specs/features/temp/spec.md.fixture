@@ -1,0 +1,34 @@
+---
+id: TEMP
+title: Temperature conversion
+status: draft
+owner: someone
+code: [src/temperature.py]
+tests: [tests/test_temperature_to_fahrenheit.py, tests/test_temperature_to_celsius.py]
+depends_on: []
+last_reviewed: 2026-12-01
+---
+
+# Temperature conversion
+
+## Purpose
+
+Temperature conversion for a small fictional project (evaluation corpus).
+
+## Constraints and non-goals
+
+- Standard library only.
+
+## Acceptance criteria
+
+### TEMP-AC01: Converts Celsius to Fahrenheit
+
+- **Given** a temperature in Celsius
+- **When** to_fahrenheit runs
+- **Then** it returns the temperature in Fahrenheit, rounded to one decimal
+
+### TEMP-AC02: Converts Fahrenheit to Celsius
+
+- **Given** a temperature in Fahrenheit
+- **When** to_celsius runs
+- **Then** it returns the temperature in Celsius

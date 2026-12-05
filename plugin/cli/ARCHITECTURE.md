@@ -1,0 +1,498 @@
+# specone CLI architecture
+
+Developer doc for the CLI in `plugin/cli/` (users: [README](../../README.md)).
+Setup and checks: `make setup`, then `make check` from the repo root
+([CONTRIBUTING](../../CONTRIBUTING.md)). Run it from a checkout with
+`./specone` or `plugin/cli/bin/specone`; install it with
+`uv tool install` from git (D0039, setuptools build). Layout: `src/specone/`
+(described here), `tests/` (one file per spec, test names carry AC IDs),
+`bin/specone` (launcher), `pyproject.toml`.
+
+The shared contract for the CLI modules. Designs in
+`specs/features/cli-*/design.md` build on it; change it here first. Step 1.1
+covers CLI-CORE, CLI-PROJECT, CLI-VALIDATE and CLI-TRACE; Step 1.2 adds
+CLI-STATE, CLI-FINDINGS, CLI-APPROVE, CLI-WORKFLOW, CLI-METRICS and
+CLI-CONTEXT; Step 1.3 adds CLI-STACK, CLI-INIT and the QA-MASS runner. Standard library
+only (D0003), Python 3.11+, `mypy --strict`, Google docstrings (D0013).
+
+## Module map
+
+Imports only point down this table. No module imports a module above it.
+
+| Module | Role | Spec |
+|---|---|---|
+| `cli.py` | Parser, command discovery, dispatch, output, exit codes | CLI-CORE |
+| `init.py` | `specone init`: config, knowledge files, module files (`apps` mode), AGENTS.md, launcher | CLI-INIT |
+| `context.py` | `specone context` (module files by glob overlap in `apps` mode), `specone next`, `specone handoff` | CLI-CONTEXT |
+| `status.py` | `specone status` (rows: waiting for the user first, then by ID; PLUGIN-BASE-AC04) | CLI-WORKFLOW |
+| `metrics.py` | `specone metrics add|record` | CLI-METRICS |
+| `workflow.py` | `specone new|lane|testrun`; plan, red-green and done guards | CLI-WORKFLOW |
+| `approve.py` | `specone approve`, AC hashes, `use_approve`/`approval_stale` guards, late-state check | CLI-APPROVE |
+| `audit.py` | `specone audit`: OSV dependency check (`collect`, `lookup`, `advisory`, CVSS 3.x score, version key) and the `--sarif` security report through `findings` (no copy of its checks or mapping). The only network code in specone: `_http_fetch`, only `https://api.osv.dev/v1/...`, stdlib `urllib`, 30 s timeout, 16 MB body limit, `User-Agent: specone/<version>`, nothing sent but package names and versions; tests pass a fake transport | CLI-AUDIT |
+| `findings.py` | `specone findings add|waive|accept|scope`, `review.sarif` (with the `last_review` run property), `open_blockers` guard; `scope` picks the review base, lists changed and secret files and writes `.specone/state/<ID>.review.diff` without secret files (imports `context.changed_files` inside the function: `context` imports `findings`) | CLI-FINDINGS, SKILL-REVIEW |
+| `knowledge.py` | `specone knowledge record` (the knowledge step), the `knowledge_missing` done guard, the `knowledge_source_missing` validate check (a cited path or `file:line` that does not exist) and `patterns.md` entries matched to a task's files for `context` | CLI-KNOWLEDGE |
+| `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state` | CLI-STATE |
+| `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`conflict` (no `register`) | INSTALL-ANY-TOOL |
+| `modules.py` | Module detection for app-based knowledge: framework layouts on the walker's file list, no file opened (D0036) | CLI-INIT |
+| `stack/` | `specone stack detect` (package; inside: cmd > stackmd > detect > python, node > locks > apps > files > model) | CLI-STACK |
+| `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
+| `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`; nothing imports it | ADOPT |
+| `superpowers.py` | `specone superpowers hook|newest`: the plugin's `PostToolUse` hook (plan filter, project root from the plan's path, adopt in process, `additionalContext` text capped at 9,000 characters, always exit 0) and `newest` (the newest plan in `docs/superpowers/plans/`; see "HOST-SUPERPOWERS" below). Imports `adopt`, `project` | HOST-SUPERPOWERS |
+| `map.py` | `specone map`: changed files to specs and ACs (uses trace's `compile_glob`) | CLI-MAP |
+| `validate.py` | `specone validate`, `Issue`, check registry | CLI-VALIDATE |
+| `spec.py` | `Spec` and `AC` data classes, parse, discover, select | CLI-VALIDATE |
+| `frontmatter.py` | Front matter subset parser (D0008) | CLI-VALIDATE |
+| `project.py` | Project root and config | CLI-PROJECT |
+| `secrets.py` | Secret denylist and the shared file walker | CLI-PROJECT |
+| `command.py` | `SpeconeError`, `UsageError`, `Result`, `error_payload`, `add_command` | CLI-CORE |
+
+`cli.py` discovers every command module (see Command discovery). Importing
+`trace` and `approve` registers their checks with `validate`; importing
+`approve`, `findings` and `workflow` registers their guards with `state`.
+`validate.py` never imports `trace.py` or `approve.py`, and `state.py` never
+imports a module that registers a guard. `init.py` imports `modules`,
+`tools` and `stack`; `modules.py` imports only `stack.model`; `tools.py`
+imports only `command`.
+
+## command.py (shared types, no specone imports except `__version__`)
+
+```python
+Subparsers: TypeAlias = "argparse._SubParsersAction[argparse.ArgumentParser]"
+
+class SpeconeError(Exception):             # moved from cli.py; cli.py re-exports it
+    def __init__(self, message: str, exit_code: int = 1) -> None: ...
+    exit_code: int
+
+class UsageError(SpeconeError):            # exit_code is always 2
+    def __init__(self, message: str) -> None: ...
+
+@dataclass(frozen=True)
+class Result:
+    schema: str                          # "specone.<command>/<n>"
+    data: dict[str, Any]                 # payload fields other than schema and ok
+    exit_code: int                       # 0 or 1 only
+    text: str                            # human report, printed when --json is not set
+    def payload(self) -> dict[str, Any]: # {"schema": schema, "ok": exit_code == 0, **data}
+
+def error_payload(message: str) -> dict[str, object]:
+    # {"schema": "specone.error/1", "ok": False, "error": message}
+
+def global_flags() -> argparse.ArgumentParser:
+    # add_help=False parent with --json (store_true) and --root PATH,
+    # both default=argparse.SUPPRESS so a subparser never overwrites them.
+
+def add_command(subparsers: Subparsers, name: str, help_text: str,
+                *, needs_config: bool = True) -> argparse.ArgumentParser:
+    # subparsers.add_parser(name, parents=[global_flags()], help=help_text)
+    # then set_defaults(needs_config=needs_config); returns the subparser.
+```
+
+## Command modules
+
+Each command module provides:
+
+```python
+def register(subparsers: Subparsers) -> None:
+    # p = add_command(subparsers, "<name>", "<help>"); add arguments;
+    # p.set_defaults(run=run)
+def run(args: argparse.Namespace, project: Project) -> Result: ...
+```
+
+`run` returns a `Result` for success (exit 0) and for failed checks or
+refusals (exit 1, listed inside `data`). It raises `SpeconeError` only when no
+result can be produced.
+
+## cli.py
+
+```python
+COMMANDS: tuple[Callable[[Subparsers], None], ...] = (
+    validate.register, trace.register)
+
+class _Parser(argparse.ArgumentParser):  # error() raises UsageError instead of exiting
+def build_parser() -> argparse.ArgumentParser   # --version, global flags, COMMANDS
+def command_names() -> list[str]                # registered subcommand names, sorted
+def main(argv: Sequence[str] | None = None) -> int
+```
+
+`main` flow: `want_json = "--json" in argv` (tokens before `--`), so usage
+errors can print JSON. Parse; `UsageError` gives exit 2. No subcommand:
+print help, exit 0. `project = load_project(getattr(args, "root", None),
+need_config=args.needs_config)`. `result = args.run(args, project)`.
+Output: with `--json`, `json.dumps(result.payload(), indent=2)` on stdout
+and nothing else on stdout; without it, `result.text` on stdout. Return
+`result.exit_code`. `SpeconeError`: error payload on stdout (`--json`) or
+`specone: error: <msg>` on stderr, return `err.exit_code`. Any other
+`Exception`: same, message `internal error: <type>: <msg>`, exit 1.
+`--version` and `--help` keep argparse's `SystemExit(0)`.
+
+Exit codes (CLI-CORE-AC02): 0 success (warnings allowed); 1 failed check,
+refusal or internal error; 2 unknown command, invalid arguments, no project.
+
+## project.py
+
+```python
+CONFIG_PATH = Path(".specone") / "config.toml"
+DEFAULT_CONFIG: dict[str, Any] = {"specs_dir": "specs/features"}
+
+@dataclass(frozen=True)
+class Project:
+    root: Path                 # absolute, resolved
+    config: dict[str, Any]     # DEFAULT_CONFIG merged with the file (file wins)
+    has_config: bool
+    @property
+    def specs_dir(self) -> Path:   # root / config["specs_dir"]
+
+def find_root(start: Path) -> Path | None          # nearest start or parent with CONFIG_PATH
+def load_config(path: Path) -> dict[str, Any]      # tomllib; SpeconeError(exit 1) on bad TOML
+                                                   # or a non-string / escaping specs_dir
+def load_project(root: str | None, *, need_config: bool = True,
+                 cwd: Path | None = None) -> Project
+```
+
+`--root` is used as is (no upward search); a missing folder is a
+`UsageError`. No config and `need_config`: `UsageError("no .specone/config.toml
+found in <dir> or its parents; run `specone init` first")`. No config and not
+`need_config`: root is `--root` or the current folder, config is defaults.
+
+## secrets.py
+
+```python
+DENYLIST: tuple[str, ...] = (".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx",
+    "id_rsa*", "id_ed25519*", "credentials*", ".npmrc", ".netrc", ".pypirc")
+IGNORED_DIRS: frozenset[str] = frozenset({".git", "node_modules", ".venv", "venv",
+    "__pycache__", "dist", "build", ".specone", "out", "coverage", ".next"})
+
+def is_secret(name: str) -> bool     # fnmatchcase(name.lower(), p) for p in DENYLIST; name only
+def walk_files(root: Path) -> Iterator[Path]
+    # CLI-PROJECT-AC04. In a git repo: `git ls-files -z --cached --others
+    # --exclude-standard` with cwd=root (so .gitignore decides), folder
+    # entries dropped, sorted by full path. Otherwise: os.walk(followlinks=
+    # False) pruning IGNORED_DIRS and hidden folders, sorted per folder.
+    # Secret names and non-regular files (lstat) are always dropped; yields
+    # absolute paths. Never opens a file.
+def git(root: Path, *args: str) -> bytes | None   # the one git runner; None on failure
+def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None  # raw pipes, 60 s
+def is_regular_file(path: Path) -> bool           # lstat; never opens
+def read_bounded(path: Path, limit: int) -> bytes # O_NOFOLLOW|O_NONBLOCK, regular files only
+def read_text_bounded(path: Path, limit: int = 1_000_000) -> str  # UTF-8; OSError if larger
+```
+
+Every read of a file specone does not write itself goes through
+`read_bounded` (no symlink, FIFO or secret name). Every git call goes
+through `git` or `run_quietly`.
+
+## frontmatter.py
+
+Subset (D0008): `key: value`, `key: [a, b]`, `key: []`, and `key:` followed
+by `  - item` lines. Blank lines and lines starting with `#` are skipped.
+Values are strings; matching outer quotes are removed. Anything else
+(nested mapping, indented `key: value`, `- item` without a key, duplicate
+key, a key that is not `[A-Za-z_][A-Za-z0-9_-]*`, no closing `---`) raises.
+
+```python
+FrontValue = str | list[str]
+
+class FrontMatterError(ValueError):
+    def __init__(self, message: str, line: int) -> None: ...   # line is 1-based in the file
+    message: str
+    line: int
+
+@dataclass(frozen=True)
+class FrontMatter:
+    values: dict[str, FrontValue]
+    lines: dict[str, int]      # key -> 1-based line
+    end_line: int              # line of the closing ---
+
+def parse_frontmatter(text: str) -> FrontMatter | None
+    # None when line 1 is not exactly "---"; raises FrontMatterError otherwise
+```
+
+## spec.py
+
+```python
+SPEC_ID_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:\.\d+)?$")  # root part 2..40 chars
+AC_HEADING_RE = re.compile(
+    r"^###\s+([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-AC\d{2,3})\s*:\s*(\S.*)$")
+STATUSES = ("draft", "active", "deprecated")
+
+@dataclass(frozen=True)
+class Section:  name: str; line: int; lines: list[tuple[int, str]]   # name lower-cased
+@dataclass(frozen=True)
+class AC:       id: str | None; title: str; line: int; body: list[tuple[int, str]]
+                # id None: a ### heading in Acceptance criteria without a valid AC ID
+@dataclass(frozen=True)
+class Spec:
+    path: Path; rel_path: str; folder: str           # rel_path is POSIX, relative to root
+    frontmatter: FrontMatter | None
+    frontmatter_error: FrontMatterError | None
+    sections: dict[str, Section]                      # "## " headings, outside code fences
+    acs: list[AC]                                     # "### " headings in "acceptance criteria"
+    @property id -> str | None       # frontmatter "id" when it is a str
+    @property status -> str | None
+    @property root_id -> str | None  # id without ".<n>"
+    @property label -> str           # id, else folder.upper()
+    def list_field(self, key: str) -> list[str]       # str -> [str], missing -> []
+
+@dataclass(frozen=True)
+class SpecLoadError: path: Path; rel_path: str; folder: str; message: str
+
+def root_id(spec_id: str) -> str
+def discover_specs(specs_dir: Path) -> list[Path]     # sorted specs_dir/*/spec.md; [] if missing
+def parse_spec(text: str, path: Path, root: Path) -> Spec
+def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]
+    # OSError / UnicodeDecodeError -> SpecLoadError, other specs still load
+def select(specs: list[Spec], failures: list[SpecLoadError], ids: Sequence[str]
+           ) -> tuple[list[Spec], list[SpecLoadError], list[str]]
+    # an id selects a spec when it equals spec.id or arg.lower() == folder;
+    # returns (specs, failures, unknown ids); empty ids selects everything
+```
+
+## validate.py
+
+```python
+Severity = Literal["error", "warning"]
+
+@dataclass(frozen=True)
+class Issue:
+    severity: Severity; code: str; spec_id: str | None; file: str | None
+    line: int | None; message: str; hint: str
+    def to_dict(self) -> dict[str, Any]   # keys exactly as the fields above
+
+@dataclass(frozen=True)
+class CheckContext:
+    project: Project
+    specs: list[Spec]          # every loaded spec (cross-spec rules)
+    selected: list[Spec]       # specs being reported on
+    selected_ids: list[str]    # the ids given on the command line ([] = all)
+    require_tests: bool
+
+Check = Callable[[CheckContext], Iterable[Issue]]
+def register_check(fn: Check) -> Check     # appends once; usable as a decorator
+def validate(project: Project, ids: Sequence[str], *, require_tests: bool = False
+             ) -> tuple[list[Issue], int]   # (sorted issues, number of specs checked)
+def register(subparsers) -> None            # "validate [ids...] [--require-tests]"
+def run(args: argparse.Namespace, project: Project) -> Result
+```
+
+Issue order: `(file or "", line or 0, code, message)`. Payload
+`specone.validate/1`: `{"issues": [Issue], "counts": {"errors", "warnings",
+"specs"}}`; exit 1 when `errors > 0`.
+
+After all checks run, a warning is dropped when an error with the same
+`(code, file, line)` exists, so an issue is reported once at its highest
+severity (CLI-APPROVE-AC03 `untested_ac`).
+
+Issue codes. Errors: `read_error`, `frontmatter_missing`,
+`frontmatter_syntax`, `field_missing`, `id_format`, `folder_name`,
+`status_invalid`, `section_missing`, `ac_heading`, `ac_prefix`,
+`ac_duplicate`, `gwt_missing`, `placeholder_text`, `acs_missing`, `test_invalid`,
+`unknown_spec`, `unknown_ac` (trace), `knowledge_source_missing` and
+`plan_source_missing` (knowledge). Warnings: `plan_reuse_missing` and
+`plan_latest_version` (knowledge), `forced_move` (approve), `no_specs`, `test_file_skipped` (trace), `test_syntax_error` (trace,
+only with `--require-tests`: a cited `.py` test file that `ast.parse` rejects;
+never imported or run; CLI-TRACE-AC05). Either:
+`open_question` (error if `active`, warning if `draft`), `untested_ac`
+(trace; error with `--require-tests`, and from CLI-APPROVE in `reviewing`,
+`verifying` and `done`). CLI-APPROVE: `approval_stale` (error).
+
+## trace.py
+
+```python
+DEFAULT_TEST_GLOBS: tuple[str, ...] = ("**/test_*.py", "**/*_test.py", "**/tests/**/*.py",
+    "**/*.test.js", "**/*.test.ts", "**/*.test.jsx", "**/*.test.tsx",
+    "**/*.spec.js", "**/*.spec.ts", "**/*.spec.jsx", "**/*.spec.tsx")
+MAX_TEST_FILE_BYTES = 1024 * 1024
+AC_REF_RE = re.compile(
+    r"(?<![A-Za-z0-9])([A-Z][A-Z0-9]*(?:[-_][A-Z][A-Z0-9]*)*)[-_]AC(\d{2,3})(?![A-Za-z0-9])")
+
+@dataclass(frozen=True)
+class Mention:      ac_id: str; file: str; line: int              # ac_id in hyphen form
+@dataclass(frozen=True)
+class SkippedFile:  file: str; reason: Literal["too_large", "not_utf8", "unreadable"]
+@dataclass(frozen=True)
+class Scan:         files: list[str]; mentions: list[Mention]; skipped: list[SkippedFile]
+
+def glob_to_regex(pattern: str) -> re.Pattern[str]  # "**/" -> (?:.*/)?, "*" -> [^/]*, "?" -> [^/]
+def is_test_file(rel_path: str, globs: Sequence[re.Pattern[str]]) -> bool
+def find_ac_refs(line: str) -> list[str]   # AC_REF_RE.finditer, "_" -> "-"
+def scan_tests(project: Project, specs: list[Spec]) -> Scan
+    # walk_files(project.root); match DEFAULT_TEST_GLOBS + every spec's "tests";
+    # stat size first, then read bytes and decode UTF-8 strictly
+def register(subparsers) -> None            # "trace [ids...]"
+def run(args: argparse.Namespace, project: Project) -> Result
+register_check(_trace_check)                # at import time
+```
+
+Payload `specone.trace/1`: `{"specs": [{"id", "file", "tested", "total",
+"acs": [{"id", "title", "tests": [{"file", "line"}]}]}], "skipped":
+[{"file", "reason"}], "counts": {"tested", "total"}}`. Always exit 0; an
+unknown id raises `SpeconeError("unknown spec: <id>")` (exit 1).
+
+## JSON contract
+
+`docs/cli-json.md` lists every schema; `docs/schemas/<command>-<n>.schema.json`
+(JSON Schema 2020-12) describes it. Schemas use only `type` (a name or list of names), `const`,
+`enum`, `properties`, `required`, `additionalProperties`, `items` and
+`minimum`, so `tests/schema_check.py` (stdlib) can check outputs against them.
+
+## Command discovery (2026-12-01, D0028)
+
+`cli._commands()` imports every module in the `specone` package (except `cli`
+and names starting with `_`) and registers each module that defines a
+top-level `register(subparsers)`. Adding a command means adding one new
+module; no shared file is edited. This lets steps be built in parallel.
+
+## Step 1.2: state and the modules that move it
+
+Full interfaces are in `specs/features/cli-state/design.md` (the Step 1.2
+contract) and each spec's design. The shared rules:
+
+- **State file** `.specone/state/<ID>.json` (`schema_version` 1): `id`,
+  `state`, `lane`, `approval` (`{by, at, hash, ac_hashes}` or null),
+  `blocked_from`, `question`, `runs` (testrun records with `move_index` and
+  `matched`) and `history` (`{from, to, at, by, note, rework, forced}`).
+- **IDs**: `state.check_id` refuses any ID that does not fully match
+  `SPEC_ID_RE` before it becomes a file name (state, metrics, handoff).
+- **Moves**: every state change goes through `state.apply_move` (inside
+  `state.locked(path)`, written with `write_json_atomic`). A move the table
+  forbids returns `not_allowed` without running guards. Guards are
+  registered with `state.register_guard` at import; a move is blocked unless
+  `force` is set and every refusal is forceable.
+- **Refusal codes**: `not_allowed`, `use_approve`, `approval_stale`,
+  `not_in_po_review`, `validation_errors`, `open_questions` (CLI-APPROVE),
+  `open_blockers`, `review_missing`, `open_majors`, `task_review_missing`
+  (CLI-FINDINGS), `knowledge_missing`, `plan_unchecked` (CLI-KNOWLEDGE),
+  `plan_missing`, `red_green_missing`, `done_validate`,
+  `done_verify_missing`, `done_review_missing`, `lane_too_late`
+  (CLI-WORKFLOW). The forceable ones are listed in `docs/cli-json.md`
+  ("Refusals").
+  `specone state set <id> approved` always answers `use_approve`.
+- **Locks**: `state.locked(path)` holds `<path>.lock` (never deleted).
+- **Helpers others reuse**: `state.find_spec`, `load_state`, `update_state`,
+  `move_result`; `findings.load_findings`,
+  `open_blockers`, `check_findings`, `sarif_log`; `approve.spec_hash`,
+  `open_questions`, `is_stale`; `workflow.load_design`, `app_for`,
+  `config_int`, `changed_acs`.
+- **Commands without a config**: `--version`, `init`, `next` (returns
+  `init`), `stack detect` (used before `init` and by the mass runner),
+  `audit` and `superpowers hook`.
+- **`testrun`**: runs the command in its own process group with an empty
+  stdin, keeps only the last 64 KB of output in memory, kills the group at
+  the timeout, and refuses an app path outside the project root.
+
+## Step 1.3: stack detection, init and the fixture matrix
+
+- `stack/` (CLI-STACK): `stack.cmd.register` adds `stack detect`;
+  `stack.detect.detect` returns the frozen dataclasses of `stack.model`.
+  Manifests and lockfiles are read with `stack.files.read_text`
+  (`read_bounded`, 1 MB); a parse failure (including too-deep nesting) is a
+  `manifest_invalid` warning, never a crash.
+- `init.py` (CLI-INIT): `plan_init` then `apply_plan`; templates live in
+  `src/specone/templates/` (`AGENTS.md` must stay identical to
+  `plugin/templates/AGENTS.md`, which a test checks).
+- `init --tools` (INSTALL-ANY-TOOL): `tools.parse_tools` runs first, so a
+  bad name exits 2 before anything is written. `tools.plan_tools` plans one
+  `ToolItem` per tool and portable skill; `apply_tools` writes each path
+  once (a relative symlink, or `shutil.copytree` when the source is outside
+  the project or `os.symlink` fails). The source is `templates/skills/` of
+  the specone the launcher runs when it is a submodule (`skills_source`),
+  else this package's. `templates/skills/specone-*/` is generated by `make
+  skills` (`scripts/dist.py skills`, `render_portable` rewrites only
+  `name:`); a test and `make dist` refuse a stale copy. A kept, working
+  absolute launcher next to a submodule gives `launcher_not_portable`.
+  A tool folder that resolves outside the project, a dangling link and a
+  link across Windows drives are `conflict`. Symlinks inside skills are
+  never followed (refused when rendering). `render_portable` adds each
+  `${CLAUDE_PLUGIN_ROOT}/agents|templates/<f>` the skill names as
+  `references/<f>`. `claude` placed with `cursor` or `copilot` gives
+  `skills_duplicated` (both also read `.claude/skills/`).
+- Knowledge mode (D0036, CLI-INIT-AC06, CLI-CONTEXT-AC01): `[knowledge]
+  mode = "common" | "apps"`. In `apps` mode `init.py` calls
+  `modules.scan_modules` and plans one create-only module file per module;
+  `--knowledge` on an existing config changes only the `mode` line
+  (`set_knowledge_mode`). `context.py` loads an app's
+  `modules/*.md` only in `apps` mode and only when a `paths` glob overlaps
+  a spec `code`/`tests` glob (`trace.globs_overlap`, segment by segment with
+  `Glob`'s rules); invalid `paths` give a `module_paths_invalid` warning.
+- E2E fixes (2026-12-01): module names are stable (`existing_modules` reads
+  the `paths` of module files already on disk; a clash is `x-group` for a
+  route group `(x)`, else the path joined with `-`); a Python folder with
+  `.py` files but no `__init__.py` is a module (PEP 420). Init writes
+  `.specone/.gitignore` (`*.lock`, `state/*.review.diff`,
+  `*.handoff.md`), skips the AGENTS.md section when it is
+  already there, warns `launcher_absolute`, `test_command_not_found` and
+  `knowledge_mode_invalid` (the mass runner ignores the first two: they
+  depend on the machine), and prints the detected facts and next steps.
+  The launcher adds `--root <its project>` when the cwd is outside any
+  project, honours `SPECONE_CLI` in every mode, and on a missing CLI exits 2
+  (`specone.error/1` under `--json`). `testrun` treats exit 126/127 as "did
+  not run" (never a matched red) and leaves `.specone/` out of `dirty`.
+- PLUGIN-BASE (Step 1.4): `choose_launcher` order is the running CLI inside
+  the project, then a specone git submodule (`submodule_cli` reads
+  `path = ...` lines of `.gitmodules` with a regex, no `git` call; the path
+  must stay inside the project and hold `plugin/cli/bin/specone` and a root
+  `specone`), then the plugin, then absolute. The plugin is recognised by
+  `/.claude/plugins/` in the path, `CLAUDE_PLUGIN_ROOT` or
+  `CLAUDE_CODE_PLUGIN_CACHE_DIR`, or the cache layout
+  `cache/<mkt>/specone/<version>/` with a specone manifest (the Bash tool has
+  no `CLAUDE_PLUGIN_ROOT`). `bin/specone` and the generated
+  `.specone/bin/specone` are sh / Python files: the shell part finds the
+  first Python 3.11+ on PATH (`python3.14` down to `python3`) and re-runs the
+  file with it; Python reads that part as a string.
+  `bin/specone` sets `sys.dont_write_bytecode`, so a dist submodule stays
+  clean. `scripts/dist.py` (`make dist`, dev
+  tooling outside the package and outside `dist`) is type-checked and
+  covered with the CLI (`pyproject.toml` lists `../../scripts`).
+- `evals/mass/runner.py` (QA-MASS-AC01): runs every CLI command on a copy of
+  each fixture in `evals/mass/fixtures/` and compares `stack detect` and
+  `init` with `expected.json`; output `specone.mass-run/1`.
+- Step 1.7 eval tools (design: `specs/features/qa-mass/design.md`, "Step
+  1.7"), all stdlib, sharing `run_specone` and `crash_reasons` of the mass
+  runner: `evals/corpus/runner.py` (AC02, read-only corpus run, network
+  clones only after approval, `--local` copies without secrets;
+  `specone.corpus-run/1`), `evals/mass/fuzz.py` (AC03, seeded spec fuzz;
+  `specone.fuzz-run/1`), `evals/mass/bench.py` (AC05, medians on a generated
+  200-spec project; `specone.bench-run/1`), `evals/agent/runner.py
+  --dry-run` (AC04, cost plan, starts nothing), `evals/ab/runner.py` (AC06,
+  dry run unless `--yes`; `specone.ab-run/2`) and `scripts/tool_check.py`
+  (per-tool init + hand-written spec + validate, no model;
+  `specone.tool-check/1`).
+
+## ADOPT (Step 1.6)
+
+`adopt.py` works in four pure stages and one write stage: find sources
+(discovery or path arguments, resolved and checked against the root),
+parse (`visible_lines` drops fenced blocks and HTML comments;
+`parse_speckit`, `parse_superpowers`; line based, no Markdown library),
+assign IDs (`spec_id_for`; `match_items` pairs by fingerprint, anchor,
+position), render (`render_mapping`, `render_spec`: sorted keys, no run
+timestamp, so a re-run is byte for byte equal) and write (`apply_plan`).
+`plan_adopt` does every check before the first write: ownership of each
+target (listed in the mapping and equal to `generated_sha256`), the
+`specs_dir` clash, `mapping_invalid`, and `check_write_target`, the final
+guard that only `.specone/adopted.json` and `<specs_dir>/*/spec.md` are
+written. A run that changes something plans again under
+`state.locked(.specone/adopted.json)`; a dry run and a no-change run take no
+lock. `adopt(project, paths, cwd=..., dry_run=..., day=...)` returns the
+`specone.adopt/1` data for the host integrations (HOST-SPECKIT,
+HOST-SUPERPOWERS). Adopted ACs reach validate and trace only through the
+generated specs; neither module knows about adopt.
+
+## HOST-SUPERPOWERS (Step 1.6)
+
+`plugin/hooks/hooks.json` has one `PostToolUse` handler for `Write|Edit`:
+`sh "${CLAUDE_PLUGIN_ROOT}/hooks/superpowers-plan.sh"`. The wrapper uses
+shell built-ins only, passes stdin to `cli/bin/specone superpowers hook`
+and always exits 0; if the CLI cannot run and the input names
+`docs/superpowers/plans/`, it prints one fixed `additionalContext` line
+(Python 3.11 missing, or "run `specone adopt`"). In Python,
+`superpowers.hook_context` does the rest: `plan_path` (a `.md` file whose
+parent folders are exactly `docs/superpowers/plans`, after `..`),
+`find_root` (nearest `.specone/config.toml` above the plan, which must be the
+plan folder's own project; the hook's `cwd` is not used, so a git worktree
+with its own config works), then `adopt.adopt(project, [rel], cwd=root)`
+and `context_text`. Every exception becomes one line ("specone could not
+adopt ..."), so the hook never blocks and never starts a subprocess.
+`newest_plan` orders by the `YYYY-MM-DD-` prefix, then mtime, then name.
+The command works without a config in the current folder (`hook` sets
+`needs_config=False`).

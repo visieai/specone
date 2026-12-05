@@ -1,0 +1,32 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "no due date|without a due date|null|missing|empty due"
+answer = "Tasks without a due date always go at the end, whichever direction."
+
+[[answer]]
+pattern = "desc|reverse|direction|latest|newest|order|asc"
+answer = "sort=dueDate is earliest first. Also support sort=-dueDate for latest first."
+
+[[answer]]
+pattern = "tie|same due date|same date|stable"
+answer = "Tasks with the same due date keep their creation order."
+
+[[answer]]
+pattern = "other field|title|created|priority|more sort|other sort"
+answer = "Only due date for now."
+
+[[answer]]
+pattern = "invalid|unknown|bad|error|validat|case"
+answer = "Any other sort value (including different casing) is a 400 validation error. Given twice is a 400 too."
+
+[[answer]]
+pattern = "done|completed|finished"
+answer = "Sorting doesn't filter anything; done tasks are included."
+
+[[answer]]
+pattern = "page|html|ui"
+answer = "API only for now."

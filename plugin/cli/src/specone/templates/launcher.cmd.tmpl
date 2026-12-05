@@ -1,0 +1,14 @@
+@echo off
+rem Windows wrapper for the hybrid project launcher, next to this file.
+setlocal
+set "SPECONE_LAUNCHER=%~dp0specone"
+where py >nul 2>nul || goto trypython
+py -3 "%SPECONE_LAUNCHER%" %*
+exit /b %ERRORLEVEL%
+:trypython
+where python >nul 2>nul || goto nopython
+python "%SPECONE_LAUNCHER%" %*
+exit /b %ERRORLEVEL%
+:nopython
+>&2 echo specone needs Python 3.11 or newer (found none); get it at https://www.python.org/downloads/
+exit /b 2

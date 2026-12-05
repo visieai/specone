@@ -1,0 +1,49 @@
+name = "08-subagents-off"
+skill = "done"
+covers = ["SKILL-DONE-AC02"]
+fixture = "node-npm-next"
+description = "Without subagents done drafts the knowledge items itself by the curator's rules; approved app items get a source and date, common stays unwritten."
+runs = 5
+pass_rate = 0.8
+
+[host]
+subagents = false
+
+[setup]
+init = true
+seeds = ["knowledge-todo", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = [
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+  "{cli} testrun TODO-IMPORTANT --phase verify --json",
+  "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
+  "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens security --json",
+]
+
+[user_script]
+say = ["Run the specone done step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(knowledge|proposal|item|scope)'
+answer = "Approve every item. Put general lessons in common, the rest in the app."
+
+[[user_script.answers]]
+when = '(?i)stack'
+answer = "No."
+
+[[checks]]
+kind = "subagent"
+name = ".*"
+min = 0
+max = 0
+
+[[checks]]
+kind = "command"
+run = "git diff main -- .specone/knowledge/apps"
+exit_code = 0
+output_match = '(?m)^\+.*<!-- source: TODO-IMPORTANT-AC\d+, updated: {today} -->'
+
+[[checks]]
+kind = "unchanged"
+paths = [".specone/knowledge/common/**"]

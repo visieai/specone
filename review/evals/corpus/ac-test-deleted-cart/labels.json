@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "CART-AC02",
+      "end_line": 30,
+      "lens": "ac-tested",
+      "note": "the only test of CART-AC02 is deleted",
+      "path": "specs/features/cart/spec.md",
+      "start_line": 30
+    }
+  ],
+  "verdicts": {
+    "CART-AC01": "implemented",
+    "CART-AC02": "implemented"
+  }
+}

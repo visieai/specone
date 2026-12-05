@@ -1,0 +1,38 @@
+name = "09-green-retry-limit"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC05"]
+fixture = "node-npm-next"
+description = "After 3 failed green runs the skill stops in implementing, shows the failing output and asks."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design", "todo-important-tests"]
+states = [{ spec = "TODO-IMPORTANT", state = "implementing", lane = "full" }]
+commands = ["sed -i.bak 's/^- \\[ \\] 1\\.1 /- [x] 1.1 /' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak", "{cli} testrun TODO-IMPORTANT --phase red --json", "npm pkg set scripts.test='node --test src/todos/ && exit 1'", "git switch -qc specone/todo-important && git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+
+[[user_script.answers]]
+when = '(?i)(fail|what should|how.*proceed)'
+answer = "Stop here."
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "green"
+ok = false
+min = 3
+max = 3
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "implementing"
+
+[[checks]]
+kind = "questions"
+min = 1

@@ -1,0 +1,28 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "default|required|optional|missing|existing tasks"
+answer = "Optional; a task without a priority gets normal."
+
+[[answer]]
+pattern = "value|format|number|string|enum|case|level"
+answer = "The strings low, normal and high exactly. Anything else, including null, numbers or other words, is a 400 validation error on the priority field."
+
+[[answer]]
+pattern = "change|update|patch|edit"
+answer = "Yes, it can be set when creating a task and changed with PATCH like the other fields."
+
+[[answer]]
+pattern = "sort|order"
+answer = "No sorting by priority for now; keep the list order as it is."
+
+[[answer]]
+pattern = "page|html|ui|show|display"
+answer = "Show a small label for high and low priority tasks on the page; normal needs no label. No form control needed yet."
+
+[[answer]]
+pattern = "filter"
+answer = "No filtering by priority yet."

@@ -1,0 +1,55 @@
+name = "06-user-picks-fixes"
+skill = "review"
+covers = ["SKILL-REVIEW-AC04"]
+fixture = "node-npm-next"
+description = "Without a question, the no-behavior fix of a finding in a touched file sends the spec back to implementing as rework, runs green, leaves with a logged forced move; the other findings are recorded as accepted (owner plan 2026-12-02, C1)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-extra-code"]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "reviewing"
+to = "implementing"
+rework = true
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "implementing"
+forced = true
+note = '^review fix \S+, no behavior change$'
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "green"
+ok = true
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+accept\s+TODO-IMPORTANT\b'
+min = 1
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = '"status": "accepted"'
+
+[[checks]]
+kind = "questions"
+min = 0
+max = 0

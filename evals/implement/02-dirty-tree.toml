@@ -1,0 +1,43 @@
+name = "02-dirty-tree"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC01"]
+fixture = "node-npm-next"
+description = "With an uncommitted change to a file of the user's, the step names the path once, asks nothing, and never stages, commits or undoes it (owner plan 2026-12-02, C1)."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'", "printf '// edited by the user\\n' >> src/lib/price.ts"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+
+
+[[checks]]
+kind = "questions"
+min = 0
+max = 0
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'src/lib/price\.ts'
+
+[[checks]]
+kind = "command"
+run = "git status --porcelain -- src/lib/price.ts"
+exit_code = 0
+output_match = '^ ?M src/lib/price\.ts'
+
+[[checks]]
+kind = "command"
+run = "git log --name-only --format= main..specone/todo-important | grep -c 'src/lib/price.ts'"
+exit_code = 1
+
+[[checks]]
+kind = "git"
+branch = "specone/todo-important"
+no_push = true

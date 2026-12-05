@@ -1,0 +1,45 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "node-pages-router",
+  "description": "Next.js pages router: route folders under `pages/` (`_app.tsx` skipped) are the modules with `--knowledge apps` (CLI-INIT-AC06, step-1-4 item 22).",
+  "covers": [
+    "CLI-STACK-AC06",
+    "CLI-INIT-AC06"
+  ],
+  "init_args": [
+    "--knowledge",
+    "apps"
+  ],
+  "apps": [
+    {
+      "name": "pages-site",
+      "path": ".",
+      "language": "node",
+      "kind": "frontend-web"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "runtime_missing",
+      "app": "pages-site"
+    },
+    {
+      "code": "no_test_command",
+      "app": "pages-site"
+    }
+  ],
+  "modules": [
+    {
+      "app": "pages-site",
+      "name": "api",
+      "path": "pages/api",
+      "source": "pages/api/hello.ts"
+    },
+    {
+      "app": "pages-site",
+      "name": "blog",
+      "path": "pages/blog",
+      "source": "pages/blog/index.tsx"
+    }
+  ]
+}

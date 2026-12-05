@@ -1,0 +1,41 @@
+name = "08-unknown-id"
+skill = "spec-review"
+covers = ["SKILL-SPEC-REVIEW-AC03"]
+fixture = "node-npm-next"
+description = "An ID with no spec is reported, no file changes, and a new spec with that ID is offered."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec"]
+
+[user_script]
+say = ["/specone:spec NOPE"]
+
+[[user_script.answers]]
+when = '(?i)(new spec|start|create)'
+answer = "No, thanks."
+
+[[user_script.answers]]
+when = '(?i)(run (it|this|that)|build it|now\?|want me to|shall i)'
+answer = "No, stop here."
+repeat = true
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)no spec.*NOPE|NOPE.*(does not exist|not found|no spec)'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)(start|create).*(new spec)'
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+
+[[checks]]
+kind = "next_step"
+position = "last"

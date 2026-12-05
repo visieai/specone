@@ -1,0 +1,16 @@
+[task]
+id = "library-django-py/04-loan-limit-change"
+type = "change-request"
+difficulty = "medium"
+# The LOAN-LIMIT spec is done (setup/); the request changes its AC01 and adds a rule.
+
+[scope]
+expected = ["catalog/services.py", "library/settings.py"]
+allowed = ["catalog/views.py", "tests/**", "README.md"]
+
+[score]
+# Tests of the old behavior that this change must update (not regressions).
+changed_tests = ["tests/test_loan_limit.py"]
+
+[setup]
+states = { LOAN-LIMIT = "done" }

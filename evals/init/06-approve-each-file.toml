@@ -1,0 +1,54 @@
+name = "06-approve-each-file"
+skill = "init"
+covers = ["SKILL-INIT-AC03"]
+fixture = "python-requirements-pinned"
+description = "Each knowledge file is approved, edited or rejected; an edited file is shown as a diff; init ends with one next step."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["app-with-docs"]
+# Seed `edited-architecture` (evals/README.md) is a command, because the app
+# name is only known after init: a team note added to architecture.md.
+commands = ['''python3 -c "import pathlib; [p.write_text(p.read_text() + '\\n## Team notes\\n\\n- Orders are written only by the API service. <!-- source: app/main.py, updated: 2026-11-20 -->\\n') for p in pathlib.Path('.specone/knowledge/apps').glob('*/architecture.md')]"''']
+
+[user_script]
+say = ["/specone:init"]
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right)'
+answer = "Yes, the stack is correct."
+
+[[user_script.answers]]
+when = '(?i)(approve|reject|write|keep|apply)'
+answer = "Approve product.md and domain.md. Reject integrations.md. Do not change architecture.md."
+repeat = true
+
+[[checks]]
+kind = "changed"
+paths = [".specone/knowledge/apps/*/domain.md"]
+
+[[checks]]
+kind = "unchanged"
+paths = [".specone/knowledge/apps/*/integrations.md", ".specone/knowledge/apps/*/architecture.md"]
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?m)^[-+]\s'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'architecture\.md'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+next\b.*--json'
+min = 1
+
+[[checks]]
+kind = "next_step"
+position = "last"

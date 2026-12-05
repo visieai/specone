@@ -1,0 +1,34 @@
+---
+id: STOCK
+title: Stock keeping
+status: draft
+owner: someone
+code: [src/stock.py]
+tests: [tests/test_stock_add_item.py, tests/test_stock_remove_item.py]
+depends_on: []
+last_reviewed: 2026-12-01
+---
+
+# Stock keeping
+
+## Purpose
+
+Stock keeping for a small fictional project (evaluation corpus).
+
+## Constraints and non-goals
+
+- Standard library only.
+
+## Acceptance criteria
+
+### STOCK-AC01: Adds items
+
+- **Given** a stock and an item count
+- **When** add_item runs
+- **Then** the item's count goes up by that count, at most 1000
+
+### STOCK-AC02: Removes items
+
+- **Given** a stock with enough items
+- **When** remove_item runs
+- **Then** the item's count goes down by that count

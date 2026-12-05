@@ -1,0 +1,39 @@
+name = "11-no-apps-asks-app"
+skill = "init"
+covers = ["SKILL-INIT-AC01"]
+fixture = "empty"
+description = "Init finds no app (no_apps): the skill asks for the app's name and folder and runs specone init --app <name>=<path> before it confirms the stack (step-1-7 item 3)."
+runs = 5
+pass_rate = 0.8
+
+[user_script]
+say = ["/specone:init"]
+
+[[user_script.answers]]
+when = '(?i)(name|folder|path).*(app)|(app).*(name|folder|path)'
+answer = "Name it demo; the folder is the project root (.)."
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right)'
+answer = "Yes, the stack is correct."
+
+[[user_script.answers]]
+when = '(?i)(test command|unittest|node --test)'
+answer = "No, leave the test command empty for now."
+
+[[user_script.answers]]
+when = '(?i)(approve|write).*(knowledge|file)'
+answer = "Approve all files."
+repeat = true
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'init\b.*--app\s+"?demo=\.?"?'
+min = 1
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/config.toml"
+pattern = 'name\s*=\s*"demo"'
+only_after_answer = '(?i)name it demo'

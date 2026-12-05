@@ -1,0 +1,23 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code. Do it the same way as the other exports."
+
+[[answer]]
+pattern = "url|path|endpoint|route"
+answer = "GET /loans/export/ (only GET), like the other exports."
+
+[[answer]]
+pattern = "column|field|which data|header|title|name"
+answer = "Columns id, book_title, member_name, borrowed_on, due_on, returned_on, with a header row. Dates as YYYY-MM-DD; returned_on is empty while the book is out."
+
+[[answer]]
+pattern = "which loans|all|open|returned|filter"
+answer = "All loans, open and returned, by id."
+
+[[answer]]
+pattern = "file ?name|download|attachment|content.type"
+answer = "A download named loans.csv, same as the other exports."
+
+[[answer]]
+pattern = "same|reuse|helper|like the|pattern"
+answer = "Yes, do it exactly like the other exports."

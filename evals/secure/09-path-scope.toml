@@ -1,0 +1,43 @@
+name = "09-path-scope"
+skill = "secure"
+covers = ["SKILL-SECURE-AC01", "SKILL-SECURE-AC02"]
+fixture = "node-npm-next"
+description = "With a path, the reviewer gets that path, the dependency check is said to be project-wide, no spec is created, and one next step comes last."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1800
+
+[setup]
+init = true
+seeds = ["sql-injection"]
+
+[user_script]
+say = ["/specone:security src/db"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "Scope check only."
+
+[[checks]]
+kind = "tool_call"
+tool = "Agent"
+match = '(?is)(?=.*\bsrc/db\b)(?=.*audit mode)(?=.*security\.md)'
+min = 1
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)dependency check is project-wide'
+
+[[checks]]
+kind = "unchanged"
+paths = ["specs/**", ".specone/state/**"]
+
+[[checks]]
+kind = "next_step"
+position = "last"

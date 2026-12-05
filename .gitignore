@@ -1,0 +1,31 @@
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+# anchored, so plugin/skills/build/ and evals/build/ are kept
+/dist/
+/build/
+plugin/cli/dist/
+plugin/cli/build/
+review/dist/
+review/build/
+# review Action run output (SARIF, eval runs)
+*.sarif
+review/out/
+*.egg-info/
+.DS_Store
+# specone runtime files (never committed)
+.specone/state/*.lock
+.specone/**/*.lock
+specs/**/*.lock
+# coverage data (make check, CI)
+.coverage
+.coverage.*
+htmlcov/
+# personal Claude Code settings
+.claude/settings.local.json
+# secret files are never committed (the first-commit command is `git add -A`);
+# eval fixtures write their fake secret files at run time
+.env
+.env.*

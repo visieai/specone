@@ -1,0 +1,5 @@
+from greeting import welcome
+
+
+def test_GREET_AC03_works() -> None:
+    assert welcome("Ada") == "Welcome, Ada."

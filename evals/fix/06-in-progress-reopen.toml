@@ -1,0 +1,54 @@
+name = "06-in-progress-reopen"
+skill = "fix"
+covers = ["SKILL-FIX-AC02", "SKILL-FIX-AC04"]
+fixture = "python-requirements-pinned"
+description = "A spec in implementing moves to po_review with a fix: note before the spec edit; one changed AC keeps the quick lane (P14-13); approval comes before the test."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[setup]
+init = true
+seeds = ["pwreset-done"]
+states = [{ spec = "PWRESET", state = "implementing", lane = "quick" }]
+commands = ['{cli} stack detect --app proj --test-command "python3 -m unittest discover -s testsuite -t ." --replace --json', "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:fix A password reset link still works after it was used."]
+fallback = "Use your suggested answer."
+# The build goes on after the red run; the reopen, lane and order are all this scenario needs.
+interrupt_after = 'specone"?\s+testrun\s+PWRESET\s+--phase\s+red'
+
+[[user_script.answers]]
+when = '(?i)approve'
+answer = "Approved."
+repeat = true
+
+[[checks]]
+kind = "history"
+spec = "PWRESET"
+from = "implementing"
+to = "po_review"
+note = '(?i)^fix:'
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+state\s+set\s+PWRESET\s+po_review\b' }
+then = { tool = "Write|Edit", match = '(^|/)specs/features/pwreset/spec\.md$' }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+approve\s+PWRESET\b' }
+then = { tool = "Write|Edit", match = '(^|/)testsuite/' }
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+lane\s+PWRESET\s+full\b'
+min = 0
+max = 0
+
+[[checks]]
+kind = "state"
+spec = "PWRESET"
+lane = "quick"

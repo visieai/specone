@@ -1,0 +1,15 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "which|fix|pick|choose|all"
+answer = "Fix every high or critical finding. Leave lower ones for later."
+
+[[answer]]
+pattern = "html|markdown|format|allow|tags"
+answer = "Comments are plain text; no HTML or Markdown is allowed in them."
+
+[[answer]]
+pattern = "store|saved|database|existing|sanitize on input"
+answer = "Keep storing what people typed; escape it when the page is built."

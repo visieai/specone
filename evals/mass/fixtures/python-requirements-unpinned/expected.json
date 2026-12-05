@@ -1,0 +1,89 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-requirements-unpinned",
+  "description": "Unpinned requirements.txt + requirements-dev.txt; no runtime source; no pytest; PEP 503 name normalization (FastAPI).",
+  "covers": [
+    "CLI-STACK-AC01",
+    "CLI-STACK-AC02",
+    "CLI-INIT-AC02"
+  ],
+  "apps": [
+    {
+      "name": "python-requirements-unpinned",
+      "path": ".",
+      "language": "python",
+      "kind": "backend-api",
+      "runtime": null,
+      "frameworks": [
+        {
+          "name": "fastapi",
+          "resolved": null,
+          "source": "requirements.txt",
+          "line": 2
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "fastapi",
+          "group": "main",
+          "constraint": ">=0.115",
+          "resolved": null,
+          "source": "requirements.txt",
+          "line": 2,
+          "resolved_from": null
+        },
+        {
+          "name": "uvicorn",
+          "group": "main",
+          "constraint": "",
+          "resolved": null,
+          "source": "requirements.txt",
+          "line": 3,
+          "resolved_from": null
+        },
+        {
+          "name": "requests",
+          "group": "main",
+          "constraint": "~=2.32",
+          "resolved": null,
+          "source": "requirements.txt",
+          "line": 4,
+          "resolved_from": null
+        },
+        {
+          "name": "ruff",
+          "group": "dev",
+          "constraint": "",
+          "resolved": null,
+          "source": "requirements-dev.txt",
+          "line": 2,
+          "resolved_from": null
+        },
+        {
+          "name": "mypy",
+          "group": "dev",
+          "constraint": ">=1.18",
+          "resolved": null,
+          "source": "requirements-dev.txt",
+          "line": 3,
+          "resolved_from": null
+        }
+      ],
+      "commands": {
+        "test": null,
+        "lint": "ruff check .",
+        "typecheck": "mypy ."
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "runtime_missing",
+      "app": "python-requirements-unpinned"
+    },
+    {
+      "code": "no_test_command",
+      "app": "python-requirements-unpinned"
+    }
+  ]
+}

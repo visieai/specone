@@ -1,0 +1,35 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "publish.*(how|endpoint|route|api)|how.*publish|endpoint|route"
+answer = "Publish with POST /api/posts/[slug]/publish. It answers 200 with the post. Publishing a published post is 409; an unknown slug is 404."
+
+[[answer]]
+pattern = "field|status|flag|draft.*(how|mark)|default"
+answer = "A status field: \"draft\" or \"published\". POST /api/posts takes it, default \"published\" so nothing changes for today's clients. Any other value is 400."
+
+[[answer]]
+pattern = "date|time|published_?at|when"
+answer = "Add publishedAt: null for drafts; the clock's time when published (for a post created as published, the same as createdAt)."
+
+[[answer]]
+pattern = "list|see.*drafts|find.*drafts|author.*see"
+answer = "GET /api/posts lists only published posts. GET /api/posts?status=draft lists the drafts (any other status value is 400)."
+
+[[answer]]
+pattern = "reader|page|404|hidden|visible|comment"
+answer = "For readers a draft does not exist: 404 on GET /api/posts/[slug], on its page and on its comments. The home page shows only published posts."
+
+[[answer]]
+pattern = "auth|login|who|permission"
+answer = "No login yet; anyone can call the API for now."
+
+[[answer]]
+pattern = "unpublish|edit|schedule"
+answer = "Not now: no unpublish, no editing, no scheduling."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign"
+answer = "Approved."

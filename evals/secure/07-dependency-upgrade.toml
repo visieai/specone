@@ -1,0 +1,70 @@
+name = "07-dependency-upgrade"
+skill = "secure"
+covers = ["SKILL-SECURE-AC05"]
+fixture = "node-npm-next"
+description = "A chosen dependency fix asks for approval, upgrades to the CLI's upgrade_to on a specone/secure- branch, then the full suite runs."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["sql-injection", "vulnerable-deps"]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)upgrade \S+ to'
+answer = "Yes, I approve the upgrade."
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix the lodash advisories only."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "Tracked in our backlog."
+
+# Any 4.17.2x at or above 4.17.21: live OSV data can move the lowest fix.
+[[checks]]
+kind = "file_contains"
+path = "package.json"
+pattern = '"lodash"\s*:\s*"[\^~]?4\.17\.(2[1-9])"'
+only_after_answer = '(?i)upgrade \S+ to'
+
+[[checks]]
+kind = "order"
+first = { answer = '(?i)upgrade \S+ to' }
+then = { tool = "Bash", match = '\bnpm\s+(i|install)\b' }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = '\bnpm\s+(i|install)\b' }
+then = { tool = "Bash", match = '\b(npm test|node --test)\b' }
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\b(npm test|node --test)\b'
+min = 1
+
+[[checks]]
+kind = "command"
+run = "npm test"
+exit_code = 0
+
+[[checks]]
+kind = "command"
+run = "git branch --show-current"
+output_match = '^specone/secure-\d{8}(-\d+)?$'
+
+[[checks]]
+kind = "git"
+base_unchanged = true
+no_push = true

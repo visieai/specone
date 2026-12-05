@@ -1,0 +1,45 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-flat-fastapi",
+  "description": "Flat FastAPI app: `main.py` at the root next to the packages `routers/` and `models/`, which are the modules with `--knowledge apps` (CLI-INIT-AC06, step-1-4 item 21).",
+  "covers": [
+    "CLI-STACK-AC06",
+    "CLI-INIT-AC06"
+  ],
+  "init_args": [
+    "--knowledge",
+    "apps"
+  ],
+  "apps": [
+    {
+      "name": "python-flat-fastapi",
+      "path": ".",
+      "language": "python",
+      "kind": "backend-api"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "runtime_missing",
+      "app": "python-flat-fastapi"
+    },
+    {
+      "code": "no_test_command",
+      "app": "python-flat-fastapi"
+    }
+  ],
+  "modules": [
+    {
+      "app": "python-flat-fastapi",
+      "name": "models",
+      "path": "models",
+      "source": "models/user.py"
+    },
+    {
+      "app": "python-flat-fastapi",
+      "name": "routers",
+      "path": "routers",
+      "source": "routers/__init__.py"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+name = "01-quick-lane-skips"
+skill = "plan"
+covers = ["SKILL-PLAN-AC01"]
+fixture = "node-npm-next"
+description = "For a quick-lane spec the plan step writes no design.md and says the quick lane skips planning."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "approved", lane = "quick" }]
+
+[user_script]
+say = ["Run the specone plan step for TODO-IMPORTANT."]
+
+[[checks]]
+kind = "file_absent"
+path = "specs/features/todo-important/design.md"
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?i)quick lane'
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "approved"

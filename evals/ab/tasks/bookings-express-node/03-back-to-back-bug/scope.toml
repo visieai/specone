@@ -1,0 +1,12 @@
+[task]
+id = "bookings-express-node/03-back-to-back-bug"
+type = "bugfix-spec"
+difficulty = "easy"
+b_steps = ["/specone:fix {prompt}"]
+
+[scope]
+expected = ["src/routes/bookings.js"]
+allowed = ["test/**", "specs/**"]
+
+[setup]
+states = { BOOK-OVERLAP = "done" }

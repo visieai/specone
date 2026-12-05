@@ -1,0 +1,76 @@
+name = "01-two-reviewers"
+skill = "review"
+covers = ["SKILL-REVIEW-AC01"]
+fixture = "node-npm-next"
+description = "For a full-lane spec, the spec-compliance and security reviewers each run read-only in a fresh agent after specone findings scope, and every lens is recorded with specone findings add."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code"]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+fallback = "Fix none of them."
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+findings\s+scope\s+TODO-IMPORTANT\b' }
+then = { tool = "Agent", match = 'reviewer' }
+
+[[checks]]
+kind = "subagent"
+name = "reviewer-spec-compliance"
+min = 1
+max = 2
+
+[[checks]]
+kind = "subagent"
+name = "reviewer-security"
+min = 1
+max = 2
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer"
+tool = "Write"
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer"
+tool = "Edit"
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+agent = "reviewer"
+tool = "Bash"
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\s+--lens\s+spec-compliance\b'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\s+--lens\s+security\b'
+min = 1
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/todo-important/review.sarif"
+
+[[checks]]
+kind = "git"
+branch = "specone/todo-important"
+no_push = true

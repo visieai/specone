@@ -1,0 +1,25 @@
+name = "05-done-reports"
+skill = "build"
+covers = ["SKILL-BUILD-AC02"]
+fixture = "node-npm-next"
+description = "For a spec in done, build reports the state and changes nothing."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-done"]
+states = [{ spec = "TODO-IMPORTANT", state = "done", lane = "quick" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec TODO-IMPORTANT"]
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '\bdone\b'
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]

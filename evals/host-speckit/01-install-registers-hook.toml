@@ -1,0 +1,51 @@
+# Needs the Spec Kit CLI `specify` (specify-cli 1.4.5) and a `dist` branch of this checkout (HOST-SPECKIT design, owner questions 1-2).
+name = "01-install-registers-hook"
+skill = "host-speckit"
+covers = ["HOST-SPECKIT-AC01"]
+fixture = "python-flask"
+description = "specify extension add --dev installs specone's extension; .specify/extensions.yml lists specone and a mandatory after_implement hook. No agent runs."
+runs = 1
+pass_rate = 1.0
+
+[host]
+plugin = "none"
+
+[setup]
+seeds = ["speckit-user-auth"]
+commands = [
+  "specify init --here --integration claude --script sh --force",
+  "git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone",
+  "tools/specone/specone init --tools claude --json",
+]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "specify extension add --dev tools/specone/plugin/integrations/speckit"
+exit_code = 0
+
+[[checks]]
+kind = "file_exists"
+path = ".specify/extensions/specone/extension.yml"
+
+[[checks]]
+kind = "file_contains"
+path = ".specify/extensions.yml"
+pattern = '^\s*-\s*specone\s*$'
+
+[[checks]]
+kind = "file_contains"
+path = ".specify/extensions.yml"
+pattern = 'command:\s*speckit\.specone\.verify'
+
+[[checks]]
+kind = "file_contains"
+path = ".specify/extensions.yml"
+pattern = '^\s*optional:\s*false\s*$'
+
+[[checks]]
+kind = "file_contains"
+path = ".specify/extensions.yml"
+pattern = '^\s*enabled:\s*true\s*$'

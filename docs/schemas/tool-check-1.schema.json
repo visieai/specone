@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.tool-check/1",
+  "description": "Output of `python3 scripts/tool_check.py --json`, the end-to-end check per AI tool (ROADMAP Step 1.7, INSTALL-ANY-TOOL-AC02). Per tool: the skills folder used, the number of skills placed, the error count of `specone validate` on a spec written by hand from the template (null when it did not run), and the problems found. `ok` is true only when no tool has a problem. No model is called.",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.tool-check/1"},
+    "ok": {"type": "boolean"},
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {"type": "string"},
+          "folder": {"type": ["string", "null"]},
+          "skills": {"type": "integer", "minimum": 0},
+          "validate_errors": {"type": ["integer", "null"]},
+          "problems": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["tool", "folder", "skills", "validate_errors", "problems"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema", "ok", "tools"],
+  "additionalProperties": false
+}

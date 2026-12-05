@@ -1,0 +1,8 @@
+[task]
+id = "shop-api-fastapi-py/01-discount-codes"
+type = "long"
+difficulty = "hard"
+
+[scope]
+expected = ["shop/schemas.py", "shop/db.py", "shop/routers/orders.py", "shop/main.py"]
+allowed = ["shop/routers/*.py", "shop/deps.py", "tests/**", "README.md"]

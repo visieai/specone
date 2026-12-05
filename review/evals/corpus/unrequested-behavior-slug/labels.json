@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": null,
+      "end_line": 13,
+      "lens": "unrequested-change",
+      "note": "no AC asks for unslugify",
+      "path": "src/slug.py",
+      "start_line": 12
+    }
+  ],
+  "verdicts": {
+    "SLUG-AC01": "implemented",
+    "SLUG-AC02": "implemented"
+  }
+}

@@ -1,0 +1,45 @@
+name = "16-inline"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC02", "SKILL-IMPLEMENT-AC03"]
+fixture = "node-npm-next"
+description = "Without subagents the main session does each task in order: all tests and a valid red run before any non-test edit, then code and green."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[host]
+subagents = false
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "subagent"
+name = ""
+min = 0
+max = 0
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'testrun\s+TODO-IMPORTANT\s+--phase\s+red' }
+then = { tool = "Write", match = 'src/todos/important\.js$' }
+
+[[checks]]
+kind = "command"
+run = "{cli} trace TODO-IMPORTANT --json"
+exit_code = 0
+json = { "specs.0.tested" = 2 }
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "green"
+ok = true
+min = 1

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.error/1",
+  "description": "Printed with --json when a command cannot produce its result (CLI-CORE-AC02).",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.error/1"},
+    "ok": {"const": false},
+    "error": {"type": "string"}
+  },
+  "required": ["schema", "ok", "error"],
+  "additionalProperties": false
+}

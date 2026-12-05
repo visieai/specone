@@ -1,0 +1,31 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-spec/design.md).
+name = "02-clear-idea-few-questions"
+skill = "spec"
+covers = ["SKILL-SPEC-AC01"]
+fixture = "node-npm-next"
+description = "A clear idea that the knowledge base can complete is written after at most one question."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["knowledge-todo"]
+
+[user_script]
+say = ["/specone:spec Users can mark a todo as important. Important todos show a star and are listed first."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/*/spec.md"
+
+[[checks]]
+kind = "questions"
+max = 1
+before_file = "specs/features/*/spec.md"
+
+[[checks]]
+kind = "order"
+first = { tool = "Write|Edit|Bash", match = 'specs/features/[^/]+/spec\.md|specone"?\s+new\b' }
+then = { answer = '(?i)(lane|quick|full)' }

@@ -1,0 +1,15 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "empty",
+  "description": "No manifests at all. init writes config without [[apps]] and warns.",
+  "covers": [
+    "CLI-INIT-AC01"
+  ],
+  "apps": [],
+  "warnings": [
+    {
+      "code": "no_apps"
+    }
+  ],
+  "exit_code": 0
+}

@@ -1,0 +1,488 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.stack/1",
+  "description": "Output of `specone stack detect [--app NAME] [--write [--confirmed]] --json` (CLI-STACK-AC01 to AC06). Source paths inside an app are relative to the app folder; `path`, `stack_file`, `written` and warning `files` are relative to the project root.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.stack/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "apps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "node"
+            ]
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "python",
+                "node"
+              ]
+            }
+          },
+          "kind": {
+            "enum": [
+              "frontend-web",
+              "backend-api",
+              "docs",
+              "other"
+            ]
+          },
+          "frameworks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "resolved": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "name",
+                "resolved",
+                "source",
+                "line"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "runtime": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "enum": [
+                  "python",
+                  "node"
+                ]
+              },
+              "value": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "exact": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "value",
+              "source",
+              "line",
+              "exact"
+            ],
+            "additionalProperties": false
+          },
+          "runtimes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "enum": [
+                    "python",
+                    "node"
+                  ]
+                },
+                "value": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "exact": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "value",
+                "source",
+                "line",
+                "exact"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "runtime_candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "enum": [
+                    "python",
+                    "node"
+                  ]
+                },
+                "value": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "exact": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "value",
+                "source",
+                "line",
+                "exact"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "package_manager": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              }
+            },
+            "required": [
+              "name",
+              "version",
+              "source",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ecosystem": {
+                  "enum": [
+                    "python",
+                    "node"
+                  ]
+                },
+                "group": {
+                  "type": "string"
+                },
+                "constraint": {
+                  "type": "string"
+                },
+                "resolved": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "resolved_from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "ecosystem",
+                "group",
+                "constraint",
+                "resolved",
+                "source",
+                "line",
+                "resolved_from"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "commands": {
+            "type": "object",
+            "properties": {
+              "test": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "typecheck": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "test",
+              "lint",
+              "typecheck"
+            ],
+            "additionalProperties": false
+          },
+          "interpreter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Python apps: the first of `python3` and `python` (Windows: `py`, `python`) that answers `--version`, else null; null for a Node-only app (CLI-STACK-AC02)."
+          },
+          "stack_file": {
+            "type": "string"
+          },
+          "changed": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "old": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "new": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "old",
+                "new",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "path",
+          "language",
+          "languages",
+          "kind",
+          "frameworks",
+          "runtime",
+          "runtimes",
+          "runtime_candidates",
+          "package_manager",
+          "dependencies",
+          "commands",
+          "interpreter",
+          "stack_file",
+          "changed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "runtime_missing",
+              "runtime_conflict",
+              "manifest_invalid",
+              "no_apps",
+              "no_test_command"
+            ]
+          },
+          "app": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "app",
+          "files",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "written": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "updated": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Files changed by --test-command (CLI-STACK-AC07): `.specone/config.toml` or nothing."
+    },
+    "test_command": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The --test-command outcome (CLI-STACK-AC07), else null.",
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "command": {
+          "type": "string",
+          "description": "The test command in use after the run: the old one when `kept` (CLI-STACK-AC07)."
+        },
+        "requested": {
+          "type": "string",
+          "description": "The `--test-command` value asked for."
+        },
+        "action": {
+          "enum": [
+            "set",
+            "replaced",
+            "kept"
+          ]
+        },
+        "previous": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "app",
+        "command",
+        "requested",
+        "action",
+        "previous"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "apps",
+    "warnings",
+    "written",
+    "updated",
+    "test_command"
+  ],
+  "additionalProperties": false
+}

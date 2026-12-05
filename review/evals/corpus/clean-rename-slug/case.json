@@ -1,0 +1,9 @@
+{
+  "clean_kind": "rename",
+  "deleted": [],
+  "id": "clean-rename-slug",
+  "kind": "clean",
+  "pr_number": 245,
+  "pushes": {},
+  "title": "Rename truncate parameters"
+}

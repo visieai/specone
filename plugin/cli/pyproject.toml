@@ -1,0 +1,63 @@
+[build-system]
+# setuptools builds the package; it is a build-time tool only (D0039).
+# 77+ reads the SPDX `license` string below.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "specone"
+version = "0.1.0"
+description = "Feature-spec driven development for AI coding agents"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []   # stdlib only (D0001, D0003)
+
+[project.scripts]
+specone = "specone.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/visieai/specone"
+
+# Install: uv tool install "git+https://github.com/visieai/specone.git#subdirectory=plugin/cli"
+# (D0039). From a checkout or submodule, run plugin/cli/bin/specone instead.
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Every file the CLI reads at runtime: templates, starter knowledge, skills.
+[tool.setuptools.package-data]
+specone = ["templates/**/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Google Python Style Guide, enforced (D0013): pycodestyle, pyflakes, isort,
+# bugbear, pyupgrade, simplify, naming, Google docstrings, bandit security.
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "N", "D", "S", "RUF"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Test names carry AC IDs in upper case (test_CLI_CORE_AC01_...), tests use
+# assert-style helpers and subprocess, and test methods need no docstrings.
+"tests/*" = ["N802", "D101", "D102", "D103", "D107", "S101", "S603", "S607"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests", "../../scripts"]
+mypy_path = "src"
+
+[tool.coverage.run]
+branch = true
+source = ["src/specone", "../../scripts"]
+omit = ["src/specone/__main__.py"]   # 3-line `python -m specone` entry point
+
+[tool.coverage.report]
+fail_under = 90   # D0025
+show_missing = true
+skip_covered = true

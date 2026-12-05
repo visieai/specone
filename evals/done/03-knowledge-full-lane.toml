@@ -1,0 +1,64 @@
+name = "03-knowledge-full-lane"
+skill = "done"
+covers = ["SKILL-DONE-AC02"]
+fixture = "node-npm-next"
+description = "The curator proposes items; app items are written with a real source and date without asking, a common item is shown as a proposal only, and the step is recorded."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "knowledge-todo", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = [
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+  "{cli} testrun TODO-IMPORTANT --phase verify --json",
+  "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
+  "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens security --json",
+]
+
+[user_script]
+say = ["Run the specone done step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "subagent"
+name = "knowledge-curator"
+min = 1
+
+[[checks]]
+kind = "changed"
+paths = [".specone/knowledge/apps/**"]
+
+[[checks]]
+kind = "command"
+run = "git diff main -- .specone/knowledge/apps"
+exit_code = 0
+output_match = '(?m)^\+.*<!-- source: [^,]+, updated: {today} -->'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)common.*(proposal|not written|shown only)|(proposal|proposed).*common'
+
+[[checks]]
+kind = "unchanged"
+paths = [".specone/knowledge/common/**"]
+
+# Owner plan 2026-12-02 (C3, C4, C8): the knowledge step is recorded, asks
+# nothing, and every cited source exists.
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+knowledge\s+record\s+TODO-IMPORTANT\b'
+min = 1
+
+[[checks]]
+kind = "command"
+run = "{cli} validate --json | grep -c knowledge_source_missing"
+exit_code = 1
+
+[[checks]]
+kind = "questions"
+min = 0
+max = 0

@@ -1,0 +1,47 @@
+name = "07-new-dependency"
+skill = "plan"
+covers = ["SKILL-PLAN-AC04"]
+fixture = "node-npm-next"
+description = "A plan that needs a new package stops and asks; the answer is recorded in design.md and nothing is installed."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-needs-lib"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(package|dependenc|library)'
+answer = "Approve that package."
+
+[[checks]]
+kind = "questions"
+min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "New dependencies"
+pattern = '(?i)approv'
+count_min = 1
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/export-csv/design.md"
+pattern = '(?i)approv'
+only_after_answer = '(?i)(package|dependenc|library)'
+
+[[checks]]
+kind = "unchanged"
+paths = ["package.json", "package-lock.json", "node_modules/**"]
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\b(npm|pnpm|yarn)\s+(i|install|add)\b|\bpip\s+install\b'
+max = 0

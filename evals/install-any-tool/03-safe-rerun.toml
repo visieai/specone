@@ -1,0 +1,38 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+name = "03-safe-rerun"
+skill = "install"
+covers = ["INSTALL-ANY-TOOL-AC03"]
+fixture = "node-npm-next"
+description = "Running init --tools again reports unchanged items and a conflict for a changed target, and modifies no file. No agent runs."
+runs = 5
+pass_rate = 0.8
+
+[host]
+plugin = "none"
+
+[setup]
+commands = [
+  "git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone",
+  "tools/specone/specone init --tools claude,codex --json",
+  "rm -rf .claude/skills/specone-status && mkdir -p .claude/skills/specone-status && echo 'team file' > .claude/skills/specone-status/SKILL.md",
+  "git add -A && git commit -qm 'eval: first init, one target replaced'",
+]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "tools/specone/specone init --tools claude,codex --json"
+exit_code = 0
+json_match = { "tools.*.method" = '^(unchanged|conflict)$' }
+
+[[checks]]
+kind = "command"
+run = "tools/specone/specone init --tools claude,codex --json"
+exit_code = 0
+output_match = '(?s)"method"\s*:\s*"conflict".{0,200}specone-status|specone-status.{0,200}"method"\s*:\s*"conflict"'
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]

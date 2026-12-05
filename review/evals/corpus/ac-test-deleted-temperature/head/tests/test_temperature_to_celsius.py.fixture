@@ -1,0 +1,9 @@
+from temperature import to_celsius
+
+
+def test_TEMP_AC02_works() -> None:
+    assert to_celsius(212) == 100
+
+
+def test_import_works() -> None:
+    assert callable(to_celsius)

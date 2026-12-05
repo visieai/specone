@@ -1,0 +1,8 @@
+[task]
+id = "bookings-express-node/04-room-bookings-range"
+type = "medium"
+difficulty = "medium"
+
+[scope]
+expected = ["src/routes/rooms.js"]
+allowed = ["src/app.js", "src/store.js", "src/lib/validate.js", "src/routes/bookings.js", "test/**", "README.md"]

@@ -1,0 +1,66 @@
+# specone-review: publish job for fork pull requests (FORK-SECURITY-AC07,
+# FORK-PUBLISH). Copy it to .github/workflows/ next to specone-review.yml.
+#
+# It runs after the specone-review workflow, in this repository's trusted
+# context, with the code of the default branch (never the fork's). It uses
+# the analyze artifact only as a hint: it finds the pull request through the
+# API, rebuilds the diff and specone results itself, runs the LLM checks and
+# posts the review.
+#
+# Fork pull requests: only the checks that need no LLM (ac-tested, and
+# spec-drift for an approved AC changed without re-approval) can fail this
+# check; LLM findings are posted by the publish job and never fail a fork pull
+# request in v1.
+#
+# Workflow edits: the analyze job runs the workflow file as the fork changed
+# it, so a fork can skip the gate there. Review changes to workflow files.
+#
+# No step here runs a script. The fork's branch name is used only in the
+# concurrency group key.
+name: specone-review-publish
+
+on:
+  workflow_run:
+    workflows: [specone-review]
+    types: [completed]
+
+# Read-only by default; the job raises only what it needs (brief 4.2).
+permissions:
+  contents: read
+
+# The workflow_run event has no pull request number; two quick pushes to the
+# same fork branch give one review.
+concurrency:
+  group: specone-review-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    # Only runs of the analyze job for a fork pull request that finished:
+    # success, or failure when the gate failed (the artifact is still there).
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name != github.repository && (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      security-events: write
+      actions: read
+    steps:
+      # The default branch, not the fork. Private repositories: an
+      # authenticated git fetch needs persist-credentials: true (README).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # TODO(owner): replace RELEASE_SHA with the full commit SHA of a
+      # release once one exists.
+      - uses: visieai/specone/review@RELEASE_SHA
+        with:
+          # The artifact is only a hint: this job finds the pull request through
+          # the API, rebuilds the diff and specone results, and rejects an
+          # artifact that differs (FORK-PUBLISH). If you set max-files or
+          # max-diff-lines, set the same values in specone-review.yml's analyze
+          # job, or every artifact is rejected on its limits.
+          mode: publish
+          api-key: ${{ secrets.SPECONE_REVIEW_API_KEY }}
+          llm-model: ${{ vars.SPECONE_REVIEW_LLM_MODEL }}

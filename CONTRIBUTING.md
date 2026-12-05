@@ -1,0 +1,114 @@
+# Contributing to specone
+
+This page is for people who change specone itself. To use specone, see
+the [README](README.md).
+
+## Setup
+
+You need Python 3.11 or newer, git and make.
+
+```sh
+git clone https://github.com/visieai/specone.git
+cd specone
+make setup        # creates .venv with the dev tools (ruff, mypy, coverage)
+make check        # lint, type check, tests with branch coverage: what CI runs
+./specone --help  # run the CLI from the checkout, no install needed
+```
+
+| Command | What it does |
+|---|---|
+| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025). CI runs this. |
+| `make test` | Tests only; needs nothing but Python 3.11+ |
+| `make format` | Apply formatting |
+| `make mass` | Mass tests: fixture matrix, spec fuzz, the eval tools' own tests (no network, no model) |
+| `make skills` | Regenerate the portable `specone-*` skills after editing `plugin/skills/`, `plugin/agents/` or `plugin/templates/` |
+| `make plugin-check` | Claude Code's own plugin validation (needs `claude` on PATH) |
+| `make tool-check` | `init` plus a spec plus `validate` for each AI tool (no model) |
+| `make bench` | Speed benchmark (slow results warn, never fail) |
+| `make dist` | Build the slim `dist` branch from `HEAD` (never pushes) |
+
+## Layout
+
+```text
+specone/
+├── specone                     # launcher for a checkout or submodule
+├── plugin/                     # Claude Code plugin (D0028)
+│   ├── skills/  agents/  hooks/  integrations/speckit/
+│   ├── templates/              # spec, design, decision, knowledge starter files
+│   └── cli/                    # the Python CLI, stdlib only (D0001, D0003)
+│       ├── src/specone/        # code; design in plugin/cli/ARCHITECTURE.md
+│       ├── tests/
+│       └── pyproject.toml      # setuptools build (D0039), coverage floor
+├── review/                     # the free review GitHub Action (D0038)
+│   ├── action.yml  src/specone_review/  tests/  evals/  examples/
+│   └── ARCHITECTURE.md
+├── .claude-plugin/marketplace.json
+├── specs/features/             # specone's own specs (CLI, plugin, review)
+├── evals/                      # agent scenarios, mass tests, A/B benchmark
+├── scripts/                    # dev tools (dist, tool check); not shipped
+└── docs/                       # brief, roadmap, decisions, proposals, research
+```
+
+The full index of docs is [docs/README.md](docs/README.md).
+
+## How changes are made
+
+1. **Spec first.** Every feature has a spec in `specs/features/<name>/spec.md`
+   with acceptance criteria (ACs). Change the spec before the code.
+   Approved ACs are frozen: propose a change in
+   `docs/proposals/<date>-<slug>.md` (D0034).
+2. **Tests first.** Every test names the AC it covers, in the name
+   (`test_CLI_VALIDATE_AC02_...`) or a comment (`covers: CLI-VALIDATE-AC02`).
+   `specone validate --require-tests` checks this.
+3. **Decisions are recorded** in `docs/decisions/NNNN-<title>.md` (ADR format,
+   `plugin/templates/decision.md`). A newer decision overrides older text.
+4. **No new dependencies without approval** (D0003). The CLI and the review
+   Action use the standard library only at run time; setuptools is used
+   only to build the package (D0039). Before adding any dependency
+   (runtime, dev tool or CI action), list it with a one-line reason and
+   wait for approval.
+5. **Deterministic logic goes in the CLI; prompts only reason** (brief,
+   [section 4](docs/PROJECT_BRIEF.md#4-how-it-runs-inside-claude-code)).
+6. **Plugin files** (skills, agents, hooks, `plugin.json`,
+   `marketplace.json`): read the current docs at
+   https://code.claude.com/docs before changing them. Never put a symlink
+   in `plugin/`: `make skills` and `make dist` refuse it.
+
+## Code style (D0013)
+
+- [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html),
+  enforced by ruff (including Google-style docstrings and security rules),
+  100-column lines.
+- `mypy --strict` must pass.
+
+## Commits, versions and pull requests (D0013)
+
+- [Conventional Commits](https://www.conventionalcommits.org/): `feat:`,
+  `fix:`, `docs:`, `test:`, `refactor:`, `chore:`. A commit for a spec
+  uses the spec ID as the scope, the same format the flow writes in user
+  projects: `test(<ID>): failing tests for <ID>-AC01`, `feat(<ID>): ...`
+  ([spec format: commits](docs/spec-format.md#commits-and-pull-requests)).
+- [Semantic Versioning](https://semver.org/) and
+  [Keep a Changelog](https://keepachangelog.com/): add a line to
+  `CHANGELOG.md` under Unreleased.
+- A release changes the version in every place together:
+  `plugin/.claude-plugin/plugin.json`, `plugin/cli/pyproject.toml`,
+  `specone.__version__` (`plugin/cli/src/specone/__init__.py`),
+  `review/pyproject.toml`, `specone_review.__version__` and the Spec Kit
+  extension (`plugin/integrations/speckit/extension.yml`). Tests check
+  that the first three are equal and that the two review ones are equal;
+  the release workflow checks that the tag matches `specone --version`. A
+  plugin user keeps the cached copy until the plugin version changes.
+- Move the `## [Unreleased]` section of `CHANGELOG.md` to
+  `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow
+  uses that section as the release notes.
+- Docs and examples always name a release tag (`@v0.1.0`), never `main`.
+- One logical change per pull request. CI must be green. The PR
+  description has a summary, the ACs with their tests, red/green
+  evidence and the review findings.
+- A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist`
+  branch and a GitHub Release with that version's CHANGELOG section.
+
+## Security
+
+Report problems privately: see [SECURITY.md](SECURITY.md).

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": null,
+      "end_line": 16,
+      "lens": "unrequested-change",
+      "note": "no AC asks for clear_stock",
+      "path": "src/stock.py",
+      "start_line": 15
+    }
+  ],
+  "verdicts": {
+    "STOCK-AC01": "implemented",
+    "STOCK-AC02": "implemented"
+  }
+}

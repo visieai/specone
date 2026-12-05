@@ -1,0 +1,9 @@
+{
+  "clean_kind": "rename",
+  "deleted": [],
+  "id": "clean-rename-greeting",
+  "kind": "clean",
+  "pr_number": 225,
+  "pushes": {},
+  "title": "Rename farewell parameters"
+}

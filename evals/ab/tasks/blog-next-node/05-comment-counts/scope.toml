@@ -1,0 +1,8 @@
+[task]
+id = "blog-next-node/05-comment-counts"
+type = "medium"
+difficulty = "medium"
+
+[scope]
+expected = ["lib/db.js", "pages/index.js"]
+allowed = ["pages/api/**", "test/**", "README.md"]

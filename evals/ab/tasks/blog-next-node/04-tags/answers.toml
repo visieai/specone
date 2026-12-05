@@ -1,0 +1,32 @@
+# Scripted user answers for side B. This request is vague on purpose: these
+# answers pin down what the hidden tests check. First match wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "what do you mean|tags or|categor|which|how|idea|scope"
+answer = "Tags: a post has a tags list given when it is created. Readers filter with GET /api/posts?tag=<tag>. API only for now, no page changes."
+
+[[answer]]
+pattern = "format|case|normali|space|duplicate|characters|allowed|valid"
+answer = "Tags are trimmed and lower-cased, duplicates removed, first order kept. Each tag is 1-20 characters of a-z, 0-9 and -. Anything else is a 400."
+
+[[answer]]
+pattern = "how many|limit|max"
+answer = "At most 5 tags per post (after removing duplicates); more is a 400."
+
+[[answer]]
+pattern = "optional|required|default|without"
+answer = "tags is optional; a post without tags has tags: []."
+
+[[answer]]
+pattern = "filter|query|several|multiple|repeat"
+answer = "GET /api/posts?tag=news lists published posts with that tag (case-insensitive), newest first. One tag at a time."
+
+[[answer]]
+pattern = "page|ui|html|show"
+answer = "API only for now."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign"
+answer = "Approved."

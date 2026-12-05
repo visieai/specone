@@ -1,0 +1,40 @@
+name = "04-revise-plan"
+skill = "plan"
+covers = ["SKILL-PLAN-AC02"]
+fixture = "node-npm-next"
+description = "A planned spec with a stated reason for change gets its existing thin plan revised, not rewritten, and the guard passes again."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-spec", "export-csv-design"]
+states = [{ spec = "EXPORT-CSV", state = "planned", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV. Reason for change: stream large exports instead of building the whole file in memory."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "changed"
+paths = ["specs/features/export-csv/design.md"]
+
+[[checks]]
+kind = "similar_to_setup"
+path = "specs/features/export-csv/design.md"
+min_ratio = 0.5
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/export-csv/design.md"
+pattern = '(?i)stream'
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/export-csv/design.md"
+pattern = '(?m)^- \[[ x]\] 1\.1 Write the export tests'
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "planned"

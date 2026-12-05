@@ -1,0 +1,19 @@
+{
+  "name": "dash-ui",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0",
+    "vitest": "^4.0.0",
+    "vue-tsc": "^3.1.0"
+  }
+}

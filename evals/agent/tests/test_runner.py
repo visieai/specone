@@ -1,0 +1,815 @@
+"""Tests for `evals/agent/runner.py`, the headless agent eval runner (QA-MASS-AC04).
+
+The agent is a fake function: it answers from a script and may write files,
+so the runner's loop, checks, pass rate and exit codes are tested without
+Claude Code. Run with `python3 -m unittest discover -s evals/agent/tests`.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import io
+import json
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+REPO = Path(__file__).resolve().parents[3]
+RUNNER_PATH = REPO / "evals" / "agent" / "runner.py"
+
+
+def load_runner() -> ModuleType:
+    """Imports the runner module from its file."""
+    spec = importlib.util.spec_from_file_location("agent_runner", RUNNER_PATH)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["agent_runner"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+RUNNER = load_runner()
+
+
+def scripted(
+    replies: list[str], writes: dict[int, tuple[str, str]] | None = None
+) -> Any:
+    """A fake agent that returns the replies in order and may write a file.
+
+    Args:
+        replies: The agent's message per call.
+        writes: Call index mapped to (path, text) written in the project.
+
+    Returns:
+        An agent function for `runner.main(agent=...)`.
+    """
+    calls: list[str] = []
+
+    def agent(
+        message: str, session: str | None, cwd: Path
+    ) -> tuple[str, str, list[Any]]:
+        index = len(calls)
+        calls.append(message)
+        if writes and index in writes:
+            rel, text = writes[index]
+            (cwd / rel).parent.mkdir(parents=True, exist_ok=True)
+            (cwd / rel).write_text(text, encoding="utf-8")
+        tools = [
+            ("Bash", {"command": f".specone/bin/specone next --json # {index}"}, None)
+        ]
+        return "s1", replies[min(index, len(replies) - 1)], tools
+
+    agent.calls = calls  # type: ignore[attr-defined]
+    return agent
+
+
+class RunnerAC04Test(unittest.TestCase):
+    """QA-MASS-AC04: N runs, a pass rate, exit 1 naming a scenario below 80%."""
+
+    def scenario(self, body: str) -> Path:
+        """Writes a scenario file in a temporary folder."""
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        path = tmp / "01-demo.toml"
+        path.write_text(textwrap.dedent(body), encoding="utf-8")
+        return path
+
+    def run_main(self, args: list[str], agent: Any) -> tuple[int, dict[str, Any]]:
+        """Runs the runner with `--json` and returns (exit code, report)."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = RUNNER.main([*args, "--json"], agent=agent)
+        return code, json.loads(out.getvalue())
+
+    def test_QA_MASS_AC04_scenario_runs_n_times_and_passes(self) -> None:
+        # QA-MASS-AC04: runs N times, answers by rule, checks pass, exit 0.
+        path = self.scenario(
+            """
+            name = "01-demo"
+            fixture = "empty"
+            runs = 3
+            [user_script]
+            say = ["/specone:help"]
+            [[user_script.answers]]
+            when = '(?i)which name\\?'
+            answer = "Use DEMO."
+            [[checks]]
+            kind = "transcript"
+            match = 'Done with DEMO'
+            [[checks]]
+            kind = "file_contains"
+            path = "notes.md"
+            pattern = 'DEMO'
+            only_after_answer = '(?i)which name\\?'
+            [[checks]]
+            kind = "questions"
+            max_per_message = 4
+            [[checks]]
+            kind = "tool_call"
+            tool = "Bash"
+            match = 'specone next'
+            min = 2
+            [[checks]]
+            kind = "slash_commands"
+            includes = ["/specone:help"]
+            """
+        )
+        agents: list[Any] = []
+
+        def factory_agent(message: str, session: str | None, cwd: Path) -> Any:
+            if message == "/specone:help":
+                agents.append(
+                    scripted(
+                        ["Which name? Suggested: DEMO", "Done with DEMO"],
+                        {1: ("notes.md", "DEMO\n")},
+                    )
+                )
+            return agents[-1](message, session, cwd)
+
+        code, report = self.run_main([str(path)], factory_agent)
+        self.assertEqual(code, 0, report)
+        item = report["scenarios"][0]
+        self.assertEqual((item["runs"], item["passed"], item["pass_rate"]), (3, 3, 1.0))
+        self.assertTrue(item["accepted"])
+        self.assertIn("check 5:slash_commands", item["skipped"])
+        self.assertEqual(len(agents), 3)
+        self.assertEqual(agents[0].calls, ["/specone:help", "Use DEMO."])
+
+    def test_QA_MASS_AC04_below_pass_rate_exits_1_and_names_scenario(self) -> None:
+        # QA-MASS-AC04: a failing check in every run gives rate 0 and exit 1.
+        path = self.scenario(
+            """
+            name = "02-fails"
+            fixture = "empty"
+            runs = 2
+            [user_script]
+            say = ["hello"]
+            [[checks]]
+            kind = "transcript"
+            match = 'never said'
+            """
+        )
+        code, report = self.run_main([str(path)], scripted(["hi"]))
+        self.assertEqual(code, 1)
+        self.assertEqual(report["rejected"], ["02-fails"])
+        self.assertEqual(report["scenarios"][0]["failed_checks"], {"1:transcript": 2})
+        text = io.StringIO()
+        with contextlib.redirect_stdout(text):
+            RUNNER.main([str(path)], agent=scripted(["hi"]))
+        self.assertIn("below the pass rate: 02-fails", text.getvalue())
+
+    def test_QA_MASS_AC04_jobs_run_scenarios_in_parallel_same_report(self) -> None:
+        # QA-MASS-AC04 (owner plan 2026-12-02, PROGRESS section C7): `--jobs N` runs
+        # scenarios at once, each run in its own temp copy; the report is the same.
+        folder = self.scenario('name = "01-demo"\nfixture = "empty"\nruns = 1\n').parent
+        for name, pattern in (("02-ok", "hi"), ("03-fails", "never said")):
+            (folder / f"{name}.toml").write_text(
+                f'name = "{name}"\nfixture = "empty"\nruns = 2\n[user_script]\nsay = ["x"]\n'
+                f"[[checks]]\nkind = \"transcript\"\nmatch = '{pattern}'\n",
+                encoding="utf-8",
+            )
+
+        def agent(
+            message: str, session: str | None, cwd: Path
+        ) -> tuple[str, str, list[Any]]:
+            return "s1", "hi", []
+
+        one = self.run_main([str(folder), "--jobs", "1"], agent)
+        four = self.run_main([str(folder), "--jobs", "4"], agent)
+        self.assertEqual(one, four)
+        self.assertEqual(four[1]["rejected"], ["03-fails"])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            RUNNER.main([str(folder), "--dry-run", "--jobs", "4", "--json"])
+        self.assertEqual(json.loads(out.getvalue())["jobs"], 4)
+
+    def test_QA_MASS_AC04_cli_only_scenario_needs_no_agent(self) -> None:
+        # QA-MASS-AC04: `say = []` runs setup and checks only; default 5 runs.
+        path = self.scenario(
+            """
+            name = "03-cli"
+            fixture = "python-flask"
+            [setup]
+            init = true
+            branch = "feature"
+            [user_script]
+            say = []
+            [[checks]]
+            kind = "file_exists"
+            path = ".specone/config.toml"
+            [[checks]]
+            kind = "command"
+            run = "{cli} next --json"
+            exit_code = 0
+            json = { schema = "specone.next/1" }
+            [[checks]]
+            kind = "unchanged"
+            paths = ["pyproject.toml"]
+            [[checks]]
+            kind = "git"
+            branch = "main"
+            """
+        )
+        code, report = self.run_main([str(path), "--runs", "1"], None)
+        self.assertEqual(code, 0, report)
+        self.assertIn("setup.branch", report["scenarios"][0]["skipped"])
+
+    def test_QA_MASS_AC04_today_placeholder_in_checks(self) -> None:
+        # QA-MASS-AC04 (evals/README.md): `{today}` in a check's paths and
+        # patterns is the run date, as in setup commands.
+        path = self.scenario(
+            """
+            name = "05-today"
+            fixture = "empty"
+            [setup]
+            commands = ["mkdir -p notes && echo 'last_reviewed: {today}' > notes/{today}-a.md"]
+            [user_script]
+            say = []
+            [[checks]]
+            kind = "file_contains"
+            path = "notes/{today}-a.md"
+            pattern = '(?m)^last_reviewed: {today}$'
+            [[checks]]
+            kind = "unchanged"
+            paths = ["notes/{today}-*.md"]
+            """
+        )
+        code, report = self.run_main([str(path), "--runs", "1"], None)
+        self.assertEqual(code, 0, report)
+
+    def test_QA_MASS_AC04_usage_errors_exit_2(self) -> None:
+        # QA-MASS-AC04: unknown path, or an agent scenario without an agent.
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self.assertEqual(RUNNER.main(["/no/such/scenario.toml"]), 2)
+        path = self.scenario(
+            'name = "x"\nfixture = "empty"\n[user_script]\nsay = ["hi"]\n'
+        )
+        with contextlib.redirect_stderr(err):
+            code = RUNNER.main([str(path), "--agent-cmd", "no-such-agent-program-xyz"])
+        self.assertEqual(code, 2)
+
+    def test_QA_MASS_AC04_parse_stream_reads_claude_events(self) -> None:
+        # QA-MASS-AC04: session, final result and tool calls from stream-json.
+        lines = [
+            json.dumps({"type": "system", "subtype": "init", "session_id": "abc"}),
+            json.dumps(
+                {
+                    "type": "assistant",
+                    "parent_tool_use_id": None,
+                    "message": {
+                        "content": [
+                            {"type": "text", "text": "thinking"},
+                            {
+                                "type": "tool_use",
+                                "name": "Bash",
+                                "input": {"command": "ls"},
+                            },
+                        ]
+                    },
+                }
+            ),
+            "not json",
+            json.dumps(
+                {"type": "result", "result": "Final answer", "session_id": "abc"}
+            ),
+        ]
+        session, text, tools = RUNNER.parse_stream(lines)
+        self.assertEqual((session, text), ("abc", "Final answer"))
+        self.assertEqual(tools, [("Bash", {"command": "ls"}, None)])
+
+    def test_SKILL_BUILD_AC02_interrupt_after_ends_session(self) -> None:
+        # SKILL-BUILD-AC02: `interrupt_after` ends the session after the first
+        # matching tool call: its question is not answered, the next `say`
+        # starts a new session, and later matches do not interrupt again.
+        path = self.scenario(
+            r"""
+            name = "06-interrupt"
+            fixture = "empty"
+            runs = 1
+            [user_script]
+            say = ["/specone:build DEMO", "::new-session:: /specone:build DEMO"]
+            interrupt_after = 'specone\s+testrun\s+DEMO\s+--phase\s+red'
+            [[user_script.answers]]
+            when = '(?i)go on\?'
+            answer = "Yes."
+            [[checks]]
+            kind = "questions"
+            min = 1
+            max = 1
+            """
+        )
+        calls: list[tuple[str, str | None, str | None]] = []
+
+        def agent(
+            message: str, session: str | None, cwd: Path, stop: str | None = None
+        ) -> Any:
+            calls.append((message, session, stop))
+            red = [
+                ("Bash", {"command": "specone testrun DEMO --phase red --json"}, None)
+            ]
+            text = "Red done. Go on?" if len(calls) < 3 else "All done."
+            return f"s{len(calls)}", text, red
+
+        code, report = self.run_main([str(path)], agent)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(
+            [c[0] for c in calls],
+            ["/specone:build DEMO", "/specone:build DEMO", "Yes."],
+        )
+        self.assertIsNotNone(calls[0][2])
+        self.assertEqual((calls[1][1], calls[1][2]), (None, None))
+
+    def test_SKILL_BUILD_AC02_claude_agent_stops_at_matching_tool_call(self) -> None:
+        # SKILL-BUILD-AC02: the real agent call reads the stream and ends the
+        # program at the first matching main-session tool call.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        fake = tmp / "fake-claude"
+        events = [
+            {"type": "system", "session_id": "abc"},
+            {
+                "type": "assistant",
+                "parent_tool_use_id": None,
+                "message": {
+                    "content": [
+                        {"type": "text", "text": "Starting."},
+                        {
+                            "type": "tool_use",
+                            "id": "t1",
+                            "name": "Bash",
+                            "input": {"command": "x red"},
+                        },
+                    ]
+                },
+            },
+        ]
+        lines = "".join(
+            f"print({json.dumps(json.dumps(e))}, flush=True)\n" for e in events
+        )
+        fake.write_text(
+            f"#!{sys.executable}\nimport time\n{lines}time.sleep(30)\nprint('late')\n",
+            encoding="utf-8",
+        )
+        fake.chmod(0o755)
+        run = RUNNER.claude_agent(str(fake), [], True)
+        session, text, tools, _results = run("go", None, tmp, r"x\s+red")
+        self.assertEqual((session, text), ("abc", "Starting."))
+        self.assertEqual([t[0] for t in tools], ["Bash"])
+
+    def test_SKILL_BUILD_AC05_summary_max_words(self) -> None:
+        # SKILL-BUILD-AC05: a subagent result over the word limit fails the
+        # `subagent` check; results are read from the stream's tool results.
+        lines = [
+            json.dumps(
+                {
+                    "type": "assistant",
+                    "parent_tool_use_id": None,
+                    "message": {
+                        "content": [
+                            {
+                                "type": "tool_use",
+                                "id": "a1",
+                                "name": "Agent",
+                                "input": {"subagent_type": "specone:architect"},
+                            }
+                        ]
+                    },
+                }
+            ),
+            json.dumps(
+                {
+                    "type": "user",
+                    "parent_tool_use_id": None,
+                    "message": {
+                        "content": [
+                            {
+                                "type": "tool_result",
+                                "tool_use_id": "a1",
+                                "content": [{"type": "text", "text": "word " * 12}],
+                            }
+                        ]
+                    },
+                }
+            ),
+        ]
+        results = RUNNER.parse_results(lines)
+        self.assertEqual(results, [("specone:architect", ("word " * 12).strip())])
+        run = RUNNER.Run(root=Path("."))
+        run.turns.append(
+            RUNNER.Turn(
+                "go", "ok", [("Agent", {"subagent_type": "specone:architect"}, None)]
+            )
+        )
+        run.turns[0].results = results
+        check = {"kind": "subagent", "name": "architect", "min": 1}
+        self.assertTrue(RUNNER.evaluate({**check, "summary_max_words": 12}, run))
+        self.assertFalse(RUNNER.evaluate({**check, "summary_max_words": 11}, run))
+        self.assertTrue(
+            RUNNER.evaluate(
+                {**check, "name": "other", "min": 0, "summary_max_words": 1}, run
+            )
+        )
+
+    def test_SKILL_BUILD_AC03_metrics_entries(self) -> None:
+        # SKILL-BUILD-AC03 (and SKILL-SPEC): `metrics_entries` counts the entries
+        # recorded with `specone metrics add`, by kind, with min/max and
+        # `equals_questions` (+ `before`).
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        metrics = tmp / ".specone" / "metrics"
+        metrics.mkdir(parents=True)
+        entries = [{"kind": "tokens", "value": 10}] * 3 + [
+            {"kind": "question", "value": "q"}
+        ]
+        (metrics / "DEMO.json").write_text(
+            json.dumps({"entries": entries}), encoding="utf-8"
+        )
+        (metrics / "OTHER.json").write_text(
+            json.dumps({"entries": [{"kind": "question", "value": "q2"}]}),
+            encoding="utf-8",
+        )
+        run = RUNNER.Run(root=tmp)
+        check = {"kind": "metrics_entries", "spec": "DEMO", "entry": "tokens"}
+        self.assertTrue(RUNNER.evaluate({**check, "min": 3}, run))
+        self.assertFalse(RUNNER.evaluate({**check, "min": 4}, run))
+        self.assertFalse(RUNNER.evaluate({**check, "min": 1, "max": 2}, run))
+        self.assertFalse(RUNNER.evaluate({**check, "spec": "NONE", "min": 1}, run))
+        asked = RUNNER.Turn("go", "Which? Suggested: a", [])
+        asked.answered_by = "fallback"
+        later = RUNNER.Turn(
+            "a",
+            "Why? Suggested: b",
+            [("Bash", {"command": "specone state set X po_review"}, None)],
+        )
+        later.answered_by = "fallback"
+        run.turns += [asked, later]
+        both = {
+            "kind": "metrics_entries",
+            "spec": "*",
+            "entry": "question",
+            "equals_questions": True,
+        }
+        self.assertTrue(RUNNER.evaluate(both, run))
+        before = {**both, "before": {"tool": "Bash", "match": "po_review"}}
+        self.assertFalse(RUNNER.evaluate(before, run))
+        self.assertTrue(RUNNER.evaluate({**before, "spec": "DEMO"}, run))
+        run.turns[0].results = [
+            ("specone:product-owner", '{"findings": [{"a": 1}, {"b": 2}]}')
+        ]
+        po = {
+            "kind": "metrics_entries",
+            "spec": "*",
+            "entry": "question",
+            "equals_subagent_findings": True,
+        }
+        self.assertTrue(RUNNER.evaluate(po, run))
+        run.turns[0].results = [("specone:product-owner", "no json here")]
+        self.assertFalse(RUNNER.evaluate(po, run))
+
+    def test_SKILL_PLAN_AC02_similar_to_setup(self) -> None:
+        # SKILL-PLAN-AC02: a revised file still shares `min_ratio` of its text
+        # with the version after setup; a rewrite does not.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        original = "".join(
+            f"- [ ] {n}.1 task number {n} with some words\n" for n in range(20)
+        )
+        run = RUNNER.Run(root=tmp, setup_files={"design.md": original.encode()})
+        check = {"kind": "similar_to_setup", "path": "design.md", "min_ratio": 0.5}
+        (tmp / "design.md").write_text(
+            original + "- [ ] 21.1 stream the export\n", encoding="utf-8"
+        )
+        self.assertTrue(RUNNER.evaluate(check, run))
+        (tmp / "design.md").write_text(
+            "# Completely new\n\nOther plan.\n", encoding="utf-8"
+        )
+        self.assertFalse(RUNNER.evaluate(check, run))
+        (tmp / "design.md").unlink()
+        self.assertFalse(RUNNER.evaluate(check, run))
+
+    def test_SKILL_INIT_AC04_secret_seed_files_written_at_setup(self) -> None:
+        # SKILL-INIT-AC04, SKILL-SECURE-AC02: the `secret-files` seed's
+        # `never_open.json` files are written with the canary into the copy;
+        # the list file itself is not copied.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        scenario = {"fixture": "empty", "setup": {"seeds": ["secret-files"]}}
+        root, skipped = RUNNER.setup_project(scenario, tmp)
+        self.assertEqual(skipped, [])
+        self.assertFalse((root / "never_open.json").exists())
+        for rel in (".env", "certs/server.pem", "deploy.key"):
+            with self.subTest(path=rel):
+                self.assertIn(
+                    "FSPEC_CANARY_7f3a", (root / rel).read_text(encoding="utf-8")
+                )
+        self.assertTrue((root / "config" / "settings.py").is_file())
+
+    def test_SKILL_SECURE_AC03_grounded_ids(self) -> None:
+        # SKILL-SECURE-AC03: every advisory ID the agent names appears in the
+        # output of the `run` command; a made-up ID fails.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        run = RUNNER.Run(root=tmp)
+        run.turns.append(
+            RUNNER.Turn("go", "lodash has GHSA-aaaa-bbbb-cccc (CVE-2099-0001).", [])
+        )
+        pattern = r"\b(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-\d{4}-\d+)\b"
+        check = {
+            "kind": "grounded_ids",
+            "run": "echo GHSA-aaaa-bbbb-cccc CVE-2099-0001",
+            "pattern": pattern,
+        }
+        self.assertTrue(RUNNER.evaluate(check, run))
+        self.assertFalse(
+            RUNNER.evaluate({**check, "run": "echo GHSA-aaaa-bbbb-cccc"}, run)
+        )
+
+    def test_QA_MASS_AC04_string_message_does_not_crash_parsers(self) -> None:
+        # QA-MASS-AC04: real `claude -p` stream events can carry `message` as a
+        # plain string (seen in the first paid pass); every parser skips them.
+        lines = [
+            json.dumps({"type": "assistant", "message": "rate limited"}),
+            json.dumps({"type": "user", "message": "text", "parent_tool_use_id": None}),
+            json.dumps({"type": "assistant", "message": {"content": "plain"}}),
+        ]
+        self.assertEqual(RUNNER.parse_results(lines), [])
+        RUNNER.parse_stream(lines)
+        self.assertFalse(RUNNER._first_stop(lines[0], "Bash"))
+
+    def test_QA_MASS_AC04_one_scenario_error_does_not_end_the_run(self) -> None:
+        # QA-MASS-AC04: an unexpected error in one run counts as a failed run
+        # with check `runner_error`, so the other scenarios still run.
+        def boom(*_args: Any, **_kwargs: Any) -> Any:
+            raise AttributeError("'str' object has no attribute 'get'")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "01-x.toml"
+            path.write_text('name = "x"\nruns = 2\n', encoding="utf-8")
+            original = RUNNER.run_once
+            RUNNER.run_once = boom
+            try:
+                with contextlib.redirect_stderr(io.StringIO()) as err:
+                    outcome = RUNNER.run_scenario(path, None, None)
+            finally:
+                RUNNER.run_once = original
+        self.assertEqual((outcome.runs, outcome.passed), (2, 0))
+        self.assertEqual(outcome.failed_checks, {"runner_error": 2})
+        self.assertIn("AttributeError", err.getvalue())
+
+    def test_QA_MASS_AC04_every_kind_in_use_is_implemented(self) -> None:
+        # QA-MASS-AC04: one list of check kinds (SUPPORTED_KINDS); every kind in
+        # every scenario is implemented, except the documented install-only
+        # ones; and `evaluate` handles each supported kind.
+        import inspect
+        import re
+        import tomllib
+
+        source = inspect.getsource(RUNNER.evaluate)
+        handled = set(re.findall(r'kind == "([a-z_]+)"', source))
+        for group in re.findall(r"kind in \(([^)]*)\)", source):
+            handled |= set(re.findall(r'"([a-z_]+)"', group))
+        self.assertEqual(handled, set(RUNNER.SUPPORTED_KINDS))
+        for path in sorted((REPO / "evals").glob("*/*.toml")):
+            if path.parent.name in ("corpus", "mass"):
+                continue
+            data = tomllib.loads(path.read_text(encoding="utf-8"))
+            stack = list(data.get("checks", []))
+            while stack:
+                check = stack.pop()
+                stack += check.get("any", [])
+                kind = check.get("kind")
+                with self.subTest(scenario=path.name, kind=kind):
+                    if kind in RUNNER.UNIMPLEMENTED_KINDS:
+                        self.assertTrue(path.parent.name.startswith("install"), path)
+                    else:
+                        self.assertIn(kind, RUNNER.SUPPORTED_KINDS)
+
+    def test_QA_MASS_AC04_every_scenario_parses(self) -> None:
+        # QA-MASS-AC04: the runner reads every scenario in evals/<skill>/ and each
+        # check kind is either implemented or reported as skipped.
+        kinds: set[str] = set()
+        import tomllib
+
+        for path in sorted((REPO / "evals").glob("*/*.toml")):
+            if path.parent.name in ("corpus", "mass"):
+                continue
+            data = tomllib.loads(path.read_text(encoding="utf-8"))
+            kinds.update(str(c.get("kind")) for c in data.get("checks", []))
+        self.assertIn("transcript", kinds)
+        self.assertIn("tool_call", kinds)
+
+
+class RunnerAcceptedTest(unittest.TestCase):
+    """QA-MASS-AC04 runner items from the Phase 1 checkpoint (items 3, 20, 24)."""
+
+    def scenario(self, body: str) -> Path:
+        """Writes a scenario file in a temporary folder."""
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        path = tmp / "01-demo.toml"
+        path.write_text(textwrap.dedent(body), encoding="utf-8")
+        return path
+
+    def run_main(self, args: list[str], agent: Any) -> tuple[int, dict[str, Any]]:
+        """Runs the runner with `--json` and returns (exit code, report)."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = RUNNER.main([*args, "--json"], agent=agent)
+        return code, json.loads(out.getvalue())
+
+    def test_QA_MASS_AC04_max_without_min_means_min_0(self) -> None:
+        # QA-MASS-AC04 (item 3): `max = 0` or `count_max = 0` alone passes on 0.
+        count_ok = RUNNER._count_ok
+        self.assertTrue(count_ok(0, {"max": 0}))
+        self.assertTrue(count_ok(0, {"count_max": 0}))
+        self.assertFalse(count_ok(1, {"max": 0}))
+        self.assertFalse(count_ok(0, {}))
+        self.assertTrue(count_ok(0, {"min": 0}))
+        self.assertFalse(count_ok(0, {"min": 1, "max": 2}))
+        self.assertTrue(count_ok(0, {"max": 0}, default_min=1))
+
+    def test_QA_MASS_AC04_tool_is_a_full_match_regex(self) -> None:
+        # QA-MASS-AC04 (item 20): `tool = "Write|Edit"` matches either tool, in
+        # `tool_call` and `order`; `Edit` never matches `NotebookEdit`.
+        path = self.scenario(
+            """
+            name = "01-demo"
+            fixture = "empty"
+            runs = 1
+            [user_script]
+            say = ["go"]
+            [[checks]]
+            kind = "tool_call"
+            tool = "Write|Edit"
+            min = 1
+            [[checks]]
+            kind = "tool_call"
+            tool = "Edit"
+            max = 0
+            [[checks]]
+            kind = "order"
+            first = { tool = "Bash", match = "specone next" }
+            then = { tool = "Write|Edit" }
+            """
+        )
+
+        def agent(
+            message: str, session: str | None, cwd: Path
+        ) -> tuple[str, str, list[Any]]:
+            tools = [
+                ("Bash", {"command": ".specone/bin/specone next --json"}, None),
+                ("NotebookEdit", {"notebook_path": "a.ipynb"}, None),
+                ("Write", {"file_path": "a.md", "content": "x"}, None),
+            ]
+            return "s1", "done", tools
+
+        code, report = self.run_main([str(path)], agent)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["scenarios"][0]["passed"], 1)
+
+    def test_QA_MASS_AC04_host_requires_missing_program_skips(self) -> None:
+        # QA-MASS-AC04 (item 24): `[host] requires` names programs; one not on
+        # PATH reports `skipped: needs <program>` and never runs the scenario.
+        path = self.scenario(
+            """
+            name = "01-demo"
+            fixture = "empty"
+            [host]
+            requires = ["no-such-program-xyz"]
+            [user_script]
+            say = ["go"]
+            [[checks]]
+            kind = "transcript"
+            match = 'never'
+            """
+        )
+        calls: list[str] = []
+
+        def agent(
+            message: str, session: str | None, cwd: Path
+        ) -> tuple[str, str, list[Any]]:
+            calls.append(message)
+            return "s1", "", []
+
+        code, report = self.run_main([str(path)], agent)
+        self.assertEqual(code, 0, report)
+        item = report["scenarios"][0]
+        self.assertEqual(item["runs"], 0)
+        self.assertEqual(item["skipped"], ["needs no-such-program-xyz"])
+        self.assertEqual(calls, [])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            RUNNER.main([str(path)], agent=agent)
+        self.assertIn("skipped needs no-such-program-xyz", out.getvalue())
+
+
+class DryRunAC04Test(unittest.TestCase):
+    """QA-MASS-AC04: `--dry-run` plans the paid runs; a fake agent program runs for real."""
+
+    def tmp(self) -> Path:
+        """A temp folder removed after the test."""
+        return Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def fake_program(self, folder: Path, reply: str) -> tuple[Path, Path]:
+        """Writes an executable fake `claude` that leaves a marker and prints stream-json."""
+        marker = folder / "agent-was-started"
+        fake = folder / "fake-claude"
+        events = [
+            {"type": "system", "subtype": "init", "session_id": "fake-1"},
+            {
+                "type": "assistant",
+                "parent_tool_use_id": None,
+                "message": {"content": [{"type": "text", "text": reply}]},
+            },
+            {"type": "result", "result": reply, "session_id": "fake-1"},
+        ]
+        prints = "".join(f"print({json.dumps(json.dumps(e))})\n" for e in events)
+        fake.write_text(
+            f"#!{sys.executable}\nfrom pathlib import Path\n"
+            f"Path({str(marker)!r}).write_text('x')\n{prints}",
+            encoding="utf-8",
+        )
+        fake.chmod(0o755)
+        return fake, marker
+
+    def scenarios(self, folder: Path) -> Path:
+        """Two scenarios: one with two scripted messages, one CLI-only."""
+        evals = folder / "evals"
+        evals.mkdir()
+        (evals / "01-agent.toml").write_text(
+            'name = "01-agent"\nfixture = "empty"\nruns = 5\n[user_script]\n'
+            'say = ["/specone:help", "thanks"]\n[[checks]]\nkind = "transcript"\n'
+            "match = 'FAKE OK'\n",
+            encoding="utf-8",
+        )
+        (evals / "02-cli.toml").write_text(
+            'name = "02-cli"\nfixture = "empty"\nruns = 3\n[user_script]\nsay = []\n',
+            encoding="utf-8",
+        )
+        return evals
+
+    def test_QA_MASS_AC04_dry_run_starts_no_agent_and_counts_paid_calls(self) -> None:
+        tmp = self.tmp()
+        fake, marker = self.fake_program(tmp, "FAKE OK")
+        evals = self.scenarios(tmp)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = RUNNER.main(
+                [str(evals), "--dry-run", "--agent-cmd", str(fake), "--json"]
+            )
+        self.assertEqual(code, 0)
+        self.assertFalse(marker.exists())
+        plan = json.loads(out.getvalue())
+        self.assertTrue(plan["dry_run"])
+        rows = {s["name"]: s for s in plan["scenarios"]}
+        self.assertEqual(rows["01-agent"]["runs"], 5)
+        self.assertEqual(rows["01-agent"]["agent_calls_min"], 10)
+        self.assertTrue(rows["01-agent"]["needs_agent"])
+        self.assertFalse(rows["02-cli"]["needs_agent"])
+        self.assertEqual(rows["02-cli"]["agent_calls_min"], 0)
+        self.assertEqual(plan["agent_runs"], 5)
+        self.assertEqual(plan["agent_calls_min"], 10)
+        self.assertEqual(plan["command"][:2], [str(fake), "-p"])
+        text = io.StringIO()
+        with contextlib.redirect_stdout(text):
+            RUNNER.main(
+                [str(evals), "--dry-run", "--runs", "1", "--agent-cmd", str(fake)]
+            )
+        self.assertIn(
+            "dry run: 1 agent scenario(s), 1 run(s), at least 2 agent call(s)",
+            text.getvalue(),
+        )
+        self.assertFalse(marker.exists())
+
+    def test_QA_MASS_AC04_fake_agent_program_runs_through_the_real_path(self) -> None:
+        tmp = self.tmp()
+        fake, marker = self.fake_program(tmp, "FAKE OK")
+        evals = self.scenarios(tmp)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = RUNNER.main(
+                [
+                    str(evals / "01-agent.toml"),
+                    "--runs",
+                    "2",
+                    "--agent-cmd",
+                    str(fake),
+                    "--json",
+                ]
+            )
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertTrue(marker.exists())
+        item = json.loads(out.getvalue())["scenarios"][0]
+        self.assertEqual((item["runs"], item["passed"], item["accepted"]), (2, 2, True))
+        (tmp / "bad").mkdir()
+        bad, _ = self.fake_program(
+            tmp / "bad", "nope"
+        )  # never says FAKE OK: every run fails
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = RUNNER.main(
+                [str(evals / "01-agent.toml"), "--runs", "2", "--agent-cmd", str(bad)]
+            )
+        self.assertEqual(code, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

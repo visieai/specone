@@ -1,0 +1,67 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-flask",
+  "description": "Flask via PEP 621 without a lockfile; == pins resolve, ranges stay null; Flask_Login normalizes to flask-login; optional extra 'test'.",
+  "covers": [
+    "CLI-STACK-AC01",
+    "CLI-STACK-AC02",
+    "CLI-STACK-AC06"
+  ],
+  "apps": [
+    {
+      "name": "python-flask",
+      "path": ".",
+      "language": "python",
+      "kind": "backend-api",
+      "runtime": {
+        "name": "python",
+        "value": ">=3.12",
+        "source": "pyproject.toml",
+        "line": 4
+      },
+      "frameworks": [
+        {
+          "name": "flask",
+          "resolved": "3.1.2",
+          "source": "pyproject.toml",
+          "line": 6
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "flask",
+          "group": "main",
+          "constraint": "==3.1.2",
+          "resolved": "3.1.2",
+          "source": "pyproject.toml",
+          "line": 6,
+          "resolved_from": "pyproject.toml"
+        },
+        {
+          "name": "flask-login",
+          "group": "main",
+          "constraint": ">=0.6",
+          "resolved": null,
+          "source": "pyproject.toml",
+          "line": 7,
+          "resolved_from": null
+        },
+        {
+          "name": "pytest",
+          "group": "extra:test",
+          "constraint": "==9.0.1",
+          "resolved": "9.0.1",
+          "source": "pyproject.toml",
+          "line": 12,
+          "resolved_from": "pyproject.toml"
+        }
+      ],
+      "commands": {
+        "test": "pytest",
+        "lint": null,
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": []
+}

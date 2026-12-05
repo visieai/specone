@@ -1,0 +1,9 @@
+{
+  "clean_kind": null,
+  "deleted": [],
+  "id": "approved-ac-changed-greeting",
+  "kind": "approved-ac-changed",
+  "pr_number": 224,
+  "pushes": {},
+  "title": "Reword GREET-AC01"
+}

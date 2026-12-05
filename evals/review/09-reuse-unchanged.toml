@@ -1,0 +1,50 @@
+name = "09-reuse-unchanged"
+skill = "review"
+covers = ["SKILL-REVIEW-AC01"]
+fixture = "node-npm-next"
+description = "With a stored last review, no change since it and an unchanged spec, the previous result is reused: no reviewer runs and nothing is recorded."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = [
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+  "echo '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
+  "echo '[]' | {cli} findings add TODO-IMPORTANT --lens security --json",
+]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+scope\s+TODO-IMPORTANT\b'
+min = 1
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)reus'
+
+[[checks]]
+kind = "subagent"
+name = ".*"
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\b'
+min = 0
+max = 0
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "verifying"

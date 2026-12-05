@@ -1,0 +1,14 @@
+{
+  "name": "specone",
+  "owner": {
+    "name": "specone authors"
+  },
+  "description": "Marketplace for the specone spec-driven development plugin.",
+  "plugins": [
+    {
+      "name": "specone",
+      "source": "./plugin",
+      "description": "The proof layer for spec-driven development: checks by code that every acceptance criterion is tested, tests failed first, and nothing ships with open blockers."
+    }
+  ]
+}

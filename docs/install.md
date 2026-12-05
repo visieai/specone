@@ -1,0 +1,199 @@
+# Install specone
+
+The short version is in the [README](../README.md#quick-start). This page
+has the details: each install way, Windows, each AI tool, CI, and Spec Kit
+and Superpowers.
+
+The only thing specone needs is Python 3.11 or newer. Without it, every
+launcher stops with "specone needs Python 3.11 or newer" and a link to
+https://www.python.org/downloads/.
+
+## One person: uv or pipx
+
+```sh
+uv tool install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=plugin/cli"
+# or
+pipx install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=plugin/cli"
+```
+
+- The repository is private for now: git needs access to it (an SSH key or
+  a GitHub login).
+- `@v0.1.0` pins the version. Always install a release tag.
+- Upgrade: run the install line again with the new tag and `--force`.
+- Uninstall: `uv tool uninstall specone` (or `pipx uninstall specone`).
+
+Then, in your project: `/specone:spec <idea>` with the Claude Code plugin
+(below), or `specone init --tools <name>` once for another AI tool (names
+below).
+
+## Claude Code plugin
+
+In Claude Code:
+
+```text
+/plugin install specone --marketplace visieai/specone#v0.1.0
+```
+
+This needs Claude Code 2.1.275 or later. On older versions:
+`/plugin marketplace add visieai/specone#v0.1.0`, then
+`/plugin install specone@specone`. From a shell (2.1.292 or later):
+`claude plugin install specone --marketplace visieai/specone#v0.1.0`.
+The repository is private for now, so git must be able to read it.
+
+Then run `/specone:spec <idea>` in your project; the first run sets the
+project up. `/specone:init` is only for setting up again or changing
+settings.
+
+Upgrade: `claude plugin marketplace remove specone`, then the install
+line with the new tag. Uninstall: `claude plugin marketplace remove
+specone` (it also removes the plugin).
+
+The plugin brings its own copy of the CLI, so it works without the uv or
+pipx install. Skills call it as `${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`.
+With the plugin, leave `claude` out of `--tools`, or each skill shows
+twice. To use the CLI in a terminal too, install it with uv or pipx.
+
+## Team: git submodule
+
+A submodule pins one specone version for everyone in the project. It uses
+the slim `dist` branch: only the launcher, the plugin and the CLI (no docs,
+specs or tests).
+
+```sh
+git submodule add -b dist https://github.com/visieai/specone.git tools/specone
+tools/specone/specone init --tools codex,cursor
+git add .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-*
+git commit -m "chore: add specone"
+```
+
+- `init` prints the exact `git add` line for the paths it wrote (with
+  `--tools claude` that includes `.claude/skills/specone-*`).
+- `init` writes `.specone/bin/specone`, a launcher with a relative path to
+  the submodule, so it works in every clone.
+- Teammates run `git clone --recursive <your repo>`, or
+  `git submodule update --init` in a clone they already have.
+- Each skill folder is a relative link into `tools/specone`, so updating
+  the submodule updates the skills. When a link cannot be made, the folder
+  is copied.
+
+**Update:** `git submodule update --remote tools/specone`, check with
+`tools/specone/specone --version`, then
+`git add tools/specone && git commit -m "chore: update specone"`.
+Teammates run `git submodule update --init` after they pull.
+
+**specone in a local folder (no URL):** git blocks the `file` transport,
+so allow it for that command:
+`git -c protocol.file.allow=always submodule add -b dist /path/to/specone tools/specone`.
+Teammates need the same path and the same `-c` option when they clone.
+
+## Windows
+
+Before init, run `py -3 tools\specone\plugin\cli\bin\specone init --tools codex`
+(or use `python` instead of `py -3`). `.specone/bin/specone` is an `sh`
+script, so after init use `.specone\bin\specone.cmd` for project commands.
+With uv or pipx, the `specone` command works as on any other system.
+
+A clone without symlink support (git `core.symlinks=false`, the Windows
+default) turns each linked `specone-*` skill folder into a small text
+file. Run `init --tools` again and it replaces each one with a copy. Then
+commit only the paths init prints, never `git add -A`.
+
+## Supported AI tools
+
+`specone init --tools <names>` places the skills as `specone-<name>`
+folders (for example `specone-spec`) where each tool reads them, and
+records the names in `.specone/config.toml`. A later `specone init`
+without `--tools` checks those skills again.
+
+| Tool | `--tools` name | Skills folder | How to start (when lost: `help`) | Support |
+|---|---|---|---|---|
+| Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` |
+| OpenAI Codex | `codex` | `.agents/skills/` | ask for the skill `specone-spec` | skills + `AGENTS.md` |
+| Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` |
+| Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) |
+| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` |
+| Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` |
+| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills |
+| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills |
+| Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` |
+| Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only |
+
+Good to know:
+
+- Running `init` again changes nothing that is already in place
+  (`unchanged`). A skill folder that differs from specone's (your edit, or
+  a copy from an older specone) is a `conflict` and is left as it is;
+  remove it and run `init` again to replace it.
+- `init` only touches `specone-*` entries. Spec Kit's `speckit-*` skills,
+  Superpowers and your own skills stay as they are.
+- Cursor, Copilot, Cline and OpenCode also read `.claude/skills/`. With
+  `claude` plus one of them, each skill shows twice there; init warns
+  `skills_duplicated`.
+- In a git repository init warns `tools_ignored` when a `.gitignore` rule
+  hides the skills, `.specone` or `AGENTS.md`.
+- When your project already has an `AGENTS.md`, init prints the specone
+  section to add. Keep the line `<!-- specone -->` in it, so a later init
+  knows the section is there.
+- A linked skill is specone's own file. To customise one, replace the link
+  with a copy first.
+
+## CI
+
+`specone validate --require-tests --from-state implementing` exits 1 when
+a spec is malformed, an acceptance criterion of a spec in `implementing`
+or later has no test, a test names an unknown criterion, or approved
+criteria changed. Draft specs have no tests yet, so `--from-state
+implementing` keeps them as warnings. It reads `.specone/state/*.json`, so
+commit those files.
+
+GitHub Actions, with specone as a submodule in `tools/specone`:
+
+```yaml
+- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  with: {submodules: recursive}
+- uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+  with: {python-version: "3.12"}
+- run: tools/specone/specone adopt --check   # only with Spec Kit or Superpowers
+- run: tools/specone/specone validate --require-tests --from-state implementing
+```
+
+Without a submodule, install it in the job instead:
+`pipx install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=plugin/cli"`,
+then run `specone validate ...`. Third-party actions are pinned to a full
+commit SHA; keep it that way.
+
+Use `tools/specone/specone` (not `.specone/bin/specone`) in CI when init
+warned `launcher_absolute`.
+
+Privacy: `specone approve` stores the approver's `git config user.name`
+and `user.email` in `.specone/state/<ID>.json`, because the file records
+who approved.
+
+For a spec-aware review of each pull request, see the free
+[review Action](../review/README.md).
+
+## Spec Kit and Superpowers
+
+specone can prove the output of these tools without changing their files.
+
+- `specone adopt` gives Spec Kit acceptance scenarios and Superpowers plan
+  tasks stable IDs in `.specone/adopted.json` (commit it). Then
+  `specone validate --require-tests` shows what has no test.
+- `specone adopt --check` writes nothing and exits 1 when a source file
+  changed since the last `specone adopt`. Run `specone adopt` and commit
+  the result.
+- **Spec Kit:** the extension in `plugin/integrations/speckit/` lists
+  untested acceptance scenarios after each `/speckit.implement`. Install:
+  `specify extension add --dev tools/specone/plugin/integrations/speckit`
+  ([its README](../plugin/integrations/speckit/README.md)).
+- **Superpowers (next to the Claude Code plugin):** the plugin's hook
+  adopts each plan as soon as Superpowers writes it, and tells the agent
+  the IDs. Plan tasks without a test show in
+  `specone validate --require-tests`, in CI and in `/specone:status`.
+  The plugin stays quiet without Superpowers.
+
+## Network use
+
+`specone audit` is the only command that uses the network. It sends
+package names and versions to OSV (osv.dev) and nothing else; git URLs and
+local paths are never sent.

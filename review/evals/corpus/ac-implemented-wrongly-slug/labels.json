@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "SLUG-AC01",
+      "end_line": 3,
+      "lens": "ac-implemented",
+      "note": "slugify no longer does what SLUG-AC01 says",
+      "path": "src/slug.py",
+      "start_line": 1
+    }
+  ],
+  "verdicts": {
+    "SLUG-AC01": "not implemented",
+    "SLUG-AC02": "implemented"
+  }
+}

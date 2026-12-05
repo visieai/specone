@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.ab-run/2",
+  "description": "Output of `python3 evals/ab/runner.py --json`, the A/B benchmark and mass feature test (QA-MASS-AC06, D0030, plan G). Without `--yes` (or with `--dry-run`) nothing starts and only `plan` is filled: tasks, task types, runs and minimum agent calls per side, and the commands. With `--yes`, `runs` holds one entry per task, side and repetition with the plan G.2 scores, `summary` the sums per side, and `gate` the D0030 verdict (`met` null when one side did not run). `ok` is false only when the gate is not met. Replaces specone.ab-run/1.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.ab-run/2"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sides": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "a",
+              "b"
+            ]
+          }
+        },
+        "runs_per_side": {
+          "type": "integer"
+        },
+        "agent_runs": {
+          "type": "integer"
+        },
+        "agent_calls_min": {
+          "type": "integer"
+        },
+        "commands": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "b": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "a",
+            "b"
+          ],
+          "additionalProperties": false
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "per_side": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "runs": {
+                "type": "integer"
+              },
+              "calls_min": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "runs",
+              "calls_min"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "tasks",
+        "types",
+        "sides",
+        "runs_per_side",
+        "per_side",
+        "agent_runs",
+        "agent_calls_min",
+        "commands"
+      ],
+      "additionalProperties": false
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          "hidden_passed": {
+            "type": "integer"
+          },
+          "hidden_total": {
+            "type": "integer"
+          },
+          "regressions": {
+            "type": "integer"
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "out_of_scope": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rework_loops": {
+            "type": "integer"
+          },
+          "questions": {
+            "type": "integer"
+          },
+          "tokens": {
+            "type": "integer"
+          },
+          "seconds": {
+            "type": "number"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "acs_total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "acs_traced": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "red_green": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "knowledge_step": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "review_findings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "knowledge_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "knowledge_missing_sources": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "extra_questions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fresh_agents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "helper_reuse": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "task",
+          "side",
+          "hidden_passed",
+          "hidden_total",
+          "regressions",
+          "changed",
+          "out_of_scope",
+          "rework_loops",
+          "questions",
+          "tokens",
+          "seconds",
+          "error",
+          "type",
+          "acs_total",
+          "acs_traced",
+          "red_green",
+          "knowledge_step",
+          "review_findings",
+          "knowledge_lines",
+          "knowledge_missing_sources",
+          "extra_questions",
+          "fresh_agents",
+          "helper_reuse"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "b": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "additionalProperties": false
+    },
+    "gate": {
+      "type": "object",
+      "properties": {
+        "met": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "met",
+        "reason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "dry_run",
+    "plan",
+    "runs",
+    "summary",
+    "gate"
+  ],
+  "additionalProperties": false
+}

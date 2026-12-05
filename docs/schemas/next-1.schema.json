@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.next/1",
+  "description": "Output of `specone next [id] --json` (CLI-CONTEXT-AC02, AC03, AC06, AC07).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.next/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "spec_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "action": {
+      "enum": [
+        "init",
+        "answer blocked question",
+        "fix blockers",
+        "developer review",
+        "approve",
+        "re-approve",
+        "review spec",
+        "build",
+        "start build",
+        "done",
+        "cancelled",
+        "spec",
+        "prove",
+        "adopt"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "command": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cli_command": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "step": {
+      "enum": [
+        "plan",
+        "implement",
+        "review",
+        "verify",
+        "done",
+        null
+      ],
+      "description": "The build step /specone:spec <ID> starts with (CLI-CONTEXT-AC06); null outside approved..verifying"
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "spec_id",
+    "action",
+    "reason",
+    "command",
+    "step"
+  ],
+  "additionalProperties": false
+}

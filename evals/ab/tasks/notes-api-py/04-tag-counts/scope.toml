@@ -1,0 +1,8 @@
+[task]
+id = "notes-api-py/04-tag-counts"
+type = "medium"
+difficulty = "medium"
+
+[scope]
+expected = ["notes_api/handlers.py", "notes_api/server.py"]
+allowed = ["notes_api/store.py", "tests/**", "README.md"]

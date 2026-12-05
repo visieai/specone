@@ -1,0 +1,8 @@
+[task]
+id = "tasks-web-node/04-sort-by-due-date"
+type = "medium"
+difficulty = "medium"
+
+[scope]
+expected = ["src/routes/tasks.js"]
+allowed = ["src/validation.js", "src/http-utils.js", "test/**", "README.md"]

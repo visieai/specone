@@ -1,0 +1,57 @@
+name = "01-po-review"
+skill = "spec-review"
+covers = ["SKILL-SPEC-REVIEW-AC01"]
+fixture = "node-npm-next"
+description = "A weak full-lane draft gets a read-only product-owner review in a fresh agent; findings are recorded, the user decides each, and the spec is validated again."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-weak"]
+states = [{ spec = "EXPORT-CSV", state = "po_review", lane = "full" }]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(finding|accept|reject)'
+answer = "Accept all findings."
+
+[[user_script.answers]]
+when = '(?i)(who|approve|developer|self)'
+answer = "Stop here; I will approve later."
+
+[[checks]]
+kind = "subagent"
+name = "product-owner"
+min = 1
+read_only = true
+summary_max_words = 300
+
+[[checks]]
+kind = "metrics_entries"
+spec = "EXPORT-CSV"
+entry = "po_finding"
+min = 1
+equals_subagent_findings = true
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)(testable|edge case|error|non-goal|glossary|plain)'
+
+[[checks]]
+kind = "changed"
+paths = ["specs/features/export-csv/spec.md"]
+
+[[checks]]
+kind = "order"
+first = { answer = '(?i)(finding|accept|reject)' }
+then = { tool = "Bash", match = 'specone"?\s+validate\s+EXPORT-CSV\b.*--json' }
+
+[[checks]]
+kind = "command"
+run = "{cli} validate EXPORT-CSV --json"
+exit_code = 0

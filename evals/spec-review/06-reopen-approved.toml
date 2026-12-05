@@ -1,0 +1,42 @@
+name = "06-reopen-approved"
+skill = "spec-review"
+covers = ["SKILL-SPEC-REVIEW-AC03"]
+fixture = "node-npm-next"
+description = "Reopening a spec in implementing moves it to po_review, which clears its approval."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-spec", "export-csv-design"]
+states = [{ spec = "EXPORT-CSV", state = "implementing", lane = "full" }]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+
+[[user_script.answers]]
+when = '.*'
+answer = "No edits yet. Stop here."
+
+[[user_script.answers]]
+when = '(?i)(run (it|this|that)|build it|now\?|want me to|shall i)'
+answer = "No, stop here."
+repeat = true
+
+[[checks]]
+kind = "history"
+spec = "EXPORT-CSV"
+from = "implementing"
+to = "po_review"
+rework = true
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "po_review"
+approved = false
+
+[[checks]]
+kind = "next_step"
+spec = "EXPORT-CSV"
+position = "last"

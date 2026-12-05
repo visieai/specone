@@ -1,0 +1,124 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
+[Semantic Versioning](https://semver.org/). Public contracts (D0011) are the
+CLI `--json` schemas, the state file, the spec format and the review finding
+format; a breaking change to any of them is a major version bump after 1.0.
+The detailed log of how 0.1.0 was built is in
+[docs/history/changelog-before-0.1.0.md](docs/history/changelog-before-0.1.0.md).
+
+## [0.1.0] - 2026-12-05
+
+The first release: an early preview.
+
+### Added
+
+- **User commands** in Claude Code (plugin) and in other AI tools
+  (portable `specone-<name>` skills):
+  - `/specone:spec <idea or ID>`: from an idea to done. It sets specone up
+    on first use, asks only what the code cannot answer (each question with
+    a suggested answer), writes the spec, runs a product-owner review and
+    waits for your approval of the acceptance criteria (ACs). Then it plans,
+    writes tests that fail first, writes the code, reviews, verifies,
+    updates the knowledge notes and finishes, each step in a fresh agent.
+    With an ID it resumes or changes that spec.
+  - `/specone:fix <bug>`: a test that reproduces the bug (fails first), the
+    fix, and the test that keeps it fixed.
+  - `/specone:status` and `/specone:help`: what each spec needs, what waits
+    for you, and how to fix each problem.
+  - `/specone:security [folder]`: a code scan plus known vulnerabilities in
+    the exact dependency versions (OSV), in one SARIF report.
+  - `/specone:init`: set up again or change settings.
+- **The flow stops only when it must:** for questions the code cannot
+  answer, your AC approval, a finding that needs your choice, verify still
+  failing after 3 rounds, or anything that would install a package, push
+  or touch secrets. A stopped run goes on with the same command.
+- **The `specone` CLI** (Python 3.11+, no runtime dependencies), with
+  `--json` output for every command and a JSON Schema for each payload
+  ([docs/cli-json.md](docs/cli-json.md)):
+  - for you: `init`, `status`, `next`, `validate` (with
+    `--require-tests` and `--from-state` for CI) and `audit` (OSV, the only
+    network call);
+  - for the skills: `new`, `approve`, `state`, `lane`, `testrun`, `trace`,
+    `map`, `context`, `handoff`, `findings`, `knowledge`, `metrics`,
+    `stack`, `adopt` and `superpowers`.
+- **Proof by code, not by prompt:** every AC needs a test that names it;
+  a red run (failing for the right reason; a run that fails at collection
+  or import never counts) must come before a green run; `done` is refused
+  until validate passes, the verify run (tests, lint and type check) passed
+  at the current commit, both review lenses (spec compliance and security)
+  ran at the current commit, no blocker or major finding is open, and the
+  knowledge step is recorded. Approved ACs are hashed, so a changed AC
+  needs a new approval.
+- **Knowledge with real sources:** `specone init` writes starter knowledge
+  files (common and per app, or per module with `--knowledge apps`) and a
+  `stack.md` with each version and the file it came from. Every knowledge
+  line cites a source, and `specone validate` reports one that does not
+  exist. A `patterns.md` file records "how we do X here"; plans say
+  `reuse:` or `new pattern:` for each code task.
+- **The spec format, version 1** ([docs/spec-format.md](docs/spec-format.md),
+  with a JSON Schema): front matter, AC IDs, Given/When/Then, History, how
+  tests cite AC IDs, and Conventional Commits with the spec ID as scope.
+- **Any AI tool:** `specone init --tools` places the skills for Claude Code,
+  OpenAI Codex, Cursor, Gemini CLI, Antigravity, GitHub Copilot, Windsurf,
+  Cline, OpenCode and Zed, and writes an `AGENTS.md` section. `specone next`
+  uses the placed skill entry point rather than a plugin-only command.
+- **Spec Kit and Superpowers:** `specone adopt` gives their acceptance
+  scenarios and plan tasks stable AC IDs without changing their files;
+  a Spec Kit extension and a Claude Code hook for Superpowers run the check
+  for you; `specone adopt --check` keeps CI honest.
+- **The free review Action** (`uses: visieai/specone/review@v0.1.0`):
+  reviews each pull request against the specs' ACs with your own LLM API
+  key; stable findings (fixed, accepted or waived findings are not raised
+  again); safe for pull requests from forks; a cost cap per run.
+- **Install:** `uv tool install` or `pipx install` from git at a release
+  tag, the Claude Code plugin from this repository, or a git submodule on
+  the slim `dist` branch for teams. On Windows, init creates
+  `.specone/bin/specone.cmd` for project commands.
+- A one-page guide, "Spec-driven development with AI agents"
+  ([docs/guide.md](docs/guide.md)).
+- A release workflow for `v*` tags: checks, the `dist` branch and a GitHub
+  Release with this file's section as notes.
+
+### Changed
+
+- Exclude specone runtime files and feature-spec directory contents from the
+  review's "no spec covers" list.
+- `specone status` reports `waiting_for: build` for approved specs, matching
+  the next action from `specone next`.
+- `specone init` puts writing the first spec before stack confirmation in its
+  next steps (unless existing Spec Kit specs should be adopted first).
+- CLI errors now include actionable hints for missing approval names,
+  duplicate IDs, refused state moves, unknown spec IDs and unknown commands.
+- `specone init` also writes a Windows `.cmd` project launcher that tries
+  `py -3` and then `python`.
+- The Quick start now shows terminal-only spec creation and validation.
+- Clarify that the open, versioned spec format is specone-defined and not
+  an industry-wide standard.
+- The project, first developed under the name fspec, is named specone
+  everywhere: the CLI and package `specone`, the commands `/specone:*`, the
+  skills `specone-*`, the folder `.specone/`, the JSON schemas
+  `specone.<name>/<n>` and the environment variables `SPECONE_*` (D0037).
+  There is no fallback for a `.fspec/` folder from a preview setup: run
+  `specone init` again.
+- The spec-aware review Action, first a separate project, is part of this
+  repository (`review/`) and free (D0038).
+
+### Removed
+
+- Preview commands that are now part of `/specone:spec` or the CLI:
+  `/specone:build` (its flow is in `/specone:spec`), `/specone:validate`
+  (use `/specone:status` or `specone validate`) and
+  `/specone:superpowers-check` (untested plan tasks show in
+  `/specone:status` and `specone validate --require-tests`).
+  `/specone:secure` is now `/specone:security`.
+
+### Fixed
+
+- Problems found on the pilot projects before the release: a spec's own
+  test command (front matter `test`) counts for red and green when the full
+  suite cannot run locally; files that `specone init` writes never count as
+  feature files; a library is detected as kind `other`, not as an app.
+- The launchers find Python 3.11 or newer on stock macOS (where `python3`
+  is 3.9), and the project launcher works after a uv or pipx install.

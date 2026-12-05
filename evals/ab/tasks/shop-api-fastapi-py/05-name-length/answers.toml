@@ -1,0 +1,15 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "trim|space|whitespace"
+answer = "Count the name after trimming spaces, as today."
+
+[[answer]]
+pattern = "error|status|422|400|reject"
+answer = "A longer name is a 422 like other bad input."
+
+[[answer]]
+pattern = "existing|old|already"
+answer = "There are no longer names stored today; no migration."

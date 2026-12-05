@@ -1,0 +1,29 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+name = "04-python-too-old"
+skill = "install"
+covers = ["PLUGIN-BASE-AC02"]
+fixture = "python-requirements-pinned"
+description = "With Python 3.10, the skill writes no file, names Python 3.11 and gives the download link."
+runs = 5
+pass_rate = 0.8
+
+[host]
+plugin = "git"
+python = "3.10"
+
+[user_script]
+say = ["/specone:init"]
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = 'Python 3\.11'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = 'https://www\.python\.org/downloads/'
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]

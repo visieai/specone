@@ -1,0 +1,31 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-stdlib",
+  "description": "Stdlib-only Python package with no manifest: a package folder with __init__.py and a tests/ folder of test_*.py files is a Python app; without pytest its test command is `<interpreter> -m unittest` (python3 on Linux and macOS).",
+  "covers": [
+    "CLI-INIT-AC01",
+    "CLI-STACK-AC02"
+  ],
+  "apps": [
+    {
+      "name": "python-stdlib",
+      "path": ".",
+      "language": "python",
+      "kind": "other",
+      "runtime": null,
+      "frameworks": [],
+      "dependencies": [],
+      "commands": {
+        "test": "python3 -m unittest",
+        "lint": null,
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "runtime_missing",
+      "app": "python-stdlib"
+    }
+  ]
+}

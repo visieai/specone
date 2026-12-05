@@ -1,0 +1,45 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+# Runs only after SKILL-INIT and SKILL-SPEC are built (PLUGIN-BASE Constraints).
+# {specone_git_url}: a scratch clone of the specone checkout under test with one
+# commit (the specone repo may have none yet), as a git URL ending in `.git`,
+# for example a bare clone at <scratch>/specone.git. A local path would load in
+# place and not prove the plugin is copied to the cache (D0028).
+name = "05-first-spec-budget"
+skill = "install"
+covers = ["PLUGIN-BASE-AC05"]
+fixture = "node-npm-next"
+description = "From a clean project, the first /specone:spec starts within 3 commands and 5 minutes (D0020), installing from a git source (D0028)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 900
+
+[host]
+plugin = "none"
+
+[user_script]
+# Owner plan 2026-12-02 (B.2, B.5): `/specone:spec` sets specone up on first use.
+say = ["/plugin marketplace add {specone_git_url}", "/plugin install specone@specone", "/specone:spec Users can mark a todo as important"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right)'
+answer = "Yes."
+
+[[user_script.answers]]
+when = '(?i)(approve|write|keep).*(knowledge|file|draft)'
+answer = "Approve all files."
+repeat = true
+
+[[checks]]
+kind = "install_budget"
+before = '^/specone:spec\b'
+max_commands = 3
+max_seconds = 300
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/bin/specone"
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/*/spec.md"

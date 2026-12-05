@@ -1,0 +1,47 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+name = "02-skills-per-tool"
+skill = "install"
+covers = ["INSTALL-ANY-TOOL-AC02"]
+fixture = "node-npm-next"
+description = "init --tools places skills for every listed tool and reports {tool, path, method}; an unknown tool exits 2 and writes nothing. No agent runs."
+runs = 5
+pass_rate = 0.8
+
+[host]
+plugin = "none"
+
+[setup]
+commands = ["git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone", "git commit -qm 'eval: add specone'"]
+
+[user_script]
+say = []
+
+# Checks run in file order: the unknown name first, so "unchanged" sees its effect.
+[[checks]]
+kind = "command"
+run = "tools/specone/specone init --tools vim --json"
+exit_code = 2
+json_match = { "error" = '(?s)(?=.*claude)(?=.*codex)(?=.*cursor)(?=.*gemini)(?=.*copilot)' }
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+
+[[checks]]
+kind = "command"
+run = "tools/specone/specone init --tools claude,codex,cursor,gemini,copilot --json"
+exit_code = 0
+json_match = { "tools.*.method" = '^(link|copy)$', "tools.*.tool" = '^(claude|codex|cursor|gemini|copilot)$' }
+
+[[checks]]
+kind = "file_exists"
+path = ".claude/skills/specone-spec/SKILL.md"
+
+[[checks]]
+kind = "file_exists"
+path = ".agents/skills/specone-spec/SKILL.md"
+
+[[checks]]
+kind = "file_contains"
+path = ".agents/skills/specone-*/SKILL.md"
+pattern = '(?m)^name:\s*specone-[a-z-]+\s*$'

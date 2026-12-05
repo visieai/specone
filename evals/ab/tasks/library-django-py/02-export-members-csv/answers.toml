@@ -1,0 +1,19 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code. Do it the same way as the book export."
+
+[[answer]]
+pattern = "url|path|endpoint|route"
+answer = "GET /members/export/ (only GET), like the book export."
+
+[[answer]]
+pattern = "column|field|which data|header|how many|count"
+answer = "Columns id, name, email, open_loans, with a header row. open_loans counts loans not yet returned."
+
+[[answer]]
+pattern = "file ?name|download|attachment|content.type"
+answer = "A download named members.csv, same as the book export."
+
+[[answer]]
+pattern = "same|reuse|helper|like the book|pattern"
+answer = "Yes, do it exactly like the book export."

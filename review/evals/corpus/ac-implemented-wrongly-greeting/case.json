@@ -1,0 +1,9 @@
+{
+  "clean_kind": null,
+  "deleted": [],
+  "id": "ac-implemented-wrongly-greeting",
+  "kind": "ac-implemented-wrongly",
+  "pr_number": 222,
+  "pushes": {},
+  "title": "Rework greet"
+}

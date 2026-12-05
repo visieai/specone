@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "SLUG-AC01",
+      "end_line": 24,
+      "lens": "ac-tested",
+      "note": "the only test of SLUG-AC01 is deleted",
+      "path": "specs/features/slug/spec.md",
+      "start_line": 24
+    }
+  ],
+  "verdicts": {
+    "SLUG-AC01": "implemented",
+    "SLUG-AC02": "implemented"
+  }
+}

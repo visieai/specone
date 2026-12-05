@@ -1,0 +1,9 @@
+{
+  "clean_kind": null,
+  "deleted": [],
+  "id": "ac-implemented-wrongly-slug",
+  "kind": "ac-implemented-wrongly",
+  "pr_number": 242,
+  "pushes": {},
+  "title": "Rework slugify"
+}

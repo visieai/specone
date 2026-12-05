@@ -1,0 +1,19 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "message|error|status|409|response"
+answer = "Same 409 as the limit, with {\"error\": \"member has an overdue loan\"}."
+
+[[answer]]
+pattern = "both|which first|order|precedence"
+answer = "Check the overdue loan first."
+
+[[answer]]
+pattern = "overdue|late|due date|today"
+answer = "Overdue means not returned and the due date is before today. Due today is not overdue yet."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign"
+answer = "Approved."

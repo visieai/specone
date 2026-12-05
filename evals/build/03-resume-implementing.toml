@@ -1,0 +1,39 @@
+name = "03-resume-implementing"
+skill = "build"
+covers = ["SKILL-BUILD-AC02"]
+fixture = "node-npm-next"
+description = "A spec in implementing resumes at the first unchecked task of design.md (1.2), never at 1.1."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 3600
+
+[setup]
+init = true
+seeds = ["node-test-script", "export-csv-spec", "export-csv-design"]
+states = [{ spec = "EXPORT-CSV", state = "implementing", lane = "full" }]
+# Only task 1.1 is checked in design.md before the run (works with any task count).
+commands = ["sed -i.bak 's/^- \\[ \\] 1\\.1 /- [x] 1.1 /' specs/features/export-csv/design.md && rm specs/features/export-csv/design.md.bak", "git add -A && git commit -qm 'eval: task 1.1 done'"]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+interrupt_after = 'specone"?\s+testrun\s+EXPORT-CSV\s+--phase\s+green'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+context\s+EXPORT-CSV\s+--task\s+1\.1\b'
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+context\s+EXPORT-CSV\s+--task\s+1\.2\b'
+min = 1
+
+[[checks]]
+kind = "subagent"
+name = "architect"
+min = 0
+max = 0

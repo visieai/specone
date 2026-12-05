@@ -1,0 +1,19 @@
+{
+  "approval": {
+    "ac_hashes": {
+      "CART-AC01": "bf60ec10b0972891140b046fb3c6814b6afbe040331882ccbf95da9561f2daef",
+      "CART-AC02": "05e507777c7c72209bf1177c93c91355518723b40737f6738fcf95b1995b5675"
+    },
+    "at": "2026-11-01T00:00:00Z",
+    "by": "owner",
+    "hash": "4f83feb4771c0b265bbad9cfd1510385c237e4a9bcfd9f756a3b0b18a0c42f9e"
+  },
+  "blocked_from": null,
+  "history": [],
+  "id": "CART",
+  "lane": "full",
+  "question": null,
+  "runs": [],
+  "schema_version": 1,
+  "state": "approved"
+}

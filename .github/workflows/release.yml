@@ -1,0 +1,68 @@
+# Release on a `v*` tag (owner plan 2026-12-02, PROGRESS F.3): run the checks,
+# build and push the slim `dist` branch (D0029), then create the GitHub
+# Release with the CHANGELOG section of that version as its notes.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # push `dist` and create the Release
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      # Actions are pinned to commit SHAs; Dependabot proposes updates.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Tag matches the version
+        run: |
+          version="$(./specone --version)"
+          test "$version" = "specone ${TAG#v}" || { echo "::error::tag $TAG but $version"; exit 1; }
+      - name: Install dev tools
+        run: python -m pip install --require-hashes -r requirements-dev.txt
+      - name: make check
+        run: make check BIN=
+      - name: Release notes from CHANGELOG.md
+        env:
+          PYTHONPATH: plugin/cli/src
+        run: python scripts/dist.py notes --version "$TAG" > "$RUNNER_TEMP/notes.md"
+      - name: make dist
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          # Build on top of the published dist branch, so the push is a fast-forward.
+          if git rev-parse --verify --quiet refs/remotes/origin/dist; then
+            git branch dist origin/dist
+          fi
+          make dist PY=python
+      - name: Push the dist branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $auth" push origin dist
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$TAG" --verify-tag --title "specone $TAG" --notes-file "$RUNNER_TEMP/notes.md"

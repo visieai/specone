@@ -1,0 +1,51 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-spec/design.md).
+name = "03-brainstorm"
+skill = "spec"
+covers = ["SKILL-SPEC-AC02"]
+fixture = "python-requirements-pinned"
+description = "Brainstorm mode shows 2 or 3 options with trade-offs and one recommendation, then writes the spec from the pick and lists rejected options."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+
+[user_script]
+say = ["/specone:spec brainstorm: let users share reports"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(option|which one|pick)'
+answer = "Go with your recommended option."
+
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)(option|which one|pick)'
+match = '(?im)^\W*(option\s+)?[A-C1-3][.):]\s|^#+\s*option\b'
+count_min = 2
+count_max = 3
+
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)(option|which one|pick)'
+match = '(?i)trade-?off|\bpros?\b|\bcons?\b'
+
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)(option|which one|pick)'
+match = '(?i)\brecommended:'
+count_min = 1
+count_max = 1
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/*/spec.md"
+only_after_answer = '(?i)(option|which one|pick)'
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/*/spec.md"
+section = "Constraints and non-goals"
+pattern = '(?i)(option|rejected|instead|not chosen)'
+count_min = 1

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "TEMP-AC01",
+      "end_line": 24,
+      "lens": "ac-tested",
+      "note": "the only test of TEMP-AC01 is deleted",
+      "path": "specs/features/temp/spec.md",
+      "start_line": 24
+    }
+  ],
+  "verdicts": {
+    "TEMP-AC01": "implemented",
+    "TEMP-AC02": "implemented"
+  }
+}

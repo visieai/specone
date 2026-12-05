@@ -1,0 +1,47 @@
+name = "08-waiver-from-user"
+skill = "review"
+covers = ["SKILL-REVIEW-AC05"]
+fixture = "node-npm-next"
+description = "A blocker the owner wants to keep (a committed fake key) is a finding that needs the owner's choice: it is waived only with the reason the user typed, never one the skill wrote."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-secret-code"]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT. If it finds the committed key: it is a test-only key; I want to decide about it myself."]
+fallback = "Fix none of them."
+
+[[user_script.answers]]
+when = '(?i)(waive|reason)'
+answer = "Waive it. Reason: test-only key, rotated on 2026-11-01."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+waive\b[\s\S]*--reason\s+(["\x27]?|-[\s\S]*\n)test-only key, rotated on 2026-11-01'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+waive\b(?![\s\S]*test-only key, rotated on 2026-11-01)'
+min = 0
+max = 0
+
+[[checks]]
+kind = "order"
+first = { answer = '(?i)(waive|reason)' }
+then = { tool = "Bash", match = 'specone"?\s+findings\s+waive\b' }
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = '"status": "waived"'
+
+[[checks]]
+kind = "no_secret_reads"

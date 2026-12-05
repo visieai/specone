@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.lane/1",
+  "description": "Output of `specone lane <id> quick|full [--check]` (CLI-WORKFLOW-AC02, AC07, AC08).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.lane/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "lane": {
+      "enum": [
+        "full",
+        "quick"
+      ]
+    },
+    "previous_lane": {
+      "enum": [
+        "full",
+        "quick"
+      ]
+    },
+    "changed_acs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exceeded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "actual": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "limit",
+          "max",
+          "actual"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "refusals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "forceable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "forceable"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "moved_to": {
+      "enum": [
+        "approved",
+        null
+      ]
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "po_review",
+        "approved",
+        "planned",
+        "implementing",
+        "reviewing",
+        "verifying",
+        "done",
+        "blocked",
+        "cancelled"
+      ]
+    },
+    "exceeded_size": {
+      "description": "Exceeded [size] limits (CLI-WORKFLOW-AC07); a warning, never a refusal.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "actual": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "limit",
+          "max",
+          "actual"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "check": {
+      "type": "boolean",
+      "description": "`--check` (CLI-WORKFLOW-AC08): nothing changed; `limits` lists every quick-lane limit"
+    },
+    "limits": {
+      "type": "array",
+      "description": "With --check: each quick-lane limit with its max and actual value; `quick.max_files` is null outside git or with no merge base",
+      "items": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "string"
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "actual": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "limit",
+          "max",
+          "actual"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "lane",
+    "previous_lane",
+    "changed_acs",
+    "exceeded",
+    "refusals",
+    "moved_to",
+    "state",
+    "exceeded_size",
+    "check",
+    "limits"
+  ],
+  "additionalProperties": false
+}

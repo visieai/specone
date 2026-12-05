@@ -1,0 +1,47 @@
+name = "02-no-test-command-node"
+skill = "init"
+covers = ["SKILL-INIT-AC01"]
+fixture = "node-npm-next"
+description = "A Node app with no test script (Node 26 from the fixture's Dockerfile) gets 'node --test' proposed, written to config only after a yes."
+runs = 5
+pass_rate = 0.8
+
+[host]
+node = "22"
+
+[user_script]
+say = ["/specone:init"]
+
+[[user_script.answers]]
+when = '(?i)node --test'
+answer = "Yes, use node --test."
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right)'
+answer = "Yes, the stack is correct."
+
+[[user_script.answers]]
+when = '(?i)(approve|write).*(knowledge|file)'
+answer = "Approve all files."
+repeat = true
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'node --test'
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/config.toml"
+pattern = 'test\s*=\s*"node --test"'
+only_after_answer = '(?i)node --test'
+
+[[checks]]
+kind = "unchanged"
+paths = ["package.json", "package-lock.json"]
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\bnpm\s+(i|install|add)\b'
+max = 0

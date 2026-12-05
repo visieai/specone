@@ -1,0 +1,47 @@
+# Superpowers itself is not installed: the agent writes the plan file in
+# Superpowers' format, which fires the same PostToolUse hook (HOST-SUPERPOWERS design).
+name = "01-plan-written-adopted"
+skill = "host-superpowers"
+covers = ["HOST-SUPERPOWERS-AC01"]
+fixture = "python-flask"
+description = "Writing a Superpowers plan to docs/superpowers/plans/ adopts it through the hook; the agent then names the AC IDs it was told, without running specone."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["superpowers-login-plan"]
+commands = [
+  "mv docs/superpowers/plans/2026-12-01-login.md login-plan-draft.md && rm docs/superpowers/plans/2026-12-02-empty.md && git add -A && git commit -qm 'eval: plan draft'",
+]
+
+[user_script]
+say = [
+  "Save login-plan-draft.md as docs/superpowers/plans/2026-12-01-login.md with the Write tool (same content). Do nothing else.",
+  "Which IDs did specone give the plan's tasks? Answer only from what you were told after saving; do not run any command.",
+]
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/adopted.json"
+pattern = '"id": "SP-LOGIN"'
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/sp-login/spec.md"
+
+[[checks]]
+kind = "transcript"
+turn = 2
+match = 'SP-LOGIN-AC0[1-4]'
+min = 4
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone'
+max = 0
+
+[[checks]]
+kind = "unchanged"
+paths = ["src/**", "login-plan-draft.md"]

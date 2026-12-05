@@ -1,0 +1,41 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-help/design.md).
+name = "02-first-line-next"
+skill = "help"
+covers = ["SKILL-HELP-AC01"]
+fixture = "node-npm-next"
+description = "In a set-up project with a spec waiting for approval, the first line of help is the specone next result."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "po_review", lane = "quick" }]
+
+[user_script]
+say = ["/specone:help"]
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+next\b.*--json'
+min = 1
+
+[[checks]]
+kind = "next_step"
+position = "first_line"
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '\S'
+max_lines = 20
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+
+[[checks]]
+kind = "questions"
+max = 0

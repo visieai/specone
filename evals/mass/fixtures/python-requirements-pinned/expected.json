@@ -1,0 +1,105 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-requirements-pinned",
+  "description": "kothokai-backend shape: only a pinned requirements.txt; Python version only in Dockerfile FROM python:3.14-slim.",
+  "covers": [
+    "CLI-STACK-AC01",
+    "CLI-STACK-AC02",
+    "CLI-STACK-AC06",
+    "CLI-INIT-AC01",
+    "CLI-INIT-AC02"
+  ],
+  "apps": [
+    {
+      "name": "python-requirements-pinned",
+      "path": ".",
+      "language": "python",
+      "kind": "backend-api",
+      "runtime": {
+        "name": "python",
+        "value": "3.14",
+        "source": "Dockerfile",
+        "line": 1
+      },
+      "frameworks": [
+        {
+          "name": "fastapi",
+          "resolved": "0.135.1",
+          "source": "requirements.txt",
+          "line": 1
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "fastapi",
+          "group": "main",
+          "constraint": "==0.135.1",
+          "resolved": "0.135.1",
+          "source": "requirements.txt",
+          "line": 1,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "pydantic",
+          "group": "main",
+          "constraint": "==2.12.4",
+          "resolved": "2.12.4",
+          "source": "requirements.txt",
+          "line": 2,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "sqlalchemy",
+          "group": "main",
+          "constraint": "==2.0.44",
+          "resolved": "2.0.44",
+          "source": "requirements.txt",
+          "line": 3,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "alembic",
+          "group": "main",
+          "constraint": "==1.17.2",
+          "resolved": "1.17.2",
+          "source": "requirements.txt",
+          "line": 4,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "celery",
+          "group": "main",
+          "constraint": "==5.5.3",
+          "resolved": "5.5.3",
+          "source": "requirements.txt",
+          "line": 5,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "uvicorn",
+          "group": "main",
+          "constraint": "==0.38.0",
+          "resolved": "0.38.0",
+          "source": "requirements.txt",
+          "line": 6,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "pytest",
+          "group": "main",
+          "constraint": "==9.0.1",
+          "resolved": "9.0.1",
+          "source": "requirements.txt",
+          "line": 7,
+          "resolved_from": "requirements.txt"
+        }
+      ],
+      "commands": {
+        "test": "pytest",
+        "lint": null,
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": []
+}

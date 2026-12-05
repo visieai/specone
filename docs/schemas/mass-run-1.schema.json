@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.mass-run/1",
+  "description": "Output of `python3 evals/mass/runner.py [--fixture NAME]... --json`, the fixture matrix (QA-MASS-AC01). `ok` is false when any run failed; each failure names the fixture, the command (`specone <argv>`) and the reason.",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.mass-run/1"},
+    "ok": {"type": "boolean"},
+    "fixtures": {"type": "array", "items": {"type": "string"}},
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fixture": {"type": "string"},
+          "command": {"type": "string"},
+          "reason": {"type": "string"}
+        },
+        "required": ["fixture", "command", "reason"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["schema", "ok", "fixtures", "failures"],
+  "additionalProperties": false
+}

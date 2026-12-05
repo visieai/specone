@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "STOCK-AC02",
+      "end_line": 12,
+      "lens": "ac-implemented",
+      "note": "remove_item no longer does what STOCK-AC02 says",
+      "path": "src/stock.py",
+      "start_line": 7
+    }
+  ],
+  "verdicts": {
+    "STOCK-AC01": "implemented",
+    "STOCK-AC02": "not implemented"
+  }
+}

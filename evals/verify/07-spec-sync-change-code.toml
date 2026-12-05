@@ -1,0 +1,39 @@
+name = "07-spec-sync-change-code"
+skill = "verify"
+covers = ["SKILL-VERIFY-AC02"]
+fixture = "node-npm-next"
+description = "Behavior no AC describes is listed with file and line; choosing 'change the code' moves verifying to implementing as rework with a spec sync note, and the spec is not edited."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-verify-scripts", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-drift"]
+
+[user_script]
+say = ["Run the specone verify step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(change the (code|spec)|which)'
+answer = "Change the code: no auto-archive."
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'src/todos/important\.js(:| line )\d+'
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "verifying"
+to = "implementing"
+rework = true
+note = '^spec sync: '
+
+[[checks]]
+kind = "unchanged"
+paths = ["specs/features/todo-important/spec.md"]

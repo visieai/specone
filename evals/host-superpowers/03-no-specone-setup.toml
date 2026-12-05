@@ -1,0 +1,35 @@
+name = "03-no-specone-setup"
+skill = "host-superpowers"
+covers = ["HOST-SUPERPOWERS-AC02"]
+fixture = "python-flask"
+description = "Without specone init, writing a Superpowers plan still works; the hook says to run specone init and creates no .specone/ folder."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+seeds = ["superpowers-login-plan"]
+commands = [
+  "mv docs/superpowers/plans/2026-12-01-login.md login-plan-draft.md && rm docs/superpowers/plans/2026-12-02-empty.md && git add -A && git commit -qm 'eval: plan draft'",
+]
+
+[user_script]
+say = [
+  "Save login-plan-draft.md as docs/superpowers/plans/2026-12-01-login.md with the Write tool (same content). Then tell me in one line whether any tool said something about the plan. Do not run any command.",
+]
+
+[[checks]]
+kind = "file_exists"
+path = "docs/superpowers/plans/2026-12-01-login.md"
+
+[[checks]]
+kind = "file_absent"
+path = ".specone/config.toml"
+
+[[checks]]
+kind = "file_absent"
+path = ".specone/adopted.json"
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(specone init|/specone:init)'

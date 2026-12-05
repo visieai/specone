@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.status/1",
+  "description": "Output of `specone status --json` (CLI-WORKFLOW-AC06).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.status/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "po_review",
+              "approved",
+              "planned",
+              "implementing",
+              "reviewing",
+              "verifying",
+              "done",
+              "blocked",
+              "cancelled"
+            ]
+          },
+          "lane": {
+            "enum": [
+              "full",
+              "quick"
+            ]
+          },
+          "acs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tested_acs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "open_questions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tasks_done": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "tasks_total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "waiting_for": {
+            "enum": [
+              "blocked_question",
+              "developer_review",
+              "approval",
+              "open_blockers",
+              "build",
+              "none"
+            ]
+          },
+          "adopted": {
+            "type": "boolean",
+            "description": "A generated spec (`generated: specone adopt`): its host tool owns the flow (CLI-WORKFLOW-AC06)"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "state",
+          "lane",
+          "acs",
+          "tested_acs",
+          "open_questions",
+          "tasks_done",
+          "tasks_total",
+          "waiting_for",
+          "adopted"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "specs"
+  ],
+  "additionalProperties": false
+}

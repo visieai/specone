@@ -1,0 +1,35 @@
+name = "02-superpowers-plan"
+skill = "adopt"
+covers = ["ADOPT-AC02"]
+fixture = "python-flask"
+description = "specone adopt gives each task of a Superpowers plan an AC ID, records the plan's Spec path, and warns about a plan with no task. No agent runs."
+runs = 1
+pass_rate = 1.0
+
+[host]
+plugin = "none"
+
+[setup]
+init = true
+seeds = ["superpowers-login-plan"]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "{cli} adopt --json"
+exit_code = 0
+json = { "specs.0.id" = "SP-LOGIN", "specs.0.source_spec" = "docs/superpowers/specs/2026-12-01-login-design.md" }
+json_len = { "specs" = 1, "specs.0.acs" = 4 }
+json_match = { "specs.0.acs.*.title" = '^Task [1-4]: ', "warnings.*.code" = '^(plan_without_tasks|task_without_test_step)$' }
+output_match = '"plan_without_tasks"'
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/sp-login/spec.md"
+pattern = '^tests: \[tests/test_login\.py, tests/test_session\.py\]$'
+
+[[checks]]
+kind = "unchanged"
+paths = ["docs/superpowers/**"]

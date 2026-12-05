@@ -1,0 +1,5 @@
+from slug import slugify
+
+
+def test_SLUG_AC01_works() -> None:
+    assert slugify("Hello World") == "hello-world"

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.new/1",
+  "description": "Output of `specone new <ID> --title <title>` (CLI-WORKFLOW-AC01).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.new/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string"
+    },
+    "state_file": {
+      "type": "string"
+    },
+    "state": {
+      "const": "draft"
+    },
+    "lane": {
+      "const": "full"
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "file",
+    "state_file",
+    "state",
+    "lane"
+  ],
+  "additionalProperties": false
+}

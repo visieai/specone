@@ -1,0 +1,9 @@
+{
+  "clean_kind": null,
+  "deleted": [],
+  "id": "ac-implemented-wrongly-stock",
+  "kind": "ac-implemented-wrongly",
+  "pr_number": 232,
+  "pushes": {},
+  "title": "Rework remove_item"
+}

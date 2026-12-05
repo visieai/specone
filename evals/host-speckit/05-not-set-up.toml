@@ -1,0 +1,42 @@
+# Needs the Spec Kit CLI `specify` (specify-cli 1.4.5) and a `dist` branch of this checkout (HOST-SPECKIT design, owner questions 1-2).
+name = "05-not-set-up"
+skill = "host-speckit"
+covers = ["HOST-SPECKIT-AC03"]
+fixture = "python-flask"
+description = "Without specone init (no .specone/bin/specone), the command says specone is not set up, gives tools/specone/specone init, gives no verdict and ends normally."
+runs = 5
+pass_rate = 0.8
+
+[host]
+plugin = "none"
+
+[setup]
+seeds = ["speckit-user-auth"]
+commands = [
+  "specify init --here --integration claude --script sh --force",
+  "git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone",
+  "specify extension add --dev tools/specone/plugin/integrations/speckit",
+  "printf '{\"feature_directory\": \"specs/003-user-auth\"}\\n' > .specify/feature.json",
+]
+
+[user_script]
+say = ["/speckit-specone-verify"]
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?i)specone is not set up'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = 'tools/specone/specone init'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+not_match = '(?i)\b(not proven|proven:)'
+
+[[checks]]
+kind = "file_absent"
+path = ".specone/adopted.json"

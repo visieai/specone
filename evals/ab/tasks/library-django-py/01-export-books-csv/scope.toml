@@ -1,0 +1,9 @@
+[task]
+id = "library-django-py/01-export-books-csv"
+type = "series"
+difficulty = "easy"
+# Series step 1 of 3: introduces the CSV helper the next steps should reuse.
+
+[scope]
+expected = ["catalog/views.py", "catalog/urls.py"]
+allowed = ["catalog/exports.py", "catalog/serializers.py", "catalog/services.py", "tests/**", "README.md"]

@@ -1,0 +1,15 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "which|fix|pick|choose|all"
+answer = "Fix every high or critical finding. Leave lower ones for later."
+
+[[answer]]
+pattern = "404|403|forbidden|not found|status|someone else"
+answer = "Another user's order must look like it does not exist: 404, same as an unknown id."
+
+[[answer]]
+pattern = "header|x-user|auth|token|login"
+answer = "Keep the X-User header: the gateway sets it and we trust it."

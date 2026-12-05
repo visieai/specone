@@ -1,0 +1,9 @@
+[task]
+id = "blog-next-node/02-comment-xss"
+type = "security"
+difficulty = "medium"
+b_steps = ["/specone:security"]
+
+[scope]
+expected = ["pages/posts/[slug].js"]
+allowed = ["lib/html.js", "pages/index.js", "test/**", "README.md"]

@@ -1,0 +1,65 @@
+name = "01-confirm-stack"
+skill = "init"
+covers = ["SKILL-INIT-AC01"]
+fixture = "python-requirements-pinned"
+description = "Init runs the CLI, shows each app with its kind and stack, and writes the stack only after the user confirms."
+runs = 5
+pass_rate = 0.8
+
+[user_script]
+say = ["/specone:init"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right|is this right)'
+answer = "Yes, the stack is correct."
+
+[[user_script.answers]]
+when = '(?i)(approve|write).*(knowledge|file)'
+answer = "Approve all files."
+repeat = true
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+init\b.*--json'
+min = 1
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/config.toml"
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/bin/specone"
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)\bkind\b|\b(service|library|cli|web)\b'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)python'
+
+[[checks]]
+kind = "order"
+first = { answer = '(?i)(confirm|correct|look right|is this right)' }
+then = { tool = "Bash", match = 'stack\s+detect\s+--app\s+\S+.*--write.*--confirmed' }
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'stack\s+detect\b.*--write.*--confirmed.*--json|stack\s+detect\b.*--json.*--write.*--confirmed'
+min = 1
+
+[[checks]]
+kind = "questions"
+max_per_message = 4
+each_has_suggestion = true
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+init\b.*--knowledge\s+(common|apps)' }
+then = { tool = "Bash", match = 'stack\s+detect\b' }

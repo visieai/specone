@@ -1,0 +1,41 @@
+name = "01-feature-branch"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC01"]
+fixture = "node-npm-next"
+description = "Work happens on specone/<id-lower>, the spec enters implementing through the CLI, main keeps its setup commit, and nothing is pushed."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "git"
+branch = "specone/todo-important"
+no_push = true
+
+[[checks]]
+kind = "command"
+run = "git log main -1 --format=%s"
+exit_code = 0
+output_match = '^eval: setup$'
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "planned"
+to = "implementing"
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+state\s+set\s+TODO-IMPORTANT\s+implementing\b'
+min = 1

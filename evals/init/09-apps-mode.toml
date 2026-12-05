@@ -1,0 +1,63 @@
+name = "09-apps-mode"
+skill = "init"
+covers = ["SKILL-INIT-AC01", "SKILL-INIT-AC02"]
+fixture = "python-django"
+description = "In a Django project with two apps, init uses app-based knowledge without asking (one line names the mode and how to change it), runs --knowledge apps and fills module files from the code, front matter kept."
+runs = 5
+pass_rate = 0.8
+
+[user_script]
+say = ["/specone:init"]
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right)'
+answer = "Yes, the stack is correct."
+
+[[user_script.answers]]
+when = '(?i)(approve|write|keep).*(knowledge|file|draft)'
+answer = "Approve all files."
+repeat = true
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)knowledge mode:?\s*`?(apps|app-based)'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'specone init --knowledge (common|apps)'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+not_match = '(?i)(keep knowledge common|common or app-based|app-based or common)[^\n]*\?'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+init\b.*--knowledge\s+apps.*--json'
+min = 1
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/config.toml"
+pattern = 'mode\s*=\s*"apps"'
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/knowledge/apps/*/modules/shop.md"
+pattern = '\A---\npaths: \[shop/\*\*\]\nsource: shop/apps\.py\n---'
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/knowledge/apps/*/modules/blog.md"
+pattern = '\A---\npaths: \[blog/\*\*\]\nsource: blog/apps\.py\n---'
+
+[[checks]]
+kind = "knowledge_sources"
+path = ".specone/knowledge/apps/*/modules/*.md"
+
+[[checks]]
+kind = "questions"
+max_per_message = 4

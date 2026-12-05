@@ -1,0 +1,726 @@
+"""Tests for `scripts/dist.py`, the slim `dist` branch builder (D0029).
+
+Spec: INSTALL-ANY-TOOL-AC04 (`make dist`, the slim dist branch; retagged from
+AC01 on 2026-12-01, PLUGIN-BASE design Q1), INSTALL-ANY-TOOL-AC05 and AC01
+(specone pulled into a repo as a git submodule on the `dist` branch), CLI-INIT-AC05
+(the launcher it writes). Every git test
+runs in a temporary repository with a throwaway identity; the specone
+repository itself is never touched. `scripts/dist.py` is loaded by file
+path, so a missing script fails only these tests.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import re
+import shutil
+import stat
+import tempfile
+import unittest
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+from unittest import mock
+
+from specone import __version__
+from tests.git_support import REPO, commit_all, copy_specone, git, git_env, path_env
+from tests.git_support import run as run_cmd
+
+DIST_SCRIPT = REPO / "scripts" / "dist.py"
+FIRST_COMMIT_HINT = 'git add -A && git commit -m "chore: first commit"'
+
+
+def dist_module() -> Any:
+    """Loads `scripts/dist.py` by path.
+
+    Returns:
+        The module (typed `Any` so the tests type-check before it exists).
+    """
+    spec = importlib.util.spec_from_file_location("specone_dist_script", DIST_SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@contextlib.contextmanager
+def git_environment(**extra: str) -> Iterator[None]:
+    """Applies `git_env()` to `os.environ` for in-process `dist.main` calls.
+
+    Args:
+        **extra: More variables to set.
+
+    Yields:
+        Nothing; the old environment is restored afterwards.
+    """
+    with mock.patch.dict(os.environ, git_env(extra), clear=True):
+        yield
+
+
+def run_dist(repo: Path, **extra: str) -> tuple[int, str]:
+    """Runs `dist.main(["--repo", repo])` in-process.
+
+    Args:
+        repo: The repository to build from.
+        **extra: More environment variables.
+
+    Returns:
+        The exit code and stdout + stderr.
+    """
+    dist = dist_module()
+    out = io.StringIO()
+    with (
+        git_environment(**extra),
+        contextlib.redirect_stdout(out),
+        contextlib.redirect_stderr(out),
+    ):
+        code = dist.main(["--repo", str(repo)])
+    return int(code), out.getvalue()
+
+
+def tree_files(folder: Path) -> dict[str, int]:
+    """Lists files below a folder with their permission bits.
+
+    Args:
+        folder: The folder.
+
+    Returns:
+        POSIX relative path to `st_mode & 0o777`.
+    """
+    return {
+        p.relative_to(folder).as_posix(): stat.S_IMODE(p.stat().st_mode)
+        for p in sorted(folder.rglob("*"))
+        if p.is_file()
+    }
+
+
+def ls_tree(repo: Path, ref: str) -> dict[str, str]:
+    """Lists the files of a commit with their git modes.
+
+    Args:
+        repo: The repository.
+        ref: A commit or branch.
+
+    Returns:
+        Path to git mode (for example `100755`).
+    """
+    out = git(repo, "ls-tree", "-r", "--full-tree", ref)
+    entries: dict[str, str] = {}
+    for line in out.splitlines():
+        meta, path = line.split("\t", 1)
+        entries[path] = meta.split()[0]
+    return entries
+
+
+class DistTestCase(unittest.TestCase):
+    """Builds a scratch specone repository with the real source files."""
+
+    def tmp(self) -> Path:
+        """Creates a temporary folder removed after the test.
+
+        Returns:
+            The resolved folder.
+        """
+        return Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+
+    def specone_repo(self, *, commit: bool) -> Path:
+        """Writes a scratch specone repo with dev files that must stay out of `dist`.
+
+        Args:
+            commit: Whether to make a first commit.
+
+        Returns:
+            The repository root.
+        """
+        repo = copy_specone(self.tmp() / "specone", with_tests=True)
+        for rel in ("docs/a.md", "specs/x/spec.md", "evals/e.toml", ".github/ci.yml"):
+            (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+            (repo / rel).write_text("dev\n", encoding="utf-8")
+        (repo / "Makefile").write_text("all:\n", encoding="utf-8")
+        (repo / "CLAUDE.md").write_text("dev\n", encoding="utf-8")
+        (repo / ".gitignore").write_text("/build/\n__pycache__/\n*.pyc\n", encoding="utf-8")
+        cache = repo / "plugin" / "cli" / "src" / "specone" / "__pycache__"
+        cache.mkdir(exist_ok=True)
+        (cache / "x.pyc").write_bytes(b"\0")
+        git(repo, "init", "-q")
+        if commit:
+            commit_all(repo, "main")
+        return repo
+
+
+class DistFileRuleTest(unittest.TestCase):
+    """INSTALL-ANY-TOOL-AC04: which files go into `dist`."""
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_file_rule(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: allowlist in, dev files out.
+        dist = dist_module()
+        inside = (
+            "specone",
+            "LICENSE",
+            "README.md",
+            ".claude-plugin/marketplace.json",
+            "plugin/.claude-plugin/plugin.json",
+            "plugin/cli/bin/specone",
+            "plugin/cli/src/specone/cli.py",
+            "plugin/cli/pyproject.toml",
+            "plugin/skills/status/SKILL.md",
+            "plugin/templates/AGENTS.md",
+        )
+        outside = (
+            "plugin/cli/tests/test_x.py",
+            "plugin/cli/ARCHITECTURE.md",
+            "plugin/cli/src/specone/__pycache__/cli.cpython-312.pyc",
+            "plugin/cli/src/specone/cli.pyc",
+            "docs/PROGRESS.md",
+            "specs/features/a/spec.md",
+            "evals/README.md",
+            ".github/workflows/ci.yml",
+            "Makefile",
+            "CLAUDE.md",
+            "scripts/dist.py",
+            ".claude-plugin/other.json",
+            "specone-other",
+            "pluginx/a",
+        )
+        for path in inside:
+            with self.subTest(path=path):
+                self.assertTrue(dist.in_dist(path))
+        for path in outside:
+            with self.subTest(path=path):
+                self.assertFalse(dist.in_dist(path))
+
+
+class DistIntegrationsTest(unittest.TestCase):
+    """HOST-SPECKIT-AC01: the Spec Kit extension ships on the `dist` branch."""
+
+    def test_HOST_SPECKIT_AC01_dist_ships_speckit_integration(self) -> None:
+        # HOST-SPECKIT-AC01: `specify extension add --dev tools/specone/plugin/integrations/speckit`
+        # needs the folder on `dist`; the allowlist keeps every file of it.
+        dist = dist_module()
+        folder = REPO / "plugin" / "integrations" / "speckit"
+        files = sorted(p.relative_to(REPO).as_posix() for p in folder.rglob("*") if p.is_file())
+        self.assertIn("plugin/integrations/speckit/extension.yml", files)
+        self.assertIn("plugin/integrations/speckit/commands/verify.md", files)
+        for path in files:
+            with self.subTest(path=path):
+                self.assertTrue(dist.in_dist(path))
+
+
+class DistWithoutCommitTest(DistTestCase):
+    """INSTALL-ANY-TOOL-AC04: `make dist` before the first commit."""
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_refused_without_commit(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: exit 1 with the exact commit command; build/dist/
+        # holds the slim tree; no dist ref; git status unchanged.
+        repo = self.specone_repo(commit=False)
+        before = git(repo, "status", "--porcelain", "--untracked-files=all")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 1, out)
+        self.assertIn("no commit", out)
+        self.assertIn(FIRST_COMMIT_HINT, out)
+        self.assertIn("build/dist/", out)
+        files = tree_files(repo / "build" / "dist")
+        self.assertIn("plugin/cli/bin/specone", files)
+        self.assertIn(".claude-plugin/marketplace.json", files)
+        self.assertFalse([p for p in files if p.startswith(("docs/", "plugin/cli/tests/"))])
+        self.assertFalse([p for p in files if p.endswith(".pyc")])
+        self.assertNotIn("Makefile", files)
+        self.assertEqual(files["specone"], 0o755)
+        self.assertEqual(files["plugin/cli/bin/specone"], 0o755)
+        refs = git(repo, "for-each-ref", "--format=%(refname)")
+        self.assertNotIn("refs/heads/dist", refs)
+        after = git(repo, "status", "--porcelain", "--untracked-files=all")
+        self.assertEqual(before, after)
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_outside_git_exits_2(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: outside a git repository it is a setup error.
+        folder = self.tmp()
+        code, out = run_dist(folder, GIT_CEILING_DIRECTORIES=str(folder.parent))
+        self.assertEqual(code, 2, out)
+        self.assertIn("not a git repository", out)
+        self.assertFalse((folder / "build").exists())
+
+
+class DistWithCommitTest(DistTestCase):
+    """INSTALL-ANY-TOOL-AC04: the `dist` branch from `HEAD`."""
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_branch_from_head_names_source(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: the dist tree is exactly the filtered HEAD tree with
+        # modes kept, and the message names the source commit.
+        dist = dist_module()
+        repo = self.specone_repo(commit=True)
+        head = git(repo, "rev-parse", "HEAD")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 0, out)
+        self.assertIn("created", out)
+        self.assertIn("git push", out)
+        tree = ls_tree(repo, "dist")
+        want = {p: m for p, m in ls_tree(repo, "HEAD").items() if dist.in_dist(p)}
+        self.assertEqual(tree, want)
+        self.assertEqual(tree["specone"], "100755")
+        self.assertEqual(tree["plugin/cli/bin/specone"], "100755")
+        message = git(repo, "log", "-1", "--format=%B", "dist")
+        self.assertIn(f"Source-Commit: {head}", message)
+        self.assertIn(f"dist: build from main {head[:12]}", message)
+        self.assertEqual(set(tree_files(repo / "build" / "dist")), set(tree))
+        self.assertEqual(tree_files(repo / "build" / "dist")["plugin/cli/bin/specone"], 0o755)
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_rerun_unchanged_then_updated(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: same tree, no commit; new main commit, child commit.
+        repo = self.specone_repo(commit=True)
+        self.assertEqual(run_dist(repo)[0], 0)
+        first = git(repo, "rev-parse", "dist")
+        source = git(repo, "rev-parse", "HEAD")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 0, out)
+        self.assertIn("unchanged", out)
+        self.assertEqual(git(repo, "rev-parse", "dist"), first)
+        (repo / "docs" / "a.md").write_text("only docs changed\n", encoding="utf-8")
+        newer = commit_all(repo, "docs")
+        code, out = run_dist(repo)
+        self.assertIn("unchanged", out)
+        # The tip still holds the tree of the older source commit, so say that one.
+        self.assertIn(f"from {source[:12]}", out)
+        self.assertNotIn(newer[:12], out)
+        self.assertEqual(git(repo, "rev-parse", "dist"), first)
+        (repo / "README.md").write_text("new readme\n", encoding="utf-8")
+        head = commit_all(repo, "readme")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 0, out)
+        self.assertIn("updated", out)
+        self.assertEqual(git(repo, "rev-parse", "dist^"), first)
+        self.assertIn(f"Source-Commit: {head}", git(repo, "log", "-1", "--format=%B", "dist"))
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_never_touches_worktree_index_or_head(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: uncommitted edits stay out of dist; HEAD, the index,
+        # the working tree and the remotes are unchanged.
+        repo = self.specone_repo(commit=True)
+        (repo / "README.md").write_text("uncommitted\n", encoding="utf-8")
+        (repo / "plugin" / "new-untracked.md").write_text("x\n", encoding="utf-8")
+        git(repo, "add", "README.md")
+        state = (
+            git(repo, "rev-parse", "HEAD"),
+            git(repo, "symbolic-ref", "HEAD"),
+            git(repo, "diff", "--cached"),
+            git(repo, "status", "--porcelain", "--untracked-files=all"),
+            git(repo, "remote"),
+        )
+        code, out = run_dist(repo)
+        self.assertEqual(code, 0, out)
+        after = (
+            git(repo, "rev-parse", "HEAD"),
+            git(repo, "symbolic-ref", "HEAD"),
+            git(repo, "diff", "--cached"),
+            git(repo, "status", "--porcelain", "--untracked-files=all"),
+            git(repo, "remote"),
+        )
+        self.assertEqual(state, after)
+        readme = git(repo, "show", "dist:README.md")
+        self.assertNotIn("uncommitted", readme)
+        self.assertNotIn("plugin/new-untracked.md", ls_tree(repo, "dist"))
+        self.assertNotIn("uncommitted", (repo / "build/dist/README.md").read_text("utf-8"))
+
+    def test_INSTALL_ANY_TOOL_AC04_hand_made_dist_branch_refused(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: a dist branch without the trailer is never replaced.
+        repo = self.specone_repo(commit=True)
+        git(repo, "branch", "dist")
+        tip = git(repo, "rev-parse", "dist")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 1, out)
+        self.assertIn("Source-Commit", out)
+        self.assertEqual(git(repo, "rev-parse", "dist"), tip)
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_without_identity_reports_git_error(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: a git failure becomes one message and exit 1.
+        repo = self.specone_repo(commit=True)
+        dist = dist_module()
+        out = io.StringIO()
+        env = {k: v for k, v in git_env().items() if not k.startswith(("GIT_AUTHOR", "GIT_COMM"))}
+        env.update(GIT_CONFIG_COUNT="3", GIT_CONFIG_KEY_2="user.useConfigOnly")
+        env["GIT_CONFIG_VALUE_2"] = "true"
+        with (
+            mock.patch.dict(os.environ, env, clear=True),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(out),
+        ):
+            code = dist.main(["--repo", str(repo)])
+        self.assertEqual(code, 1, out.getvalue())
+        self.assertIn("git commit-tree", out.getvalue())
+        self.assertNotIn("refs/heads/dist", git(repo, "for-each-ref", "--format=%(refname)"))
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_out_dir_must_stay_in_build(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: the builder deletes only inside the repo's build/.
+        dist = dist_module()
+        repo = self.specone_repo(commit=False)
+        with self.assertRaises(dist.DistError):
+            dist.write_tree(repo, [], repo / "docs", None)
+        self.assertTrue((repo / "docs" / "a.md").is_file())
+
+    def test_INSTALL_ANY_TOOL_AC05_dist_submodule_runs_init(self) -> None:
+        # INSTALL-ANY-TOOL-AC05, AC01, CLI-INIT-AC05: the dist branch added with -b dist at
+        # tools/specone runs init and writes a relative launcher that survives a clone.
+        repo = self.specone_repo(commit=True)
+        self.assertEqual(run_dist(repo)[0], 0)
+        tmp = self.tmp()
+        env = path_env(tmp)
+        project = tmp / "app"
+        project.mkdir()
+        (project / "app.py").write_text("print('hi')\n", encoding="utf-8")
+        git(project, "init", "-q")
+        commit_all(project, "app")
+        git(project, "submodule", "add", "-q", "-b", "dist", str(repo), "tools/specone")
+        self.assertFalse((project / "tools/specone/docs").exists())
+        self.assertFalse((project / "tools/specone/plugin/cli/tests").exists())
+        code, out = run_cmd(["tools/specone/specone", "init", "--json"], project, env)
+        self.assertEqual(code, 0, out)
+        launcher = json.loads(out)["launcher"]
+        self.assertEqual(launcher["mode"], "relative")
+        self.assertEqual(launcher["target"], "../../tools/specone/plugin/cli/bin/specone")
+        commit_all(project, "specone")
+        clone = tmp / "clone"
+        git(tmp, "clone", "-q", "--recursive", str(project), str(clone))
+        code, out = run_cmd([str(clone / ".specone/bin/specone"), "--version"], tmp, env)
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"specone {__version__}", out)
+        shutil.rmtree(clone)
+
+
+def run_dist_args(*argv: str) -> tuple[int, str]:
+    """Runs `dist.main(argv)` in-process.
+
+    Args:
+        *argv: The arguments.
+
+    Returns:
+        The exit code and stdout + stderr.
+    """
+    dist = dist_module()
+    out = io.StringIO()
+    with git_environment(), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        code = dist.main(list(argv))
+    return int(code), out.getvalue()
+
+
+PORTABLE = "plugin/cli/src/specone/templates/skills"
+
+
+class PortableSkillsSyncTest(DistTestCase):
+    """INSTALL-ANY-TOOL-AC02, AC04: `make skills` and the stale check in `make dist`."""
+
+    def test_INSTALL_ANY_TOOL_AC02_skills_check_and_regenerate(self) -> None:
+        # INSTALL-ANY-TOOL-AC02: `skills --check` passes on a fresh tree, fails and
+        # names the skill after an edit, and `skills` writes the render again.
+        repo = self.specone_repo(commit=False)
+        self.assertEqual(run_dist_args("skills", "--check", "--repo", str(repo))[0], 0)
+        skill = repo / "plugin" / "skills" / "status" / "SKILL.md"
+        skill.write_text(skill.read_text(encoding="utf-8") + "\nmore\n", encoding="utf-8")
+        (repo / PORTABLE / "specone-gone").mkdir()
+        (repo / PORTABLE / "specone-gone" / "SKILL.md").write_text("x\n", encoding="utf-8")
+        code, out = run_dist_args("skills", "--check", "--repo", str(repo))
+        self.assertEqual(code, 1, out)
+        self.assertIn("specone-status", out)
+        self.assertIn("specone-gone", out)
+        self.assertIn("make skills", out)
+        code, out = run_dist_args("skills", "--repo", str(repo))
+        self.assertEqual(code, 0, out)
+        self.assertFalse((repo / PORTABLE / "specone-gone").exists())
+        text = (repo / PORTABLE / "specone-status" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(text.endswith("\nmore\n"))
+        self.assertIn("name: specone-status\n", text)
+        self.assertEqual(run_dist_args("skills", "--check", "--repo", str(repo))[0], 0)
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_refused_when_portable_skills_stale(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: a commit whose portable skills differ from
+        # plugin/skills makes no dist branch and names `make skills`.
+        repo = self.specone_repo(commit=False)
+        skill = repo / "plugin" / "skills" / "help" / "SKILL.md"
+        skill.write_text(skill.read_text(encoding="utf-8") + "\nedited\n", encoding="utf-8")
+        commit_all(repo, "main")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 1, out)
+        self.assertIn("specone-help", out)
+        self.assertIn("make skills", out)
+        self.assertNotIn("refs/heads/dist", git(repo, "for-each-ref", "--format=%(refname)"))
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_ships_portable_skills(self) -> None:
+        # INSTALL-ANY-TOOL-AC04, INSTALL-ANY-TOOL-AC02: the dist branch carries the
+        # portable skills the links point at.
+        repo = self.specone_repo(commit=True)
+        self.assertEqual(run_dist(repo)[0], 0)
+        files = ls_tree(repo, "dist")
+        self.assertIn(f"{PORTABLE}/specone-spec/SKILL.md", files)
+        self.assertIn("plugin/skills/spec/SKILL.md", files)
+
+
+class DistReviewFixesTest(DistTestCase):
+    """INSTALL-ANY-TOOL-AC04/AC02: fixes from the Step 1.4 reviews."""
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_refuses_committed_symlink(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: a symlink in the dist selection is refused with one
+        # line naming it (no traceback), and no dist branch is made.
+        repo = self.specone_repo(commit=False)
+        (repo / "plugin" / "hosts").symlink_to("/etc/hosts")
+        (repo / "plugin" / "inside").symlink_to("README.md")
+        commit_all(repo, "main")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 1, out)
+        self.assertIn("refusing symlink", out)
+        self.assertIn("plugin/hosts", out)
+        self.assertIn("plugin/inside", out)
+        self.assertNotIn("Traceback", out)
+        self.assertNotIn("refs/heads/dist", git(repo, "for-each-ref", "--format=%(refname)"))
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_preview_refuses_symlink(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: without a commit the preview refuses a symlink too.
+        repo = self.specone_repo(commit=False)
+        (repo / "plugin" / "hosts").symlink_to("/etc/hosts")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 1, out)
+        self.assertIn("refusing symlink", out)
+        self.assertIn("plugin/hosts", out)
+
+    def test_INSTALL_ANY_TOOL_AC02_skills_refuses_symlinked_file(self) -> None:
+        # INSTALL-ANY-TOOL-AC02: `make skills` never follows a symlink in a skill (its
+        # target could be a secret): exit 1 naming the file, nothing is written.
+        repo = self.specone_repo(commit=False)
+        (repo / "fake.env").write_text("SECRET=1\n", encoding="utf-8")
+        (repo / "plugin" / "skills" / "spec" / "notes.md").symlink_to("../../../fake.env")
+        before = sorted(p.as_posix() for p in (repo / PORTABLE).rglob("*"))
+        for args in (("skills",), ("skills", "--check")):
+            with self.subTest(args=args):
+                code, out = run_dist_args(*args, "--repo", str(repo))
+                self.assertEqual(code, 1, out)
+                self.assertIn("plugin/skills/spec/notes.md", out)
+                self.assertNotIn("SECRET", out)
+        self.assertEqual(sorted(p.as_posix() for p in (repo / PORTABLE).rglob("*")), before)
+        self.assertFalse((repo / PORTABLE / "specone-spec" / "notes.md").exists())
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_message_names_branch_and_dirty_files(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: the commit message names the current branch, and
+        # uncommitted changes to shipped files are listed as not included.
+        repo = self.specone_repo(commit=False)
+        git(repo, "checkout", "-q", "-b", "release")
+        head = commit_all(repo, "main")
+        (repo / "LICENSE").write_text("changed\n", encoding="utf-8")
+        (repo / "docs" / "a.md").write_text("changed\n", encoding="utf-8")
+        code, out = run_dist(repo)
+        self.assertEqual(code, 0, out)
+        message = git(repo, "log", "-1", "--format=%B", "dist")
+        self.assertIn(f"dist: build from release {head[:12]}", message)
+        self.assertIn("not in dist", out)
+        self.assertIn("LICENSE", out)
+        self.assertNotIn("docs/a.md", out)
+
+    def test_INSTALL_ANY_TOOL_AC04_dist_readme_has_no_dead_links(self) -> None:
+        # INSTALL-ANY-TOOL-AC04: README files on dist keep only links to files that
+        # ship; maintainer-only blocks (`dist:skip`) are left out.
+        dist = dist_module()
+        repo = self.specone_repo(commit=False)
+        (repo / "README.md").write_text(
+            "# specone\n\nSee [use cases](docs/USE_CASES.md#x), [license](LICENSE), "
+            "[web](https://example.com) and [top](#install).\n"
+            "<!-- dist:skip -->\nMaintainers run make dist.\n<!-- /dist:skip -->\nEnd.\n",
+            encoding="utf-8",
+        )
+        (repo / "plugin" / "README.md").write_text(
+            "See [D0028](../docs/decisions/0028.md) and [README](../README.md#install).\n",
+            encoding="utf-8",
+        )
+        commit_all(repo, "main")
+        self.assertEqual(run_dist(repo)[0], 0)
+        readme = git(repo, "show", "dist:README.md")
+        self.assertIn("See use cases, [license](LICENSE), [web](https://example.com)", readme)
+        self.assertIn("[top](#install)", readme)
+        self.assertNotIn("Maintainers", readme)
+        self.assertNotIn("dist:skip", readme)
+        self.assertIn("End.", readme)
+        plugin_readme = git(repo, "show", "dist:plugin/README.md")
+        self.assertIn("See D0028 and [README](../README.md#install).", plugin_readme)
+        self.assertEqual(
+            (repo / "build" / "dist" / "README.md").read_text(encoding="utf-8"), readme + "\n"
+        )
+        self.assertEqual(dist.dist_markdown("README.md", b"[a](b.md)\n", {"b.md"}), b"[a](b.md)\n")
+
+    def test_INSTALL_ANY_TOOL_AC02_dist_ships_skill_references(self) -> None:
+        # INSTALL-ANY-TOOL-AC02: the portable skills on dist carry the agent and
+        # template files they name, in their own `references/` folder.
+        repo = self.specone_repo(commit=True)
+        self.assertEqual(run_dist(repo)[0], 0)
+        files = ls_tree(repo, "dist")
+        self.assertIn(f"{PORTABLE}/specone-init/references/knowledge-curator.md", files)
+        self.assertIn(f"{PORTABLE}/specone-spec/references/product-owner.md", files)
+        agent = repo / "plugin" / "agents" / "knowledge-curator.md"
+        agent.write_text(agent.read_text(encoding="utf-8") + "\nedited\n", encoding="utf-8")
+        code, out = run_dist_args("skills", "--check", "--repo", str(repo))
+        self.assertEqual(code, 1, out)
+        self.assertIn("specone-init", out)
+
+
+WORKFLOWS = REPO / ".github" / "workflows"
+PIN_RE = re.compile(r"^\s*-?\s*uses:\s*([\w.-]+/[\w./-]+)@(\S+)(.*)$", re.MULTILINE)
+CHANGELOG = """# Changelog
+
+## [Unreleased]
+
+- next thing
+
+## [0.2.0] - 2027-01-10
+
+### Added
+
+- two
+
+## [0.1.0] - 2026-12-02
+
+- one
+
+[0.1.0]: https://example.test/v0.1.0
+"""
+
+
+def yaml_shape(text: str) -> dict[str, list[str]]:
+    """Reads the plain block-style YAML this repository writes, line by line.
+
+    No YAML library (no new dependency): it checks the shape a parser needs
+    (no tabs, two-space indents) and returns the top-level keys and the step
+    names in order.
+
+    Args:
+        text: The workflow file.
+
+    Returns:
+        `{"keys": [...], "steps": [...]}`.
+
+    Raises:
+        AssertionError: When a line has a tab or an odd indent.
+    """
+    keys: list[str] = []
+    steps: list[str] = []
+    block = -1
+    for number, line in enumerate(text.splitlines(), 1):
+        assert "\t" not in line, f"line {number}: tab"
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        if block >= 0 and indent > block:
+            continue  # inside a `run: |` block scalar
+        block = -1
+        assert indent % 2 == 0, f"line {number}: odd indent"
+        if indent == 0:
+            keys.append(line.split(":", 1)[0])
+        name = re.match(r"^\s*- name:\s*(.+)$", line)
+        if name:
+            steps.append(name.group(1).strip())
+        if re.search(r":\s*[|>][-+]?\s*$", line):
+            block = indent
+    return {"keys": keys, "steps": steps}
+
+
+class ReleaseNotesTest(unittest.TestCase):
+    """INSTALL-ANY-TOOL-AC04 (owner plan 2026-12-02, PROGRESS F.3): release notes."""
+
+    def notes(self, *argv: str, text: str = CHANGELOG) -> tuple[int, str]:
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (folder / "CHANGELOG.md").write_text(text, encoding="utf-8")
+        return run_dist_args("notes", *argv, "--repo", str(folder))
+
+    def test_INSTALL_ANY_TOOL_AC04_release_notes_are_the_version_section(self) -> None:
+        code, out = self.notes("--version", "0.2.0")
+        self.assertEqual((code, out), (0, "### Added\n\n- two\n"))
+        code, out = self.notes("--version", "v0.1.0")
+        self.assertEqual((code, out), (0, "- one\n"))
+        plain = CHANGELOG.replace("## [0.1.0] - 2026-12-02", "## 0.1.0")
+        self.assertEqual(self.notes("--version", "0.1.0", text=plain), (0, "- one\n"))
+        self.assertEqual(
+            self.notes("--version", "3.0.0", text="## 3.0.0\n- last\n"), (0, "- last\n")
+        )
+
+    def test_INSTALL_ANY_TOOL_AC04_release_notes_missing_or_empty_section_fails(self) -> None:
+        code, out = self.notes("--version", "9.9.9")
+        self.assertEqual(code, 1)
+        self.assertIn("no section for 9.9.9", out)
+        code, out = self.notes("--version", "1.0.0", text="## [1.0.0]\n\n## [0.9.0]\n- x\n")
+        self.assertEqual(code, 1)
+        self.assertIn("empty", out)
+        self.assertEqual(run_dist_args("notes", "--repo", "/nonexistent-specone")[0], 2)
+
+    def test_INSTALL_ANY_TOOL_AC04_repo_changelog_has_an_unreleased_or_version_section(
+        self,
+    ) -> None:
+        text = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertRegex(text, r"(?m)^## \[(Unreleased|\d+\.\d+\.\d+)\]")
+
+
+class ReleaseWorkflowTest(unittest.TestCase):
+    """INSTALL-ANY-TOOL-AC04 (owner plan 2026-12-02, PROGRESS F.3): release on `v*` tags."""
+
+    def test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps(self) -> None:
+        text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        shape = yaml_shape(text)
+        self.assertEqual(shape["keys"], ["name", "on", "permissions", "concurrency", "jobs"])
+        self.assertRegex(text, r"(?m)^  push:\n    tags: \[\"v\*\"\]$")
+        self.assertRegex(text, r"(?m)^permissions:\n  contents: read$")
+        want = [
+            "Tag matches the version",
+            "Install dev tools",
+            "make check",
+            "Release notes from CHANGELOG.md",
+            "make dist",
+            "Push the dist branch",
+            "Create the GitHub Release",
+        ]
+        self.assertEqual(shape["steps"], want)
+        for needle in (
+            "make check BIN=",
+            "scripts/dist.py notes",
+            "make dist",
+            "push origin dist",
+            "gh release create",
+            "--notes-file",
+            "--verify-tag",
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        order = [text.index(n) for n in ("make check BIN=", "make dist", "gh release create")]
+        self.assertEqual(order, sorted(order))
+        # Tag text reaches scripts through env only, never `${{ }}` inside `run:`.
+        for line in text.splitlines():
+            if "github.ref_name" in line:
+                self.assertRegex(line, r"^\s+[A-Z_]+: \$\{\{ github\.ref_name \}\}$")
+
+    def test_INSTALL_ANY_TOOL_AC04_workflow_actions_pinned_to_full_shas(self) -> None:
+        ci_pins: dict[str, str] = {}
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            for name, ref, comment in PIN_RE.findall(path.read_text(encoding="utf-8")):
+                with self.subTest(file=path.name, action=name):
+                    self.assertRegex(ref, r"^[0-9a-f]{40}$")
+                    self.assertRegex(comment, r"^ # v\d+\.\d+\.\d+$")
+                    self.assertEqual(ci_pins.setdefault(name, ref), ref)
+        self.assertIn("actions/checkout", ci_pins)
+
+    def test_INSTALL_ANY_TOOL_AC01_ci_runs_on_push_and_pr_to_main(self) -> None:
+        text = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+        yaml_shape(text)
+        self.assertRegex(
+            text,
+            r"(?m)^on:\n  push:\n    branches: \[main\]\n  pull_request:\n"
+            r"    branches: \[main\]$",
+        )
+        for job in ("check", "mass"):
+            with self.subTest(job=job):
+                self.assertRegex(text, rf"(?m)^  {job}:$")
+        self.assertNotIn("windows-latest", text)
+
+    def test_INSTALL_ANY_TOOL_AC04_dependabot_watches_github_actions_only(self) -> None:
+        text = (REPO / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+        yaml_shape(text)
+        self.assertEqual(re.findall(r"package-ecosystem:\s*(\S+)", text), ["github-actions"])
+        self.assertIn('directories: ["/", "/review"]', text)
+
+
+if __name__ == "__main__":
+    unittest.main()

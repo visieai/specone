@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.superpowers/1",
+  "description": "Output of `specone superpowers newest --json` and `specone superpowers hook --json` (HOST-SUPERPOWERS-AC01 to AC03). `plan`: for newest, the root-relative newest plan in docs/superpowers/plans/ or null; for hook, the absolute plan path the input wrote or null. `context`: for hook, the additionalContext text or null (no output); null for newest.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.superpowers/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "action": {
+      "enum": [
+        "hook",
+        "newest"
+      ]
+    },
+    "plan": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "context": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "action",
+    "plan",
+    "context"
+  ],
+  "additionalProperties": false
+}

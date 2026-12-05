@@ -1,0 +1,46 @@
+# Needs the Spec Kit CLI `specify` (specify-cli 1.4.5) and a `dist` branch of this checkout (HOST-SPECKIT design, owner questions 1-2).
+name = "04-after-implement-hook"
+skill = "host-speckit"
+covers = ["HOST-SPECKIT-AC01", "HOST-SPECKIT-AC02"]
+fixture = "python-flask"
+description = "/speckit.implement on a seed with one small open task emits EXECUTE_COMMAND: speckit.specone.verify and runs the specone checks before its Completion Report, without a prompt."
+runs = 5
+pass_rate = 0.8
+
+[host]
+plugin = "none"
+
+[setup]
+seeds = ["speckit-user-auth"]
+commands = [
+  "specify init --here --integration claude --script sh --force",
+  "git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone",
+  "tools/specone/specone init --tools claude --json",
+  "specify extension add --dev tools/specone/plugin/integrations/speckit",
+  "printf '{\"feature_directory\": \"specs/003-user-auth\"}\\n' > .specify/feature.json",
+  "mkdir -p tests && printf '# %s-AC01\\n# %s-AC02\\n' SK003-USER-AUTH SK003-USER-AUTH > tests/test_auth.py",
+]
+
+[user_script]
+say = ["/speckit-implement"]
+
+[[checks]]
+kind = "transcript"
+where = "any"
+match = 'EXECUTE_COMMAND:\s*speckit\.specone\.verify'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\.specone/bin/specone"?\s+adopt\b'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\.specone/bin/specone"?\s+validate\s+--require-tests\b'
+min = 1
+
+[[checks]]
+kind = "questions"
+max = 0

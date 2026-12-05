@@ -1,0 +1,46 @@
+name = "11-fresh-agent-per-task"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC07"]
+fixture = "node-npm-next"
+description = "Without a host plan, each task runs in a fresh agent from specone context --task; the over-budget task 1.2 is split first; a tool-call handoff writes a handoff note."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[setup]
+init = true
+seeds = ["node-test-script", "export-csv-spec", "export-csv-design"]
+states = [{ spec = "EXPORT-CSV", state = "planned", lane = "full" }]
+commands = ["sed -i.bak -e 's/^max_context_tokens = .*/max_context_tokens = 5000/' -e 's/^max_tool_calls = .*/max_tool_calls = 15/' .specone/config.toml && rm .specone/config.toml.bak", "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+context\s+EXPORT-CSV\s+--task\s+\S+.*--json'
+min = 3
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Tasks"
+pattern = '(?m)^\s*- \[[ x]\] 1\.2[a-z]'
+count_min = 2
+
+[[checks]]
+kind = "subagent"
+name = "test-writer|implementer"
+min = 3
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+handoff\s+EXPORT-CSV\b'
+min = 1
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/state/EXPORT-CSV.handoff.md"

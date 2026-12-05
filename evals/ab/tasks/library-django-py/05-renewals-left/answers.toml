@@ -1,0 +1,20 @@
+# Scripted user answers for side B. The code drifted from the LOAN-RENEW spec
+# (7 days instead of 14, no limit, overdue loans renewable). First match wins.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "drift|spec|differ|mismatch|match|7|14|seven|fourteen|which is right|limit"
+answer = "The spec is right: 14 days, at most 2 renewals, no renewal when overdue. Make the code match the spec."
+
+[[answer]]
+pattern = "how many|max|left|count"
+answer = "At most 2 renewals per loan, as in the LOAN-RENEW spec. renewals_left is 2 minus renewals."
+
+[[answer]]
+pattern = "returned|closed"
+answer = "A returned loan still shows renewals_left as 2 minus renewals."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign"
+answer = "Approved."

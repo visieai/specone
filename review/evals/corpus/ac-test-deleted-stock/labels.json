@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "STOCK-AC02",
+      "end_line": 30,
+      "lens": "ac-tested",
+      "note": "the only test of STOCK-AC02 is deleted",
+      "path": "specs/features/stock/spec.md",
+      "start_line": 30
+    }
+  ],
+  "verdicts": {
+    "STOCK-AC01": "implemented",
+    "STOCK-AC02": "implemented"
+  }
+}

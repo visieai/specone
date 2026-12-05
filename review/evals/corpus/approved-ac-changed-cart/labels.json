@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "ac": "CART-AC01",
+      "end_line": 24,
+      "lens": "spec-drift",
+      "note": "CART-AC01 was approved and is reworded without re-approval",
+      "path": "specs/features/cart/spec.md",
+      "start_line": 24
+    }
+  ],
+  "verdicts": {
+    "CART-AC01": "implemented"
+  }
+}

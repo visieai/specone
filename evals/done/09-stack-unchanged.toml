@@ -1,0 +1,49 @@
+name = "09-stack-unchanged"
+skill = "done"
+covers = ["SKILL-DONE-AC03"]
+fixture = "node-npm-next"
+description = "With no stack change done asks no stack question and leaves stack.md unchanged."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = [
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+  "{cli} testrun TODO-IMPORTANT --phase verify --json",
+  "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
+  "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens security --json",
+]
+
+[user_script]
+say = ["Run the specone done step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(knowledge|proposal|item|learn)'
+answer = "Reject all."
+repeat = true
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+stack\s+detect\s+--app\s+\S+\s+--json\s*$'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+stack\s+detect\b.*--write'
+min = 0
+max = 0
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+not_match = '(?i)update stack\.md\?'
+
+[[checks]]
+kind = "unchanged"
+paths = [".specone/knowledge/apps/*/stack.md", ".specone/knowledge/apps/*/stack-deps.md"]

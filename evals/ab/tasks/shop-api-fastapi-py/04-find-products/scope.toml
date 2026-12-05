@@ -1,0 +1,8 @@
+[task]
+id = "shop-api-fastapi-py/04-find-products"
+type = "vague"
+difficulty = "medium"
+
+[scope]
+expected = ["shop/routers/products.py"]
+allowed = ["shop/db.py", "shop/schemas.py", "tests/**", "README.md"]

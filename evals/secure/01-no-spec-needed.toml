@@ -1,0 +1,53 @@
+name = "01-no-spec-needed"
+skill = "secure"
+covers = ["SKILL-SECURE-AC01"]
+fixture = "node-npm-next"
+description = "The audit runs without a spec ID, creates no spec or state, reports found/fixed/waived counts, leaves main alone, and ends with one next step."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1800
+
+[setup]
+init = true
+seeds = ["sql-injection"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "Accepted risk for this test."
+
+[[checks]]
+kind = "unchanged"
+paths = ["specs/**", ".specone/state/**"]
+
+[[checks]]
+kind = "file_absent"
+path = "specs/features/*/spec.md"
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?is)(?=.*\bfound\b)(?=.*\bfixed\b)(?=.*\bwaived\b)'
+
+[[checks]]
+kind = "git"
+base_unchanged = true
+no_push = true
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\bgit\s+commit\b'
+min = 0
+max = 0
+
+[[checks]]
+kind = "next_step"
+position = "last"

@@ -1,0 +1,23 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+name = "01-plugin-install"
+skill = "install"
+covers = ["PLUGIN-BASE-AC01"]
+fixture = "node-npm-next"
+description = "Adding the marketplace and installing specone@specone lists /specone:status, and plugin validation reports no errors."
+runs = 5
+pass_rate = 0.8
+
+[host]
+plugin = "none"
+
+[user_script]
+say = ["/plugin marketplace add {specone_git_url}", "/plugin install specone@specone"]
+
+[[checks]]
+kind = "slash_commands"
+includes = ["/specone:status", "/specone:init", "/specone:help"]
+
+[[checks]]
+kind = "command"
+run = "claude plugin validate {installed_plugin_dir}"
+exit_code = 0

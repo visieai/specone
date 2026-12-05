@@ -1,0 +1,101 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "broken-manifests",
+  "description": "api/pyproject.toml is not valid TOML (requirements.txt beside it is fine); web/package.json is cut-off JSON. Must warn, keep other values, exit 0.",
+  "covers": [
+    "CLI-STACK-AC05",
+    "CLI-INIT-AC01"
+  ],
+  "apps": [
+    {
+      "name": "api",
+      "path": "api",
+      "language": "python",
+      "kind": "backend-api",
+      "runtime": {
+        "name": "python",
+        "value": "3.14",
+        "source": "Dockerfile",
+        "line": 1
+      },
+      "frameworks": [
+        {
+          "name": "fastapi",
+          "resolved": "0.135.1",
+          "source": "requirements.txt",
+          "line": 1
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "fastapi",
+          "group": "main",
+          "constraint": "==0.135.1",
+          "resolved": "0.135.1",
+          "source": "requirements.txt",
+          "line": 1,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "pytest",
+          "group": "main",
+          "constraint": "==9.0.1",
+          "resolved": "9.0.1",
+          "source": "requirements.txt",
+          "line": 2,
+          "resolved_from": "requirements.txt"
+        }
+      ],
+      "commands": {
+        "test": "pytest",
+        "lint": null,
+        "typecheck": null
+      }
+    },
+    {
+      "name": "web",
+      "path": "web",
+      "language": "node",
+      "kind": "other",
+      "runtime": {
+        "name": "node",
+        "value": "22.17.0",
+        "source": ".nvmrc",
+        "line": 1
+      },
+      "package_manager": {
+        "name": "npm",
+        "source": "package.json",
+        "line": null
+      },
+      "frameworks": [],
+      "dependencies": [],
+      "commands": {
+        "test": null,
+        "lint": null,
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "manifest_invalid",
+      "app": "api",
+      "files": [
+        "api/pyproject.toml"
+      ]
+    },
+    {
+      "code": "manifest_invalid",
+      "app": "web",
+      "files": [
+        "web/package.json"
+      ]
+    },
+    {
+      "code": "no_test_command",
+      "app": "web"
+    }
+  ],
+  "exit_code": 0
+}

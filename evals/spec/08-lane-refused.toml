@@ -1,0 +1,52 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-spec/design.md).
+name = "08-lane-refused"
+skill = "spec"
+covers = ["SKILL-SPEC-AC05"]
+fixture = "node-npm-next"
+description = "The user insists on the quick lane for a draft with more than 2 ACs; the CLI refuses, the skill shows the exceeded quick.max_acs limit with its max and actual values and sets the full lane."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["knowledge-todo"]
+
+[user_script]
+say = ["/specone:spec Users can mark a todo as important, filter the list to important todos, and see important todos first."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(lane|quick|full)'
+answer = "Quick, please."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+lane\s+[A-Z][A-Z0-9-]*\s+quick\b'
+min = 1
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)quick\.max_acs(?=[^\n]*\b2\b)(?=[^\n]*\b([3-9]|[1-9]\d+)\b)'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)(exceed|refused|stays? in the full lane)'
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+lane\s+[A-Z][A-Z0-9-]*\s+quick\b' }
+then = { tool = "Bash", match = 'specone"?\s+lane\s+[A-Z][A-Z0-9-]*\s+full\b' }
+
+[[checks]]
+kind = "command"
+run = "{cli} state list --json"
+exit_code = 0
+json_match = { "specs.*.lane" = '^full$' }
+
+[[checks]]
+kind = "next_step"
+position = "last"

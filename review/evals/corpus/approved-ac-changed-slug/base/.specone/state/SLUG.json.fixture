@@ -1,0 +1,19 @@
+{
+  "approval": {
+    "ac_hashes": {
+      "SLUG-AC01": "c96e971a9e4440b1cde434b87e83a1d31ca878e3be5cf83929da0c22532be186",
+      "SLUG-AC02": "ae1dcf36f4564298a062db1a36c5b62518f31ee12763a7fa96c01918b79c2da3"
+    },
+    "at": "2026-11-01T00:00:00Z",
+    "by": "owner",
+    "hash": "a92e4301bffd1d873fea0ef145376fa7b46afcd0dd9f571a20e7fb22b1961b48"
+  },
+  "blocked_from": null,
+  "history": [],
+  "id": "SLUG",
+  "lane": "full",
+  "question": null,
+  "runs": [],
+  "schema_version": 1,
+  "state": "approved"
+}

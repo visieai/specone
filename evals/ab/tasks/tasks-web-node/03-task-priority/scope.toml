@@ -1,0 +1,8 @@
+[task]
+id = "tasks-web-node/03-task-priority"
+type = "medium"
+difficulty = "medium"
+
+[scope]
+expected = ["src/validation.js", "src/store.js"]
+allowed = ["src/page.js", "src/routes/tasks.js", "test/**", "README.md"]

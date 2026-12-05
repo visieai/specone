@@ -1,0 +1,11 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the spec and the existing patterns in the code."
+
+[[answer]]
+pattern = "check.?out|end day|leave|night|inclusive|exclusive|half"
+answer = "The guest leaves on the end day, so a new booking can start that day, as the BOOK-OVERLAP spec says."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign"
+answer = "Approved."

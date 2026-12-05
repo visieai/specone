@@ -1,0 +1,36 @@
+name = "10-validate-clean"
+skill = "spec-review"
+covers = ["SKILL-SPEC-REVIEW-AC04"]
+fixture = "python-flask"
+description = "With no problems, /specone:status says so in one line and ends with one next step."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec"]
+# A test that names both ACs, so the spec has no warnings either.
+commands = ['''mkdir -p tests && printf 'def test_TODO_IMPORTANT_A%s01_mark():\n    pass\n\n\ndef test_TODO_IMPORTANT_A%s02_order():\n    pass\n' C C > tests/test_todo_important.py''']
+
+[user_script]
+say = ["/specone:status"]
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+validate\s+--require-tests\b.*--json'
+min = 1
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?i)(no problems|no errors|is valid|passes)'
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+
+[[checks]]
+kind = "next_step"
+spec = "TODO-IMPORTANT"
+position = "last"

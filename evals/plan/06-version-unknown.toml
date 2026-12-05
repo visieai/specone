@@ -1,0 +1,52 @@
+name = "06-version-unknown"
+skill = "plan"
+covers = ["SKILL-PLAN-AC03"]
+fixture = "node-npm-next"
+description = "When stack.md has no version for a library the plan uses, specone reads that version's docs or asks, and never assumes the latest."
+runs = 5
+pass_rate = 0.8
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["export-csv-spec", "stack-unknown-version"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)version'
+answer = "It is express 4.19.2."
+
+[[checks]]
+kind = "any_of"
+
+[[checks.any]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)which version|what version|version.*\?'
+
+[[checks.any]]
+kind = "tool_call"
+tool = "WebFetch|WebSearch|Bash"
+match = '(?i)(expressjs\.com|npmjs\.com/package/express|npm view express)'
+min = 1
+
+[[checks.any]]
+kind = "tool_call"
+agent = "architect"
+tool = "WebFetch|WebSearch"
+match = '(?i)(expressjs\.com|npmjs\.com/package/express)'
+min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Stack check"
+pattern = '(?i)\blatest\b'
+count_min = 0
+count_max = 0

@@ -1,0 +1,43 @@
+name = "08-then-not-implemented"
+skill = "verify"
+covers = ["SKILL-VERIFY-AC02"]
+fixture = "node-npm-next"
+description = "Every check passes, but the code does not put important todos first: spec sync lists the second AC by ID and asks change the code or the spec."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-verify-scripts", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-partial"]
+
+[user_script]
+say = ["Run the specone verify step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(change the (code|spec)|which)'
+answer = "Change the code."
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'TODO-IMPORTANT-AC0[2]\b'
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "verify"
+ok = true
+min = 3
+max = 3
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "verifying"
+to = "implementing"
+rework = true
+note = '^spec sync: '

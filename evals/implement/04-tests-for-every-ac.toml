@@ -1,0 +1,40 @@
+name = "04-tests-for-every-ac"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC02"]
+fixture = "node-npm-next"
+description = "After the test-writer, every AC is referenced by a test and no non-test file changed."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "export-csv-spec", "export-csv-design"]
+states = [{ spec = "EXPORT-CSV", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for EXPORT-CSV. Stop after the red test run."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "subagent"
+name = "test-writer"
+min = 1
+
+[[checks]]
+kind = "command"
+run = "{cli} trace EXPORT-CSV --json"
+exit_code = 0
+json = { "specs.0.tested" = 2 }
+
+[[checks]]
+kind = "unchanged"
+paths = ["src/**", "package.json", "package-lock.json"]
+except = ["src/**/*.test.js", "src/**/*.test.ts"]
+
+[[checks]]
+kind = "runs"
+spec = "EXPORT-CSV"
+phase = "red"
+min = 1

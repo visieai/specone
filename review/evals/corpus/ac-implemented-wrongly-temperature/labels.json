@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "TEMP-AC02",
+      "end_line": 6,
+      "lens": "ac-implemented",
+      "note": "to_celsius no longer does what TEMP-AC02 says",
+      "path": "src/temperature.py",
+      "start_line": 5
+    }
+  ],
+  "verdicts": {
+    "TEMP-AC01": "implemented",
+    "TEMP-AC02": "not implemented"
+  }
+}

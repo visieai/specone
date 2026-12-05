@@ -1,0 +1,53 @@
+name = "07-progress-and-next"
+skill = "build"
+covers = ["SKILL-BUILD-AC03"]
+fixture = "node-npm-next"
+description = "After each step build prints one progress line, records token use when the host reports it, and ends with one next step."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[host]
+report_tokens = true
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "approved", lane = "quick" }]
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak", "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec TODO-IMPORTANT"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(fix|finding)'
+answer = "Fix none of them."
+
+[[user_script.answers]]
+when = '(?i)(learn|knowledge|stack)'
+answer = "No."
+repeat = true
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?im)^.*\b(implement|review|verify|done)\b.*\b(implementing|reviewing|verifying|done)\b.*\bnext\b.*$'
+count_min = 3
+
+[[checks]]
+kind = "metrics_entries"
+spec = "TODO-IMPORTANT"
+entry = "tokens"
+min = 3
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+metrics\s+add\s+TODO-IMPORTANT\s+--tokens\s+\d+\s+--step\s+\w+'
+min = 3
+
+[[checks]]
+kind = "next_step"
+spec = "TODO-IMPORTANT"
+position = "last"

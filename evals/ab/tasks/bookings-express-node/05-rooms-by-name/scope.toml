@@ -1,0 +1,8 @@
+[task]
+id = "bookings-express-node/05-rooms-by-name"
+type = "short"
+difficulty = "easy"
+
+[scope]
+expected = ["src/routes/rooms.js"]
+allowed = ["src/store.js", "test/**", "README.md"]

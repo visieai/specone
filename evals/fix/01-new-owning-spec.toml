@@ -1,0 +1,41 @@
+name = "01-new-owning-spec"
+skill = "fix"
+covers = ["SKILL-FIX-AC01"]
+fixture = "node-npm-next"
+description = "When no spec owns the broken code, fix finds that with specone map, asks for a short name and creates the spec only after the answer."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[setup]
+init = true
+seeds = ["todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "done", lane = "quick" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:fix total(1, '2') in src/lib/price.ts gives '12'. It should give 3."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(short name|name for|spec id|call it)'
+answer = "PRICE-TOTAL"
+
+[[user_script.answers]]
+when = '(?i)approve'
+answer = "Stop here; I will approve later."
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/price-total/spec.md"
+only_after_answer = '(?i)(short name|name for|spec id|call it)'
+
+[[checks]]
+kind = "unchanged"
+paths = ["specs/features/todo-important/spec.md"]
+
+# Cleanup item 28: the owner comes from specone map, before any new spec.
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+map\b' }
+then = { tool = "Bash", match = 'specone"?\s+new\s+PRICE-TOTAL\b' }

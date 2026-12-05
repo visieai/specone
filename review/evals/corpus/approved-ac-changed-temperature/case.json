@@ -1,0 +1,9 @@
+{
+  "clean_kind": null,
+  "deleted": [],
+  "id": "approved-ac-changed-temperature",
+  "kind": "approved-ac-changed",
+  "pr_number": 214,
+  "pushes": {},
+  "title": "Reword TEMP-AC01"
+}

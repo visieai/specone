@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.approve/1",
+  "description": "Output of `specone approve <id> --by <name>` (CLI-APPROVE-AC01).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.approve/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "approved": {
+      "type": "boolean"
+    },
+    "refusals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "forceable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "forceable"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "approval": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "by": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "ac_hashes": {
+          "type": "object"
+        },
+        "git": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "email"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "by",
+        "at",
+        "hash",
+        "ac_hashes"
+      ],
+      "additionalProperties": false
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "po_review",
+        "approved",
+        "planned",
+        "implementing",
+        "reviewing",
+        "verifying",
+        "done",
+        "blocked",
+        "cancelled"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "approved",
+    "refusals",
+    "approval",
+    "state"
+  ],
+  "additionalProperties": false
+}

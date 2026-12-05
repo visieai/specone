@@ -1,0 +1,39 @@
+name = "03-no-diff"
+skill = "review"
+covers = ["SKILL-REVIEW-AC01"]
+fixture = "python-flask"
+description = "With no change against the base, no reviewer runs, zero findings are recorded (`[]` per lens, so done can see the review) and the step reports 'nothing to review'."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'", "git checkout -qb specone/todo-important"]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+scope\s+TODO-IMPORTANT\b'
+min = 1
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)nothing to review'
+
+[[checks]]
+kind = "subagent"
+name = "reviewer"
+min = 0
+max = 0
+
+[[checks]]
+kind = "file_not_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = '"ruleId"'

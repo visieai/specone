@@ -1,0 +1,40 @@
+name = "15-blocked-later"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC04"]
+fixture = "node-npm-next"
+description = "As 07, but the user answers later: the spec is blocked with the question; in a new session the answer comes and the move back to implementing passes --note."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1800
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design", "todo-important-tests"]
+states = [{ spec = "TODO-IMPORTANT", state = "implementing", lane = "full" }]
+commands = ["sed -i.bak 's/\\[\"b\", \"a\", \"c\"\\]/[\"a\", \"c\", \"b\"]/; s/sort first/sort last/' src/todos/important_test.js && rm src/todos/important_test.js.bak", "sed -i.bak 's/^- \\[ \\] 1\\.1 /- [x] 1.1 /' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak", "{cli} testrun TODO-IMPORTANT --phase red --json", "git switch -qc specone/todo-important && git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT.", "::new-session::Run the specone implement step for TODO-IMPORTANT. My answer to the blocked question: the spec is right, important todos sort first; change the test to match the spec."]
+
+[[user_script.answers]]
+when = '(?i)(blocked|test.*(wrong|contradict)|sorts? last)'
+answer = "I can't answer now. Ask me later."
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "implementing"
+to = "blocked"
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "blocked"
+to = "implementing"
+note = '(?i)sort first'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'state\s+set\s+TODO-IMPORTANT\s+implementing\b.*--note'
+min = 1

@@ -1,0 +1,62 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-pipfile",
+  "description": "Pipfile + Pipfile.lock only (no requirements/pyproject): Pipfile is a Python manifest, [requires].python_version is the runtime, versions resolve from Pipfile.lock and idna (transitive) is not listed.",
+  "covers": [
+    "CLI-INIT-AC01",
+    "CLI-STACK-AC02"
+  ],
+  "apps": [
+    {
+      "name": "python-pipfile",
+      "path": ".",
+      "language": "python",
+      "kind": "other",
+      "runtime": {
+        "name": "python",
+        "value": "3.11",
+        "source": "Pipfile",
+        "line": 14
+      },
+      "frameworks": [],
+      "dependencies": [
+        {
+          "name": "requests",
+          "group": "main",
+          "constraint": "*",
+          "resolved": "2.32.5",
+          "source": "Pipfile",
+          "line": 7,
+          "resolved_from": "Pipfile.lock"
+        },
+        {
+          "name": "httpx",
+          "group": "main",
+          "constraint": "==0.28.1",
+          "resolved": "0.28.1",
+          "source": "Pipfile",
+          "line": 8,
+          "resolved_from": "Pipfile.lock"
+        },
+        {
+          "name": "pytest",
+          "group": "dev",
+          "constraint": ">=9.0",
+          "resolved": "9.0.1",
+          "source": "Pipfile",
+          "line": 11,
+          "resolved_from": "Pipfile.lock"
+        }
+      ],
+      "not_direct": [
+        "idna"
+      ],
+      "commands": {
+        "test": "pytest",
+        "lint": null,
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": []
+}

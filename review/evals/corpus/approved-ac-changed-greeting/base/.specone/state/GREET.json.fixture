@@ -1,0 +1,19 @@
+{
+  "approval": {
+    "ac_hashes": {
+      "GREET-AC01": "40506d9ab6999100ccff2791ad9a259232e0ffdf945cf7913936aec48f36d71b",
+      "GREET-AC02": "be3a0b23ad546c332d5ae753200008bd45641a0a45ab27682faf7afc04088d01"
+    },
+    "at": "2026-11-01T00:00:00Z",
+    "by": "owner",
+    "hash": "4cb7a4c4560cdcc877f97328359a84bf9516312e8511998eb86b3e225b605ce7"
+  },
+  "blocked_from": null,
+  "history": [],
+  "id": "GREET",
+  "lane": "full",
+  "question": null,
+  "runs": [],
+  "schema_version": 1,
+  "state": "approved"
+}

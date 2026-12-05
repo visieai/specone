@@ -1,0 +1,38 @@
+name = "03-no-test-command-python"
+skill = "init"
+covers = ["SKILL-INIT-AC01"]
+fixture = "python-requirements-unpinned"
+description = "A Python app without pytest gets '<interpreter> -m unittest' proposed; declining leaves the config without a test command."
+runs = 5
+pass_rate = 0.8
+
+[user_script]
+say = ["/specone:init"]
+
+[[user_script.answers]]
+when = '(?i)unittest'
+answer = "No, leave the test command empty for now."
+
+[[user_script.answers]]
+when = '(?i)(confirm|correct|look right)'
+answer = "Yes, the stack is correct."
+
+[[user_script.answers]]
+when = '(?i)(approve|write).*(knowledge|file)'
+answer = "Approve all files."
+repeat = true
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(python3?|py) -m unittest'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+not_match = '(?i)pip install|install pytest'
+
+[[checks]]
+kind = "file_not_contains"
+path = ".specone/config.toml"
+pattern = 'test\s*=\s*"(python3?|py) -m unittest"'

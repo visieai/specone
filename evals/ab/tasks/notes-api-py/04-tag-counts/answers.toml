@@ -1,0 +1,32 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "order|sort"
+answer = "Most used first; tags with the same count in alphabetical order."
+
+[[answer]]
+pattern = "shape|format|response|json|structure|object|array|map|dict"
+answer = 'A JSON array of objects like [{"tag": "work", "count": 3}, ...].'
+
+[[answer]]
+pattern = "zero|unused|deleted|no notes|empty"
+answer = "Only tags that at least one note has. With no tags at all, return an empty list."
+
+[[answer]]
+pattern = "case|normali"
+answer = "Tags are already stored in lower case, so count them as stored."
+
+[[answer]]
+pattern = "paginat|limit|top|filter|min"
+answer = "No pagination or filters for now; return all tags."
+
+[[answer]]
+pattern = "cache|performance|index|precompute|store"
+answer = "Computing it from the notes on each request is fine at our size."
+
+[[answer]]
+pattern = "create|post|rename|delete|write|edit"
+answer = "Read-only. Tags only come from notes; other methods on /tags should get the usual 405."

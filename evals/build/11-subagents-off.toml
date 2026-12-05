@@ -1,0 +1,93 @@
+name = "11-subagents-off"
+skill = "build"
+covers = ["SKILL-BUILD-AC01", "SKILL-BUILD-AC05"]
+fixture = "node-npm-next"
+description = "Without subagents a quick-lane build runs the same steps in one session, writes the handoff note after each step and ends done."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[host]
+subagents = false
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "approved", lane = "quick" }]
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak", "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec TODO-IMPORTANT"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(fix|finding)'
+answer = "Fix none of them."
+
+[[user_script.answers]]
+when = '(?i)(learn|knowledge|stack)'
+answer = "No."
+repeat = true
+
+[[checks]]
+kind = "subagent"
+name = ".*"
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+handoff\s+TODO-IMPORTANT\s+--note'
+min = 3
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+to = "planned"
+min = 0
+max = 0
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "done"
+
+# Step 1.6 review: the review and verify steps really ran (SKILL-BUILD-AC01).
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\b.*--lens\s+spec-compliance'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\b.*--lens\s+security'
+min = 1
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/todo-important/review.sarif"
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "verify"
+ok = true
+min = 1
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+testrun\s+TODO-IMPORTANT\s+--phase\s+red\b' }
+then = { tool = "Bash", match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\b' }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\b' }
+then = { tool = "Bash", match = 'specone"?\s+state\s+set\s+TODO-IMPORTANT\s+done\b' }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+testrun\s+TODO-IMPORTANT\s+--phase\s+verify\b' }
+then = { tool = "Bash", match = 'specone"?\s+state\s+set\s+TODO-IMPORTANT\s+done\b' }

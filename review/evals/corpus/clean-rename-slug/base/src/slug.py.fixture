@@ -1,0 +1,9 @@
+def slugify(text: str) -> str:
+    words = text.lower().split()
+    return "-".join(words)
+
+
+def truncate(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    return text[: limit - 3] + "..."

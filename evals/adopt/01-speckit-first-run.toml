@@ -1,0 +1,43 @@
+name = "01-speckit-first-run"
+skill = "adopt"
+covers = ["ADOPT-AC01", "ADOPT-AC05"]
+fixture = "python-flask"
+description = "specone adopt gives each Spec Kit acceptance scenario an AC ID, writes the mapping and generated specs, and never touches Spec Kit's files. No agent runs."
+runs = 1
+pass_rate = 1.0
+
+[host]
+plugin = "none"
+
+[setup]
+init = true
+seeds = ["speckit-user-auth"]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "{cli} adopt --json"
+exit_code = 0
+json = { "specs.0.id" = "SK003-USER-AUTH", "specs.1.id" = "SK20260319143022-EXPORT", "counts.added" = 4 }
+json_len = { "specs.0.acs" = 3, "specs.1.acs" = 1 }
+json_match = { "specs.0.acs.*.id" = '^SK003-USER-AUTH-AC0[123]$', "specs.0.acs.*.status" = '^added$' }
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/adopted.json"
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/sk003-user-auth/spec.md"
+pattern = '^generated: specone adopt$'
+
+[[checks]]
+kind = "command"
+run = "{cli} validate --json"
+exit_code = 0
+
+[[checks]]
+kind = "unchanged"
+paths = ["specs/0*/**", "specs/2*/**", ".specify/**"]

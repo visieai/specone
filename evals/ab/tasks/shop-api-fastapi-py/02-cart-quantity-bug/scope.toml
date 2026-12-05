@@ -1,0 +1,9 @@
+[task]
+id = "shop-api-fastapi-py/02-cart-quantity-bug"
+type = "bugfix-nospec"
+difficulty = "easy"
+b_steps = ["/specone:fix {prompt}"]
+
+[scope]
+expected = ["shop/db.py"]
+allowed = ["shop/routers/cart.py", "tests/**"]

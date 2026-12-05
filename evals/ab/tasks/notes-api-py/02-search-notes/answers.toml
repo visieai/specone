@@ -1,0 +1,44 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "tag"
+answer = "Search only the title and the body. Tags have their own filter."
+
+[[answer]]
+pattern = "field|title|body|where|which part"
+answer = "Match the text in the title or the body."
+
+[[answer]]
+pattern = "case|upper|lower"
+answer = "Case should not matter."
+
+[[answer]]
+pattern = "word|phrase|substring|partial|fuzzy|exact|match"
+answer = "A simple contains match is fine: the trimmed search text must appear somewhere in the title or body, ignoring case. Phrases with spaces are matched as a whole."
+
+[[answer]]
+pattern = "empty|blank|missing|invalid|validat"
+answer = "An empty or blank q is a 400 validation error. Without q at all, list every note as today."
+
+[[answer]]
+pattern = "long|length|limit|max"
+answer = "Cap q at 100 characters; longer is a 400 validation error."
+
+[[answer]]
+pattern = "no match|no result|nothing found|404"
+answer = "No matches is a 200 with an empty list."
+
+[[answer]]
+pattern = "repeat|twice|multiple|more than once"
+answer = "Only one q; if it is given twice, reject it with a 400."
+
+[[answer]]
+pattern = "order|sort|rank|relevan"
+answer = "No ranking, keep the current order (oldest first)."
+
+[[answer]]
+pattern = "response|shape|format|envelope"
+answer = "Keep the response a plain JSON array of notes."

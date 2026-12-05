@@ -1,0 +1,40 @@
+# Scripted user answers for the specone side (B). First matching pattern
+# (case-insensitive regex) wins; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "patch|put|method|endpoint|route|url"
+answer = "PATCH /notes/<id> with only the fields to change. Return the updated note with 200."
+
+[[answer]]
+pattern = "partial|all fields|full|replace|omit|missing field"
+answer = "Partial: fields that are not sent stay as they are."
+
+[[answer]]
+pattern = "updated_at|timestamp|modified|last edit|track"
+answer = "Yes, add updated_at. Set it when a note is edited; it is null for notes never edited. created_at never changes."
+
+[[answer]]
+pattern = "validat|rule|empty|invalid|limit"
+answer = "Same rules as creating a note (title required and non-empty when given, length limits, tags cleaned the same way). An empty body {} is a 400; unknown fields and read-only fields like id or created_at are a 400 too."
+
+[[answer]]
+pattern = '\bid\b|created_at|read.only|immutable'
+answer = "id and created_at can't be changed; sending them is a 400 validation error."
+
+[[answer]]
+pattern = "not found|missing note|doesn.t exist|404|unknown"
+answer = "Editing a note that does not exist is a 404, like GET and DELETE."
+
+[[answer]]
+pattern = "persist|file|disk|save|restart"
+answer = "Edits must be saved to the JSON file like everything else when the server runs with --data."
+
+[[answer]]
+pattern = "tag"
+answer = "Sending tags replaces the whole list (cleaned like on create). An empty list removes all tags."
+
+[[answer]]
+pattern = "concurren|conflict|version|etag|lock"
+answer = "No conflict handling needed; last write wins."

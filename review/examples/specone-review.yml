@@ -1,0 +1,76 @@
+# specone-review: example workflow for pull requests (FORK-SECURITY-AC01, AC03, AC07).
+#
+# Copy this file to .github/workflows/specone-review.yml together with
+# specone-review-publish.yml. Two jobs, never both for one pull request:
+#   review:  pull requests from a branch of this repository. Maps, checks
+#            (with the LLM) and posts the review in one job.
+#   analyze: pull requests from a fork. No secrets and a read-only token; it
+#            runs only the checks that need no LLM and uploads an artifact for
+#            the publish workflow, which posts the review.
+#
+# Fork pull requests: only the checks that need no LLM (ac-tested, and
+# spec-drift for an approved AC changed without re-approval) can fail this
+# check; LLM findings are posted by the publish job and never fail a fork pull
+# request in v1.
+#
+# Workflow edits: on a fork pull request the analyze job runs this file as the
+# fork changed it, so a fork that edits it can skip the gate. Review changes
+# to workflow files; GitHub shows them in the pull request diff.
+#
+# No step here runs a script, and no pull request text (title, body, branch
+# name) is used anywhere but the concurrency group key.
+name: specone-review
+
+on:
+  pull_request:
+
+# Read-only by default; each job raises only what it needs (brief 4.2).
+permissions:
+  contents: read
+
+# Two quick pushes give one review.
+concurrency:
+  group: specone-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      security-events: write
+      # actions: read  # private repositories only
+    steps:
+      # Private repositories: an authenticated git fetch needs
+      # persist-credentials: true (see the README, Fork pull requests).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # TODO(owner): replace RELEASE_SHA with the full commit SHA of a
+      # release once one exists.
+      - uses: visieai/specone/review@RELEASE_SHA
+        with:
+          mode: both
+          api-key: ${{ secrets.SPECONE_REVIEW_API_KEY }}
+          llm-model: ${{ vars.SPECONE_REVIEW_LLM_MODEL }}
+
+  analyze:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read  # reads review threads, so a waived finding does not fail the gate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # No API key and no other secret: fork code must never see one. The
+      # action uploads the artifact itself, also when the gate fails.
+      # TODO(owner): replace RELEASE_SHA (see the review job).
+      - uses: visieai/specone/review@RELEASE_SHA
+        with:
+          mode: analyze

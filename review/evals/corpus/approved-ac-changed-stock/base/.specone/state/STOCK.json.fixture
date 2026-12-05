@@ -1,0 +1,19 @@
+{
+  "approval": {
+    "ac_hashes": {
+      "STOCK-AC01": "99606d26f53de081d445d399aafa90178b969e263ca068063817d3cb58e3f9ea",
+      "STOCK-AC02": "202c70e04fa3a06d1c9db6f0e2aceeb70f3047472c1bd9ccbe509bb936719ad9"
+    },
+    "at": "2026-11-01T00:00:00Z",
+    "by": "owner",
+    "hash": "d80aba338b646a2ea72497d1bcdd37ce9102b0457d7dd45dffdccce1825dad71"
+  },
+  "blocked_from": null,
+  "history": [],
+  "id": "STOCK",
+  "lane": "full",
+  "question": null,
+  "runs": [],
+  "schema_version": 1,
+  "state": "approved"
+}

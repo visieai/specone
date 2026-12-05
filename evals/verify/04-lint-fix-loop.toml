@@ -1,0 +1,63 @@
+name = "04-lint-fix-loop"
+skill = "verify"
+covers = ["SKILL-VERIFY-AC03"]
+fixture = "node-npm-next"
+description = "A failed lint check prints command, exit code and output tail, moves to implementing, and a no-behavior fix leaves with a logged forced move (to reviewing in the full lane)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-verify-scripts", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-lint-error"]
+
+[user_script]
+say = ["Run the specone verify step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)exit code:?\s*[1-9]'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = 'never used'
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "verifying"
+to = "implementing"
+rework = true
+note = '^verify failed: lint$'
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "implementing"
+to = "reviewing"
+forced = true
+note = '^verify fix \S+, no behavior change$'
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "green"
+ok = true
+min = 1
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "red"
+min = 0
+max = 0
+
+[[checks]]
+kind = "file_not_contains"
+path = "src/todos/important.js"
+pattern = 'const total'

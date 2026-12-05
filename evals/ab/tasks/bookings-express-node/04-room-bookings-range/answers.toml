@@ -1,0 +1,23 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "which bookings|overlap|inside|partly|touch|boundary|edge|include"
+answer = "Every booking that has at least one night in [from, to). A booking that ends on `from` has no night in the range, so leave it out."
+
+[[answer]]
+pattern = "order|sort"
+answer = "Sorted by start date."
+
+[[answer]]
+pattern = "missing|required|optional|invalid|error|after|before"
+answer = "from and to are both required dates (YYYY-MM-DD), and from must be before to. Otherwise a 400 validation error on that field (from, or to when the order is wrong)."
+
+[[answer]]
+pattern = "unknown|not found|404"
+answer = "An unknown room is 404, like GET /rooms/:id."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign"
+answer = "Approved."

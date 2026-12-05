@@ -1,0 +1,40 @@
+# <!-- DRAFT for Steps 1.4-1.6: eval scenario, not run yet. Format: evals/README.md. -->
+# Needs a `dist` branch in {specone_git_url} (the runner runs `make dist` in its
+# scratch clone of specone). The same flow runs as a unit test today:
+# plugin/cli/tests/test_tools.py (test_INSTALL_ANY_TOOL_AC01_submodule_init_clone_recursive).
+name = "05-clone-recursive-links"
+skill = "install"
+covers = ["INSTALL-ANY-TOOL-AC01", "INSTALL-ANY-TOOL-AC02", "INSTALL-ANY-TOOL-AC05"]
+fixture = "python-flask"
+description = "specone on the dist branch as a submodule; init --tools claude,codex links the skills; after git clone --recursive the launcher runs and every specone-* link resolves. No agent runs."
+runs = 1
+pass_rate = 1.0
+
+[host]
+plugin = "none"
+
+[setup]
+commands = [
+  "git -c protocol.file.allow=always submodule add -q -b dist {specone_git_url} tools/specone",
+  "tools/specone/specone init --tools claude,codex --json",
+  "git add -A && git commit -qm 'eval: add specone (dist), init with skills'",
+  "rm -rf ../clone-links && git -c protocol.file.allow=always clone -q --recursive . ../clone-links",
+]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "../clone-links/.specone/bin/specone --version"
+exit_code = 0
+
+[[checks]]
+kind = "command"
+run = "cd ../clone-links && for d in .claude/skills/specone-* .agents/skills/specone-*; do test -L \"$d\" && test -f \"$d/SKILL.md\" || exit 1; done"
+exit_code = 0
+
+[[checks]]
+kind = "file_contains"
+path = ".agents/skills/specone-*/SKILL.md"
+pattern = '(?m)^name:\s*specone-[a-z-]+\s*$'

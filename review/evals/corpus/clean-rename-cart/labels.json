@@ -1,0 +1,7 @@
+{
+  "findings": [],
+  "verdicts": {
+    "CART-AC01": "implemented",
+    "CART-AC02": "implemented"
+  }
+}

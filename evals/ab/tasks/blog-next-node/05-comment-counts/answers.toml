@@ -1,0 +1,15 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "field|name|api|json|key"
+answer = "Add commentCount (a number) to each post in GET /api/posts and GET /api/posts/[slug]."
+
+[[answer]]
+pattern = "home|page|text|word|plural|singular|wording|display"
+answer = "On the home page, after each title: \"(1 comment)\", \"(2 comments)\" or \"(0 comments)\"."
+
+[[answer]]
+pattern = "approv|ok|confirm|sign"
+answer = "Approved."

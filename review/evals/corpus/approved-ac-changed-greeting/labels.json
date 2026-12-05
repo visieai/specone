@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "ac": "GREET-AC01",
+      "end_line": 24,
+      "lens": "spec-drift",
+      "note": "GREET-AC01 was approved and is reworded without re-approval",
+      "path": "specs/features/greet/spec.md",
+      "start_line": 24
+    }
+  ],
+  "verdicts": {
+    "GREET-AC01": "implemented"
+  }
+}

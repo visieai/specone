@@ -1,0 +1,40 @@
+name = "03-rerun-stable"
+skill = "adopt"
+covers = ["ADOPT-AC03"]
+fixture = "python-flask"
+description = "After a scenario is edited, one removed, one added and one source deleted, adopt keeps every ID, reports changed/gone/added, and a further run changes no byte. No agent runs."
+runs = 1
+pass_rate = 1.0
+
+[host]
+plugin = "none"
+
+[setup]
+init = true
+seeds = ["speckit-user-auth"]
+commands = [
+  "{cli} adopt --json",
+  '''python3 -c "import pathlib; p = pathlib.Path('specs/003-user-auth/spec.md'); s = p.read_text(); s = s.replace('they see the dashboard', 'they see their home page'); s = '\n'.join(l for l in s.split('\n') if 'they enter a wrong password' not in l); s = s.replace('they see the sign-in page\n', 'they see the sign-in page\n2. **Given** a signed-in user, **When** the session expires, **Then** they are signed out\n'); p.write_text(s)"''',
+  "rm -rf specs/20260319-143022-export",
+]
+
+[user_script]
+say = []
+
+[[checks]]
+kind = "command"
+run = "{cli} adopt --json"
+exit_code = 0
+json = { "specs.0.id" = "SK003-USER-AUTH", "specs.0.acs.0.status" = "changed", "specs.0.acs.1.status" = "gone", "specs.0.acs.2.status" = "unchanged", "specs.0.acs.3.status" = "added", "specs.1.status" = "gone" }
+json_match = { "specs.0.acs.3.id" = '^SK003-USER-AUTH-AC0[4]$' }
+
+[[checks]]
+kind = "command"
+run = "{cli} adopt --json"
+exit_code = 0
+json_match = { "files.*.action" = '^unchanged$' }
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/sk20260319143022-export/spec.md"
+pattern = '^status: deprecated$'

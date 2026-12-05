@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "ac": "STOCK-AC01",
+      "end_line": 24,
+      "lens": "spec-drift",
+      "note": "STOCK-AC01 was approved and is reworded without re-approval",
+      "path": "specs/features/stock/spec.md",
+      "start_line": 24
+    }
+  ],
+  "verdicts": {
+    "STOCK-AC01": "implemented"
+  }
+}

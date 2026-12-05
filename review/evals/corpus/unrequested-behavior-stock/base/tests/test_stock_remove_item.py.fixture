@@ -1,0 +1,5 @@
+from stock import remove_item
+
+
+def test_STOCK_AC02_works() -> None:
+    assert remove_item({"pen": 3}, "pen", 2) == {"pen": 1}

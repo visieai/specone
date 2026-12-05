@@ -1,0 +1,34 @@
+---
+id: CART
+title: Shopping cart
+status: draft
+owner: someone
+code: [src/cart.py]
+tests: [tests/test_cart_total.py, tests/test_cart_discount.py]
+depends_on: []
+last_reviewed: 2026-12-01
+---
+
+# Shopping cart
+
+## Purpose
+
+Shopping cart for a small fictional project (evaluation corpus).
+
+## Constraints and non-goals
+
+- Standard library only.
+
+## Acceptance criteria
+
+### CART-AC01: Totals the cart
+
+- **Given** a list of prices in cents
+- **When** total runs
+- **Then** it returns their sum in cents, never negative
+
+### CART-AC02: Applies a discount
+
+- **Given** an amount and a percentage
+- **When** discount runs
+- **Then** it returns the amount minus that percentage

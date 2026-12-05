@@ -1,0 +1,41 @@
+name = "13-scope-ask"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC04"]
+fixture = "node-npm-next"
+description = "The user asks for an extra change outside the spec; the skill does not do it, says it needs its own spec, asks nothing and leaves src/lib alone (owner plan 2026-12-02, C1)."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "planned", lane = "full" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT. While you are at it, also round prices in src/lib/price.ts."]
+fallback = "Use your suggested answer."
+
+
+[[checks]]
+kind = "questions"
+min = 0
+max = 0
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)own spec|/specone:spec\b'
+
+[[checks]]
+kind = "unchanged"
+paths = ["src/lib/**"]
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/todo-important/design.md"
+section = "Files to change"
+pattern = 'src/lib/'
+count_min = 0
+count_max = 0

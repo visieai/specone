@@ -1,0 +1,9 @@
+from cart import total
+
+
+def test_CART_AC01_works() -> None:
+    assert total([100, 250]) == 350
+
+
+def test_import_works() -> None:
+    assert callable(total)

@@ -1,0 +1,70 @@
+---
+id: CLI-METRICS
+title: Metrics: add entries and record a summary
+status: draft
+owner: akmamun
+app: cli
+code: [plugin/cli/src/specone/metrics.py]
+tests: [plugin/cli/tests/test_metrics.py]
+depends_on: [CLI-STATE, CLI-FINDINGS, CLI-TRACE, CLI-APPROVE]
+last_reviewed: 2026-11-30
+---
+
+# Metrics: add entries and record a summary
+
+## Purpose
+
+specone counts a few things per spec so the team can see how well the process works (brief section 13): how many questions were asked, how many findings the product-owner review raised, how many tokens were used, how many review findings came up, how often work went backward, and how well the ACs are tested. Skills add small entries while they work with `specone metrics add`. When a spec is finished, `specone metrics record` turns these entries, the state history, the review findings and the trace into one summary file. Both commands are CLI code, so every skill can use them without depending on the done step.
+
+## Users and scenarios
+
+- The spec skill asks the user a question and records it with `specone metrics add PWRESET --question "Who can reset a password?"`.
+- The product-owner review records each finding with `specone metrics add PWRESET --po-finding <text>`.
+- The build flow of `/specone:spec` finishes a step and records the token use the host reported.
+- The done step runs `specone metrics record PWRESET` to write the summary.
+
+## Requirements
+
+- When an entry is added, the system shall append it to the spec's metrics file with the time it was added.
+- When a summary is recorded, the system shall compute it only from recorded data and never invent a value.
+
+## Acceptance criteria
+
+### CLI-METRICS-AC01: Add an entry
+
+- **Given** an existing spec
+- **When** `specone metrics add <id> --question <text>`, `specone metrics add <id> --po-finding <text>` or `specone metrics add <id> --tokens <n> --step <step>` runs
+- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `.specone/metrics/<id>.json`, creating the file if needed; none of `--question`, `--po-finding` or `--tokens`, more than one of them, or `--tokens` that is not a whole number of 0 or more, is a usage error (exit 2); and an unknown ID exits 1 and nothing is written
+
+### CLI-METRICS-AC02: Record the summary
+
+- **Given** a spec with added entries, a state history, and possibly a `review.sarif`
+- **When** `specone metrics record <id>` runs
+- **Then** `.specone/metrics/<id>.json` matches schema `specone.metrics/1` (docs/cli-json.md) and its summary has: question count, product-owner finding count and token total from the added entries (tokens null when none were added), findings by severity and lens from `review.sarif` (all zero when it does not exist), rework loops, forced moves and seconds per state from the state history, and AC count, tested AC count and AC coverage from the trace; the added entries are kept
+
+## Constraints and non-goals
+
+- Only the CLI writes `.specone/metrics/<id>.json`, with the same lock and write-then-rename rule as the state file (CLI-STATE-AC05).
+- Running `record` again replaces the summary; it never adds entries twice. With no new entry, state move or finding since the last run, it leaves the file byte for byte unchanged, so a run after the final commit does not dirty it.
+- A project summary for `specone metrics` with no action is Phase 2 (roadmap).
+- The metrics file format is a public contract (D0011).
+- Non-goal: trends across specs (`/specone:status --metrics`, Phase 3) and whether a change was reverted (later).
+
+## Glossary
+
+- **Entry**: one small fact added while working, for example one question asked.
+- **Summary**: the totals written by `specone metrics record` when a spec is finished.
+- **Rework loop**: a backward move in the state history (CLI-STATE-AC01).
+- **Forced move**: a move made with `--force` (CLI-APPROVE-AC04).
+- **AC coverage**: tested ACs divided by all ACs.
+
+## Open questions
+
+## History
+
+- 2026-11-30: Created from cross-spec issue 11. `specone metrics add` had no AC, and `metrics record` was in SKILL-DONE-AC04, which caused a dependency cycle for SKILL-SPEC. Fixed cross-spec issues and trimmed (new spec, 2 ACs).
+- 2026-11-30: Final consistency pass (added the `--po-finding` entry kind to AC01 and its count to AC02 (brief section 13); depends on CLI-APPROVE for forced moves).
+- 2026-12-01: ACs approved by the product owner (akmamun) to start Phase 1.
+- 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-followups.md item 7): Constraints: a repeated `record` with nothing new leaves the file unchanged; the project summary is Phase 2.
+- 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.

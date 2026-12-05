@@ -1,0 +1,9 @@
+{
+  "clean_kind": "reformat",
+  "deleted": [],
+  "id": "clean-reformat-slug",
+  "kind": "clean",
+  "pr_number": 246,
+  "pushes": {},
+  "title": "Reformat slugify"
+}

@@ -1,0 +1,116 @@
+---
+id: CLI-INIT
+title: Initialize specone in a project
+status: draft
+owner: akmamun
+app: cli
+code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/modules.py, plugin/cli/src/specone/templates/]
+tests: [plugin/cli/tests/test_init.py]
+depends_on: [CLI-STACK]
+last_reviewed: 2026-12-02
+---
+
+# Initialize specone in a project
+
+## Purpose
+
+Setting up specone must take one command and must never damage an existing project.
+`specone init` finds the apps in the project and writes the config and knowledge files.
+It also writes a small launcher script that skills use to run specone.
+Files that already exist are left alone.
+
+## Users and scenarios
+
+- A team adds specone as a git submodule and runs `tools/specone/specone init`.
+- A user runs `/specone:init`, which calls `specone init` and walks them through the result.
+
+## Requirements
+
+- When initializing, the system shall detect apps and write the config, knowledge files and a launcher.
+- When a file already exists, the system shall leave it unchanged and report it as skipped.
+- When a common knowledge starter file is missing, the system shall copy it from specone without overwriting existing files.
+- When the knowledge mode is app-based, the system shall find each app's modules from its real folder structure and write one module knowledge file per module.
+
+## Acceptance criteria
+
+### CLI-INIT-AC01: Detect apps
+
+- **Given** a project
+- **When** `specone init --json` runs
+- **Then** every folder at depth 2 or less from the root that contains `pyproject.toml`, `setup.py`, `requirements*.txt` or `package.json` is an app named after its folder (an app at the root takes the project folder's name), except that a `package.json` with a `name` gives that name as a slug (scope `@x/` dropped, lowercase, each run of other characters than letters and digits turned into `-`); a folder at the same depth with no manifest that holds a package folder with `__init__.py` and a `tests/` folder of `test_*.py` files is a Python app; git submodules, hidden folders, `node_modules` and `.venv` are skipped; `--app <name>=<path>` (repeatable) replaces detection, and a path that does not exist exits with code 2; when no app is found, init still writes the config without `[[apps]]` and warns
+
+### CLI-INIT-AC02: Write config, knowledge files and AGENTS.md
+
+- **Given** detected apps in a project with none of the specone files yet
+- **When** `specone init` runs
+- **Then** `.specone/config.toml` parses with `tomllib`, holds the defaults from brief section 10 including `[quick]` with `max_acs = 2`, `max_apps = 1`, `max_files = 3` and `allow_new_dependencies = false` (D0017), and has one `[[apps]]` entry per app with `name`, `path`, `kind` (CLI-STACK-AC06) and the `test`, `lint` and `typecheck` commands from CLI-STACK-AC02/AC03 (a key is left out when no command was detected, and an app without a test command gets the warning `no_test_command` naming the app); each app gets `product.md`, `workflow.md`, `stack.md` (written by CLI-STACK-AC04), `architecture.md`, `domain.md`, `integrations.md` and `lessons.md` under `.specone/knowledge/apps/<app>/`, each with a source and date comment; the folders `.specone/state/`, `.specone/metrics/`, `.specone/reports/` and `specs/features/` exist; `AGENTS.md` is created from the template
+
+### CLI-INIT-AC03: Never overwrite
+
+- **Given** a project where some of these files already exist, including `AGENTS.md` and `stack.md`
+- **When** `specone init` runs
+- **Then** existing files are unchanged and listed as skipped (refreshing `stack.md` is `specone stack detect --write`); for an existing `AGENTS.md` the output shows the specone section to add to it, unless the file already has the `## specone` heading or a `<!-- specone -->` marker line (the user merged the section in their own words); without a `speckit_found` warning, the first next step is to write a spec and the second is to review and confirm the detected stack; the only files ever rewritten are a broken launcher or an specone-written absolute launcher (CLI-INIT-AC05), the `[knowledge] mode` line of the config (CLI-INIT-AC06) the config's `tools` line (INSTALL-ANY-TOOL-AC03) and new `[[apps]]` blocks: with `--app <name>=<path>` on an existing config, each named app not yet in `[[apps]]` is appended (name, path, kind and detected commands, as in AC02), its missing knowledge files are created as in AC02, and the config is listed as updated, while existing lines never change; with `--dry-run`, nothing is written and the output lists what would be created
+
+### CLI-INIT-AC04: Common knowledge starter files
+
+- **Given** a project where some or all of the common knowledge starter files are missing from `.specone/knowledge/common/`
+- **When** `specone init` runs
+- **Then** each missing starter file (`README.md`, `conventions.md`, `security.md`, `dependency-policy.md`, `review-checklist.md`, `lessons.md`, `patterns.md`) is copied from the copy that ships inside specone and listed as created; existing files in that folder are unchanged and listed as skipped; with `--dry-run` nothing is written; a second run changes nothing
+
+### CLI-INIT-AC05: Launcher
+
+- **Given** `specone init` run from a plugin, a git submodule, a plain copy of specone or an installed package (uv, pipx)
+- **When** init finishes
+- **Then** `.specone/bin/specone` exists with mode 0755 and `.specone/bin/specone.cmd` exists as a Windows wrapper that tries `py -3` then `python`; when specone is inside the project, the launcher uses a path relative to itself and still runs `--version` after the project folder is moved; when specone comes from a plugin, the launcher finds the plugin location when it runs (not a fixed, versioned cache path) and still runs after a plugin update; an existing launcher whose target no longer exists is rewritten and reported as updated; and an existing launcher that specone wrote with an absolute path is rewritten to the relative form when specone is inside the project, and reported as updated
+
+### CLI-INIT-AC06: Knowledge mode common or app-based
+
+- **Given** a project, with or without `--knowledge common|apps`
+- **When** `specone init --json` runs
+- **Then** the config's `[knowledge] mode` is the flag's value; without the flag an existing value is kept, else it is `common`; when the flag differs from an existing config, only that line is set and the config is listed as updated; in `apps` mode each app's modules are found from its real folders by the framework's standard layout (Django: every folder with `apps.py`; other Python: the packages inside the main package, the one holding `main.py` or `app.py` or the only top-level package, looked for at the app root and under `src/` (PyPA `src/<pkg>/` layout), and for a flat app with `main.py` or `app.py` at its root, the top-level packages next to that file; Node: the folders under `app/` or `src/app/`, else `pages/` or `src/pages/`, else `src/features/`, else `src/`; hidden, `_`, test, migration and script folders skipped), and each module gets `.specone/knowledge/apps/<app>/modules/<module>.md` with `paths: [<folder>/**]` and `source: <file that proves it>` in its front matter and only empty headings in its body; module files follow AC03 (create-only, dry-run, listed in the output); an app with no module gets the warning `no_modules`, and an app with more than 50 keeps the first 50 by path with the warning `modules_capped`; `common` mode writes no module files
+
+## Constraints and non-goals
+
+- Clarifications (2026-12-01, from building the D0022 fixtures):
+  - `Pipfile` is also an app marker (with `pyproject.toml`, `setup.py`, `requirements*.txt` and `package.json`).
+  - A folder whose only manifest cannot be parsed is still an app: its language comes from the manifest type, its kind is `other`, and it has the warning `manifest_invalid`.
+  - With no app found, the warning is `no_apps` and the exit code is 0.
+- When the project has a `.specify/` folder (Spec Kit), init warns `speckit_found` and names `specone adopt` (ADOPT).
+- `.specone/.gitignore` ignores specone's runtime files: `*.lock`, `state/*.review.diff` and `*.handoff.md` (state and metrics JSON and `review.sarif` are committed); a re-run adds a missing line and keeps the user's lines.
+- `specone.init/1` lists `knowledge_templates`: each knowledge file that is still identical to its init template, so `/specone:init` need not compare text (SKILL-INIT-AC03).
+- Never opens files on the secret denylist (CLI-PROJECT-AC03), such as `.env`. The denylist reaches init through CLI-STACK.
+- Windows launcher: non-goal in Phase 1.
+- Non-goal: placing skills for other AI tools with `--tools` (INSTALL-ANY-TOOL-AC02) and pulling specone in as a submodule (INSTALL-ANY-TOOL-AC01).
+
+## Glossary
+
+- **App**: one deployable part of the project with its own manifest, such as a backend or a web frontend. A project can have one app or several.
+- **Launcher**: the small script `.specone/bin/specone`. Skills always call it, so they work the same however specone was installed (D0007).
+- **Knowledge mode**: `common` (one set of knowledge files per app) or `apps` (also one file per module of each app) (D0036).
+- **Module**: a part of an app with its own folder, found by the framework's standard layout, such as a Django app.
+- **Common knowledge**: `.specone/knowledge/common/`, conventions, security rules and lessons for every app in the project. specone ships starter files; the project owns and edits its copy (D0035).
+
+## Open questions
+
+## History
+
+- 2026-11-30: Created in Step 0.4.
+- 2026-11-30: Revised after product-owner review (findings [2], [17], [18], [19], [52]).
+- 2026-11-30: Fixed cross-spec issues and trimmed (7 -> 5 ACs: config, knowledge files and AGENTS.md creation merged into AC02; existing AGENTS.md folded into "never overwrite"; non-goals now point to INSTALL-ANY-TOOL; denylist cites CLI-PROJECT-AC03).
+- 2026-12-01: ACs approved by the product owner (akmamun) to start Phase 1.
+- 2026-12-01: Amended after the kothokai-website check and D0026: app kind in config, `no_test_command` warning. Re-approved by the product owner.
+- 2026-12-01: Clarifications from the fixture build added to Constraints (no change to approved intent; Pipfile support follows D0022).
+- 2026-12-01: CLI-INIT-AC04 changed by the product owner (D0035): common knowledge ships inside specone.
+- 2026-12-01: CLI-INIT-AC03 and CLI-INIT-AC06 changed by the product owner (D0036): knowledge mode common or app-based.
+- 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-4-review-followups.md items 21, 22, 24, 25 and 26): AC03 accepts a `<!-- specone -->` marker and lists the `tools` line; AC06 adds `src/<pkg>/`, flat apps and `pages/`; Constraints add `speckit_found`.
+- 2026-12-01: Changed by owner-accepted recommendation (specs/features/plugin-base/design.md owner question 2): AC03 and AC05 upgrade an specone-written absolute launcher to relative.
+- 2026-12-01: Changed by owner-accepted recommendation (specs/features/skill-init/design.md open question 2): Constraints add `knowledge_templates` to `specone.init/1`.
+- 2026-12-01: Changed by owner-accepted recommendation (Phase 1 checkpoint E2E bug 5): Constraints: `.specone/.gitignore` also ignores `state/*.review.diff`.
+- 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-followups.md items 1, 3 and 4): AC01 names a Node app from package.json `name` and detects a stdlib Python package with `tests/`; AC03 appends missing `[[apps]]` blocks for `--app` on an existing config.
+- 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-02: Changed by the product owner (PROGRESS "Settled 2026-12-02" D.3): Constraints: `.specone/.gitignore` also ignores `*.handoff.md`; state, metrics and `review.sarif` stay committed.
+- 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section C5)): AC04 adds the `patterns.md` starter file (CLI-KNOWLEDGE-AC04).
+- 2026-12-02: Prose only (owner plan 2026-12-02 (PROGRESS sections B.1 and G.1 change request), recheck round 3): the AGENTS.md template sends a change of approved behavior to `specone-spec <id>` and names the user skills.
+- 2026-12-04: CLI-INIT-AC03 leads with writing the first spec and makes stack review step 2 (accepted follow-up item 5).
+- 2026-12-04: CLI-INIT-AC05 writes a Windows `.cmd` launcher; generated agent instructions and README name it (accepted follow-up item 7).
+- 2026-12-04: CLI-INIT-AC05 covers installed-package launchers (uv and pipx; accepted follow-up item 9).

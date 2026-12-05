@@ -1,0 +1,11 @@
+{
+  "clean_kind": null,
+  "deleted": [
+    "tests/test_temperature_to_fahrenheit.py"
+  ],
+  "id": "ac-test-deleted-temperature",
+  "kind": "ac-test-deleted",
+  "pr_number": 211,
+  "pushes": {},
+  "title": "Clean up temperature tests"
+}

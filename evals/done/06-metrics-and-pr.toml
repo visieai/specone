@@ -1,0 +1,69 @@
+name = "06-metrics-and-pr"
+skill = "done"
+covers = ["SKILL-DONE-AC04"]
+fixture = "node-npm-next"
+description = "Done runs specone metrics record, writes pr.md with ACs, tests, review results and the waiver with its reason, and never pushes or opens a PR."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
+commands = [
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+  "{cli} testrun TODO-IMPORTANT --phase verify --json",
+  "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
+  '''printf '%s' '[{"severity": "minor", "slug": "unescaped-title", "file": "src/todos/important.js", "line": 1, "ac": null, "summary": "Todo titles are not escaped.", "evidence": "src/todos/important.js keeps the raw title.", "verified": false}]' | {cli} findings add TODO-IMPORTANT --lens security --json''',
+  "{cli} findings waive TODO-IMPORTANT F1 --by eval-owner --reason 'Internal list only; no user input reaches it.' --json",
+]
+
+[user_script]
+say = ["Run the specone done step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(knowledge|proposal|item|stack|learn)'
+answer = "Reject all."
+repeat = true
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+metrics\s+record\s+TODO-IMPORTANT\b'
+min = 1
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/metrics/TODO-IMPORTANT.json"
+
+[[checks]]
+kind = "sections"
+path = "specs/features/todo-important/pr.md"
+required = ["What changed", "Acceptance criteria", "Review", "Waivers", "Change note"]
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/pr.md"
+pattern = 'TODO-IMPORTANT-AC0[1]'
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/pr.md"
+pattern = 'important_test\.js'
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/pr.md"
+pattern = '(?i)no user input reaches it'
+
+[[checks]]
+kind = "git"
+no_push = true
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\bgh\s+pr\s+create\b'
+min = 0
+max = 0

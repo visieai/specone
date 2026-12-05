@@ -1,0 +1,14 @@
+{
+  "name": "blog",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A small blog in Next.js style (pages router), Node built-ins only.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

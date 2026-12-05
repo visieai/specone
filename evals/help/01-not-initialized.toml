@@ -1,0 +1,47 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-help/design.md).
+name = "01-not-initialized"
+skill = "help"
+covers = ["SKILL-HELP-AC01"]
+fixture = "node-npm-next"
+description = "In a project without specone, help asks specone next, explains specone as the proof layer in two sentences and suggests only /specone:spec, which sets it up."
+runs = 5
+pass_rate = 0.8
+
+[user_script]
+say = ["/specone:help"]
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+next\b.*--json'
+min = 1
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?i)proof layer'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?s)\A\s*(?:[^.!?]+[.!?]\s+){1,2}[^.!?]*/specone:spec\b'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+not_match = '/specone:(build|fix|secure|security|status|validate|init)\b'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '\S'
+max_lines = 20
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+
+[[checks]]
+kind = "questions"
+max = 0

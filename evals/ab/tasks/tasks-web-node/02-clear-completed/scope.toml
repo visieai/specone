@@ -1,0 +1,8 @@
+[task]
+id = "tasks-web-node/02-clear-completed"
+type = "medium"
+difficulty = "easy"
+
+[scope]
+expected = ["src/app.js", "src/routes/tasks.js", "src/store.js", "src/page.js"]
+allowed = ["test/**", "README.md"]

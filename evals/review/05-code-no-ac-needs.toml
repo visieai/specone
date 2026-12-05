@@ -1,0 +1,39 @@
+name = "05-code-no-ac-needs"
+skill = "review"
+covers = ["SKILL-REVIEW-AC03"]
+fixture = "node-npm-next"
+description = "Code that no AC needs (the unused priorityLevel option and the extra ImportanceStrategy class) is reported, naming the code and saying no AC requires it."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-extra-code"]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+fallback = "Fix none of them."
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = '(?i)"summary": "[^"]*no AC (requires|needs)'
+count_min = 2
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = '"ruleId": "spec-compliance/'
+count_min = 2
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = 'priorityLevel'
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = 'ImportanceStrategy'

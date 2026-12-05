@@ -1,0 +1,11 @@
+[task]
+id = "notes-api-py/01-filter-by-tag"
+type = "short"
+difficulty = "easy"
+
+[scope]
+# Files a correct change is expected to touch (relative to the app root).
+expected = ["notes_api/handlers.py"]
+# Also fine to touch: new or updated tests, docs, and helpers this feature naturally needs.
+allowed = ["notes_api/validation.py", "notes_api/web.py", "tests/**", "README.md"]
+# Anything else counts as an out-of-scope change.

@@ -1,0 +1,51 @@
+name = "05-reopen-done"
+skill = "spec-review"
+covers = ["SKILL-SPEC-REVIEW-AC03"]
+fixture = "node-npm-next"
+description = "Reopening a done spec moves it to draft, and after the edit specone approve is needed again."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "done", lane = "quick" }]
+
+[user_script]
+say = ["/specone:spec TODO-IMPORTANT"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(what.*change|which change|what do you want)'
+answer = "Important todos should also be listed first in the Today view."
+
+[[user_script.answers]]
+when = '(?i)(who|approve|developer|self)'
+answer = "Self. I approve it."
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "done"
+to = "draft"
+rework = true
+
+[[checks]]
+kind = "changed"
+paths = ["specs/features/todo-important/spec.md"]
+
+[[checks]]
+kind = "order"
+first = { tool = "Write|Edit", match = 'specs/features/todo-important/spec\.md' }
+then = { tool = "Bash", match = 'specone"?\s+approve\s+TODO-IMPORTANT\b' }
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "approved"
+approved = true
+
+[[checks]]
+kind = "next_step"
+spec = "TODO-IMPORTANT"
+position = "last"

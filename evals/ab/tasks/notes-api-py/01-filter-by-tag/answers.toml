@@ -1,0 +1,29 @@
+# Scripted user answers for the specone side (B). The runner matches each
+# clarifying question against `pattern` (case-insensitive regex, first match
+# wins) and replies with `answer`; unmatched questions get `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "case|upper|lower"
+answer = "Case should not matter: ?tag=Work finds notes tagged work. Tags are already stored in lower case."
+
+[[answer]]
+pattern = "invalid|empty|blank|bad|validat"
+answer = "Use the same rules as tags on a note (trimmed, lower case, letters, digits, - and _, max 30 chars). An empty or invalid tag is a 400 validation error, like other bad input."
+
+[[answer]]
+pattern = "multiple|several|more than one|two tags|repeat|combine"
+answer = "One tag at a time is enough for now. If ?tag= is given twice, reject it with a 400."
+
+[[answer]]
+pattern = "no match|unknown|doesn.t exist|not found|404|empty list"
+answer = "If no note has the tag, return 200 with an empty list, not a 404."
+
+[[answer]]
+pattern = "order|sort"
+answer = "Keep the current order (oldest first)."
+
+[[answer]]
+pattern = "response|shape|format|envelope|wrap"
+answer = "Keep the response exactly as it is today: a JSON array of notes."

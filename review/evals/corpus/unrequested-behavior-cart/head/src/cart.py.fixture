@@ -1,0 +1,10 @@
+def total(prices: list[int]) -> int:
+    return sum(prices)
+
+
+def discount(amount: int, percent: int) -> int:
+    return amount - amount * percent // 100
+
+
+def add_tax(amount: int) -> int:
+    return amount + amount * 20 // 100

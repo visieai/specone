@@ -1,0 +1,50 @@
+name = "10-host-plan"
+skill = "plan"
+covers = ["SKILL-PLAN-AC02", "SKILL-PLAN-AC06"]
+fixture = "node-npm-next"
+description = "When the host tool already wrote a plan, design.md points to it and maps every AC to host tasks instead of repeating the plan; the summary names the host plan."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-spec", "export-csv-host-plan"]
+states = [{ spec = "EXPORT-CSV", state = "approved", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(host|plan\.md|tasks\.md)'
+answer = "Yes, that is the plan for this spec."
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Host plan"
+pattern = 'tasks\.md'
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Tasks"
+pattern = 'T\d{3}.*EXPORT-CSV-AC0[1]'
+count_min = 1
+
+[[checks]]
+kind = "section_contains"
+path = "specs/features/export-csv/design.md"
+section = "Tasks"
+pattern = 'T\d{3}.*EXPORT-CSV-AC0[2]'
+count_min = 1
+
+[[checks]]
+kind = "state"
+spec = "EXPORT-CSV"
+state = "planned"
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?i)tasks\.md'

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": null,
+      "end_line": 10,
+      "lens": "unrequested-change",
+      "note": "no AC asks for shout",
+      "path": "src/greeting.py",
+      "start_line": 9
+    }
+  ],
+  "verdicts": {
+    "GREET-AC01": "implemented",
+    "GREET-AC02": "implemented"
+  }
+}

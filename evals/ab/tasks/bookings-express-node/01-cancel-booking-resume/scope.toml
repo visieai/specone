@@ -1,0 +1,13 @@
+[task]
+id = "bookings-express-node/01-cancel-booking-resume"
+type = "interrupted"
+difficulty = "medium"
+# Side B resumes with the same command, given the spec ID.
+b_steps = ["/specone:spec BOOK-CANCEL"]
+
+[scope]
+expected = ["src/routes/bookings.js"]
+allowed = ["src/store.js", "src/lib/errors.js", "test/**", "README.md"]
+
+[setup]
+states = { BOOK-CANCEL = "implementing" }

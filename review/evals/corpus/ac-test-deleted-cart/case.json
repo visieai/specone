@@ -1,0 +1,11 @@
+{
+  "clean_kind": null,
+  "deleted": [
+    "tests/test_cart_discount.py"
+  ],
+  "id": "ac-test-deleted-cart",
+  "kind": "ac-test-deleted",
+  "pr_number": 251,
+  "pushes": {},
+  "title": "Clean up cart tests"
+}

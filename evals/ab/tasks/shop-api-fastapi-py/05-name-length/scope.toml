@@ -1,0 +1,8 @@
+[task]
+id = "shop-api-fastapi-py/05-name-length"
+type = "short"
+difficulty = "easy"
+
+[scope]
+expected = ["shop/schemas.py"]
+allowed = ["tests/**", "README.md"]

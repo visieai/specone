@@ -1,0 +1,28 @@
+# Scripted user answers for side B. This request is vague on purpose: these
+# answers pin down what the hidden tests check. First match wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "what do you mean|which|how|search|filter|find|scope|idea"
+answer = "Add filters to GET /products: q (text in the name, case-insensitive) and category (exact match). Both together mean both must match."
+
+[[answer]]
+pattern = "category"
+answer = "category matches exactly, case-insensitive."
+
+[[answer]]
+pattern = "stock|available"
+answer = "No stock filter for now."
+
+[[answer]]
+pattern = "sort|order|rank"
+answer = "Keep the current order (by id)."
+
+[[answer]]
+pattern = "empty|blank|invalid|repeat|twice|error"
+answer = "An empty q or category, or a parameter given twice, is a 422 like other bad input. No match is 200 with an empty list."
+
+[[answer]]
+pattern = "page|limit"
+answer = "No paging for now."

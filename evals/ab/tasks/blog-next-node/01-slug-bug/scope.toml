@@ -1,0 +1,9 @@
+[task]
+id = "blog-next-node/01-slug-bug"
+type = "bugfix-nospec"
+difficulty = "easy"
+b_steps = ["/specone:fix {prompt}"]
+
+[scope]
+expected = ["lib/slug.js"]
+allowed = ["pages/api/posts/index.js", "test/**"]

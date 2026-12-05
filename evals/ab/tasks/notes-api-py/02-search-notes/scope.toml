@@ -1,0 +1,8 @@
+[task]
+id = "notes-api-py/02-search-notes"
+type = "short"
+difficulty = "easy"
+
+[scope]
+expected = ["notes_api/handlers.py"]
+allowed = ["notes_api/validation.py", "notes_api/web.py", "notes_api/store.py", "tests/**", "README.md"]

@@ -1,0 +1,632 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.context/1",
+  "description": "Output of `specone context <id> [--task <n>] --json` (CLI-CONTEXT-AC01, AC04); `warnings` lists module files without valid `paths` in `apps` knowledge mode (D0036), an unknown `[knowledge] mode`, and knowledge files over `file_token_budget`.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.context/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "frontmatter": {
+          "type": "object"
+        },
+        "acs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "line"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "file",
+        "frontmatter",
+        "acs",
+        "open_questions"
+      ],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "draft",
+            "po_review",
+            "approved",
+            "planned",
+            "implementing",
+            "reviewing",
+            "verifying",
+            "done",
+            "blocked",
+            "cancelled"
+          ]
+        },
+        "lane": {
+          "enum": [
+            "full",
+            "quick"
+          ]
+        },
+        "approval": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            },
+            "hash": {
+              "type": "string"
+            },
+            "ac_hashes": {
+              "type": "object"
+            },
+            "git": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "email"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "by",
+            "at",
+            "hash",
+            "ac_hashes"
+          ],
+          "additionalProperties": false
+        },
+        "blocked_from": {
+          "enum": [
+            "draft",
+            "po_review",
+            "approved",
+            "planned",
+            "implementing",
+            "reviewing",
+            "verifying",
+            "done",
+            "blocked",
+            "cancelled",
+            null
+          ]
+        },
+        "question": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last_run": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "phase": {
+              "enum": [
+                "red",
+                "green",
+                "verify"
+              ]
+            },
+            "command": {
+              "type": "string"
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "exit_code": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "timed_out": {
+              "type": "boolean"
+            },
+            "matched": {
+              "type": "boolean"
+            },
+            "commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dirty": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "duration_s": {
+              "type": "number",
+              "minimum": 0
+            },
+            "started_at": {
+              "type": "string"
+            },
+            "output_tail": {
+              "type": "string"
+            },
+            "move_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "collection_error": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "phase",
+            "command",
+            "cwd",
+            "exit_code",
+            "timed_out",
+            "matched",
+            "commit",
+            "dirty",
+            "duration_s",
+            "started_at",
+            "output_tail",
+            "move_index"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "state",
+        "lane",
+        "approval",
+        "blocked_from",
+        "question",
+        "last_run"
+      ],
+      "additionalProperties": false
+    },
+    "allowed_next": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "draft",
+          "po_review",
+          "approved",
+          "planned",
+          "implementing",
+          "reviewing",
+          "verifying",
+          "done",
+          "blocked",
+          "cancelled"
+        ]
+      }
+    },
+    "trace": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "file",
+                "line"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "tests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "app": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "test": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "typecheck": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "test",
+        "lint",
+        "typecheck"
+      ],
+      "additionalProperties": false
+    },
+    "knowledge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "path",
+          "tokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "design": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "tasks_done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tasks_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "covers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "done",
+              "line",
+              "covers"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "missing_acs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "AC IDs the Tasks section never mentions, from the plan guard's own function (CLI-CONTEXT-AC05)"
+        },
+        "files": {
+          "type": "array",
+          "description": "Rows of `## Files to change` (CLI-CONTEXT-AC05)",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "acs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "path",
+              "acs"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "file",
+        "tasks_done",
+        "tasks_total",
+        "tasks",
+        "missing_acs",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "task": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path",
+              "tokens"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "done",
+        "line",
+        "covers",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "tokens": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "path",
+          "tokens"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "estimated_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_context_tokens": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "over_budget": {
+      "type": "boolean"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "module_paths_invalid",
+              "knowledge_mode_invalid",
+              "file_over_budget",
+              "app_unknown"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "file",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "file",
+          "line",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "handoff": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "spec",
+    "state",
+    "allowed_next",
+    "trace",
+    "app",
+    "knowledge",
+    "design",
+    "task",
+    "patterns",
+    "handoff",
+    "files",
+    "estimated_tokens",
+    "max_context_tokens",
+    "over_budget",
+    "warnings"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,46 @@
+# Eval scenario (format: evals/README.md). Runs once the agent runner exists
+# (QA-MASS-AC04); until then it is run by hand (specs/features/skill-help/design.md).
+name = "04-returning-user"
+skill = "help"
+covers = ["SKILL-HELP-AC01"]
+fixture = "node-npm-next"
+description = "A user returns in a fresh session to a spec left in implementing; line 1 of help continues its build."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "implementing", lane = "quick" }]
+
+[user_script]
+say = ["::new-session::/specone:help"]
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+next\b.*--json'
+min = 1
+
+[[checks]]
+kind = "next_step"
+position = "first_line"
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '\A\s*[^\n]*continue from implementing[^\n]*/specone:spec TODO-IMPORTANT'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '\S'
+max_lines = 20
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]
+
+[[checks]]
+kind = "questions"
+max = 0

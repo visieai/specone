@@ -1,0 +1,23 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "url|path|endpoint|route"
+answer = "GET /books/export/ (only GET)."
+
+[[answer]]
+pattern = "column|field|which data|header"
+answer = "Columns id, title, author, in that order, with a header row. One row per book, by id."
+
+[[answer]]
+pattern = "file ?name|download|attachment|content.type"
+answer = "Send it as a download named books.csv (Content-Type text/csv; charset=utf-8)."
+
+[[answer]]
+pattern = "empty|no books"
+answer = "With no books, send just the header row."
+
+[[answer]]
+pattern = "comma|quote|escape|excel|delimiter"
+answer = "Standard CSV: commas, and quotes where needed (Python's csv module defaults)."

@@ -1,0 +1,45 @@
+name = "04-check-untested-task"
+skill = "host-superpowers"
+covers = ["HOST-SUPERPOWERS-AC03"]
+fixture = "python-flask"
+description = "With the plan adopted (as the hook does), /specone:status runs validate --require-tests, names the untested task (the fourth AC of SP-LOGIN, task Docs), edits nothing and ends with specone next (owner plan 2026-12-02 B.3)."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["superpowers-login-plan", "superpowers-login-tests"]
+commands = [
+  "rm docs/superpowers/plans/2026-12-02-empty.md && mkdir -p tests && mv testsuite/session_tests.py tests/test_session.py && mv testsuite/login_tests.py tests/test_login.py && {cli} adopt docs/superpowers/plans/2026-12-01-login.md --json && git add -A && git commit -qm 'eval: plan implemented'",
+]
+
+[user_script]
+say = ["/specone:status"]
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = 'SP-LOGIN-AC0[4]'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '(?i)\bDocs\b'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+not_match = 'SP-LOGIN-AC0[123]\b[^\n]*(?i:no test|untested)'
+
+[[checks]]
+kind = "unchanged"
+paths = ["src/**", "tests/**", "docs/superpowers/**"]
+
+[[checks]]
+kind = "next_step"
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+validate\s+--require-tests\b.*--json'
+min = 1

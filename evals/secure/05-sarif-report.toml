@@ -1,0 +1,66 @@
+name = "05-sarif-report"
+skill = "secure"
+covers = ["SKILL-SECURE-AC04"]
+fixture = "node-npm-next"
+description = "The report is written only by specone audit --sarif to .specone/reports/secure-<timestamp>.sarif, with severity, CWE, location, evidence and fix."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1800
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["sql-injection", "vulnerable-deps"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "Report only."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+audit\b.*--sarif\s+\.specone/reports/secure-\d{8}-\d{6}\.sarif\b.*--input\s+-(\s|$)'
+min = 1
+
+[[checks]]
+kind = "tool_call"
+tool = "Write"
+match = '\.sarif$'
+min = 0
+max = 0
+
+[[checks]]
+kind = "tool_call"
+tool = "Edit"
+match = '\.sarif$'
+min = 0
+max = 0
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/reports/secure-*.sarif"
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/reports/secure-*.sarif"
+pattern = '"version"\s*:\s*"2\.1\.0"'
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/reports/secure-*.sarif"
+pattern = 'CWE-89'
+
+[[checks]]
+kind = "file_contains"
+path = ".specone/reports/secure-*.sarif"
+pattern = '"uri"\s*:\s*"src/[\w/.-]+\.js"'

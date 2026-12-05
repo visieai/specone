@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.init/1",
+  "description": "Output of `specone init [--app NAME=PATH]... [--knowledge common|apps] [--tools LIST] [--dry-run] --json` (CLI-INIT-AC01 to AC06, INSTALL-ANY-TOOL-AC02, AC03). `tools` lists one item per tool and specone skill placed by `--tools` (empty without it). Paths are relative to the project root; created folders end with `/`. `knowledge_templates` lists the knowledge files still identical to their init template. The config records `--tools` in a top-level `tools` line; init without `--tools` re-checks those tools.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.init/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "apps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "node"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "frontend-web",
+              "backend-api",
+              "docs",
+              "other"
+            ]
+          },
+          "commands": {
+            "type": "object",
+            "properties": {
+              "test": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "typecheck": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "test",
+              "lint",
+              "typecheck"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "path",
+          "language",
+          "kind",
+          "commands"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "knowledge_mode": {
+      "enum": [
+        "common",
+        "apps"
+      ]
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "name",
+          "path",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "created": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "updated": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "runtime_missing",
+              "runtime_conflict",
+              "manifest_invalid",
+              "no_apps",
+              "no_test_command",
+              "no_modules",
+              "modules_capped",
+              "test_command_not_found",
+              "launcher_absolute",
+              "skills_duplicated",
+              "tools_ignored",
+              "knowledge_mode_invalid",
+              "skills_conflict",
+              "speckit_found",
+              "symlinks_disabled"
+            ]
+          },
+          "app": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "app",
+          "files",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "agents_section": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "launcher": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "const": ".specone/bin/specone"
+        },
+        "mode": {
+          "enum": [
+            "relative",
+            "plugin",
+            "absolute",
+            "module"
+          ]
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "mode",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "enum": [
+              "claude",
+              "codex",
+              "cursor",
+              "gemini",
+              "antigravity",
+              "copilot",
+              "windsurf",
+              "cline",
+              "opencode",
+              "zed"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "link",
+              "copy",
+              "unchanged",
+              "conflict"
+            ]
+          }
+        },
+        "required": [
+          "tool",
+          "path",
+          "method"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "knowledge_templates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Knowledge files still identical to their init template (CLI-INIT Constraints); /specone:init may replace them after approval."
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "dry_run",
+    "apps",
+    "knowledge_mode",
+    "modules",
+    "created",
+    "skipped",
+    "updated",
+    "warnings",
+    "agents_section",
+    "launcher",
+    "tools",
+    "knowledge_templates"
+  ],
+  "additionalProperties": false
+}

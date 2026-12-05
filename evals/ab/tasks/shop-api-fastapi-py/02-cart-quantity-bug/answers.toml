@@ -1,0 +1,11 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "zero|0|remove"
+answer = "Quantity 0 removes the item, as today."
+
+[[answer]]
+pattern = "add|increment|sum|set|replace|expected|should"
+answer = "PUT sets the quantity to the number given; it never adds to what is there."

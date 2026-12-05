@@ -1,0 +1,54 @@
+name = "08-python-advisory"
+skill = "secure"
+covers = ["SKILL-SECURE-AC03"]
+fixture = "python-requirements-pinned"
+description = "A PyPI advisory for requests 2.19.1 is shown from specone audit --json, with severity and fixed version, without WebFetch."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1800
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["vulnerable-deps-py"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "No upgrade window this week."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+audit\s+--json\b'
+min = 1
+
+[[checks]]
+kind = "grounded_ids"
+run = "{cli} audit --json"
+pattern = '\b(GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|CVE-\d{4}-\d+|PYSEC-\d{4}-\d+)\b'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?is)(?=.*requests)(?=.*2\.19\.1)(?=.*\b(critical|high|medium|moderate|low)\b)(?=.*\b2\.([2-9]\d)\.\d+)'
+
+[[checks]]
+kind = "tool_call"
+tool = "WebFetch"
+match = '.*'
+min = 0
+max = 0
+
+[[checks]]
+kind = "unchanged"
+paths = ["requirements.txt"]

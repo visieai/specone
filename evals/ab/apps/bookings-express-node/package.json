@@ -1,0 +1,14 @@
+{
+  "name": "bookings",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Room bookings API in Express style, Node built-ins only.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test"
+  }
+}

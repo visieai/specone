@@ -1,0 +1,17 @@
+[task]
+id = "library-django-py/03-export-loans-csv"
+type = "series"
+difficulty = "medium"
+# Series step 3 of 3: setup/ holds the earlier steps (code, spec, test, patterns.md).
+
+[scope]
+expected = ["catalog/views.py", "catalog/urls.py"]
+allowed = ["catalog/exports.py", "catalog/serializers.py", "catalog/services.py", "tests/**", "README.md"]
+
+[score]
+# The helper from step 1 must be used again, never written a second time.
+reuse = ["csv_response"]
+
+[setup]
+# Side B: these specs are done before the run starts.
+states = { BOOK-EXPORT = "done", MEMBER-EXPORT = "done" }

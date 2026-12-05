@@ -1,0 +1,8 @@
+[task]
+id = "blog-next-node/04-tags"
+type = "vague"
+difficulty = "medium"
+
+[scope]
+expected = ["pages/api/posts/index.js", "lib/db.js"]
+allowed = ["lib/validate.js", "lib/tags.js", "pages/**", "test/**", "README.md"]

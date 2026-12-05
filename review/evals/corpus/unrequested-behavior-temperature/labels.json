@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": null,
+      "end_line": 10,
+      "lens": "unrequested-change",
+      "note": "no AC asks for to_kelvin",
+      "path": "src/temperature.py",
+      "start_line": 9
+    }
+  ],
+  "verdicts": {
+    "TEMP-AC01": "implemented",
+    "TEMP-AC02": "implemented"
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.metrics/1",
+  "description": "The metrics file `.specone/metrics/<id>.json` and the output of `specone metrics add|record` (CLI-METRICS-AC01, AC02). The file has no `ok`; command output adds it.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.metrics/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "question",
+              "po_finding",
+              "tokens"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "step": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "step",
+          "at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "summary": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "recorded_at": {
+          "type": "string"
+        },
+        "questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "po_findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "findings": {
+          "type": "object",
+          "properties": {
+            "by_severity": {
+              "type": "object",
+              "properties": {
+                "blocker": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "major": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "nit": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "blocker",
+                "major",
+                "minor",
+                "nit"
+              ],
+              "additionalProperties": false
+            },
+            "by_lens": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "by_severity",
+            "by_lens"
+          ],
+          "additionalProperties": false
+        },
+        "rework_loops": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "forced_moves": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seconds_per_state": {
+          "type": "object"
+        },
+        "acs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tested_acs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ac_coverage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "recorded_at",
+        "questions",
+        "po_findings",
+        "tokens",
+        "findings",
+        "rework_loops",
+        "forced_moves",
+        "seconds_per_state",
+        "acs",
+        "tested_acs",
+        "ac_coverage"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "id",
+    "entries",
+    "summary"
+  ],
+  "additionalProperties": false
+}

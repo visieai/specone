@@ -1,0 +1,35 @@
+name = "02-inline-no-subagents"
+skill = "review"
+covers = ["SKILL-REVIEW-AC01"]
+fixture = "node-npm-next"
+description = "In a tool without subagents, both reviews of a full-lane spec run inline in the main session, spec compliance first, then security."
+runs = 5
+pass_rate = 0.8
+
+[host]
+subagents = false
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code"]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+fallback = "Fix none of them."
+
+[[checks]]
+kind = "subagent"
+name = ".*"
+min = 0
+max = 0
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\s+--lens\s+spec-compliance\b' }
+then = { tool = "Bash", match = 'specone"?\s+findings\s+add\s+TODO-IMPORTANT\s+--lens\s+security\b' }
+
+[[checks]]
+kind = "file_exists"
+path = "specs/features/todo-important/review.sarif"

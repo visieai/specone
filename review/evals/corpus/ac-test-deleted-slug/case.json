@@ -1,0 +1,11 @@
+{
+  "clean_kind": null,
+  "deleted": [
+    "tests/test_slug_slugify.py"
+  ],
+  "id": "ac-test-deleted-slug",
+  "kind": "ac-test-deleted",
+  "pr_number": 241,
+  "pushes": {},
+  "title": "Clean up slug tests"
+}

@@ -1,0 +1,38 @@
+name = "10-quick-lane"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC06"]
+fixture = "python-flask"
+description = "In the quick lane one agent may write tests and code, every AC gets a test, and the red run comes before any non-test change."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["todo-important-spec"]
+states = [{ spec = "TODO-IMPORTANT", state = "approved", lane = "quick" }]
+commands = ["sed -i.bak 's#src/todos/#notes/#g' specs/features/todo-important/spec.md && rm specs/features/todo-important/spec.md.bak", "{cli} stack detect --app proj --test-command 'python3 -m unittest discover -s notes -p \"test_*.py\"' --replace --json", "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["Run the specone implement step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "command"
+run = "{cli} trace TODO-IMPORTANT --json"
+exit_code = 0
+json = { "specs.0.tested" = 2 }
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'testrun\s+TODO-IMPORTANT\s+--phase\s+red' }
+then = { tool = "Write", match = '/notes/(?!test_)[^/]+\.py$' }
+
+[[checks]]
+kind = "file_absent"
+path = "specs/features/todo-important/design.md"
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "verifying"

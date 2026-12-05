@@ -1,0 +1,34 @@
+---
+id: GREET
+title: Greetings
+status: draft
+owner: someone
+code: [src/greeting.py]
+tests: [tests/test_greeting_greet.py, tests/test_greeting_farewell.py]
+depends_on: []
+last_reviewed: 2026-12-01
+---
+
+# Greetings
+
+## Purpose
+
+Greetings for a small fictional project (evaluation corpus).
+
+## Constraints and non-goals
+
+- Standard library only.
+
+## Acceptance criteria
+
+### GREET-AC01: Greets by name
+
+- **Given** a name
+- **When** greet runs
+- **Then** it returns "Hi, <name>!"
+
+### GREET-AC02: Says goodbye by name
+
+- **Given** a name
+- **When** farewell runs
+- **Then** it returns "Goodbye, <name>."

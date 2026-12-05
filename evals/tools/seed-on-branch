@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Puts eval seed files on a new branch (evals/README.md, `{eval_tools}`).
+
+Usage: seed-on-branch <branch> <seed>...
+
+Run in an eval project (the runner's setup `commands`). Commits whatever
+setup is pending on the current branch, switches to a new `<branch>`, copies
+the named seeds from `evals/seeds/` and commits only their files, so the
+branch diff against the base holds exactly the seed files. Standard library
+only. Exit 2 for bad arguments, nothing changed.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SEEDS = Path(__file__).resolve().parents[1] / "seeds"
+IDENTITY = ["-c", "user.name=specone eval", "-c", "user.email=eval@example.invalid"]
+
+
+def git(*args: str) -> None:
+    """Runs git in the current folder and stops on failure."""
+    program = shutil.which("git") or "git"
+    proc = subprocess.run(  # noqa: S603 - fixed git arguments in an eval project
+        [program, *IDENTITY, *args], capture_output=True, text=True, check=False
+    )
+    if proc.returncode != 0:
+        sys.exit(f"seed-on-branch: git {' '.join(args)} failed: {proc.stderr.strip()}")
+
+
+def main(argv: list[str]) -> int:
+    """Commits pending setup, branches, copies the seeds and commits them."""
+    if len(argv) < 2:
+        print("usage: seed-on-branch <branch> <seed>...", file=sys.stderr)
+        return 2
+    branch, seeds = argv[0], argv[1:]
+    missing = [s for s in seeds if not (SEEDS / s).is_dir() or "/" in s or s.startswith(".")]
+    if missing:
+        print(f"seed-on-branch: unknown seed(s): {', '.join(missing)}", file=sys.stderr)
+        return 2
+    git("add", "-A")
+    git("commit", "-q", "--allow-empty", "-m", "eval: setup")
+    git("switch", "-q", "-c", branch)
+    files: list[str] = []
+    for seed in seeds:
+        source = SEEDS / seed
+        for path in sorted(p for p in source.rglob("*") if p.is_file()):
+            rel = path.relative_to(source)
+            target = Path.cwd() / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, target)
+            files.append(rel.as_posix())
+    git("add", "--", *sorted(set(files)))
+    git("commit", "-q", "-m", f"eval: seeds {' '.join(seeds)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

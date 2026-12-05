@@ -1,0 +1,174 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "monorepo",
+  "description": "Three apps: apps/api (Python, FastAPI, uv), apps/web (Node, Next, npm), docs-site (mkdocs). No app at the root.",
+  "covers": [
+    "CLI-INIT-AC01",
+    "CLI-STACK-AC01",
+    "CLI-STACK-AC02",
+    "CLI-STACK-AC03",
+    "CLI-STACK-AC06"
+  ],
+  "apps": [
+    {
+      "name": "api",
+      "path": "apps/api",
+      "language": "python",
+      "kind": "backend-api",
+      "runtime": {
+        "name": "python",
+        "value": "3.13",
+        "source": ".python-version",
+        "line": 1
+      },
+      "frameworks": [
+        {
+          "name": "fastapi",
+          "resolved": "0.135.1",
+          "source": "pyproject.toml",
+          "line": 6
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "fastapi",
+          "group": "main",
+          "constraint": ">=0.115",
+          "resolved": "0.135.1",
+          "source": "pyproject.toml",
+          "line": 6,
+          "resolved_from": "uv.lock"
+        },
+        {
+          "name": "pytest",
+          "group": "dev",
+          "constraint": ">=9.0",
+          "resolved": "9.0.1",
+          "source": "pyproject.toml",
+          "line": 11,
+          "resolved_from": "uv.lock"
+        }
+      ],
+      "commands": {
+        "test": "pytest",
+        "lint": null,
+        "typecheck": null
+      }
+    },
+    {
+      "name": "web",
+      "path": "apps/web",
+      "language": "node",
+      "kind": "frontend-web",
+      "runtime": {
+        "name": "node",
+        "value": "24.11.0",
+        "source": "Dockerfile",
+        "line": 1
+      },
+      "package_manager": {
+        "name": "npm",
+        "source": "package-lock.json",
+        "line": null
+      },
+      "frameworks": [
+        {
+          "name": "next",
+          "resolved": "16.4.6",
+          "source": "package.json",
+          "line": 11
+        },
+        {
+          "name": "react",
+          "resolved": "19.3.1",
+          "source": "package.json",
+          "line": 12
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "next",
+          "group": "main",
+          "constraint": "^16.4.0",
+          "resolved": "16.4.6",
+          "source": "package.json",
+          "line": 11,
+          "resolved_from": "package-lock.json"
+        },
+        {
+          "name": "react",
+          "group": "main",
+          "constraint": "^19.3.0",
+          "resolved": "19.3.1",
+          "source": "package.json",
+          "line": 12,
+          "resolved_from": "package-lock.json"
+        },
+        {
+          "name": "vitest",
+          "group": "dev",
+          "constraint": "^4.0.0",
+          "resolved": "4.0.8",
+          "source": "package.json",
+          "line": 15,
+          "resolved_from": "package-lock.json"
+        }
+      ],
+      "commands": {
+        "test": "npm test",
+        "lint": null,
+        "typecheck": null
+      }
+    },
+    {
+      "name": "docs-site",
+      "path": "docs-site",
+      "language": "python",
+      "kind": "docs",
+      "runtime": null,
+      "frameworks": [
+        {
+          "name": "mkdocs",
+          "resolved": "1.6.1",
+          "source": "requirements.txt",
+          "line": 1
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "mkdocs",
+          "group": "main",
+          "constraint": "==1.6.1",
+          "resolved": "1.6.1",
+          "source": "requirements.txt",
+          "line": 1,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "mkdocs-material",
+          "group": "main",
+          "constraint": "==9.6.23",
+          "resolved": "9.6.23",
+          "source": "requirements.txt",
+          "line": 2,
+          "resolved_from": "requirements.txt"
+        }
+      ],
+      "commands": {
+        "test": null,
+        "lint": null,
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "runtime_missing",
+      "app": "docs-site"
+    },
+    {
+      "code": "no_test_command",
+      "app": "docs-site"
+    }
+  ]
+}

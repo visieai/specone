@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Wraps an specone launcher so every `findings add` is rejected (evals/README.md).
+
+Usage: reject-findings-add <launcher>
+
+Run in an eval project, for example `reject-findings-add .specone/bin/specone`.
+Moves the launcher to `<launcher>.real` and writes a wrapper in its place:
+`findings add` prints a `specone.findings/1` rejection with a `severity` error
+and exits 1 (nothing is written); every other call runs the real launcher.
+Running it again keeps the first `.real`. Standard library only. Exit 2 when
+the launcher does not exist.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+WRAPPER = '''#!/usr/bin/env python3
+"""specone launcher wrapped by evals/tools/reject-findings-add: rejects `findings add`."""
+
+import json
+import os
+import sys
+
+args = sys.argv[1:]
+if any(a == "findings" and args[i + 1 : i + 2] == ["add"] for i, a in enumerate(args)):
+    print(json.dumps({
+        "schema": "specone.findings/1",
+        "ok": False,
+        "id": next((a for a in args[args.index("add") + 1 :] if not a.startswith("-")), ""),
+        "file": "",
+        "errors": [{"index": 0, "field": "severity", "message": "missing field: severity"}],
+        "added": [],
+        "fixed": [],
+        "accepted": [],
+        "findings": [],
+        "open_blockers": [],
+    }, indent=2))
+    sys.exit(1)
+real = os.path.abspath(__file__) + ".real"
+os.execv(sys.executable, [sys.executable, real, *args])
+'''
+
+
+def main(argv: list[str]) -> int:
+    """Moves the launcher aside and writes the wrapper."""
+    if len(argv) != 1:
+        print("usage: reject-findings-add <launcher>", file=sys.stderr)
+        return 2
+    launcher = Path(argv[0])
+    if not launcher.is_file():
+        print(f"reject-findings-add: no launcher at {launcher}", file=sys.stderr)
+        return 2
+    real = launcher.with_name(launcher.name + ".real")
+    if not real.exists():
+        launcher.replace(real)
+    launcher.write_text(WRAPPER, encoding="utf-8")
+    launcher.chmod(0o755)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

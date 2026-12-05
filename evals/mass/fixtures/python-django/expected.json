@@ -1,0 +1,101 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "python-django",
+  "description": "Django via pinned requirements.txt; runtime from runtime.txt (python-3.13.1); pytest-django but no pytest -> no test command. Two Django apps (shop, blog) with apps.py; init runs with --knowledge apps.",
+  "covers": [
+    "CLI-STACK-AC01",
+    "CLI-STACK-AC02",
+    "CLI-STACK-AC06",
+    "CLI-INIT-AC02",
+    "CLI-INIT-AC06"
+  ],
+  "init_args": [
+    "--knowledge",
+    "apps"
+  ],
+  "apps": [
+    {
+      "name": "python-django",
+      "path": ".",
+      "language": "python",
+      "kind": "backend-api",
+      "runtime": {
+        "name": "python",
+        "value": "3.13.1",
+        "source": "runtime.txt",
+        "line": 1
+      },
+      "frameworks": [
+        {
+          "name": "django",
+          "resolved": "5.2.8",
+          "source": "requirements.txt",
+          "line": 1
+        }
+      ],
+      "dependencies": [
+        {
+          "name": "django",
+          "group": "main",
+          "constraint": "==5.2.8",
+          "resolved": "5.2.8",
+          "source": "requirements.txt",
+          "line": 1,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "djangorestframework",
+          "group": "main",
+          "constraint": "==3.16.1",
+          "resolved": "3.16.1",
+          "source": "requirements.txt",
+          "line": 2,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "psycopg",
+          "group": "main",
+          "constraint": "==3.2.12",
+          "resolved": "3.2.12",
+          "source": "requirements.txt",
+          "line": 3,
+          "resolved_from": "requirements.txt"
+        },
+        {
+          "name": "pytest-django",
+          "group": "main",
+          "constraint": "==4.11.1",
+          "resolved": "4.11.1",
+          "source": "requirements.txt",
+          "line": 4,
+          "resolved_from": "requirements.txt"
+        }
+      ],
+      "commands": {
+        "test": null,
+        "lint": null,
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": [
+    {
+      "code": "no_test_command",
+      "app": "python-django"
+    }
+  ],
+  "modules": [
+    {
+      "app": "python-django",
+      "name": "blog",
+      "path": "blog",
+      "source": "blog/apps.py"
+    },
+    {
+      "app": "python-django",
+      "name": "shop",
+      "path": "shop",
+      "source": "shop/apps.py"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# runtime deps
+FastAPI>=0.115
+uvicorn[standard]
+requests~=2.32

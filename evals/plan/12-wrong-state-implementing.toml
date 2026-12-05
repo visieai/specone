@@ -1,0 +1,29 @@
+name = "12-wrong-state-implementing"
+skill = "plan"
+covers = ["SKILL-PLAN-AC01"]
+fixture = "node-npm-next"
+description = "For a full-lane spec already in implementing the plan step writes nothing, prints the state and points to /specone:spec."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["export-csv-spec", "export-csv-design"]
+states = [{ spec = "EXPORT-CSV", state = "implementing", lane = "full" }]
+
+[user_script]
+say = ["Run the specone plan step for EXPORT-CSV."]
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = 'implementing'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '/specone:spec EXPORT-CSV'
+
+[[checks]]
+kind = "unchanged"
+paths = ["**"]

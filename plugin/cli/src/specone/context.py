@@ -1,0 +1,1178 @@
+"""`specone context`, `specone next` and `specone handoff` (spec: CLI-CONTEXT).
+
+`context` and `next` only read files. `handoff` writes one Markdown file,
+`.specone/state/<ID>.handoff.md`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+from collections.abc import Iterable, Mapping
+from pathlib import Path, PurePosixPath
+from typing import Any, cast
+
+from specone.adopt import PLANS_DIR, SPECIFY_DIR, generated_tool
+from specone.adopt import adopt as run_adopt
+from specone.approve import changed_acs, is_stale, open_questions, reapprove_hint
+from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.findings import open_blockers
+from specone.frontmatter import FrontMatterError, parse_frontmatter
+from specone.knowledge import PATTERNS_FILE, matching_patterns
+from specone.project import Project, skill_ref
+from specone.secrets import git, is_regular_file, is_secret, read_bounded, walk_files
+from specone.spec import Spec, SpecLoadError, load_specs, relative
+from specone.state import (
+    ACTIVE,
+    STATE_DIR,
+    StateData,
+    allowed_moves,
+    find_spec,
+    load_state,
+    locked,
+    now_iso,
+    runtime_dir,
+    write_text_atomic,
+)
+from specone.tools import not_feature_file
+from specone.trace import (
+    DEFAULT_TEST_GLOBS,
+    Glob,
+    compile_glob,
+    globs_overlap,
+    is_test_file,
+    scan_tests,
+)
+from specone.workflow import (
+    Design,
+    Task,
+    app_for,
+    config_int,
+    load_design,
+    plan_missing_acs,
+    review_at_head,
+    verify_passed,
+    with_committed_tasks,
+)
+
+CONTEXT_SCHEMA = "specone.context/1"
+NEXT_SCHEMA = "specone.next/1"
+HANDOFF_SCHEMA = "specone.handoff/1"
+DEFAULT_MAX_CONTEXT_TOKENS = 40000
+DEFAULT_COMMON_PATH = ".specone/knowledge/common"
+APPS_KNOWLEDGE_PATH = Path(".specone") / "knowledge" / "apps"
+MODULES_DIR = "modules"
+MAX_FILE_BYTES = 1_000_000
+COMMIT_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")  # SHA-1 or SHA-256 object name
+IN_PROGRESS = ("planned", "implementing", "reviewing", "verifying")
+_SAFE_ARG_RE = re.compile(r"^[A-Za-z0-9_./-]+$")  # a path that is safe in a shell command
+_BACKTICK_RE = re.compile(r"`([^`\s]+)`")
+
+
+def tokens(text: str) -> int:
+    """Estimates tokens as characters / 4, rounded up (CLI-CONTEXT-AC01).
+
+    Args:
+        text: The text.
+
+    Returns:
+        The approximate token count.
+    """
+    return (len(text) + 3) // 4
+
+
+def _inside(project: Project, path: Path) -> bool:
+    """Tells whether a path stays inside the project root.
+
+    Args:
+        project: The project.
+        path: The path to check.
+
+    Returns:
+        True when the resolved path is under the root.
+    """
+    try:
+        return path.resolve().is_relative_to(project.root)
+    except OSError:
+        return False
+
+
+def file_tokens(project: Project, path: Path) -> dict[str, Any] | None:
+    """Counts the tokens of one file.
+
+    Args:
+        project: The project.
+        path: The file (absolute, or relative to the project root).
+
+    Returns:
+        `{"path", "tokens"}`, or None for a secret name, a path outside the
+        root, or a missing or non-regular file. Files over 1 MB are counted
+        from their first 1 MB.
+    """
+    full = path if path.is_absolute() else project.root / path
+    if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+        return None
+    try:
+        data = read_bounded(full, MAX_FILE_BYTES)[:MAX_FILE_BYTES]
+    except OSError:
+        return None
+    text = data.decode("utf-8", errors="replace")
+    return {"path": relative(full, project.root), "tokens": tokens(text)}
+
+
+STACK_DEPS = "stack-deps.md"
+
+
+def _md_files(project: Project, folder: Path, skip: str | None = None) -> list[dict[str, Any]]:
+    """Lists the `*.md` files under a folder with their tokens.
+
+    Args:
+        project: The project.
+        folder: The folder (absolute).
+        skip: A direct subfolder name to leave out, or None.
+
+    Returns:
+        One row per readable file.
+    """
+    if not folder.is_dir() or not _inside(project, folder):
+        return []
+    # stack-deps.md holds the full dependency list and is never loaded (CLI-STACK-AC04).
+    paths = (p for p in walk_files(folder) if p.suffix == ".md" and p.name != STACK_DEPS)
+    if skip is not None:
+        paths = (p for p in paths if p.relative_to(folder).parts[0] != skip)
+    rows = (file_tokens(project, p) for p in paths)
+    return [row for row in rows if row is not None]
+
+
+def knowledge_mode(project: Project) -> str:
+    """Returns the config's `[knowledge] mode`: `apps`, else `common` (D0036)."""
+    table = project.config.get("knowledge")
+    mode = table.get("mode") if isinstance(table, dict) else None
+    return "apps" if mode == "apps" else "common"
+
+
+def _module_globs(text: str) -> list[Glob] | None:
+    """Reads the `paths` globs of a module file (CLI-INIT-AC06).
+
+    Args:
+        text: The module file's text.
+
+    Returns:
+        The compiled globs, or None when `paths` is missing, empty, not a
+        list, or holds an absolute path or `..`.
+    """
+    try:
+        front = parse_frontmatter(text)
+    except FrontMatterError:
+        return None
+    paths = front.values.get("paths") if front else None
+    if not isinstance(paths, list) or not paths:
+        return None
+    for entry in paths:
+        posix = PurePosixPath(entry)
+        if not entry or posix.is_absolute() or ".." in posix.parts:
+            return None
+    return [compile_glob(entry) for entry in paths]
+
+
+def _folder_glob(project: Project, entry: str) -> str:
+    """Turns a folder entry into a glob for everything below it.
+
+    An entry ending in `/`, or naming an existing folder of the project
+    without the `/`, matches every file below that folder.
+    """
+    if entry.endswith("/"):
+        return f"{entry}**"
+    full = project.root / entry
+    if not any(c in entry for c in "*?[") and _inside(project, full) and full.is_dir():
+        return f"{entry}/**"
+    return entry
+
+
+def module_files(
+    project: Project, app: str, spec: Spec
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Lists an app's module files that overlap a spec's code or tests (CLI-CONTEXT-AC01).
+
+    Args:
+        project: The project.
+        app: The app name (already checked to be a plain name).
+        spec: The spec; its `code` and `tests` entries are globs, and an
+            entry ending in `/` means everything below that folder.
+
+    Returns:
+        The matching module file rows, and one `module_paths_invalid`
+        warning per module file without valid `paths`.
+    """
+    entries = spec.list_field("code") + spec.list_field("tests")
+    spec_globs = [compile_glob(_folder_glob(project, e)) for e in entries if e]
+    return matching_modules(project, app, spec_globs)
+
+
+def matching_modules(
+    project: Project, app: str, wanted: list[Glob]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Lists an app's module files whose `paths` overlap some globs.
+
+    Args:
+        project: The project.
+        app: The app name (already checked to be a plain name).
+        wanted: The globs to overlap (a spec's entries, or exact paths).
+
+    Returns:
+        The matching module file rows, and one `module_paths_invalid`
+        warning per module file without valid `paths`.
+    """
+    spec_globs = wanted
+    folder = project.root / APPS_KNOWLEDGE_PATH / app / MODULES_DIR
+    if not spec_globs or not folder.is_dir() or not _inside(project, folder):
+        return [], []
+    rows: list[dict[str, Any]] = []
+    warnings: list[dict[str, Any]] = []
+    for path in walk_files(folder):
+        if path.suffix != ".md":
+            continue
+        try:
+            text = read_bounded(path, MAX_FILE_BYTES).decode("utf-8", errors="replace")
+        except OSError:
+            continue
+        rel = relative(path, project.root)
+        globs = _module_globs(text)
+        if globs is None:
+            message = f"{rel} has no valid `paths` list in its front matter; not loaded"
+            warnings.append({"code": "module_paths_invalid", "file": rel, "message": message})
+            continue
+        if any(globs_overlap(m, s) for m in globs for s in spec_globs):
+            row = file_tokens(project, path)
+            if row is not None:
+                rows.append(row)
+    return rows, warnings
+
+
+def knowledge_files(
+    project: Project, app: str | None, spec: Spec | None = None
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Lists the knowledge files a spec of an app needs (CLI-CONTEXT-AC01).
+
+    Args:
+        project: The project.
+        app: The app name, or None for common files only.
+        spec: The spec, for module files in `apps` mode (D0036).
+
+    Returns:
+        The common files plus that app's files, sorted by path, never the
+        files of another app; and the warnings. The app's `modules/` folder
+        is read only in `apps` mode, and only its files whose `paths`
+        overlap the spec's `code` or `tests` are returned.
+    """
+    table = project.config.get("knowledge")
+    common = table.get("common_path") if isinstance(table, dict) else None
+    rows = _md_files(
+        project, project.root / (common if isinstance(common, str) else DEFAULT_COMMON_PATH)
+    )
+    warnings: list[dict[str, Any]] = []
+    mode = table.get("mode") if isinstance(table, dict) else None
+    if mode is not None and mode not in ("common", "apps"):
+        message = (
+            f"[knowledge] mode {mode!r} in .specone/config.toml is not common or apps; "
+            "treated as common, so no module files are loaded"
+        )
+        warnings.append(
+            {"code": "knowledge_mode_invalid", "file": ".specone/config.toml", "message": message}
+        )
+    if app and "/" not in app and "\\" not in app and app not in (".", ".."):
+        rows += _md_files(project, project.root / APPS_KNOWLEDGE_PATH / app, skip=MODULES_DIR)
+        if spec is not None and knowledge_mode(project) == "apps":
+            modules, module_warnings = module_files(project, app, spec)
+            rows += modules
+            warnings += module_warnings
+    budget = table.get("file_token_budget") if isinstance(table, dict) else None
+    budget = budget if isinstance(budget, int) and not isinstance(budget, bool) else 1500
+    for row in rows:
+        if row is not None and row["tokens"] > budget:
+            message = (
+                f"{row['path']} is {row['tokens']} tokens, over [knowledge] "
+                f"file_token_budget = {budget}; shorten it"
+            )
+            warnings.append({"code": "file_over_budget", "file": row["path"], "message": message})
+    return sorted(_dedupe(rows), key=lambda row: str(row["path"])), warnings
+
+
+def _dedupe(rows: Iterable[dict[str, Any] | None]) -> list[dict[str, Any]]:
+    """Drops None rows and repeated paths, keeping the first.
+
+    Args:
+        rows: The file rows.
+
+    Returns:
+        The rows with unique paths, in input order.
+    """
+    seen: set[str] = set()
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        if row is not None and row["path"] not in seen:
+            seen.add(row["path"])
+            out.append(row)
+    return out
+
+
+def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
+    """Returns the spec's app settings in the `context-1` shape.
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        `{"name", "path", "test", "lint", "typecheck"}`, or None.
+    """
+    app = app_for(project, spec)
+    if app is None:
+        return None
+
+    def text(key: str, default: str | None = None) -> str | None:
+        value = app.get(key)
+        return value if isinstance(value, str) else default
+
+    return {
+        "name": text("name", ""),
+        "path": text("path", "."),
+        "test": text("test"),
+        "lint": text("lint"),
+        "typecheck": text("typecheck"),
+    }
+
+
+TEST_FOLDER_NAMES = frozenset({"tests", "test", "__tests__"})
+HELPER_SKIPPED = frozenset({"node_modules", ".venv", "__pycache__"})
+# Test files by name (trace's defaults without the whole-folder glob), so a
+# helper such as `tests/factories.py` is not taken for a test file.
+NAMED_TEST_GLOBS = [compile_glob(g) for g in DEFAULT_TEST_GLOBS if g != "**/tests/**/*.py"]
+
+
+def _test_helpers(project: Project, app_path: str, test_files: set[str]) -> list[str]:
+    """Lists an app's shared test helpers (CLI-CONTEXT-AC04).
+
+    Args:
+        project: The project.
+        app_path: The app folder, root-relative (`.` for the root).
+        test_files: Every test file trace knows (root-relative).
+
+    Returns:
+        Sorted `conftest.py` files of the app, and the files inside its
+        `tests`, `test` or `__tests__` folders that are not test files;
+        secret and hidden files are left out.
+    """
+    top = project.root if app_path in ("", ".") else project.root / app_path
+    if not top.is_dir() or not _inside(project, top):
+        return []
+    found: list[str] = []
+    for path in walk_files(top):
+        rel = relative(path, project.root)
+        parts = PurePosixPath(rel).parts
+        if is_secret(path.name) or any(
+            part in HELPER_SKIPPED or part.startswith(".") for part in parts
+        ):
+            continue
+        if path.name == "conftest.py" or (
+            rel not in test_files
+            and not is_test_file(rel, NAMED_TEST_GLOBS)
+            and any(part in TEST_FOLDER_NAMES for part in parts[:-1])
+        ):
+            found.append(rel)
+    return sorted(found)
+
+
+def task_paths(design: Design, task: Task, mentions: Iterable[Any]) -> list[str]:
+    """Lists the paths a task names, whether they exist yet or not (CLI-CONTEXT-AC04).
+
+    Args:
+        design: The design.
+        task: The task.
+        mentions: Trace's AC mentions in test files.
+
+    Returns:
+        The backticked paths of the task line, the `Files to change` rows
+        that share an AC with it and the test files that mention one of its ACs.
+    """
+    covers = set(task.covers)
+    paths = _BACKTICK_RE.findall(task.text)
+    paths += [path for path, acs in design.files if set(acs) & covers]
+    paths += sorted({m.file for m in mentions if m.ac_id in covers})
+    return paths
+
+
+def _task_files(
+    project: Project,
+    design: Design,
+    task: Task,
+    mentions: Iterable[Any],
+    app: dict[str, Any] | None,
+    app_name: str | None,
+) -> list[dict[str, Any]]:
+    """Lists the files a task needs (CLI-CONTEXT-AC04).
+
+    Args:
+        project: The project.
+        design: The design.
+        task: The task.
+        mentions: Trace's AC mentions in test files.
+        app: The spec's app settings, or None.
+        app_name: The spec's app name, or None.
+
+    Returns:
+        The backticked paths of the task line, the `Files to change` rows
+        that share an AC with it, the test files that mention one of its
+        ACs, the app's test helpers and, in `apps` mode, the module files
+        whose `paths` overlap those files; missing files are skipped.
+    """
+    paths = task_paths(design, task, mentions)
+    mentions = list(mentions)
+    test_files = {m.file for m in mentions}
+    paths += _test_helpers(project, (app or {}).get("path") or ".", test_files)
+    rows = _dedupe(file_tokens(project, Path(p)) for p in paths if p)
+    name = app_name or ((app or {}).get("name") or None)
+    if name and "/" not in name and name not in (".", "..") and knowledge_mode(project) == "apps":
+        globs = [compile_glob(str(row["path"])) for row in rows]
+        modules, _warnings = matching_modules(project, name, globs)
+        rows = _dedupe([*rows, *modules])
+    return rows
+
+
+def build_context(
+    project: Project,
+    spec: Spec,
+    task_id: str | None,
+    loaded: tuple[list[Spec], list[SpecLoadError]] | None = None,
+) -> dict[str, Any]:
+    """Builds the `specone.context/1` payload (CLI-CONTEXT-AC01, AC04).
+
+    Args:
+        project: The project.
+        spec: The spec (must have an ID).
+        task_id: The `--task` value, or None.
+        loaded: The result of `load_specs` when the caller already has it.
+
+    Returns:
+        The payload fields other than `schema` and `ok`.
+
+    Raises:
+        SpeconeError: When `task_id` is given and no such task exists.
+    """
+    spec_id = cast(str, spec.id)
+    state = load_state(project, spec_id)
+    specs, _failures = loaded if loaded is not None else load_specs(project)
+    mentions = scan_tests(project, specs).mentions
+    trace = [
+        {
+            "id": ac.id,
+            "title": ac.title,
+            "tests": [{"file": m.file, "line": m.line} for m in mentions if m.ac_id == ac.id],
+        }
+        for ac in spec.acs
+        if ac.id is not None
+    ]
+    app = _app_entry(project, spec)
+    names = spec.list_field("app")
+    app_name = names[0] if names else (app["name"] if app else None)
+    knowledge, warnings = knowledge_files(project, app_name, spec)
+    warnings = _unknown_app_warnings(project, spec, names) + warnings
+    design = with_committed_tasks(project, spec, load_design(spec))  # recheck round 3
+    task: dict[str, Any] | None = None
+    if task_id is not None:
+        found = next((t for t in design.tasks if t.id == task_id), None) if design else None
+        if design is None or found is None:
+            raise SpeconeError(f"no task {task_id} in design.md")
+        task = {
+            **found.to_dict(),
+            "files": _task_files(project, design, found, mentions, app, app_name),
+        }
+        targets = [p for p in task_paths(design, found, mentions) if p]
+    else:
+        targets = [
+            _folder_glob(project, e)
+            for e in spec.list_field("code") + spec.list_field("tests")
+            if e
+        ]
+    # CLI-KNOWLEDGE-AC04: only the matching pattern entries, never the whole file.
+    patterns = matching_patterns(
+        project, [str(row["path"]) for row in knowledge], [compile_glob(t) for t in targets]
+    )
+    knowledge = [row for row in knowledge if PurePosixPath(str(row["path"])).name != PATTERNS_FILE]
+    handoff_path = runtime_dir(project, STATE_DIR) / f"{spec_id}.handoff.md"
+    handoff = file_tokens(project, handoff_path)
+    files = _dedupe(
+        [
+            file_tokens(project, spec.path),
+            file_tokens(project, design.path) if design else None,
+            handoff,
+            *knowledge,
+            *(task["files"] if task else []),
+        ]
+    )
+    files = [row for row in files if PurePosixPath(str(row["path"])).name != PATTERNS_FILE]
+    estimated = sum(int(row["tokens"]) for row in files)
+    estimated += sum(tokens(p.text) for p in patterns)
+    budget = config_int(project, "agents", "max_context_tokens", DEFAULT_MAX_CONTEXT_TOKENS)
+    runs = state["runs"]
+    return {
+        "id": spec_id,
+        "spec": {
+            "file": spec.rel_path,
+            "frontmatter": dict(spec.frontmatter.values) if spec.frontmatter else {},
+            "acs": [
+                {"id": ac.id, "title": ac.title, "line": ac.line}
+                for ac in spec.acs
+                if ac.id is not None
+            ],
+            "open_questions": open_questions(spec),
+        },
+        "state": {
+            "state": state["state"],
+            "lane": state["lane"],
+            "approval": state["approval"],
+            "blocked_from": state["blocked_from"],
+            "question": state["question"],
+            "last_run": runs[-1] if runs else None,
+        },
+        "allowed_next": allowed_moves(state),
+        "trace": trace,
+        "app": app,
+        "knowledge": knowledge,
+        "design": None
+        if design is None
+        else {
+            "file": design.rel_path,
+            "tasks_done": design.done,
+            "tasks_total": design.total,
+            "tasks": [t.to_dict() for t in design.tasks],
+            "missing_acs": plan_missing_acs(spec, design),
+            "files": [{"path": path, "acs": list(acs)} for path, acs in design.files],
+        },
+        "task": task,
+        "patterns": [p.to_dict() for p in patterns],
+        "handoff": handoff["path"] if handoff else None,
+        "files": files,
+        "estimated_tokens": estimated,
+        "max_context_tokens": budget,
+        "over_budget": estimated > budget,
+        "warnings": warnings,
+    }
+
+
+def _step(
+    spec_id: str | None,
+    action: str,
+    reason: str,
+    command: str | None,
+    cli: str | None = None,
+    step: str | None = None,
+) -> dict[str, Any]:
+    """Builds one `specone.next/1` payload.
+
+    Args:
+        spec_id: The spec ID, or None.
+        action: The action name.
+        reason: The one-line reason.
+        command: The command to run (a slash command or a CLI command), or None.
+        cli: The plain CLI command for the same step, for any AI tool or a
+            terminal; defaults to `command` when that is already a CLI command.
+        step: The build step `/specone:spec <ID>` starts with (CLI-CONTEXT-AC06), or None.
+
+    Returns:
+        The payload fields.
+    """
+    if cli is None and command is not None and command.startswith("specone "):
+        cli = command
+    return {
+        "spec_id": spec_id,
+        "action": action,
+        "reason": " ".join(reason.split()),
+        "command": command,
+        "cli_command": cli,
+        "step": step,
+    }
+
+
+def start_step(project: Project, spec: Spec, state: StateData) -> str | None:
+    """Picks the build step `/specone:spec <ID>` starts with (CLI-CONTEXT-AC06).
+
+    The rule is documented in `docs/cli-json.md` (specone.next/1).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        `plan`, `implement`, `review`, `verify`, `done`, or None for a state
+        the build does not start from.
+    """
+    current = state["state"]
+    quick = state["lane"] == "quick"
+    if current == "approved":
+        return "implement" if quick else "plan"
+    if current in ("planned", "implementing"):
+        return "implement"
+    if current == "reviewing":
+        return "review"
+    if current != "verifying":
+        return None
+    reviewed, _why = review_at_head(project, spec)
+    if quick and not reviewed:
+        return "review"  # the quick lane's inline review runs in verifying
+    if verify_passed(project, spec, state) and reviewed:
+        return "done"
+    return "verify"
+
+
+def prove_step(spec: Spec, tool: str) -> dict[str, Any]:
+    """The next step of a generated spec: its host tool owns it (CLI-CONTEXT-AC07).
+
+    Args:
+        spec: The generated spec.
+        tool: `spec-kit` or `superpowers`.
+
+    Returns:
+        The `specone.next/1` payload fields (action `prove`).
+    """
+    spec_id = cast(str, spec.id)
+    values = spec.frontmatter.values if spec.frontmatter else {}
+    raw = values.get("source")
+    source = raw if isinstance(raw, str) and _SAFE_ARG_RE.match(raw) else None
+    adopt_cmd = f"specone adopt {source}" if source else "specone adopt"
+    cli = f"{adopt_cmd} && specone validate --require-tests {spec_id}"
+    if tool == "superpowers":
+        name = "Superpowers"
+        command = "/specone:status"  # owner plan 2026-12-02 (B.3): no superpowers-check
+    else:
+        name = "Spec Kit"
+        command = "/speckit.specone.verify"
+    return _step(
+        spec_id,
+        "prove",
+        f"adopted from {name}, which owns its flow; prove its ACs with tests",
+        command,
+        cli,
+    )
+
+
+def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, Any]:
+    """Picks the next step of one spec: the first matching rule (CLI-CONTEXT-AC02).
+
+    Args:
+        project: The project.
+        spec: The spec (must have an ID).
+        state: The spec's state data.
+
+    Returns:
+        The `specone.next/1` payload fields.
+    """
+    spec_id = cast(str, spec.id)
+    tool = generated_tool(spec.frontmatter.values if spec.frontmatter else None)
+    if tool is not None:
+        return prove_step(spec, tool)
+    step = start_step(project, spec, state)
+    current = state["state"]
+    spec_command = f"{skill_ref(project, 'spec')} {spec_id}"
+    build = spec_command  # owner plan 2026-12-02 (B.3): spec resumes
+    approve = f"specone approve {spec_id} --by <name>"
+    to_review = f"specone state set {spec_id} po_review --by <name>"
+    if current == "blocked":
+        question = state.get("question") or "no question recorded"
+        back = state.get("blocked_from") or "<state>"
+        if is_stale(spec, state) and back not in ("draft", "po_review"):
+            back = "po_review"  # CLI-APPROVE-AC02: a stale approval returns through review
+        return _step(
+            spec_id,
+            "answer blocked question",
+            f"blocked: {question}",
+            build,
+            f"specone state set {spec_id} {back} --by <name> --note <answer>",
+        )
+    if current in ACTIVE or current == "done":  # AC02: done specs report blockers too
+        blockers = open_blockers(spec)
+        if blockers:
+            return _step(
+                spec_id,
+                "fix blockers",
+                f"open review blockers: {', '.join(blockers)}",
+                build,
+                f"specone findings waive {spec_id} {blockers[0]} --by <name> --reason <text>",
+            )
+    if current not in ("po_review", "draft", "cancelled") and is_stale(spec, state):
+        changed = ", ".join(changed_acs(spec, state)) or "the ACs"
+        if current == "done":
+            # CLI-STATE-AC02: done allows only draft, which the stale guard refuses.
+            return _step(
+                spec_id,
+                "re-approve",
+                f"{changed} changed after approval; {reapprove_hint(spec_id, state)}",
+                f"specone state set {spec_id} draft --by <name>",
+            )
+        return _step(
+            spec_id,
+            "re-approve",
+            f"{changed} changed after approval; the spec must be approved again",
+            to_review,
+        )
+    if current == "po_review":
+        if (spec.path.parent / "review-request.md").exists():
+            return _step(
+                spec_id,
+                "developer review",
+                "the spec waits for a developer to review and approve it",
+                approve,
+            )
+        # The product-owner review and open questions come before approval.
+        return _step(
+            spec_id,
+            "approve",
+            "the spec waits for product owner review and approval",
+            spec_command,
+            approve,
+        )
+    if current == "draft":
+        return _step(spec_id, "review spec", "the spec is a draft", spec_command, to_review)
+    if current in IN_PROGRESS:
+        return _step(
+            spec_id,
+            "build",
+            f"continue from {current}",
+            build,
+            f"specone context {spec_id}",
+            step,
+        )
+    if current == "approved":
+        first = "implementing" if state["lane"] == "quick" else "planned"
+        return _step(
+            spec_id,
+            "start build",
+            "the spec is approved and not started",
+            build,
+            f"specone state set {spec_id} {first} --by <name>",
+            step,
+        )
+    if current == "done":
+        return _step(spec_id, "done", "the spec is done", None)
+    return _step(spec_id, "cancelled", "the spec is cancelled", None)
+
+
+def _unconfirmed_stacks(project: Project) -> list[str]:
+    """Lists the apps whose stack.md is not confirmed yet."""
+    folder = project.root / APPS_KNOWLEDGE_PATH
+    found: list[str] = []
+    for path in sorted(folder.glob("*/stack.md")) if folder.is_dir() else ():
+        try:
+            head = read_bounded(path, MAX_FILE_BYTES).decode("utf-8", errors="replace")
+        except OSError:
+            continue
+        if "status: unconfirmed" in head:
+            found.append(path.parent.name)
+    return found
+
+
+# Project groups in the public rule order (D0011), by action.
+GROUPS: tuple[tuple[str, ...], ...] = (
+    ("answer blocked question",),
+    ("fix blockers",),
+    ("developer review", "approve", "re-approve"),
+    ("build",),
+    ("review spec",),
+    ("start build",),
+)
+
+
+def _adoption_stale(project: Project) -> bool:
+    """Tells whether `specone adopt --check` would change something (CLI-CONTEXT-AC07).
+
+    Args:
+        project: The project.
+
+    Returns:
+        True when adopt would write a file, or refuses (so `specone adopt`
+        shows why).
+    """
+    try:
+        data = run_adopt(project, [], cwd=project.root, check=True)
+    except SpeconeError:
+        return True
+    return any(row["action"] != "unchanged" for row in data["files"])
+
+
+def next_for_project(project: Project) -> dict[str, Any]:
+    """Picks the single most urgent step of the project (CLI-CONTEXT-AC03).
+
+    Order: blocked questions, open review blockers, waiting approvals, specs
+    in progress (then drafts), approved specs not started, nothing to do.
+    Within one group the first spec in `load_specs` order wins.
+
+    Args:
+        project: The project (with a config).
+
+    Returns:
+        The `specone.next/1` payload fields.
+    """
+    specs, _failures = load_specs(project)
+    own = [
+        s
+        for s in specs
+        if s.id is not None
+        and generated_tool(s.frontmatter.values if s.frontmatter else None) is None
+    ]  # CLI-CONTEXT-AC07: generated specs belong to their host tool
+    steps = [next_for_spec(project, s, load_state(project, cast(str, s.id))) for s in own]
+    for group in GROUPS:
+        for step in steps:
+            if step["action"] in group:
+                return step
+    host = (project.root / SPECIFY_DIR).is_dir() or (project.root / PLANS_DIR).is_dir()
+    if host:
+        tools = [
+            tool
+            for s in specs
+            if (tool := generated_tool(s.frontmatter.values if s.frontmatter else None))
+        ]
+        if not specs or _adoption_stale(project):
+            return _step(
+                None,
+                "adopt",
+                "Spec Kit or Superpowers files found that are not adopted yet; adopt them "
+                "so tests can prove their acceptance scenarios and plan tasks",
+                "specone adopt",
+            )
+        if tools:
+            spec_kit = tools[0] == "spec-kit"
+            command = "/speckit.specone.verify" if spec_kit else skill_ref(project, "status")
+            return _step(
+                None,
+                "prove",
+                "the adopted specs are current; their host tools own the flow, so prove "
+                "their ACs with tests",
+                command,
+                "specone validate --require-tests",
+            )
+    reason = "no specs yet; write the first one" if not steps else "nothing to do"
+    unconfirmed = _unconfirmed_stacks(project)
+    if unconfirmed:
+        reason += (
+            f" (stack.md of {', '.join(unconfirmed)} is not confirmed yet: review it, then run "
+            "specone stack detect --write --confirmed)"
+        )
+    return _step(
+        None,
+        "spec",
+        reason,
+        f"{skill_ref(project, 'spec')} <idea>",
+        'specone new <ID> --title "<title>"',
+    )
+
+
+def changed_files(project: Project, base: str | None) -> list[str] | None:
+    """Lists files changed since a commit, plus uncommitted changes (CLI-CONTEXT-AC04).
+
+    Args:
+        project: The project.
+        base: The commit of the last green run, or None.
+
+    Returns:
+        Sorted unique paths relative to the project root, or None outside git.
+    """
+    prefix_raw = git(project.root, "rev-parse", "--show-prefix")
+    if prefix_raw is None:
+        return None
+    prefix = os.fsdecode(prefix_raw).strip()
+    found: set[str] = set()
+    if base and COMMIT_RE.fullmatch(base):  # never pass a state-file value as a git option
+        diff = git(project.root, "diff", "--name-only", "-z", "--relative", base)
+        if diff is not None:
+            found.update(os.fsdecode(raw) for raw in diff.split(b"\0") if raw)
+    status = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
+    entries = [os.fsdecode(raw) for raw in (status or b"").split(b"\0")]
+    index = 0
+    while index < len(entries):
+        entry = entries[index]
+        index += 1
+        if len(entry) < 4:
+            continue
+        if entry[0] in "RC":
+            index += 1  # with -z the original path of a rename follows
+        path = entry[3:]
+        if path.startswith(prefix):
+            found.add(path[len(prefix) :])
+    return sorted(p for p in found if p and not not_feature_file(p))
+
+
+def _run_line(run: dict[str, Any] | None) -> str:
+    """Formats the last test run for the handoff file.
+
+    Args:
+        run: The run record, or None.
+
+    Returns:
+        One Markdown list line.
+    """
+    if run is None:
+        return "- none"
+    code = "timed out" if run.get("timed_out") else run.get("exit_code")
+    match = "matched" if run.get("matched") else "not matched"
+    return (
+        f"- {run.get('phase')}, exit {code}, {match}, {run.get('started_at')}, "
+        f"`{run.get('command')}`"
+    )
+
+
+def write_handoff(
+    project: Project, spec: Spec, note: str, task_id: str | None = None
+) -> dict[str, Any]:
+    """Writes `.specone/state/<ID>.handoff.md` (CLI-CONTEXT-AC04).
+
+    Args:
+        project: The project.
+        spec: The spec (must have an ID).
+        note: The non-empty note.
+        task_id: The plan task the work stopped in, or None.
+
+    Raises:
+        SpeconeError: When `task_id` names no task of design.md.
+
+    Returns:
+        The `specone.handoff/1` payload fields.
+    """
+    spec_id = cast(str, spec.id)
+    state = load_state(project, spec_id)
+    design = with_committed_tasks(project, spec, load_design(spec))  # recheck round 3
+    runs = [r for r in state["runs"] if isinstance(r, dict)]
+    last_run = runs[-1] if runs else None
+    base = next(
+        (r.get("commit") for r in reversed(runs) if r.get("phase") == "green" and r.get("matched")),
+        None,
+    )
+    changed = changed_files(project, base if isinstance(base, str) else None)
+    questions = open_questions(spec)
+    next_task = design.next_task() if design else None
+    current: Task | None = None
+    if task_id is not None:
+        current = next((t for t in design.tasks if t.id == task_id), None) if design else None
+        if current is None:
+            raise SpeconeError(f"no task {task_id} in design.md")
+
+    lines = [
+        f"# Handoff: {spec_id}",
+        "",
+        f"- Written: {now_iso()}",
+        f"- Lane: {state['lane']}",
+        f"- State: {state['state']}",
+        "",
+        "## Tasks",
+    ]
+    if design is None:
+        lines.append("- no design.md")
+    else:
+        done_ids = ", ".join(t.id or t.text for t in design.tasks if t.done) or "none"
+        lines.append(f"- Done: {design.done} of {design.total} ({done_ids})")
+        lines.append(
+            f"- Next: {next_task.id or ''} {next_task.text}".replace("  ", " ")
+            if next_task
+            else "- Next: none"
+        )
+    if current is not None:
+        lines += ["", "## Current task", f"- {current.id} {current.text}"]
+    lines += ["", "## Files changed since the last green run"]
+    if changed is None:
+        lines.append("- not a git repository")
+    else:
+        lines += [f"- {path}" for path in changed] or ["- none"]
+    lines += ["", "## Last test run", _run_line(last_run), "", "## Open questions"]
+    lines += [f"- {q}" for q in questions] or ["- none"]
+    lines += ["", "## Note", note.strip(), ""]
+
+    path = runtime_dir(project, STATE_DIR) / f"{spec_id}.handoff.md"
+    with locked(path):
+        write_text_atomic(path, "\n".join(lines))
+    return {
+        "id": spec_id,
+        "file": relative(path, project.root),
+        "lane": state["lane"],
+        "state": state["state"],
+        "tasks_done": design.done if design else None,
+        "tasks_total": design.total if design else None,
+        "next_task": next_task.to_dict() if next_task else None,
+        "task": current.to_dict() if current else None,
+        "changed_files": changed,
+        "last_run": last_run,
+        "open_questions": questions,
+        "note": note,
+    }
+
+
+def register(subparsers: Subparsers) -> None:
+    """Registers `specone context`, `specone next` and `specone handoff`.
+
+    Args:
+        subparsers: The top-level subparsers object.
+    """
+    parser = add_command(subparsers, "context", "everything a skill needs about one spec")
+    parser.add_argument("id", help="spec ID")
+    parser.add_argument("--task", help="task number in design.md, for example 1.3")
+    parser.set_defaults(run=run_context)
+
+    parser = add_command(subparsers, "next", "suggest the next step", needs_config=False)
+    parser.add_argument("id", nargs="?", help="spec ID (default: the whole project)")
+    parser.set_defaults(run=run_next)
+
+    parser = add_command(subparsers, "handoff", "write a handoff note for the next session")
+    parser.add_argument("id", help="spec ID")
+    parser.add_argument("--note", required=True, help="where the work stopped (`-` reads stdin)")
+    parser.add_argument("--task", help="the plan task the work stopped in, for example 1.3")
+    parser.set_defaults(run=run_handoff)
+
+
+def _unknown_app_warnings(project: Project, spec: Spec, names: list[str]) -> list[dict[str, Any]]:
+    """Warns about `app:` names that no `[[apps]]` entry has (CLI-CONTEXT-AC01).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        names: The spec's `app` field values.
+
+    Returns:
+        One `app_unknown` warning per unknown name.
+    """
+    apps = project.config.get("apps")
+    known = (
+        [a["name"] for a in apps if isinstance(a, dict) and isinstance(a.get("name"), str)]
+        if isinstance(apps, list)
+        else []
+    )
+    return [
+        {
+            "code": "app_unknown",
+            "file": spec.rel_path,
+            "message": (
+                f"app {name!r} is not in [[apps]] of .specone/config.toml "
+                f"(known: {', '.join(known) or 'none'}), so its knowledge and commands "
+                "are not loaded; fix `app:` in the spec or add the app"
+            ),
+        }
+        for name in names
+        if name not in known
+    ]
+
+
+def run_context(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone context`.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.context/1` result (exit 0).
+    """
+    loaded = load_specs(project)  # read each spec once per run (speed, Q1)
+    data = build_context(project, find_spec(project, args.id, loaded), args.task, loaded)
+    text = [f"{data['id']}: {data['state']['state']} ({data['state']['lane']})"]
+    text += [f"  {row['path']}  {row['tokens']} tokens" for row in data["files"]]
+    text.append(
+        f"estimated tokens: {data['estimated_tokens']} of {data['max_context_tokens']}"
+        + (" (over budget)" if data["over_budget"] else "")
+    )
+    text += [f"warning: {w['code']}: {w['message']}" for w in data["warnings"]]
+    no_app = not any(w["code"] == "app_unknown" for w in data["warnings"])
+    if no_app and data["app"] is None and len(project.config.get("apps") or []) > 1:
+        text.append("warning: the spec names no app, so no app knowledge is loaded; set `app:`")
+    return Result(CONTEXT_SCHEMA, data, 0, "\n".join(text))
+
+
+def run_next(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone next`.
+
+    Args:
+        args: The parsed arguments.
+        project: The project (may have no config).
+
+    Returns:
+        The `specone.next/1` result (exit 0).
+    """
+    if not project.has_config:
+        data = _step(
+            None,
+            "init",
+            f"specone is not set up in {project.root} or any parent folder",
+            "/specone:spec <idea>",  # owner plan 2026-12-02 (B.2): it sets up on first use
+            "specone init",
+        )
+    elif args.id is not None:
+        spec = find_spec(project, args.id)
+        data = next_for_spec(project, spec, load_state(project, cast(str, spec.id)))
+    else:
+        data = next_for_project(project)
+    if project.has_config and (project.root / LAUNCHER).is_file():
+        data = with_launcher(data, LAUNCHER)
+    return Result(NEXT_SCHEMA, data, 0, next_text(data))
+
+
+LAUNCHER = ".specone/bin/specone"
+_BARE_SPECONE_RE = re.compile(r"(?<![\w./-])specone(?= [a-z])")
+
+
+def with_launcher(data: Mapping[str, Any], launcher: str) -> dict[str, Any]:
+    """Names the project launcher instead of bare `specone` (CLI-CONTEXT Constraints).
+
+    Bare `specone` is not on PATH in a project; `.specone/bin/specone` is.
+
+    Args:
+        data: The `specone.next/1` payload fields.
+        launcher: The launcher path relative to the project root.
+
+    Returns:
+        A copy with `reason`, `command` and `cli_command` rewritten.
+    """
+    out = dict(data)
+    for key in ("reason", "command", "cli_command"):
+        value = out.get(key)
+        if isinstance(value, str):
+            out[key] = _BARE_SPECONE_RE.sub(launcher, value)
+    return out
+
+
+def next_text(data: Mapping[str, Any]) -> str:
+    """Renders `specone next` as text: the CLI command first, as it runs everywhere.
+
+    Args:
+        data: The `specone.next/1` payload.
+
+    Returns:
+        The reason line, then `cli:` and `run:` lines; a `/specone:<name>` command
+        also names the portable skill `specone-<name>` for other tools.
+    """
+    text = f"{data['action']}: {data['reason']}"
+    command = data["command"]
+    if data["cli_command"] and data["cli_command"] != command:
+        text += f"\n  cli: {data['cli_command']}"
+    if command:
+        text += f"\n  run: {command}"
+        if command.startswith("/specone:"):
+            name = command.split()[0][len("/specone:") :]
+            text += f" (Claude Code; other tools: skill specone-{name})"
+    return text
+
+
+def run_handoff(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone handoff`.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.handoff/1` result (exit 0).
+
+    Raises:
+        UsageError: When the note is empty.
+    """
+    if not args.note.strip():
+        raise UsageError("--note must not be empty")
+    data = write_handoff(project, find_spec(project, args.id), args.note, args.task)
+    return Result(HANDOFF_SCHEMA, data, 0, f"wrote {data['file']}")

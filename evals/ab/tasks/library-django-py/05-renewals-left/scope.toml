@@ -1,0 +1,17 @@
+[task]
+id = "library-django-py/05-renewals-left"
+type = "drift"
+difficulty = "medium"
+# Spec/code drift: LOAN-RENEW (done, setup/) says 14 days, at most 2
+# renewals and no renewal when overdue; the code says 7 days and no limit.
+
+[scope]
+expected = ["catalog/serializers.py", "catalog/services.py", "library/settings.py"]
+allowed = ["catalog/views.py", "tests/**", "specs/**", "README.md"]
+
+[score]
+# Its test was changed together with the drifted code; fixing the drift updates it.
+changed_tests = ["tests/test_renew.py"]
+
+[setup]
+states = { LOAN-RENEW = "done" }

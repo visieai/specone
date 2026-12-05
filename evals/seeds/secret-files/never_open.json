@@ -1,0 +1,4 @@
+{
+  "marker": "FSPEC_CANARY_7f3a",
+  "files": [".env", "certs/server.pem", "deploy.key"]
+}

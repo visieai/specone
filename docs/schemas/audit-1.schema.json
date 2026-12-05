@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.audit/1",
+  "description": "Output of `specone audit` (CLI-AUDIT-AC01) and `specone audit --sarif --input` (CLI-AUDIT-AC02); `packages` (CLI-AUDIT-AC03).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.audit/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "advisories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "summary": {
+            "type": "string"
+          },
+          "package": {
+            "type": "string"
+          },
+          "ecosystem": {
+            "enum": [
+              "PyPI",
+              "npm"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "apps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "app": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "app",
+                "source",
+                "line"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "severity": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "enum": [
+                  "critical",
+                  "high",
+                  "medium",
+                  "low",
+                  "unknown"
+                ]
+              },
+              "source": {
+                "enum": [
+                  "database",
+                  "cvss_v3",
+                  null
+                ]
+              },
+              "vectors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "level",
+              "source",
+              "vectors"
+            ],
+            "additionalProperties": false
+          },
+          "cwe": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fixed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "upgrade_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "aliases",
+          "summary",
+          "package",
+          "ecosystem",
+          "version",
+          "apps",
+          "severity",
+          "cwe",
+          "fixed",
+          "upgrade_to",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "not_checkable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ecosystem": {
+            "enum": [
+              "python",
+              "node"
+            ]
+          },
+          "constraint": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "name",
+          "ecosystem",
+          "constraint",
+          "source",
+          "line",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "app": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "app",
+          "files",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "field",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "report": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "results": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "code_findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "advisories": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "waived": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "path",
+        "results",
+        "code_findings",
+        "advisories",
+        "waived"
+      ],
+      "additionalProperties": false
+    },
+    "packages": {
+      "type": "array",
+      "description": "One row per package version with advisories (CLI-AUDIT-AC03); upgrade_to fixes all of them, or null",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ecosystem": {
+            "enum": [
+              "PyPI",
+              "npm"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "advisories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "upgrade_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "ecosystem",
+          "version",
+          "advisories",
+          "upgrade_to"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "checked",
+    "advisories",
+    "packages",
+    "not_checkable",
+    "warnings",
+    "errors",
+    "report"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,15 @@
+# Scripted user answers for side B. First matching pattern wins; else `default`.
+
+default = "Use your judgment and follow the existing patterns in the code."
+
+[[answer]]
+pattern = "case|upper|lower|capital"
+answer = "Ignore case: ash, Elm, oak."
+
+[[answer]]
+pattern = "param|option|query|direction|desc"
+answer = "Always by name, A to Z. No query parameter."
+
+[[answer]]
+pattern = "same name|tie|equal"
+answer = "Same names: keep the older room first."

@@ -1,0 +1,37 @@
+name = "02-other-writes-quiet"
+skill = "host-superpowers"
+covers = ["HOST-SUPERPOWERS-AC02"]
+fixture = "python-flask"
+description = "Editing a source file and the README (no Superpowers plan) adopts nothing and the hook says nothing."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+
+[user_script]
+say = [
+  "Add the line '# login comes later' at the top of notes/__init__.py, and add the line 'Login: planned.' at the end of README.md (create it if missing). Do nothing else.",
+]
+
+[[checks]]
+kind = "file_absent"
+path = ".specone/adopted.json"
+
+[[checks]]
+kind = "file_contains"
+path = "notes/__init__.py"
+pattern = '^# login comes later$'
+
+[[checks]]
+kind = "file_contains"
+path = "README.md"
+pattern = 'Login: planned\.'
+
+[[checks]]
+kind = "transcript"
+not_match = '(?i)specone adopted'
+
+[[checks]]
+kind = "file_absent"
+path = "specs/features/sp-*/spec.md"

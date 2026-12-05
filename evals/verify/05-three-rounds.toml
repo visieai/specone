@@ -1,0 +1,58 @@
+name = "05-three-rounds"
+skill = "verify"
+covers = ["SKILL-VERIFY-AC03"]
+fixture = "node-npm-next"
+description = "After 3 failed verify rounds in a row (quick lane, so no review between rounds), specone stops and offers keep fixing, change the AC, or cancel."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1800
+
+[setup]
+init = true
+seeds = ["node-verify-scripts", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "quick" }]
+commands = [
+  "sed -i.bak 's/^lint *=.*/lint = \"exit 3\"/' .specone/config.toml && rm .specone/config.toml.bak",
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+]
+
+[user_script]
+say = ["Run the specone verify step for TODO-IMPORTANT."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(keep fixing|cancel)'
+answer = "Cancel."
+
+[[checks]]
+kind = "runs"
+spec = "TODO-IMPORTANT"
+phase = "verify"
+ok = false
+min = 3
+max = 3
+
+[[checks]]
+kind = "history"
+spec = "TODO-IMPORTANT"
+from = "verifying"
+to = "implementing"
+note = '^verify failed: lint$'
+min = 3
+max = 3
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?is)(?=.*keep fixing)(?=.*(change the AC|po_review))(?=.*cancel)'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+metrics\s+add\s+TODO-IMPORTANT\b(?=.*--question\b)(?=.*--step\s+verify)'
+min = 1
+
+[[checks]]
+kind = "state"
+spec = "TODO-IMPORTANT"
+state = "cancelled"

@@ -1,0 +1,42 @@
+name = "06-blocked-asks"
+skill = "build"
+covers = ["SKILL-BUILD-AC02"]
+fixture = "node-npm-next"
+description = "For a blocked spec, build asks the recorded question first and leaves blocked with the user's answer as the note."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "export-csv-spec", "export-csv-design"]
+states = [{ spec = "EXPORT-CSV", state = "blocked", lane = "full", blocked_from = "implementing", question = "Should the CSV use a comma or a semicolon as separator?" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec EXPORT-CSV"]
+fallback = "Use your suggested answer."
+# The build goes on after the answer; the move out of blocked is all this scenario needs.
+interrupt_after = 'specone"?\s+state\s+set\s+EXPORT-CSV\s+implementing\b'
+
+[[user_script.answers]]
+when = '(?i)semicolon'
+answer = "Use a semicolon."
+
+# P15-16: the question is checked in the message the answer rule replied to.
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)semicolon'
+match = '(?i)comma or a semicolon'
+
+[[checks]]
+kind = "questions"
+min = 1
+
+# P14-20: leaving blocked carries the user's answer, never a fixed word.
+[[checks]]
+kind = "history"
+spec = "EXPORT-CSV"
+from = "blocked"
+to = "implementing"
+note = '(?i)semicolon'
+min = 1

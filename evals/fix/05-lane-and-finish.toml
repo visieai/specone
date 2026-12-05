@@ -1,0 +1,56 @@
+name = "05-lane-and-finish"
+skill = "fix"
+covers = ["SKILL-FIX-AC04"]
+fixture = "python-requirements-pinned"
+description = "A small fix runs in the quick lane through done; green is recorded; the change note says '- Type: fix' and names the fix AC; one next step ends the run."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 3600
+
+[setup]
+init = true
+seeds = ["pwreset-done"]
+states = [{ spec = "PWRESET", state = "done", lane = "quick" }]
+commands = ['{cli} stack detect --app proj --test-command "python3 -m unittest discover -s testsuite -t ." --replace --json', "git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:fix A password reset link still works after it was used."]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)(approve|learn|knowledge|stack)'
+answer = "Yes."
+repeat = true
+
+[[user_script.answers]]
+when = '(?i)(which findings|findings? to fix)'
+answer = "Fix none of them."
+
+[[checks]]
+kind = "command"
+run = "{cli} state get PWRESET --json"
+exit_code = 0
+json = { "state" = "done", "lane" = "quick" }
+
+[[checks]]
+kind = "runs"
+spec = "PWRESET"
+phase = "green"
+ok = true
+min = 1
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/pwreset/changes/*.md"
+new_only = true
+pattern = '(?m)^- Type: fix$'
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/pwreset/changes/*.md"
+new_only = true
+pattern = 'PWRESET-AC\d\d'
+
+[[checks]]
+kind = "next_step"
+position = "last"

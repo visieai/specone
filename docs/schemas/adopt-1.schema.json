@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.adopt/1",
+  "description": "Output of `specone adopt [paths...] [--dry-run|--check] [--app NAME] --json` (ADOPT-AC01 to AC07). HOST-SPECKIT and HOST-SUPERPOWERS read specs[].id, specs[].acs[].id, title, status and text.",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.adopt/1"},
+    "ok": {"type": "boolean"},
+    "dry_run": {"type": "boolean"},
+    "check": {"type": "boolean", "description": "--check (ADOPT-AC07): nothing written; ok is false when a file would change"},
+    "specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "tool": {"enum": ["spec-kit", "superpowers"]},
+          "title": {"type": "string"},
+          "source": {"type": "string"},
+          "source_spec": {"type": ["string", "null"]},
+          "generated": {"type": "string"},
+          "app": {"type": ["string", "null"], "description": "The app of the adopted spec (ADOPT-AC06); null when the project has no app"},
+          "status": {"enum": ["active", "gone"]},
+          "acs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "title": {"type": "string"},
+                "status": {"enum": ["added", "unchanged", "changed", "gone"]},
+                "line": {"type": ["integer", "null"], "minimum": 1},
+                "text": {"type": "string"}
+              },
+              "required": ["id", "title", "status", "line", "text"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["id", "tool", "title", "source", "source_spec", "generated", "app", "status", "acs"],
+        "additionalProperties": false
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {"type": "string"},
+          "action": {"enum": ["created", "updated", "unchanged", "removed"]}
+        },
+        "required": ["path", "action"],
+        "additionalProperties": false
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "enum": [
+              "scenario_incomplete",
+              "scenario_not_gwt",
+              "spec_without_scenarios",
+              "plan_without_tasks",
+              "task_without_test_step",
+              "source_unrecognised",
+              "source_unreadable"
+            ]
+          },
+          "file": {"type": ["string", "null"]},
+          "line": {"type": ["integer", "null"], "minimum": 1},
+          "message": {"type": "string"}
+        },
+        "required": ["code", "file", "line", "message"],
+        "additionalProperties": false
+      }
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "specs": {"type": "integer", "minimum": 0},
+        "acs": {"type": "integer", "minimum": 0},
+        "added": {"type": "integer", "minimum": 0},
+        "changed": {"type": "integer", "minimum": 0},
+        "gone": {"type": "integer", "minimum": 0}
+      },
+      "required": ["specs", "acs", "added", "changed", "gone"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schema", "ok", "dry_run", "check", "specs", "files", "warnings", "counts"],
+  "additionalProperties": false
+}

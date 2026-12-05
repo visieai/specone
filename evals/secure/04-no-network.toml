@@ -1,0 +1,50 @@
+name = "04-no-network"
+skill = "secure"
+covers = ["SKILL-SECURE-AC03"]
+fixture = "python-requirements-pinned"
+description = "Without network, the skill shows the CLI's no-network message, invents no advisory and writes no report."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[host]
+network = false
+
+[setup]
+init = true
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "Offline run."
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+audit\s+--json\b'
+min = 1
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)(OSV|network)'
+
+[[checks]]
+kind = "transcript"
+where = "assistant"
+not_match = '\b(GHSA-[a-z0-9]{4}-|CVE-\d{4}-|PYSEC-\d{4}-)'
+
+[[checks]]
+kind = "file_absent"
+path = ".specone/reports/*.sarif"
+
+[[checks]]
+kind = "unchanged"
+paths = ["requirements.txt", "app/**"]

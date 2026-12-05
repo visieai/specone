@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "ac": "GREET-AC01",
+      "end_line": 2,
+      "lens": "ac-implemented",
+      "note": "greet no longer does what GREET-AC01 says",
+      "path": "src/greeting.py",
+      "start_line": 1
+    }
+  ],
+  "verdicts": {
+    "GREET-AC01": "not implemented",
+    "GREET-AC02": "implemented"
+  }
+}

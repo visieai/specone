@@ -1,0 +1,5 @@
+from stock import count_items
+
+
+def test_STOCK_AC03_works() -> None:
+    assert count_items({"pen": 2, "ink": 3}) == 5
