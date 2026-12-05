@@ -558,14 +558,66 @@ def _usage_tokens(lines: Sequence[str]) -> int:
     return total
 
 
+SPECONE_PLUGIN_ID = "specone@specone"
+
+
+def user_settings_path() -> Path:
+    """The user's Claude Code settings file (`CLAUDE_CONFIG_DIR` or `~/.claude`)."""
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"
+
+
+def plugins_off(user_settings: Path) -> str:
+    """`--settings` JSON that turns off every plugin the user enabled, and specone.
+
+    Side A must be plain prompting even when the person running the benchmark
+    has specone installed in Claude Code; side B gets only the plugin under
+    test (`--plugin-dir`). Both sides turn off the same plugins.
+    """
+    enabled: dict[str, Any] = {}
+    try:
+        data = json.loads(user_settings.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("enabledPlugins"), dict):
+            enabled = data["enabledPlugins"]
+    except (OSError, ValueError):
+        pass
+    off = {name: False for name, on in enabled.items() if on}
+    off[SPECONE_PLUGIN_ID] = False
+    return json.dumps({"enabledPlugins": dict(sorted(off.items()))})
+
+
+def side_problem(side: str, lines: Sequence[str]) -> str | None:
+    """Says why a run's agent was not the side it should be, from its init event.
+
+    Side A must not load a specone plugin; side B must. A stream with no init
+    event (an older agent program, the tests' fake) is not checked.
+    """
+    for raw in lines:
+        try:
+            event = json.loads(raw)
+        except ValueError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "system" and event.get("subtype") == "init":
+            names = {
+                (p.get("name") if isinstance(p, dict) else str(p)) for p in event.get("plugins") or []
+            }
+            if side == "a" and "specone" in names:
+                return "side A loaded the specone plugin, so it is not plain prompting"
+            if side == "b" and "specone" not in names:
+                return "side B did not load the specone plugin under test"
+            return None
+    return None
+
+
 def agent_argv(
     program: str,
     side: str,
     extra: Sequence[str],
     message: str = "<message>",
     session: str | None = None,
+    user_settings: Path | None = None,
 ) -> list[str]:
-    """The agent command: the plugin only on side B; the same tools and budget on both."""
+    """The agent command: installed plugins off on both sides, the plugin only on
+    side B; the same tools and budget on both."""
     argv = [
         program,
         "-p",
@@ -577,6 +629,8 @@ def agent_argv(
         "acceptEdits",
         "--allowedTools",
         ALLOWED_TOOLS,
+        "--settings",
+        plugins_off(user_settings or user_settings_path()),
     ]
     if side == "b":
         argv += ["--plugin-dir", str(PLUGIN)]
@@ -598,6 +652,9 @@ def make_agent(program: str, side: str, extra: Sequence[str]) -> AgentCall:
             )
         except (OSError, subprocess.TimeoutExpired) as err:
             return session, f"(agent failed: {err})", [], 0
+        problem = side_problem(side, lines)
+        if problem:
+            return session, f"(agent failed: {problem})", [], _usage_tokens(lines)
         found, text, tools = AGENT.parse_stream(lines)
         return found or session, text, tools, _usage_tokens(lines)
 
