@@ -12,13 +12,16 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.4.0, an early preview. See [Stability](#stability).
+**Status:** version 0.5.0, an early preview. See [Stability](#stability).
 
 ## How it works
 
 ```text
 idea → spec → you approve the ACs → plan → failing tests → code → review → verify → done
 ```
+
+The spec says **what** (the ACs you approve); the plan says **how** (the
+files and tasks that cover every AC). Small changes skip the plan.
 
 - **You decide what:** the acceptance criteria (ACs). Once approved, they
   are frozen; a change needs a new approval.
@@ -27,13 +30,16 @@ idea → spec → you approve the ACs → plan → failing tests → code → re
 - **The CLI proves it:** every AC has a test, each test was seen failing
   before the code and passing after, and nothing reaches done with an open
   blocker.
+- **Secrets stay out:** in Claude Code, agents cannot read or change `.env`,
+  keys or credentials files; a hook enforces it
+  (details).
 
 ## Quick start
 
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.4.0
+/plugin install specone --marketplace visieai/specone#v0.5.0
 ```
 
 Then, in your project:
@@ -42,7 +48,8 @@ Then, in your project:
 /specone:spec Users can reset their password by email
 ```
 
-That is all. The first run sets up the project and asks at most one
+Or just describe what you want in your own words; specone starts by
+itself. Use `/specone:spec` to be sure. That is all. The first run sets up the project and asks at most one
 question. Then specone asks only what the code cannot answer, writes the
 spec and waits for you to approve its ACs. After that it plans, writes
 tests that fail first, writes the code, reviews, verifies, updates the
@@ -50,7 +57,7 @@ project's knowledge notes and finishes.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.4.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.5.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the

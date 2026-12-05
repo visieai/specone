@@ -1,6 +1,6 @@
 ---
 name: review
-description: Internal specone step run by /specone:spec. Reviews the change since the last review with two read-only reviewers, spec compliance and security, records each reproduced finding with the CLI, and sends blockers and majors to be fixed; the owner decides only what needs their choice. Not for direct use.
+description: Internal specone step run by /specone:spec. Reviews the change since the last review with read-only reviewers for spec compliance and security (one for both lenses in the quick lane), records each reproduced finding with the CLI, and sends blockers and majors to be fixed; the owner decides only what needs their choice. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:
@@ -93,13 +93,15 @@ directly.
    - Otherwise the reviewers read `diff_file` (the CLI wrote it without the
      secret files).
 2. **Review.** Two lenses: spec-compliance and security.
-   - In a tool with subagents (full and quick lane): start
+   - In a tool with subagents, full lane: start
      `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
      message, so they run in parallel, each in a fresh read-only context.
      Give each only:
      - the spec path and, in the full lane, `design.md`;
      - `diff_file` and `changed_files`;
-     - the `knowledge[].path` list from `specone context <ID> --json`;
+     - the `knowledge[].path` list from
+       `specone context <ID> --role review --json` (only `stack.md`,
+       `conventions.md` and the matching module notes);
      - for spec-compliance: the `patterns` from the same call (each
        `title`, `file`, `line`), to flag a duplicated helper;
      - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
@@ -109,6 +111,13 @@ directly.
        reported by path only) and
        `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
        is `app.name` from `specone context`).
+   - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance`
+     agent for both lenses (the change is small, D0017). Give it the inputs
+     of both lenses above, the path
+     `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`, and say "both
+     lenses". It returns `findings` with one list per lens:
+     `{"spec-compliance": [...], "security": [...]}`. Verify stays a
+     separate step.
    - No subagents, or this skill is named `specone-review`: run both lenses
      yourself, inline, one after the other: spec-compliance first, then
      security, with the same inputs. Before each, re-read only the spec, the diff
@@ -124,6 +133,8 @@ directly.
      "<= 300 words"}`. Keep only that.
 3. **Second pass and record** (D0034 item 2). For each lens:
    - With findings: start a fresh reviewer of the same lens in verify mode.
+     In the quick lane, only its blocker and major findings go to the second
+     pass; its minor and nit findings are recorded as found.
      Give it the diff file and, per finding, only `file`, `line` and
      `summary`. It returns the findings it reproduced, complete, with
      `"verified": false`. Inline: do the second pass yourself after

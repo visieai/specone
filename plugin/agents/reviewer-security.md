@@ -19,7 +19,8 @@ For a spec review, the caller gives you only:
   without secret files) and the list of changed files;
 - `secret_files`: changed files on the secret list. Never open them; a
   tracked one is a finding you report by path only;
-- the knowledge file paths from `specone context <ID> --json`, and
+- the knowledge file paths from `specone context <ID> --role review --json`,
+  and
   `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (Grep it for
   the exact library versions);
 - the open findings of your lens (`id`, `slug`, `file`, `line`, `summary`).
