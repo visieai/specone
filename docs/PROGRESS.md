@@ -53,12 +53,10 @@ Release notes for the record:
 1. **Paid evals:** run the documented suite (`evals/README.md`) once Claude
    reports the weekly limit has reset; record the result here. Regressions
    it finds are fixed in a later release (D0043).
-2. **Section I below, in order:** the plugin install from GitHub tested
-   (branch protection is done; changes to `main` now go through a pull
-   request), a test PR for `review/`, the mass
+2. **Section I below, in order:** a test PR for `review/`, the mass
    feature test, the kothokai-backend feature, then removing the old
-   `fspec-review` folder. The
-   owner may turn on the review smoke job with the repository variable
+   `fspec-review` folder. Branch protection and the plugin install test
+   are done; changes to `main` now go through a pull request. The owner may turn on the review smoke job with the repository variable
    `SPECONE_REVIEW_SMOKE=true`.
 3. New work starts under `## [Unreleased]` in `CHANGELOG.md`.
 
@@ -247,7 +245,12 @@ recommendation was accepted.
    pull request required, 0 approvals; required checks `check (3.11)`,
    `check (3.15)`, `mass`, branch up to date; conversations resolved; no
    force push or deletion; admins may bypass); the plugin install from
-   GitHub tested.
+   GitHub tested (done 2026-12-05 with Claude Code 2.1.332 in a clean
+   `CLAUDE_CONFIG_DIR`: `claude plugin install specone --marketplace
+   visieai/specone#v0.1.0` installed 0.1.0 with 11 skills, 7 agents and
+   the hook; the bundled CLI ran `init`, and the project launcher found
+   it and ran `status`, `new`, `validate` and `next`, also from outside
+   the project. Slash commands were not run, as they need model calls).
 2. A small test PR so `review/` runs for real (shown to the owner first).
 3. The mass feature test (G3).
 4. kothokai-backend: `uv tool install`, `specone init` on a new branch, and
