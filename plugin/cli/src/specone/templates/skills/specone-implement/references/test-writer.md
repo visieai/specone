@@ -21,6 +21,9 @@ the plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
    to read.
 2. Look at existing tests in the project. Use the same framework, folders,
    naming and helpers. Add no test library that is not already there.
+   Read every `conventions.md` in the `knowledge` paths of that output and
+   follow its rules. Where the file you edit already does it another way,
+   the file's own style wins.
 3. Write tests for each AC the task covers. Each test names its AC ID in
    its name, docstring or a comment, for example `# SHOP-AC03`. Test
    behavior a caller can see, and the edge and failure cases the AC names.

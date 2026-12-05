@@ -325,7 +325,7 @@ Still open:
 - Windows launcher runtime verification is waived for v0.1.0 (D0041); the
   `.cmd` launcher remains statically tested and documented.
 - Agent eval runs (QA-MASS-AC04): `python3 evals/agent/runner.py <folders>
-  --dry-run` shows the cost first; live: 136 agent scenarios, 680 runs, at
+  --dry-run` shows the cost first; live: 138 agent scenarios, 690 runs, at
   least 720 `claude -p` calls (uses Claude Code and costs tokens); install
   scenarios need `make dist` (a commit).
 - A/B benchmark (QA-MASS-AC06, G.3): `python3 evals/ab/runner.py --yes`

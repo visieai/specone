@@ -918,7 +918,7 @@ class ScenarioTest(unittest.TestCase):
         # fixtures and seeds, uses only runner setup fields and check kinds, one
         # exact tool per check, no ^-anchored path regex, and max with a min.
         found = scenarios()
-        self.assertEqual(len(found), 17)
+        self.assertEqual(len(found), 18)
         ids = set(spec_ac_ids())
         for stem, data in found.items():
             with self.subTest(scenario=stem):
@@ -951,10 +951,10 @@ class ScenarioTest(unittest.TestCase):
                             re.compile(check[key])
 
     def test_SKILL_IMPLEMENT_AC01_every_ac_has_a_scenario(self) -> None:
-        # SKILL-IMPLEMENT-AC01..AC07: every AC is covered by a scenario.
+        # SKILL-IMPLEMENT-AC01..AC08: every AC is covered by a scenario.
         covered = {a for data in scenarios().values() for a in data["covers"]}
         self.assertEqual(covered, set(spec_ac_ids()))
-        self.assertEqual(len(spec_ac_ids()), 7)
+        self.assertEqual(len(spec_ac_ids()), 8)
 
     def test_SKILL_IMPLEMENT_AC01_setup_commits_and_node_seed(self) -> None:
         # SKILL-IMPLEMENT-AC01: every git scenario commits its setup (init output is
@@ -1102,6 +1102,26 @@ class SeedContractTest(ImplementCase):
         self.assertTrue((proj / "specs" / "001-todo-important" / "tasks.md").is_file())
         collection = read(SEEDS / "todo-important-collection-error" / TODO_DESIGN)
         self.assertRegex(collection, r"(?m)^- \[x\] 1\.1 ")
+
+
+class TextAC08Test(unittest.TestCase):
+    """SKILL-IMPLEMENT-AC08: the coding agents follow the written conventions."""
+
+    def test_SKILL_IMPLEMENT_AC08_agents_read_and_follow_conventions(self) -> None:
+        # Both agents read every conventions.md in the context's knowledge paths;
+        # the edited file's own style wins where the two differ.
+        for agent in (TEST_WRITER, IMPLEMENTER):
+            with self.subTest(agent=agent.name):
+                flat = " ".join(read(agent).split())
+                self.assertIn("every `conventions.md` in the `knowledge` paths", flat)
+                self.assertIn("the file's own style wins", flat)
+
+    def test_SKILL_IMPLEMENT_AC08_same_rule_in_other_tools(self) -> None:
+        # Codex, Cursor, Gemini and the other tools read the portable copies.
+        for agent in (TEST_WRITER, IMPLEMENTER):
+            with self.subTest(agent=agent.name):
+                copy = " ".join(read(PORTABLE / "references" / agent.name).split())
+                self.assertIn("every `conventions.md` in the `knowledge` paths", copy)
 
 
 if __name__ == "__main__":

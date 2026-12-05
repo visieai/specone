@@ -10,6 +10,15 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- The coding agents follow the team's written rules: the test-writer and
+  implementer read every `conventions.md` in the project's knowledge and
+  follow it (the edited file's own style wins where they differ), and the
+  spec-compliance reviewer reports a broken written rule as a `minor`
+  finding. Same text in Claude Code and in the portable skills for Codex,
+  Cursor, Gemini and the other tools. No new command or setting.
+
 ### Changed
 
 - The AI agent that reviews a draft spec is renamed from `product-owner` to

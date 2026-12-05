@@ -954,7 +954,7 @@ class ScenarioTest(unittest.TestCase):
         # only this spec's ACs, 5 runs at 0.8, no draft note, existing fixtures,
         # seeds and eval tools, only runner setup fields and check kinds.
         found = scenarios()
-        self.assertEqual(len(found), 10)
+        self.assertEqual(len(found), 11)
         ids = set(spec_ac_ids())
         for stem, data in found.items():
             with self.subTest(scenario=stem):
@@ -985,10 +985,10 @@ class ScenarioTest(unittest.TestCase):
                             re.compile(item[key])
 
     def test_SKILL_REVIEW_AC01_every_ac_has_a_scenario(self) -> None:
-        # SKILL-REVIEW-AC01..AC05: every AC is covered by a scenario.
+        # SKILL-REVIEW-AC01..AC06: every AC is covered by a scenario.
         covered = {a for data in scenarios().values() for a in data["covers"]}
         self.assertEqual(covered, set(spec_ac_ids()))
-        self.assertEqual(len(spec_ac_ids()), 5)
+        self.assertEqual(len(spec_ac_ids()), 6)
 
     def test_SKILL_REVIEW_AC01_code_on_branch_through_seed_on_branch(self) -> None:
         # SKILL-REVIEW-AC01: scenarios with code put it on the spec branch with
@@ -1222,3 +1222,21 @@ class EvalToolsTest(ProjectCase):
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
         missing = self.tool(proj, "reject-findings-add", "no/such/launcher")
         self.assertEqual(missing.returncode, 2)
+
+
+class TextAC06Test(unittest.TestCase):
+    """SKILL-REVIEW-AC06: written conventions are checked."""
+
+    def test_SKILL_REVIEW_AC06_broken_written_rule_is_minor(self) -> None:
+        flat = " ".join(read(COMPLIANCE).split())
+        self.assertIn("**Written conventions.**", flat)
+        self.assertIn("a `minor` finding that quotes the rule", flat)
+        self.assertIn("Style that no written rule covers is not reported", flat)
+        self.assertNotIn("Do not report style or security", flat)
+
+    def test_SKILL_REVIEW_AC06_same_rule_in_other_tools(self) -> None:
+        # The portable review and verify skills ship the same reviewer text.
+        for skill in ("specone-review", "specone-verify"):
+            with self.subTest(skill=skill):
+                copy = PORTABLE.parent / skill / "references" / COMPLIANCE.name
+                self.assertIn("**Written conventions.**", read(copy))

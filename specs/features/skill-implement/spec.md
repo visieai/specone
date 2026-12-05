@@ -85,6 +85,12 @@ the user instead of guessing.
 - **Then** each task runs in a fresh agent that starts from `specone context <id> --task <n>` and the latest handoff note only; the over-budget task is first split into smaller tasks in `design.md`; an agent that reaches `[agents] max_tool_calls` (default 60) returns `handoff`, the skill runs `specone handoff`, and a new agent continues; each agent returns a summary of at most 300 words (D0027)
 - **And** with 2 or more code tasks, when task N is green and committed, a fresh read-only reviewer checks its diff (`specone findings scope <id> --task N`: ACs, patterns, security) while a fresh implementer starts task N+1; its findings are recorded with `specone findings add <id> --lens task --task N`; a blocker or major finding is fixed right after the current task, before the next one starts; the full review still runs at the end (SKILL-REVIEW-AC01)
 
+### SKILL-IMPLEMENT-AC08: Coding agents follow the written conventions
+
+- **Given** a project whose knowledge has a `conventions.md` with a rule
+- **When** the test-writer or implementer writes code for a task
+- **Then** its prompt tells it to read every `conventions.md` in the `knowledge` paths of `specone context` and follow the rules, with the edited file's own style winning where the two differ
+
 ## Constraints and non-goals
 
 - When the skill changes `.specone/config.toml` (for example the test command), it tells the user to commit that change on the main branch too (or in a separate small pull request), so other branches get it.
@@ -119,3 +125,4 @@ the user instead of guessing.
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.1, D.3 and G.1 change request, recheck round 3): AC01 each commit stages the state file and a code task's commit checks off its task; AC03 in a change request the existing tests of a changed AC are changed to fail first.
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC01, the spec's own folder holds `state.json` and `metrics.json`.
+- 2026-12-05: Changed by owner-accepted proposal (docs/proposals/2026-12-05-agents-follow-conventions.md): new AC08, the test-writer and implementer follow the written conventions.
