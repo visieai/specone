@@ -177,8 +177,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             ):
                 path = project.root / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
+                # CLI-STACK-AC04: never write through a committed symlink (CWE-59).
+                if not path.parent.resolve().is_relative_to(project.root.resolve()):
+                    raise SpeconeError(f"{rel}: its folder leads outside the project; fix it")
                 text = render(app, confirmed=args.confirmed, date=date)
-                path.write_text(text, encoding="utf-8", newline="\n")
+                write_text_atomic(path, text)
                 written.append(rel)
     data = {
         "apps": [

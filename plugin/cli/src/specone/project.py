@@ -121,7 +121,7 @@ def load_project(root: str | None, *, need_config: bool = True, cwd: Path | None
 
 
 def skill_ref(project: Project, name: str) -> str:
-    """Names an specone command the way this project's AI tools see it.
+    """Names a specone command the way this project's AI tools see it.
 
     Placed Claude Code skills (`.claude/skills/specone-<name>`) run as
     `/specone-<name>`; when only another tool's skill folder exists
