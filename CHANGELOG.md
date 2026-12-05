@@ -17,6 +17,11 @@ The detailed log of how 0.1.0 was built is in
   into an existing AC or Constraints instead of adding ACs (SKILL-SPEC-AC04,
   SKILL-SPEC-REVIEW-AC01; faster-specone item 0). Fewer ACs mean fewer
   tests, reviews and tokens.
+- `[models]` in `.specone/config.toml` now works: `light` (default
+  `sonnet`) runs the simple jobs (the spec review and the knowledge step)
+  on a faster, cheaper Claude Code model; `default` (`inherit`) runs the
+  rest. Set `light = "inherit"` to use your main model everywhere. The
+  unused `reviewer` key is replaced (faster-specone item 5).
 - The A/B runner no longer scores a run that ended in an agent error (for
   example an expired login) and does not judge the gate on incomplete runs.
 

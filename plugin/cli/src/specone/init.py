@@ -120,8 +120,11 @@ max_tool_calls = 60
 max_failed_attempts = 3
 
 [models]
+# Claude Code model aliases (sonnet, opus, haiku, fable) or inherit (your
+# main model). `default`: plan, tests, code and reviews. `light`: the simple
+# jobs (spec review, knowledge step). Other AI tools ignore these.
 default = "inherit"
-reviewer = "inherit"
+light = "sonnet"
 """
 
 Action = Literal["create", "skip", "update"]

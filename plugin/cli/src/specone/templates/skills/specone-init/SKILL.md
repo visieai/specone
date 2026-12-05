@@ -114,7 +114,7 @@ Superpowers plans and skills: other tools own them.
 4. **Draft knowledge.** For each app, draft `architecture.md`,
    `domain.md`, `integrations.md` and `product.md` in
    `.specone/knowledge/apps/<app>/`. Give each file to one `knowledge-curator`
-   agent (in Claude Code: `specone:knowledge-curator`) in draft mode, with the app name and path, the file, and the
+   agent (in Claude Code: `specone:knowledge-curator`, with the model `[models] light` from `.specone/config.toml` (skip it when the value is `inherit` or missing; other tools ignore it)) in draft mode, with the app name and path, the file, and the
    token budget from `knowledge.file_token_budget` (default 1500): four
    agents per app, all started in one message so they run in parallel. In `apps` mode also give one agent each module file in
    `.specone/knowledge/apps/<app>/modules/`. The drafting rules (sources,

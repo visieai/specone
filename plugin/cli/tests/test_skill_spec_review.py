@@ -225,6 +225,14 @@ class ReviewCase(ProjectCase):
         }
 
 
+class LightModelAC01Test(unittest.TestCase):
+    """SKILL-SPEC-REVIEW-AC01 (faster-specone item 5): the spec review runs on the light model."""
+
+    def test_SKILL_SPEC_REVIEW_AC01_spec_reviewer_started_with_light_model(self) -> None:
+        text = " ".join((REPO / "plugin" / "skills" / "spec" / "SKILL.md").read_text().split())
+        self.assertIn("with the model `[models] light`", text)
+
+
 class AgentAC01Test(unittest.TestCase):
     """SKILL-SPEC-REVIEW-AC01: the spec-reviewer agent file."""
 

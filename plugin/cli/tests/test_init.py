@@ -84,7 +84,7 @@ DEFAULTS: dict[str, Any] = {
         "file_token_budget": 1500,
     },
     "agents": {"max_context_tokens": 40000, "max_tool_calls": 60, "max_failed_attempts": 3},
-    "models": {"default": "inherit", "reviewer": "inherit"},
+    "models": {"default": "inherit", "light": "sonnet"},
 }
 
 
