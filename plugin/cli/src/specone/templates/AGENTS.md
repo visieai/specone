@@ -10,7 +10,7 @@ criteria (ACs), and every AC is covered by a test.
 ## Where things are
 
 - Specs: `specs/features/<name>/spec.md` (plus `design.md` and change notes).
-- Pipeline state: `.specone/state/<spec-id>.json`. Change it only through the
+- Pipeline state: `<spec folder>/state.json`. Change it only through the
   `specone` CLI, never by hand.
 - Knowledge: `.specone/knowledge/common/` (every app; this project owns it) and
   `.specone/knowledge/apps/<app>/` (one app). Read `stack.md` before using

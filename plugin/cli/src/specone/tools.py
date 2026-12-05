@@ -224,15 +224,38 @@ def is_tool_output(rel: str) -> bool:
     )
 
 
-def not_feature_file(rel: str) -> bool:
+SPEC_RECORD_FILES = frozenset({"state.json", "metrics.json"})
+
+
+def is_spec_record(rel: str, specs_dir: str) -> bool:
+    """Tells whether a path is a spec's own state or metrics file (D0045).
+
+    Args:
+        rel: A root-relative POSIX path.
+        specs_dir: The root-relative POSIX specs folder, such as `specs/features`.
+
+    Returns:
+        True for `<specs_dir>/<folder>/state.json` or `metrics.json`.
+    """
+    folder, _sep, name = rel.rpartition("/")
+    parent, _sep, leaf = folder.rpartition("/")
+    return name in SPEC_RECORD_FILES and bool(leaf) and parent == specs_dir.strip("/")
+
+
+def not_feature_file(rel: str, specs_dir: str | None = None) -> bool:
     """Tells whether a changed path is never a feature file.
 
     Args:
         rel: A root-relative POSIX path.
+        specs_dir: The root-relative specs folder; with it, a spec's
+            `state.json` and `metrics.json` are not feature files either.
 
     Returns:
-        True for a file `specone init` writes or a cache (`is_tool_output`).
+        True for a file `specone init` writes, a cache (`is_tool_output`) or a
+        spec's own state or metrics file.
     """
+    if specs_dir is not None and is_spec_record(rel, specs_dir):
+        return True
     return is_init_file(rel) or is_tool_output(rel)
 
 

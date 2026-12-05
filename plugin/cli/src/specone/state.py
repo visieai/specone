@@ -1,9 +1,10 @@
 """Pipeline state machine and `specone state` (spec: CLI-STATE).
 
-Owns the state file `.specone/state/<ID>.json`, the transition table, the
-lock, the atomic write and `apply_move`, the one function every move goes
-through. Guards that need other modules (approval, findings, plan, red/green,
-done) are registered with `register_guard` by those modules at import time;
+Owns the state file `<specs_dir>/<spec folder>/state.json` (D0045), the
+transition table, the lock (in the local `.specone/state/` folder), the
+atomic write and `apply_move`, the one function every move goes through.
+Guards that need other modules (approval, findings, plan, red/green, done)
+are registered with `register_guard` by those modules at import time;
 this module never imports them.
 """
 
@@ -32,9 +33,20 @@ from specone.command import (
     global_flags,
 )
 from specone.project import Project
-from specone.spec import SPEC_ID_RE, Spec, SpecLoadError, load_specs, relative, select
+from specone.secrets import is_regular_file, read_bounded
+from specone.spec import (
+    MAX_SPEC_BYTES,
+    SPEC_ID_RE,
+    Spec,
+    SpecLoadError,
+    load_specs,
+    parse_spec,
+    relative,
+    select,
+)
 
 STATE_DIR = Path(".specone") / "state"
+STATE_FILE = "state.json"
 SCHEMA_VERSION = 1
 STATES = (
     "draft",
@@ -228,6 +240,47 @@ def check_id(spec_id: str) -> str:
     return spec_id
 
 
+def spec_folder(project: Project, spec_id: str) -> Path:
+    """Returns the folder of a spec, where its per-spec files live (D0045).
+
+    The lower-cased ID is tried first (the folder `specone new` makes); else
+    the spec whose front matter has the ID; else the lower-cased ID, for a
+    spec that does not exist yet.
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+
+    Returns:
+        `<specs_dir>/<folder>`.
+
+    Raises:
+        SpeconeError: When the ID is not a valid spec ID, or the folder leads
+            outside the project (a symlink).
+    """
+    guess = project.specs_dir / check_id(spec_id).lower()
+    folder = guess
+    if _folder_id(project, guess) != spec_id:
+        specs, _failures = load_specs(project)
+        folder = next((s.path.parent for s in specs if s.id == spec_id), guess)
+    if not folder.resolve().is_relative_to(project.root.resolve()):
+        rel = relative(folder, project.root)
+        raise SpeconeError(f"{rel} leads outside the project (a symlink)")
+    return folder
+
+
+def _folder_id(project: Project, folder: Path) -> str | None:
+    """Returns the ID in `<folder>/spec.md`, or None when it cannot be read."""
+    path = folder / "spec.md"
+    if folder.is_symlink() or not is_regular_file(path):
+        return None
+    try:
+        data = read_bounded(path, MAX_SPEC_BYTES)
+        return parse_spec(data.decode("utf-8"), path, project.root).id
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
 def state_path(project: Project, spec_id: str) -> Path:
     """Returns the state file path of a spec.
 
@@ -236,12 +289,51 @@ def state_path(project: Project, spec_id: str) -> Path:
         spec_id: The spec ID.
 
     Returns:
-        `<root>/.specone/state/<ID>.json`.
+        `<spec folder>/state.json` (D0045).
 
     Raises:
         SpeconeError: When the ID is not a valid spec ID.
     """
-    return runtime_dir(project, STATE_DIR) / f"{check_id(spec_id)}.json"
+    return record_file(project, spec_id, STATE_FILE)
+
+
+def record_file(project: Project, spec_id: str, name: str) -> Path:
+    """Returns a per-spec file in the spec folder, refusing a symlink (D0045).
+
+    The file is committed, so a cloned repository could ship it as a link to
+    a file outside the project; specone never reads or writes through it.
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+        name: `state.json` or `metrics.json`.
+
+    Returns:
+        `<spec folder>/<name>`.
+
+    Raises:
+        SpeconeError: When the ID is not valid, or the file is a symlink.
+    """
+    path = spec_folder(project, spec_id) / name
+    if path.is_symlink():
+        raise SpeconeError(f"{relative(path, project.root)} is a symlink; remove it")
+    return path
+
+
+def local_file(project: Project, name: str) -> Path:
+    """Returns a local working file in the git-ignored `.specone/state/` folder.
+
+    Locks, review diffs and handoff notes live there and are never committed,
+    so no lock file is left next to `spec.md` (D0045).
+
+    Args:
+        project: The project.
+        name: The file name, such as `<ID>.json`.
+
+    Returns:
+        `<root>/.specone/state/<name>`.
+    """
+    return runtime_dir(project, STATE_DIR) / name
 
 
 def runtime_dir(project: Project, rel: Path) -> Path:
@@ -484,7 +576,7 @@ def update_state(project: Project, spec_id: str, fn: Callable[[StateData], None]
         The written state.
     """
     path = state_path(project, spec_id)
-    with locked(path):
+    with locked(local_file(project, f"{spec_id}.json")):
         state = load_state(project, spec_id)
         fn(state)
         write_json_atomic(path, state)
@@ -515,7 +607,7 @@ def create_state(project: Project, spec_id: str, *, by: str) -> StateData:
         }
     ]
     path = state_path(project, spec_id)
-    with locked(path):
+    with locked(local_file(project, f"{spec_id}.json")):
         write_json_atomic(path, state)
     return state
 
@@ -552,7 +644,7 @@ def apply_move(
     """
     spec_id = cast(str, spec.id)
     path = state_path(project, spec_id)
-    with locked(path):
+    with locked(local_file(project, f"{spec_id}.json")):
         state = load_state(project, spec_id)
         frm = state["state"]
         allowed = allowed_moves(state)

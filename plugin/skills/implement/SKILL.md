@@ -86,8 +86,8 @@ run with the same command are recorded.
    - Already on `specone/<id-lower>` (the spec ID in lower case): continue.
    - Otherwise switch (below). Paths `git status --porcelain` lists that
      are specone's own for this spec (the spec's own folder
-     `specs/features/<id-lower>/**`, `.specone/state/<ID>*`,
-     `.specone/metrics/<ID>*`, for example the `design.md` the plan step
+     `specs/features/<id-lower>/**`, which holds `state.json` and
+     `metrics.json`, for example the `design.md` the plan step
      just wrote): commit exactly those on `specone/<id-lower>` first, with
      the message `docs(<ID>): spec and plan`.
    - Any other path listed is the user's: it comes along uncommitted; name
@@ -249,7 +249,7 @@ the scope, and a plan task's commit has the trailer line `Task: <n>`:
   `/specone:fix`; `refactor(<ID>): <summary>` for a change with no new
   behavior).
 
-Every commit also stages `.specone/state/<ID>.json` (the recorded runs and
+Every commit also stages `<spec folder>/state.json` (the recorded runs and
 reviews; D.3), so a `git reset` or `git stash` never loses them.
 
 Before every commit, check `git branch --show-current` again.

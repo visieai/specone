@@ -187,8 +187,14 @@ def _branch_files(project: Project, branch: str) -> list[str]:
 def _left_out(rel: str, spec: Spec) -> bool:
     """Tells whether a changed file is never added (CLI-MAP-AC05)."""
     folder = spec.rel_path.rsplit("/", 1)[0] + "/"
+    specs = spec.rel_path.rsplit("/", 2)[0]  # `<specs_dir>/<folder>/spec.md`
     name = rel.rsplit("/", 1)[-1]
-    return not_feature_file(rel) or rel.startswith(folder) or is_secret(name) or rel != rel.strip()
+    return (
+        not_feature_file(rel, specs)
+        or rel.startswith(folder)
+        or is_secret(name)
+        or rel != rel.strip()
+    )
 
 
 def _safe_entry(rel: str) -> str | None:
