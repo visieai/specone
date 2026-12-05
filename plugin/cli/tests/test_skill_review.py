@@ -738,7 +738,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "`open_findings`",
             "`secret_files`",
             ".specone/knowledge/apps/<app>/stack-deps.md",
-            "In a tool with subagents (full and quick lane)",
+            "In a tool with subagents, full lane:",
             "No subagents, or this skill is named `specone-review`",
             "the `patterns` from the same call",
             "one after the other: spec-compliance first, then security",

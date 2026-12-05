@@ -145,6 +145,32 @@ class StepTextTest(unittest.TestCase):
         self.assertIn('say "nothing to review", record `[]` for each lens', steps)
         self.assertNotIn('record nothing, say "nothing to review"', steps)
 
+    def test_SKILL_REVIEW_AC01_reviewers_get_the_review_context(self) -> None:
+        # SKILL-REVIEW-AC01 (CLI-CONTEXT-AC08, faster-specone item 4): the
+        # reviewers get the smaller review bundle, not every knowledge file.
+        steps = part("review", "Steps")
+        self.assertIn("`specone context <ID> --role review --json`", steps)
+        self.assertNotIn("the `knowledge[].path` list from `specone context <ID> --json`", steps)
+
+    def test_SKILL_REVIEW_AC01_quick_lane_one_reviewer_both_lenses(self) -> None:
+        # SKILL-REVIEW-AC01 (faster-specone item 1): in the quick lane one fresh
+        # read-only reviewer checks both lenses, with findings per lens; the
+        # second pass stays for blockers and majors; verify stays separate.
+        steps = part("review", "Steps")
+        self.assertIn(
+            "Quick lane: start one fresh read-only `specone:reviewer-spec-compliance` "
+            "agent for both lenses",
+            steps,
+        )
+        self.assertIn("`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`", steps)
+        self.assertIn('`{"spec-compliance": [...], "security": [...]}`', steps)
+        self.assertIn("In the quick lane, only its blocker and major findings", steps)
+        agent = normalize(
+            (REPO / "plugin" / "agents" / "reviewer-spec-compliance.md").read_text("utf-8")
+        )
+        self.assertIn("## Both lenses (quick lane)", agent)
+        self.assertIn("follow its checklist and rules for the security lens", agent)
+
     def test_SKILL_DONE_AC03_no_stack_md_is_changed_null(self) -> None:
         # SKILL-DONE-AC03: the CLI sends `"changed": null` without stack.md.
         self.assertIn("no `stack.md` yet (`changed` is null)", part("done", "Steps"))

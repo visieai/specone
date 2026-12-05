@@ -488,6 +488,37 @@ class ModuleKnowledgeTest(ContextCase):
         self.assertFalse(overlap("a/b", "a/b/c"))
 
 
+class ReviewRoleTest(ContextCase):
+    """CLI-CONTEXT-AC08: `--role review` keeps only what a reviewer needs."""
+
+    def test_CLI_CONTEXT_AC08_review_role_keeps_stack_conventions_and_modules(self) -> None:
+        config = API_WEB_CONFIG + '\n[knowledge]\nmode = "apps"\n'
+        spec = spec_with_paths("[services/api/billing/invoice.py]", None)
+        files: dict[str, str | bytes] = {".specone/config.toml": config, spec_rel(SPEC): spec}
+        files.update(KNOWLEDGE)
+        files.update(MODULES)
+        root = make_project(self.tmp(), files)
+        code, full = self.cli(root, "context", SPEC)
+        self.assertEqual(code, 0, full)
+        self.assertIsNone(full["role"])
+        code, payload = self.cli(root, "context", SPEC, "--role", "review")
+        self.assertEqual(code, 0, payload)
+        self.assert_schema(payload, "context-1")
+        self.assertEqual(payload["role"], "review")
+        kept = {
+            ".specone/knowledge/common/stack.md",
+            ".specone/knowledge/apps/api/conventions.md",
+            ".specone/knowledge/apps/api/modules/billing.md",
+        }
+        self.assertEqual({row["path"] for row in payload["knowledge"]}, kept)
+        paths = {row["path"] for row in payload["files"]}
+        self.assertNotIn(".specone/knowledge/common/style/naming.md", paths)
+        self.assertTrue(kept <= paths)
+        self.assertEqual(payload["estimated_tokens"], sum(f["tokens"] for f in payload["files"]))
+        self.assertLess(payload["estimated_tokens"], full["estimated_tokens"])
+        self.assertEqual(payload["patterns"], full["patterns"])
+
+
 class NextForSpecTest(ContextCase):
     """CLI-CONTEXT-AC02: one action, a one-line reason and a command per state."""
 

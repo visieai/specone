@@ -38,7 +38,7 @@ stops the spec, is in CLI-FINDINGS.
 
 - **Given** a spec on a branch with changes against the base
 - **When** the review step runs
-- **Then** in a tool with subagents, for a full-lane or quick-lane spec, the spec-compliance and security reviewers each review the diff in a fresh read-only context, in parallel where the tool supports it, and the spec-compliance reviewer gets the `patterns` from `specone context`. In a tool without subagents, both reviews run inline in the main session, one after the other. Every finding is recorded with `specone findings add`.
+- **Then** in a tool with subagents, for a full-lane spec, the spec-compliance and security reviewers each review the diff in a fresh read-only context, in parallel where the tool supports it; for a quick-lane spec, one fresh read-only reviewer checks both lenses and returns findings per lens, and only its blockers and majors get the second pass. The reviewers get the knowledge of `specone context --role review` (CLI-CONTEXT-AC08), and the spec-compliance reviewer gets the `patterns` from `specone context`. In a tool without subagents, both reviews run inline in the main session, one after the other. Every finding is recorded with `specone findings add`.
 - **And** with no diff against the base, zero findings are recorded and it reports "nothing to review".
 
 ### SKILL-REVIEW-AC02: Rejected reviewer output
@@ -104,3 +104,4 @@ stops the spec, is in CLI-FINDINGS.
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.2 and C.5, recheck round 2): AC01 the quick lane also uses the two fresh reviewer agents when the tool has subagents (inline only without them), and the spec-compliance reviewer gets the `patterns`.
 - 2026-12-05: Changed by owner-accepted proposal (docs/proposals/2026-12-05-agents-follow-conventions.md): new AC06, the spec-compliance reviewer checks the written conventions.
+- 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` items 1 and 4 (D0047): AC01 one reviewer for both lenses in the quick lane, second pass for its blockers and majors; reviewers get the `--role review` context.

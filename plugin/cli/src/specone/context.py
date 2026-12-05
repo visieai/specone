@@ -63,6 +63,8 @@ DEFAULT_MAX_CONTEXT_TOKENS = 40000
 DEFAULT_COMMON_PATH = ".specone/knowledge/common"
 APPS_KNOWLEDGE_PATH = Path(".specone") / "knowledge" / "apps"
 MODULES_DIR = "modules"
+# The knowledge a reviewer reads (CLI-CONTEXT-AC08): versions and written rules.
+REVIEW_KNOWLEDGE = ("stack.md", "conventions.md")
 MAX_FILE_BYTES = 1_000_000
 COMMIT_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")  # SHA-1 or SHA-256 object name
 IN_PROGRESS = ("planned", "implementing", "reviewing", "verifying")
@@ -445,6 +447,7 @@ def build_context(
     spec: Spec,
     task_id: str | None,
     loaded: tuple[list[Spec], list[SpecLoadError]] | None = None,
+    role: str | None = None,
 ) -> dict[str, Any]:
     """Builds the `specone.context/1` payload (CLI-CONTEXT-AC01, AC04).
 
@@ -453,6 +456,7 @@ def build_context(
         spec: The spec (must have an ID).
         task_id: The `--task` value, or None.
         loaded: The result of `load_specs` when the caller already has it.
+        role: `review` for the smaller reviewer bundle (CLI-CONTEXT-AC08), or None.
 
     Returns:
         The payload fields other than `schema` and `ok`.
@@ -500,6 +504,13 @@ def build_context(
         project, [str(row["path"]) for row in knowledge], [compile_glob(t) for t in targets]
     )
     knowledge = [row for row in knowledge if PurePosixPath(str(row["path"])).name != PATTERNS_FILE]
+    if role == "review":  # CLI-CONTEXT-AC08: stack, conventions and matching modules only
+        knowledge = [
+            row
+            for row in knowledge
+            if PurePosixPath(str(row["path"])).name in REVIEW_KNOWLEDGE
+            or MODULES_DIR in PurePosixPath(str(row["path"])).parts
+        ]
     handoff_path = runtime_dir(project, STATE_DIR) / f"{spec_id}.handoff.md"
     handoff = file_tokens(project, handoff_path)
     files = _dedupe(
@@ -518,6 +529,7 @@ def build_context(
     runs = state["runs"]
     return {
         "id": spec_id,
+        "role": role,
         "spec": {
             "file": spec.rel_path,
             "frontmatter": dict(spec.frontmatter.values) if spec.frontmatter else {},
@@ -1016,6 +1028,9 @@ def register(subparsers: Subparsers) -> None:
     parser = add_command(subparsers, "context", "everything a skill needs about one spec")
     parser.add_argument("id", help="spec ID")
     parser.add_argument("--task", help="task number in design.md, for example 1.3")
+    parser.add_argument(
+        "--role", choices=["review"], help="only what a reviewer needs (CLI-CONTEXT-AC08)"
+    )
     parser.set_defaults(run=run_context)
 
     parser = add_command(subparsers, "next", "suggest the next step", needs_config=False)
@@ -1072,7 +1087,7 @@ def run_context(args: argparse.Namespace, project: Project) -> Result:
         The `specone.context/1` result (exit 0).
     """
     loaded = load_specs(project)  # read each spec once per run (speed, Q1)
-    data = build_context(project, find_spec(project, args.id, loaded), args.task, loaded)
+    data = build_context(project, find_spec(project, args.id, loaded), args.task, loaded, args.role)
     text = [f"{data['id']}: {data['state']['state']} ({data['state']['lane']})"]
     text += [f"  {row['path']}  {row['tokens']} tokens" for row in data["files"]]
     text.append(
