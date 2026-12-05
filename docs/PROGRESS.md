@@ -83,15 +83,15 @@ Release notes for the record:
 
 **Section I progress (2026-12-05):**
 - Steps 1, 2 and 5 done; step 3 done as a lean pilot (above).
-- Step 4 in progress: kothokai-backend and kothokai-website use specone
-  0.4.0 (committed by the owner's request on `chore/specone-0.4.0` and
-  `chore/specone-setup`, not pushed); the website has no test command yet.
-  The backend test suite runs again (215 passed) after the retired Polar
-  settings were declared (`chore/declare-polar-settings`, not pushed).
-  Feature: CHANNEL-TYPING (Meta seen and typing indicators), written with
-  `/specone:spec` v0.4.0, spec-reviewed (9 findings applied), folded from 7
-  to 4 ACs (one AC per behaviour), full lane, waiting for the owner's AC
-  approval; then the build runs.
+- Step 4 waits for v0.5 (owner, 2026-12-05: "wait for v0.5"). Both kothokai
+  repos use specone 0.4.0; kothokai-backend's `main` has the 0.4.0 setup and
+  the retired Polar settings declared (merged locally, not pushed), so its
+  215 tests run; kothokai-website has Vitest + React Testing Library on
+  `chore/add-vitest` (`npm test`, uncommitted). CHANNEL-TYPING (Meta seen and
+  typing indicators, 4 ACs, approved) was cancelled before the build as too
+  expensive with today's specone (about 10M tokens, 20-40 min); build it after
+  the faster-specone work. The candidate small gaps in kothokai's
+  `docs/e2e-journey-audit.md` that were checked are already fixed there.
 - Step 6: name research done (PyPI and npm free; specone.io uses
   "SpecOne(TM)"); trademark search and PyPI wait for the owner.
 
