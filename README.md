@@ -30,9 +30,9 @@ files and tasks that cover every AC). Small changes skip the plan.
 - **The CLI proves it:** every AC has a test, each test was seen failing
   before the code and passing after, and nothing reaches done with an open
   blocker.
-- **Secrets stay out:** in Claude Code, agents cannot read or change `.env`,
-  keys or credentials files; a hook enforces it
-  ([details](docs/install.md#secret-files)).
+- **Secrets stay out:** agents never open `.env`, keys or credentials
+  files; in Claude Code a hook refuses every tool call that names one
+  ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
 
 ## Quick start
 
@@ -49,8 +49,8 @@ Then, in your project:
 ```
 
 Or just describe what you want in your own words; specone starts by
-itself. Use `/specone:spec` to be sure. That is all. The first run sets up the project and asks at most one
-question. Then specone asks only what the code cannot answer, writes the
+itself (use `/specone:spec` to be sure). The first run sets up the project
+and asks at most one question. Then specone asks only what the code cannot answer, writes the
 spec and waits for you to approve its ACs. After that it plans, writes
 tests that fail first, writes the code, reviews, verifies, updates the
 project's knowledge notes and finishes.
@@ -64,6 +64,9 @@ project's knowledge notes and finishes.
   tag, and turn on plugin auto-update.
 - **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
   template; `specone validate <ID>` checks it.
+- **Upgrading?** Update the plugin (or reinstall the CLI with the new tag),
+  restart Claude Code, then run `/specone:init` (or `specone init`) once in
+  each project; `specone next` tells you when it is needed.
 
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read
