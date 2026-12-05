@@ -1,6 +1,6 @@
 ---
 name: specone-implement
-description: Internal specone step run by /specone:spec. On a feature branch, writes failing tests for every AC first and records the red run, then code until the tests pass and records the green run, changing only the files the plan lists. Follows the host tool's plan when one exists; otherwise one fresh agent per task, with handoff. Not for direct use.
+description: Internal specone step run by specone-spec. On a feature branch, writes failing tests for every AC first and records the red run, then code until the tests pass and records the green run, changing only the files the plan lists. Follows the host tool's plan when one exists; otherwise one fresh agent per task, with handoff. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:
@@ -18,8 +18,8 @@ order, judge why a red run failed, drive the agents and ask the user.
 Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
-If this skill is named `specone-implement`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -197,7 +197,7 @@ run with the same command are recorded.
      `design.md` yourself. Test files are written only by the test-writer,
      never by the implementer.
    - A request in the user's words for work outside the spec is not done
-     here: say it needs its own `/specone:spec`.
+     here: say it needs its own `specone-spec`.
    - `{"status": "blocked", ...}` from any agent: show `reason` and
      `question` (and `test` or `file`), ask, then start a fresh agent with
      the answer. If the user cannot answer now, run
@@ -246,7 +246,7 @@ the scope, and a plan task's commit has the trailer line `Task: <n>`:
 
 - tests: `test(<ID>): failing tests for <AC IDs>`;
 - code: `feat(<ID>): <summary>` (`fix(<ID>): <summary>` in fix mode or for
-  `/specone:fix`; `refactor(<ID>): <summary>` for a change with no new
+  `specone-fix`; `refactor(<ID>): <summary>` for a change with no new
   behavior).
 
 Every commit also stages `<spec folder>/state.json` (the recorded runs and
@@ -292,7 +292,7 @@ same.
 
 ## Finish
 
-When `/specone:spec` runs this step, return to it only: `{"step":
+When `specone-spec` runs this step, return to it only: `{"step":
 "implement", "status": "ok" | "blocked" | "stopped" | "outgrown" | "replan",
 "summary": "<= 300 words", "next": "review" | "verify"}` (plus `reason`
 with `replan`).

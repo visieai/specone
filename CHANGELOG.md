@@ -10,6 +10,13 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- The portable skills for Codex, Copilot, Cursor, Gemini and the other tools
+  name commands as those tools call them (`specone-spec`), not with the
+  Claude Code plugin form (`/specone:spec`); a live check showed Copilot
+  printing the plugin form. New INSTALL-ANY-TOOL-AC06.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

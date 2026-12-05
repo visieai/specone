@@ -26,7 +26,7 @@ from types import ModuleType
 from typing import Any
 
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, json_out
+from tests.flow_support import ac_ids, json_out, portable_skill_text
 from tests.support import run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -300,9 +300,7 @@ class SkillTextAC01Test(unittest.TestCase):
         self.assertIn("$ARGUMENTS", text)
         self.assertIn("at most 4", part("When to use"))
         self.assertIn("`Suggested:`", part("When to use"))
-        self.assertEqual(
-            read(PORTABLE / "SKILL.md"), text.replace("name: fix\n", "name: specone-fix\n", 1)
-        )
+        self.assertEqual(read(PORTABLE / "SKILL.md"), portable_skill_text("fix"))
 
     def test_SKILL_FIX_AC01_owner_from_specone_map_only(self) -> None:
         # SKILL-FIX-AC01 (cleanup item 28): the owner comes from `specone map`; never

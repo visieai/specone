@@ -24,6 +24,7 @@ from typing import Any
 
 from specone.frontmatter import parse_frontmatter
 from specone.spec import SPEC_ID_RE
+from tests.flow_support import portable_skill_text
 from tests.test_plugin_files import normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import ProjectCase, section, specone
 
@@ -569,7 +570,7 @@ class SkillTextAC04Test(unittest.TestCase):
         self.assertTrue(finish.startswith(blocks["finish-command"]))
         self.assertIn(STATUS_PORTABLE_RULE, flat)
         copy = read(PORTABLE / "specone-status" / "SKILL.md")
-        self.assertEqual(copy, text.replace("name: status\n", "name: specone-status\n", 1))
+        self.assertEqual(copy, portable_skill_text("status"))
         self.assertFalse((PORTABLE / "specone-validate").exists())
 
     def test_SKILL_SPEC_REVIEW_AC04_steps_text(self) -> None:

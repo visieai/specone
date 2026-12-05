@@ -22,6 +22,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from tests.flow_support import portable_skill_text
 from tests.git_support import commit_all, git, path_env
 from tests.git_support import run as run_cmd
 from tests.test_dist import DistTestCase, run_dist
@@ -339,7 +340,7 @@ class SkillTextAC01Test(unittest.TestCase):
         flat = normalize(skill_text())
         self.assertIn(PORTABLE_RULE, flat)
         copy = PORTABLE.read_text(encoding="utf-8")
-        self.assertEqual(copy, skill_text().replace("name: help\n", "name: specone-help\n", 1))
+        self.assertEqual(copy, portable_skill_text("help"))
 
 
 class CliContractAC01Test(TempMixin):
@@ -638,7 +639,8 @@ class PortableSubmoduleTest(DistTestCase):
         self.assertNotRegex(launcher, r'(?m)^TARGET = "/')
         skill = (project / ".claude" / "skills" / "specone-help" / "SKILL.md").read_text("utf-8")
         self.assertRegex(skill, r"(?m)^name: specone-help$")
-        self.assertIn(PORTABLE_RULE, normalize(skill))
+        # INSTALL-ANY-TOOL-AC06: the placed copy carries the plain rule.
+        self.assertIn("in this tool always write it as `specone-<name>`", normalize(skill))
         commit_all(project, "specone")
         clone = tmp / "clone"
         git(tmp, "clone", "-q", "--recursive", str(project), str(clone))

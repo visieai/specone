@@ -35,6 +35,7 @@ from typing import Any
 from unittest import mock
 
 from tests.adopt_support import EMPTY_PLAN, LOGIN_PLAN, ac_id, plan, task
+from tests.flow_support import portable_skill_text
 from tests.schema_check import check, load_schema
 from tests.support import make_project, run_cli
 from tests.test_plugin_files import (
@@ -733,7 +734,7 @@ class SkillAC03Test(unittest.TestCase):
         # `specone-superpowers-check` copy is left.
         self.assertEqual(
             (PORTABLE / "SKILL.md").read_text(encoding="utf-8"),
-            skill_text().replace("name: status\n", "name: specone-status\n", 1),
+            portable_skill_text("status"),
         )
         self.assertFalse((PORTABLE.parent / "specone-superpowers-check").exists())
 
