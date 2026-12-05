@@ -7,7 +7,28 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**v0.3.0 is released (2026-12-05).** Tag `v0.3.0` is merge commit
+**v0.4.0 is released (2026-12-05).** Tag `v0.4.0` is merge commit
+`cd8c54f` (#16); the release workflow passed, built `dist` (`67b3360`) and
+published "specone v0.4.0". It holds: secret files enforced in Claude Code
+(SECRET-GUARD, #15: the plugin's PreToolUse hook `specone guard` refuses
+tool calls on the CLI's secret list, in subagents too; `specone init` adds
+Read/Edit deny rules to `.claude/settings.json`; live-checked with a dummy
+`.env`); portable skills name their own commands (`specone-spec`,
+INSTALL-ANY-TOOL-AC06, #12); `/specone:security` changes only what each
+picked finding needs (SKILL-SECURE-AC05, #14). The A/B side A is now truly
+plain (#13). Owner decisions: keep the name specone with one naming
+pattern everywhere; no old-version support in upgrades; next releases
+follow semver (0.x minor).
+
+A/B pilot with a plain side A (6 tasks, 1 run each,
+`docs/research/ab-pilot-2026-12-05.md`): hidden tests 85% (plain) vs 89%
+(specone), regressions 0/0; specone used about 33x the tokens and 19x the
+time; it lost the security task by over-fixing (fixed in #14). Proposals
+for the next checkpoint: `2026-12-05-fewer-agent-calls.md` (a faster
+specone: leaner specs, smaller context, model per agent, combined lenses,
+parallel tasks; measured lean) and `2026-12-05-path-to-1.0.md`.
+
+**v0.3.0 was released (2026-12-05).** Tag `v0.3.0` is merge commit
 `7a068a9` (#9); the release workflow passed, built `dist` (`8288fce`) and
 published "specone v0.3.0". It holds: the coding agents follow the team's
 `conventions.md` (test-writer and implementer follow it; the
@@ -61,36 +82,18 @@ Release notes for the record:
 ## Next step
 
 **Section I progress (2026-12-05):**
-- Step 2 done: test PR #4 ran the review Action for real with no API key
-  (a `spec-drift` blocker and an `ac-tested` major, SARIF uploaded, the job
-  failed as designed); closed unmerged.
-- Step 3 running: the owner chose a pilot first (1 run per task and side,
-  60 runs; `python3 evals/ab/runner.py --runs 1 --yes --report
-  docs/research/ab-pilot-2026-12-05.md`, started 14:14). About 11 minutes
-  per run, so about 11 hours in all; the report is written at the end.
-  Then the owner decides on the remaining 120 runs (about 22 hours in
-  sequence, or `--jobs 2-3`).
-- Step 4 waits for the owner: kothokai-backend got specone 0.2.0 by `uv
-  tool install` (`~/.local/bin`, not on PATH) and `apps` knowledge mode
-  with 12 filled module notes. The owner chose a bug, "a user changes their
-  email, gets the confirmation, but the email does not change in the
-  database". `/specone:fix` made spec EMAIL-CHANGE (quick lane), AC01
-  approved by akmamun, branch `specone/email-change` (spec committed,
-  `8bfea77a`), state `implementing`. The offline test
-  `tests/test_email_change.py` (uncommitted) passes on the current code:
-  the backend flow is correct end to end (website settings, link, confirm
-  button, `POST /auth/confirm-email-change`, `/auth/me`). So it needs a
-  production check: which page the user saw, whether "Confirm email" was
-  pressed, and the log status of that POST. The app's own test command
-  cannot run locally (undeclared `polar_*` keys in the owner's local env
-  file; the owner removes them).
-- Step 5 done: `~/fspec-review` removed (the owner has the backup).
-- Step 6 research (no change made): `specone` and `specone-review` are
-  free on PyPI and npm; `specone.io` is "SpecOne(TM)", an AI-assisted
-  packaging specification platform (a different market, but AI software
-  about specifications, Classes 9/42); `specone.com` is parked. Before PyPI
-  or branding: a proper trademark search (a lawyer or service), then
-  register the PyPI name.
+- Steps 1, 2 and 5 done; step 3 done as a lean pilot (above).
+- Step 4 in progress: kothokai-backend and kothokai-website use specone
+  0.4.0 (committed by the owner's request on `chore/specone-0.4.0` and
+  `chore/specone-setup`, not pushed); the website has no test command yet.
+  The backend test suite runs again (215 passed) after the retired Polar
+  settings were declared (`chore/declare-polar-settings`, not pushed).
+  Feature: CHANNEL-TYPING (Meta seen and typing indicators), written with
+  `/specone:spec` v0.4.0, spec-reviewed (9 findings applied), folded from 7
+  to 4 ACs (one AC per behaviour), full lane, waiting for the owner's AC
+  approval; then the build runs.
+- Step 6: name research done (PyPI and npm free; specone.io uses
+  "SpecOne(TM)"); trademark search and PyPI wait for the owner.
 
 Checkpoint decisions (2026-12-05, owner): the conventions fix built (#8);
 `[reviewers] spec = "developer"` kept (the docs explain it); a `grok`
