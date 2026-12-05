@@ -67,6 +67,12 @@ stops the spec, is in CLI-FINDINGS.
 - **When** the skill waives it
 - **Then** it runs `specone findings waive` only with a reason the user typed in this session, never with a reason it wrote itself.
 
+### SKILL-REVIEW-AC06: Written conventions are checked
+
+- **Given** a change that breaks a rule written in a `conventions.md` of the spec's knowledge
+- **When** the spec-compliance review runs
+- **Then** it records a `minor` finding that quotes the rule and names the `file:line`; style that no written rule covers is not reported
+
 ## Constraints and non-goals
 
 - The finding format, the `review.sarif` file and the open-blocker guard are in CLI-FINDINGS.
@@ -97,3 +103,4 @@ stops the spec, is in CLI-FINDINGS.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections C1 and C5)): AC03 flags a duplicated helper or a known thing done another way as major; AC04 fixes blockers and majors without a question and asks only about findings that need the owner's choice; AC05 a waiver follows that choice.
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.2 and C.5, recheck round 2): AC01 the quick lane also uses the two fresh reviewer agents when the tool has subagents (inline only without them), and the spec-compliance reviewer gets the `patterns`.
+- 2026-12-05: Changed by owner-accepted proposal (docs/proposals/2026-12-05-agents-follow-conventions.md): new AC06, the spec-compliance reviewer checks the written conventions.

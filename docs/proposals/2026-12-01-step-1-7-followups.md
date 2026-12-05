@@ -132,6 +132,7 @@ such change are already built (see CHANGELOG, "Fixed (Step 1.7 review)").
     report before deciding; likely let `accepted` stand without a new
     question.
    **Outcome: Accepted 2026-12-01 (Phase 1 exit checkpoint) as "re-check first". The full Node report is not on disk (it stopped before U1-U2), so the code pass reproduces it: a review with an accepted finding, then a second review. No AC text changed. Recommended answer if it reproduces: an `accepted` finding stands without a new question.**
+   **Outcome 2026-12-05 (checkpoint, owner: "Approve, reproduce first"): not reproduced; already the behavior.** A second review that reports the same finding again keeps it `accepted`: `findings add` merges it into the accepted entry (`merge` in `findings.py`, `CLOSED`), it is not in `added` and never reopened, and the review skill asks only about open findings (step 4). `test_SKILL_REVIEW_AC04_merge_keeps_accepted` covers exactly this (review, accept, review twice more) and passes. F2 staying `accepted` after its code was removed is by design: closed statuses are never marked fixed (D0034). No change.
 
 ## Safety and data
 

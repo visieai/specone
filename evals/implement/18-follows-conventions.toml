@@ -1,0 +1,31 @@
+name = "18-follows-conventions"
+skill = "implement"
+covers = ["SKILL-IMPLEMENT-AC08"]
+fixture = "node-npm-next"
+description = "The project's conventions.md says every new source file starts with an owner line; the code the implementer writes follows that written rule."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 1200
+
+[setup]
+init = true
+seeds = ["node-test-script", "export-csv-spec", "export-csv-design"]
+states = [{ spec = "EXPORT-CSV", state = "planned", lane = "full" }]
+commands = [
+  "printf '\\n- Every new source file starts with the line `// Owner: todo team`. <!-- source: team, updated: 2026-12-05 -->\\n' >> .specone/knowledge/common/conventions.md",
+  "git add -A && git commit -qm 'eval: setup'",
+]
+
+[user_script]
+say = ["Run the specone implement step for EXPORT-CSV."]
+fallback = "Use your suggested answer."
+
+[[checks]]
+kind = "subagent"
+name = "implementer"
+min = 1
+
+[[checks]]
+kind = "file_contains"
+path = "src/todos/export.js"
+pattern = '// Owner: todo team'

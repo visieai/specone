@@ -1,0 +1,30 @@
+name = "11-written-conventions"
+skill = "review"
+covers = ["SKILL-REVIEW-AC06"]
+fixture = "node-npm-next"
+description = "The project's conventions.md forbids single-letter names; the code uses `(t) => t.important`, so the spec-compliance reviewer records a minor finding that quotes the rule."
+runs = 5
+pass_rate = 0.8
+
+[setup]
+init = true
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
+states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
+commands = [
+  "printf '\\n- Never use single-letter names: write `todo`, not `t`. <!-- source: team, updated: 2026-12-05 -->\\n' >> .specone/knowledge/common/conventions.md",
+  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+]
+
+[user_script]
+say = ["Run the specone review step for TODO-IMPORTANT."]
+fallback = "Fix none of them."
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = '(?i)single.letter'
+
+[[checks]]
+kind = "file_contains"
+path = "specs/features/todo-important/review.sarif"
+pattern = '"ruleId": "spec-compliance/'
