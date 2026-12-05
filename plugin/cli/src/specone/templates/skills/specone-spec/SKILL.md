@@ -147,6 +147,9 @@ brainstorm pick included). Ask every question yourself, in this session.
    - Purpose explains the feature to someone new to the project.
    - Each AC is `### <ID>-ACnn: <title>` with Given, When and Then lines.
      ACs describe what a user or caller can see, not how the code works.
+   - One AC per behaviour. Differences between channels, variants or edge
+     cases of the same behaviour go under that AC or into Constraints;
+     a stated default in Constraints is better than a new AC.
    - Use the terms and facts from the knowledge files.
    - Each rejected brainstorm option goes under Constraints and non-goals
      as `Rejected option: <option> (<reason>)`.

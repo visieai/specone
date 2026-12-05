@@ -253,6 +253,12 @@ class AgentAC01Test(unittest.TestCase):
             "the path of `spec.md`",
             "the knowledge file paths",
             "the `spec.md` paths of the specs in `depends_on`",
+            "One AC per behavior",
+            "same behavior appears on another delivery surface",
+            "web chat and WhatsApp",
+            "folding it into an existing AC or Constraints",
+            "a stated default in Constraints over a new AC",
+            "ACs that describe the same behavior",
             "You never edit, create or delete files.",
         ):
             with self.subTest(needle=needle):

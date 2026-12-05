@@ -650,7 +650,7 @@ def make_agent(program: str, side: str, extra: Sequence[str]) -> AgentCall:
             lines = AGENT._stream(
                 agent_argv(program, side, extra, message, session), cwd, None
             )
-        except (OSError, subprocess.TimeoutExpired) as err:
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as err:
             return session, f"(agent failed: {err})", [], 0
         problem = side_problem(side, lines)
         if problem:
@@ -725,11 +725,16 @@ def run_once(
                 break
             session = converse(agent, message, answers, ws, session, max_turns, log)
     seconds = round(time.monotonic() - start, 2)
+    scores = score(task, ws, tmp / "score", before)
+    if log["error"] is not None:
+        # An agent that did not complete the task has no valid hidden-test
+        # score. Preserve the run error, but do not score the untouched app.
+        scores.update(hidden_passed=0, hidden_total=0, regressions=0)
     return {
         "task": task,
         "type": task_info(task)["type"],
         "side": side,
-        **score(task, ws, tmp / "score", before),
+        **scores,
         "rework_loops": rework_loops(log["tools"]),
         "questions": log["questions"],
         "extra_questions": log["extra_questions"],
@@ -768,9 +773,10 @@ def summarize(runs: Sequence[dict[str, Any]], side: str) -> dict[str, Any] | Non
     reuse = [r["helper_reuse"] for r in mine if r.get("helper_reuse") is not None]
     return {
         "runs": len(mine),
+        "valid_runs": sum(1 for r in mine if not r["error"]),
         "hidden_pass_rate": round(sum(r["hidden_passed"] for r in mine) / total, 4)
         if total
-        else 0.0,
+        else None,
         "full_suite_runs": sum(
             1
             for r in mine
@@ -792,6 +798,13 @@ def gate(a: dict[str, Any] | None, b: dict[str, Any] | None) -> dict[str, Any]:
     """
     if a is None or b is None:
         return {"met": None, "reason": "needs both sides"}
+    if (
+        a.get("errors", 0)
+        or b.get("errors", 0)
+        or a.get("valid_runs", 1) == 0
+        or b.get("valid_runs", 1) == 0
+    ):
+        return {"met": None, "reason": "agent errors; incomplete runs must be rerun"}
     reasons = []
     if not b["hidden_pass_rate"] > a["hidden_pass_rate"]:
         reasons.append(
@@ -825,6 +838,8 @@ def markdown(
     def cell(side: str, key: str) -> str:
         s = summary.get(side)
         if s is None:
+            return "-"
+        if key == "hidden_pass_rate" and s[key] is None:
             return "-"
         return f"{s[key]:.0%}" if key == "hidden_pass_rate" else str(s[key])
 
@@ -877,16 +892,17 @@ def markdown(
         "## Per run",
         "",
         "| Task | Side | Hidden passed | Regressions | Out of scope | ACs traced | Red/green "
-        "| Questions (extra) | Agents | Tokens | Time (s) |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Questions (extra) | Agents | Tokens | Time (s) | Error |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in sorted(runs, key=lambda r: (r["task"], r["side"])):
+        hidden = "-" if r["error"] else f"{r['hidden_passed']}/{r['hidden_total']}"
         lines.append(
-            f"| {r['task']} | {r['side'].upper()} | {r['hidden_passed']}/{r['hidden_total']} | "
+            f"| {r['task']} | {r['side'].upper()} | {hidden} | "
             f"{r['regressions']} | {', '.join(r['out_of_scope']) or '-'} | "
             f"{r['acs_traced']}/{r['acs_total']} | {r['red_green']} | "
             f"{r['questions']} ({r['extra_questions']}) | {r['fresh_agents']} | {r['tokens']} | "
-            f"{r['seconds']} |"
+            f"{r['seconds']} | {r['error'] or '-'} |"
         )
     tasks = sorted({r["task"] for r in runs})
     losses = [t for t in tasks if _task_rate(runs, t, "b") < _task_rate(runs, t, "a")]

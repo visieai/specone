@@ -36,6 +36,12 @@ them.
 5. **Readable (D0024).** Plain words, sentences of under 25 words where
    possible, a Purpose a newcomer understands, and every domain term
    explained in a Glossary.
+6. **One AC per behavior.** Before suggesting a new AC solely because the
+   same behavior appears on another delivery surface (for example, web
+   chat and WhatsApp), or for a variant or edge case, first suggest folding
+   it into an existing AC or Constraints. Prefer a stated default in
+   Constraints over a new AC. Flag ACs that describe the same behavior and
+   suggest merging them. Use the `testable` check for these findings.
 
 Report only real problems. Every finding has a concrete suggestion, such as
 the rewritten AC text. Do not invent product goals the files do not state;

@@ -1,7 +1,7 @@
 # A faster specone: fewer and cheaper agent calls (for the next checkpoint)
 
-**Status: proposed 2026-12-05; waits for the owner at the next checkpoint
-(D0034).** Target: the next 0.x release, after an A/B measurement.
+**Status: accepted 2026-12-05.** Target: the next 0.x release, after an
+A/B measurement.
 
 ## Problem
 
@@ -27,8 +27,9 @@ Keep every step and every proof (approved ACs, red then green, review,
 verify, the knowledge record). Cut agent calls, context and model cost
 where they add nothing. In order, lowest risk first:
 
-0. **Leaner specs.** One AC per behaviour: channel or variant differences
-   go under that AC or into Constraints, and a stated default in
+0. **Leaner specs.** One AC per behaviour: differences between delivery
+   surfaces (such as web chat and WhatsApp) or variants go under that AC
+   or into Constraints, and a stated default in
    Constraints is preferred over a new AC. The spec-reviewer suggests
    folding an edge case into an existing AC or Constraints before it
    suggests a new AC, and flags ACs that describe the same behaviour.

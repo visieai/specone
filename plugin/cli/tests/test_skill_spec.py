@@ -499,6 +499,14 @@ class SkillTextAC04Test(unittest.TestCase):
         self.assertIn("After 3 rounds that still have errors", flat)
         self.assertIn("If it is refused (ID taken or invalid), show why", flat)
 
+    def test_SKILL_SPEC_AC04_one_ac_per_behaviour(self) -> None:
+        # SKILL-SPEC-AC04 (faster-specone item 0): the draft folds variants and
+        # defaults into one AC or Constraints instead of adding ACs.
+        flat = " ".join(skill_text().split())
+        self.assertIn("One AC per behaviour", flat)
+        self.assertIn("go under that AC or into Constraints", flat)
+        self.assertIn("a stated default in Constraints is better than a new AC", flat)
+
     def test_SKILL_SPEC_AC04_no_design_or_code_written(self) -> None:
         # SKILL-SPEC-AC04: the skill never writes code, tests or design.md itself;
         # since the owner plan of 2026-12-02 (B.2) the build steps do.

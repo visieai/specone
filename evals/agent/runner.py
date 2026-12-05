@@ -339,7 +339,7 @@ def claude_agent(program: str, extra: Sequence[str], subagents: bool) -> AgentFn
             argv += ["--resume", session]
         try:
             lines = _stream(argv, cwd, stop)
-        except (OSError, subprocess.TimeoutExpired) as err:
+        except (OSError, RuntimeError, subprocess.TimeoutExpired) as err:
             return session, f"(agent failed: {err})", [], []
         found_session, text, tools = parse_stream(lines)
         return found_session or session, text, tools, parse_results(lines)
@@ -365,6 +365,17 @@ def _stream(argv: Sequence[str], cwd: Path, stop: str | None) -> list[str]:
             timeout=AGENT_TIMEOUT_S,
             check=False,
         )
+        if proc.returncode != 0:
+            detail = f"agent process exited with status {proc.returncode}"
+            for raw in reversed(proc.stdout.splitlines()):
+                try:
+                    event = json.loads(raw)
+                except ValueError:
+                    continue
+                if isinstance(event, dict) and isinstance(event.get("error"), str):
+                    detail += f" ({event['error']})"
+                    break
+            raise RuntimeError(detail)
         return proc.stdout.splitlines()
     lines: list[str] = []
     with subprocess.Popen(
