@@ -20,6 +20,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -168,9 +169,15 @@ def runner() -> ModuleType:
     Returns:
         The loaded module.
     """
-    spec = importlib.util.spec_from_file_location("specone_agent_runner_build", RUNNER)
+    name = "specone_agent_runner_build"
+    cached = sys.modules.get(name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(name, RUNNER)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    # Python 3.11 dataclasses look the module up in sys.modules.
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 

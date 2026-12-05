@@ -73,6 +73,12 @@ the repository-root `specone.cmd` wrapper (D0042); the init-generated
    tag pushed to `origin` (owner authorized). The release workflow on the
    tag builds and pushes the `dist` branch and creates the GitHub Release;
    check its run.
+   The first CI and release runs failed on the GitHub runner (Python 3.11
+   dataclass bug in test loaders; Node 24 vs the seeds' Node 26). Fixed in a
+   follow-up commit on `main`: test loaders register modules in
+   `sys.modules`, and CI sets up Node 26
+   ([D0044](decisions/0044-node-26-in-ci.md)). The `v0.1.0` tag must point
+   at a commit with green CI before the release is published.
 4. **After the push:** section I below, in order (first CI run without
    Windows per D0041, branch protection, a test PR for `review/`, the mass
    feature test, the kothokai-backend feature). The owner may turn on the

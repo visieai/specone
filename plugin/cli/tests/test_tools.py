@@ -17,6 +17,7 @@ import io
 import json
 import os
 import shutil
+import sys
 import tempfile
 import unittest
 from collections.abc import Iterator, Mapping
@@ -69,10 +70,15 @@ def dist_module() -> Any:
     Returns:
         The module.
     """
-    spec = importlib.util.spec_from_file_location("specone_dist_for_tools", DIST_SCRIPT)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    name = "specone_dist_for_tools"
+    module = sys.modules.get(name)
+    if module is None:
+        spec = importlib.util.spec_from_file_location(name, DIST_SCRIPT)
+        assert spec is not None and spec.loader is not None
+        module = importlib.util.module_from_spec(spec)
+        # Python 3.11 dataclasses look the module up in sys.modules.
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
     return module
 
 
