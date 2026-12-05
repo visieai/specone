@@ -112,7 +112,7 @@ launcher runs on any machine with Python 3.11. After a plain clone (no
 Projects then add specone with
 `git submodule add -b dist <specone-url> tools/specone` and run
 `tools/specone/specone init --tools <list>` (INSTALL-ANY-TOOL-AC01). Because
-the specone repo has no commit yet, everything that needs a real `dist`
+the specone repo had no commit when this was built, everything that needs a real `dist`
 branch is tested on scratch clones (tests: `tempfile`; manual check: the
 session scratchpad), never on this repo.
 

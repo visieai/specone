@@ -7,32 +7,28 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**v0.1.0 released 2026-12-05 (commit, tag and push; H.2 eval gate skipped
-by D0043).** Phase 1 is built (Steps 1.1 to 1.7, 2026-12-01). The v0.1.0
-release step is built and rechecked through H.1 (2026-12-02). The owner confirmed
-an earlier H.2 paid eval run complete on 2026-12-04, but its result was not
-recorded. A subsequent rerun reported 46 scenarios below their pass rates;
-however, all 235 Claude calls returned the weekly-limit message, so this is
-not a valid product-eval result. On 2026-12-04, the documented paid suite in
-[`evals/README.md`](../evals/README.md) dry-ran at 43 agent scenarios / 215
-runs and at least 240 calls. The authorized rerun was started, but a captured
-Claude transcript again returned `usage_limit_reached` ("You've hit your
-weekly limit · resets 5am (Asia/Dhaka)"); it used the synthetic model with
-zero tokens and zero cost. The batch was stopped before completion, so it
-provides no product-eval evidence. The four `evals/adopt` scenarios are
-deterministic and excluded from the documented paid command. Retry only after
-Claude reports the weekly limit has reset. The release remains gated pending
-a valid passing result. The owner's plan of 2026-12-02 ("Open for the owner" below,
-sections A to I; decision
-[D0040](decisions/0040-owner-plan-2026-12-02.md)) has completed H.1:
-review Action merged into `review/` (D0038), fspec renamed to specone
-(D0037), install with uv or pipx from git (D0039), unused code removed,
-skills simplified, the settled changes built, recheck rounds 1 to 3 plus a
-final recheck fixed, and a final documentation pass (below). Nothing is
-committed, tagged or pushed yet.
-The owner waived Windows CI for v0.1.0 (D0041), then requested removal of only
-the repository-root `specone.cmd` wrapper (D0042); the init-generated
-`.specone/bin/specone.cmd` remains.
+**v0.1.0 is released (2026-12-05).** Tag `v0.1.0` is commit `0e970fc` on
+`main`; CI is green on it (Python 3.11 and 3.15, `mass`); the release
+workflow passed, pushed the slim `dist` branch and published the GitHub
+Release "specone v0.1.0" with the CHANGELOG 0.1.0 section as notes.
+Phase 1 (Steps 1.1 to 1.7, 2026-12-01) and the owner plan of 2026-12-02
+("Open for the owner" below, sections A to H;
+[D0040](decisions/0040-owner-plan-2026-12-02.md)) are done.
+
+Release notes for the record:
+- The paid eval gate H.2 was skipped for v0.1.0
+  ([D0043](decisions/0043-skip-eval-gate-for-v0-1.md)). Every attempt on
+  2026-12-04 hit Claude's weekly limit (`usage_limit_reached`), so there is
+  no valid paid eval result; those batches are not product evidence.
+- Windows CI is waived for v0.1.0 (D0041); the root `specone.cmd` was
+  removed (D0042); the init-generated `.specone/bin/specone.cmd` remains,
+  unverified at runtime.
+- The first CI run on GitHub found runner-only failures, fixed before the
+  tag was moved to `0e970fc` (no release had been published from the first
+  tag): test loaders now register script modules in `sys.modules` (Python
+  3.11 dataclasses), CI and release set up Node 26 for the Node test seeds
+  ([D0044](decisions/0044-node-26-in-ci.md)), and the linear-time trace
+  test bound is 5 s for slow runners.
 
 - Direction: specone is the proof layer for spec-driven development plus a
   lite flow ([D0031](decisions/0031-proof-layer.md)), defined by six use
@@ -46,51 +42,23 @@ the repository-root `specone.cmd` wrapper (D0042); the init-generated
 
 ## Next step
 
-1. **Now:** the accepted final-recheck follow-ups 1-9 are implemented
-   test-first; item 26 duplicates item 2, and item 3 is superseded by D0040
-   B.2. `make check` passes (rechecked 2026-12-05: 1,330 CLI tests, 96%
-   branch coverage; 977 review tests, 95%; the ACTION-IO-AC01 smoke-matrix
-   test now expects Linux and macOS only, per D0041), and
-   `specone validate REVIEW-MAP CLI-CONTEXT CLI-WORKFLOW CLI-INIT CLI-CORE
-   CLI-APPROVE CLI-STATE CLI-VALIDATE --require-tests` passes. Item 7 adds the
-   project-local Windows `.cmd` launcher with static coverage; per
-   [D0041](decisions/0041-windows-ci-not-required-for-v0-1.md), Windows CI is
-   waived for v0.1.0 and runtime execution remains unverified. The root
-   Windows wrapper was removed by D0042; the project-local launcher remains.
-   `make mass` and `make tool-check` pass.
-   `make dist` includes the new template in `build/dist/`, but exits before
-   creating the dist branch because this repository has no commit yet; rerun
-   after the initial release commit. Do not use the quota-blocked batch as
-   product evidence.
-2. **H.2:** skipped for v0.1.0 by the owner on 2026-12-05
-   ([D0043](decisions/0043-skip-eval-gate-for-v0-1.md)). No valid paid eval
-   result exists; the quota-blocked batches are not product evidence. Run
-   the documented suite after the weekly limit resets and record the result
-   here; fix regressions in a later release.
-3. **H.3 (2026-12-05):** release checks rerun, `CHANGELOG.md` section is
-   `## [0.1.0] - 2026-12-05`, initial full-tree commit made, `make dist`
-   built the local dist branch, tag `v0.1.0` created, and `main` plus the
-   tag pushed to `origin` (owner authorized). The release workflow on the
-   tag builds and pushes the `dist` branch and creates the GitHub Release;
-   check its run.
-   The first CI and release runs failed on the GitHub runner (Python 3.11
-   dataclass bug in test loaders; Node 24 vs the seeds' Node 26). Fixed in a
-   follow-up commit on `main`: test loaders register modules in
-   `sys.modules`, and CI sets up Node 26
-   ([D0044](decisions/0044-node-26-in-ci.md)). The `v0.1.0` tag must point
-   at a commit with green CI before the release is published.
-4. **After the push:** section I below, in order (first CI run without
-   Windows per D0041, branch protection, a test PR for `review/`, the mass
-   feature test, the kothokai-backend feature). The owner may turn on the
-   review smoke job with the repository variable
+1. **Paid evals:** run the documented suite (`evals/README.md`) once Claude
+   reports the weekly limit has reset; record the result here. Regressions
+   it finds are fixed in a later release (D0043).
+2. **Section I below, in order:** branch protection on `main` and the
+   plugin install from GitHub tested, a test PR for `review/`, the mass
+   feature test, the kothokai-backend feature, then removing the old
+   `fspec-review` folder. The
+   owner may turn on the review smoke job with the repository variable
    `SPECONE_REVIEW_SMOKE=true`.
+3. New work starts under `## [Unreleased]` in `CHANGELOG.md`.
 
 **Owner decisions 2026-12-02 ("approve CLI-KNOWLEDGE and accept
 follow-up recommendations"):** CLI-KNOWLEDGE AC01 to AC05 approved (state
 `approved`, History line added); every recommendation in
 [2026-12-02-specone-followups](proposals/2026-12-02-specone-followups.md)
-accepted. The items not built yet are built after the paid eval re-run
-ends, test-first, before the commit and push.
+accepted. All accepted items were built test-first before the v0.1.0
+release.
 
 ## Open for the owner
 
@@ -259,13 +227,15 @@ recommendation was accepted.
      and specs), security, ease of use, and "is this the best spec-driven
      flow" (compared with `docs/research`);
    - one fixer fixes the findings, test-first.
-2. The lead re-runs the failed paid evals.
+2. The lead re-runs the failed paid evals. (Skipped for v0.1.0 by D0043.)
 3. Only if all of this passes: commit, tag `v0.1.0`, and push the branch
    and the tag to `origin` (the owner authorized the lead to do this).
+   (Done 2026-12-05: tag `v0.1.0` at `0e970fc`, release published.)
 
 **I. After the push, in order**
-1. The first CI run without Windows (D0041); branch protection on `main` (CI
-   required) with `gh`; the plugin install from GitHub tested.
+1. The first CI run without Windows (D0041) (done: green on `0e970fc`);
+   branch protection on `main` (CI required) with `gh`; the plugin install
+   from GitHub tested.
 2. A small test PR so `review/` runs for real (shown to the owner first).
 3. The mass feature test (G3).
 4. kothokai-backend: `uv tool install`, `specone init` on a new branch, and

@@ -5,7 +5,8 @@ the [README](README.md).
 
 ## Setup
 
-You need Python 3.11 or newer, git and make.
+You need Python 3.11 or newer, git and make. The Node test seeds need
+Node 26 (CI sets it up, D0044); without `node` those tests are skipped.
 
 ```sh
 git clone https://github.com/visieai/specone.git

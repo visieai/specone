@@ -93,6 +93,8 @@ Before init, run `py -3 tools\specone\plugin\cli\bin\specone init --tools codex`
 script, so after init use `.specone\bin\specone.cmd` for project commands.
 With uv or pipx, the `specone` command works as on any other system.
 
+Windows is not tested in CI for 0.1.0 (D0041); report problems as issues.
+
 A clone without symlink support (git `core.symlinks=false`, the Windows
 default) turns each linked `specone-*` skill folder into a small text
 file. Run `init --tools` again and it replaces each one with a copy. Then

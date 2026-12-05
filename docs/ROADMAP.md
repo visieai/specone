@@ -18,8 +18,9 @@ product owner.
 
 ## Phase 1: MVP (one idea to verified code, single app, sequential)
 
-**Status (2026-12-02):** Steps 1.1 to 1.7 are built. The release step
-below (1.8) is the current work. The table keeps each step as it was
+**Status (2026-12-05):** Steps 1.1 to 1.8 are done; v0.1.0 is released
+(the paid eval re-run was skipped for it, D0043). Next is `docs/PROGRESS.md`
+section I. The table keeps each step as it was
 planned: commands it names that were later removed or renamed
 (`/specone:validate`, `/specone:build`, `/specone:secure`) are history;
 the current user commands are in

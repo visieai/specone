@@ -74,7 +74,7 @@ templates), `.claude-plugin/marketplace.json`, `LICENSE`, `README.md`; no
 branch only when HEAD has a commit; with no commit it writes the tree,
 refuses the branch step with exit 1 and prints the command to run
 (`git add -A && git commit -m "..."`, then `make dist` again). The specone
-repo has no commit yet, so help's submodule eval (scenario 04) is tested
+repo had no commit when this was built, so help's submodule eval (scenario 04) is tested
 from a scratch clone with one commit under the session scratchpad, never
 in the real repo. Help needs nothing from `make dist` beyond
 `plugin/skills/help/` being in the tree.
