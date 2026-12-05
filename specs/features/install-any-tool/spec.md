@@ -59,6 +59,12 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - **When** a teammate runs `git clone --recursive` in another folder and then `.specone/bin/specone --version`
 - **Then** the launcher finds the submodule's CLI by a path relative to itself and exits 0, without running init again
 
+### INSTALL-ANY-TOOL-AC06: Portable skills name their own commands
+
+- **Given** the plugin skills, which name commands as `/specone:<name>`
+- **When** the portable `specone-*` copies are rendered (`make skills`)
+- **Then** each `/specone:<name>` in a copy's `SKILL.md` is written as `specone-<name>`, the plugin's conditional "if this skill is named `specone-…`" sentence becomes one plain rule ("The CLI may name a command as `/specone:<name>` …; in this tool always write it as `specone-<name>`"), agent names such as `specone:spec-reviewer` stay as they are, and the plugin's own skills keep `/specone:<name>`
+
 ## Constraints and non-goals
 
 - The skills folder for each tool is taken from that tool's official docs in Step 1.4, and recorded with the date it was checked.
@@ -92,3 +98,4 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - 2026-12-04: By owner decision D0042, removed the repository-root Windows `specone.cmd` wrapper; Windows bootstrap uses Python, while init-generated `.specone/bin/specone.cmd` remains.
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-followups.md item 26): Constraints: `symlinks_disabled` warning.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-05: Changed by the owner ("fix the Copilot names"): new AC06, the portable skills write `specone-<name>` themselves; Copilot CLI showed `/specone:spec` in a live check.

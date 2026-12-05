@@ -31,6 +31,7 @@ from specone.state import STATES
 from specone.trace import DEFAULT_TEST_GLOBS
 from specone.workflow import load_design
 from tests.eval_kinds import runner_kinds
+from tests.flow_support import portable_skill_text
 from tests.git_support import commit_all, git
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import ProjectCase, section, specone
@@ -333,7 +334,7 @@ class TextAC01Test(unittest.TestCase):
             flat,
         )
         copy = read(PORTABLE / "SKILL.md")
-        self.assertEqual(copy, text.replace("name: implement\n", "name: specone-implement\n", 1))
+        self.assertEqual(copy, portable_skill_text("implement"))
         for agent in (TEST_WRITER, IMPLEMENTER):
             with self.subTest(agent=agent.name):
                 self.assertEqual(read(PORTABLE / "references" / agent.name), read(agent))

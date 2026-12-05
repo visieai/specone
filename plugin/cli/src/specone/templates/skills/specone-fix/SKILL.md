@@ -15,8 +15,8 @@ Only then does the code change. Change nothing unrelated to the bug.
 Work in one go. End your reply only to ask a question or at **Finish**. Put
 the question last, ending with `Suggested: <answer>`, and wait.
 
-If this skill is named `specone-fix`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -195,7 +195,7 @@ with `Suggested:`.
 8. **Finish the build.** Say one line:
    `red recorded: <ID>-ACnn, lane <lane>, command <the red command>`. Then
    load `specone:spec` with the Skill tool (in other tools `specone-spec`)
-   and run its **Build** section for the spec, as `/specone:spec <ID>` would,
+   and run its **Build** section for the spec, as `specone-spec <ID>` would,
    but skip its Finish; fix's Finish is the last message. It resumes from
    `implementing` with the recorded red run: green with the same command,
    review, verify, knowledge and done. Pass `type: fix` to the done step:

@@ -39,6 +39,7 @@ from unittest import mock
 import specone.audit as audit
 from specone.secrets import SECRET_VALUE_RE, is_secret
 from tests.eval_kinds import runner_kinds
+from tests.flow_support import portable_skill_text
 from tests.osv_records import LODASH_ID, MODERATE_ID, REQUESTS_PYSEC, FakeOsv
 from tests.support import run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
@@ -345,7 +346,7 @@ class SkillTextAC01Test(unittest.TestCase):
         self.assertIn("`Suggested:`", part("When to use"))
         self.assertEqual(
             read(PORTABLE / "SKILL.md"),
-            text.replace("name: security\n", "name: specone-security\n", 1),
+            portable_skill_text("security"),
         )
 
     def test_SKILL_SECURE_AC01_no_spec_or_state_commands(self) -> None:

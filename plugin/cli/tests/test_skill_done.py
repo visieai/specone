@@ -27,7 +27,7 @@ from types import ModuleType
 from typing import Any
 
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, design_md, json_out, spec_md, spec_rel
+from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
 from tests.support import make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -278,7 +278,7 @@ class SkillTextAC01Test(unittest.TestCase):
             flat,
         )
         copy = read(PORTABLE / "SKILL.md")
-        self.assertEqual(copy, text.replace("name: done\n", "name: specone-done\n", 1))
+        self.assertEqual(copy, portable_skill_text("done"))
         self.assertEqual(read(PORTABLE / "references" / "change-note.md"), read(TEMPLATE))
         self.assertEqual(read(PORTABLE / "references" / "knowledge-curator.md"), read(AGENT))
 

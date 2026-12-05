@@ -1,6 +1,6 @@
 ---
 name: specone-init
-description: Set specone up again or change its settings. Runs specone init, confirms the detected stack, then drafts knowledge files (architecture, domain, integrations, product) from the real code with a source for every fact. /specone:spec and /specone:fix run it on first use. Use when the user wants to re-run setup, refresh knowledge or change settings.
+description: Set specone up again or change its settings. Runs specone init, confirms the detected stack, then drafts knowledge files (architecture, domain, integrations, product) from the real code with a source for every fact. specone-spec and specone-fix run it on first use. Use when the user wants to re-run setup, refresh knowledge or change settings.
 license: MIT
 metadata:
   spec: SKILL-INIT
@@ -15,8 +15,8 @@ invent one.
 Work in one go. End your reply only to ask a question or at **Finish**. Put
 the question last, ending with `Suggested: <answer>`, and wait.
 
-If this skill is named `specone-init`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -132,7 +132,7 @@ Superpowers plans and skills: other tools own them.
 
 ## Auto mode
 
-`/specone:spec`, `/specone:fix` and `/specone:security` load this skill with the argument `auto`
+`specone-spec`, `specone-fix` and `specone-security` load this skill with the argument `auto`
 on first use (the arguments: $ARGUMENTS). Then run the steps above with
 these changes, and ask at most one question in all:
 

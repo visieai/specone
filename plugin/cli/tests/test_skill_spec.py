@@ -22,6 +22,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from tests.flow_support import portable_skill_text
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 
 CLI_DIR = Path(__file__).resolve().parents[1]
@@ -273,7 +274,7 @@ class SkillTextAC01Test(unittest.TestCase):
                 self.assertIn(blocks[name], flat)
         self.assertIn(PORTABLE_RULE, flat)
         copy = PORTABLE.read_text(encoding="utf-8")
-        self.assertEqual(copy, text.replace("name: spec\n", "name: specone-spec\n", 1))
+        self.assertEqual(copy, portable_skill_text("spec"))
 
     def test_SKILL_SPEC_AC01_route_order(self) -> None:
         # SKILL-SPEC-AC01: the route checks an ID first, then brainstorm, then a

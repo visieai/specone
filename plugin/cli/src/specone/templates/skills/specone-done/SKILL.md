@@ -1,6 +1,6 @@
 ---
 name: specone-done
-description: Internal specone step run by /specone:spec after verify passes. Marks the spec active, writes the change note, the required knowledge update (recorded with the CLI) and the PR text in parallel, re-detects the stack, records metrics and moves the spec to done through the CLI guard. Not for direct use.
+description: Internal specone step run by specone-spec after verify passes. Marks the spec active, writes the change note, the required knowledge update (recorded with the CLI) and the PR text in parallel, re-detects the stack, records metrics and moves the spec to done through the CLI guard. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:
@@ -16,8 +16,8 @@ guard; you write prose. Never push and never open the PR; the user does that.
 Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
-If this skill is named `specone-done`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -75,7 +75,7 @@ not run it a third time (verify already did).
      `stopped`). Read the lane from the same call.
    - Run `specone next <ID> --json`. Action `fix blockers` means open review
      blockers: write nothing, name each finding ID from `reason`, say they
-     must be fixed or waived in the review step, name `/specone:spec <ID>`,
+     must be fixed or waived in the review step, name `specone-spec <ID>`,
      and return status `refused`.
 1. **Spec.** In the `spec.md` front matter set `status: active` and
    `last_reviewed: <today>` (`YYYY-MM-DD`). Add one History line
@@ -91,7 +91,7 @@ not run it a third time (verify already did).
    (`${CLAUDE_PLUGIN_ROOT}/templates/change-note.md`, or
    `references/change-note.md` in this skill's folder). Fill
    `{{TITLE}}`, `{{ID}}`, `{{DATE}}` and `{{SPEC_PATH}}`. `Type` is `fix`
-   when the caller passed `type: fix` (`/specone:fix`) or when the `history`
+   when the caller passed `type: fix` (`specone-fix`) or when the `history`
    from `specone state get <ID> --json` has a note starting `fix:` since the
    spec last left `done` (or since it was created); else `feature`. With
    `fix`, "What changed" names each AC added or changed by the fix by its
@@ -166,9 +166,9 @@ not run it a third time (verify already did).
    "done" --json`. Never pass `--force`: a forced done would break the
    proof. If the guard refuses, the spec stays in `verifying`: show each
    refusal `code` and `message` (for `open_blockers` also the finding IDs
-   and `/specone:spec <ID>`), say the files written above stay and the next
+   and `specone-spec <ID>`), say the files written above stay and the next
    run rewrites them, and stop with status `refused`; the next
-   `/specone:spec <ID>` runs verify again.
+   `specone-spec <ID>` runs verify again.
 8. **Commit.** Only after the move to done: check `git branch --show-current`
    is `specone/<id-lower>` (never the base branch), stage the files this
    step wrote (spec, change note, `pr.md`, knowledge files, `stack.md`,
@@ -203,7 +203,7 @@ List the files this step wrote and committed. Then say one line:
 "Branch `specone/<id-lower>` is ready: push it and open a PR with
 `specs/features/<id-lower>/pr.md` as the description."
 
-When `/specone:spec` runs this step, return to it only: `{"step": "done",
+When `specone-spec` runs this step, return to it only: `{"step": "done",
 "status": "ok" | "refused" | "stopped", "summary": "<= 300 words", "next":
 "<from specone next>"}` (`stopped`: the user stopped at a question or the
 state was not `verifying`).
