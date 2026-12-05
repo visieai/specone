@@ -718,6 +718,14 @@ class CliAC04Test(SeededCase):
 class SkillTextAC05Test(unittest.TestCase):
     """SKILL-SECURE-AC05: one list, user's own reasons, tested fixes, approved upgrades."""
 
+    def test_SKILL_SECURE_AC05_fix_changes_only_the_picked_finding(self) -> None:
+        # SKILL-SECURE-AC05 (2026-12-05): no extra fixes to other routes or files; a
+        # related problem becomes a new finding (the A/B security task over-fixed).
+        text = flat()
+        self.assertIn("Change only what that finding needs", text)
+        self.assertIn("other routes, endpoints or files", text)
+        self.assertIn("becomes a new finding in the report, not an extra fix", text)
+
     def test_SKILL_SECURE_AC05_waiver_reason_is_users_words(self) -> None:
         # SKILL-SECURE-AC05: F-numbers in report order, one pick question with a
         # suggestion, a reason per item not picked, the user's words only.

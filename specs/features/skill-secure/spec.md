@@ -60,7 +60,7 @@ last_reviewed: 2026-11-30
 - **Given** the list of findings
 - **When** the user picks which to fix
 - **Then** every finding not picked is recorded as waived, with the reason the user typed (one typed reason may cover a named group, such as "all lows: F7-F30"; each waiver still lists its own ID with those words), in the report written by `specone audit --sarif` (CLI-AUDIT-AC02)
-- **And** a code fix gets a regression test that fails before the fix and passes after it (or the report says why it cannot be tested); a dependency upgrade goes to the lowest fixed version, needs the user's approval, and may bypass the 14-day release age only because it fixes the advisory; and the full test suite runs after the fixes
+- **And** a code fix gets a regression test that fails before the fix and passes after it (or the report says why it cannot be tested); a dependency upgrade goes to the lowest fixed version, needs the user's approval, and may bypass the 14-day release age only because it fixes the advisory; the full test suite runs after the fixes; and a fix changes only what its picked finding needs: the behavior of other routes, endpoints or files stays as it is, and a related problem seen while fixing becomes a new finding in the report, not an extra fix
 
 ## Constraints and non-goals
 
@@ -92,3 +92,4 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section B.1)): the command is renamed from `/specone:secure` to `/specone:security` (skill folder `plugin/skills/security/`, portable copy `specone-security`); name only, no behavior change.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section B.1, recheck round 2): AC01 names the argument `[folder]`, as B.1 and the docs do (name only).
+- 2026-12-05: Changed by the owner ("Fix it in v0.4.0"): AC05 a fix changes only what its picked finding needs; a related problem becomes a new finding, not an extra fix (the A/B security task failed 2 of 3 runs by changing other endpoints).

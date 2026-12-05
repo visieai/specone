@@ -162,6 +162,10 @@ except a waiver reason, which only the user writes.
    from the current branch (add `-2`, `-3` when it exists). Never commit,
    never push, never touch the base branch; the changes stay uncommitted on
    the branch for the user.
+   - **Scope of a fix:** Change only what that finding needs. Never change
+     the behavior of other routes, endpoints or files that no picked finding
+     names, even to make them safer: a related problem you see while fixing
+     becomes a new finding in the report, not an extra fix.
    - **Code finding:** write a regression test that reproduces the risk
      locally (for example: the injection payload reaches the query as a
      parameter, not as SQL text). Run it with the app's test command and
