@@ -14,7 +14,7 @@ waived is not raised again for unchanged code.
   CLI through its `--json` output, the same contract any user has.
 
 **Status:** all 11 specs are built and tested. Not run on a real pull
-request yet; release tags come with the first release (`v0.1.0`).
+request yet; its release tags follow specone's releases (`v0.2.0`).
 
 ## Quick start
 
@@ -57,7 +57,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: visieai/specone/review@v0.1.0
+      - uses: visieai/specone/review@v0.2.0
         with:
           api-key: ${{ secrets.SPECONE_REVIEW_API_KEY }}
           llm-model: ${{ vars.SPECONE_REVIEW_LLM_MODEL }}
@@ -66,7 +66,7 @@ jobs:
 This reviews pull requests from branches of your own repository. For pull
 requests from forks, use the two files in [`examples/`](examples/) instead
 (see [Fork pull requests](#fork-pull-requests)). Teams with a strict
-supply-chain policy can replace `@v0.1.0` with the release's full commit
+supply-chain policy can replace `@v0.2.0` with the release's full commit
 SHA.
 
 **4. Open a pull request.** The Action posts one review with an AC table
@@ -221,7 +221,7 @@ What to know:
 - **Self-hosted runners:** hardening them is your job; follow GitHub's
   [security hardening guide for self-hosted runners](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).
 - The example files use `visieai/specone/review@RELEASE_SHA`: replace it
-  with `v0.1.0` or that release's full commit SHA.
+  with `v0.2.0` or that release's full commit SHA.
 
 ## Depends on
 

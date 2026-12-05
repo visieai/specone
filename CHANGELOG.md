@@ -10,6 +10,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-05
+
 ### Breaking
 
 - Each spec's state and metrics now live in its own folder, as in GitHub
@@ -31,6 +33,9 @@ The detailed log of how 0.1.0 was built is in
 ### Changed
 
 - The install docs no longer say the repository is private.
+- The install docs show how to always get the newest release: install from
+  the release-only `dist` branch, and for the Claude Code plugin turn on
+  marketplace auto-update.
 
 ## [0.1.0] - 2026-12-05
 
