@@ -20,6 +20,9 @@ decision is needed.
 idea → spec → you approve the ACs → plan → failing tests → code → review → verify → done
 ```
 
+The spec says **what** (the ACs you approve); the plan says **how** (the
+files and tasks that cover every AC). Small changes skip the plan.
+
 - **You decide what:** the acceptance criteria (ACs). Once approved, they
   are frozen; a change needs a new approval.
 - **The agents build how:** each step runs in a fresh agent, and the run
@@ -27,6 +30,9 @@ idea → spec → you approve the ACs → plan → failing tests → code → re
 - **The CLI proves it:** every AC has a test, each test was seen failing
   before the code and passing after, and nothing reaches done with an open
   blocker.
+- **Secrets stay out:** in Claude Code, agents cannot read or change `.env`,
+  keys or credentials files; a hook enforces it
+  ([details](docs/install.md#secret-files)).
 
 ## Quick start
 
@@ -42,7 +48,8 @@ Then, in your project:
 /specone:spec Users can reset their password by email
 ```
 
-That is all. The first run sets up the project and asks at most one
+Or just describe what you want in your own words; specone starts by
+itself. Use `/specone:spec` to be sure. That is all. The first run sets up the project and asks at most one
 question. Then specone asks only what the code cannot answer, writes the
 spec and waits for you to approve its ACs. After that it plans, writes
 tests that fail first, writes the code, reviews, verifies, updates the
