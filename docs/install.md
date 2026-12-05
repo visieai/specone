@@ -11,13 +11,17 @@ https://www.python.org/downloads/.
 ## One person: uv or pipx
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"
 # or
-pipx install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=plugin/cli"
+pipx install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"
 ```
 
-- `@v0.1.0` pins the version. Always install a release tag.
+- `@v0.2.0` pins the version: you stay on it until you upgrade.
 - Upgrade: run the install line again with the new tag and `--force`.
+- Always the newest release: install `@dist` instead of a tag. The `dist`
+  branch moves only when a release is published, so
+  `uv tool upgrade specone` (or `pipx upgrade specone`) brings the newest
+  release, never unreleased work.
 - Uninstall: `uv tool uninstall specone` (or `pipx uninstall specone`).
 
 Then, in your project: `/specone:spec <idea>` with the Claude Code plugin
@@ -29,20 +33,34 @@ below).
 In Claude Code:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.1.0
+/plugin install specone --marketplace visieai/specone#v0.2.0
 ```
 
 This needs Claude Code 2.1.275 or later. On older versions:
-`/plugin marketplace add visieai/specone#v0.1.0`, then
+`/plugin marketplace add visieai/specone#v0.2.0`, then
 `/plugin install specone@specone`. From a shell (2.1.292 or later):
-`claude plugin install specone --marketplace visieai/specone#v0.1.0`.
+`claude plugin install specone --marketplace visieai/specone#v0.2.0`.
 
 Then run `/specone:spec <idea>` in your project; the first run sets the
 project up. `/specone:init` is only for setting up again or changing
 settings.
 
 Upgrade: `claude plugin marketplace remove specone`, then the install
-line with the new tag. Uninstall: `claude plugin marketplace remove
+line with the new tag.
+
+**Always the newest release:** add the marketplace from the `dist` branch,
+which moves only when a release is published, and turn on auto-update:
+
+```text
+/plugin marketplace add visieai/specone#dist
+/plugin install specone@specone
+```
+
+Then run `/plugin`, open **Marketplaces**, select `specone` and turn on
+auto-update. Claude Code keeps auto-update off for marketplaces other than
+the official ones, and a marketplace cannot turn it on by itself. Without
+auto-update, `claude plugin update specone@specone` updates by hand. A tag
+such as `#v0.2.0` stays on that release. Uninstall: `claude plugin marketplace remove
 specone` (it also removes the plugin).
 
 The plugin brings its own copy of the CLI, so it works without the uv or
@@ -90,7 +108,7 @@ Before init, run `py -3 tools\specone\plugin\cli\bin\specone init --tools codex`
 script, so after init use `.specone\bin\specone.cmd` for project commands.
 With uv or pipx, the `specone` command works as on any other system.
 
-Windows is not tested in CI for 0.1.0 (D0041); report problems as issues.
+Windows is not tested in CI (waived for 0.1.0 in D0041, still not added); report problems as issues.
 
 A clone without symlink support (git `core.symlinks=false`, the Windows
 default) turns each linked `specone-*` skill folder into a small text
@@ -157,7 +175,7 @@ GitHub Actions, with specone as a submodule in `tools/specone`:
 ```
 
 Without a submodule, install it in the job instead:
-`pipx install "git+https://github.com/visieai/specone.git@v0.1.0#subdirectory=plugin/cli"`,
+`pipx install "git+https://github.com/visieai/specone.git@v0.2.0#subdirectory=plugin/cli"`,
 then run `specone validate ...`. Third-party actions are pinned to a full
 commit SHA; keep it that way.
 

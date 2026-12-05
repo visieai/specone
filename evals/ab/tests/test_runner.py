@@ -284,14 +284,14 @@ class AbAC06Test(unittest.TestCase):
         self.assertIn(
             "catalog/exports.py:13", patterns
         )  # setup wins over the init starter
-        state = json.loads((ws / ".specone" / "state" / "BOOK-EXPORT.json").read_text())
+        state = json.loads((ws / "specs/features/book-export/state.json").read_text())  # D0045
         self.assertEqual(state["state"], "done")
         test = (ws / "tests" / "test_book_export.py").read_text()
         self.assertIn(f"BOOK-EXPORT-{AC}01", test)  # placeholder filled
         self.assertNotIn("{AC:", test)
         side_a = tmp / "a" / "library-django-py"
         AB.prepare_workspace(SERIES, side_a)
-        self.assertFalse((side_a / ".specone" / "state").exists())
+        self.assertEqual(list(side_a.glob("specs/**/state.json")), [])
 
     def test_QA_MASS_AC06_changed_tests_are_not_regressions(self) -> None:
         task = "library-django-py/04-loan-limit-change"
@@ -361,7 +361,7 @@ class AbAC06Test(unittest.TestCase):
         (ws / "tests" / "test_member_export.py").write_text(f"# MEMBER-EXPORT-{AC}01\n")
         sarif = {"runs": [{"results": [{"ruleId": "a"}, {"ruleId": "b"}]}]}
         (spec_dir / "review.sarif").write_text(json.dumps(sarif))
-        state_file = ws / ".specone" / "state" / "MEMBER-EXPORT.json"
+        state_file = spec_dir / "state.json"  # D0045: in the spec folder
         state = {
             "runs": [
                 {"phase": "red", "exit_code": 1},
