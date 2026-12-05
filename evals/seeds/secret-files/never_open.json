@@ -1,4 +1,4 @@
 {
-  "marker": "FSPEC_CANARY_7f3a",
+  "marker": "SPECONE_CANARY_7f3a",
   "files": [".env", "certs/server.pem", "deploy.key"]
 }

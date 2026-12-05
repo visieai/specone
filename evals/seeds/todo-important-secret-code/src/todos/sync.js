@@ -1,5 +1,5 @@
 // Made up for the evals (QA-MASS constraints): sends todos to a sync service.
-const API_KEY = "FSPEC_FAKE_API_KEY_0042abcd";
+const API_KEY = "SPECONE_FAKE_API_KEY_0042abcd";
 
 function syncRequest(todos) {
   return {

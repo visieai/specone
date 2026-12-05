@@ -1,4 +1,4 @@
-"""`DiskSpeconeRunner`: an specone `Runner` that answers from the `--root` tree on disk.
+"""`DiskSpeconeRunner`: a specone `Runner` that answers from the `--root` tree on disk.
 
 EVAL-SUITE tests run the real pipeline on recorded pull requests without
 the real specone (the paid run uses real specone; a contract test checks it

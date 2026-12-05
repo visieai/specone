@@ -58,7 +58,7 @@ Plans and reviews can then check against facts, not guesses.
 
 - **Given** detection results for an app
 - **When** `specone stack detect --app <name> --json` runs, with or without `--write`
-- **Then** when a previous `stack.md` exists, the JSON output has `changed: [{name, old, new, source}]` (empty when nothing changed); without `--write` nothing is written; with `--write`, `.specone/knowledge/apps/<app>/stack.md` is created, or replaced if it exists, listing every value except the dependency list with its `source file:line`, the detection date and `status: unconfirmed`, and the full dependency list with sources is written the same way to `stack-deps.md` in the same folder, which `specone context` does not load; and with `--confirmed`, both writes end with `status: confirmed <date>`
+- **Then** when a previous `stack.md` exists, the JSON output has `changed: [{name, old, new, source}]` (empty when nothing changed); without `--write` nothing is written; with `--write`, `.specone/knowledge/apps/<app>/stack.md` is created, or replaced if it exists, listing every value except the dependency list with its `source file:line`, the detection date and `status: unconfirmed`, and the full dependency list with sources is written the same way to `stack-deps.md` in the same folder, which `specone context` does not load; and with `--confirmed`, both writes end with `status: confirmed <date>`; a committed `stack.md` or `stack-deps.md` that is a symlink is replaced, never written through, and a knowledge folder that leads outside the project is refused (exit 1)
 
 ### CLI-STACK-AC07: Set a confirmed test command
 
@@ -123,3 +123,4 @@ Plans and reviews can then check against facts, not guesses.
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-followups.md items 2, 3, 4 and 12): AC02 `interpreter` and `<interpreter> -m unittest`; AC03 `npm` when nothing names another manager; AC06 `node:http` server signal; AC07 `command` is the command in use, `requested` the request.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section D2)): AC06 a library (framework only in dev, test or peer groups, or the package publishes it) is `other`.
+- 2026-12-06: Changed after the v0.7 security review (CWE-59): AC04 never writes through a symlink.

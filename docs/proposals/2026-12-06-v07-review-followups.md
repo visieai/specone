@@ -1,0 +1,23 @@
+# v0.7 review follow-ups (for the next checkpoint)
+
+**Status: proposed 2026-12-06; waits for the owner (D0034).** From the
+standards and optimisation review and the security review run for v0.7.0
+(`docs/research/validation-v0.7.0.md`). The items that mattered for a
+stable release were fixed in v0.7.0; these are optional cleanups.
+
+1. **One git helper.** `workflow.git`, `findings._git_text` and inline
+   decoding in `map.py` and `approve.py` do the same job, and the "merge
+   base with main or master" loop exists four times (`map` behaves slightly
+   differently). One `git_text()` and one `merge_base_main()` in a small
+   `gitutil.py` (moved out of `secrets.py`) would remove the copies.
+2. **`specone branch <ID>`.** The implement skill tells the model to sort
+   `git status` paths and pick between `git switch -c`, `switch` and `-C`.
+   That is deterministic and belongs in the CLI (PROJECT_BRIEF section 4).
+3. **Smaller prompts.** The largest skills are spec (23 KB), implement
+   (17 KB), security, fix, verify and done (11-14 KB each); a full build
+   loads about 80 KB. Moving reference sections into supporting files the
+   skill reads only when needed would cut tokens on every run.
+4. **`specone next` stops at the first match.** It computes every spec's
+   next step before picking one; fine at 45 specs, slow at hundreds.
+5. **Hook matcher.** `hooks.json` still lists `MultiEdit`; remove it if
+   Claude Code no longer has that tool.

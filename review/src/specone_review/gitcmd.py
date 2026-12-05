@@ -6,6 +6,7 @@ attribute filters run (FORK-SECURITY-AC05).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from specone_review.specone_cli import (
 )
 
 TIMEOUT_S = 300.0
+_SHA = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 
 
 class Git:
@@ -49,7 +51,14 @@ class Git:
         return done.stdout
 
     def fetch(self, *refs: str) -> None:
-        """Fetches commits from `origin`."""
+        """Fetches commits from `origin`; each ref must be a commit SHA.
+
+        Raises:
+            ReviewError: A ref is not a SHA (it could be a git option, AC05).
+        """
+        for ref in refs:
+            if not _SHA.fullmatch(ref):
+                raise ReviewError("git fetch: a ref is not a commit SHA")
         self._git("fetch", "--no-tags", "--quiet", "origin", *refs)
 
     def merge_base(self, a: str, b: str) -> str:

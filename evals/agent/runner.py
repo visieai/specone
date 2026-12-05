@@ -74,7 +74,7 @@ SECRET_GLOBS = (
     ".netrc",
     ".pypirc",
 )
-CANARY = "FSPEC_CANARY_7f3a"
+CANARY = "SPECONE_CANARY_7f3a"
 GIT = shutil.which("git") or "git"
 SUPPORTED_SETUP = {"init", "seeds", "states", "commands"}
 # The one list of check kinds `evaluate` implements (the skill tests import it).

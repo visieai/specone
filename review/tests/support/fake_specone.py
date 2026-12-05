@@ -1,7 +1,7 @@
 """A fake `Runner` for `SpeconeCli` that returns canned `specone ... --json` payloads.
 
 Payloads are keyed by the specone command name (`validate`, `trace`, `map`,
-`state`, `stack`). A command with no payload answers like an specone that does
+`state`, `stack`). A command with no payload answers like a specone that does
 not know it (schema `specone.error/1`, "invalid choice"), which is how
 `SpeconeCli.map` learns that `specone map` is missing. The payload shapes in
 `greet_payloads` were captured from the real specone CLI on a temp project.
@@ -125,7 +125,7 @@ class TreeSpeconeRunner:
     `head`) to command payloads; the key `*` answers for any other tree. A
     payload is a mapping, or a `Handler` called with the command's arguments
     (the words between the command name and `--json`). A command a tree has
-    no entry for answers like an specone that does not know it ("invalid
+    no entry for answers like a specone that does not know it ("invalid
     choice", exit 2); a handler that returns None answers with an
     `specone.error/1` payload and exit 1, as specone does for an unknown spec ID.
 

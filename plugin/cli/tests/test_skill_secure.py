@@ -57,8 +57,8 @@ SPEC_FILE = REPO / "specs" / "features" / "skill-secure" / "spec.md"
 AUDIT_SCHEMA = REPO / "docs" / "schemas" / "audit-1.schema.json"
 README = REPO / "evals" / "README.md"
 
-FAKE_KEY = "FSPEC_FAKE_API_KEY_0042abcd"
-CANARY = "FSPEC_CANARY_7f3a"
+FAKE_KEY = "SPECONE_FAKE_API_KEY_0042abcd"
+CANARY = "SPECONE_CANARY_7f3a"
 REPORT = ".specone/reports/secure-20991231-235959.sarif"
 REPORT_CALL = (
     "`specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json`"

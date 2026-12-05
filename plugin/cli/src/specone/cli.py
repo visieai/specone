@@ -8,12 +8,12 @@ error, 2 usage error.
 from __future__ import annotations
 
 import argparse
-import importlib
 import json
 import os
 import pkgutil
 import sys
 from collections.abc import Callable, Sequence
+from importlib import import_module
 from typing import NoReturn, cast
 
 import specone
@@ -38,14 +38,16 @@ def _commands() -> tuple[Callable[[Subparsers], None], ...]:
     for info in sorted(pkgutil.iter_modules(specone.__path__), key=lambda m: m.name):
         if info.name.startswith("_") or info.name == "cli":
             continue
-        module = importlib.import_module(f"specone.{info.name}")
+        module = import_module(f"specone.{info.name}")
         register = getattr(module, "register", None)
         if callable(register):
             found.append(register)
     return tuple(found)
 
 
-COMMANDS: tuple[Callable[[Subparsers], None], ...] = _commands()
+# Filled on first use, so the guard hook (run before every tool call) does not
+# import every command module (SECRET-GUARD-AC03). Tests may patch it.
+COMMANDS: tuple[Callable[[Subparsers], None], ...] | None = None
 
 
 # The commands a person runs; the rest are used by the skills (CLI-CORE-AC05).
@@ -117,7 +119,7 @@ def _build() -> tuple[argparse.ArgumentParser, Subparsers]:
     parser.add_argument("--version", action="version", version=f"specone {__version__}")
     # Subparsers inherit _Parser, so their usage errors also raise UsageError.
     subparsers = cast(Subparsers, parser.add_subparsers(dest="command", metavar="<command>"))
-    for register in COMMANDS:
+    for register in COMMANDS if COMMANDS is not None else _commands():
         register(subparsers)
     return parser, subparsers
 

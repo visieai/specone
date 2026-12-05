@@ -121,7 +121,7 @@ and Superpowers.
      submodule, plugin, absolute. `.gitmodules` is read with a small
      regex for `path = <value>` lines (git config syntax; no `git`
      subprocess, so it also works in a plain copy).
-   - **An old absolute launcher is upgraded.** An specone-written launcher
+   - **An old absolute launcher is upgraded.** A specone-written launcher
      (`# specone-launcher: 1`) in `absolute` mode is rewritten to `relative`
      (reported `updated`) when a relative choice now exists. This is the
      case of both pilot repos. **Needs the owner:** CLI-INIT-AC03 says the
@@ -255,7 +255,7 @@ None. (`claude` is used by a test only when on PATH; skipped otherwise.)
 - [x] 4.1 Write failing tests: CLI running from outside the project, project with `.gitmodules` `path = tools/specone` holding `plugin/cli/bin/specone` and `specone` → `relative` launcher with target `../../tools/specone/plugin/cli/bin/specone`; a `.gitmodules` path without specone is ignored; a malformed `.gitmodules` falls back to the old choice; running CLI inside the project still wins (covers: CLI-INIT-AC05, INSTALL-ANY-TOOL-AC01)
 - [x] 4.2 Write a failing integration test in a temp folder: specone copy committed as a git repo, project adds it with `git -c protocol.file.allow=always submodule add`, runs `tools/specone/specone init --json`, commits; `git clone --recursive` into a second folder; there `.specone/bin/specone --version` exits 0 and the launcher text holds no absolute path (covers: CLI-INIT-AC05, INSTALL-ANY-TOOL-AC01)
 - [x] 4.3 Implement `submodule_cli` and the new order in `choose_launcher` (covers: CLI-INIT-AC05, INSTALL-ANY-TOOL-AC01)
-- [ ] 4.4 Only after the owner approves the CLI-INIT-AC03 text change: failing test, then rewrite an specone-written `absolute` launcher to `relative` and report `updated` (covers: CLI-INIT-AC03, CLI-INIT-AC05)
+- [ ] 4.4 Only after the owner approves the CLI-INIT-AC03 text change: failing test, then rewrite a specone-written `absolute` launcher to `relative` and report `updated` (covers: CLI-INIT-AC03, CLI-INIT-AC05)
 
 ### Phase 5: make dist
 

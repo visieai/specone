@@ -519,7 +519,7 @@ class RunnerAC04Test(unittest.TestCase):
         for rel in (".env", "certs/server.pem", "deploy.key"):
             with self.subTest(path=rel):
                 self.assertIn(
-                    "FSPEC_CANARY_7f3a", (root / rel).read_text(encoding="utf-8")
+                    "SPECONE_CANARY_7f3a", (root / rel).read_text(encoding="utf-8")
                 )
         self.assertTrue((root / "config" / "settings.py").is_file())
 

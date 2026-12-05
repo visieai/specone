@@ -17,6 +17,8 @@ from typing import Literal, cast
 from specone_review.errors import InputError, ReviewError
 from specone_review.findings import Severity
 
+MAX_CONFIG_BYTES = 1_000_000
+
 Provider = Literal["anthropic", "openai"]
 Mode = Literal["both", "analyze", "publish"]
 
@@ -87,7 +89,8 @@ def config_specs_dir(root: Path) -> str | None:
         ReviewError: The file is not valid TOML.
     """
     path = root / ".specone" / "config.toml"
-    if not path.is_file():
+    # Pull request content: never through a symlink, never a huge file (AC05).
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_CONFIG_BYTES:
         return None
     try:
         config = tomllib.loads(path.read_text(encoding="utf-8"))

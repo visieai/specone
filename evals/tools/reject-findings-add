@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wraps an specone launcher so every `findings add` is rejected (evals/README.md).
+"""Wraps a specone launcher so every `findings add` is rejected (evals/README.md).
 
 Usage: reject-findings-add <launcher>
 

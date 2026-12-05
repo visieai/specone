@@ -111,7 +111,7 @@ def path_env(tmp: Path) -> dict[str, str]:
 
 
 def copy_specone(dest: Path, *, with_tests: bool = False) -> Path:
-    """Copies the files of an specone checkout that a user of specone needs.
+    """Copies the files of a specone checkout that a user of specone needs.
 
     Args:
         dest: The new folder.

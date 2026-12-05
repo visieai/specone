@@ -481,7 +481,7 @@ def default_cli_bin() -> Path:
 
 
 def submodule_cli(root: Path) -> Path | None:
-    """Finds the CLI of an specone git submodule in the project (CLI-INIT-AC05).
+    """Finds the CLI of a specone git submodule in the project (CLI-INIT-AC05).
 
     Reads `path = <value>` lines of `.gitmodules` (git config syntax) with a
     regex, so it also works in a plain copy without `git`.
@@ -512,7 +512,7 @@ def submodule_cli(root: Path) -> Path | None:
 def choose_launcher(root: Path, cli_bin: Path, env: Mapping[str, str]) -> Launcher:
     """Chooses how the launcher finds the CLI (CLI-INIT-AC05).
 
-    Order: the running CLI inside the project, an specone git submodule in
+    Order: the running CLI inside the project, a specone git submodule in
     the project, the Claude Code plugin, else the running CLI's absolute
     path. The first two give a launcher that works in every clone.
 
@@ -522,7 +522,7 @@ def choose_launcher(root: Path, cli_bin: Path, env: Mapping[str, str]) -> Launch
         env: The environment (`CLAUDE_PLUGIN_ROOT`, `CLAUDE_CODE_PLUGIN_CACHE_DIR`).
 
     Returns:
-        `module` when there is no script, `relative` when it (or an specone
+        `module` when there is no script, `relative` when it (or a specone
         submodule) is inside the project, `plugin` when it is in a Claude
         Code plugin, else `absolute`.
     """
@@ -547,7 +547,7 @@ def _in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
     the root is `~/.claude/plugins` unless `CLAUDE_CODE_PLUGIN_CACHE_DIR` moves
     it (code.claude.com plugins loading reference, read 2026-12-01).
     `CLAUDE_PLUGIN_ROOT` is not set in the Bash tool, so the cache layout
-    itself is checked too: the version folder holds an specone manifest.
+    itself is checked too: the version folder holds a specone manifest.
 
     Args:
         cli: The resolved `cli/bin/specone` path.
@@ -615,7 +615,7 @@ def launcher_is_broken(text: str, launcher_dir: Path) -> bool:
         launcher_dir: The folder that holds the launcher.
 
     Returns:
-        True only for an specone launcher in `relative` or `absolute` mode
+        True only for a specone launcher in `relative` or `absolute` mode
         whose target file does not exist.
     """
     if LAUNCHER_MARKER not in text.splitlines():
@@ -744,7 +744,7 @@ def claude_settings_file(
 def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
     """Plans the launcher (AC05): create, update or skip.
 
-    It is updated when broken, or when it is an specone-written absolute
+    It is updated when broken, or when it is a specone-written absolute
     launcher and specone is now inside the project; else it is skipped.
     """
     path = root / LAUNCHER_PATH

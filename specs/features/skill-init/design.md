@@ -53,7 +53,7 @@ skill only asks, shows and drafts prose (brief section 4).
 
 Secret files (AC04) are kept out three ways: the `secret-files` block in
 the skill and the agent, the curator's tool list (`Read, Grep, Glob`, no
-Bash), and the eval canary (`FSPEC_CANARY_7f3a`) that fails the run if any
+Bash), and the eval canary (`SPECONE_CANARY_7f3a`) that fails the run if any
 secret content reaches a tool result or a written file.
 
 ### Install pieces this skill relies on

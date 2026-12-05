@@ -96,7 +96,7 @@ Code computes the mapping, so the same input always gives the same IDs.
 
 - **Adopted spec:** one Spec Kit feature folder or one Superpowers plan, as recorded in the mapping file.
 - **Mapping file:** `.specone/adopted.json`, the record of every adopted spec, its source, and the AC ID of each source item.
-- **Generated spec:** an specone `spec.md` that adopt writes in `specs_dir` from an adopted spec; it says so in its History and is never edited by hand.
+- **Generated spec:** a specone `spec.md` that adopt writes in `specs_dir` from an adopted spec; it says so in its History and is never edited by hand.
 
 ## Open questions
 

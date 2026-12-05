@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Writes the code for one design.md task of an specone spec until its failing tests pass, changing only the files under Files to change. Never edits test files. Returns blocked, with the reason, when a test looks wrong, another file is needed, or the work needs a new package or a decision. Used by the implement step of /specone:spec.
+description: Writes the code for one design.md task of a specone spec until its failing tests pass, changing only the files under Files to change. Never edits test files. Returns blocked, with the reason, when a test looks wrong, another file is needed, or the work needs a new package or a decision. Used by the implement step of /specone:spec.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: inherit
 maxTurns: 60

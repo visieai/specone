@@ -2,6 +2,7 @@
 name: knowledge-curator
 description: Drafts one specone knowledge file (architecture, domain, integrations, product, or one module file) for one app from the project's real files, or proposes knowledge items learned from a finished spec, citing a source for every fact. Read-only; returns JSON and never writes files. Used by /specone:init and by the done step.
 tools: Read, Grep, Glob
+model: inherit
 maxTurns: 60
 ---
 

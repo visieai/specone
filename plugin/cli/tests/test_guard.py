@@ -126,6 +126,27 @@ class SearchAndShellAC02Test(GuardCase):
             with self.subTest(command=command):
                 self.assert_denied(call("Bash", command=command), name)
 
+    def test_SECRET_GUARD_AC02_hidden_names_are_refused(self) -> None:
+        # SECRET-GUARD-AC02 (v0.7 security review, CWE-184): inner wildcards,
+        # `NAME=value` words and a harmless-named link to a secret are refused.
+        for command in ("cat .e?v", "cat ./[.]env", "cat ./*.p?m", "X=.env sh -c 'cat $X'"):
+            with self.subTest(command=command):
+                code, out, _err = guard(call("Bash", command=command))
+                self.assertEqual(code, 0)
+                self.assertIn('"deny"', out)
+        for command in ("ls *", "cat *.md", "ls .*", "grep -r TODO ."):
+            with self.subTest(command=command):
+                self.assert_allowed(call("Bash", command=command))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".env").write_text("X=1\n", encoding="utf-8")
+            (root / "notes.txt").symlink_to(root / ".env")
+            payload = call("Read", file_path="notes.txt")
+            payload["cwd"] = str(root)
+            code, out, _err = guard(payload)
+            self.assertIn('"deny"', out)
+            self.assertIn(".env", out)
+
     def test_SECRET_GUARD_AC02_other_commands_and_searches_allowed(self) -> None:
         for payload in [
             call("Bash", command="ls -la"),
@@ -169,6 +190,19 @@ class NeverBreaksAC03Test(GuardCase):
         start = time.monotonic()
         self.assert_allowed(call("Read", file_path="README.md"))
         self.assertLess(time.monotonic() - start, 1.0)
+
+    def test_SECRET_GUARD_AC03_hook_loads_no_other_command(self) -> None:
+        # SECRET-GUARD-AC03 (v0.7 review): the hook runs before every tool call,
+        # so importing the CLI entry point must not import every command module.
+        code = "import sys, specone.cli; print('specone.workflow' in sys.modules)"
+        out = subprocess.run(
+            [sys.executable, "-c", code],
+            capture_output=True,
+            text=True,
+            env={**os.environ, "PYTHONPATH": str(SRC)},
+            check=True,
+        ).stdout.strip()
+        self.assertEqual(out, "False")
 
 
 class PluginHookAC05Test(unittest.TestCase):
