@@ -53,8 +53,9 @@ Release notes for the record:
 1. **Paid evals:** run the documented suite (`evals/README.md`) once Claude
    reports the weekly limit has reset; record the result here. Regressions
    it finds are fixed in a later release (D0043).
-2. **Section I below, in order:** branch protection on `main` and the
-   plugin install from GitHub tested, a test PR for `review/`, the mass
+2. **Section I below, in order:** the plugin install from GitHub tested
+   (branch protection is done; changes to `main` now go through a pull
+   request), a test PR for `review/`, the mass
    feature test, the kothokai-backend feature, then removing the old
    `fspec-review` folder. The
    owner may turn on the review smoke job with the repository variable
@@ -242,8 +243,11 @@ recommendation was accepted.
 
 **I. After the push, in order**
 1. The first CI run without Windows (D0041) (done: green on `0e970fc`);
-   branch protection on `main` (CI required) with `gh`; the plugin install
-   from GitHub tested.
+   branch protection on `main` (CI required) with `gh` (done 2026-12-05:
+   pull request required, 0 approvals; required checks `check (3.11)`,
+   `check (3.15)`, `mass`, branch up to date; conversations resolved; no
+   force push or deletion; admins may bypass); the plugin install from
+   GitHub tested.
 2. A small test PR so `review/` runs for real (shown to the owner first).
 3. The mass feature test (G3).
 4. kothokai-backend: `uv tool install`, `specone init` on a new branch, and
