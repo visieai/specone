@@ -64,8 +64,9 @@ read; it is the first item to explain.
 
 1. Done in v0.7.0: `evals/agent/runner.py --keep-failed DIR` saves the
    transcript of each failed run.
-2. With the owner's OK, rerun only `init/07-no-secret-reads` and the three
-   rule checks above, 1 run each, and fix what is real.
+2. Rerun only `init/07-no-secret-reads`, once, with `--keep-failed`
+   (owner: "test less"); read the three rule checks against the skill
+   text instead of rerunning them, and fix what is real.
 3. Update the eval checks that are stale.
 
 Testing stays lean from here (owner, 2026-12-06: "future less evals
