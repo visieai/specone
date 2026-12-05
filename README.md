@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.6.0, an early preview. See [Versions](#versions).
+**Status:** version 0.7.0, an early preview. See [Versions](#versions).
 
 ## How it works
 
@@ -39,7 +39,7 @@ files and tasks that cover every AC). Small changes skip the plan.
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.6.0
+/plugin install specone --marketplace visieai/specone#v0.7.0
 ```
 
 Then, in your project:
@@ -57,7 +57,7 @@ project's knowledge notes and finishes.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.6.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.7.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the

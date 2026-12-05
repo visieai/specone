@@ -46,7 +46,7 @@ body:
     attributes:
       label: specone version
       description: Output of `specone --version`.
-      placeholder: specone 0.6.0
+      placeholder: specone 0.7.0
     validations:
       required: true
   - type: input

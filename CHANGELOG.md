@@ -10,6 +10,34 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
+A validation release: a security audit and a standards review of specone
+itself, with the fixes. Report: `docs/research/validation-v0.7.0.md`.
+
+### Security
+
+- `specone stack detect --write` never writes through a committed symlink
+  and refuses a knowledge folder that leads outside the project
+  (CLI-STACK-AC04).
+- The secret-file guard also refuses wildcards that only a secret name
+  matches (`.e?v`), `NAME=.env` words, and file-tool paths that are links
+  to a secret file (SECRET-GUARD).
+- The review Action fetches commit SHAs only, never reads
+  `.specone/config.toml` through a symlink, and logs one line (never its
+  arguments) when a child program cannot start or times out
+  (FORK-SECURITY-AC05, AC06).
+- `SECURITY.md` says what specone trusts: test commands run like a
+  Makefile target, and the guard is best effort.
+
+### Changed
+
+- The guard hook that runs before every tool call is about 35% faster
+  (the CLI loads its commands lazily); the Superpowers hook no longer
+  starts the CLI for files that are not plans.
+- Wording: "a specone" everywhere; test canaries renamed `SPECONE_*`.
+
+
 ## [0.6.0] - 2026-12-06
 
 ### Changed
