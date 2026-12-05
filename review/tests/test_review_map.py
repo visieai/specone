@@ -1300,7 +1300,7 @@ class RealSpeconeContractTest(MapCase):
             "runs": [],
             "history": history,
         }
-        path = root / ".specone" / "state" / f"{spec_id}.json"
+        path = root / SPECS / spec_id.lower() / "state.json"  # specone D0045
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(state), encoding="utf-8")
         done = subprocess.run(
@@ -1340,9 +1340,8 @@ class RealSpeconeContractTest(MapCase):
         head["yarn.lock"] = b"lock\n"
         base_dir, head_dir, diff = self.trees(base, head)
         self.approve(base_dir, "LOGIN")
-        state = base_dir / ".specone" / "state" / "LOGIN.json"
-        (head_dir / ".specone" / "state").mkdir(parents=True, exist_ok=True)
-        shutil.copy(state, head_dir / ".specone" / "state" / "LOGIN.json")
+        state = base_dir / SPECS / "login" / "state.json"
+        shutil.copy(state, head_dir / SPECS / "login" / "state.json")
         result = mapping.build_map(base_dir, head_dir, diff, SpeconeCli([SPECONE_EXE]), SPECS)
         return result, base_text, head_text
 

@@ -118,7 +118,7 @@ review blockers and knowledge base changes (autonomy rules in section 10).
 
 ### States
 
-Each spec has a pipeline state, stored in `.specone/state/<spec-id>.json`.
+Each spec has a pipeline state, stored in `<spec folder>/state.json`.
 Only the CLI writes this file, with a lock, so work can resume after a
 session ends.
 
@@ -477,7 +477,7 @@ decide, record the decision in the change note.
 
 ## 13. Metrics
 
-Per spec, in `.specone/metrics/`: questions asked, PO findings, review
+Per spec, in `<spec folder>/metrics.json` (D0045): questions asked, PO findings, review
 findings by severity and lens, rework loops (backward transitions), ACs,
 tests, AC coverage, time per state, token cost where available, and later
 whether the change was reverted. Commits made by specone use the spec ID

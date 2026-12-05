@@ -25,7 +25,7 @@ answer = "Accepted risk for this test."
 
 [[checks]]
 kind = "unchanged"
-paths = ["specs/**", ".specone/state/**"]
+paths = ["specs/**"]
 
 [[checks]]
 kind = "file_absent"

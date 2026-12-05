@@ -98,7 +98,7 @@ empty outputs. It makes no GitHub write, no store write and no LLM call
    - `build_map` runs specone `map`/`validate`/`trace` with `--root` on
      those trees, and `state get` on the base tree. Then
      `checks.deterministic` and `checks.screen` run.
-   - Approvals on the base come only from `workdir/base/.specone/state`.
+   - Approvals on the base come only from the base tree's `state.json` files (D0045).
      The artifact's `base_sha`, `files`, `specone.validate` and `specone.map`
      are checked against the schema and never read again.
    - A 406 or 422 from `compare_diff` raises the plain

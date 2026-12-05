@@ -61,7 +61,7 @@ def run_new / run_lane / run_testrun(args, project) -> Result
   match `spec.SPEC_ID_RE` with root length `SPEC_ID_MIN_LEN..MAX_LEN`, else
   `SpeconeError("invalid spec id ...(D0010)")`. Title non-empty, one line.
   Refuse (`SpeconeError`, exit 1) when `specs_dir/<id-lower>/` exists, any
-  loaded spec has that id, or `.specone/state/<ID>.json` exists. Nothing is
+  loaded spec has that id, or `<spec folder>/state.json` exists. Nothing is
   written before all checks pass. Writes `spec.md` from `SPEC_TEMPLATE`
   (`{{ID}}`, `{{TITLE}}`, `{{OWNER}}` = `--owner` or `getpass.getuser()` or
   `"unknown"`, `{{APP}}` = `--app` or the only `[[apps]]` name or `""`,

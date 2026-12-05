@@ -2,7 +2,7 @@
 
 ## Approach
 
-`state.py` owns the state file `.specone/state/<ID>.json`, the transition
+`state.py` owns the state file `<spec folder>/state.json`, the transition
 table, the lock, the atomic write, and one function every move goes
 through: `apply_move`. Guards that need other modules (approval, findings,
 plan, red/green, done) are **registered** with `register_guard` by those
@@ -64,7 +64,7 @@ never import a Step 1.2 module.
   (already written).
 - **Flow (`state set`):** `run` → `find_spec` → `apply_move` → lock →
   `load_state` → table check → guards → write → unlock → `Result`.
-- **Data: state file** `.specone/state/<ID>.json` (public contract, D0011):
+- **Data: state file** `<spec folder>/state.json` (public contract, D0011):
 
 ```json
 {"schema_version": 1, "id": "PWRESET", "state": "implementing", "lane": "full",
@@ -123,7 +123,7 @@ class MoveResult:
 
 def now_iso() -> str
 def find_spec(project: Project, arg: str) -> Spec             # see conventions
-def state_path(project: Project, spec_id: str) -> Path        # root/.specone/state/<ID>.json
+def state_path(project: Project, spec_id: str) -> Path        # root/<spec folder>/state.json
 def default_state(spec_id: str) -> StateData
 def load_state(project: Project, spec_id: str) -> StateData
     # missing -> default_state; invalid JSON / not an object / schema_version != 1 /
@@ -214,7 +214,7 @@ def spec_md(spec_id: str, *, acs: int = 2, app: str | None = None,
 def design_md(spec_id: str, acs: Sequence[str], *, done: int = 0, total: int = 2) -> str
     # "## Tasks" with total tasks "- [x]/- [ ] 1.<n> ... (covers: <acs>)"
 def write_state(root: Path, spec_id: str, **fields: Any) -> Path
-    # writes .specone/state/<ID>.json = default state updated with fields
+    # writes <spec folder>/state.json = default state updated with fields
 def read_state(root: Path, spec_id: str) -> dict[str, Any]
 def json_out(argv: Sequence[str]) -> tuple[int, dict[str, Any]]   # run_cli + json.loads
 def green_runs(move_index: int) -> list[dict[str, Any]]  # a matched red then green run

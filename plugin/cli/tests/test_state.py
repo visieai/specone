@@ -468,7 +468,7 @@ class ReadState(StateCase):
                     code, payload = json_out([*command, "--root", str(root)])
                     self.assertEqual(code, 1, payload)
                     self.assertEqual(payload["schema"], "specone.error/1")
-                    self.assertIn(f"{SPEC}.json", payload["error"])
+                    self.assertIn(spec_rel(SPEC, "state.json"), payload["error"])
                     self.assertEqual(path.read_text(encoding="utf-8"), content)
 
     def test_CLI_STATE_AC04_load_state_never_overwrites(self) -> None:
@@ -481,7 +481,7 @@ class ReadState(StateCase):
         with self.assertRaises(SpeconeError) as ctx:
             load_state(load_project(str(root)), SPEC)
         self.assertEqual(ctx.exception.exit_code, 1)
-        self.assertIn(f"{SPEC}.json", str(ctx.exception))
+        self.assertIn(spec_rel(SPEC, "state.json"), str(ctx.exception))
         self.assertEqual(path.read_text(encoding="utf-8"), "{broken")
 
 
@@ -513,7 +513,7 @@ class VerifyRounds(StateCase):
         ]
         root = self.project()
         write_state(root, SPEC, state="implementing", history=history)
-        metrics = root / ".specone" / "metrics" / f"{SPEC}.json"
+        metrics = root / spec_rel(SPEC, "metrics.json")
         metrics.parent.mkdir(parents=True, exist_ok=True)
         entries = [
             {"kind": "question", "value": "go on?", "step": "verify", "at": "2026-12-01T11:00:00Z"},
@@ -576,7 +576,8 @@ class SafeWrites(StateCase):
             "back",
             "--json",
         ]
-        with locked(path):
+        # The lock lives in the local `.specone/state/` folder (D0045).
+        with locked(root / ".specone" / "state" / f"{SPEC}.json"):
             proc = subprocess.Popen(
                 argv, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE
             )
@@ -605,6 +606,18 @@ class SafeWrites(StateCase):
         self.assertEqual(saved["state"], "draft")
         self.assertEqual([e["by"] for e in saved["history"]], ["first", "second"])
         self.assertTrue(saved["history"][-1]["rework"])
+
+    def test_CLI_STATE_AC05_state_in_spec_folder_lock_stays_local(self) -> None:
+        # D0045: the state file sits next to spec.md; no lock is left there.
+        root = self.project()
+        code, out, _err = run_cli(
+            ["--root", str(root), "state", "set", SPEC, "po_review", "--by", "a", "--json"]
+        )
+        self.assertEqual(code, 0, out)
+        folder = root / spec_rel(SPEC, "")
+        self.assertIn("state.json", [p.name for p in folder.iterdir()])
+        self.assertEqual([p.name for p in folder.iterdir() if p.suffix == ".lock"], [])
+        self.assertTrue((root / ".specone" / "state" / f"{SPEC}.json.lock").exists())
 
     def test_CLI_STATE_AC05_write_is_temp_then_rename(self) -> None:
         from specone.state import write_json_atomic

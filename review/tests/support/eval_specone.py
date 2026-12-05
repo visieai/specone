@@ -5,7 +5,7 @@ the real specone (the paid run uses real specone; a contract test checks it
 against the CLI of this repo). The runner reads the tree that `run.run` extracted:
 
 - `validate [IDS]`: `approval_stale` for every spec whose specone state file
-  (`.specone/state/<ID>.json`) holds an approval whose per-AC hashes differ
+  (`<spec folder>/state.json`, specone D0045) holds an approval whose per-AC hashes differ
   from the spec's ACs on disk; otherwise no issue.
 - `trace`: every AC of every `spec.md` under the configured specs folder,
   with the test files (`test_*.py` anywhere in the tree) that name the AC ID
@@ -52,7 +52,10 @@ def _specs(root: Path) -> list[tuple[str, str, str]]:
 
 
 def _state(root: Path, spec_id: str) -> dict[str, Any] | None:
-    path = root / ".specone" / "state" / f"{spec_id}.json"
+    found = [rel for sid, rel, _text in _specs(root) if sid == spec_id]
+    if not found:
+        return None
+    path = root / Path(found[0]).parent / "state.json"
     if not path.is_file():
         return None
     data = json.loads(path.read_text(encoding="utf-8"))

@@ -74,7 +74,7 @@ new agent continues, so no agent works from a full, stale context.
   match its files, and review flags a duplicated helper or a second way of
   doing a known thing.
 - **The CLI decides, the prompt reasons.** State, traces, test results
-  and the done guard live in the CLI and in `.specone/state/`, so any AI
+  and the done guard live in the CLI and in each spec's `state.json`, so any AI
   tool gets the same answer.
 
 ## The files
@@ -83,7 +83,7 @@ new agent continues, so no agent works from a full, stale context.
 specs/features/<id>/spec.md     # the spec: front matter, ACs, History
 .specone/config.toml            # settings
 .specone/knowledge/             # stack, patterns and notes, with sources
-.specone/state/<ID>.json        # state, approvals, red/green runs (commit it)
+specs/features/<id>/state.json  # state, approvals, red/green runs (commit it)
 ```
 
 The spec format is specone's open, versioned format, version 1. It is

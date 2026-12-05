@@ -145,7 +145,7 @@ not run it a third time (verify already did).
    `specone stack detect --app <app> --write --confirmed --json` (it
    rewrites `stack.md` and `stack-deps.md` from the project's files).
 5. **Metrics.** Run `specone metrics record <ID> --json`. It writes
-   `.specone/metrics/<ID>.json`; its `summary` gives the finding counts for
+   `<spec folder>/metrics.json`; its `summary` gives the finding counts for
    the PR text.
 6. **PR text.** Write `pr.md` next to `spec.md`. First line, a
    Conventional Commit title: `feat(<ID>): <title>` (`fix(<ID>): ...` for a
@@ -172,8 +172,8 @@ not run it a third time (verify already did).
 8. **Commit.** Only after the move to done: check `git branch --show-current`
    is `specone/<id-lower>` (never the base branch), stage the files this
    step wrote (spec, change note, `pr.md`, knowledge files, `stack.md`,
-   `stack-deps.md`) and `.specone/state/<ID>.json`,
-   `.specone/metrics/<ID>.json` and `review.sarif`, and commit them with
+   `stack-deps.md`) and `<spec folder>/state.json`,
+   `<spec folder>/metrics.json` and `review.sarif`, and commit them with
    `docs(<ID>): done, change note and knowledge`. Never stage another path.
    Outside git, skip this step.
 

@@ -205,7 +205,7 @@ class ReviewCase(ProjectCase):
             spec_id: The spec ID.
             state: The state to write.
         """
-        path = proj / ".specone" / "state" / f"{spec_id}.json"
+        path = proj / "specs/features" / spec_id.lower() / "state.json"
         data = json.loads(read(path))
         data["state"] = state
         path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

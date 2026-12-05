@@ -67,7 +67,7 @@ flagged) is measured by the corpus labels in EVAL-SUITE.
 
 ### REVIEW-CHECKS-AC04: spec-drift
 
-- **Given** an AC that is approved on the base branch (the base state file `.specone/state/<spec-id>.json` has `approval.ac_hashes[<AC ID>]`) and whose AC hash at head differs from it
+- **Given** an AC that is approved on the base branch (the base state file `<spec folder>/state.json` has `approval.ac_hashes[<AC ID>]`) and whose AC hash at head differs from it
 - **When** the checks run
 - **Then** if head has no approval with the matching hash (that is, `specone validate --json` at head reports `approval_stale` for that spec), a `spec-drift` finding of severity blocker is reported for that AC, with no LLM call
 - **And** on a pull request from a fork, which controls its head state file, a head approval counts only when the base approval already holds the AC's head hash; a pull request from a branch of the same repository was pushed by a user with write access, so its head approval counts
@@ -112,3 +112,4 @@ flagged) is measured by the corpus labels in EVAL-SUITE.
 - 2026-12-01: Changed by owner-accepted recommendation (docs/PROGRESS.md owner question 17): AC04, a re-approval in a fork's head state file does not count unless the base approval already holds the AC's head hash.
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC04, the base state file is `<spec folder>/state.json`; no fallback to the old path.

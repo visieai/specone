@@ -168,11 +168,11 @@ What to know:
   threads (`pull-requests: read`), so a finding waived in a thread does not
   fail it.
 - **Re-approval from a fork:** a fork controls its own
-  `.specone/state/<id>.json`, so a re-approval committed in a fork pull
+  `<spec folder>/state.json`, so a re-approval committed in a fork pull
   request does not count: a changed approved AC raises the `spec-drift`
   blocker until the base branch holds the new AC hash (REVIEW-CHECKS-AC04).
   Same-repository pull requests can re-approve; CODEOWNERS on
-  `.specone/state/` is still recommended.
+  `specs/**/state.json` is still recommended.
 - **`mode: both` on a fork pull request** makes no LLM call, so fork
   content never reaches the model in a job that holds the API key; only the
   checks that need no LLM gate it (FORK-SECURITY-AC08). Use the two files
@@ -206,9 +206,9 @@ What to know:
   request code.
 - **Approvals live in the pull request too:** on a pull request from a
   branch of this repository, spec-drift counts an AC as re-approved when
-  the head `.specone/state/<id>.json` holds its new hash, and that file is
+  the head `<spec folder>/state.json` holds its new hash, and that file is
   part of the pull request (a fork's re-approval never counts, see above).
-  Protect `.specone/state/` with a CODEOWNERS entry and required reviews, so
+  Protect `specs/**/state.json` with a CODEOWNERS entry and required reviews, so
   an approval only lands with a maintainer's review. A pull request that
   renames a spec's `id` never hides a changed approved AC: that is
   reported as stale.

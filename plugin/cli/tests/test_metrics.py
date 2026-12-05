@@ -135,9 +135,9 @@ class MetricsCase(unittest.TestCase):
             spec_id: The spec ID.
 
         Returns:
-            `root/.specone/metrics/<ID>.json`.
+            `root/<specs>/<id-lower>/metrics.json` (D0045).
         """
-        return root / ".specone" / "metrics" / f"{spec_id}.json"
+        return root / spec_rel(spec_id, "metrics.json")
 
     def read(self, root: Path) -> dict[str, Any]:
         """Reads DEMO's metrics file.
@@ -252,11 +252,10 @@ class AddAC01Test(MetricsCase):
         # CLI-METRICS-AC01: a broken metrics file exits 1 naming it and stays unchanged.
         root = self.project()
         path = self.metrics_file(root)
-        path.parent.mkdir(parents=True)
         path.write_text("{not json", encoding="utf-8")
         code, payload = self.cli(root, "add", SPEC, "--question", "q")
         self.assertEqual(code, 1, payload)
-        self.assertIn(f"{SPEC}.json", payload["error"])
+        self.assertIn(spec_rel(SPEC, "metrics.json"), payload["error"])
         self.assertEqual(path.read_text(encoding="utf-8"), "{not json")
 
 

@@ -321,7 +321,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "Commit only in step 8",
             "Only after the move to done",
             "`docs(<ID>): done, change note and knowledge`",
-            "`.specone/state/<ID>.json`",
+            "`<spec folder>/state.json`",
             "Never stage another path",
             "Branch `specone/<id-lower>` is ready: push it and open a PR with "
             "`specs/features/<id-lower>/pr.md` as the description.",
@@ -588,12 +588,12 @@ class CliAC04Test(DoneCase):
     """SKILL-DONE-AC04: the metrics file and the waiver data the PR text reads."""
 
     def test_SKILL_DONE_AC04_metrics_record_writes_file(self) -> None:
-        # SKILL-DONE-AC04: `metrics record` writes `.specone/metrics/<ID>.json`
+        # SKILL-DONE-AC04: `metrics record` writes `<specs_dir>/<id>/metrics.json`
         # with the summary the PR text uses.
         self.build()
         self.add_finding("minor")
         payload = self.ok("metrics", "record", SPEC)
-        path = self.root / ".specone" / "metrics" / f"{SPEC}.json"
+        path = self.root / spec_rel(SPEC, "metrics.json")
         self.assertTrue(path.is_file())
         summary = payload["summary"]
         self.assertEqual(summary["findings"]["by_severity"]["minor"], 1)

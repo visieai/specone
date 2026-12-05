@@ -900,7 +900,8 @@ def changed_files(project: Project, base: str | None) -> list[str] | None:
         path = entry[3:]
         if path.startswith(prefix):
             found.add(path[len(prefix) :])
-    return sorted(p for p in found if p and not not_feature_file(p))
+    specs = relative(project.specs_dir, project.root)
+    return sorted(p for p in found if p and not not_feature_file(p, specs))
 
 
 def _run_line(run: dict[str, Any] | None) -> str:

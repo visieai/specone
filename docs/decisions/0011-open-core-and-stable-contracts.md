@@ -16,7 +16,8 @@ alongside fspec.
    products can build on them without reading fspec's code:
    - every CLI `--json` output: each has `"schema": "fspec.<command>/<n>"`,
      described in `docs/cli-json.md`;
-   - the state file format (`.fspec/state/<id>.json`, with `schema_version`);
+   - the state file format (`.fspec/state/<id>.json`, with `schema_version`;
+     since D0045 the file is `<spec folder>/state.json`);
    - the spec format (front matter and sections);
    - the review finding format (lens, severity, file, line, AC, summary,
      evidence, verified), from Phase 1.6.

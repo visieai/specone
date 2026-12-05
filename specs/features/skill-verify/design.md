@@ -144,7 +144,7 @@ reports.
    move whose note starts `verify failed:`. Before each new round the
    skill counts those moves in `specone state get <ID> --json` history
    since the last user decision. The last decision is the latest
-   `question` entry with `step: "verify"` in `.specone/metrics/<ID>.json`
+   `question` entry with `step: "verify"` in `<spec folder>/metrics.json`
    (written with `specone metrics add <ID> --question "<text>" --step
    verify --json` whenever verify asks the three-way question), else the
    last move into `verifying` that was not forced by a verify fix and not

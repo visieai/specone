@@ -57,7 +57,7 @@ reviews focused and cheap.
 - **Given** a pull request that changes a `spec.md`
 - **When** the mapping step runs
 - **Then** the ACs added, changed and removed are listed by ID, with each AC's hash at base and at head
-- **And** each changed AC records whether it was approved on the base branch, meaning the base state file `.specone/state/<spec-id>.json` has `approval.ac_hashes[<AC ID>]`, and whether `specone validate --json` at head reports `approval_stale` for its spec
+- **And** each changed AC records whether it was approved on the base branch, meaning the base state file `<spec folder>/state.json` has `approval.ac_hashes[<AC ID>]`, and whether `specone validate --json` at head reports `approval_stale` for its spec
 
 ### REVIEW-MAP-AC04: Files no spec covers
 
@@ -103,3 +103,4 @@ reviews focused and cheap.
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-04: AC04 excludes specone runtime files and each feature's own spec-folder files (accepted follow-up item 1).
+- 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC03, the base state file is `<spec folder>/state.json`; no fallback to the old path.

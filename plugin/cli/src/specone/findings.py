@@ -34,16 +34,16 @@ from specone.command import (
 )
 from specone.project import Project
 from specone.secrets import read_text_bounded
-from specone.spec import Spec
+from specone.spec import Spec, relative
 from specone.state import (
     Move,
     Refusal,
     find_spec,
     load_state,
+    local_file,
     locked,
     now_iso,
     register_guard,
-    state_path,
     update_state,
     write_json_atomic,
     write_text_atomic,
@@ -814,7 +814,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if not SLUG_RE.match(args.lens):
             raise UsageError(f"--lens {args.lens!r} must be lower-case words joined by `-`")
         spec = find_spec(project, args.id)
-        lock = _lock_target(project, spec)
+        lock = _local_file(project, spec)
         task = _task_arg(args.task)
         result = _add(spec, args.lens, _read_input(args.input), lock, root=project.root, task=task)
         last = load_last_review(spec) if result.exit_code == 0 and task is None else None
@@ -832,11 +832,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         raise UsageError("--by must not be empty")
     if action == "accept":
         spec = find_spec(project, args.id)
-        return _accept(spec, args.findings, args.by, _lock_target(project, spec))
+        return _accept(spec, args.findings, args.by, _local_file(project, spec))
     if not args.reason.strip():
         raise UsageError("--reason must not be empty")
     spec = find_spec(project, args.id)
-    return _waive(spec, args.finding, args.by, args.reason, _lock_target(project, spec))
+    return _waive(spec, args.finding, args.by, args.reason, _local_file(project, spec))
 
 
 TASK_RE = re.compile(r"^\d+(?:\.\d+)*$")
@@ -853,12 +853,12 @@ def _task_arg(value: str | None) -> str | None:
     return value
 
 
-def _lock_target(project: Project, spec: Spec) -> Path:
+def _local_file(project: Project, spec: Spec) -> Path:
     """Returns the path whose `.lock` guards `review.sarif`.
 
     It is under `.specone/state/`, so no lock file is left next to `spec.md`.
     """
-    return state_path(project, cast(str, spec.id)).with_name(f"{spec.id}.review.sarif")
+    return local_file(project, f"{cast(str, spec.id)}.review.sarif")
 
 
 def _read_input(source: str) -> str:
@@ -1349,13 +1349,14 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
         base_from = f"task:{task}"
         names = secrets.git(root, "diff", "--name-only", "-z", "--relative", base, end)
         found = {os.fsdecode(raw) for raw in (names or b"").split(b"\0") if raw}
-        changed = sorted(p for p in found if p != sarif_rel and not not_feature_file(p))
+        specs = relative(project.specs_dir, root)
+        changed = sorted(p for p in found if p != sarif_rel and not not_feature_file(p, specs))
         reuse_ok = False
         name = f"{spec_id}.task-{task}.review.diff"
     secret = [p for p in changed if secrets.is_secret(PurePosixPath(p).name)]
     shown = [p for p in changed if p not in secret]
     reuse = reuse_ok and last is not None and not changed and not spec_changed
-    diff_path = state_path(project, spec_id).with_name(name)
+    diff_path = local_file(project, name)
     diff_rel: str | None = None
     if shown:
         diff_path.parent.mkdir(parents=True, exist_ok=True)

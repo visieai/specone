@@ -90,8 +90,8 @@ drives the agents (brief section 4). No CLI change is needed for the ACs.
    - Already on `specone/<id-lower>`: continue (resume).
    - Else, if `git status --porcelain` lists any path: write nothing, list
      the paths and ask. When every listed path is specone's own for this spec
-     (`specs/features/<id-lower>/**`, `.specone/state/<ID>*`,
-     `.specone/metrics/<ID>*`; typically the `design.md` the plan step just
+     (`specs/features/<id-lower>/**`, which holds `state.json` and
+     `metrics.json` (D0045); typically the `design.md` the plan step just
      wrote), the suggested answer is "carry them to the new branch and
      commit them there"; otherwise "stop, I will commit or stash first".
      This keeps AC01 literal (owner question 1 asks whether the first case
@@ -454,7 +454,7 @@ sessions with `--note` (15), no subagents (16), different green command
 
 1. **specone's own uncommitted files at the branch switch** (AC01).
    Recommended: a proposal that changes to the spec's own folder and its
-   `.specone/state/<ID>*` / `.specone/metrics/<ID>*` files do not count as
+   `state.json` / `metrics.json` files in the spec folder do not count as
    uncommitted changes; they are carried to `specone/<id-lower>` and
    committed there first. Until then the skill asks, with that as the
    suggested answer.

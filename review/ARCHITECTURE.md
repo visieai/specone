@@ -297,7 +297,7 @@ algorithm specone documents for CLI-APPROVE (heading line plus
 Given/When/Then/And/But lines, whitespace collapsed, SHA-256). specone has no
 command that prints head AC hashes, so this is a copy of a documented
 rule, tested against hashes written by `specone approve` (risk: see
-REVIEW-MAP design). Base approvals come from `<base>/.specone/state/<id>.json`
+REVIEW-MAP design). Base approvals come from `<base>/<spec folder>/state.json`
 via `specone state get` on the base tree, under the **base** front matter
 `id`; `approval_stale` from `specone validate --json` on the head tree. A
 pull request that renames a spec's `id` would hide its changed approved

@@ -142,7 +142,7 @@ It calls the specone CLI with `--json` and reads only documented contracts:
 | `specone validate --json` (`specone.validate/1`) | spec format problems in specs the PR touches | Step 1.1 |
 | `specone trace --json` (`specone.trace/1`) | AC-to-test links on base and head | Step 1.1 |
 | Findings format + SARIF writer (CLI-FINDINGS) | finding fields, severity to SARIF level | Step 1.2 |
-| `specone state get --json` (`specone.state/1`, CLI-STATE) and `.specone/state/<id>.json` | whether an AC was approved on base (`approval.ac_hashes`) | Step 1.2 |
+| `specone state get --json` (`specone.state/1`, CLI-STATE) and `<spec folder>/state.json` | whether an AC was approved on base (`approval.ac_hashes`) | Step 1.2 |
 | `approval_stale` issue in `specone validate --json` (CLI-APPROVE) | an approved AC changed without re-approval | Step 1.2 |
 | `specone stack detect --json` (CLI-STACK) | language, framework, test-file conventions for prompts | Step 1.3 |
 | `specone map --json <files>` (proposed, `docs/proposals/2026-12-01-fspec-map.md` in specone) | changed files to spec IDs and ACs | not yet accepted |

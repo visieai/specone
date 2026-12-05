@@ -373,7 +373,7 @@ class TextAC01Test(unittest.TestCase):
         # (a git reset keeps the recorded runs) and a code task's commit checks off
         # its task (a resumed run never redoes it).
         flat = normalize(skill_text())
-        self.assertIn("Every commit also stages `.specone/state/<ID>.json`", flat)
+        self.assertIn("Every commit also stages `<spec folder>/state.json`", flat)
         self.assertIn(
             "Commit each finished code task, with its line checked off (`- [ ]` to "
             "`- [x]`) in `design.md` in the same commit",

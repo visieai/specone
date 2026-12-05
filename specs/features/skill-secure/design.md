@@ -273,7 +273,7 @@ SQL text), runs the seed's `npm test` command line with `node` and expects
 a failure, applies the parameterised fix and expects a pass; this proves
 eval 06 tests a real vulnerability. "Leaves no spec or state" runs `specone
 init` and `specone audit --sarif ... --input -` in a temp copy and checks
-that `specs/` and `.specone/state/` are unchanged and only the report was
+that `specs/` (which holds each spec's `state.json`) is unchanged and only the report was
 added.
 
 Scenario evals (`evals/secure/`, agent runner QA-MASS-AC04, 5 runs, pass

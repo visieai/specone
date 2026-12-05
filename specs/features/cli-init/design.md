@@ -68,7 +68,7 @@ into the plugin cache (breaks on plugin update, AC05).
   TEMPLATES = Path(__file__).parent / "templates"
   KNOWLEDGE_FILES = ("product.md", "workflow.md", "stack.md", "architecture.md",
                      "domain.md", "integrations.md", "lessons.md")
-  STATE_DIRS = (".specone/state/", ".specone/metrics/", ".specone/reports/")
+  STATE_DIRS = (".specone/state/", ".specone/reports/")  # D0045: no metrics folder
   LAUNCHER_PATH = ".specone/bin/specone"
   COMMON_PATH = ".specone/knowledge/common"
   COMMON_FILES = ("README.md", "conventions.md", "security.md",

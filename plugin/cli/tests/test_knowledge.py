@@ -194,7 +194,7 @@ class RecordAC02Test(KnowledgeCase):
                     ["knowledge", "record", SPEC, *args, "--root", str(root)]
                 )
                 self.assertEqual(code, 2)
-        self.assertFalse((root / ".specone/state/DEMO.json").exists())
+        self.assertFalse((root / spec_rel("DEMO", "state.json")).exists())
 
     def test_CLI_KNOWLEDGE_AC02_refused_while_a_source_is_missing(self) -> None:
         # CLI-KNOWLEDGE-AC02 (owner plan C.3, recheck round 3): no record while a
@@ -204,7 +204,7 @@ class RecordAC02Test(KnowledgeCase):
         self.assertEqual(code, 1, payload)
         self.assertIn("src/gone.py", str(payload))
         self.assertIn(f"{LESSONS}:1", str(payload))
-        self.assertFalse((root / ".specone/state/DEMO.json").exists())
+        self.assertFalse((root / spec_rel("DEMO", "state.json")).exists())
 
     def test_CLI_KNOWLEDGE_AC02_secret_values_masked(self) -> None:
         # CLI-KNOWLEDGE-AC02 (security recheck round 3): the state file is

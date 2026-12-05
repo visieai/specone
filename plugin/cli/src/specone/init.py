@@ -45,7 +45,7 @@ KNOWLEDGE_FILES = (
     "integrations.md",
     "lessons.md",
 )
-STATE_DIRS = (".specone/state/", ".specone/metrics/", ".specone/reports/")
+STATE_DIRS = (".specone/state/", ".specone/reports/")
 SPECS_DIR = "specs/features/"
 CONFIG_PATH = ".specone/config.toml"
 AGENTS_PATH = "AGENTS.md"
@@ -55,10 +55,10 @@ LAUNCHER_MARKER = "# specone-launcher: 1"
 GITIGNORE_PATH = ".specone/.gitignore"
 SPECIFY_DIR = ".specify"
 GITIGNORE_TEXT = (
-    "# specone runtime files (written by `specone init`)\n"
-    "*.lock\nstate/*.review.diff\n*.handoff.md\n"
+    "# specone runtime files (written by `specone init`)\n*.lock\nstate/\n*.handoff.md\n"
 )
-GITIGNORE_LINES = ("*.lock", "state/*.review.diff", "*.handoff.md")
+# `state/` holds only local working files since 0.2.0 (D0045).
+GITIGNORE_LINES = ("*.lock", "state/", "*.handoff.md")
 AGENTS_MARKERS = ("## specone", ".specone/bin/specone", "<!-- specone -->")
 COMMON_PATH = ".specone/knowledge/common"
 COMMON_FILES = (

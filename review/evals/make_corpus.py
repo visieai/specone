@@ -217,7 +217,8 @@ def base_tree(p: Project, *, approved: bool = False) -> dict[str, str]:
             "runs": [],
             "history": [],
         }
-        tree[f".specone/state/{p.spec}.json"] = json.dumps(state, indent=2, sort_keys=True) + "\n"
+        state_rel = f"specs/features/{p.spec.lower()}/state.json"  # specone D0045
+        tree[state_rel] = json.dumps(state, indent=2, sort_keys=True) + "\n"
     return tree
 
 

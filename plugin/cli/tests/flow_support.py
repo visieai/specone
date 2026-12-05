@@ -146,9 +146,9 @@ def state_file(root: Path, spec_id: str) -> Path:
         spec_id: The spec ID.
 
     Returns:
-        `root/.specone/state/<ID>.json`.
+        `root/<specs>/<id-lower>/state.json` (D0045).
     """
-    return root / ".specone" / "state" / f"{spec_id}.json"
+    return root / spec_rel(spec_id, "state.json")
 
 
 def write_state(root: Path, spec_id: str, **fields: Any) -> Path:
