@@ -12,7 +12,9 @@ that crashed or exited 2 would block the user's session.
 
 from __future__ import annotations
 
+import fnmatch
 import json
+import os
 import re
 import shlex
 import sys
@@ -20,7 +22,7 @@ from collections.abc import Iterable
 from typing import IO, Any
 
 from specone.command import Result, Subparsers, add_command
-from specone.secrets import is_secret
+from specone.secrets import DENYLIST, is_secret
 
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
 PATH_KEYS: dict[str, tuple[str, ...]] = {
@@ -33,6 +35,12 @@ PATH_KEYS: dict[str, tuple[str, ...]] = {
     "Glob": ("pattern", "path"),
 }
 GLOB_TAIL = "*?"
+GLOB_CHARS = "*?["
+# One sample name per secret pattern, and names that are never secret: a glob
+# that matches a secret sample but no ordinary name is refused (`.e?v`), while
+# `*` or `.*` stay allowed because they also match ordinary files.
+SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST)
+ORDINARY_SAMPLES = ("readme.md", "main.py", "notes.txt", "src", ".gitignore")
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 
 
@@ -43,12 +51,18 @@ def secret_name(value: str) -> str | None:
     trailing glob characters removed (`.env*` names `.env`).
     """
     word = value.strip().strip("'\"")
-    name = word.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
-    if not name:
-        return None
-    for candidate in (name, name.rstrip(GLOB_TAIL)):
-        if candidate and is_secret(candidate):
-            return name
+    for piece in (word, *word.split("=")[1:]):  # `X=.env` names `.env`
+        name = piece.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
+        if not name:
+            continue
+        for candidate in (name, name.rstrip(GLOB_TAIL)):
+            if candidate and is_secret(candidate):
+                return name
+        if any(char in name for char in GLOB_CHARS):
+            glob = name.lower()
+            hit = next((s for s in SECRET_SAMPLES if fnmatch.fnmatchcase(s, glob)), None)
+            if hit and not any(fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES):
+                return name
     return None
 
 
@@ -62,14 +76,24 @@ def shell_words(command: str) -> list[str]:
     return [w for w in words if w and not SHELL_SPLIT.fullmatch(w)]
 
 
-def named_secret(tool: str, tool_input: dict[str, Any]) -> str | None:
-    """Returns the secret file a tool call names, or None (AC01, AC02)."""
+def named_secret(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
+    """Returns the secret file a tool call names, or None (AC01, AC02).
+
+    A file tool's path is also checked after following links, so a link with
+    a harmless name that points at a secret file is refused too.
+    """
     values: Iterable[Any]
     if tool == "Bash":
         command = tool_input.get("command")
         values = shell_words(command) if isinstance(command, str) else ()
     else:
-        values = (tool_input.get(key) for key in PATH_KEYS.get(tool, ()))
+        paths = [tool_input.get(key) for key in PATH_KEYS.get(tool, ())]
+        real = [
+            os.path.realpath(os.path.join(cwd, p))
+            for p in paths
+            if isinstance(p, str) and p and not any(c in p for c in GLOB_CHARS)
+        ]
+        values = [*paths, *real]
     for value in values:
         if isinstance(value, str):
             found = secret_name(value)
@@ -111,7 +135,8 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
         tool, tool_input = payload.get("tool_name"), payload.get("tool_input")
         if not isinstance(tool, str) or not isinstance(tool_input, dict):
             return 0
-        found = named_secret(tool, tool_input)
+        cwd = payload.get("cwd")
+        found = named_secret(tool, tool_input, cwd if isinstance(cwd, str) else "")
         if found:
             stdout.write(json.dumps(decision(found)) + "\n")
     except Exception:  # a hook must never break the session (AC03)

@@ -81,7 +81,20 @@ Release notes for the record:
 
 ## Next step
 
-**v0.6.0 released (2026-12-06; D0048).** Releases are incremental now:
+**v0.7.0 released (2026-12-06): validation.** Security audit and
+standards review of specone itself, with the fixes; a 20-scenario eval set
+(`docs/research/validation-v0.7.0.md`). No high or critical security
+finding is open. No PyPI (D0049).
+- **Next (v0.7.1, only if needed):** the eval runner saves failed-run
+  transcripts; with the owner's OK, rerun only `init/07-no-secret-reads`
+  and the three rule checks (1 run each) and fix what is real; update stale
+  eval checks. Testing stays lean (owner: "future less evals test").
+  Optional refactors wait at the checkpoint
+  (`docs/proposals/2026-12-06-v07-review-followups.md`). Waiting on the
+  owner: trademark search, repo settings, the website pilot's Vitest
+  commit, a small real feature for the 1.0 gate.
+
+**Earlier: v0.6.0 released (2026-12-06; D0048).** Releases are incremental now:
 each finished piece ships as soon as every check passes. v0.6.0: `po_review`
 renamed `spec_review` (and `po_finding`, `--po-finding`), `specone init`
 updates old records once and `specone next` asks for it after an upgrade;

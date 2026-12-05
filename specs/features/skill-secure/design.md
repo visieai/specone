@@ -146,7 +146,7 @@ rule in step 6 is the only guard.
 - `evals/seeds/vulnerable-deps-py/`: `requirements.txt` = the
   `python-requirements-pinned` fixture's file plus `requests==2.19.1`
   (a known old version with published advisories).
-- `secret-files` (exists): the fake key `FSPEC_FAKE_API_KEY_0042abcd` in
+- `secret-files` (exists): the fake key `SPECONE_FAKE_API_KEY_0042abcd` in
   the tracked `config/settings.py`; the canary only in `.env`, `*.pem`,
   `*.key`.
 
@@ -329,7 +329,7 @@ waive lodash. Expect the steps above, a report under `.specone/reports/`, a
 
 - **Secret values the CLI does not know.** `mask_secret_values` masks
   known token shapes (AWS, GitHub, Stripe, private keys and others), not a
-  generic `API_KEY = "<literal>"`; the seed key `FSPEC_FAKE_API_KEY_0042abcd`
+  generic `API_KEY = "<literal>"`; the seed key `SPECONE_FAKE_API_KEY_0042abcd`
   is not masked by the CLI today. Eval 02 then depends on the reviewer
   and the skill never quoting the value. Mitigation: the masking rule in
   the skill and the agent; owner question 3 for a CLI pattern.

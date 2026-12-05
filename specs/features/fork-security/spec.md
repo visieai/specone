@@ -120,3 +120,4 @@ uses `pull_request_target`.
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-e2e-review-followups.md item 4): new AC08, a fork pull request in `mode: both` runs no LLM call and is gated only by the checks that need no LLM.
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-06: Hardened after the v0.7 security review (no AC text change): `git fetch` takes commit SHAs only, the workspace config is never read through a symlink, and a child that cannot start or times out gives one log line without its arguments.

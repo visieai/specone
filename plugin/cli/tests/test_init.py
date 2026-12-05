@@ -1479,7 +1479,7 @@ class SubmoduleLauncherTests(InitTestCase):
 
     def test_CLI_INIT_AC05_submodule_preferred_over_outside_cli(self) -> None:
         # CLI-INIT-AC05, INSTALL-ANY-TOOL-AC01: a running CLI outside the project
-        # (own checkout or plugin cache) yields to an specone submodule in the project.
+        # (own checkout or plugin cache) yields to a specone submodule in the project.
         init = init_module()
         with temp_dir() as tmp:
             root = write_files(

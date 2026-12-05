@@ -532,6 +532,27 @@ class QuietAC02Test(unittest.TestCase):
             other = run_command(hook_command(), payload(root / "src" / "a.py"), root, empty)
             self.assertEqual((other.returncode, other.stdout), (0, ""))
 
+    def test_HOST_SUPERPOWERS_AC02_wrapper_skips_cli_for_other_files(self) -> None:
+        # HOST-SUPERPOWERS-AC02 (v0.7 review): the hook runs after every Write and
+        # Edit, so the wrapper starts the CLI only for a plan path.
+        with temp_dir() as tmp:
+            (tmp / "hooks").mkdir()
+            (tmp / "cli" / "bin").mkdir(parents=True)
+            shutil.copy(WRAPPER, tmp / "hooks" / WRAPPER.name)
+            marker = tmp / "ran"
+            (tmp / "cli" / "bin" / "specone").write_text(f": > '{marker}'\n", encoding="utf-8")
+            script = str(tmp / "hooks" / WRAPPER.name)
+            other = subprocess.run(
+                ["sh", script], input=payload(tmp / "src" / "a.py"), text=True, check=False
+            )
+            self.assertEqual(other.returncode, 0)
+            self.assertFalse(marker.exists())
+            plan = subprocess.run(
+                ["sh", script], input=payload(tmp / LOGIN), text=True, check=False
+            )
+            self.assertEqual(plan.returncode, 0)
+            self.assertTrue(marker.exists())
+
     def test_HOST_SUPERPOWERS_AC02_cli_failure_wrapper_exit_0(self) -> None:
         # HOST-SUPERPOWERS-AC02: when the CLI itself fails (here a broken config in
         # the hook's cwd), the wrapper still exits 0 with one line to run.

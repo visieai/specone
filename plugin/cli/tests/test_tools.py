@@ -152,7 +152,7 @@ def folder_files(folder: Path) -> dict[str, bytes]:
 
 
 def project_with_submodule(tmp: Path) -> Path:
-    """Builds a project with an specone copy at `tools/specone` named in `.gitmodules`.
+    """Builds a project with a specone copy at `tools/specone` named in `.gitmodules`.
 
     Args:
         tmp: A temporary folder.
@@ -281,7 +281,7 @@ class EndToEndAC01Test(unittest.TestCase):
         return Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
 
     def dist_project(self) -> tuple[Path, Path, dict[str, str]]:
-        """Builds an specone repo with a dist branch and a project that adds it.
+        """Builds a specone repo with a dist branch and a project that adds it.
 
         Returns:
             The temp folder, the project (with one commit holding specone and

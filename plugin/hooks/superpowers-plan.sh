@@ -19,6 +19,13 @@ while IFS= read -r line || [ -n "$line" ]; do
 "
 done
 
+# Only a plan write needs the CLI (a coarse text match; the CLI's Python
+# filter is the real one). Every other Write or Edit returns at once.
+case $input in
+  *docs*superpowers*plans*) ;;  # any path separator, JSON-escaped or not
+  *) exit 0 ;;
+esac
+
 if out=$(printf '%s' "$input" | sh "$cli" superpowers hook 2>/dev/null); then
   if [ -n "$out" ]; then
     printf '%s\n' "$out"
@@ -26,12 +33,7 @@ if out=$(printf '%s' "$input" | sh "$cli" superpowers hook 2>/dev/null); then
   exit 0
 fi
 
-# The CLI did not run. Say so only for a plan write (the Python filter is the
-# real one; this coarse text match is used on this failure path only).
-case $input in
-  *docs/superpowers/plans/*) ;;
-  *) exit 0 ;;
-esac
+# The CLI did not run on a plan write: say so.
 if command -v python3 >/dev/null 2>&1; then
   printf '%s\n' '{"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": "specone could not run, so this Superpowers plan was not adopted. Run `specone adopt` with the plan path to see why."}}'
 else

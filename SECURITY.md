@@ -26,6 +26,21 @@ specone is in 0.x. Only the latest release gets security fixes.
 - **One network call.** `specone audit` sends package names and versions
   to OSV (osv.dev) and nothing else. No other CLI command uses the network.
 
+- **Never writes through a link.** specone's own files (state, metrics,
+  stack notes) are written so a committed symlink cannot redirect them
+  outside the project.
+
+## What specone trusts
+
+- **Test commands run like a Makefile target.** `specone testrun` runs the
+  app's `test` command from `.specone/config.toml`, or a spec's own `test:`
+  front matter, in a shell. Review a pull request that changes either, as
+  you would a change to a Makefile or CI file.
+- **The secret-file guard is best effort.** In Claude Code a hook refuses
+  tool calls that name a secret file, including wildcards only a secret
+  matches and links to secret files. A script that opens the file itself is
+  not caught; Claude Code's sandbox is the hard boundary.
+
 Details: [project brief, section 14](docs/PROJECT_BRIEF.md#14-security).
 
 ## The review Action

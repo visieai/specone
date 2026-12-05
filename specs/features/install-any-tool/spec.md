@@ -49,7 +49,7 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 
 ### INSTALL-ANY-TOOL-AC04: Slim dist branch
 
-- **Given** an specone checkout, with and without a commit
+- **Given** a specone checkout, with and without a commit
 - **When** `make dist` runs
 - **Then** with a commit, the local `dist` branch is created or updated to hold only the runtime files (D0029), its commit message names the source branch and commit (`dist: build from <branch> <sha12>`), a run with nothing changed reports `unchanged` and names the tip's source commit, and nothing is pushed; with no commit it exits 1 and no branch is written
 

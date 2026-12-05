@@ -66,13 +66,13 @@ Superpowers, so specone must sit next to them without touching their files.
 5. **Portable launcher (CLI-INIT-AC05, proposal item 2).** `.specone/bin/specone`
    already uses a path relative to itself when the running CLI is inside
    the project. Two gaps remain:
-   - Init run by an specone *outside* the project (for example the owner's
+   - Init run by a specone *outside* the project (for example the owner's
      own checkout) in a project that has specone as a submodule writes an
      absolute launcher. New `find_project_cli(root)` reads `.gitmodules`
      (`path = ...` lines, simple parser, no git call) and returns the first
      `<path>/plugin/cli/bin/specone` that exists inside the root.
      `choose_launcher` order becomes: running CLI inside the project →
-     relative; else an specone submodule in the project → relative to it;
+     relative; else a specone submodule in the project → relative to it;
      else plugin; else absolute (unchanged warning `launcher_absolute`).
    - An existing absolute launcher that still works is kept (CLI-INIT-AC03
      allows rewriting only a broken one). Init adds a warning
@@ -261,7 +261,7 @@ skip with a reason when it is missing.
 ### Phase 4: Launchers
 
 - [x] 4.1 Write failing tests: root `specone` runs `--version` from another cwd, through a symlinked path and with `CDPATH` set; without `python3` on PATH it exits 2 with a message (covers: INSTALL-ANY-TOOL-AC01)
-- [x] 4.2 Write failing tests: init run by a CLI outside the project with `.gitmodules` naming an specone submodule writes a relative launcher to it; `.gitmodules` naming a missing or non-specone path is ignored; a working absolute launcher is kept and gives `launcher_not_portable` with the fix command (covers: CLI-INIT-AC05, INSTALL-ANY-TOOL-AC01)
+- [x] 4.2 Write failing tests: init run by a CLI outside the project with `.gitmodules` naming a specone submodule writes a relative launcher to it; `.gitmodules` naming a missing or non-specone path is ignored; a working absolute launcher is kept and gives `launcher_not_portable` with the fix command (covers: CLI-INIT-AC05, INSTALL-ANY-TOOL-AC01)
 - [x] 4.3 Implement the root launcher fixes, `find_project_cli`, the new `choose_launcher` order and the warning (covers: INSTALL-ANY-TOOL-AC01, CLI-INIT-AC05)
 
 ### Phase 5: `make dist`
@@ -284,7 +284,7 @@ skip with a reason when it is missing.
   `tests/test_dist.py`, 1 in `tests/test_init.py`; red confirmed before code.
 - `submodule_cli` (built in PLUGIN-BASE) is the `find_project_cli` of item 5.
   `skills_source` makes `--tools` link to the same specone the launcher runs,
-  so an outside CLI with an specone submodule still gives relative links.
+  so an outside CLI with a specone submodule still gives relative links.
 - `scripts/dist.py` keeps `--repo`; the action is a positional `build`
   (default) or `skills [--check]`. The stale check reads the committed
   blobs (one `git cat-file --batch`), or the working tree before the first
@@ -429,7 +429,7 @@ Decided 2026-12-01 (owner accepted every recommendation): 1 copy; 2 keep and war
 2. **Working absolute launcher next to a new submodule.** CLI-INIT-AC03
    allows rewriting only a broken launcher. Recommended now: keep it and
    warn `launcher_not_portable` with the fix command; later, if wanted, a
-   proposal to let init rewrite an specone-written absolute launcher.
+   proposal to let init rewrite a specone-written absolute launcher.
 3. **Stale copies.** Recommended now: `conflict` as AC03 says; later a
    proposal to refresh unedited copies (hash in `metadata`).
 4. **Spec front matter.** Add `scripts/dist.py` to `code:` and

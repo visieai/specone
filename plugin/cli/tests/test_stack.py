@@ -1060,6 +1060,32 @@ class StackMdTest(StackTestCase):
                 self.assertEqual(text.count("status:"), 1)
             self.assertEqual(self.app(payload, "proj")["changed"], [])
 
+    def test_CLI_STACK_AC04_write_never_follows_a_symlink(self) -> None:
+        # CLI-STACK-AC04 (v0.7 security review, CWE-59): a committed stack.md that
+        # is a symlink is replaced, never written through; a knowledge folder
+        # that leads outside the project is refused.
+        with temp_dir() as tmp:
+            root = self.pilot(tmp)
+            outside = tmp / "outside.txt"
+            outside.write_text("keep\n", encoding="utf-8")
+            target = root / STACK_MD.format(app="proj")
+            target.parent.mkdir(parents=True)
+            target.symlink_to(outside)
+            self.detect_ok(root, "--app", "proj", "--write")
+            self.assertEqual(outside.read_text(encoding="utf-8"), "keep\n")
+            self.assertFalse(target.is_symlink())
+        with temp_dir() as tmp:
+            root = self.pilot(tmp)
+            elsewhere = tmp / "elsewhere"
+            elsewhere.mkdir()
+            apps = root / STACK_MD.format(app="proj")
+            apps.parent.parent.mkdir(parents=True)
+            apps.parent.symlink_to(elsewhere, target_is_directory=True)
+            code, payload = self.detect(root, "--app", "proj", "--write")
+            self.assertEqual(code, 1, payload)
+            self.assertIn("outside the project", payload["error"])
+            self.assertEqual(list(elsewhere.iterdir()), [])
+
     def test_CLI_STACK_AC04_changed_without_write(self) -> None:
         # CLI-STACK-AC04: with a previous stack.md, `changed` lists
         # {name, old, new, source} sorted by name; without --write the file is

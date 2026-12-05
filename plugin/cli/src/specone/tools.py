@@ -3,7 +3,7 @@
 `specone init --tools claude,codex` puts one `specone-<skill>` folder per specone
 skill into the project skills folder each tool documents. A target is a
 relative symlink to the portable skill when specone sits inside the project
-(a git submodule), so an specone update reaches every tool; it is a copy when
+(a git submodule), so a specone update reaches every tool; it is a copy when
 specone is outside the project or a symlink cannot be made. A target that
 already exists is reported `unchanged` when it is exactly what specone would
 write, else `conflict`, and is never changed (AC03). Only `specone-*` entries

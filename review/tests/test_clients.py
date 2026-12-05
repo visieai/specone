@@ -410,12 +410,14 @@ class GitTest(unittest.TestCase):
     def test_REVIEW_MAP_AC01_git_commands_print_paths_unquoted(self) -> None:
         runner = RecordingRunner("m" * 40 + "\n")
         git = self.git(runner)
-        git.fetch("a", "b")
+        git.fetch("a" * 40, "b" * 40)
         self.assertEqual(git.merge_base("a", "b"), "m" * 40)
         git.diff("a", "b")
         for argv in runner.calls:
             self.assertEqual(argv[:3], ["git", "-c", "core.quotePath=false"])
-        self.assertEqual(runner.calls[0][3:], ["fetch", "--no-tags", "--quiet", "origin", "a", "b"])
+        self.assertEqual(
+            runner.calls[0][3:], ["fetch", "--no-tags", "--quiet", "origin", "a" * 40, "b" * 40]
+        )
         self.assertEqual(runner.calls[1][3:], ["merge-base", "a", "b"])
         diff = runner.calls[2][3:]
         for flag in ("--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/"):

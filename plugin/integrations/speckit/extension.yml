@@ -5,7 +5,7 @@ schema_version: "1.0"
 extension:
   id: "specone"
   name: "specone proof"
-  version: "0.6.0"
+  version: "0.7.0"
   description: "After /speckit.implement, lists acceptance scenarios that no test covers (specone)."
   effect: "read-only"
   author: "specone"

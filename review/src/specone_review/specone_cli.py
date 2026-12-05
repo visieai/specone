@@ -19,7 +19,7 @@ from specone_review.errors import ReviewError
 
 SPEC_ID_RE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:\.\d+)?")
 """specone's spec ID format (`fullmatch`); an ID from a pull request that does not
-match never reaches an specone argv, where it could read as an option."""
+match never reaches a specone argv, where it could read as an option."""
 
 TIMEOUT_S = 120.0
 UNKNOWN_SPEC = "unknown spec"
@@ -127,18 +127,29 @@ def _argv(argv: Sequence[str], cwd: Path, env: dict[str, str]) -> list[str]:
     return [exe, *argv[1:]]
 
 
+def _run_error(argv: Sequence[str], timeout: float, err: Exception) -> ReviewError:
+    """One log line for a child that could not run; never its arguments (AC06)."""
+    name = Path(argv[0]).name if argv else "program"
+    if isinstance(err, subprocess.TimeoutExpired):
+        return ReviewError(f"{name} did not finish within {timeout:g} s")
+    return ReviewError(f"{name} could not start: {type(err).__name__}")
+
+
 def subprocess_runner(argv: Sequence[str], *, cwd: Path, timeout: float) -> Completed:
     """Runs a program with only `child_env()` in its environment (no API key)."""
     env = child_env()
-    done = subprocess.run(  # noqa: S603 - argument list from this package
-        _argv(argv, cwd, env),
-        cwd=cwd,
-        timeout=timeout,
-        capture_output=True,
-        text=True,
-        check=False,
-        env=env,
-    )
+    try:
+        done = subprocess.run(  # noqa: S603 - argument list from this package
+            _argv(argv, cwd, env),
+            cwd=cwd,
+            timeout=timeout,
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        )
+    except (OSError, subprocess.TimeoutExpired) as err:
+        raise _run_error(argv, timeout, err) from None
     return Completed(done.returncode, done.stdout, done.stderr)
 
 
@@ -147,15 +158,18 @@ def subprocess_bytes_runner(
 ) -> tuple[int, bytes]:
     """Runs a program with bytes on stdin and only `child_env()` in its environment."""
     env = child_env()
-    done = subprocess.run(  # noqa: S603 - argument list from this package
-        _argv(argv, cwd, env),
-        cwd=cwd,
-        timeout=timeout,
-        input=stdin,
-        capture_output=True,
-        check=False,
-        env=env,
-    )
+    try:
+        done = subprocess.run(  # noqa: S603 - argument list from this package
+            _argv(argv, cwd, env),
+            cwd=cwd,
+            timeout=timeout,
+            input=stdin,
+            capture_output=True,
+            check=False,
+            env=env,
+        )
+    except (OSError, subprocess.TimeoutExpired) as err:
+        raise _run_error(argv, timeout, err) from None
     return done.returncode, done.stdout
 
 

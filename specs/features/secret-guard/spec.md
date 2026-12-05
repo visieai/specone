@@ -70,6 +70,10 @@ adds the same deny rules to the project's Claude Code settings.
 
 - One secret list: the CLI's existing denylist (`secrets.DENYLIST`), the same
   one the skills name; the hook adds no list of its own.
+- "Names a secret file" includes a wildcard that only a secret name
+  matches (`.e?v`), a `NAME=.env` word, and a file tool's path that is a
+  link to a secret file. Best effort: a wildcard that also matches ordinary
+  files (`*`, `.*`) is allowed.
 - Not airtight against every shell trick (a script that opens the file
   itself, `grep -r` across a folder): Claude Code's sandbox is the hard
   boundary for that. The docs say so.
@@ -89,3 +93,4 @@ adds the same deny rules to the project's Claude Code settings.
 ## History
 
 - 2026-12-05: Created.
+- 2026-12-06: Changed after the v0.7 security review (accepted path-to-1.0 gate "no high finding open"): Constraints: "names a secret file" covers wildcards only a secret name matches, `NAME=value` words and links to secret files (no AC text change).

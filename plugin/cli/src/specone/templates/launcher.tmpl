@@ -82,7 +82,7 @@ def plugin_cli():
 
 def with_root(args, here):
     """Adds `--root <this project>` when no `--root` is given and the current
-    folder is not inside an specone project, so the launcher works from any cwd."""
+    folder is not inside a specone project, so the launcher works from any cwd."""
     if any(a == "--root" or a.startswith("--root=") for a in args):
         return args
     project = os.path.dirname(os.path.dirname(here))
