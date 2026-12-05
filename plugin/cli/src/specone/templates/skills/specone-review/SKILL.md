@@ -1,6 +1,6 @@
 ---
 name: specone-review
-description: Internal specone step run by /specone:spec. Reviews the change since the last review with two read-only reviewers, spec compliance and security, records each reproduced finding with the CLI, and sends blockers and majors to be fixed; the owner decides only what needs their choice. Not for direct use.
+description: Internal specone step run by specone-spec. Reviews the change since the last review with two read-only reviewers, spec compliance and security, records each reproduced finding with the CLI, and sends blockers and majors to be fixed; the owner decides only what needs their choice. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:
@@ -18,8 +18,8 @@ words can waive a blocker.
 Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
-If this skill is named `specone-review`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -68,7 +68,7 @@ question on stdin as above (CLI-METRICS-AC01).
 
 ## When to use
 
-`/specone:spec` runs this step for a full-lane spec in `reviewing`, and for a
+`specone-spec` runs this step for a full-lane spec in `reviewing`, and for a
 quick-lane spec in `verifying` right after the implement step. It runs again
 after fix mode. Users do not call it
 directly.
@@ -191,7 +191,7 @@ in step 2, as a stranger to the code. Do the second pass the same way.
 
 ## Finish
 
-When `/specone:spec` runs this step, return to it only: `{"step": "review",
+When `specone-spec` runs this step, return to it only: `{"step": "review",
 "status": "ok" | "fixes" | "blocked" | "stopped", "summary": "<= 300
 words", "next": "verify" | "implement" | "spec"}`.
 

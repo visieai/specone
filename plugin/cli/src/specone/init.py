@@ -659,6 +659,69 @@ def _gitignore_file(root: Path) -> PlannedFile:
     return PlannedFile(GITIGNORE_PATH, "update", text + sep + "\n".join(missing) + "\n", None)
 
 
+CLAUDE_SETTINGS_PATH = ".claude/settings.json"
+
+
+def claude_deny_rules() -> list[str]:
+    """The Claude Code deny rules for the CLI's secret list (SECRET-GUARD-AC04).
+
+    Bare patterns match at any depth (gitignore syntax); `Read` also covers
+    Grep and Glob, `Edit` every editing tool.
+    """
+    from specone.secrets import DENYLIST
+
+    return [f"{tool}({pattern})" for pattern in DENYLIST for tool in ("Read", "Edit")]
+
+
+def claude_settings_file(
+    root: Path, want: bool
+) -> tuple[PlannedFile | None, dict[str, Any] | None]:
+    """Plans `.claude/settings.json` with the secret deny rules (SECRET-GUARD-AC04).
+
+    Args:
+        root: The project root.
+        want: Whether the project uses Claude Code (`--tools claude`, or a
+            `.claude/` folder exists).
+
+    Returns:
+        The planned file (None when not wanted) and a warning (None, or
+        `claude_settings_invalid` when the file is not a JSON object).
+    """
+    if not want:
+        return None, None
+    path = root / CLAUDE_SETTINGS_PATH
+    rules = claude_deny_rules()
+    if not os.path.lexists(path):
+        text = json.dumps({"permissions": {"deny": rules}}, indent=2) + "\n"
+        return PlannedFile(CLAUDE_SETTINGS_PATH, "create", text, None), None
+    skip = PlannedFile(CLAUDE_SETTINGS_PATH, "skip", None, None)
+    try:
+        data = json.loads(read_text(path))
+    except (ReadError, ValueError):
+        data = None
+    permissions = data.get("permissions", {}) if isinstance(data, dict) else None
+    deny = permissions.get("deny", []) if isinstance(permissions, dict) else None
+    if path.is_symlink() or not isinstance(deny, list):
+        message = f"{CLAUDE_SETTINGS_PATH} is not a JSON object with a permissions list; left as is"
+        warning = {
+            "code": "claude_settings_invalid",
+            "app": None,
+            "files": [CLAUDE_SETTINGS_PATH],
+            "message": message,
+        }
+        return skip, warning
+    missing = [rule for rule in rules if rule not in deny]
+    if not missing:
+        return skip, None
+    if not isinstance(data, dict) or not isinstance(permissions, dict):  # pragma: no cover
+        return skip, None  # unreachable: `deny` is a list only inside a dict
+    permissions["deny"] = [*deny, *missing]
+    data["permissions"] = permissions
+    return PlannedFile(
+        CLAUDE_SETTINGS_PATH, "update", json.dumps(data, indent=2) + "\n", None
+    ), None
+
+
 def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
     """Plans the launcher (AC05): create, update or skip.
 
@@ -1126,6 +1189,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     duplicated = tools.duplicate_warning(items)
     if duplicated is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, duplicated))
+    settings, settings_warning = claude_settings_file(
+        root, "claude" in names or (root / ".claude").is_dir()
+    )
+    if settings is not None:
+        extra_warnings = (settings_warning,) if settings_warning else ()
+        plan = dataclasses.replace(
+            plan, files=(*plan.files, settings), warnings=(*plan.warnings, *extra_warnings)
+        )
     if not args.dry_run:
         apply_plan(root, plan)
         items = tools.apply_tools(root, items)

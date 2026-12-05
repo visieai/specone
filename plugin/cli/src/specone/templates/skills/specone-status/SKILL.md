@@ -10,8 +10,8 @@ metadata:
 
 Show the state of every spec. All facts come from the CLI. Do not guess.
 
-If this skill is named `specone-status`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -43,7 +43,7 @@ task, stop and report it.
    `.specone/config.toml`), write exactly these lines and stop:
 
    specone is not set up in this project yet.
-   Run `/specone:spec <idea>`: it sets specone up on first use.
+   Run `specone-spec <idea>`: it sets specone up on first use.
 
 2. If `specs` is empty, say "No specs yet" and go to step 5.
 3. Show one table row per spec: ID, state, lane, tested/total ACs
@@ -59,7 +59,7 @@ task, stop and report it.
    untested plan task: name its AC ID and its task, the AC title from
    `specone trace <spec_id> --json` (`specs[0].acs[].title`). Then the
    totals from `counts`. Fix nothing here: tests and AC changes come from
-   `/specone:spec <ID>`.
+   `specone-spec <ID>`.
 5. Finish (below).
 
 ## Rules

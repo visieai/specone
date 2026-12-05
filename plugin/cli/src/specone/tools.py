@@ -162,7 +162,7 @@ class ToolItem:
 
 
 SKILL_FOLDERS: frozenset[str] = frozenset(t.folder for t in TOOLS)
-INIT_ROOT_FILES = frozenset({"AGENTS.md"})
+INIT_ROOT_FILES = frozenset({"AGENTS.md", ".claude/settings.json"})
 # Caches and installed packages a test or build run leaves behind (recheck
 # round 2 B3). A project without a .gitignore for them still must not count
 # them as feature files.
@@ -338,12 +338,30 @@ def symlinks_in(files: dict[str, bytes]) -> list[str]:
     return sorted(p for p, data in files.items() if data.startswith(LINK_MARK))
 
 
+# INSTALL-ANY-TOOL-AC06: portable copies name commands as other tools call them.
+PLUGIN_COMMAND_RE = re.compile(rb"/specone:(<name>|[a-z][a-z-]*)")
+# After the commands are rewritten, the plugin's conditional sentence reads
+# "write each `specone-<name>` command as the skill `specone-<name>`".
+RENAME_SENTENCE_RE = re.compile(
+    rb"If this skill is named `specone-[a-z-]+`, write each `specone-<name>` command as"
+    rb"\s+the skill `specone-<name>`\."
+)
+PORTABLE_RULE = (
+    b"The CLI may name a command as `/specone:<name>` (the Claude Code plugin\n"
+    b"form); in this tool always write it as `specone-<name>`."
+)
+
+
 def render_portable(skill_dir: Path) -> dict[str, bytes]:
     """Renders the portable copy of one plugin skill (D0028).
 
     Agent Skills require `name` to equal the folder name, so the copy in
-    `specone-<skill>/` gets `name: specone-<skill>`; every other byte and file
-    stays as it is. Each plugin file the skill names as
+    `specone-<skill>/` gets `name: specone-<skill>`. Its `SKILL.md` also names
+    commands the way other tools call them: `/specone:<name>` becomes
+    `specone-<name>`, and the plugin's conditional "if this skill is named"
+    sentence becomes one plain rule for the CLI's own output
+    (INSTALL-ANY-TOOL-AC06). Every other byte and file stays as
+    it is. Each plugin file the skill names as
     `${CLAUDE_PLUGIN_ROOT}/agents/<file>` or `.../templates/<file>` is added
     as `references/<file>`, because outside the plugin that variable is not
     filled in (INSTALL-ANY-TOOL-AC02).
@@ -387,7 +405,8 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
             if lines[i].startswith(b"name:"):
                 lines[i] = f"name: {PREFIX}{skill_dir.name}".encode()
                 break
-        files["SKILL.md"] = b"\n".join(lines)
+        body = PLUGIN_COMMAND_RE.sub(rb"specone-\1", b"\n".join(lines))
+        files["SKILL.md"] = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
     return dict(sorted(files.items()))
 
 

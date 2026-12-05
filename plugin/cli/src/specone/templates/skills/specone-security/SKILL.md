@@ -17,8 +17,8 @@ the reviewer, ask, fix and show.
 Work in one go. End your reply only to ask a question or at **Finish**. Put
 the question last, ending with `Suggested: <answer>`, and wait.
 
-If this skill is named `specone-security`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -84,7 +84,7 @@ with the steps below in the same reply.
 ## When to use
 
 The user asks for a security check, audit or scan of the whole project
-(`/specone:security`) or of one folder (`/specone:security app/api`). Ask at most 4
+(`specone-security`) or of one folder (`specone-security app/api`). Ask at most 4
 questions per message, each ending with `Suggested:` and your answer,
 except a waiver reason, which only the user writes.
 
@@ -95,7 +95,7 @@ except a waiver reason, which only the user writes.
    the project: say so and stop. Run `specone stack detect --json` for the
    apps (`apps[].name`, `path`, `package_manager`, `commands.test`). Note
    each app in the scope without a test command: ask for one in the same
-   message as the step 5 question (same rule as `/specone:init`). Propose
+   message as the step 5 question (same rule as `specone-init`). Propose
    one that needs no new dependency: `node --test` for Node 22 or newer;
    for Python `<interpreter> -m pytest` when `<interpreter> -m pytest
    --version` exits 0, else `<interpreter> -m unittest`, with `interpreter`
@@ -141,7 +141,7 @@ except a waiver reason, which only the user writes.
    - Exit 1 with `specone.error/1` (for example OSV cannot be reached): show
      its `error` message as is. The report needs the network, so show the
      code findings, write no report, fix nothing, say "The report needs
-     the network; run `/specone:security` again when online." and go to step 9.
+     the network; run `specone-security` again when online." and go to step 9.
 5. **One list, user picks.** Number the code findings `F1`, `F2`, ... in
    the order you will send them to the CLI; advisories keep their `id`.
    Highest severity first, one line each: `<F-number or advisory ID>
@@ -162,6 +162,10 @@ except a waiver reason, which only the user writes.
    from the current branch (add `-2`, `-3` when it exists). Never commit,
    never push, never touch the base branch; the changes stay uncommitted on
    the branch for the user.
+   - **Scope of a fix:** Change only what that finding needs. Never change
+     the behavior of other routes, endpoints or files that no picked finding
+     names, even to make them safer: a related problem you see while fixing
+     becomes a new finding in the report, not an extra fix.
    - **Code finding:** write a regression test that reproduces the risk
      locally (for example: the injection payload reaches the query as a
      parameter, not as SQL text). Run it with the app's test command and
@@ -203,7 +207,7 @@ except a waiver reason, which only the user writes.
    - An error that names a waived advisory ID the audit no longer lists:
      run `specone audit --json` again, show the change and ask again.
    - Exit 1 because OSV cannot be reached: the CLI wrote nothing; say "The
-     report needs the network; run `/specone:security` again when online."
+     report needs the network; run `specone-security` again when online."
 
    Never write or edit a `.sarif` file yourself.
 9. **Summary.** Counts of found (code findings and advisories), fixed and

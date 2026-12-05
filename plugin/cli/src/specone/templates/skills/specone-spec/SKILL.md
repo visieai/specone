@@ -15,8 +15,8 @@ the user in this session only, never inside a helper agent.
 Work in one go. Never ask "continue?". End your reply only to ask a
 question (put it last, ending with `Suggested: <answer>`) or at **Finish**.
 
-If this skill is named `specone-spec`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -244,7 +244,7 @@ recorded as `--po-finding`).
      approve` renames the file to `review-request.done.md`. Go to
      **Finish**.
 
-## Reopen (`/specone:spec <ID>`)
+## Reopen (`specone-spec <ID>`)
 
 An ID resumes the spec where it is, or reopens it for a change.
 

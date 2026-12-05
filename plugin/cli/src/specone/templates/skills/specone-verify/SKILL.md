@@ -1,6 +1,6 @@
 ---
 name: specone-verify
-description: Internal specone step run by /specone:spec. Runs the app's test, lint and typecheck commands through the CLI, runs specone validate with required tests, and checks that the code and the spec still agree. Not for direct use.
+description: Internal specone step run by specone-spec. Runs the app's test, lint and typecheck commands through the CLI, runs specone validate with required tests, and checks that the code and the spec still agree. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:
@@ -16,8 +16,8 @@ move; you read its JSON, compare the diff with the ACs, ask, and report.
 Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
-If this skill is named `specone-verify`, write each `/specone:<name>` command as
-the skill `specone-<name>`.
+The CLI may name a command as `/specone:<name>` (the Claude Code plugin
+form); in this tool always write it as `specone-<name>`.
 
 ## Find the CLI
 
@@ -129,7 +129,7 @@ question on stdin as above (CLI-METRICS-AC01).
    - Change the code: `specone state set <ID> implementing --by specone --note
      "spec sync: <AC ID or file:line>" --json` (rework), then the implement
      step's "Fix mode": a behavior change, so a failing test first.
-   - Change the spec: hand over to `/specone:spec <ID>`. Its reopen route
+   - Change the spec: hand over to `specone-spec <ID>`. Its reopen route
      moves `verifying` to `po_review` and clears the approval. Never edit
      `spec.md` yourself.
    - No answer now: `specone state set <ID> blocked --question -
@@ -164,7 +164,7 @@ question on stdin as above (CLI-METRICS-AC01).
    "Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel?
    Suggested: <one, with a reason>".
    - keep fixing: go on with step 5;
-   - change the AC: hand over to `/specone:spec <ID>` (back to `po_review`);
+   - change the AC: hand over to `specone-spec <ID>` (back to `po_review`);
    - cancel: `specone state set <ID> cancelled --by specone --json`.
 5. **Fix** in the implement step's "Fix mode", with the failed checks:
    - A fix that changes behavior (a failing test, a wrong result): first a
@@ -182,7 +182,7 @@ question on stdin as above (CLI-METRICS-AC01).
      behavior-fix way.
 6. **Again.** When the spec is back in `verifying`, run this step again from
    step 1. In the full lane it reaches `verifying` through the review step,
-   which `/specone:spec` runs.
+   which `specone-spec` runs.
 
 ## Blocked and handoff
 
@@ -200,12 +200,12 @@ folder). Everything else is the same.
 
 ## Finish
 
-When `/specone:spec` runs this step, return to it only: `{"step": "verify",
+When `specone-spec` runs this step, return to it only: `{"step": "verify",
 "status": "ok" | "failed" | "blocked" | "stopped", "summary": "<= 300
 words", "next": "done" | "implement" | "spec"}`. `ok` with `done` when
 everything passed; `failed` with `implement` after a failed round or a
 "change the code" answer; `stopped` with `spec` after "change the spec" or
-"change the AC" (the spec stays in `verifying`; `/specone:spec` reopens it); `stopped` when no test command is configured or
+"change the AC" (the spec stays in `verifying`; `specone-spec` reopens it); `stopped` when no test command is configured or
 the user cancelled.
 
 When run alone, run `specone next --json`, end with exactly that one next
