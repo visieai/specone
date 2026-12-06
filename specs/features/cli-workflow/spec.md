@@ -104,7 +104,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - **Red run**: a test run recorded before the code exists. It must fail, which proves the test checks something new.
 - **Green run**: a test run recorded after the code is written. It must pass.
 - **Verify run**: a check run during verify (tests, lint, type check, or the app's `check` command, VERIFY-CHECK). It is recorded but is not part of the red-then-green rule.
-- **Dirty**: the git working tree had uncommitted changes when the run started.
+- **Dirty**: when the run or review was recorded, feature files (CLI-WORKFLOW-AC08) had uncommitted changes, or the dirty state could not be read.
 - **Guard**: a rule that refuses a state change.
 
 ## Open questions
@@ -134,3 +134,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): new AC09 `specone branch`, build branches named `feat/<id-lower>` or `fix/<id-lower>`; AC08 names the spec's branch from AC09.
 - 2026-12-06: Changed for D0050 item 5 (owner approval with VERIFY-CHECK): AC03 for an app with a `check` command, a passing verify run of `check` at HEAD replaces the test, lint and typecheck verify runs (VERIFY-CHECK-AC03).
 - 2026-12-06: Fixed by owner approval (project review, group A: A2, A6, A9, A10): AC02 quick counts the branch's changed files and records lane changes; AC03 done needs a configured test command and counts only verify runs and reviews made with no uncommitted feature files; AC04 a command that could not start never matches.
+- 2026-12-06: Prose only, no AC text changed (CLI-WORKFLOW review F6): the Glossary's Dirty matches AC03 (feature files only).

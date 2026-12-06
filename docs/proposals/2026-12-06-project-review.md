@@ -29,6 +29,7 @@ the review Action README pins (`002857a`).
 | A10 | `testrun` counts a command that failed to start (`cd: no such file`, exit 1) as a matched red run | VERIFY-CHECK run at 11:44:57Z (`state.json`) | bug (CLI-WORKFLOW-AC05 excludes runs that cannot start) | Treat shell start errors like collection errors |
 | A11 | The task-review guard counts tasks from an older spec's original build (before the state machine), which have no task commits and can never be reviewed, so every fix to an older spec is refused | CLI-TRACE fix 2026-12-06 (`task_review_missing` for 1.3-5.0; forced once by owner decision) | bug (CLI-FINDINGS-AC05 means this build's tasks) | Count only tasks finished since the spec last entered `implementing` |
 | A12 | CLI-TRACE-AC01 says files 'under the specs folder' never count as tests; with `specs_dir = "."` that literally excludes every file. The code excludes each spec's own folder, plus specs_dir when it is not the root | CLI-TRACE review F5 (accepted by the owner) | decision (AC01 wording) | Reword AC01: 'files in a spec's own folder, or under `specs_dir` when it is not the project root' |
+| A13 | Dirty detection uses `git status`, which hides ignored files, including local `.git/info/exclude` patterns; an ignored test-loader file (for example a root `conftest.py`) can change a verify run unseen. Counting all ignored files would flag `.env`, build output and venvs | CLI-WORKFLOW review F10 part (b) (owner: proposal) | decision | Count ignored files only when a test runner loads them (for example `conftest.py`, `__init__.py` under test folders); never secret files or tool output |
 
 ## B. Skills and agents
 
@@ -80,8 +81,8 @@ the review Action README pins (`002857a`).
 
 ## Decision needed
 
-1. Approve group A as the next work, ahead of frontend-ready? Bugs (A2, A3,
-   A6, A9, A10) go through `/specone:fix`; decisions (A1, A4, A5, A7, A8)
-   need your choice of fix first.
+1. Group A: accepted (D0051). A2, A3, A6, A9, A10 are being fixed through
+   `/specone:fix`; A1, A4, A5, A7, A8 follow as their own specs; A11 to A13
+   were found during that work and wait for the owner.
 2. For B, C and D: approve, change or drop each item, or batch them for the
    next checkpoint.

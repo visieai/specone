@@ -207,7 +207,7 @@ def run(args: argparse.Namespace, project: Project) -> Result
 | `os.killpg`, `signal.SIGKILL` (POSIX), `CREATE_NEW_PROCESS_GROUP` (Windows) | Python 3.11+ stdlib | Python docs |
 | `getpass.getuser`, `datetime.UTC` | Python 3.11+ stdlib | Python docs (`datetime.UTC` added in 3.11) |
 | `specone.approve.ac_hash`, `specone.findings.open_blockers`, `specone.trace.find_ac_refs`, `specone.validate.validate` | this repo | sibling designs and `ARCHITECTURE.md` |
-| `re.compile(..., re.MULTILINE)` (fix D0051) | python >=3.11 | stack.md; code in plugin/cli/src/specone/workflow.py:1344 |
+| `re.compile` (fix D0051) | python >=3.11 | stack.md; code in plugin/cli/src/specone/workflow.py:1344 |
 | `context.changed_files`, `tools.not_feature_file` (fix D0051) | this repo | code in plugin/cli/src/specone/context.py:896, plugin/cli/src/specone/tools.py:245 |
 
 ## New dependencies
@@ -292,11 +292,11 @@ None.
 | CLI-WORKFLOW-AC06 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC06_waiting_for_order` | integration |
 | CLI-WORKFLOW-AC06 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC06_no_specs_empty_list` | integration |
 | CLI-WORKFLOW-AC02 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC02_quick_counts_branch_files` | integration |
-| CLI-WORKFLOW-AC02 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC02_lane_change_in_history` | integration |
-| CLI-WORKFLOW-AC03 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC03_done_needs_test_command` | integration |
+| CLI-WORKFLOW-AC02 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC02_lane_changes_recorded_in_history` | integration |
+| CLI-WORKFLOW-AC03 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC03_done_refused_without_a_test_command` | integration |
 | CLI-WORKFLOW-AC03 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC03_dirty_verify_run_does_not_count` | integration |
-| CLI-WORKFLOW-AC03 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC03_done_refused_with_uncommitted_feature_files` | integration |
-| CLI-WORKFLOW-AC03 | `tests/test_findings.py` | `test_CLI_WORKFLOW_AC03_dirty_end_review_lens_not_counted` | integration |
+| CLI-WORKFLOW-AC03 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC03_done_refused_while_feature_files_uncommitted` | integration |
+| CLI-WORKFLOW-AC03 | `tests/test_findings.py` | `test_CLI_WORKFLOW_AC03_dirty_end_review_lens_does_not_count` | integration |
 | CLI-WORKFLOW-AC04 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC04_not_started_never_matches` | integration |
 
 Edge and failure cases covered beyond the ACs' main path:
