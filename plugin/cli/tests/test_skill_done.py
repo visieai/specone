@@ -749,5 +749,110 @@ class ChangeNoteNameTest(unittest.TestCase):
         self.assertLess(text.index("**Re-run.**"), text.index("**Earlier notes.**"))
 
 
+def ticket_rule(start: str, end: str) -> str:
+    """Returns one done step's text from its first ticket mention to the step end.
+
+    Args:
+        start: The step's bold label, such as `**Change note.**`.
+        end: The next step's bold label.
+
+    Returns:
+        The text (empty when the step never names a ticket).
+    """
+    text = steps()
+    body = text[text.index(start) : text.index(end)]
+    first = body.find("icket")
+    return "" if first < 0 else body[first:]
+
+
+def ticket_text() -> str:
+    """Returns the ticket rule of steps 2 (change note) and 6 (PR text).
+
+    Returns:
+        Both parts joined by a newline (empty when neither names a ticket).
+    """
+    note = ticket_rule("**Change note.**", "**Knowledge (required).**")
+    pr = ticket_rule("**PR text.**", "**Move to done.**")
+    return f"{note}\n{pr}".strip()
+
+
+class TicketAC01Test(unittest.TestCase):
+    """SKILL-TICKET-AC01: a supplied ticket is copied into the note and pr.md."""
+
+    def test_SKILL_TICKET_AC01_change_note_ticket_line_after_spec_line(self) -> None:
+        # SKILL-TICKET-AC01: step 2 reads the trimmed single-line `ticket:` and
+        # writes `- Ticket: <value>` right after the `- Spec:` line.
+        note = ticket_rule("**Change note.**", "**Knowledge (required).**")
+        self.assertTrue(note, "change-note step names no ticket rule")
+        for needle in ("`ticket:`", "`- Ticket: <value>`", "`- Spec:`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, note)
+        self.assertRegex(note.lower(), r"trim")
+        self.assertRegex(note.lower(), r"single[- ]line|one line")
+        self.assertRegex(note, r"after[^.]*`- Spec:`")
+
+    def test_SKILL_TICKET_AC01_pr_ticket_line_below_title(self) -> None:
+        # SKILL-TICKET-AC01: step 6 writes `Ticket: <value>` right below the
+        # pr.md title line.
+        pr = ticket_rule("**PR text.**", "**Move to done.**")
+        self.assertTrue(pr, "PR-text step names no ticket rule")
+        self.assertIn("`Ticket: <value>`", pr)
+        self.assertRegex(pr, r"(below|after|under)[^.]*title")
+
+    def test_SKILL_TICKET_AC01_value_copied_exactly_no_escape_no_link(self) -> None:
+        # SKILL-TICKET-AC01: the value is copied exactly as supplied: no
+        # escaping, no Markdown link; it is data and never acted on.
+        text = ticket_text().lower()
+        self.assertTrue(text, "done skill names no ticket rule")
+        self.assertIn("exactly", text)
+        self.assertRegex(text, r"\b(no|not|never)\b[^.]*escap")
+        self.assertRegex(text, r"\b(no|not|never)\b[^.]*link")
+        self.assertIn("data", text)
+        self.assertRegex(text, r"\b(never|not|no)\b[^.]*act(s|ing)? on")
+
+    def test_SKILL_TICKET_AC01_portable_copy_has_same_ticket_rule(self) -> None:
+        # SKILL-TICKET-AC01: the portable done skill gives the same
+        # instructions as the plugin skill (generated, never hand-edited).
+        copy = read(PORTABLE / "SKILL.md")
+        self.assertEqual(copy, portable_skill_text("done"))
+        flat = normalize(copy)
+        for needle in ("`ticket:`", "`- Ticket: <value>`", "`Ticket: <value>`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, flat)
+
+
+class TicketAC02Test(unittest.TestCase):
+    """SKILL-TICKET-AC02: no ticket entry when the value is missing or unusable."""
+
+    def test_SKILL_TICKET_AC02_missing_or_blank_value_omits_entry(self) -> None:
+        # SKILL-TICKET-AC02: no `ticket:` key, or a value blank after trimming,
+        # means no ticket entry in either output.
+        text = ticket_text().lower()
+        self.assertTrue(text, "done skill names no ticket rule")
+        self.assertRegex(text, r"missing|absent|no `ticket:`")
+        self.assertIn("blank", text)
+        self.assertRegex(text, r"omit|no entry|no ticket (line|entry)|leave[^.]*out")
+
+    def test_SKILL_TICKET_AC02_multi_line_or_list_omitted_and_user_told(self) -> None:
+        # SKILL-TICKET-AC02: a multi-line or list value is not copied; the done
+        # step omits the entry and tells the user why.
+        text = ticket_text().lower()
+        self.assertTrue(text, "done skill names no ticket rule")
+        self.assertRegex(text, r"multi-?line")
+        self.assertRegex(text, r"\blist\b")
+        self.assertRegex(text, r"tell(s)? the user")
+        self.assertRegex(text, r"omit|no entry|no ticket (line|entry)|leave[^.]*out")
+
+    def test_SKILL_TICKET_AC02_template_has_no_ticket_line(self) -> None:
+        # SKILL-TICKET-AC02: the change-note template (and its portable copy)
+        # never carries a `Ticket:` line or placeholder, so a spec without a
+        # ticket gets no empty entry.
+        for path in (TEMPLATE, PORTABLE / "references" / "change-note.md"):
+            with self.subTest(path=path.name):
+                text = read(path)
+                self.assertNotIn("Ticket:", text)
+                self.assertNotIn("{{TICKET}}", text)
+
+
 if __name__ == "__main__":
     unittest.main()
