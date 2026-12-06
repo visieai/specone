@@ -388,7 +388,7 @@ def register(subparsers: Subparsers) -> None:
         subparsers: The top-level subparsers object.
     """
     parser = add_command(subparsers, "approve", "approve a spec's acceptance criteria")
-    parser.add_argument("id", help="spec ID or folder name")
+    parser.add_argument("id", metavar="ID", help="spec ID or folder name")
     parser.add_argument("--by", help='who approves (example: --by "Your Name")')
     parser.add_argument(
         "--note", default="", help="history note (default: approved; `-` reads stdin)"

@@ -438,7 +438,7 @@ def register(subparsers: Subparsers) -> None:
     record = actions.add_parser(
         "record", parents=[global_flags()], help="record the knowledge update of a spec"
     )
-    record.add_argument("id", help="spec ID or folder name")
+    record.add_argument("id", metavar="ID", help="spec ID or folder name")
     record.add_argument("--summary", help="what was added to the knowledge (`-` reads stdin)")
     record.add_argument(
         "--nothing-new", action="store_true", help="nothing new was learned (needs --reason)"
