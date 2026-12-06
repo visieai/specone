@@ -23,9 +23,10 @@ findings), and that needs recorded checkpoints, not visible steps.
 - Build absorbs plan (*only with 2+ code tasks) and verify: the loop ends
   with the app's `check` command (what CI runs) and
   `validate --require-tests`.
-- Ship absorbs review, spec sync and done: one review of the final diff
-  (one reviewer for both lenses on a small change), fixes through red/green,
-  then `specone pr` writes the PR text (item 6).
+- Ship absorbs review, spec sync and done: one review of the final diff by
+  two reviewers, spec compliance and security (security always stays its
+  own reviewer: it found F3), fixes through red/green and a re-review of
+  the fix diff only, then `specone pr` writes the PR text (item 6).
 - The CLI states (`planned`, `reviewing`, `verifying`) and guards stay as
   internal checkpoints: no approved state-machine AC changes; skills and
   docs change.
@@ -64,7 +65,7 @@ by hand.
 4. **Review once, on the final diff.**
    - Run task reviews only with 3 or more code tasks (today: 2).
    - After fix mode, re-review only the fix diff (`base` = last review),
-     with one reviewer that covers both lenses.
+     still with both lenses.
    - "Review at HEAD" ignores commits that touch only `specs/<id>/` and
      `.specone/` (state, metrics, change note), so recording progress never
      forces a re-review.
@@ -85,6 +86,15 @@ by hand.
    tokens too, and set budgets to check against: quick lane 60k, full lane
    150k for up to 3 ACs. A build over budget is reported, not blocked.
    Change: CLI-METRICS.
+
+## Acceptance gate (decide by measurement, not by this estimate)
+
+The evidence is one feature. Before the lean flow replaces the current one:
+run the existing A/B tasks (hidden tests; `docs/research/ab-v05-2026-12-05.md`
+method) on v0.8 and on the lean branch, both sides, 1 run each. Adopt only
+if the hidden-test pass rate, regressions and real findings are no worse
+and tokens and time go down. Otherwise keep v0.8's flow for the failing
+part.
 
 ## Order (smallest risk first)
 
