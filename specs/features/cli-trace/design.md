@@ -59,6 +59,10 @@ Rejected: parsing test frameworks (non-goal); matching only known AC IDs
 - **Errors and limits:** no file is opened unless it is a test file that is
   not secret; `MAX_TEST_FILE_BYTES = 1024 * 1024`; read errors never crash.
 
+### Fix 2026-12-06 (D0051, project review A3)
+
+In `scan_tests`, before `is_test_file`, skip any path under `specs_dir` or ending in `.md`: it never counts as a test, even when a spec `tests` glob matches it. While scanning, record each spec `tests` pattern that matched at least one file but only excluded ones; `_trace_check` reports each as an error (`tests_glob_not_tests`, with spec ID and file), so `specone validate` fails on it. Rejected: filtering inside `_test_globs` (the default globs need the same filter, and validate needs per-pattern results).
+
 ## Files to change
 
 | File | Change | ACs |
@@ -102,7 +106,17 @@ None.
 
 - [x] 4.1 Write failing tests: `specone trace --json` and `specone trace LOGIN --json` list per AC the tests (file, line) and per spec `tested`/`total`; output satisfies `trace-1.schema.json`; unknown ID → exit 1 with `specone.error/1` (covers: CLI-TRACE-AC04, CLI-CORE-AC03)
 - [x] 4.2 Implement `register`, `run` and the text report (covers: CLI-TRACE-AC04)
-- [ ] 4.3 Run `make check` (covers: CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04)
+- [x] 4.3 Run `make check` (covers: CLI-TRACE-AC01, CLI-TRACE-AC02, CLI-TRACE-AC03, CLI-TRACE-AC04) (done; `make check` has passed in CI since)
+
+
+### Phase 5 (existing AC05)
+
+- [x] 5.0 Existing tests in `test_trace.py` cover CLI-TRACE-AC05 (covers: CLI-TRACE-AC05)
+
+### Phase 6 (fix 2026-12-06, D0051 A3)
+
+- [ ] 6.1 Write failing tests for CLI-TRACE-AC01: a `.md` file and a file under `specs_dir` that match a spec `tests` glob (and a default glob, e.g. `specs/x/test_a.py`) are not scanned and their mentions do not count; `main(["validate"])` reports an error and exits 1 for a `tests` glob that matches only such files, and no error for a glob that also matches a real test (covers: CLI-TRACE-AC01)
+- [ ] 6.2 Implement the exclusion in `scan_tests`, the excluded-only pattern record in `Scan`, and the error in `_trace_check` (covers: CLI-TRACE-AC01; reuse: `relative` (plugin/cli/src/specone/spec.py:172), `Project.specs_dir` (plugin/cli/src/specone/project.py:35), `entry_glob`/`compile_glob` as in `_test_globs` (plugin/cli/src/specone/trace.py:440), `Issue` in `_trace_check` (plugin/cli/src/specone/trace.py:541))
 
 ## Risks
 

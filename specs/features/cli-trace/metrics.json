@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CLI-TRACE",
+  "entries": [
+    {
+      "kind": "tokens",
+      "value": 35503,
+      "step": "plan",
+      "at": "2026-12-06T15:13:01Z"
+    }
+  ],
+  "summary": null
+}
