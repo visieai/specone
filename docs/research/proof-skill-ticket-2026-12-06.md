@@ -1,0 +1,60 @@
+# 1.0 proof: SKILL-TICKET built with specone (2026-12-06)
+
+A small real feature in specone itself, built with specone v0.8.0 from the
+repo (`plugin/cli/bin/specone`, `plugin/skills/*`), full lane, on branch
+`feat/skill-ticket` (`2ebf2f5..cd519d4`, not pushed).
+
+## Result
+
+- State: `done`. 2 ACs, both tested (AC coverage 1.0). No forced moves.
+- Red/green: red 08:15Z, green 08:20Z; review-fix red 09:47Z, green 09:52Z;
+  verify `make test` (981 tests) exit 0. `make check` passed.
+- Review: 3 minor findings (task 1, spec-compliance 1, security 1). F1/F2
+  fixed (one rework loop); F3 accepted by the owner, guard proposed in
+  `docs/proposals/2026-12-06-ticket-markup-guard.md`.
+- Spec review: 6 findings applied; AC01 split into AC01 + AC02.
+
+## Cost
+
+- Time: approval 08:11Z to done 10:05Z (1 h 54 min), including owner waits
+  and a reviewer re-run. Spec drafting before this session is not counted.
+- Tokens: 332,108 subagent tokens recorded (`metrics.json`); the
+  orchestrating session's own tokens are not recorded.
+- Owner questions: 3 recorded (value format, display, approval), plus 2
+  review decisions (re-approve after split; F3).
+
+## Friction (each is a candidate fix)
+
+1. **Installed plugin was 0.4.0** while the repo is 0.8.0; the loaded skill
+   used `po_review`. Worked around by following the repo's skills and CLI.
+2. **Spec app `plugin` is not in `[[apps]]`** (all 13 skill specs use it):
+   no app knowledge, no stack, no test command. Worked around with
+   `test: make test` in front matter and `--cmd` on red/green.
+3. **Stale local `main`** (upstream gone): `findings scope`, verify's spec
+   sync and `map --fill` used merge base `1334bb9`, pulling in ~130 v0.8
+   files. `map --fill` wrote them into `code:`/`tests:`; reverted by hand.
+   Worked around with `--base 8b53b85`.
+4. **Uncommitted owner files** enter the review diff and keep
+   `reuse` false; reviewers had to be told to ignore them.
+5. **Task-review guard vs skill text:** the skill says per-task review only
+   with 2+ code tasks; the guard counted 1.3 + 1.4 (a `make skills` task).
+   One commit with two tasks needed two `Task:` trailers.
+6. **`task_reviews` lost on later lens records:** the guard reads only the
+   last review (`findings.py:670-673`), so recording spec-compliance or
+   security after the task lens hides the task reviews. Recording order
+   matters.
+7. **Done guard needs review and verify at HEAD**, but the skill commits
+   along the way; any commit after review (even state-only) forces a
+   re-review. Committing the done files before the move also breaks it.
+8. **Concurrent session in the same repo** added test lines between my
+   snapshot and commit; one line was committed by mistake and removed
+   (`7358b43`).
+9. The live eval for the done skill was skipped by design (lean testing);
+   the contract tests check the skill text, not a real done run.
+
+## Common knowledge proposal (not written)
+
+- When a rule describes a group of inputs with one example ("non-scalar,
+  such as a list"), list every member in the instruction and the tests
+  (list and mapping): review findings F1/F2 found a missed mapping value.
+  Source: `plugin/skills/done/SKILL.md:102`.
