@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.9.0 (2026-12-06; PR #33 merged as 449769a, tag and GitHub Release published, `dist` rebuilt).** v0.8.0: `feat/<id-lower>` and
+**Current release: v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
@@ -39,10 +39,9 @@ decision).
   VERIFY-CHECK done (D0050 item 5: one `check` command for verify and done;
   3/3 ACs, 1 forced no-behavior verify fix, about 46 min, 583k subagent
   tokens); eval setup fixes. `make check` passes. Released as v0.9.0.
-- **Group A (D0051) in progress, local branches `docs/project-review` ->
-  `fix/cli-trace` -> `fix/cli-workflow` (not pushed; rebase on `main` before
-  the PR):** CLI-TRACE (A3) and CLI-WORKFLOW (A2, A6, A9, A10) are done;
-  CLI-WORKFLOW's verify ran on a clean tree. Next: A5, A1, A4, A7, A8, B1,
+- **Group A (D0051):** CLI-TRACE (A3) and CLI-WORKFLOW (A2, A6, A9, A10)
+  are done and released in v0.10.0 (PR #34); CLI-WORKFLOW's verify ran on a
+  clean tree. Next: A5, A1, A4, A7, A8, B1,
   A11, each its own spec with owner AC approval.
 - **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-1.0-plan.md`
   (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario

@@ -10,6 +10,48 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-07
+
+Proof integrity, part 1 (D0051): five ways a spec could reach done without
+real proof are closed.
+
+### Changed (may need a step when you upgrade)
+
+- **Done needs a clean tree.** Done is refused while feature files have
+  uncommitted changes (`done_uncommitted`), and verify runs and end reviews
+  recorded with uncommitted feature files no longer count. Changes hidden by
+  git's skip-worktree or assume-unchanged flags count when the content
+  differs from HEAD; a git state that cannot be read counts as dirty. The
+  spec's own folder and `.specone/**` never count. **Upgrade:** commit your
+  work before the done step; re-run verify and review on the committed code
+  (CLI-WORKFLOW-AC03).
+- **Done needs a test command.** Done is refused when no spec `test`, app
+  `test` or app `check` is configured (`done_test_missing`). **Upgrade:**
+  set `test` or `check` for each app in `.specone/config.toml`
+  (CLI-WORKFLOW-AC03).
+- **Quick lane counts real files.** `specone lane <id> quick` counts the
+  larger of `--estimated-files` and the files the spec's own branch already
+  changed; lane changes are recorded in the history (CLI-WORKFLOW-AC02).
+
+### Fixed
+
+- Markdown files and files in a spec's own folder (or under the specs
+  folder) no longer count as tests; `specone validate` reports a `tests`
+  glob that matches only such files (`tests_glob_not_tests`, CLI-TRACE-AC01).
+- A test command that could not start (exit 126, 127 or 9009, or shell
+  output such as `command not found` in bash, dash or Windows cmd wording)
+  never counts as red, green or verify (CLI-WORKFLOW-AC04).
+- Recording an end-review lens keeps `last_review.task_reviews`
+  (CLI-FINDINGS-AC05).
+
+### Docs
+
+- README and guide describe `check` and `ticket:`; the AI tools table
+  marks Claude Code as tested and the others as compatible, unverified
+  (D0052).
+- The full project review, D0051 (proof integrity) and the 1.0 plan with
+  its gates (D0052).
+
 ## [0.9.0] - 2026-12-06
 
 The 1.0 proof built with specone itself, and the first lean-flow step:
