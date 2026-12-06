@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-WORKFLOW",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -160,6 +160,21 @@
       "output_tail": "eaning up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 69.991s\n\nOK\ncd review && /Users/mamun/coding_agent/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  283     14     36      0    96%   532, 541-543, 558-563, 598-599, 613-614\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     139      5     20      4    94%   197->201, 214, 225, 287-288, 290\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             117      4     30      3    95%   75->78, 106, 194-195, 197\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4871    192   1294    108    95%\n\n15 files skipped due to complete coverage.\n",
       "move_index": 12,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_workflow tests.test_findings -q",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4c42c63a3eeba2f5804982be894063d8f0bdca8b",
+      "dirty": true,
+      "duration_s": 23.656,
+      "started_at": "2026-12-06T17:15:36Z",
+      "output_tail": "ugin/cli/tests/test_workflow.py\", line 640, in test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        payload[\"exceeded\"],\n        ^^^^^^^^^^^^^^^^^^^^\n        [{\"limit\": \"quick.max_files\", \"max\": 3, \"actual\": 4}],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [{'limit': 'quick.max_files', 'max': 3, 'actual': 5}] != [{'limit': 'quick.max_files', 'max': 3, 'actual': 4}]\n\nFirst differing element 0:\n{'limit': 'quick.max_files', 'max': 3, 'actual': 5}\n{'limit': 'quick.max_files', 'max': 3, 'actual': 4}\n\n- [{'actual': 5, 'limit': 'quick.max_files', 'max': 3}]\n?             ^\n\n+ [{'actual': 4, 'limit': 'quick.max_files', 'max': 3}]\n?             ^\n\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts (tests.test_workflow.LaneAC02Test.test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts) (branch='specone/other', extra=[])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 633, in test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.lane/1', 'ok': False, 'id': 'DEMO', 'lane': 'full', 'previous_lane': 'full', 'changed_acs': ['DEMO-AC01'], 'exceeded': [{'limit': 'quick.max_files', 'max': 3, 'actual': 5}], 'refusals': [], 'moved_to': None, 'state': 'draft', 'exceeded_size': [], 'check': False, 'limits': []}\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts (tests.test_workflow.LaneAC02Test.test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts) (branch='specone/other', extra=['--estimated-files', '2'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 633, in test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.lane/1', 'ok': False, 'id': 'DEMO', 'lane': 'full', 'previous_lane': 'full', 'changed_acs': ['DEMO-AC01'], 'exceeded': [{'limit': 'quick.max_files', 'max': 3, 'actual': 5}], 'refusals': [], 'moved_to': None, 'state': 'draft', 'exceeded_size': [], 'check': False, 'limits': []}\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts (tests.test_workflow.LaneAC02Test.test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts) (branch='specone/other', extra='--estimated-files 4')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 640, in test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        payload[\"exceeded\"],\n        ^^^^^^^^^^^^^^^^^^^^\n        [{\"limit\": \"quick.max_files\", \"max\": 3, \"actual\": 4}],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [{'limit': 'quick.max_files', 'max': 3, 'actual': 5}] != [{'limit': 'quick.max_files', 'max': 3, 'actual': 4}]\n\nFirst differing element 0:\n{'limit': 'quick.max_files', 'max': 3, 'actual': 5}\n{'limit': 'quick.max_files', 'max': 3, 'actual': 4}\n\n- [{'actual': 5, 'limit': 'quick.max_files', 'max': 3}]\n?             ^\n\n+ [{'actual': 4, 'limit': 'quick.max_files', 'max': 3}]\n?             ^\n\n\n----------------------------------------------------------------------\nRan 165 tests in 23.488s\n\nFAILED (failures=12)\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -269,6 +284,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-06T17:14:25Z",
+      "by": "specone",
+      "note": "spec sync: CLI-WORKFLOW-AC02 quick-lane file count uses the checked-out branch, not the spec's branch (owner: change the code)",
+      "rework": true,
       "forced": false
     }
   ],

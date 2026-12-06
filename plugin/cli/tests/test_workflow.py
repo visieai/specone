@@ -542,13 +542,15 @@ class LaneAC02Test(WorkflowCase):
                         (last["from"], last["to"], last["note"]), (state, state, "lane full")
                     )
 
-    def branch_project(self, changed: int) -> Path:
-        """Builds a git project on `feat/demo` with source files changed since `main`.
+    def branch_project(self, changed: int, branch: str = "feat/demo") -> Path:
+        """Builds a git project on `branch` with source files changed since `main`.
 
         Call it inside `mock.patch.dict(os.environ, git_env(), clear=True)`.
 
         Args:
             changed: How many source files to add on the branch.
+            branch: The branch to work on; on `main` the files stay
+                uncommitted (untracked), since committed ones would not differ.
 
         Returns:
             The project root; DEMO is a one-AC, one-app draft in the full lane.
@@ -560,11 +562,13 @@ class LaneAC02Test(WorkflowCase):
         git(root, "init", "-q", "-b", "main")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "base")
-        git(root, "checkout", "-q", "-b", "feat/demo")
+        if branch != "main":
+            git(root, "checkout", "-q", "-b", branch)
         for num in range(changed):
             (root / f"src{num}.py").write_text("x = 1\n", encoding="utf-8")
-        git(root, "add", "-A")
-        git(root, "commit", "-q", "-m", "work")
+        if branch != "main":
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "work")
         return root
 
     def test_CLI_WORKFLOW_AC02_quick_counts_branch_files(self) -> None:
@@ -594,6 +598,49 @@ class LaneAC02Test(WorkflowCase):
             code, payload = self.cli(root, "lane", SPEC, "quick", "--estimated-files", "1")
             self.assertEqual(code, 0, payload)
             self.assertEqual(read_state(root, SPEC)["lane"], "quick")
+
+    def test_CLI_WORKFLOW_AC02_quick_counts_own_branch_names(self) -> None:
+        # CLI-WORKFLOW-AC02 (spec-sync): the spec's own branch is `feat/<id>`,
+        # `fix/<id>` or the older `specone/<id>` (as CLI-WORKFLOW-AC09 names it);
+        # on each, the files the branch changed count against quick.max_files.
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            for branch in ("feat/demo", "fix/demo", "specone/demo"):
+                with self.subTest(branch=branch):
+                    root = self.branch_project(4, branch)
+                    code, payload = self.cli(root, "lane", SPEC, "quick", "--estimated-files", "1")
+                    self.assertEqual(code, 1, payload)
+                    self.assertEqual(
+                        payload["exceeded"],
+                        [{"limit": "quick.max_files", "max": 3, "actual": 4}],
+                    )
+                    self.assertEqual(read_state(root, SPEC)["lane"], "full")
+
+    def test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts(self) -> None:
+        # CLI-WORKFLOW-AC02 (spec-sync): only "the spec's branch" counts. On
+        # `main` or another spec's branch, its changed files are not this
+        # spec's, so only --estimated-files is checked; with no estimate the
+        # file limit is not checked.
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            for branch in ("main", "feat/other", "fix/other", "specone/other"):
+                for extra in ([], ["--estimated-files", "2"]):
+                    with self.subTest(branch=branch, extra=extra):
+                        root = self.branch_project(5, branch)
+                        code, payload = self.cli(root, "lane", SPEC, "quick", *extra)
+                        self.assertEqual(code, 0, payload)
+                        self.assertNotIn("exceeded", payload)
+                        self.assertEqual(read_state(root, SPEC)["lane"], "quick")
+                with self.subTest(branch=branch, extra="--estimated-files 4"):
+                    root = self.branch_project(5, branch)
+                    code, payload = self.cli(root, "lane", SPEC, "quick", "--estimated-files", "4")
+                    self.assertEqual(code, 1, payload)
+                    self.assertEqual(
+                        payload["exceeded"],
+                        [{"limit": "quick.max_files", "max": 3, "actual": 4}],
+                    )
 
     def test_CLI_WORKFLOW_AC02_outside_git_only_estimate_counts(self) -> None:
         # CLI-WORKFLOW-AC02 (D0051 A9): outside git the branch count is unknown,
