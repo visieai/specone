@@ -10,6 +10,12 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Docs
+
+- OpenAI Codex and GitHub Copilot are marked **verified**: the whole flow,
+  from idea to done, was run in both. The README defines the two labels,
+  verified and compatible; the other tools stay compatible.
+
 ## [0.10.0] - 2026-12-07
 
 Proof integrity, part 1 (D0051): five ways a spec could reach done without

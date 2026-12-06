@@ -135,26 +135,26 @@ skills.
 
 ## Supported AI tools
 
-Claude Code is tested end to end. The other tools get the same skills and
-rules and are compatible, but their agent flow is not yet verified end to
-end (D0052).
+Every tool gets the same skills and rules. **Verified** means the whole
+flow, from idea to done, was run in that tool (Claude Code also in
+automated evals). **Compatible** means the skills install there, but the
+full flow has not been run there yet (D0052).
 
 | Tool | Setup | How to start | Status |
 |---|---|---|---|
-| Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | tested |
-| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | compatible, unverified |
-| Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible, unverified |
-| Gemini CLI, Antigravity | `--tools gemini` or `--tools antigravity` | skill `specone-spec` | compatible, unverified |
-| GitHub Copilot | `--tools copilot` | skill `specone-spec` | compatible, unverified |
-| Windsurf | `--tools windsurf` | skill `specone-spec` | compatible, unverified |
-| Cline | `--tools cline` | skill `specone-spec` | compatible, unverified |
-| OpenCode | `--tools opencode` | skill `specone-spec` | compatible, unverified |
-| Zed | `--tools zed` | skill `specone-spec` | compatible, unverified |
-| Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible, unverified |
+| Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | verified |
+| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | verified |
+| GitHub Copilot | `--tools copilot` | skill `specone-spec` | verified |
+| Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible |
+| Gemini CLI, Antigravity | `--tools gemini` or `--tools antigravity` | skill `specone-spec` | compatible |
+| Windsurf | `--tools windsurf` | skill `specone-spec` | compatible |
+| Cline | `--tools cline` | skill `specone-spec` | compatible |
+| OpenCode | `--tools opencode` | skill `specone-spec` | compatible |
+| Zed | `--tools zed` | skill `specone-spec` | compatible |
+| Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible |
 
 Several at once: `specone init --tools codex,cursor`. With the plugin,
-leave `claude` out, or each skill shows twice. Every tool gets the same
-skills and rules. Per-tool details: [docs/install.md](docs/install.md).
+leave `claude` out, or each skill shows twice. Per-tool details: [docs/install.md](docs/install.md).
 
 ## How specone fits with other spec tools
 

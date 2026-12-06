@@ -40,7 +40,7 @@ but may still change in any minor release.
 | Commands `/specone:spec`, `/specone:fix`, `/specone:status`, `/specone:help`, `/specone:init`, `/specone:security` and their portable skills | stable | v0.10.0 |
 | The done guard's refusal codes (`done_*`) | stable | v0.10.0 |
 | The review Action (inputs, outputs, publishing) | beta | |
-| AI tools other than Claude Code (compatible, unverified, D0052) | beta | |
+| AI tools other than Claude Code (OpenAI Codex and GitHub Copilot verified, the others compatible; D0052) | beta | |
 | Spec Kit and Superpowers integration (`specone adopt`, host plans) | beta | |
 | Lean-flow behaviour (D0050: lanes, review rules, `specone pr` when built) | beta | |
 

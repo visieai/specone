@@ -131,10 +131,10 @@ without `--tools` checks those skills again.
 | Tool | `--tools` name | Skills folder | How to start (when lost: `help`) | Support |
 |---|---|---|---|---|
 | Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` |
-| OpenAI Codex | `codex` | `.agents/skills/` | ask for the skill `specone-spec` | skills + `AGENTS.md` |
+| OpenAI Codex | `codex` | `.agents/skills/` | ask for the skill `specone-spec` | skills + `AGENTS.md`; verified |
 | Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` |
 | Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) |
-| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` |
+| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md`; verified |
 | Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` |
 | Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills |
 | OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills |
