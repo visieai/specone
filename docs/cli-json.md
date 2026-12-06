@@ -46,7 +46,7 @@ spec that adds a command adds its schema file and its row here.
 | `specone.state-list/1` | `specone state list` | [state-list-1.schema.json](schemas/state-list-1.schema.json) |
 | `specone.move/1` | `specone state set <id> <state> [--question Q] [--force --note N]` (leaving `blocked` needs `--note`; a move to `spec_review` keeps the cleared approval's `ac_hashes` as `previous_ac_hashes` in the state file) | [move-1.schema.json](schemas/move-1.schema.json) |
 | `specone.approve/1` | `specone approve <id> --by NAME [--note TEXT]` (`approval.git` = `{name, email}` from git config; renames `review-request.md` to `review-request.done.md`) | [approve-1.schema.json](schemas/approve-1.schema.json) |
-| `specone.findings/1` | `specone findings add <id> --lens L [--task N]` (with `--task`, a per-task review: new findings get `task`, only findings of the same lens and task are marked fixed, and `last_review` is kept, with the task's commit added to `last_review.task_reviews` in git, CLI-FINDINGS-AC05) / `specone findings waive <id> <F>` / `specone findings accept <id> <F>... --by NAME` (`accept`: status `accepted` with `acceptance {by, at}` and a SARIF suppression; a blocker, an unknown, fixed, waived or accepted finding is refused and nothing changes; `accepted` lists the IDs of this call; `add` also stores `last_review {commit, spec_sha256, at, lenses}` (`lenses`: each lens's last commit, since 2026-12-02) in `review.sarif` `runs[0].properties`, kept by `waive` and `accept`) | [findings-1.schema.json](schemas/findings-1.schema.json) |
+| `specone.findings/1` | `specone findings add <id> --lens L [--task N]` (with `--task`, a per-task review: new findings get `task`, only findings of the same lens and task are marked fixed, and `last_review` is kept, with the task's commit added to `last_review.task_reviews` in git, CLI-FINDINGS-AC05) / `specone findings waive <id> <F>` / `specone findings accept <id> <F>... --by NAME` (`accept`: status `accepted` with `acceptance {by, at}` and a SARIF suppression; a blocker, an unknown, fixed, waived or accepted finding is refused and nothing changes; `accepted` lists the IDs of this call; `add` also stores `last_review {commit, spec_sha256, at, lenses, dirty_lenses}` (`lenses`: each lens's last commit, since 2026-12-02; `dirty_lenses`: the lenses whose last end review ran with uncommitted feature files, since 2026-12-06, D0051 A2) in `review.sarif` `runs[0].properties`, kept by `waive` and `accept`) | [findings-1.schema.json](schemas/findings-1.schema.json) |
 | `specone.findings-scope/1` | `specone findings scope <id> [--base REF]` (what a review covers; with `--task N` (CLI-FINDINGS-AC05, since 2026-12-02) only plan task N: `base` is the parent of its oldest commit (subject scope `(<id>)` and a `Task: N` line), `end` its newest commit, `base_from` `task:N`, the diff file `.specone/state/<id>.task-N.review.diff`, `reuse` false, and no such commit exits 1; `task` and `end` (= `head` without `--task`) are always in the output; otherwise `base` from, in order, `--base` (`option`), the last review, `merge_base:main`/`master` on the spec's branch (`feat/`, `fix/` or older `specone/<id-lower>`), then the first red run whose result matched (`first_red_run`; a run with `matched` false or exit 127 is skipped), else null (order changed 2026-12-01, SKILL-REVIEW Constraints); `changed_files` without `review.sarif` and the files `specone init` writes (`.specone/**`, `AGENTS.md`, placed `specone-*` skills); `secret_files` never diffed; `diff_file` `.specone/state/<id>.review.diff` or null; `reuse` when a last review exists, nothing changed and the spec hash is the same; `open_findings`; outside git exit 1 "review needs a git repository") | [findings-scope-1.schema.json](schemas/findings-scope-1.schema.json) |
 | `specone.knowledge/1` | `specone knowledge record <id> --summary TEXT \| --nothing-new --reason TEXT [--by NAME]` (writes `knowledge {at, by, summary, nothing_new, reason, move_index}` to the state file; `done` is refused with `knowledge_missing` until it is recorded since the spec last entered `verifying`, or while a knowledge line cites a missing source; the record itself is refused with exit 1 while a source is missing; secret values are masked, CLI-KNOWLEDGE-AC02, AC03) | [knowledge-1.schema.json](schemas/knowledge-1.schema.json) |
 | `specone.new/1` | `specone new <ID> --title T [--app A] [--owner O]` | [new-1.schema.json](schemas/new-1.schema.json) |
@@ -417,24 +417,31 @@ forceable. Codes: `not_allowed` (the transition table), `use_approve`,
 (CLI-APPROVE), `open_blockers`, `review_missing`, `open_majors` and
 `task_review_missing` (CLI-FINDINGS), `knowledge_missing` and
 `plan_unchecked` (CLI-KNOWLEDGE), `plan_missing`, `red_green_missing`,
-`done_validate`, `done_verify_missing`, `done_review_missing` and
-`lane_too_late` (CLI-WORKFLOW). Only `plan_missing`, `plan_unchecked`,
+`done_validate`, `done_test_missing`, `done_verify_missing`,
+`done_review_missing`, `done_uncommitted` and `lane_too_late`
+(CLI-WORKFLOW). Only `plan_missing`, `plan_unchecked`,
 `red_green_missing`, `task_review_missing`, `done_validate`,
-`done_verify_missing`, `done_review_missing`, `open_majors` and
-`knowledge_missing` are forceable.
+`done_test_missing`, `done_verify_missing`, `done_review_missing`,
+`done_uncommitted`, `open_majors` and `knowledge_missing` are forceable.
 
 The done guard (CLI-WORKFLOW-AC03) names each missing item:
 `done_validate` (errors of `validate --require-tests` for the spec),
+`done_test_missing` (D0051 A6: no spec `test`, app `test` or app `check`;
+then `done_verify_missing` is not added),
 `done_verify_missing` (since the spec last entered `verifying`: no matched
 `verify` run of the test command at HEAD, with a configured `[[apps]].test`
 only a run of that command counts; no matched run of a configured `lint` or
 `typecheck`; or the last run of some command failed; when the app sets
 `check` (VERIFY-CHECK-AC03), instead: no matched `verify` run of `check` at
 HEAD, or the last run of `check` or of the spec's own `test` failed; other
-verify runs are ignored and the hint names `--cmd "<check>"`) and
-`done_review_missing` (no `last_review` in `review.sarif`, one at another
+verify runs are ignored and the hint names `--cmd "<check>"`; runs with
+`dirty` true, recorded with uncommitted feature files, never count, D0051
+A2), `done_review_missing` (no `last_review` in `review.sarif`, one at another
 commit than HEAD, or the `spec-compliance` or `security` lens not recorded
-at HEAD in `last_review.lenses`; outside git both lenses recorded). A run or
+at HEAD in `last_review.lenses`, or listed in `last_review.dirty_lenses`;
+outside git both lenses recorded) and `done_uncommitted` (D0051 A2: feature
+files with uncommitted or untracked changes, outside `.specone/**`, caches,
+lock files and the spec's own folder; names up to 5, then "and N more"). A run or
 review counts as at HEAD when only runtime files (`.specone/**`, caches,
 `review.sarif`) changed since its commit and `spec.md` did not.
 The red/green guard (CLI-WORKFLOW-AC05): with a configured `test`, a red

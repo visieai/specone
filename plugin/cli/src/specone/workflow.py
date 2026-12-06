@@ -572,13 +572,19 @@ def _verify_commands(project: Project, spec: Spec) -> list[str]:
     return found
 
 
+NO_TEST_COMMAND = (
+    "no test command: set the spec's `test` or the app's `test` or `check` in .specone/config.toml"
+)
+
+
 def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]:
     """Lists what the verify step still misses since the spec last entered `verifying`.
 
     A passing `verify` run of a configured test command (the spec's or the
-    app's; any command when none is set), at HEAD or with only runtime files
+    app's; with none set, `NO_TEST_COMMAND` is the only problem), at HEAD or with only runtime files
     changed since; a passing run of the app's `lint` and `typecheck` when set;
     and the latest run of each command must have passed (AC03, recheck round 3).
+    Runs recorded with uncommitted feature files (`dirty` true) do not count.
     When the app sets `check`, see `_check_problems` (VERIFY-CHECK-AC03).
 
     Args:
@@ -596,11 +602,14 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
         if item.get("phase") == "verify"
         and isinstance(item.get("move_index"), int)
         and item["move_index"] >= start
+        and item.get("dirty") is not True  # D0051 A2: uncommitted feature files
     ]
     check = app_check(project, spec)
     if check is not None:
         return _check_problems(project, spec, runs, check)
     configured = configured_tests(project, spec)
+    if not configured:  # D0051 A6
+        return [NO_TEST_COMMAND]
     latest: dict[str, dict[str, Any]] = {}
     for item in runs:
         latest[str(item.get("command"))] = item
@@ -731,15 +740,17 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
         return False, "the last review is not at the current HEAD commit; run the review again"
     lenses = last.get("lenses")
     lenses = lenses if isinstance(lenses, dict) else {}
+    dirty = last.get("dirty_lenses")
+    dirty = dirty if isinstance(dirty, list) else []
     missing = [
         lens
         for lens in END_REVIEW_LENSES
-        if lens not in lenses or (head is not None and not current(lenses[lens]))
+        if lens not in lenses or lens in dirty or (head is not None and not current(lenses[lens]))
     ]
     if missing:
         return False, (
             f"the {' and '.join(missing)} review is not recorded at the current HEAD "
-            "commit; the end review runs both lenses"
+            "commit with no uncommitted feature files; the end review runs both lenses"
         )
     return True, ""
 
@@ -820,8 +831,10 @@ def _done_guard(move: Move) -> list[Refusal]:
         move: The requested move.
 
     Returns:
-        Forceable `done_validate`, `done_verify_missing` and
-        `done_review_missing` refusals, or nothing.
+        Forceable `done_validate`, `done_test_missing` (no test command, D0051
+        A6; then no `done_verify_missing`), `done_verify_missing`,
+        `done_review_missing` and `done_uncommitted` (D0051 A2) refusals, or
+        nothing.
     """
     if move.to != "done":
         return []
@@ -839,7 +852,9 @@ def _done_guard(move: Move) -> list[Refusal]:
             Refusal("done_validate", f"{len(errors)} validation error(s): {codes}", True)
         )
     problems = verify_problems(move.project, move.spec, move.state)
-    if problems:
+    if problems == [NO_TEST_COMMAND]:
+        refusals.append(Refusal("done_test_missing", NO_TEST_COMMAND, True))
+    elif problems:
         hint = f"specone testrun {spec_id} --phase verify"
         check = app_check(move.project, move.spec)
         if check is not None:
@@ -849,6 +864,12 @@ def _done_guard(move: Move) -> list[Refusal]:
     reviewed, why = review_at_head(move.project, move.spec)
     if not reviewed:
         refusals.append(Refusal("done_review_missing", why, True))
+    dirty = dirty_feature_files(move.project, move.spec) or []
+    if dirty:
+        named = ", ".join(dirty[:5]) + (f" and {len(dirty) - 5} more" if len(dirty) > 5 else "")
+        refusals.append(
+            Refusal("done_uncommitted", f"uncommitted feature files: {named}; commit them", True)
+        )
     return refusals
 
 

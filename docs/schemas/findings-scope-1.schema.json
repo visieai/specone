@@ -93,6 +93,12 @@
               "null"
             ]
           }
+        },
+        "dirty_lenses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
