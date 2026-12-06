@@ -105,7 +105,8 @@ question on stdin as above (CLI-METRICS-AC01).
      failure. Any failed check: go to "When a check fails".
 3. **Spec sync.** Only when every check passed (a failing build makes every
    AC look unbuilt).
-   - Base: the commit the branch `specone/<id-lower>` started from, `git
+   - Base: the commit the spec's branch (`feat/` or `fix/<id-lower>`)
+     started from, `git
      merge-base <base branch> HEAD`, with the repository's main branch
      (`main`, or `master` when only that exists). Check the whole final
      diff, not only the part since the last review.

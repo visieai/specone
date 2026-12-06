@@ -62,7 +62,7 @@ same every time (D0011) and no model has to guess it.
 
 ### CLI-MAP-AC05: Fill a spec's files from its branch
 
-- **Given** a spec on branch `specone/<id-lower>` with files changed since the merge base with the main branch
+- **Given** a spec on its branch (`feat/`, `fix/` or the older `specone/<id-lower>`, CLI-WORKFLOW-AC09) with files changed since the merge base with the main branch
 - **When** `specone map --fill <id> --json` runs
 - **Then** each changed file that no `code` or `tests` entry of that spec matches yet is added to the spec's front matter: to `tests` when trace counts it as a test file (CLI-TRACE-AC01), else to `code`; `.specone/**`, the spec's own folder and secret files (CLI-PROJECT-AC03) are left out; existing entries and the rest of `spec.md` never change; the output lists the added paths (empty when none); and outside git or with no merge base it exits 1 and writes nothing
 
@@ -89,3 +89,4 @@ same every time (D0011) and no model has to guess it.
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-followups.md item 9): new AC05 `specone map --fill <id>`; AC04 read-only applies without `--fill`.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Constraint added, no AC text changed (recheck round 1, bug 4; owner plan 2026-12-02 (PROGRESS section H)): `--fill` adds a file whose path a front matter list cannot hold as its safe parent folder instead of dropping it.
+- 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).

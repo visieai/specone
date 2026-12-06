@@ -172,7 +172,8 @@ not run it a third time (verify already did).
    run rewrites them, and stop with status `refused`; the next
    `/specone:spec <ID>` runs verify again.
 8. **Commit.** Only after the move to done: check `git branch --show-current`
-   is `specone/<id-lower>` (never the base branch), stage the files this
+   is the spec's branch from `specone branch <ID> --json` (never the base
+   branch), stage the files this
    step wrote (spec, change note, `pr.md`, knowledge files, `stack.md`,
    `stack-deps.md`) and `<spec folder>/state.json`,
    `<spec folder>/metrics.json` and `review.sarif`, and commit them with
@@ -202,7 +203,8 @@ write and record rules apply.
 ## Finish
 
 List the files this step wrote and committed. Then say one line:
-"Branch `specone/<id-lower>` is ready: push it and open a PR with
+"Branch `<branch>` is ready (the spec's branch, such as
+`feat/<id-lower>`): push it and open a PR with
 `specs/features/<id-lower>/pr.md` as the description."
 
 When `/specone:spec` runs this step, return to it only: `{"step": "done",

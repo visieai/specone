@@ -370,14 +370,14 @@ class SkillTextAC01Test(unittest.TestCase):
                 self.assertNotRegex(rest, rf"specone {command}\b")
 
     def test_SKILL_SECURE_AC01_never_commits_or_pushes_branch_rule(self) -> None:
-        # SKILL-SECURE-AC01: fixes go on `specone/secure-<YYYYMMDD>` from the current
+        # SKILL-SECURE-AC01: fixes go on `fix/secure-<YYYYMMDD>` from the current
         # branch, after asking about uncommitted changes; never commit or push.
         fix = step(6)
         for needle in (
             "only when something was picked",
             "`git status --porcelain`",
             "Suggested: yes",
-            "`git switch -c specone/secure-<YYYYMMDD>`",
+            "`git switch -c fix/secure-<YYYYMMDD>`",
             "add `-2`, `-3` when it exists",
             "Never commit, never push, never touch the base branch",
         ):
@@ -1105,7 +1105,7 @@ class AcceptedSecureTextTest(unittest.TestCase):
         # SKILL-SECURE-AC01 (item 36): after fixes the one next step is to review
         # and commit the branch; otherwise `specone next`.
         finish = part("Finish")
-        self.assertIn('"Review and commit the branch `specone/secure-<YYYYMMDD>`"', finish)
+        self.assertIn('"Review and commit the branch `fix/secure-<YYYYMMDD>`"', finish)
         self.assertIn("do not run `specone next`", finish)
         self.assertIn("Run `specone next --json`", finish)
 

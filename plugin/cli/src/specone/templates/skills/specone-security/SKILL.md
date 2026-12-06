@@ -158,7 +158,7 @@ except a waiver reason, which only the user writes.
    --porcelain`. With uncommitted changes, ask first: "There are
    uncommitted changes. Stop so you can commit or stash them? Suggested:
    yes". Yes: stop (step 9). No: continue on the new branch; the changes
-   come along, uncommitted, and are named in the summary. Create the branch with `git switch -c specone/secure-<YYYYMMDD>`
+   come along, uncommitted, and are named in the summary. Create the branch with `git switch -c fix/secure-<YYYYMMDD>`
    from the current branch (add `-2`, `-3` when it exists). Never commit,
    never push, never touch the base branch; the changes stay uncommitted on
    the branch for the user.
@@ -237,7 +237,7 @@ finding and keep the ones you reproduce.
 ## Finish
 
 When step 6 made fixes, the one next step is "Review and commit the branch
-`specone/secure-<YYYYMMDD>`" (its real name); do not run `specone next`.
+`fix/secure-<YYYYMMDD>`" (its real name); do not run `specone next`.
 Otherwise:
 
 Run `specone next --json`. End with exactly one next step: its reason and its

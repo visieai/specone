@@ -451,7 +451,8 @@ the command is the one the developer runs to approve: show it that way and
 never offer to run it yourself.
 
 When the spec reached `done` in this run, end instead with the done step's
-line: "Branch `specone/<id-lower>` is ready: push it and open a PR with
+line: "Branch `<branch>` is ready (the spec's branch, such as
+`feat/<id-lower>`): push it and open a PR with
 `specs/features/<id-lower>/pr.md` as the description." Offer nothing else.
 
 Every run ends here, also when the user stops before approval.

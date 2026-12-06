@@ -36,7 +36,7 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 - **When** done runs
 - **Then** the spec status becomes `active`, `last_reviewed` is today, History has an entry, `specone map --fill <id>` (CLI-MAP-AC05) adds the files the spec's branch changed to the front matter `code:` and `tests:`, `changes/<date>-<slug>.md` is written from the template (a note of that name from an earlier done is never overwritten: the new one gets a `-2`, `-3`, ... suffix), and after AC02 to AC04 the spec moves to `done` through the CLI done guard (CLI-WORKFLOW-AC03)
 - **And** if the guard refuses, the spec stays in `verifying`, specone shows the guard's reasons and stops, and the next `/specone:spec <id>` runs verify again (SKILL-BUILD-AC02)
-- **And** after the move to done, the files the step wrote and the spec's state, metrics and `review.sarif` are committed on `specone/<id-lower>` as `docs(<id>): done, change note and knowledge`, and the last message says the branch is ready to push with `pr.md` as the PR description
+- **And** after the move to done, the files the step wrote and the spec's state, metrics and `review.sarif` are committed on the spec's branch as `docs(<id>): done, change note and knowledge`, and the last message says the branch is ready to push with `pr.md` as the PR description
 
 ### SKILL-DONE-AC02: Required knowledge update
 
@@ -89,3 +89,4 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.1, C.3, D.3 and E.2, recheck round 3): AC01 done commits its files as `docs(<id>): ...` after the move and names the real next step (push, PR with `pr.md`); AC02 every missing knowledge source is corrected, as the CLI refuses the record and done while one is open.
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC04, the metrics file is `<spec folder>/metrics.json`.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC02 the knowledge-curator runs on the light model.
+- 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).

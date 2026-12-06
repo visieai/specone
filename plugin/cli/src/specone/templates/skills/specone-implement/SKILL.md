@@ -79,27 +79,17 @@ run with the same command are recorded.
    - Quick lane in `implementing` and `state.last_run` is a matched `green`
      run (an earlier run stopped after green): run no agent and no test;
      only make the move of step 9.
-2. **Branch.** Run `git rev-parse --is-inside-work-tree`,
-   `git branch --show-current` and `git status --porcelain`.
-   - Not a git repository: write nothing, say so, and ask the user what to
-     do.
-   - Already on `specone/<id-lower>` (the spec ID in lower case): continue.
-   - Otherwise switch (below). Paths `git status --porcelain` lists that
-     are specone's own for this spec (the spec's own folder
-     `specs/features/<id-lower>/**`, which holds `state.json` and
-     `metrics.json`, for example the `design.md` the plan step
-     just wrote): commit exactly those on `specone/<id-lower>` first, with
-     the message `docs(<ID>): spec and plan`.
-   - Any other path listed is the user's: it comes along uncommitted; name
-     it once and never stage, commit or undo it.
-   - Then run `git switch -c specone/<id-lower>`, or `git switch
-     specone/<id-lower>` when the branch exists. When it exists and
-     `git merge-base --is-ancestor specone/<id-lower> HEAD` exits 0 (it is
-     already merged here, as for a fix after done), run
-     `git switch -C specone/<id-lower>` instead, so the work starts from the
-     current code. Note the paths
-     `git status --porcelain` lists now: they are the user's, and you never
-     undo them.
+2. **Branch.** Run `specone branch <ID> --json`. The CLI picks the spec's
+   branch (`feat/<id-lower>`, or `fix/<id-lower>` for a fix; an existing
+   branch of the spec is reused) and switches to it; never choose or
+   switch the branch yourself.
+   - Exit 1 because this is not a git repository: write nothing, say so,
+     and ask the user what to do.
+   - Its `spec_paths` (uncommitted files in the spec's own folder, such as
+     the `design.md` the plan step just wrote): commit exactly those on the
+     new branch first, with the message `docs(<ID>): spec and plan`.
+   - Its `user_paths` are the user's: they came along uncommitted; name
+     them once and never stage, commit or undo them.
    - Never commit on the base branch: before every commit, check
      `git branch --show-current` again. Never `git push`, here or in any
      agent.

@@ -12,7 +12,9 @@ branch `feat/v0.8` (owner-approved 2026-12-06): `feat/<id-lower>` and
 `fix/<id-lower>` build branches with a deterministic `specone branch <ID>`
 command; smaller on-demand skill context; free skill-CLI contract tests in
 CI; a leaner eval runner (`--changed`, `sonnet` for screening, stop at the
-first hard failure) with stale checks updated; the post-0.7.0 eval fix.
+first hard failure) with stale checks updated; the post-0.7.0 eval fix; and
+grounded agent outputs (cite repository evidence, mark unknowns, and claim
+checks passed only when captured command results show success).
 Then: one real small feature built end to end as the next 1.0 proof
 (time, tokens, AC coverage, friction); the owner picks it. Dropped: the
 `specone next` speed-up (0.16 s on 45 specs).

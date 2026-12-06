@@ -316,7 +316,8 @@ class FinishAfterDoneTest(unittest.TestCase):
         # SKILL-DONE-AC01 (recheck round 3): done commits its files, and both the
         # done step and `/specone:spec` end with "push it and open a PR".
         line = (
-            "Branch `specone/<id-lower>` is ready: push it and open a PR with "
+            "Branch `<branch>` is ready (the spec's branch, such as `feat/<id-lower>`): "
+            "push it and open a PR with "
             "`specs/features/<id-lower>/pr.md` as the description."
         )
         self.assertIn(line, text("done"))

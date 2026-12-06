@@ -158,7 +158,8 @@ with `Suggested:`.
 6. **Get to `implementing`.** Write no code in this step.
    - Quick lane: run the branch and state steps of the implement step
      (steps 2 and 3 of `specone:implement`, in other tools `specone-implement`):
-     the branch `specone/<id-lower>`, then the move to `implementing`.
+     the branch from `specone branch <ID> --json` (`fix/<id-lower>`), then
+     the move to `implementing`.
    - Full lane: first load the plan step with the Skill tool (`specone:plan`,
      in other tools `specone-plan`). It writes `design.md` (for a one-AC fix,
      one test task and one code task) and moves the spec to `planned`; the

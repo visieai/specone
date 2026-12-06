@@ -24,6 +24,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
 from specone import __version__, secrets
+from specone.branch import spec_branches
 from specone.command import (
     Result,
     SpeconeError,
@@ -1171,7 +1172,7 @@ def _base(
     # The merge base comes before the first red run, so a first review also
     # shows the tests written before that run (SKILL-REVIEW Constraints).
     branch = _git_text(root, "branch", "--show-current")
-    if branch == f"specone/{str(spec.id).lower()}":
+    if branch in spec_branches(str(spec.id)):
         for name in ("main", "master"):
             commit = _git_text(root, "merge-base", "HEAD", f"refs/heads/{name}")
             if commit is not None:

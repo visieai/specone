@@ -345,22 +345,20 @@ class TextAC01Test(unittest.TestCase):
         # move through the CLI, and the wrong-state route.
         text = steps()
         for needle in (
-            "`git rev-parse --is-inside-work-tree`",
+            # SKILL-IMPLEMENT-AC01 (v0.8.0, CLI-WORKFLOW-AC09): the CLI picks and
+            # switches the branch; the skill never chooses git commands itself.
+            "Run `specone branch <ID> --json`",
+            "`feat/<id-lower>`, or `fix/<id-lower>` for a fix",
+            "never choose or switch the branch yourself",
             "`git branch --show-current`",
-            "`git status --porcelain`",
-            "`specone/<id-lower>`",
-            "`git switch -c specone/<id-lower>`",
-            # SKILL-IMPLEMENT-AC01 (E2E B3): a branch already merged into the
-            # current one is created again from here, so a fix never runs on old code.
-            "`git merge-base --is-ancestor specone/<id-lower> HEAD`",
-            "`git switch -C specone/<id-lower>`",
-            "Not a git repository: write nothing",
+            "not a git repository: write nothing",
             # SKILL-IMPLEMENT-AC01 (item 5; owner plan 2026-12-02, C1): specone's own
             # paths are committed first; the user's paths come along, untouched, and
             # nothing is asked.
-            "commit exactly those on `specone/<id-lower>` first",
-            "Any other path listed is the user's",
-            "never stage, commit or undo it",
+            "Its `spec_paths`",
+            "commit exactly those on the new branch first",
+            "Its `user_paths` are the user's",
+            "never stage, commit or undo them",
             "Never commit on the base branch",
             ENTER_CALL,
             "`specone next --json`",

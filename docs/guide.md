@@ -65,7 +65,7 @@ security, customer data).
    author runs it with `--note "approved by <name> in PR #<n>"`) and commit
    the changed `state.json`. Then the spec PR is merged.
 3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec
-   <ID>`. It builds on branch `specone/<id>`: plan, failing tests, code,
+   <ID>`. It builds on branch `feat/<id>` (or `fix/<id>` for a fix): plan, failing tests, code,
    review, verify, knowledge, done. The engineer pushes and opens the pull
    request with `pr.md` as its description.
 4. **Code review.** Engineers review the code. The review Action checks
