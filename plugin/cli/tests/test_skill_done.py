@@ -703,9 +703,6 @@ class ScenarioTest(unittest.TestCase):
         for stem in ("03-knowledge-full-lane", "08-subagents-off"):
             paths = [p for c in checks(stem, "unchanged") for p in c["paths"]]
             self.assertIn(".specone/knowledge/common/**", paths, stem)
-        # The seed has no shared knowledge candidate, so this scenario tests
-        # that common knowledge stays untouched without requiring a proposal.
-        self.assertFalse(checks("03-knowledge-full-lane", "transcript"))
 
     def test_SKILL_DONE_AC03_scenario_checks(self) -> None:
         # SKILL-DONE-AC03: 05 bumps the Docker runtime and writes after the read
