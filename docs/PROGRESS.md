@@ -49,10 +49,7 @@ decision).
   `2026-12-06-ticket-markup-guard.md` (SKILL-TICKET F3), plus the three
   above. Framework comparison for citations:
   `docs/research/sdd-frameworks-2026-12-06.md`.
-- Local `main` was stale (now fast-forwarded to `origin/main`); a git
-  worktree `.claude/worktrees/lean-verify` holds the VERIFY-CHECK build
-  (branches `feat/lean-verify`, `feat/verify-check`, contained in
-  `feat/lean-flow`).
+- Local `main` was fast-forwarded to `origin/main`; the old local branches and the VERIFY-CHECK worktree were removed after their work landed in `feat/lean-flow` (PR #33).
 - Waiting on the owner: trademark search, repo settings, the website
   pilot's Vitest commit. No PyPI (D0049).
 
