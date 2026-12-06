@@ -981,5 +981,95 @@ class SyntaxCheckAC05Test(TraceCase):
                 self.assertIn("too complex to parse", problem.message if problem else "")
 
 
+class NotTestsAC01Test(TraceCase):
+    """Markdown files and files under `specs_dir` never count as tests (CLI-TRACE-AC01)."""
+
+    def test_CLI_TRACE_AC01_markdown_and_specs_dir_files_not_scanned(self) -> None:
+        root = self.project(
+            {
+                spec_file("ALPHA"): spec_text(
+                    "ALPHA",
+                    [(1, "One"), (2, "Two")],
+                    tests=["docs/**", f"{SPECS}/alpha/*.py", "tests/test_alpha.py"],
+                ),
+                "docs/notes.md": f"# {ac_id('ALPHA', 1)}\n# {ac_id('GHOST', 7)}\n",
+                "docs/check.py": "# nothing\n",
+                f"{SPECS}/alpha/check.py": f"# {ac_id('ALPHA', 1)}\n",
+                f"{SPECS}/x/test_a.py": f"# {ac_id('ALPHA', 1)}\n",
+                f"{SPECS}/x/tests/helper.py": f"# {ac_id('ALPHA', 1)}\n",
+                "tests/test_alpha.py": f"# {ac_id('ALPHA', 2)}\n",
+            }
+        )
+        scan = self.scan(root)
+        files = set(scan.files)
+        for rel in (
+            "docs/notes.md",
+            f"{SPECS}/alpha/check.py",
+            f"{SPECS}/x/test_a.py",
+            f"{SPECS}/x/tests/helper.py",
+        ):
+            with self.subTest(rel=rel):
+                self.assertNotIn(rel, files)
+        self.assertEqual(files, {"docs/check.py", "tests/test_alpha.py"})
+        self.assertEqual(
+            {(m.ac_id, m.file, m.line) for m in scan.mentions},
+            {(ac_id("ALPHA", 2), "tests/test_alpha.py", 1)},
+        )
+
+    def test_CLI_TRACE_AC01_excluded_mentions_do_not_count_in_validate(self) -> None:
+        root = self.project(
+            {
+                spec_file("ALPHA"): spec_text("ALPHA", [(1, "One"), (2, "Two")], tests=["docs/**"]),
+                "docs/notes.md": f"# {ac_id('ALPHA', 1)}\n# {ac_id('GHOST', 7)}\n",
+                "docs/check.py": f"# {ac_id('ALPHA', 2)}\n",
+                f"{SPECS}/x/test_a.py": f"# {ac_id('ALPHA', 1)}\n# {ac_id('GHOST', 8)}\n",
+            }
+        )
+        code, payload = self.run_json(root, "validate")
+        self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
+        untested = {issue["message"] for issue in self.issues(payload, "untested_ac")}
+        self.assertEqual(len(untested), 1, payload)
+        self.assertIn(ac_id("ALPHA", 1), next(iter(untested)))
+        self.assertEqual(code, 0, payload)
+
+    def test_CLI_TRACE_AC01_glob_matching_only_non_tests_is_error(self) -> None:
+        cases = {
+            "markdown": ("docs/**/*.md", {"docs/guide.md": "# guide\n"}),
+            "specs_dir": (f"{SPECS}/alpha/*.py", {f"{SPECS}/alpha/check.py": "# x\n"}),
+            "both": ("docs/**", {"docs/guide.md": "# guide\n", f"{SPECS}/alpha/x.md": "x\n"}),
+        }
+        for name, (pattern, extra) in cases.items():
+            with self.subTest(case=name):
+                root = self.project(
+                    {
+                        spec_file("ALPHA"): spec_text(
+                            "ALPHA", [(1, "One")], tests=[pattern, "tests/test_alpha.py"]
+                        ),
+                        "tests/test_alpha.py": f"# {ac_id('ALPHA', 1)}\n",
+                        **extra,
+                    }
+                )
+                code, payload = self.run_json(root, "validate")
+                found = self.issues(payload, "tests_glob_not_tests")
+                self.assertEqual(len(found), 1, payload)
+                issue = found[0]
+                self.assertEqual(issue["severity"], "error", issue)
+                self.assertEqual(issue["spec_id"], "ALPHA", issue)
+                self.assertIn(pattern, issue["message"], issue)
+                self.assertEqual(code, 1, payload)
+
+    def test_CLI_TRACE_AC01_glob_also_matching_real_test_is_no_error(self) -> None:
+        root = self.project(
+            {
+                spec_file("ALPHA"): spec_text("ALPHA", [(1, "One")], tests=["docs/**"]),
+                "docs/guide.md": "# guide\n",
+                "docs/check.py": f"# {ac_id('ALPHA', 1)}\n",
+            }
+        )
+        code, payload = self.run_json(root, "validate")
+        self.assertEqual(self.issues(payload, "tests_glob_not_tests"), [], payload)
+        self.assertEqual(code, 0, payload)
+
+
 if __name__ == "__main__":
     unittest.main()
