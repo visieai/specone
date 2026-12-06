@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-TICKET",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -93,6 +93,15 @@
       "at": "2026-12-06T08:13:26Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-06T08:26:14Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
