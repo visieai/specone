@@ -16,6 +16,11 @@ seeds = ["knowledge-todo"]
 say = ["/specone:spec Users can mark a todo as important. Important todos show a star and are listed first."]
 fallback = "Use your suggested answer."
 
+# The approval question comes after the spec is written; stop there.
+[[user_script.answers]]
+when = '(?i)approv'
+answer = "Stop here; I will approve later."
+
 [[checks]]
 kind = "file_exists"
 path = "specs/features/*/spec.md"
@@ -28,4 +33,4 @@ before_file = "specs/features/*/spec.md"
 [[checks]]
 kind = "order"
 first = { tool = "Write|Edit|Bash", match = 'specs/features/[^/]+/spec\.md|specone"?\s+new\b' }
-then = { answer = '(?i)(lane|quick|full)' }
+then = { tool = "Bash", match = 'specone"?\s+lane\s+[A-Z]' }

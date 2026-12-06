@@ -2,7 +2,7 @@ name = "02-quick-lane"
 skill = "build"
 covers = ["SKILL-BUILD-AC01"]
 fixture = "node-npm-next"
-description = "An approved quick-lane spec runs implement, review by fresh reviewer agents (owner plan C.2), verify and done, with no plan and no architect or spec-reviewer agent."
+description = "An approved quick-lane spec runs implement, review by one fresh reviewer agent for both lenses (D0017), verify and done, with no plan and no architect or spec-reviewer agent."
 runs = 5
 pass_rate = 0.8
 timeout_seconds = 2400
@@ -17,14 +17,11 @@ commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.t
 say = ["/specone:spec TODO-IMPORTANT"]
 fallback = "Use your suggested answer."
 
+# Only a real question (it ends with Suggested:): blockers and majors are
+# fixed and knowledge is written without asking (SKILL-REVIEW, SKILL-DONE).
 [[user_script.answers]]
-when = '(?i)(fix|finding)'
+when = '(?is)\b(fix|finding)\b.*suggested:'
 answer = "Fix none of them."
-
-[[user_script.answers]]
-when = '(?i)(learn|knowledge|stack)'
-answer = "No."
-repeat = true
 
 [[checks]]
 kind = "file_absent"

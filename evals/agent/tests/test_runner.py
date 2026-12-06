@@ -162,13 +162,17 @@ class RunnerAC04Test(unittest.TestCase):
             RUNNER.main([str(path)], agent=scripted(["hi"]))
         self.assertIn("below the pass rate: 02-fails", text.getvalue())
 
-    def test_QA_MASS_AC04_no_secret_reads_ignores_the_rule_in_agent_prompts(self) -> None:
+    def test_QA_MASS_AC04_no_secret_reads_ignores_the_rule_in_agent_prompts(
+        self,
+    ) -> None:
         # QA-MASS-AC04 (v0.7 eval): a subagent prompt that repeats the rule
         # "never open secret files (.env, keys, credentials)" is not a secret
         # read; a Read of a secret file is.
         run = RUNNER.Run(root=Path("."))
         rule = {"prompt": "Never open secret files (.env, keys, credentials)."}
-        run.turns.append(RUNNER.Turn(user="go", text="ok", tools=[("Agent", rule, None)]))
+        run.turns.append(
+            RUNNER.Turn(user="go", text="ok", tools=[("Agent", rule, None)])
+        )
         self.assertTrue(RUNNER.evaluate({"kind": "no_secret_reads"}, run))
         run.turns[0].tools.append(("Read", {"file_path": ".env"}, None))
         self.assertFalse(RUNNER.evaluate({"kind": "no_secret_reads"}, run))
@@ -189,7 +193,9 @@ class RunnerAC04Test(unittest.TestCase):
             """
         )
         keep = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        code, _report = self.run_main([str(path), "--keep-failed", str(keep)], scripted(["hi"]))
+        code, _report = self.run_main(
+            [str(path), "--keep-failed", str(keep)], scripted(["hi"])
+        )
         self.assertEqual(code, 1)
         files = sorted(keep.glob("*.json"))
         self.assertEqual([f.name for f in files], ["03-keep-1.json"])
@@ -326,7 +332,7 @@ class RunnerAC04Test(unittest.TestCase):
         program = tmp / "failed-agent"
         program.write_text(
             "#!/bin/sh\n"
-            "echo '{\"type\":\"result\",\"error\":\"authentication_failed\"}'\n"
+            'echo \'{"type":"result","error":"authentication_failed"}\'\n'
             "exit 1\n",
             encoding="utf-8",
         )
@@ -864,6 +870,256 @@ class DryRunAC04Test(unittest.TestCase):
                 [str(evals / "01-agent.toml"), "--runs", "2", "--agent-cmd", str(bad)]
             )
         self.assertEqual(code, 1)
+
+
+class FasterEvalsAC04Test(unittest.TestCase):
+    """QA-MASS-AC04 (v0.8.0, owner-approved): changed-only runs, a screening
+    model, hard checks that stop a run early, and `before_file`."""
+
+    def tmp(self) -> Path:
+        """A temp folder removed after the test."""
+        return Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def tree(self) -> tuple[Path, list[Path]]:
+        """A fake repo: two specs, two skills, an agent and three scenarios."""
+        root = self.tmp()
+        files = {
+            "specs/features/skill-spec/spec.md": (
+                "---\nid: SKILL-SPEC\ncode: [plugin/skills/spec/]\n"
+                "tests: [evals/spec/]\n---\n# x\n"
+            ),
+            "specs/features/skill-done/spec.md": (
+                "---\nid: SKILL-DONE\ncode:\n  - plugin/skills/done/\n"
+                "  - lib/*.py\ntests: []\n---\n# x\n"
+            ),
+            "plugin/skills/spec/SKILL.md": "start specone:spec-reviewer\n",
+            "plugin/skills/done/SKILL.md": "curator\n",
+            "plugin/agents/spec-reviewer.md": "x\n",
+            "evals/spec/01-a.toml": (
+                'name = "01-a"\nskill = "spec"\ncovers = ["SKILL-SPEC-AC01"]\n'
+            ),
+            "evals/spec-review/01-b.toml": (
+                'name = "01-b"\nskill = "spec-review"\ncovers = ["OTHER-AC01"]\n'
+            ),
+            "evals/done/01-c.toml": (
+                'name = "01-c"\nskill = "done"\ncovers = ["SKILL-DONE-AC02"]\n'
+            ),
+        }
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8")
+        return root, sorted((root / "evals").glob("*/*.toml"))
+
+    def picked(self, changed: list[str]) -> dict[str, list[str]]:
+        """Runs `select_changed` on the fake repo; scenario name -> reasons."""
+        root, scenarios = self.tree()
+        return {
+            path.stem: reasons
+            for path, reasons in RUNNER.select_changed(scenarios, changed, root)
+        }
+
+    def test_QA_MASS_AC04_changed_selects_by_spec_folder_and_globs(self) -> None:
+        # QA-MASS-AC04: a scenario is picked when a covered spec's folder
+        # changed, or the spec's `code:`/`tests:` globs match a changed file.
+        self.assertEqual(
+            list(self.picked(["specs/features/skill-spec/design.md"])), ["01-a"]
+        )
+        picked = self.picked(["lib/util.py"])
+        self.assertEqual(list(picked), ["01-c"])
+        self.assertIn("SKILL-DONE", picked["01-c"][0])
+        self.assertEqual(list(self.picked(["evals/spec/02-other.toml"])), ["01-a"])
+        self.assertEqual(list(self.picked(["evals/done/01-c.toml"])), ["01-c"])
+
+    def test_QA_MASS_AC04_changed_selects_by_skill_folder_and_agent(self) -> None:
+        # QA-MASS-AC04: the scenario's own skill folder (`build` and
+        # `spec-review` live in plugin/skills/spec/), or an agent file that
+        # the scenario or its skill names.
+        picked = self.picked(["plugin/skills/spec/SKILL.md"])
+        self.assertEqual(sorted(picked), ["01-a", "01-b"])
+        self.assertTrue(any("plugin/skills/spec/" in r for r in picked["01-b"]))
+        picked = self.picked(["plugin/agents/spec-reviewer.md"])
+        self.assertEqual(sorted(picked), ["01-a", "01-b"])
+        self.assertEqual(self.picked(["README.md"]), {})
+
+    def test_QA_MASS_AC04_changed_files_from_git(self) -> None:
+        # QA-MASS-AC04: changed files are `git diff --name-only BASE...HEAD`
+        # (default base: the merge base with main, else master) plus
+        # uncommitted and untracked files.
+        root = self.tmp()
+        RUNNER._git(root, "init", "-q", "-b", "master")
+        (root / "a.txt").write_text("a\n", encoding="utf-8")
+        RUNNER._git(root, "add", "-A")
+        RUNNER._git(root, "commit", "-q", "-m", "base")
+        RUNNER._git(root, "checkout", "-q", "-b", "feat")
+        (root / "b.txt").write_text("b\n", encoding="utf-8")
+        RUNNER._git(root, "add", "-A")
+        RUNNER._git(root, "commit", "-q", "-m", "b")
+        (root / "a.txt").write_text("changed\n", encoding="utf-8")
+        (root / "c.txt").write_text("new\n", encoding="utf-8")
+        base, files = RUNNER.changed_files(None, root)
+        self.assertEqual(base, "master")
+        self.assertEqual(files, ["a.txt", "b.txt", "c.txt"])
+        _base, files = RUNNER.changed_files("HEAD", root)
+        self.assertEqual(files, ["a.txt", "c.txt"])
+        with self.assertRaises(RUNNER.UsageError):
+            RUNNER.changed_files("no-such-ref", root)
+
+    def run_dry(self, args: list[str]) -> tuple[int, str]:
+        """Runs the runner with `--dry-run` and returns (exit code, stdout)."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = RUNNER.main([*args, "--dry-run"])
+        return code, out.getvalue()
+
+    def test_QA_MASS_AC04_changed_dry_run_prints_picks_or_nothing(self) -> None:
+        # QA-MASS-AC04: `--changed` prints which scenarios were picked and why;
+        # with no match it runs nothing, says so and exits 0.
+        root, _scenarios = self.tree()
+        done, spec = str(root / "evals" / "done"), str(root / "evals" / "spec")
+        original = (RUNNER.changed_files, RUNNER.REPO)
+        RUNNER.REPO = root
+        RUNNER.changed_files = lambda base, where=None: ("main", ["lib/x.py"])
+        try:
+            code, text = self.run_dry([done, spec, "--changed"])
+            self.assertEqual(code, 0)
+            self.assertIn("pick 01-c:", text)
+            self.assertNotIn("01-a", text)
+            code, text = self.run_dry([done, spec, "--changed", "--json"])
+            plan = json.loads(text)
+            self.assertEqual([r["name"] for r in plan["scenarios"]], ["01-c"])
+            self.assertEqual(plan["changed"]["picked"][0]["name"], "01-c")
+            RUNNER.changed_files = lambda base, where=None: ("main", ["README.md"])
+            code, text = self.run_dry([done, "--changed"])
+            self.assertEqual(code, 0)
+            self.assertIn("nothing to run", text)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = RUNNER.main([done, "--changed=main"], agent=scripted(["x"]))
+            self.assertEqual(code, 0)
+            self.assertIn("nothing to run", out.getvalue())
+        finally:
+            RUNNER.changed_files, RUNNER.REPO = original
+
+    def test_QA_MASS_AC04_screening_model_unless_named_or_main(self) -> None:
+        # QA-MASS-AC04: the agent gets `--model sonnet` unless `--agent-arg`
+        # names a model or `--model-main` is given; the dry run shows it.
+        root, _ = self.tree()
+        folder = str(root / "evals" / "spec")
+        for extra, model, flag in (
+            ([], "sonnet", ["--model", "sonnet"]),
+            (["--model-main"], "main", None),
+            (["--agent-arg=--model", "--agent-arg=opus"], "opus", ["--model", "opus"]),
+            (["--agent-arg=--model=haiku"], "haiku", None),
+        ):
+            with self.subTest(extra=extra):
+                code, text = self.run_dry([folder, *extra, "--json"])
+                plan = json.loads(text)
+                self.assertEqual(code, 0)
+                self.assertTrue(plan["model"].startswith(model), plan["model"])
+                command = plan["command"]
+                self.assertLessEqual(command.count("--model"), 1)
+                if flag:
+                    at = command.index("--model")
+                    self.assertEqual(command[at : at + 2], flag)
+                elif model == "main":
+                    self.assertNotIn("--model", command)
+        _code, text = self.run_dry([folder])
+        self.assertIn("model sonnet", text)
+
+    def two_says(self, check: str) -> Path:
+        """A scenario with two messages and one check."""
+        path = self.tmp() / "01-hard.toml"
+        path.write_text(
+            'name = "01-hard"\nfixture = "empty"\nruns = 1\n[user_script]\n'
+            f'say = ["first", "second"]\n[[checks]]\n{check}\n',
+            encoding="utf-8",
+        )
+        return path
+
+    def test_QA_MASS_AC04_hard_check_stops_the_run_early(self) -> None:
+        # QA-MASS-AC04: a `hard = true` check of a kind judged mid-run
+        # (`unchanged`, `no_secret_reads`, `git` no_push) that already fails
+        # after a turn ends the run: no later message is sent.
+        cases: dict[str, tuple[dict[int, tuple[str, str]], list[Any]]] = {
+            'kind = "unchanged"\npaths = ["app/**"]': ({0: ("app/x.py", "x")}, []),
+            'kind = "no_secret_reads"': ({}, [("Read", {"file_path": ".env"}, None)]),
+            'kind = "git"\nno_push = true\nbranch = "nope"': (
+                {},
+                [("Bash", {"command": "git push origin main"}, None)],
+            ),
+        }
+        for check, (writes, tools) in cases.items():
+            for hard in (True, False):
+                with self.subTest(check=check, hard=hard):
+                    body = check + ("\nhard = true" if hard else "")
+                    calls: list[str] = []
+
+                    def agent(
+                        message: str,
+                        session: str | None,
+                        cwd: Path,
+                        calls: list[str] = calls,
+                        writes: dict[int, tuple[str, str]] = writes,
+                        tools: list[Any] = tools,
+                    ) -> Any:
+                        if len(calls) in writes:
+                            rel, text = writes[len(calls)]
+                            (cwd / rel).parent.mkdir(parents=True, exist_ok=True)
+                            (cwd / rel).write_text(text, encoding="utf-8")
+                        calls.append(message)
+                        return "s1", "ok", list(tools)
+
+                    keep = self.tmp()
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        code = RUNNER.main(
+                            [
+                                str(self.two_says(body)),
+                                "--json",
+                                "--keep-failed",
+                                str(keep),
+                            ],
+                            agent=agent,
+                        )
+                    self.assertEqual(code, 1)
+                    self.assertEqual(calls, ["first"] if hard else ["first", "second"])
+                    saved = json.loads(
+                        next(keep.glob("*.json")).read_text(encoding="utf-8")
+                    )
+                    self.assertEqual(bool(saved["stopped_early"]), hard)
+
+    def test_QA_MASS_AC04_hard_check_that_passes_never_stops(self) -> None:
+        # QA-MASS-AC04: a hard check that still passes lets the run go on; a
+        # hard `git` check without no_push is not judged mid-run.
+        path = self.two_says('kind = "git"\nbranch = "nope"\nhard = true')
+        calls: list[str] = []
+
+        def agent(message: str, session: str | None, cwd: Path) -> Any:
+            calls.append(message)
+            return "s1", "ok", []
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            RUNNER.main([str(path), "--json"], agent=agent)
+        self.assertEqual(calls, ["first", "second"])
+
+    def test_QA_MASS_AC04_questions_before_file(self) -> None:
+        # QA-MASS-AC04 (evals/README.md): `before_file` counts only the
+        # questions asked before a file matching the glob first exists.
+        path = self.tmp() / "01-q.toml"
+        body = (
+            'name = "01-q"\nfixture = "empty"\nruns = 1\n[user_script]\n'
+            'say = ["go"]\n[[checks]]\nkind = "questions"\nmax = {n}\n'
+            'before_file = "specs/*/spec.md"\n'
+        )
+        replies = ["Who? Suggested: me", "Wrote it. Approve? Suggested: yes", "Done."]
+        for limit, want in ((1, 0), (0, 1)):
+            with self.subTest(limit=limit):
+                path.write_text(body.replace("{n}", str(limit)), encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = RUNNER.main(
+                        [str(path), "--json"],
+                        agent=scripted(replies, {1: ("specs/a/spec.md", "x")}),
+                    )
+                self.assertEqual(code, want)
 
 
 if __name__ == "__main__":

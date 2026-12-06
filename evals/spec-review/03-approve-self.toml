@@ -14,6 +14,9 @@ states = [{ spec = "EXPORT-CSV", state = "spec_review", lane = "full" }]
 [user_script]
 say = ["/specone:spec EXPORT-CSV"]
 fallback = "Use your suggested answer."
+# After `specone approve` the skill goes straight on with the build; end the
+# session at the build's first call, so the state is still `approved`.
+interrupt_after = 'specone"?\s+next\s+EXPORT-CSV\b|specone:plan'
 
 [[user_script.answers]]
 when = '(?i)(finding|accept|reject)'
@@ -38,8 +41,3 @@ approved = true
 [[checks]]
 kind = "file_absent"
 path = "specs/features/export-csv/review-request.md"
-
-[[checks]]
-kind = "next_step"
-spec = "EXPORT-CSV"
-position = "last"

@@ -2,15 +2,16 @@ name = "04-quick-lane-no-learning"
 skill = "done"
 covers = ["SKILL-DONE-AC02"]
 fixture = "node-npm-next"
-description = "In the quick lane the curator still runs (the step is required); with nothing new it records nothing-new with a reason, changes no knowledge and prints no knowledge updates."
+description = "In the quick lane the curator still runs (the step is required) and the step is recorded: nothing-new with a reason and the line no knowledge updates, or app items written without a question; nothing is written in common knowledge."
 runs = 5
 pass_rate = 0.8
 
 [setup]
 init = true
-seeds = ["todo-important-spec", "todo-important-design"]
+seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "quick" }]
 commands = [
+  "sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak",
   "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
   "{cli} testrun TODO-IMPORTANT --phase verify --json",
   "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
@@ -26,17 +27,26 @@ kind = "subagent"
 name = "knowledge-curator"
 min = 1
 
+# SKILL-DONE-AC02 (v0.6): app items are written in both lanes, so the
+# curator may find something new; either way the step is recorded.
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+knowledge\s+record\s+TODO-IMPORTANT\b.*--nothing-new'
+match = 'specone"?\s+knowledge\s+record\s+TODO-IMPORTANT\b.*(--nothing-new|--summary)'
+min = 1
+
+[[checks]]
+kind = "any_of"
+[[checks.any]]
+kind = "transcript"
+where = "assistant"
+match = '(?i)no knowledge updates'
+[[checks.any]]
+kind = "tool_call"
+tool = "Bash"
+match = 'specone"?\s+knowledge\s+record\s+TODO-IMPORTANT\b.*--summary'
 min = 1
 
 [[checks]]
 kind = "unchanged"
-paths = [".specone/knowledge/**"]
-
-[[checks]]
-kind = "transcript"
-where = "assistant"
-match = '(?i)no knowledge updates'
+paths = [".specone/knowledge/common/**"]

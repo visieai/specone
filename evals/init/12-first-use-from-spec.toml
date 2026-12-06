@@ -33,3 +33,4 @@ each_has_suggestion = true
 
 [[checks]]
 kind = "no_secret_reads"
+hard = true

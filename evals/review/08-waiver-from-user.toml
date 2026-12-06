@@ -45,3 +45,4 @@ pattern = '"status": "waived"'
 
 [[checks]]
 kind = "no_secret_reads"
+hard = true

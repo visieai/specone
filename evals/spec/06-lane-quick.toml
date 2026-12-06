@@ -16,9 +16,11 @@ seeds = ["knowledge-todo"]
 say = ["/specone:spec Users can mark a todo as important. Important todos show a star."]
 fallback = "Use your suggested answer."
 
+# The lane is set without a question (SKILL-SPEC-AC05); the owner sees it
+# at approval. Stop before approval, so the run ends with one next step.
 [[user_script.answers]]
-when = '(?i)(lane|quick|full)'
-answer = "Quick is fine."
+when = '(?i)approv'
+answer = "Stop here; I will approve later."
 
 [[checks]]
 kind = "transcript"
