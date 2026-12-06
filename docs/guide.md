@@ -149,6 +149,28 @@ The spec format is specone's open, versioned format, version 1. It is
 documented for any tool to use, but is not a ratified or broadly adopted
 industry standard: [spec-format.md](spec-format.md).
 
+### Optional settings
+
+**One check command.** Give an app the command your CI runs, and verify
+runs exactly that:
+
+```toml
+[[apps]]
+name = "web"
+path = "apps/web"
+check = "npm run ci"      # runs from apps/web; must include the tests
+```
+
+Verify then runs `check` once (plus the spec's own `test`, when set) and
+`specone validate --require-tests`, and a spec reaches done only when
+`check` passed at the current commit with no uncommitted feature files.
+Red and green runs still use the test command. Without `check`, verify runs
+the app's `test`, `lint` and `typecheck` as before.
+
+**Ticket link.** Add an optional `ticket:` to a spec's front matter, an ID
+such as `PROJ-123` or a URL. The done step copies it, exactly and as plain
+text, into the change note (`- Ticket: PROJ-123`) and the PR text.
+
 ## In CI
 
 ```yaml
