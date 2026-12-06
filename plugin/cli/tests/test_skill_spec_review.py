@@ -56,8 +56,11 @@ def read(path: Path) -> str:
         path: The file.
 
     Returns:
-        Its text.
+        Its text; for the spec skill, `SKILL.md` and its parts read on demand.
     """
+    if path == SPEC_SKILL:
+        parts = ("SKILL.md", "new-spec.md", "review-and-approval.md", "reopen.md")
+        return "\n".join((path.parent / p).read_text(encoding="utf-8") for p in parts)
     return path.read_text(encoding="utf-8")
 
 
@@ -229,7 +232,7 @@ class LightModelAC01Test(unittest.TestCase):
     """SKILL-SPEC-REVIEW-AC01 (faster-specone item 5): the spec review runs on the light model."""
 
     def test_SKILL_SPEC_REVIEW_AC01_spec_reviewer_started_with_light_model(self) -> None:
-        text = " ".join((REPO / "plugin" / "skills" / "spec" / "SKILL.md").read_text().split())
+        text = " ".join(read(SPEC_SKILL).split())  # SKILL.md and its parts (v0.8.0)
         self.assertIn("with the model `[models] light`", text)
 
 

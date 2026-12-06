@@ -82,6 +82,10 @@ If the description is empty or too vague to test, ask what happens, what
 should happen and how to trigger it: one batch, at most 4 questions, each
 with `Suggested:`.
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **Owning spec.** Find the source files involved in the bug: read and

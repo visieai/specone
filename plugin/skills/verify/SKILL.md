@@ -64,6 +64,10 @@ Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
 question on stdin as above (CLI-METRICS-AC01).
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **Commands.** Run `specone context <ID> --json` and read `app.test`,

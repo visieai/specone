@@ -88,6 +88,10 @@ The user asks for a security check, audit or scan of the whole project
 questions per message, each ending with `Suggested:` and your answer,
 except a waiver reason, which only the user writes.
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **Scope.** The path is: $ARGUMENTS (in other tools: the user's request),

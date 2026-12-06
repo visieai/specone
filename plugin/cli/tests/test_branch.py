@@ -60,6 +60,18 @@ class BranchAC09Test(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(out["branch"], "fix/cart-total")
 
+    def test_CLI_WORKFLOW_AC09_fix_prefers_its_branch_when_both_exist(self) -> None:
+        history = [
+            {"from": "approved", "to": "done", "by": "a", "at": "1", "note": "done"},
+            {"from": "done", "to": "draft", "by": "a", "at": "2", "note": "fix: total wrong"},
+        ]
+        root = self.project(history)
+        git(root, "branch", "feat/cart-total")
+        git(root, "branch", "fix/cart-total")
+        code, out = self.branch(root, "--dry-run")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out["branch"], "fix/cart-total")
+
     def test_CLI_WORKFLOW_AC09_existing_and_merged_branches(self) -> None:
         root = self.project()
         git(root, "branch", "specone/cart-total")  # an older specone branch, merged

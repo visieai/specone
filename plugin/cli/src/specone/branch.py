@@ -98,11 +98,20 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     ]
     history = load_state(project, spec_id).get("history") or []
     kind = "fix" if _is_fix(history) else "feat"
-    name = existing[0] if existing else f"{kind}/{spec_id.lower()}"
     current = os.fsdecode(git(root, "branch", "--show-current") or b"").strip()
+    preferred = f"{kind}/{spec_id.lower()}"
+    legacy = f"specone/{spec_id.lower()}"
+    if current in existing and current in {preferred, legacy}:
+        name = current
+    elif preferred in existing:
+        name = preferred
+    elif legacy in existing:
+        name = legacy
+    else:
+        name = preferred
     if current == name:
         action = "stay"
-    elif not existing:
+    elif name not in existing:
         action = "create"
     elif git(root, "merge-base", "--is-ancestor", name, "HEAD") is not None:
         action = "reset"  # already merged here (a fix after done): start from this code

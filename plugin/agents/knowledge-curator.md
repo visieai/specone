@@ -69,6 +69,8 @@ caller gives you the app name, its path, the token budget and one mode:
   its `paths`.
 - Write no files. Stop after about 60 tool calls and return `handoff`.
 
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Return
 
 Return only this JSON (the specone agent envelope, D0027). `summary` is at

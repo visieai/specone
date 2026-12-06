@@ -10,6 +10,12 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed
+
+- Agents and skills distinguish observed facts from inference, support
+  repository claims with evidence, mark unverifiable claims unknown, and report
+  checks as passed only after observing a successful run (SKILL-BUILD-AC06).
+
 ## [0.7.0] - 2026-12-06
 
 A validation release: a security audit and a standards review of specone

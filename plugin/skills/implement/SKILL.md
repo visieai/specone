@@ -69,6 +69,10 @@ question on stdin as above (CLI-METRICS-AC01).
 For example, the CLI refuses `reviewing` until a red run and then a green
 run with the same command are recorded.
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **Start.** Run `specone context <ID> --json` once. Read `state.lane`,

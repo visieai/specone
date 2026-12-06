@@ -67,6 +67,10 @@ question on stdin as above (CLI-METRICS-AC01).
 The done guard runs `validate` with required tests for this one spec; do
 not run it a third time (verify already did).
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 0. **Preflight.** Write nothing in this step.
