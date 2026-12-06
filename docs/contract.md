@@ -5,8 +5,7 @@ page lists what counts as the public contract, and how stable each part
 is. A **stable** part does not change in a breaking way without a
 deprecation note in one minor release first; a **beta** part may change in
 any minor release. Every breaking change is listed in the
-[changelog](../CHANGELOG.md) with what to do (D0048: no compatibility
-layers in 0.x).
+[changelog](../CHANGELOG.md) with what to do.
 
 ## Covered
 

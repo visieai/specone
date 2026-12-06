@@ -192,12 +192,10 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-specone is at 0.x: each improvement ships as soon as it is ready (D0048).
-A breaking change is listed in the [changelog](CHANGELOG.md) with the step
-to take, usually `specone init`. [What semver covers](docs/contract.md).
-
-The latest stable release is v0.10.0. Which parts are stable and which
-are still beta: [docs/contract.md](docs/contract.md).
+The latest stable release is v0.10.0. Releases follow semantic
+versioning: which parts are stable and which are still beta is in
+[docs/contract.md](docs/contract.md). Every change, with the step to take
+when one is needed, is in the [changelog](CHANGELOG.md).
 
 ## Learn more
 

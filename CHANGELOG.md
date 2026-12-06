@@ -15,6 +15,8 @@ The detailed log of how 0.1.0 was built is in
 - OpenAI Codex and GitHub Copilot are marked **verified**: the whole flow,
   from idea to done, was run in both. The README defines the two labels,
   verified and compatible; the other tools stay compatible.
+- README Versions section: shorter, and no longer says "0.x"; the stable and
+  beta parts are in `docs/contract.md`.
 
 ## [0.10.0] - 2026-12-07
 
