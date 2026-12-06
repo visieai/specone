@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.9.0, an early preview. See [Versions](#versions).
+**Status:** version 0.10.0, an early preview. See [Versions](#versions).
 
 ## How it works
 
@@ -39,7 +39,7 @@ files and tasks that cover every AC). Small changes skip the plan.
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.9.0
+/plugin install specone --marketplace visieai/specone#v0.10.0
 ```
 
 Then, in your project:
@@ -57,7 +57,7 @@ project's knowledge notes and finishes.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.9.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.10.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -71,6 +71,18 @@ project's knowledge notes and finishes.
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 docs/install.md. New to spec-driven development? Read
 the one-page guide.
+
+## Optional settings
+
+- **One check command:** set `check` for an app in `.specone/config.toml`
+  to the command your CI runs, for example `check = "make check"` under
+  `[[apps]]`. Verify then runs that command, and a spec reaches done only
+  when it passed at the current commit with every feature file committed.
+  Commands run from the app's folder.
+- **Ticket link:** add `ticket: PROJ-123` (an ID or a URL) to a spec's front
+  matter; the done step puts it in the change note and the PR text.
+
+Details: docs/guide.md and docs/cli-json.md.
 
 ## Commands
 
@@ -121,18 +133,22 @@ skills.
 
 ## Supported AI tools
 
-| Tool | Setup | How to start |
-|---|---|---|
-| Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` |
-| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` |
-| Cursor | `specone init --tools cursor` | skill `specone-spec` |
-| Gemini CLI, Antigravity | `--tools gemini` or `--tools antigravity` | skill `specone-spec` |
-| GitHub Copilot | `--tools copilot` | skill `specone-spec` |
-| Windsurf | `--tools windsurf` | skill `specone-spec` |
-| Cline | `--tools cline` | skill `specone-spec` |
-| OpenCode | `--tools opencode` | skill `specone-spec` |
-| Zed | `--tools zed` | skill `specone-spec` |
-| Aider | none | `aider --read AGENTS.md`, then `specone next` |
+Claude Code is tested end to end. The other tools get the same skills and
+rules and are compatible, but their agent flow is not yet verified end to
+end (D0052).
+
+| Tool | Setup | How to start | Status |
+|---|---|---|---|
+| Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | tested |
+| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | compatible, unverified |
+| Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible, unverified |
+| Gemini CLI, Antigravity | `--tools gemini` or `--tools antigravity` | skill `specone-spec` | compatible, unverified |
+| GitHub Copilot | `--tools copilot` | skill `specone-spec` | compatible, unverified |
+| Windsurf | `--tools windsurf` | skill `specone-spec` | compatible, unverified |
+| Cline | `--tools cline` | skill `specone-spec` | compatible, unverified |
+| OpenCode | `--tools opencode` | skill `specone-spec` | compatible, unverified |
+| Zed | `--tools zed` | skill `specone-spec` | compatible, unverified |
+| Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible, unverified |
 
 Several at once: `specone init --tools codex,cursor`. With the plugin,
 leave `claude` out, or each skill shows twice. Every tool gets the same
@@ -181,9 +197,12 @@ specone is at 0.x: each improvement ships as soon as it is ready (D0048).
 A breaking change is listed in the changelog with the step
 to take, usually `specone init`. What semver covers.
 
-1.0.0 comes when CI is green on Linux, macOS and Windows, the agent
-evaluations and the A/B test pass, one real feature is built with specone
-on a real project, and no high security finding is open.
+1.0.0 comes when every 1.0 gate holds (D0052): the proof cannot be
+bypassed, CI is green on Linux, macOS and Windows, a release set of agent
+evaluations passes, one real feature is built with specone on a separate
+project, the review Action has run on a real pull request, and no high
+security finding is open. There is no date. The gates and their status:
+docs/proposals/2026-12-06-release-1.0-plan.md.
 
 ## Learn more
 

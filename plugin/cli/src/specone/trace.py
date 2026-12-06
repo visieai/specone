@@ -95,6 +95,21 @@ class SyntaxProblem:
 
 
 @dataclass(frozen=True)
+class NotTestsGlob:
+    """A spec `tests` entry that matched only files that never count as tests (CLI-TRACE-AC01).
+
+    Attributes:
+        spec_id: The ID of the spec that lists the entry.
+        file: The spec file, relative to the project root.
+        pattern: The entry as written.
+    """
+
+    spec_id: str | None
+    file: str
+    pattern: str
+
+
+@dataclass(frozen=True)
 class Scan:
     """The result of scanning the project's test files.
 
@@ -103,12 +118,15 @@ class Scan:
         mentions: Every AC mention found, in file and line order.
         syntax: Cited Python test files that do not parse (only when asked).
         skipped: The test files that could not be scanned.
+        not_tests: Spec `tests` entries that matched only Markdown files or
+            files under `specs_dir`.
     """
 
     files: list[str]
     mentions: list[Mention]
     skipped: list[SkippedFile]
     syntax: list[SyntaxProblem] = field(default_factory=list)
+    not_tests: list[NotTestsGlob] = field(default_factory=list)
 
 
 class Glob:
@@ -478,12 +496,66 @@ def syntax_problem(rel: str, text: str) -> SyntaxProblem | None:
     return None
 
 
+def _not_tests_globs(
+    specs: Iterable[Spec], excluded: Sequence[str], tests: Sequence[str]
+) -> list[NotTestsGlob]:
+    """Finds spec `tests` entries that match only excluded files (CLI-TRACE-AC01).
+
+    Args:
+        specs: The loaded specs.
+        excluded: Paths that matched a test glob but never count as tests.
+        tests: Paths that matched a test glob and count as tests.
+
+    Returns:
+        One record per spec entry that matches some excluded path and no test.
+    """
+    found: list[NotTestsGlob] = []
+    if not excluded:
+        return found
+    for spec in specs:
+        for entry in spec.list_field("tests"):
+            glob = compile_glob(entry_glob(entry))
+            if any(glob.fullmatch(rel) for rel in excluded) and not any(
+                glob.fullmatch(rel) for rel in tests
+            ):
+                found.append(NotTestsGlob(spec.id, spec.rel_path, entry))
+    return found
+
+
+def _not_tests_prefixes(project: Project, specs: Iterable[Spec]) -> list[tuple[str, ...]]:
+    """Lists the folders whose files never count as tests (CLI-TRACE-AC01).
+
+    These are each spec's own folder and `specs_dir` unless it is the project
+    root. Paths are resolved first, so a symlinked `specs_dir` still matches.
+
+    Args:
+        project: The project.
+        specs: The loaded specs.
+
+    Returns:
+        The folders as root-relative path segments.
+    """
+    root = project.root.resolve()
+    folders = [spec.path.parent.resolve() for spec in specs]
+    specs_dir = project.specs_dir.resolve()
+    if specs_dir != root:
+        folders.append(specs_dir)
+    prefixes: list[tuple[str, ...]] = []
+    for folder in folders:
+        rel = relative(folder, root)
+        if rel != ".":
+            prefixes.append(tuple(rel.split("/")))
+    return prefixes
+
+
 def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = False) -> Scan:
     """Finds the project's test files and records their AC mentions.
 
     Uses `walk_files`, so ignored folders, secret files, symlinks and special
     files are never opened. At most `MAX_TEST_FILE_BYTES + 1` bytes are read
-    from a file; files are decoded as strict UTF-8.
+    from a file; files are decoded as strict UTF-8. Markdown files (`.md` in any case),
+    files in a spec's own folder and files under `specs_dir` (when it is not
+    the project root) never count as tests (CLI-TRACE-AC01).
 
     Args:
         project: The project.
@@ -494,14 +566,21 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
     Returns:
         The scan result.
     """
+    specs = list(specs)
     globs = _test_globs(specs)
+    prefixes = _not_tests_prefixes(project, specs)
     files: list[str] = []
     mentions: list[Mention] = []
     skipped: list[SkippedFile] = []
     syntax: list[SyntaxProblem] = []
+    excluded: list[str] = []
     for path in walk_files(project.root):
         rel = relative(path, project.root)
         if not is_test_file(rel, globs):
+            continue
+        parts = tuple(rel.split("/"))
+        if rel.lower().endswith(".md") or any(parts[: len(p)] == p for p in prefixes):
+            excluded.append(rel)
             continue
         try:
             data = read_bounded(path, MAX_TEST_FILE_BYTES)
@@ -523,7 +602,8 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
             problem = syntax_problem(rel, text)
             if problem is not None:
                 syntax.append(problem)
-    return Scan(files, mentions, skipped, syntax)
+    tests = files + [s.file for s in skipped]
+    return Scan(files, mentions, skipped, syntax, _not_tests_globs(specs, excluded, tests))
 
 
 def _defined_ids(specs: Iterable[Spec]) -> set[str]:
@@ -540,6 +620,8 @@ def _defined_ids(specs: Iterable[Spec]) -> set[str]:
 
 def _trace_check(ctx: CheckContext) -> list[Issue]:
     """Reports unknown and untested ACs and skipped test files (CLI-TRACE-AC03).
+
+    Also reports spec `tests` entries that match no real test (CLI-TRACE-AC01).
 
     Args:
         ctx: The validate check context.
@@ -602,6 +684,21 @@ def _trace_check(ctx: CheckContext) -> list[Issue]:
             "Fix the syntax error; specone only parses the file, it never imports or runs it.",
         )
         for problem in scan.syntax
+    )
+    selected_files = {spec.rel_path for spec in ctx.selected}
+    issues.extend(
+        Issue(
+            "error",
+            "tests_glob_not_tests",
+            glob.spec_id,
+            glob.file,
+            None,
+            f"tests entry {glob.pattern} matches only Markdown files or files under the "
+            "specs folder, which never count as tests",
+            "Point the tests entry at real test files.",
+        )
+        for glob in scan.not_tests
+        if glob.file in selected_files
     )
     if not ctx.selected_ids:
         issues.extend(

@@ -46,6 +46,8 @@ from specone.trace import (
 )
 from specone.upgrade import migrate
 from specone.workflow import (
+    DIRTY_OTHER_TREE,
+    DIRTY_UNKNOWN,
     Design,
     Task,
     app_check,
@@ -912,8 +914,122 @@ def changed_files(project: Project, base: str | None) -> list[str] | None:
         diff = git(project.root, "diff", "--name-only", "-z", "--relative", base)
         if diff is not None:
             found.update(os.fsdecode(raw) for raw in diff.split(b"\0") if raw)
+    found.update(_status_paths(project, prefix) or set())
+    specs = relative(project.specs_dir, project.root)
+    return sorted(p for p in found if p and not not_feature_file(p, specs))
+
+
+def uncommitted_files(project: Project) -> list[str] | None:
+    """Lists the uncommitted, untracked and index-hidden feature files (CLI-WORKFLOW-AC03).
+
+    Tracked files flagged skip-worktree or assume-unchanged count when their
+    working-tree content differs from HEAD; a flagged file missing from the
+    working tree counts too, unless it is skip-worktree with sparse checkout
+    on (review F10a, F13, F21). Ignored files do not count. The AC08 filter
+    applies.
+
+    Args:
+        project: The project.
+
+    Returns:
+        Sorted unique root-relative paths; `[DIRTY_UNKNOWN]` when git fails
+        inside a repository (review F11); `[DIRTY_OTHER_TREE]` when git
+        resolves another work tree than the project's, as with `GIT_DIR` or
+        `GIT_WORK_TREE` set (review F15, F18, F20); None outside git.
+    """
+    in_repo = any((folder / ".git").exists() for folder in (project.root, *project.root.parents))
+    prefix_raw = git(project.root, "rev-parse", "--show-prefix")
+    if prefix_raw is None:
+        return [DIRTY_UNKNOWN] if in_repo else None
+    prefix = os.fsdecode(prefix_raw).strip()
+    top_raw = git(project.root, "rev-parse", "--show-toplevel")
+    if top_raw is None:
+        return [DIRTY_UNKNOWN]
+    if not _same_folder(Path(os.fsdecode(top_raw).strip()) / prefix, project):
+        return [DIRTY_OTHER_TREE]
+    found = _status_paths(project, prefix)
+    flagged = git(project.root, "ls-files", "-v", "-z")
+    if found is None or flagged is None:
+        return [DIRTY_UNKNOWN]
+    found.update(_changed_flagged(project, flagged))
+    specs = relative(project.specs_dir, project.root)
+    return sorted(p for p in found if p and not not_feature_file(p, specs))
+
+
+def _same_folder(path: Path, project: Project) -> bool:
+    """Tells whether a path is the project root."""
+    try:
+        return path.resolve() == project.root.resolve()
+    except OSError:
+        return False
+
+
+def _changed_flagged(project: Project, listing: bytes) -> set[str]:
+    """Lists the flagged files whose working-tree content differs from HEAD.
+
+    Args:
+        project: The project.
+        listing: The output of `git ls-files -v -z` run in the project root.
+
+    Returns:
+        The root-relative paths of skip-worktree or assume-unchanged files
+        whose blob differs from HEAD's or that are missing, except missing
+        skip-worktree files under sparse checkout (review F21); all present
+        ones when git fails.
+    """
+    paths = []
+    missing: set[str] = set()
+    sparse: bool | None = None
+    for raw in listing.split(b"\0"):
+        entry = os.fsdecode(raw)
+        if not (len(entry) > 2 and (entry[0] == "S" or entry[0].islower())):
+            continue
+        path = entry[2:]
+        if os.path.lexists(project.root / path):
+            paths.append(path)
+            continue
+        if entry[0] == "S" and sparse is None:
+            sparse = _sparse_checkout(project)
+        if not (entry[0] == "S" and sparse):
+            missing.add(path)
+    if not paths:
+        return missing
+    hashes = git(project.root, "hash-object", "--", *paths)
+    tree = git(project.root, "ls-tree", "-z", "HEAD", "--", *paths)
+    if hashes is None or tree is None:
+        return missing | set(paths)
+    head: dict[str, str] = {}
+    for raw in tree.split(b"\0"):
+        meta, _, name = os.fsdecode(raw).partition("\t")
+        if name:
+            head[name] = meta.split(" ")[-1]
+    current = os.fsdecode(hashes).split()
+    if len(current) != len(paths):
+        return missing | set(paths)
+    return missing | {p for p, h in zip(paths, current, strict=True) if head.get(p) != h}
+
+
+def _sparse_checkout(project: Project) -> bool:
+    """Tells whether sparse checkout is on; failure to read the config counts as off."""
+    value = git(project.root, "config", "--bool", "--get", "core.sparseCheckout")
+    return value is not None and os.fsdecode(value).strip() == "true"
+
+
+def _status_paths(project: Project, prefix: str) -> set[str] | None:
+    """Lists the paths `git status` reports under the project root.
+
+    Args:
+        project: The project.
+        prefix: The project root relative to the repository root.
+
+    Returns:
+        The root-relative paths, or None when `git status` fails.
+    """
     status = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
-    entries = [os.fsdecode(raw) for raw in (status or b"").split(b"\0")]
+    if status is None:
+        return None
+    found: set[str] = set()
+    entries = [os.fsdecode(raw) for raw in status.split(b"\0")]
     index = 0
     while index < len(entries):
         entry = entries[index]
@@ -925,8 +1041,7 @@ def changed_files(project: Project, base: str | None) -> list[str] | None:
         path = entry[3:]
         if path.startswith(prefix):
             found.add(path[len(prefix) :])
-    specs = relative(project.specs_dir, project.root)
-    return sorted(p for p in found if p and not not_feature_file(p, specs))
+    return found
 
 
 def _run_line(run: dict[str, Any] | None) -> str:
