@@ -5,8 +5,11 @@ specs_dir = "specs/features"
 [[apps]]
 name = "cli"
 path = "plugin/cli"
+# VERIFY-CHECK: commands run from the app folder; the Makefile is at the root.
+check = "make -C ../.. check"
 
 # The spec-aware PR review Action (D0038).
 [[apps]]
 name = "action"
 path = "review"
+check = "make -C .. check"

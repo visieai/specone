@@ -428,7 +428,10 @@ The done guard (CLI-WORKFLOW-AC03) names each missing item:
 `done_verify_missing` (since the spec last entered `verifying`: no matched
 `verify` run of the test command at HEAD, with a configured `[[apps]].test`
 only a run of that command counts; no matched run of a configured `lint` or
-`typecheck`; or the last run of some command failed) and
+`typecheck`; or the last run of some command failed; when the app sets
+`check` (VERIFY-CHECK-AC03), instead: no matched `verify` run of `check` at
+HEAD, or the last run of `check` or of the spec's own `test` failed; other
+verify runs are ignored and the hint names `--cmd "<check>"`) and
 `done_review_missing` (no `last_review` in `review.sarif`, one at another
 commit than HEAD, or the `spec-compliance` or `security` lens not recorded
 at HEAD in `last_review.lenses`; outside git both lenses recorded). A run or

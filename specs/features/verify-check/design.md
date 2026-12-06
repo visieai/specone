@@ -41,7 +41,7 @@ None.
 
 ### Phase 2: done guard
 - [x] 2.1 Write failing tests in test_workflow.py: with `check`, done is refused naming `check` without a passing check run at HEAD; refused when the last check run or the last spec-`test` run failed; app test/lint/typecheck runs are not needed and other runs are ignored; without `check`, behavior is as before (covers: VERIFY-CHECK-AC03)
-- [ ] 2.2 Add the check branch in `verify_problems` and the done hint; update cli-json.md; set `check = "make check"` for `cli` and `action` in .specone/config.toml (covers: VERIFY-CHECK-AC03; reuse: `configured_tests`/`spec_test` (plugin/cli/src/specone/workflow.py:420, :407), `unchanged_since` + `_done_guard` (plugin/cli/src/specone/workflow.py:560, :746), `mask_secret_values` (plugin/cli/src/specone/secrets.py:103))
+- [x] 2.2 Add the check branch in `verify_problems` and the done hint; update cli-json.md; set `check = "make check"` for `cli` and `action` in .specone/config.toml (covers: VERIFY-CHECK-AC03; reuse: `configured_tests`/`spec_test` (plugin/cli/src/specone/workflow.py:420, :407), `unchanged_since` + `_done_guard` (plugin/cli/src/specone/workflow.py:560, :746), `mask_secret_values` (plugin/cli/src/specone/secrets.py:103))
 
 ### Phase 3: verify skill
 - [x] 3.1 Write failing tests in test_skill_verify.py: with `app.check`, one `testrun --phase verify --cmd "<check>"`, plus spec `test` when set, plus `validate --require-tests`; no other check, no `skipped`; failure loop names `check` or `test`; portable copy equals source (covers: VERIFY-CHECK-AC02)

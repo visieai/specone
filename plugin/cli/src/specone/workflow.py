@@ -579,6 +579,7 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     app's; any command when none is set), at HEAD or with only runtime files
     changed since; a passing run of the app's `lint` and `typecheck` when set;
     and the latest run of each command must have passed (AC03, recheck round 3).
+    When the app sets `check`, see `_check_problems` (VERIFY-CHECK-AC03).
 
     Args:
         project: The project.
@@ -589,7 +590,6 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
         One short text per missing item; empty when verify passed.
     """
     start = entered_at(state, "verifying")
-    configured = configured_tests(project, spec)
     runs = [
         item
         for item in state.get("runs", [])
@@ -597,6 +597,10 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
         and isinstance(item.get("move_index"), int)
         and item["move_index"] >= start
     ]
+    check = app_check(project, spec)
+    if check is not None:
+        return _check_problems(project, spec, runs, check)
+    configured = configured_tests(project, spec)
     latest: dict[str, dict[str, Any]] = {}
     for item in runs:
         latest[str(item.get("command"))] = item
@@ -624,6 +628,53 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     for command in _verify_commands(project, spec):
         if not any(item.get("matched") and item.get("command") == command for item in runs):
             problems.append(f"no passing verify run of `{command}` since entering verifying")
+    return problems
+
+
+def _check_problems(
+    project: Project, spec: Spec, runs: list[dict[str, Any]], check: str
+) -> list[str]:
+    """Lists what verify misses when the app sets `check` (VERIFY-CHECK-AC03).
+
+    Only verify runs of `check` and of the spec's own `test` count: a passing
+    `check` run at HEAD (or with only runtime files changed since), and the
+    latest run of each of the two must have passed.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        runs: The verify runs since the spec last entered `verifying`.
+        check: The app's `check` command.
+
+    Returns:
+        One short text per missing item; empty when verify passed.
+    """
+    masked = cast(str, secrets.mask_secret_values(check))
+    own = spec_test(spec)
+    counted = [masked] + ([cast(str, secrets.mask_secret_values(own))] if own else [])
+    latest: dict[str, dict[str, Any]] = {}
+    for item in runs:
+        if item.get("command") in counted:
+            latest[str(item.get("command"))] = item
+    problems: list[str] = []
+    failed = [command for command, item in latest.items() if not item.get("matched")]
+    if failed:
+        problems.append(f"the last verify run of {_named(failed)} failed")
+    passing = [item for item in runs if item.get("matched") and item.get("command") == masked]
+    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    if not passing:
+        problems.append(
+            f"no passing verify run of the app's `check` command `{masked}` "
+            "since entering verifying"
+        )
+    elif (
+        head
+        and passing[-1].get("commit")
+        and not unchanged_since(project, spec, passing[-1].get("commit"), head)
+    ):
+        problems.append(
+            f"the last passing verify run of `{masked}` is not at the current HEAD commit"
+        )
     return problems
 
 
@@ -785,7 +836,11 @@ def _done_guard(move: Move) -> list[Refusal]:
         )
     problems = verify_problems(move.project, move.spec, move.state)
     if problems:
-        message = "; ".join(problems) + f"; run `specone testrun {spec_id} --phase verify`"
+        hint = f"specone testrun {spec_id} --phase verify"
+        check = app_check(move.project, move.spec)
+        if check is not None:
+            hint += f' --cmd "{secrets.mask_secret_values(check)}"'
+        message = "; ".join(problems) + f"; run `{hint}`"
         refusals.append(Refusal("done_verify_missing", message, True))
     reviewed, why = review_at_head(move.project, move.spec)
     if not reviewed:

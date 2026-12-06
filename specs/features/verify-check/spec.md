@@ -96,8 +96,10 @@ flow (D0050).
   (lean testing).
 - `specone stack detect` does not detect or write `check`; it is set by
   hand. Detection is a non-goal for now.
-- specone's own `.specone/config.toml` sets `check = "make check"` for the
-  `cli` and `action` apps (owner, 2026-12-06).
+- specone's own `.specone/config.toml` runs the root `make check` for the
+  `cli` and `action` apps (owner, 2026-12-06). `specone testrun` runs a
+  command from the app folder, so the values are `make -C ../.. check`
+  (`plugin/cli`) and `make -C .. check` (`review`).
 - Rejected option: `check` replaces only lint and typecheck (runs the tests
   twice when `check` includes them).
 - Rejected option: no new key, only lint and typecheck in specone's config
