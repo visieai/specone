@@ -13,7 +13,7 @@ subagents = false
 init = true
 seeds = ["knowledge-todo", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
-commands = [
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak",
   "{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-code",
   "{cli} testrun TODO-IMPORTANT --phase verify --json",
   "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",

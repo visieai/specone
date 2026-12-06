@@ -10,10 +10,45 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-06
+
+The 1.0 proof built with specone itself, and the first lean-flow step:
+local verify runs what CI runs.
+
+### Added
+
+- **Ticket reference:** a spec can set an optional `ticket:` in its front
+  matter (an ID such as `PROJ-123` or a URL). The done step copies it,
+  exactly and as plain text, into the change note (`- Ticket: <value>`) and
+  `pr.md` (`Ticket: <value>`); a missing, blank, multi-line or non-scalar
+  value writes no entry (SKILL-TICKET).
+- **One check command:** an app can set `check` (the command its CI runs)
+  in `[[apps]]`. Verify then runs it once, plus the spec's own `test`, plus
+  `validate --require-tests`, and done needs a passing `check` run at HEAD
+  instead of separate test, lint and typecheck runs; `specone context`
+  shows `app.check`. Apps without `check` are unchanged (VERIFY-CHECK).
+  specone's own apps now run the root `make check`.
+
 ### Changed
 
 - `--help` shows the spec ID placeholder as `ID` in every command (was
   `id` in some), the standard upper-case form (CLI-CORE-AC05).
+
+### Fixed
+
+- Recording an end-review lens no longer drops `last_review.task_reviews`,
+  so a spec sent back to `implementing` by the review can leave it again
+  (CLI-FINDINGS-AC05).
+- Eval setup: done and review scenarios drop the fixture's unavailable lint
+  and typecheck commands; the `done/03` matcher accepts `$S` aliases.
+
+### Docs
+
+- D0050 accepts a leaner build flow (four visible steps, same proof),
+  built item by item; the A/B gate is 3 runs per side per task.
+- New proposals: self-build friction, ticket markup guard, run matching by
+  hash. Research: the SKILL-TICKET 1.0 proof record and a sourced
+  comparison of spec-driven frameworks.
 
 ## [0.8.0] - 2026-12-06
 

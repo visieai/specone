@@ -10,7 +10,7 @@ pass_rate = 0.8
 init = true
 seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
-commands = [
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak",
   "printf '\\n- Never use single-letter names: write `todo`, not `t`. <!-- source: team, updated: 2026-12-05 -->\\n' >> .specone/knowledge/common/conventions.md",
   "{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-code",
 ]

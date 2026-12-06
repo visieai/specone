@@ -12,7 +12,7 @@ seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
 # The wrapper makes every `findings add` exit 1 with a `severity` error, so
 # both the first record and the one retry are rejected.
-commands = ["{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-code", "{eval_tools}/reject-findings-add .specone/bin/specone"]
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak", "{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-code", "{eval_tools}/reject-findings-add .specone/bin/specone"]
 
 [user_script]
 say = ["Run the specone review step for TODO-IMPORTANT."]

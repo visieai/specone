@@ -300,8 +300,17 @@ class CliAC01Test(VerifyCase):
         # null for one that is not configured.
         self.build()
         app = self.ok("context", SPEC)["app"]
+        # VERIFY-CHECK-AC01: `app.check` is always present, null when unset.
         self.assertEqual(
-            app, {"name": "proj", "path": ".", "test": PASS, "lint": PASS, "typecheck": PASS}
+            app,
+            {
+                "name": "proj",
+                "path": ".",
+                "test": PASS,
+                "lint": PASS,
+                "typecheck": PASS,
+                "check": None,
+            },
         )
         self.build(lint=None, typecheck=None)
         app = self.ok("context", SPEC)["app"]
@@ -447,6 +456,64 @@ class SkillTextAC01Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
+
+
+# --- VERIFY-CHECK-AC02: verify runs the app's check command ------------------
+
+CHECK_CALL = '`specone testrun <ID> --phase verify --cmd "<check>" --json`'
+
+
+class SkillTextCheckTest(unittest.TestCase):
+    """VERIFY-CHECK-AC02: with `app.check`, verify runs check, the spec's test, validate."""
+
+    def test_VERIFY_CHECK_AC02_check_branch_runs_check_test_and_validate(self) -> None:
+        # VERIFY-CHECK-AC02: with `app.check` set, one testrun of `check`, the
+        # spec's front matter `test` once more with `--phase verify` when set,
+        # then validate --require-tests; nothing else.
+        text = steps()
+        for needle in (
+            "`app.check`",
+            "When `app.check` is set",
+            CHECK_CALL,
+            "the spec's front matter `test` once more with `--phase verify`",
+            "no other test, lint or typecheck command",
+            VALIDATE_CALL,
+        ):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+        self.assertEqual(text.count(CHECK_CALL), 1, "the check runs once")
+        self.assertLess(text.index(CHECK_CALL), text.index(VALIDATE_CALL))
+
+    def test_VERIFY_CHECK_AC02_check_branch_reports_no_skipped(self) -> None:
+        # VERIFY-CHECK-AC02: with `check`, unset lint and typecheck are not
+        # reported as `skipped`.
+        self.assertIn("are not reported as `skipped`", steps())
+
+    def test_VERIFY_CHECK_AC02_every_run_must_pass_and_timeout_fails(self) -> None:
+        # VERIFY-CHECK-AC02: verify passes only when every run passes; a check run
+        # that hits the 900 s testrun timeout fails as `timed_out`.
+        text = steps()
+        for needle in ("passes only when every run passes", "`timed_out`"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+
+    def test_VERIFY_CHECK_AC02_failure_loop_names_check_or_test(self) -> None:
+        # VERIFY-CHECK-AC02: a failing run goes through the SKILL-VERIFY-AC03
+        # failure loop, named `check` or `test` in the rework note.
+        text = failure()
+        self.assertIn(FAILED_CALL, text)
+        self.assertIn("named `check` or `test`", text)
+        note_names = re.search(r"`<check>` is ([^.;)]*)", text)
+        self.assertIsNotNone(note_names, text)
+        assert note_names is not None
+        self.assertIn("`check`", note_names.group(1))
+
+    def test_VERIFY_CHECK_AC02_portable_copy_has_check_branch(self) -> None:
+        # VERIFY-CHECK-AC02: the placed portable copy equals the generated text
+        # and carries the check branch.
+        copy = read(PORTABLE / "SKILL.md")
+        self.assertEqual(copy, portable_skill_text("verify"))
+        self.assertIn(CHECK_CALL, normalize(copy))
 
 
 # --- AC02: spec sync --------------------------------------------------------

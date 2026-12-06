@@ -1016,6 +1016,61 @@ class TaskReviewAC05Test(FindingsCase):
             code, payload = self.move("reviewing")
             self.assertEqual(code, 0, payload)
 
+    def test_CLI_FINDINGS_AC05_end_review_keeps_task_reviews(self) -> None:
+        # CLI-FINDINGS-AC05 (SKILL-TICKET proof, 2026-12-06): recording an
+        # end-review lens keeps `last_review.task_reviews`, so a spec sent back
+        # to `implementing` by the review can leave it again without new task
+        # reviews.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git, git_env
+
+        design = (
+            f"# Design\n\n## Host plan\n\nNone.\n\n## Tasks\n\n"
+            f"- [x] 1.1 Write failing tests (covers: {AC1}, {AC2})\n"
+            f"- [x] 1.2 Add a (covers: {AC1}; new pattern: x)\n"
+            f"- [x] 1.3 Add b (covers: {AC2}; new pattern: y)\n"
+        )
+        (self.root / spec_rel(SPEC, "design.md")).write_text(design, encoding="utf-8")
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            git(self.root, "init", "-q", "-b", "main")
+            head = self.commit("base", {"README.md": "x\n"})
+            history = [
+                {
+                    "from": f,
+                    "to": t,
+                    "at": "2026-12-01T09:00:00Z",
+                    "by": "s",
+                    "note": "",
+                    "rework": False,
+                    "forced": False,
+                }
+                for f, t in (
+                    (None, "draft"),
+                    ("draft", "spec_review"),
+                    ("spec_review", "approved"),
+                    ("approved", "planned"),
+                    ("planned", "implementing"),
+                )
+            ]
+            write_state(
+                self.root,
+                SPEC,
+                state="implementing",
+                history=history,
+                runs=green_runs(len(history)),
+            )
+            self.add_task("1.2", [])
+            for lens in ("spec-compliance", "security"):
+                code, payload = self.add(lens, [])
+                self.assertEqual(code, 0, payload)
+            last = self.sarif_log()["runs"][0]["properties"]["last_review"]
+            self.assertEqual(last.get("task_reviews"), {"1.2": head})
+            self.assertEqual(last["lenses"], {"spec-compliance": head, "security": head})
+            code, payload = self.move("reviewing")
+            self.assertEqual(code, 0, payload)
+
 
 if __name__ == "__main__":
     unittest.main()

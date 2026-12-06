@@ -342,6 +342,12 @@
             "string",
             "null"
           ]
+        },
+        "check": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -349,7 +355,8 @@
         "path",
         "test",
         "lint",
-        "typecheck"
+        "typecheck",
+        "check"
       ],
       "additionalProperties": false
     },

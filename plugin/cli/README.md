@@ -11,16 +11,16 @@ dependencies).
 With [uv](https://docs.astral.sh/uv/) (recommended):
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.8.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.9.0#subdirectory=plugin/cli"
 ```
 
 With [pipx](https://pipx.pypa.io/):
 
 ```sh
-pipx install "git+https://github.com/visieai/specone.git@v0.8.0#subdirectory=plugin/cli"
+pipx install "git+https://github.com/visieai/specone.git@v0.9.0#subdirectory=plugin/cli"
 ```
 
-`@v0.8.0` pins the release; always install a tag. To upgrade, run the
+`@v0.9.0` pins the release; always install a tag. To upgrade, run the
 install line again with the new tag and `--force`. To uninstall:
 `uv tool uninstall specone` (or `pipx uninstall specone`).
 

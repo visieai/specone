@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.8.0 (2026-12-06).** `feat/<id-lower>` and
+**Current release: v0.9.0 (2026-12-06, in PR #33).** v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
@@ -18,14 +18,38 @@ decision).
 - **Next, in order:** (1) review and finalize the owner's Codex eval
   results; (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
   accepted: missing UI test runner found early, UI ACs as checkable
-  behaviour, clear JS load errors); (3) the 1.0 proof: build a small real feature in specone itself
-  with specone (owner pick: an optional `ticket:` field shown in the change
-  note and PR text), tracking time, tokens, AC coverage and friction.
+  behaviour, clear JS load errors); (3) the 1.0 proof is done: SKILL-TICKET,
+  see below. The lean-flow items (D0050) follow the owner's order.
 - Proposals waiting for the owner: `2026-12-06-simpler-specone.md` (lessons
   from a prompt-only setup), `2026-12-06-v07-review-followups.md`,
-  `2026-12-06-grounded-agent-outputs.md`. Known eval gap: other done,
-  verify and review scenarios may keep the fixture's lint line (the done
-  guard then refuses); fix when those scenarios next run.
+  `2026-12-06-grounded-agent-outputs.md`. The known eval setup gap is fixed in
+  the current work branch: done/review scenarios remove the unavailable fixture
+  lint and typecheck commands. The verify scenarios retain their working lint
+  fixture because they exercise those checks. A five-run live sample also
+  exposed two stale checks in `done/03-knowledge-full-lane`; the command matcher
+  now accepts `$S` aliases and the unsupported common-proposal check is removed.
+  Rechecking captured results against the corrected criteria gives 4/5; one
+  run missed the required curator subagent. The corrected scenario still needs
+  a fresh run.
+- **Work on `feat/lean-flow` (2026-12-06, one branch, PR to `main`):**
+  SKILL-TICKET done (the 1.0 proof: 2/2 ACs, no forced moves, 1 h 54 min,
+  332k subagent tokens; record in
+  `docs/research/proof-skill-ticket-2026-12-06.md`); fix for lost task
+  reviews (CLI-FINDINGS-AC05); D0050 accepts the leaner build flow;
+  VERIFY-CHECK done (D0050 item 5: one `check` command for verify and done;
+  3/3 ACs, 1 forced no-behavior verify fix, about 46 min, 583k subagent
+  tokens); eval setup fixes. `make check` passes. Released as v0.9.0
+  (owner: "bump to 0.9.0 in this PR"); tag after PR #33 merges.
+- **Next (D0050 order):** item 7 (squash-merge docs, repo setting is the
+  owner's), then item 4 (risk-based reviews; its reductions become the
+  default only after the A/B gate: 3 runs per side per task), then items 1,
+  6, 2, 3, 8.
+- Proposals waiting for the owner: `2026-12-06-self-build-friction.md`,
+  `2026-12-06-run-matching-by-hash.md` (VERIFY-CHECK F4/F5),
+  `2026-12-06-ticket-markup-guard.md` (SKILL-TICKET F3), plus the three
+  above. Framework comparison for citations:
+  `docs/research/sdd-frameworks-2026-12-06.md`.
+- Local `main` was fast-forwarded to `origin/main`; the old local branches and the VERIFY-CHECK worktree were removed after their work landed in `feat/lean-flow` (PR #33).
 - Waiting on the owner: trademark search, repo settings, the website
   pilot's Vitest commit. No PyPI (D0049).
 
