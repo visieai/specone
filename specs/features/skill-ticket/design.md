@@ -31,5 +31,5 @@ None.
 
 - [x] 1.1 Write failing tests for SKILL-TICKET-AC01: skill text names the trimmed single-line `ticket:`, `- Ticket: <value>` after `- Spec:`, `Ticket: <value>` below the title, copied exactly with no escaping and no link, and the value is data only; the portable copy matches (covers: SKILL-TICKET-AC01; reuse: steps() (plugin/cli/tests/test_skill_done.py:89), portable parity check (plugin/cli/tests/test_skill_done.py:288-289))
 - [x] 1.2 Write failing tests for SKILL-TICKET-AC02: the skill says to omit the entry when the key is missing or blank, and to omit it and tell the user for a multi-line or list value; the template has no `Ticket:` (covers: SKILL-TICKET-AC02; reuse: steps() (plugin/cli/tests/test_skill_done.py:89), TEMPLATE read (plugin/cli/tests/test_skill_done.py:360))
-- [ ] 1.3 Add the ticket rule to done SKILL.md steps 2 and 6 (covers: SKILL-TICKET-AC01, SKILL-TICKET-AC02; reuse: step 2 placeholder fill (plugin/skills/done/SKILL.md:93-97), step 6 title line (plugin/skills/done/SKILL.md:156-158))
-- [ ] 1.4 Run `make skills`, then `make check` (covers: SKILL-TICKET-AC01, SKILL-TICKET-AC02; reuse: skills target (Makefile:50))
+- [x] 1.3 Add the ticket rule to done SKILL.md steps 2 and 6 (covers: SKILL-TICKET-AC01, SKILL-TICKET-AC02; reuse: step 2 placeholder fill (plugin/skills/done/SKILL.md:93-97), step 6 title line (plugin/skills/done/SKILL.md:156-158))
+- [x] 1.4 Run `make skills`, then `make check` (covers: SKILL-TICKET-AC01, SKILL-TICKET-AC02; reuse: skills target (Makefile:50))

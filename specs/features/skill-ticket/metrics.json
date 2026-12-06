@@ -62,6 +62,18 @@
       "value": 40719,
       "step": "plan",
       "at": "2026-12-06T08:12:58Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 37141,
+      "step": "implement",
+      "at": "2026-12-06T08:15:31Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 29464,
+      "step": "implement",
+      "at": "2026-12-06T08:25:17Z"
     }
   ],
   "summary": null
