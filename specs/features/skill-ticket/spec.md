@@ -6,6 +6,7 @@ owner: akmamun
 app: plugin
 code: [plugin/skills/done/, plugin/templates/change-note.md, plugin/cli/src/specone/templates/skills/specone-done/]
 tests: [plugin/cli/tests/test_skill_done.py, evals/done/]
+test: make test
 depends_on: [SKILL-DONE]
 last_reviewed: 2026-12-06
 ---
