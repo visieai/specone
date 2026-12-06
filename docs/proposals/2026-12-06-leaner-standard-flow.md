@@ -6,6 +6,32 @@ verify -> done. Changes only the work between the steps. Complements
 `2026-12-06-simpler-specone.md` (docs and concepts) and
 `2026-12-06-self-build-friction.md` (CLI bugs).
 
+## Headline: four visible steps, same proof
+
+Other spec-driven tools show 3 to 4 steps (OpenSpec: proposal, apply,
+archive; Kiro: requirements, design, tasks, implement). specone shows 9.
+Its extra value is the proof (hash-locked ACs, recorded red/green, recorded
+findings), and that needs recorded checkpoints, not visible steps.
+
+```
+1. Spec      idea -> spec + spec review              (agent)
+2. Approve   owner approves the ACs                  (the one human gate)
+3. Build     plan* -> failing tests -> code -> check (agent loop)
+4. Ship      one review -> fixes -> PR text          (agent + CLI)
+```
+
+- Build absorbs plan (*only with 2+ code tasks) and verify: the loop ends
+  with the app's `check` command (what CI runs) and
+  `validate --require-tests`.
+- Ship absorbs review, spec sync and done: one review of the final diff
+  (one reviewer for both lenses on a small change), fixes through red/green,
+  then `specone pr` writes the PR text (item 6).
+- The CLI states (`planned`, `reviewing`, `verifying`) and guards stay as
+  internal checkpoints: no approved state-machine AC changes; skills and
+  docs change.
+- Estimate for SKILL-TICKET: about 6 agent runs instead of 16. The token
+  saving is not measured yet (re-measure after the change).
+
 ## What the proof measured
 
 SKILL-TICKET: 2 ACs, about 10 lines of skill text plus tests, full lane.
