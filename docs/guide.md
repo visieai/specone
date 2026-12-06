@@ -102,7 +102,7 @@ The steps, each done by a **fresh agent** that starts only from
 | Tests | Tests for each AC; `specone testrun --phase red` records them failing |
 | Code | One task at a time until green; a reviewer checks each finished task while the next one starts |
 | Review | Two lenses on the whole diff: spec compliance and security (in the quick lane, one reviewer checks both) |
-| Verify | Tests, lint and type check in parallel; every AC traced to a passing test |
+| Verify | The app's `check` command (or tests, lint and type check in parallel) on committed code; every AC traced to a passing test |
 | Knowledge | New facts and patterns, each citing a real `file:line` (or "nothing new" with a reason) |
 | Done | Change note and PR description; every commit is a Conventional Commit |
 

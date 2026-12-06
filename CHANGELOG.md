@@ -4,11 +4,21 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/). Public contracts (D0011) are the
 CLI `--json` schemas, the state file, the spec format and the review finding
-format; a breaking change to any of them is a major version bump after 1.0.
+format. Which parts are stable and which are beta: [docs/contract.md](docs/contract.md).
 The detailed log of how 0.1.0 was built is in
 [docs/history/changelog-before-0.1.0.md](docs/history/changelog-before-0.1.0.md).
 
 ## [Unreleased]
+
+### Docs
+
+- **Stable releases and maturity levels (D0053):** the latest stable
+  release is v0.10.0 (install the tag, or `#dist` for the newest).
+  `docs/contract.md` marks each part stable or beta: the core
+  formats, CLI JSON, config keys and user commands are stable since v0.10.0.
+- Docs made consistent with v0.10.0: troubleshooting entries for
+  `done_uncommitted` and `done_test_missing`; verify described with `check`;
+  ROADMAP links and status fixed; the older release-path proposal marked superseded by D0052.
 
 ## [0.10.0] - 2026-12-07
 
@@ -49,12 +59,12 @@ real proof are closed.
 - README and guide describe `check` and `ticket:`; the AI tools table
   marks Claude Code as tested and the others as compatible, unverified
   (D0052).
-- The full project review, D0051 (proof integrity) and the 1.0 plan with
+- The full project review, D0051 (proof integrity) and the release plan with
   its gates (D0052).
 
 ## [0.9.0] - 2026-12-06
 
-The 1.0 proof built with specone itself, and the first lean-flow step:
+A real feature built with specone itself, and the first lean-flow step:
 local verify runs what CI runs.
 
 ### Added
@@ -89,7 +99,7 @@ local verify runs what CI runs.
 - D0050 accepts a leaner build flow (four visible steps, same proof),
   built item by item; the A/B gate is 3 runs per side per task.
 - New proposals: self-build friction, ticket markup guard, run matching by
-  hash. Research: the SKILL-TICKET 1.0 proof record and a sourced
+  hash. Research: the SKILL-TICKET proof record and a sourced
   comparison of spec-driven frameworks.
 
 ## [0.8.0] - 2026-12-06

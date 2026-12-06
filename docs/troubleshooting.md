@@ -52,6 +52,24 @@ you ask for the skill `specone-fix`. In a terminal, `specone <command>` is
 the CLI the agent runs for you; there is no `specone fix` there, because a
 fix needs the agent. See [where you type what](../README.md#where-you-type-what).
 
+## Done is refused: `done_uncommitted`
+
+Since v0.10.0, a spec reaches done only with every feature file committed,
+and verify runs and reviews made with uncommitted changes do not count
+(CLI-WORKFLOW-AC03). Commit your work, then run verify (and, when the
+refusal names the review, the review step) again on the committed code:
+`/specone:spec <ID>` does both. The spec's own folder and `.specone/` never
+count. If the refusal says the state is unknown, `git status` failed or git
+points at another work tree (for example `GIT_DIR` or `GIT_WORK_TREE` is
+set): fix git, or unset those variables, and retry.
+
+## Done is refused: `done_test_missing`
+
+Since v0.10.0, done needs a configured test command. Set `test` in the
+spec's front matter, or `test` or `check` for the app in
+`.specone/config.toml`, then run verify again. `check` is the command your
+CI runs, for example `check = "make check"` (it runs from the app's folder).
+
 ## Something else
 
 Run `specone next --json` and `specone validate --json`: each problem comes

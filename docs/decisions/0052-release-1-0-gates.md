@@ -4,7 +4,7 @@
 - Date: 2026-12-06
 - Decided by: product owner ("want to plan stable release 1.0", then four
   answers, each the recommended option)
-- Source: `docs/proposals/2026-12-06-release-1.0-plan.md`
+- Source: `docs/proposals/2026-12-06-release-plan.md`
 - Changes: `docs/proposals/2026-12-05-path-to-1.0.md` section 2 (gates):
   the real-feature project, the eval bar, platforms; D0041 (Windows waived)
   ends for 1.0

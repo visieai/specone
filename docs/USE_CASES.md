@@ -21,7 +21,7 @@ worked.
   the project up. `/specone:init` sets it up again or changes settings.
 - **Get:** each app detected with its kind (backend API, frontend web,
   docs), exact runtime and library versions with the file each came from,
-  test/lint/typecheck commands, and short knowledge notes drafted from the
+  test/lint/typecheck commands (or one `check` command), and short knowledge notes drafted from the
   real code with sources. Nothing invented.
 - **Done when:** you confirm the stack in one step, and agents stop using
   APIs that do not exist in your versions.
@@ -38,8 +38,8 @@ worked.
   failed first and pass now, a review, and a PR description. specone asks only
   what it cannot find in the project.
 - **Done when:** verify is green (see the note at the top): every AC has
-  a passing test that was seen failing first, lint and types pass, no open
-  blockers.
+  a passing test that was seen failing first, the app's `check` (or lint
+  and types) passes on committed code, no open blockers.
 
 ## 3. Prove my existing spec workflow's output (proof layer)
 

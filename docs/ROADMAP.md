@@ -18,16 +18,16 @@ product owner.
 
 ## Phase 1: MVP (one idea to verified code, single app, sequential)
 
-**Status (2026-12-05):** Steps 1.1 to 1.8 are done; v0.1.0, v0.2.0 (per-spec files in the spec folder, D0045) v0.3.0 (agents follow conventions.md; spec-reviewer rename, D0046) v0.4.0 (secret files enforced in Claude Code; portable command names; security fixes stay in scope) v0.5.0 (faster specone: leaner specs, a model per agent, smaller reviewer context, one quick-lane reviewer; D0047) v0.6.0 (`po_review` renamed `spec_review` with a one-time `specone init` update; contract and troubleshooting pages; D0048) v0.7.0 (security and standards review fixes; validation report) v0.8.0 (feat/ and fix/ branches with `specone branch`; smaller spec skill; contract tests; leaner evals) v0.9.0 (optional ticket reference; one `check` command for verify and done; D0050) and v0.10.0 (proof integrity part 1: clean tree and test command required for done, D0051) are released
-(the paid eval re-run was skipped for v0.1.0, D0043). Next is `docs/PROGRESS.md`
-section I, then the path to 1.0 (`docs/proposals/2026-12-05-path-to-1.0.md`). The table keeps each step as it was
+**Status (2026-12-07):** Steps 1.1 to 1.8 are done; v0.1.0, v0.2.0 (per-spec files in the spec folder, D0045) v0.3.0 (agents follow conventions.md; spec-reviewer rename, D0046) v0.4.0 (secret files enforced in Claude Code; portable command names; security fixes stay in scope) v0.5.0 (faster specone: leaner specs, a model per agent, smaller reviewer context, one quick-lane reviewer; D0047) v0.6.0 (`po_review` renamed `spec_review` with a one-time `specone init` update; contract and troubleshooting pages; D0048) v0.7.0 (security and standards review fixes; validation report) v0.8.0 (feat/ and fix/ branches with `specone branch`; smaller spec skill; contract tests; leaner evals) v0.9.0 (optional ticket reference; one `check` command for verify and done; D0050) and v0.10.0 (proof integrity part 1: clean tree and test command required for done, D0051) are released
+(the paid eval re-run was skipped for v0.1.0, D0043). Next is the release plan and its gates
+(`docs/proposals/2026-12-06-release-plan.md`, D0052); stable releases and maturity levels are in D0053. The table keeps each step as it was
 planned: commands it names that were later removed or renamed
 (`/specone:validate`, `/specone:build`, `/specone:secure`) are history;
 the current user commands are in
 [D0040](decisions/0040-owner-plan-2026-12-02.md).
 
-Includes the quick lane for small changes (D0017). The pilot backend
-pilot schedule is in [D0018](decisions/0018-early-pilot-pilot backend.md).
+Includes the quick lane for small changes (D0017). The pilot
+schedule is in [D0018](decisions/0018-early-pilot.md).
 After Steps 1.2 and 1.3, focus moved to the code review product for a
 while ([D0033](decisions/0033-code-review-product-next.md), later changed
 by [D0038](decisions/0038-review-is-free-and-in-specone.md)); Steps 1.4 to
@@ -63,7 +63,7 @@ passes on this repo. Gates, each defined in its decision: open standards
 ([D0015](decisions/0015-open-standards.md)), the A/B benchmark
 ([D0030](decisions/0030-ab-benchmark.md)), mass testing
 ([D0022](decisions/0022-mass-testing.md)) and the pilot feature
-([D0018](decisions/0018-early-pilot-pilot backend.md)). From then on, new
+([D0018](decisions/0018-early-pilot.md)). From then on, new
 specone features use `/specone:spec`.
 
 ## Phase 2: Safety gates
