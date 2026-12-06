@@ -962,6 +962,20 @@ class VerifyCheckDoneAC03Test(WorkflowCase):
         code, payload = self.move(root, SPEC, "done")
         self.assertEqual(code, 0, payload)
 
+    def test_VERIFY_CHECK_AC03_spec_test_run_must_exist(self) -> None:
+        # VERIFY-CHECK-AC03: when the spec sets its own `test`, a passing check
+        # run alone is not enough; with no verify run of the spec's test, done is
+        # refused with `done_verify_missing` naming that test.
+        root = self.check_project(spec=with_test(spec_md(SPEC), "pytest -q"))
+        self.ready_for_done(root)
+        self.set_runs(root, [verify_run("make check")])
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 1, payload)
+        refusal = self.refusal(payload, "done_verify_missing")
+        self.assertIn("`pytest -q`", refusal["message"])
+        self.assertTrue(refusal["forceable"])
+        self.assertNotEqual(read_state(root, SPEC)["state"], "done")
+
     def test_VERIFY_CHECK_AC03_other_verify_runs_are_ignored(self) -> None:
         # VERIFY-CHECK-AC03: failed verify runs of the app test, lint, typecheck or
         # any other command since entering verifying do not block done.
