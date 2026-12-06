@@ -10,6 +10,11 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-06
+
+The 1.0 proof built with specone itself, and the first lean-flow step:
+local verify runs what CI runs.
+
 ### Added
 
 - **Ticket reference:** a spec can set an optional `ticket:` in its front
