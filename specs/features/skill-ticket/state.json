@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-TICKET",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -143,10 +143,28 @@
       "note": "review fixes F1 F2",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-06T09:53:30Z",
+      "by": "specone",
+      "note": "green after review fixes F1 F2",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-06T09:53:35Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "41f161eaa75707e0ab8fca10fa6427becbfe9ad2",
-    "at": "2026-12-06T08:27:35Z"
+    "commit": "fea20783082c00d142fa76afde2f7dc48c99c8fa",
+    "at": "2026-12-06T09:53:13Z"
   }
 }
