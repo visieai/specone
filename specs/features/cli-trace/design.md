@@ -61,7 +61,7 @@ Rejected: parsing test frameworks (non-goal); matching only known AC IDs
 
 ### Fix 2026-12-06 (D0051, project review A3)
 
-In `scan_tests`, after a path matches a test glob (`is_test_file`) and before it is read, skip it when it is under `specs_dir` or a Markdown file: it never counts as a test, even when a spec `tests` glob matches it. While scanning, record each spec `tests` pattern that matched at least one file but only excluded ones; `_trace_check` reports each as an error (`tests_glob_not_tests`, with spec ID and file), so `specone validate` fails on it. Rejected: filtering inside `_test_globs` (the default globs need the same filter, and validate needs per-pattern results).
+In `scan_tests`, after a path matches a test glob (`is_test_file`) and before it is read, skip it when it is a Markdown file (any case), inside a spec's own folder, or under the resolved `specs_dir` when that is not the project root (compared by path segments, so a symlinked folder works): it never counts as a test, even when a spec `tests` glob matches it. While scanning, record each spec `tests` pattern that matched at least one file but only excluded ones; `_trace_check` reports each as an error (`tests_glob_not_tests`, with spec ID and file), so `specone validate` fails on it. Rejected: filtering inside `_test_globs` (the default globs need the same filter, and validate needs per-pattern results).
 
 ## Files to change
 

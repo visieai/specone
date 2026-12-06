@@ -1,7 +1,7 @@
 ---
 id: CLI-TRACE
 title: Trace acceptance criteria to tests
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/trace.py]
@@ -90,3 +90,4 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 - 2026-12-01: Changed by owner-accepted recommendation (Phase 1 checkpoint Q4b, specone-review request): new AC05 syntax-only warning `test_syntax_error` for a cited Python test file under `--require-tests`; project code is never imported or run.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-06: Fixed by owner approval (project review, group A: A3): AC01 files under `specs_dir` and Markdown files never count as tests.
+- 2026-12-06: Done (full lane); change note changes/2026-12-06-cli-trace.md.

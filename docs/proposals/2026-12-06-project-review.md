@@ -28,6 +28,7 @@ the review Action README pins (`002857a`).
 | A9 | The quick-lane file limit trusts the agent's estimate; lane changes leave no history | `workflow.py:1128-1140` | bug | Count branch files in `lane quick`; record lane changes |
 | A10 | `testrun` counts a command that failed to start (`cd: no such file`, exit 1) as a matched red run | VERIFY-CHECK run at 11:44:57Z (`state.json`) | bug (CLI-WORKFLOW-AC05 excludes runs that cannot start) | Treat shell start errors like collection errors |
 | A11 | The task-review guard counts tasks from an older spec's original build (before the state machine), which have no task commits and can never be reviewed, so every fix to an older spec is refused | CLI-TRACE fix 2026-12-06 (`task_review_missing` for 1.3-5.0; forced once by owner decision) | bug (CLI-FINDINGS-AC05 means this build's tasks) | Count only tasks finished since the spec last entered `implementing` |
+| A12 | CLI-TRACE-AC01 says files 'under the specs folder' never count as tests; with `specs_dir = "."` that literally excludes every file. The code excludes each spec's own folder, plus specs_dir when it is not the root | CLI-TRACE review F5 (accepted by the owner) | decision (AC01 wording) | Reword AC01: 'files in a spec's own folder, or under `specs_dir` when it is not the project root' |
 
 ## B. Skills and agents
 
@@ -74,6 +75,8 @@ the review Action README pins (`002857a`).
 | D8 | Two docs disagree on the 1.0 proof: the README asks for a real project; SKILL-TICKET was built in specone's own repo | `README.md:184-186`, `PROGRESS.md` | decision | One list of 1.0 gates with status, linked from the README |
 | D9 | Speed and cost are the main adoption risk (332k tokens for 2 ACs; 583k for 3) | D0050; VERIFY-CHECK `metrics.json` | decision (D0050 item 4) | After A: risk-based reviews behind the A/B gate |
 | D10 | Small mismatches: `specone approve` listed as a user command; guide says verify runs tests, lint and type check (not `check`); `[models]` effect unclear | `README.md` terminal table, `guide.md:105` | bug | Align the docs |
+| D11 | The README lists many AI tools, but only Claude Code's agent flow is tested end to end | `README.md` tool list vs `docs/PROJECT_BRIEF.md` (Claude Code first) | decision | Label the other tools "compatible, unverified" until each has end-to-end evidence |
+| D12 | "Proof" is stronger in wording than in fact: trace shows a test mentions an AC ID, red/green shows a command failed then passed; neither shows the test checks the AC (only review judges that) | `trace.py` (mention scan), CLI-WORKFLOW-AC05 | decision | Say the limit plainly in the README, or add a stronger check (for example, the red run must fail in the AC's own test) |
 
 ## Decision needed
 
