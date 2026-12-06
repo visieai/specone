@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "id": "CLI-WINDOWS",
+  "state": "implementing",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-06T20:03:54Z",
+    "hash": "6e283d2da2deeba01676c8bcc99f3452cc4321df6b25e48948d00a1ca61aae77",
+    "ac_hashes": {
+      "CLI-WINDOWS-AC01": "f56805d2a9bf68ee1b2737c71678f1991f1e5a3bc2ddf9ff966447fabf7977f1",
+      "CLI-WINDOWS-AC02": "67a9f24ad30dbfe2dbd3f75f15d741feeb8cb235cd39f6c4201d98ba7f44ce03",
+      "CLI-WINDOWS-AC03": "ba76b4421cf25a8d08abff47ce9fde52783e1801ccaa41e40c044ff7f81fc2a2",
+      "CLI-WINDOWS-AC04": "9609e7b3915b14c41fba683ac1553f8cf142b2e97c0271284cc3f2797d77ba03"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_windows",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "945f933cdd965152ebbf608e42b52d805abf7bf7",
+      "dirty": true,
+      "duration_s": 0.187,
+      "started_at": "2026-12-06T20:05:44Z",
+      "output_tail": "gent/plugin/cli/tests/test_windows.py\", line 70, in run_quietly\n    return secrets.run_quietly(argv, self.tmp)\n           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/src/specone/secrets.py\", line 272, in run_quietly\n    with selectors.DefaultSelector() as selector:\n         ~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_windows.py\", line 35, in __init__\n    raise OSError(10038, \"An operation was attempted on something that is not a socket\")\nOSError: [Errno 10038] An operation was attempted on something that is not a socket\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_windows.py\", line 121, in test_CLI_WINDOWS_AC04_timeout_kills_and_ends_the_process\n    result = self.run_quietly(sleeper)\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_windows.py\", line 72, in run_quietly\n    self.fail(f\"run_quietly needs selectors on pipes: {err}\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: run_quietly needs selectors on pipes: [Errno 10038] An operation was attempted on something that is not a socket\n\n======================================================================\nFAIL: test_CLI_WINDOWS_AC02_gitattributes_keeps_lf_and_crlf_for_cmd (tests.test_windows.RepositoryTest.test_CLI_WINDOWS_AC02_gitattributes_keeps_lf_and_crlf_for_cmd)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_windows.py\", line 137, in test_CLI_WINDOWS_AC02_gitattributes_keeps_lf_and_crlf_for_cmd\n    self.assertIn(\"* text=auto eol=lf\", lines)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '* text=auto eol=lf' not found in ['*.cmd text eol=crlf']\n\n======================================================================\nFAIL: test_CLI_WINDOWS_AC03_os_tests_job_runs_both_suites (tests.test_windows.RepositoryTest.test_CLI_WINDOWS_AC03_os_tests_job_runs_both_suites)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_windows.py\", line 149, in test_CLI_WINDOWS_AC03_os_tests_job_runs_both_suites\n    self.assertIn(\"python -m pip install --require-hashes -r requirements-dev.txt\", job)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'python -m pip install --require-hashes -r requirements-dev.txt' not found in '    # The CLI and review test suites on macOS and Windows (D0052). Not a\\n    # required check yet: it reports problems without blocking merges until\\n    # both platforms are green. No make on Windows runners, so the suites\\n    # run with Python directly (bash is available on every runner).\\n    runs-on: ${{ matrix.os }}\\n    timeout-minutes: 30\\n    strategy:\\n      fail-fast: false\\n      matrix:\\n        os: [macos-latest, windows-latest]\\n    defaults:\\n      run:\\n        shell: bash\\n    steps:\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          persist-credentials: false\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        with:\\n          python-version: \"3.11\"\\n      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\\n        with:\\n          node-version: \"26\"\\n      - name: CLI tests\\n        working-directory: plugin/cli\\n        env:\\n          PYTHONPATH: src\\n        run: python -m unittest discover -s tests -t . -q\\n      - name: Review Action tests\\n        if: always()\\n        working-directory: review\\n        env:\\n          PYTHONPATH: src\\n        run: python -m unittest discover -s tests -t . -q\\n'\n\n----------------------------------------------------------------------\nRan 7 tests in 0.091s\n\nFAILED (failures=6)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_windows",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "945f933cdd965152ebbf608e42b52d805abf7bf7",
+      "dirty": true,
+      "duration_s": 0.832,
+      "started_at": "2026-12-06T20:12:16Z",
+      "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.678s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-06T19:46:47Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-06T19:47:14Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-06T20:03:54Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-06T20:04:38Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-06T20:05:43Z",
+      "by": "specone",
+      "note": "tests written for tasks 1.1 and 2.1",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

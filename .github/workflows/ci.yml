@@ -37,10 +37,10 @@ jobs:
         run: make lint typecheck coverage BIN=
 
   os-tests:
-    # The CLI and review test suites on macOS and Windows (D0052). Not a
-    # required check yet: it reports problems without blocking merges until
-    # both platforms are green. No make on Windows runners, so the suites
-    # run with Python directly (bash is available on every runner).
+    # The CLI and review test suites on macOS and Windows (CLI-WINDOWS-AC03,
+    # D0052), on the oldest supported Python. Lint, types, coverage and
+    # Python 3.15 stay on the Linux job. No make on Windows runners, so the
+    # suites run with Python directly (bash is available on every runner).
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -60,6 +60,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "26"
+      - name: Install dev tools
+        run: python -m pip install --require-hashes -r requirements-dev.txt
       - name: CLI tests
         working-directory: plugin/cli
         env:

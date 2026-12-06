@@ -1,2 +1,7 @@
+# Text files are stored and checked out with LF on every OS, so files that
+# are compared byte for byte (portable skills, templates) match on Windows
+# too (CLI-WINDOWS-AC02). Binary files are detected and never converted.
+* text=auto eol=lf
 # Windows launcher: cmd.exe needs CRLF line ends (INSTALL-ANY-TOOL Constraints).
+# This line comes after `*`, so it wins for .cmd files.
 *.cmd text eol=crlf
