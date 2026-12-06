@@ -703,6 +703,9 @@ class ScenarioTest(unittest.TestCase):
         for stem in ("03-knowledge-full-lane", "08-subagents-off"):
             paths = [p for c in checks(stem, "unchanged") for p in c["paths"]]
             self.assertIn(".specone/knowledge/common/**", paths, stem)
+        # The seed has no shared knowledge candidate, so this scenario tests
+        # that common knowledge stays untouched without requiring a proposal.
+        self.assertFalse(checks("03-knowledge-full-lane", "transcript"))
 
     def test_SKILL_DONE_AC03_scenario_checks(self) -> None:
         # SKILL-DONE-AC03: 05 bumps the Docker runtime and writes after the read
@@ -842,6 +845,19 @@ class TicketAC02Test(unittest.TestCase):
         self.assertRegex(text, r"\blist\b")
         self.assertRegex(text, r"tell(s)? the user")
         self.assertRegex(text, r"omit|no entry|no ticket (line|entry)|leave[^.]*out")
+
+    def test_SKILL_TICKET_AC02_non_scalar_value_omitted_in_both_copies(self) -> None:
+        # SKILL-TICKET-AC02: any non-scalar value (a list, or a one-line YAML
+        # mapping such as `ticket: {a: b}`) is not copied; step 2 omits it, and
+        # the portable copy gives the same rule.
+        note = ticket_rule("**Change note.**", "**Knowledge (required).**").lower()
+        self.assertTrue(note, "change-note step names no ticket rule")
+        self.assertRegex(note, r"non-scalar|mapping", "step 2 does not omit non-scalar values")
+        copy = read(PORTABLE / "SKILL.md")
+        self.assertEqual(copy, portable_skill_text("done"))
+        self.assertRegex(
+            normalize(copy).lower(), r"non-scalar|mapping", "portable copy does not omit non-scalar values"
+        )
 
     def test_SKILL_TICKET_AC02_template_has_no_ticket_line(self) -> None:
         # SKILL-TICKET-AC02: the change-note template (and its portable copy)
