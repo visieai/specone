@@ -996,6 +996,11 @@ def _add(
             lenses = previous.get("lenses") if previous else None
             kept = dict(lenses) if isinstance(lenses, dict) else {}
             last_review = {**cast(dict[str, Any], last_review), "lenses": {**kept, lens: head}}
+            # The task reviews stay, so a spec sent back to implementing by
+            # this review can leave it again (AC05).
+            tasks = previous.get("task_reviews") if previous else None
+            if isinstance(tasks, dict):
+                last_review["task_reviews"] = dict(tasks)
         stored, added, fixed = merge(load_findings(spec), reported, lens, task)
         _write(spec, stored, last_review)
     return _result(spec, stored, added=added, fixed=fixed)
