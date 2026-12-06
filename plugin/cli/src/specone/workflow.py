@@ -1260,26 +1260,27 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
     return _outside_spec_folder(spec, changed_files(project, base))
 
 
-# `dirty_feature_files` when `git status` fails inside a repository (review F11).
+# `dirty_feature_files` when git fails inside a repository (review F11) or the
+# environment points git at another work tree (review F15/F18).
 DIRTY_UNKNOWN = "(unknown: git status failed)"
 
 
 def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
     """Lists the uncommitted, untracked and index-hidden feature files (AC03, D0051 A2).
 
-    Tracked files flagged skip-worktree or assume-unchanged count (review
-    F10a). The AC08 filter applies (`.specone/**` and caches do not count; lock
-    files do), and so does the spec's own folder, whose record files specone
-    writes.
+    Tracked files flagged skip-worktree or assume-unchanged count when their
+    content differs from HEAD (review F10a, F13). The AC08 filter applies
+    (`.specone/**` and caches do not count; lock files do), and so does the
+    spec's own folder, whose record files specone writes.
 
     Args:
         project: The project.
         spec: The spec.
 
     Returns:
-        The root-relative paths; `[DIRTY_UNKNOWN]` when `git status` fails
-        inside a repository, so the state is never taken as clean; None
-        outside git.
+        The root-relative paths; `[DIRTY_UNKNOWN]` when git fails inside a
+        repository or resolves another work tree, so the state is never taken
+        as clean; None outside git.
     """
     from specone.context import uncommitted_files  # context imports this module
 
@@ -1432,7 +1433,8 @@ NOT_RUN_EXIT_CODES = (126, 127, 9009)  # 9009: Windows cmd
 NOT_STARTED_RE = re.compile(
     r"command not found|\bcd: .*: No such file or directory"
     r"|^\S+: \d+: [^:\n]+: not found$|\bcan't cd to\b"
-    r"|is not recognized as an internal or external command",
+    r"|is not recognized as an internal or external command"
+    r"|The system cannot find the path specified\.",
     re.MULTILINE,
 )
 # A run that failed before any test ran (AC04): pytest exit codes 2-5

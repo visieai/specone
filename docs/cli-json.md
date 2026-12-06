@@ -441,11 +441,12 @@ commit than HEAD, or the `spec-compliance` or `security` lens not recorded
 at HEAD in `last_review.lenses`, or listed in `last_review.dirty_lenses`;
 outside git both lenses recorded) and `done_uncommitted` (D0051 A2: feature
 files with uncommitted or untracked changes, or tracked files flagged
-skip-worktree or assume-unchanged, outside `.specone/**`, caches and the
-spec's own folder (lock files count); names up to 5, then "and N more"; when
-`git status` fails inside a repository the state is unknown and the refusal
-says so; `GIT_DIR`, `GIT_WORK_TREE` and `GIT_CEILING_DIRECTORIES` from the
-environment are ignored). A run or
+skip-worktree or assume-unchanged whose content differs from HEAD (a flagged
+file missing from the working tree does not count), outside `.specone/**`,
+caches and the spec's own folder (lock files count); names up to 5, then
+"and N more"; when git fails inside a repository, or git resolves another
+work tree than the project root (for example through `GIT_DIR` or
+`GIT_WORK_TREE`), the state is unknown and the refusal says so). A run or
 review counts as at HEAD when only runtime files (`.specone/**`, caches,
 `review.sarif`) changed since its commit and `spec.md` did not.
 The red/green guard (CLI-WORKFLOW-AC05): with a configured `test`, a red

@@ -921,29 +921,77 @@ def changed_files(project: Project, base: str | None) -> list[str] | None:
 def uncommitted_files(project: Project) -> list[str] | None:
     """Lists the uncommitted, untracked and index-hidden feature files (CLI-WORKFLOW-AC03).
 
-    Tracked files flagged skip-worktree or assume-unchanged count too (review
-    F10a); ignored files do not. The AC08 filter applies.
+    Tracked files flagged skip-worktree or assume-unchanged count when their
+    working-tree content differs from HEAD; a flagged file missing from the
+    working tree (sparse checkout) does not (review F10a, F13). Ignored files
+    do not count. The AC08 filter applies.
 
     Args:
         project: The project.
 
     Returns:
-        Sorted unique root-relative paths; `[DIRTY_UNKNOWN]` when `git status`
-        fails inside a repository (review F11); None outside git.
+        Sorted unique root-relative paths; `[DIRTY_UNKNOWN]` when git fails
+        inside a repository (review F11) or resolves another work tree than
+        the project's, as with `GIT_DIR` or `GIT_WORK_TREE` set (review F15,
+        F18); None outside git.
     """
+    in_repo = any((folder / ".git").exists() for folder in (project.root, *project.root.parents))
     prefix_raw = git(project.root, "rev-parse", "--show-prefix")
     if prefix_raw is None:
-        return None
-    found = _status_paths(project, os.fsdecode(prefix_raw).strip())
-    if found is None:
+        return [DIRTY_UNKNOWN] if in_repo else None
+    prefix = os.fsdecode(prefix_raw).strip()
+    top_raw = git(project.root, "rev-parse", "--show-toplevel")
+    if top_raw is None or not _same_folder(Path(os.fsdecode(top_raw).strip()) / prefix, project):
         return [DIRTY_UNKNOWN]
+    found = _status_paths(project, prefix)
     flagged = git(project.root, "ls-files", "-v", "-z")
-    for raw in (flagged or b"").split(b"\0"):
-        entry = os.fsdecode(raw)
-        if len(entry) > 2 and (entry[0] == "S" or entry[0].islower()):
-            found.add(entry[2:])
+    if found is None or flagged is None:
+        return [DIRTY_UNKNOWN]
+    found.update(_changed_flagged(project, flagged))
     specs = relative(project.specs_dir, project.root)
     return sorted(p for p in found if p and not not_feature_file(p, specs))
+
+
+def _same_folder(path: Path, project: Project) -> bool:
+    """Tells whether a path is the project root."""
+    try:
+        return path.resolve() == project.root.resolve()
+    except OSError:
+        return False
+
+
+def _changed_flagged(project: Project, listing: bytes) -> set[str]:
+    """Lists the flagged files whose working-tree content differs from HEAD.
+
+    Args:
+        project: The project.
+        listing: The output of `git ls-files -v -z` run in the project root.
+
+    Returns:
+        The root-relative paths of present skip-worktree or assume-unchanged
+        files whose blob differs from HEAD's; all of them when git fails.
+    """
+    paths = []
+    for raw in listing.split(b"\0"):
+        entry = os.fsdecode(raw)
+        hidden = len(entry) > 2 and (entry[0] == "S" or entry[0].islower())
+        if hidden and os.path.lexists(project.root / entry[2:]):
+            paths.append(entry[2:])
+    if not paths:
+        return set()
+    hashes = git(project.root, "hash-object", "--", *paths)
+    tree = git(project.root, "ls-tree", "-z", "HEAD", "--", *paths)
+    if hashes is None or tree is None:
+        return set(paths)
+    head: dict[str, str] = {}
+    for raw in tree.split(b"\0"):
+        meta, _, name = os.fsdecode(raw).partition("\t")
+        if name:
+            head[name] = meta.split(" ")[-1]
+    current = os.fsdecode(hashes).split()
+    if len(current) != len(paths):
+        return set(paths)
+    return {p for p, h in zip(paths, current, strict=True) if head.get(p) != h}
 
 
 def _status_paths(project: Project, prefix: str) -> set[str] | None:

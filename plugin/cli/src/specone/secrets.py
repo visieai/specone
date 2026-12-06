@@ -218,9 +218,6 @@ def git_files(top: Path) -> list[Path] | None:
     return [top / name for name in sorted(names) if not name.endswith("/")]
 
 
-GIT_REDIRECT_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_CEILING_DIRECTORIES")
-
-
 def git(root: Path, *args: str) -> bytes | None:
     """Runs git and returns its raw stdout (the one git runner of the CLI).
 
@@ -234,17 +231,13 @@ def git(root: Path, *args: str) -> bytes | None:
     program = find_program("git")
     if program is None:
         return None
-    # The environment never redirects git to another repository (review F11).
-    env = {k: v for k, v in os.environ.items() if k not in GIT_REDIRECT_VARS}
-    result = run_quietly([program, "-c", "core.quotepath=off", *args], root, env)
+    result = run_quietly([program, "-c", "core.quotepath=off", *args], root)
     if result is None or result[0] != 0:
         return None
     return result[1]
 
 
-def run_quietly(
-    argv: list[str], cwd: Path, env: dict[str, str] | None = None
-) -> tuple[int, bytes] | None:
+def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
     """Runs a program and returns its exit code and stdout.
 
     Uses raw pipes read with `os.read` and no `open` call at all (not even
@@ -254,7 +247,6 @@ def run_quietly(
     Args:
         argv: The program (an absolute path) and its arguments.
         cwd: The folder to run in.
-        env: The environment; the current one when None.
 
     Returns:
         `(exit code, stdout)`, or None when the program cannot start or
@@ -266,7 +258,7 @@ def run_quietly(
     os.close(in_write)
     try:
         process = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
-            argv, cwd=cwd, stdin=in_read, stdout=out_write, stderr=err_write, env=env
+            argv, cwd=cwd, stdin=in_read, stdout=out_write, stderr=err_write
         )
     except OSError:
         for fd in (in_read, out_read, out_write, err_read, err_write):
