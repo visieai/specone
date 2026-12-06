@@ -417,6 +417,21 @@ def spec_test(spec: Spec) -> str | None:
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
+def app_check(project: Project, spec: Spec) -> str | None:
+    """Returns the app's `check` command (VERIFY-CHECK-AC01).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The command, stripped, or None when `check` is missing, blank or not text.
+    """
+    app = app_for(project, spec)
+    value = app.get("check") if app else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
 def configured_tests(project: Project, spec: Spec) -> list[str]:
     """Lists the test commands that count for red, green and verify (AC03, AC05).
 

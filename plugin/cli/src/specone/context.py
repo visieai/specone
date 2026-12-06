@@ -48,6 +48,7 @@ from specone.upgrade import migrate
 from specone.workflow import (
     Design,
     Task,
+    app_check,
     app_for,
     config_int,
     load_design,
@@ -328,7 +329,7 @@ def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
         spec: The spec.
 
     Returns:
-        `{"name", "path", "test", "lint", "typecheck"}`, or None.
+        `{"name", "path", "test", "lint", "typecheck", "check"}`, or None.
     """
     app = app_for(project, spec)
     if app is None:
@@ -344,6 +345,7 @@ def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
         "test": text("test"),
         "lint": text("lint"),
         "typecheck": text("typecheck"),
+        "check": app_check(project, spec),
     }
 
 

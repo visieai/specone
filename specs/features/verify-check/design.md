@@ -37,7 +37,7 @@ None.
 
 ### Phase 1: context
 - [x] 1.1 Write failing tests for `app.check`: set, missing, blank, non-string -> null; other fields unchanged; schema-valid (test_context.py) (covers: VERIFY-CHECK-AC01)
-- [ ] 1.2 Add `app_check` in workflow.py and `"check"` in `_app_entry`; update context-1 schema and cli-json.md (covers: VERIFY-CHECK-AC01; reuse: `app_for` (plugin/cli/src/specone/workflow.py:381), `_app_entry` (plugin/cli/src/specone/context.py:323))
+- [x] 1.2 Add `app_check` in workflow.py and `"check"` in `_app_entry`; update context-1 schema and cli-json.md (covers: VERIFY-CHECK-AC01; reuse: `app_for` (plugin/cli/src/specone/workflow.py:381), `_app_entry` (plugin/cli/src/specone/context.py:323))
 
 ### Phase 2: done guard
 - [x] 2.1 Write failing tests in test_workflow.py: with `check`, done is refused naming `check` without a passing check run at HEAD; refused when the last check run or the last spec-`test` run failed; app test/lint/typecheck runs are not needed and other runs are ignored; without `check`, behavior is as before (covers: VERIFY-CHECK-AC03)
