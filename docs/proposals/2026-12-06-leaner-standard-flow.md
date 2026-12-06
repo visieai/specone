@@ -54,7 +54,10 @@ by hand.
 
 1. **Lane (right-size).** The quick-lane file count leaves out generated
    copies (`make skills` output) and test files. SKILL-TICKET would then be
-   1 source file and fit the quick lane (one reviewer, no plan).
+   1 source file and fit the quick lane (no plan). Note: today's quick lane
+   uses one reviewer for both lenses (v0.5, D0047); F3 came from the
+   dedicated security reviewer, so the A/B gate below should check whether
+   the quick lane needs its own security reviewer again.
    Change: CLI-WORKFLOW lane check. Expected: fewer agents on small changes.
 2. **Plan.** Skip `design.md` when the change has one code task. The quick
    lane already works this way. A "run a generator" step belongs inside a
