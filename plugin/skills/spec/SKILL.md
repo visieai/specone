@@ -88,207 +88,16 @@ this order:
 3. A rough idea that names a goal but no approach: **New spec** with step 2.
 4. Anything else: **New spec**, without step 2.
 
-## New spec
+## Parts read on demand
 
-Write no file until the user has answered the last question (the
-brainstorm pick included). Ask every question yourself, in this session.
+Read a part only when the route needs it, then follow it as if it were
+written here:
 
-1. **Knowledge.** Pick the app: the only `[[apps]]` row in
-   `.specone/config.toml`, or the one the idea names (ask when it is
-   unclear). Read these files, and nothing else before drafting (with the
-   Read tool):
-   - `.specone/config.toml`
-   - `.specone/knowledge/apps/<app>/product.md`
-   - `.specone/knowledge/apps/<app>/stack.md` (written by `specone stack
-     detect`)
-   - `.specone/knowledge/apps/<app>/domain.md`
-   - `.specone/knowledge/apps/<app>/architecture.md`, only when the idea
-     names a component
-   - `.specone/knowledge/common/conventions.md`
-   - when `[knowledge] mode = "apps"`, the files in
-     `.specone/knowledge/apps/<app>/modules/` whose name matches the idea.
-
-   Use their terms in questions and in the draft. If the idea contradicts
-   a fact in one of these files, ask about it as its own question that
-   names the file, for example: "`domain.md` says todos have no due dates;
-   the idea needs them. Add due dates in this spec? Suggested: yes." Never
-   keep a contradiction silently.
-2. **Brainstorm (only when chosen).** Show 2 or 3 options, numbered. For
-   each: one line on what it is, then its trade-offs. Mark exactly one with
-   `Recommended:` and say why. Ask the user to pick one or mix them, with
-   a suggested answer, in the same batch as step 3's questions. Wait for
-   the answer.
-3. **Ask only what is missing.** The spec needs: who uses it, what
-   triggers it, the visible result, failure cases, limits, and what is out
-   of scope. Do not ask what the idea or the knowledge files already
-   answer. Do not ask what the code shows. Ask only when the answer changes an AC
-   and there is no safe default. A detail with an obvious default is not a question: write the default
-   into the draft, list it under Constraints and non-goals, and show it in
-   the summary of step 7. An idea that names who, what and the visible
-   result is clear.
-   - End every question with `Suggested: <answer>`.
-   - Ask independent questions together, at most 4 in one message,
-     numbered.
-   - Ask a question that depends on an earlier answer only in a later
-     message, after that answer.
-   - If the idea and the knowledge files answer everything, ask at most
-     one question.
-   - Keep a list of every question you ask, word for word, for step 4.
-4. **Create the spec.** Choose an ID (uppercase words joined by hyphens,
-   short, from the idea) and a short title. Run
-   `specone new <ID> --title - --app <app> --json` (stdin: <title>). If it is refused
-   (ID taken or invalid), show why and pick another ID.
-   Right after it succeeds, record every question asked so far, in order,
-   one call each: `specone metrics add <ID> --question - --json` (stdin: <text>).
-   Record each later question the same way.
-5. **Write `spec.md`** in the file `specone new` created. Replace every
-   template line and keep the History line.
-   - Plain words, sentences under 25 words, terms in `## Glossary`.
-   - Purpose explains the feature to someone new to the project.
-   - Each AC is `### <ID>-ACnn: <title>` with Given, When and Then lines.
-     ACs describe what a user or caller can see, not how the code works.
-   - One AC per behaviour. Differences between channels, variants or edge
-     cases of the same behaviour go under that AC or into Constraints;
-     a stated default in Constraints is better than a new AC.
-   - Use the terms and facts from the knowledge files.
-   - Each rejected brainstorm option goes under Constraints and non-goals
-     as `Rejected option: <option> (<reason>)`.
-   - Anything still unknown goes under Open questions as `- [ ] ...`.
-6. **Validate.** Run `specone validate <ID> --json`. Fix every error it
-   reports and run it again until `counts.errors` is 0. A new draft has
-   no tests yet, so sum up its `untested_ac` warnings in one line: "<n>
-   ACs have no tests yet; that is expected until the build." Show every
-   other warning. After 3 rounds that still have errors, show the
-   remaining errors and go to **Finish**.
-7. **Lane and size.** Show one short summary of the draft: the `spec.md`
-   path, each AC ID and title, each default you chose and the open
-   questions. Read `[quick]` and `[size]` from `.specone/config.toml`
-   (never from memory).
-   - Pick `quick` when the draft fits all four `[quick]` limits, else
-     `full`. Name each limit with its value and the draft's number, one
-     line each:
-     - `quick.max_acs` = <value>: the draft has <n> ACs.
-     - `quick.max_apps` = <value>: <n> app(s).
-     - `quick.max_files` = <value>: about <n> files (say it is your
-       estimate).
-     - `quick.allow_new_dependencies` = <value>: new dependency or not.
-
-     Run `specone lane <ID> <lane> --json` with `--estimated-files <n>`
-     (your own estimate of the code and test files to change). If it exits
-     1, show only the limits in its `exceeded` list (limit, max, actual),
-     say the spec stays in the full lane, and run
-     `specone lane <ID> full --json`. The user can change the lane at
-     approval.
-   - Size: the `specone lane` result lists `exceeded_size` (limit, max,
-     actual) for `size.max_acs`, `size.max_apps` and
-     `size.max_estimated_files`; never count them yourself. Write one line per row, such as
-     "`size.max_acs` = 7: the draft has 9 ACs" (say a file count is an
-     estimate), and suggest splitting it by hand into separate specs. This
-     is a warning only: approval is still possible; never split or refuse
-     on your own.
-8. **Move to review.** Run `specone state get <ID> --json`. If its `state`
-   is already `spec_review`, skip the move. Otherwise run
-   `specone state set <ID> spec_review --by specone --note "draft written" --json`;
-   if it is refused, show its `refusals` and go to **Finish**. Then
-   continue with **Review and approval**.
-
-## Review and approval
-
-End every question in this section with `Suggested: <answer>`. These are
-review decisions: record no `--question` metrics for them (findings are
-recorded as `--spec-finding`).
-
-1. **Spec review.** Run `specone state get <ID> --json` and read
-   its `lane` (never guess it).
-   - `quick` lane: skip this step (D0017); human approval still applies.
-     Go to step 3.
-   - `full` lane: run `specone context <ID> --json`. If this skill is named
-     `specone-spec`, or no `specone:spec-reviewer` agent exists, do the review
-     as in **Without subagents or hooks**. Otherwise start the read-only
-     `specone:spec-reviewer` agent in a fresh context, with the model
-     `[models] light` from `.specone/config.toml` (skip it when the value is
-     `inherit` or missing; other tools ignore it). Give it only the spec
-     ID, the path of `spec.md` (`spec.file`), the knowledge file paths
-     (`knowledge[].path`) and the `spec.md` paths of the specs in
-     `depends_on`: for each ID in `spec.frontmatter.depends_on`, take
-     `spec.file` from `specone context <dep> --json`. Never pass the
-     conversation. Its checklist lives only in its agent file.
-   - Its result `blocked`: ask its `question`, then start a fresh agent with
-     the answer. `handoff`: start one fresh agent with the same inputs plus
-     its `notes`. Not this JSON: one fresh retry, then the review as in
-     **Without subagents or hooks**.
-   - It returns JSON with `findings` (`ac`, `check`, `problem`,
-     `suggestion`) and `questions`. Record each finding once, before you
-     show it: `specone metrics add <ID> --spec-finding -
-     --json` (stdin: <check>: <problem>).
-2. **Apply the findings.** You apply every finding whose suggestion is
-   clear; the agent never edits. Then run `specone validate <ID> --json` and fix every error until
-   `counts.errors` is 0. Show what you changed, one line per finding. Ask
-   only the agent's `questions` and the findings that need the owner's
-   choice, in one batch with the approval below.
-3. **Open questions.** `specone approve` refuses a spec with an open `- [ ]`
-   item. Ask about each one in the same batch, write the answer into the
-   spec, and remove or tick the item. Validate again.
-4. **Who approves?** Read `reviewers.spec` in `.specone/config.toml`.
-   `self`: take the self route below without asking who approves.
-   `developer`: take the developer route without asking. Only when it is
-   unset (or has another value), ask one question: "Approve it yourself, or
-   send it to a developer?" Suggested: yourself (on the same line).
-   - Self: name the lane, show the AC list (ID and title), get an explicit
-     yes (Suggested: yes), then run
-     `specone approve <ID> --by "<name>" --json` (name from `git config
-     user.name`, or ask). If it is refused, show each `refusals[].message`,
-     fix it with the user and run it again. Never pass `--force`, and never
-     change the state another way. After the approval, go straight on with
-     **Build**.
-   - Developer: write `review-request.md` next to `spec.md` (D0004) with:
-     the AC list to review, the open points, the rejected findings with
-     the reason, and the command the reviewer runs to approve:
-     `specone approve <ID> --by <name>`. Leave the spec in `spec_review` and
-     never run `specone approve` on this route. The developer's `specone
-     approve` renames the file to `review-request.done.md`. Go to
-     **Finish**.
-
-## Reopen (`/specone:spec <ID>`)
-
-An ID resumes the spec where it is, or reopens it for a change.
-
-1. Run `specone state get <ID> --json`. If it prints `specone.error/1` (an
-   unknown ID): say no spec with that ID exists, change no file, and
-   offer to start a new spec with that ID in one line, for example "No spec
-   with the ID NOPE exists; nothing was changed. Start a new spec with the
-   ID NOPE? Suggested: yes." Wait for the answer. On yes, ask for the idea
-   ("What should NOPE do? Suggested: <a guess from the ID>") and run **New
-   spec** with that ID. On no, go to **Finish**.
-2. **Resume** by the state, when the user asked for no change:
-   - `approved` to `verifying`, or `blocked`: run **Build**.
-   - `spec_review` with `review-request.md` next to `spec.md`: it waits for a
-     developer; say so in one line and go to **Finish**.
-   - `spec_review` without that file: its review is still to do; go straight
-     to **Review and approval**.
-   - `draft`: run `specone validate <ID> --json` first and show its errors,
-     then go on with step 4.
-   - `done`: ask "What should change? Suggested: <a guess from the
-     request>", then step 3.
-   - `cancelled`: make no move. Run `specone context <ID> --json`, show the
-     state and its `allowed_next` moves, and go to **Finish**.
-3. **Reopen for a change** (the user asks for one, or a step returns
-   `next: "spec"`). Move it by its state, before any edit (the history then
-   shows the reopen before the change):
-   - `done`: `specone state set <ID> draft --by specone --note "reopened" --json`.
-   - `approved`, `planned`, `implementing`, `reviewing`, `verifying`:
-     `specone state set <ID> spec_review --by specone --note "reopened" --json`.
-     The CLI clears the approval.
-   - `draft`, `spec_review`: leave it.
-   - `blocked`, `cancelled`: make no move; as in step 2.
-
-   If a move is refused, show each `refusals[].message` and go to
-   **Finish**. Never edit the state file.
-4. Edit the spec, then run steps 6 to 8 of **New spec** (validate, lane
-   and size, move to review; a spec already in `spec_review` stays) and all
-   of **Review and approval**. `specone approve` is required again. A spec
-   reopened from `done` reports `approval_stale` until the move to
-   `spec_review`: expected; do not edit to fix it.
+- **New spec**: [new-spec.md](new-spec.md) (questions, writing and
+  validating the draft, lane, move to review).
+- **Review and approval**: [review-and-approval.md](review-and-approval.md)
+  (spec review, findings, open questions, who approves).
+- **Reopen**: [reopen.md](reopen.md) (resume or change a spec by its ID).
 
 ## Build
 
@@ -420,6 +229,8 @@ rework with the note `lane switch`) and continue with plan.
 
 ## Rules
 
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 - Never write code, tests or `design.md` yourself in this skill; the steps
   do.
 - Never push, never merge into the base branch, never open the PR.
@@ -451,7 +262,8 @@ the command is the one the developer runs to approve: show it that way and
 never offer to run it yourself.
 
 When the spec reached `done` in this run, end instead with the done step's
-line: "Branch `specone/<id-lower>` is ready: push it and open a PR with
+line: "Branch `<branch>` is ready (the spec's branch, such as
+`feat/<id-lower>`): push it and open a PR with
 `specs/features/<id-lower>/pr.md` as the description." Offer nothing else.
 
 Every run ends here, also when the user stops before approval.

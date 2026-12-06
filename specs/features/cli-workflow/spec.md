@@ -79,9 +79,15 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 
 ### CLI-WORKFLOW-AC08: Quick-lane check with the changed files
 
-- **Given** a spec on branch `specone/<id-lower>` with files changed since the merge base with the main branch, and the `[quick]` limits `max_acs`, `max_apps` and `max_files`
+- **Given** a spec on its branch (AC09) with files changed since the merge base with the main branch, and the `[quick]` limits `max_acs`, `max_apps` and `max_files`
 - **When** `specone lane <id> quick --check --json` runs
 - **Then** the lane and the state do not change; the `specone.lane/1` output lists each quick-lane limit with its max and actual value, counting changed files from the branch diff without the files `specone init` writes (`.specone/**`, `AGENTS.md` and the placed `specone-*` skill folders), caches and installed packages (`__pycache__`, `*.pyc`, `.pytest_cache`, `node_modules` and the like) and the spec's own folder; outside git or with no merge base, `max_files` has actual null and is not checked; and the exit code is 1 when a limit is exceeded, else 0
+
+### CLI-WORKFLOW-AC09: The spec's branch
+
+- **Given** a spec in a git repository
+- **When** `specone branch <id> --json` runs
+- **Then** the work moves to the spec's branch: `fix/<id-lower>` when the spec's state history since its last `done` has a note starting with `fix:`, else `feat/<id-lower>`; an existing branch of that kind is reused, else an older `specone/<id-lower>` branch of that spec; `action` is `stay` (already on it), `create`, `switch`, or `reset` (an existing branch already merged into the current commit restarts from it); uncommitted changes come along untouched and are listed as `spec_paths` (the spec's own folder) and `user_paths`; `--dry-run` changes nothing; outside git it exits 1
 
 ## Constraints and non-goals
 
@@ -125,3 +131,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-04: AC06 reports `waiting_for` `build` for approved specs, matching the `specone next` action (accepted follow-up item 4).
 - 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): new AC09 `specone branch`, build branches named `feat/<id-lower>` or `fix/<id-lower>`; AC08 names the spec's branch from AC09.

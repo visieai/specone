@@ -44,8 +44,8 @@ the user instead of guessing.
 
 - **Given** a spec ready for implementation (planned, or approved in the quick lane)
 - **When** the step starts in a git repository
-- **Then** work happens on branch `specone/<id-lower>`, created if needed, and the spec enters `implementing` through the CLI. Nothing is committed to the base branch, and nothing is pushed. Every commit uses Conventional Commits with the spec ID as the scope (`test(<id>): failing tests for <AC IDs>`, `feat(<id>): ...`, `fix(<id>): ...`), and a plan task's commit has the trailer line `Task: <n>`. Each commit also stages the spec's `<spec folder>/state.json`, so the recorded runs survive a git reset, and a code task's commit checks off that task in `design.md`, so a resumed run never redoes it.
-- **And** in a project that is not a git repository, it writes nothing and asks the user what to do. Changes in the spec's own folder (which holds `state.json` and `metrics.json`, D0045) are carried to `specone/<id-lower>` and committed there first; any other uncommitted change is the user's: it comes along untouched, is named once, and is never staged, committed or undone (no question).
+- **Then** work happens on the spec's branch from `specone branch <id>` (`feat/<id-lower>`, or `fix/<id-lower>` for a fix), created if needed, and the spec enters `implementing` through the CLI. Nothing is committed to the base branch, and nothing is pushed. Every commit uses Conventional Commits with the spec ID as the scope (`test(<id>): failing tests for <AC IDs>`, `feat(<id>): ...`, `fix(<id>): ...`), and a plan task's commit has the trailer line `Task: <n>`. Each commit also stages the spec's `<spec folder>/state.json`, so the recorded runs survive a git reset, and a code task's commit checks off that task in `design.md`, so a resumed run never redoes it.
+- **And** in a project that is not a git repository, it writes nothing and asks the user what to do. Changes in the spec's own folder (which holds `state.json` and `metrics.json`, D0045) are carried to that branch and committed there first; any other uncommitted change is the user's: it comes along untouched, is named once, and is never staged, committed or undone (no question).
 
 ### SKILL-IMPLEMENT-AC02: Tests for every AC
 
@@ -126,3 +126,4 @@ the user instead of guessing.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.1, D.3 and G.1 change request, recheck round 3): AC01 each commit stages the state file and a code task's commit checks off its task; AC03 in a change request the existing tests of a changed AC are changed to fail first.
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): AC01, the spec's own folder holds `state.json` and `metrics.json`.
 - 2026-12-05: Changed by owner-accepted proposal (docs/proposals/2026-12-05-agents-follow-conventions.md): new AC08, the test-writer and implementer follow the written conventions.
+- 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).

@@ -65,6 +65,12 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - **Then** each step's work (plan, tests, each code task, each review lens, the verify spec sync and the knowledge update) ran in a fresh agent that started only from `specone context <id>` and returned a summary of at most 300 words; the main session has received only each step's structured summary (status, short summary, next), never a subagent's full transcript; and resuming after a new session works from `specone context` and the handoff note alone, as shown by the eval (D0027)
 - **And** every agent file says to use only what the context gives or what it reads in the repo, never to invent a version, path, line, API or advisory ID, with versions from `stack.md` (owner plan 2026-12-02, C3)
 
+### SKILL-BUILD-AC06: Ground claims and report checks accurately
+
+- **Given** an agent or skill makes a non-obvious claim about the repository or reports a command or test outcome
+- **When** it answers
+- **Then** it separates observed facts from inference, supports repository claims with a real `path:line` or command output, says `unknown` when it cannot verify a claim, and says a command or test passed only after running it and observing a successful result
+
 ## Constraints and non-goals
 
 - Code tasks inside one feature run one at a time; parallel code tasks in worktrees are a v0.2 idea. Review of a finished task runs next to the next task (SKILL-IMPLEMENT-AC07).
@@ -92,3 +98,4 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.2, recheck round 2): the quick lane's review uses fresh reviewer agents where the tool has subagents (wording only here; the rule is SKILL-REVIEW-AC01).
 - 2026-12-02: Prose only (owner plan 2026-12-02 (PROGRESS section C.2), recheck round 3): the step list says "Quick lane: implement, review, verify, done" without "inline".
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-06: Added evidence and command-outcome rules for agents and skills at the product owner's request.

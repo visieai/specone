@@ -35,7 +35,7 @@ last_reviewed: 2026-11-30
 - **Given** a project with specone initialized
 - **When** the user runs `/specone:security [folder]` to the end
 - **Then** the audit runs without a spec ID and creates no spec and no pipeline state; it reports counts of found, fixed and waived findings; nothing is pushed or committed to the base branch
-- **And** the last message gives exactly one next step and offers to run it (D0023): when fixes were made, "Review and commit the branch `specone/secure-<date>`"; otherwise the step from `specone next --json`
+- **And** the last message gives exactly one next step and offers to run it (D0023): when fixes were made, "Review and commit the branch `fix/secure-<date>`"; otherwise the step from `specone next --json`
 
 ### SKILL-SECURE-AC02: Code scan without reading secrets
 
@@ -93,3 +93,4 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section B.1)): the command is renamed from `/specone:secure` to `/specone:security` (skill folder `plugin/skills/security/`, portable copy `specone-security`); name only, no behavior change.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section B.1, recheck round 2): AC01 names the argument `[folder]`, as B.1 and the docs do (name only).
 - 2026-12-05: Changed by the owner ("Fix it in v0.4.0"): AC05 a fix changes only what its picked finding needs; a related problem becomes a new finding, not an extra fix (the A/B security task failed 2 of 3 runs by changing other endpoints).
+- 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).

@@ -331,7 +331,8 @@ class SkillTextAC01Test(unittest.TestCase):
             "`docs(<ID>): done, change note and knowledge`",
             "`<spec folder>/state.json`",
             "Never stage another path",
-            "Branch `specone/<id-lower>` is ready: push it and open a PR with "
+            "Branch `<branch>` is ready (the spec's branch, such as `feat/<id-lower>`): "
+            "push it and open a PR with "
             "`specs/features/<id-lower>/pr.md` as the description.",
             "do not run it a third time",
         ):
@@ -656,7 +657,7 @@ class ScenarioTest(unittest.TestCase):
                     self.assertTrue((SEEDS / seed).is_dir(), seed)
                 commands = " ".join(setup.get("commands", []))
                 self.assertIn(
-                    "{eval_tools}/seed-on-branch specone/todo-important "
+                    "{eval_tools}/seed-on-branch feat/todo-important "
                     "todo-important-tests todo-important-code",
                     commands,
                 )

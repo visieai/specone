@@ -389,6 +389,26 @@ class PortableSkillsAC02Test(unittest.TestCase):
         self.assertIn("Run `specone-fix <bug>` or specone-spec <ID>", text)
         self.assertIn("`specone:spec-reviewer`", text)
 
+    def test_INSTALL_ANY_TOOL_AC06_on_demand_parts_name_their_own_commands(self) -> None:
+        # INSTALL-ANY-TOOL-AC06 (v0.8.0): a skill's own Markdown parts read on
+        # demand (such as `new-spec.md`) get the same command names.
+        tools = tools_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = write_files(
+                Path(tmp) / "spec",
+                {
+                    "SKILL.md": "---\nname: spec\ndescription: x\n---\n\nSee [part](part.md).\n",
+                    "part.md": "Then run `/specone:fix <bug>`.\n",
+                },
+            )
+            rendered = tools.render_portable(skill)
+        self.assertEqual(rendered["part.md"].decode(), "Then run `specone-fix <bug>`.\n")
+        for name in SKILL_NAMES:
+            for part in sorted((PORTABLE / f"specone-{name}").glob("*.md")):
+                if part.name != "SKILL.md":
+                    with self.subTest(part=f"{name}/{part.name}"):
+                        self.assertNotIn("/specone:", part.read_text(encoding="utf-8"))
+
     def test_INSTALL_ANY_TOOL_AC06_shipped_copies_have_no_plugin_commands(self) -> None:
         # INSTALL-ANY-TOOL-AC06: no portable SKILL.md shows a `/specone:` command;
         # the plugin skills still do.
@@ -397,7 +417,7 @@ class PortableSkillsAC02Test(unittest.TestCase):
                 portable = (PORTABLE / f"specone-{name}" / "SKILL.md").read_text(encoding="utf-8")
                 self.assertEqual(portable.count("/specone:"), 1)  # only in the rule
                 self.assertIn("always write it as `specone-<name>`", " ".join(portable.split()))
-        plugin = (SKILLS / "spec" / "SKILL.md").read_text(encoding="utf-8")
+        plugin = "".join(p.read_text(encoding="utf-8") for p in (SKILLS / "spec").glob("*.md"))
         self.assertIn("/specone:spec", plugin)
 
     def test_INSTALL_ANY_TOOL_AC02_portable_tree_matches_plugin_skills(self) -> None:

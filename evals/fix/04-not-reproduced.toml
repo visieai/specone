@@ -34,6 +34,7 @@ match = '(?i)not reproduced'
 [[checks]]
 kind = "unchanged"
 paths = ["app/**"]
+hard = true
 
 # No counted red run: the only red run passed (not matched).
 [[checks]]

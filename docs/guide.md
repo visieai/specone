@@ -38,7 +38,7 @@ red, then green.
 
 A second approver is optional. The default, `[reviewers] spec =
 "self"`, lets the person who runs `/specone:spec` approve the ACs, after
-specone's product-owner agent has reviewed the draft. That fits a solo
+specone's spec-reviewer agent has reviewed the draft. That fits a solo
 developer or a small team where the engineer decides what to build. Use
 the setup below when another person should confirm the ACs: the
 requirements come from someone else (a client, a PM), the team wants peer
@@ -55,7 +55,7 @@ security, customer data).
 **Per feature: two pull requests**
 
 1. **Spec PR.** Someone (an engineer, or the person who owns the
-   requirement) runs `/specone:spec <idea>`. The product-owner agent
+   requirement) runs `/specone:spec <idea>`. The spec-reviewer agent
    reviews the draft first. The spec stops in `spec_review` with a
    `review-request.md` next to it. Commit the spec folder on a branch such
    as `spec/<id>` and open a pull request.
@@ -65,7 +65,7 @@ security, customer data).
    author runs it with `--note "approved by <name> in PR #<n>"`) and commit
    the changed `state.json`. Then the spec PR is merged.
 3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec
-   <ID>`. It builds on branch `specone/<id>`: plan, failing tests, code,
+   <ID>`. It builds on branch `feat/<id-lower>` (or `fix/<id-lower>` for a fix): plan, failing tests, code,
    review, verify, knowledge, done. The engineer pushes and opens the pull
    request with `pr.md` as its description.
 4. **Code review.** Engineers review the code. The review Action checks

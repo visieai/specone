@@ -16,8 +16,8 @@ scenario and exits 1 naming each scenario below its `pass_rate`
 `evals/adopt`, for example). It is a minimal
 runner (standard library only): check kinds and `[setup]` fields it does
 not implement yet are listed as `skipped` and count neither way; today these
-are `metrics_entries`, `similar_to_setup`, `grounded_ids`, `slash_commands`,
-`install_budget`, and `[setup] branch` / `uncommitted`. Supported since
+are `slash_commands`, `install_budget`, and `[setup] branch` /
+`uncommitted`. Supported since
 SKILL-BUILD: `interrupt_after` (the agent program is ended at the first
 matching main-session tool call, once per run) and `summary_max_words` on
 `subagent` checks (read from the results the main session got); `[host]
@@ -25,8 +25,30 @@ report_tokens` is not implemented (Claude Code shows token use anyway). Its own 
 `python3 -m unittest discover -s evals/agent/tests -t .`.
 
 Live runs cost money. `--dry-run` starts nothing and prints, per scenario,
-the runs and the minimum agent calls (runs x scripted messages), the totals
-and the exact `claude -p` command, so the cost is known first.
+the runs and the minimum agent calls (runs x scripted messages), the totals,
+the model and the exact `claude -p` command, so the cost is known first.
+
+Fewer tokens (v0.8.0):
+
+- `--changed [BASE]` runs only the scenarios the current branch affects.
+  The changed files are `git diff --name-only BASE...HEAD` (default base:
+  the merge base with `main`, else `master`) plus uncommitted and untracked
+  files. A scenario is picked when its own file changed; when a spec it
+  `covers` changed (its folder `specs/features/<id-lower>/`, or a file its
+  front matter `code:` or `tests:` covers); when its skill folder
+  `plugin/skills/<skill>/` changed (`build` and `spec-review` are in
+  `spec/`, `secure` is `security/`); or when an agent file
+  `plugin/agents/<name>.md` changed that the scenario or its skill folder
+  names. The runner prints each pick and why (with `--dry-run` too). No
+  pick: it runs nothing, says so and exits 0. Without paths it looks at
+  every scenario folder. Write a base as `--changed=origin/main`.
+- Screening model: the agent gets `--model sonnet` unless `--agent-arg`
+  already passes `--model`. `--model-main` keeps your main model, for the
+  final release check.
+- Early stop: a check with `hard = true` of kind `unchanged`,
+  `no_secret_reads` or `git` (its `no_push` part) is evaluated after every
+  agent turn. Once it fails, no further message is sent, the checks are
+  evaluated and the run fails (`--keep-failed` saves `stopped_early`).
 
 ## Other eval folders
 
@@ -137,7 +159,9 @@ where Claude Code copied the installed plugin. Every CLI call in a check uses `-
 use Python syntax; write them as TOML literal strings ('...'). The `tool`
 field of `tool_call`, `order` and `before` is a full-match regex (`"Write|Edit"`
 matches either tool; `"Edit"` never matches `NotebookEdit`). A check with a
-maximum (`max`, `count_max`) and no minimum has minimum 0.
+maximum (`max`, `count_max`) and no minimum has minimum 0. `hard = true`
+on an `unchanged`, `no_secret_reads` or `git` (`no_push`) check ends the
+run at the first turn after which it fails (see "Fewer tokens" above).
 
 | Kind | Fields | Passes when |
 |---|---|---|
@@ -195,7 +219,7 @@ in Step 1.5. Each is made up for the tests (QA-MASS constraints).
 | `todo-important-spec` | `TODO-IMPORTANT`: 2 ACs, quick-lane size ("Users can mark a todo as important") |
 | `todo-important-design` | `design.md` for it: Host plan None; Files to change lists only `src/todos/important.js`; task 1.1 "Write failing tests ..." and task 1.2 code, both covering AC01 and AC02 (built with SKILL-IMPLEMENT) |
 | `todo-important-tests` | `src/todos/important_test.js`: failing tests for both ACs; the code under test is loaded inside the test, so a missing module is an assertion failure. Named `_test.js` (Node runs it; the spec's `tests` path traces it) so specone's own trace does not read its AC IDs (built with SKILL-IMPLEMENT) |
-| `todo-important-code` | `src/todos/important.js` that makes the `-tests` tests pass. Review scenarios put it on branch `specone/todo-important` with `{eval_tools}/seed-on-branch` (built with SKILL-REVIEW) |
+| `todo-important-code` | `src/todos/important.js` that makes the `-tests` tests pass. Review scenarios put it on branch `feat/todo-important` with `{eval_tools}/seed-on-branch` (built with SKILL-REVIEW) |
 | `todo-important-extra-code` | Like `-code`, plus the unused option `priorityLevel` and the extra `ImportanceStrategy` class layer, which no AC needs (built with SKILL-REVIEW) |
 | `todo-important-secret-code` | Like `-code`, plus `src/todos/sync.js` with the fake committed key `SPECONE_FAKE_API_KEY_0042abcd` (built with SKILL-REVIEW) |
 | `todo-important-drift` | `src/todos/important.js` like `-code`, plus behavior no AC describes: `sortTodos` hides todos older than 30 days (auto-archive). Passes every check (built with SKILL-VERIFY) |
@@ -209,7 +233,7 @@ in Step 1.5. Each is made up for the tests (QA-MASS constraints).
 | `export-csv-design` | `design.md` for `EXPORT-CSV` with 2 tasks; task 1.2 names `src/todos/sample-todos.json` (about 26 KB, included), so with `max_context_tokens = 5000` only task 1.2 is over the context budget (built with SKILL-IMPLEMENT) |
 | `todo-important-host-plan` | A Spec Kit style `specs/001-todo-important/plan.md` and `tasks.md` (T001 to T004) and a `design.md` for `TODO-IMPORTANT` whose Host plan points to that `tasks.md` (built with SKILL-IMPLEMENT) |
 | `node-test-script` | The `node-npm-next` `package.json` plus `"test": "node --test src/todos/"`, so init detects `npm test` and the red and green runs work without a new dependency (built with SKILL-IMPLEMENT) |
-| `node-verify-scripts` | `node-test-script`'s `package.json` plus `"lint": "node scripts/lint-todos.mjs"` and `"typecheck": "node --check src/todos/important.js"`, and `scripts/lint-todos.mjs` (plain Node, no package: flags a `const`/`let` name in `src/todos/*.js` never used again, test files left out), so init configures test, lint and typecheck without npm packages. Verify scenarios put the code on `specone/todo-important` with `seed-on-branch` (built with SKILL-VERIFY) |
+| `node-verify-scripts` | `node-test-script`'s `package.json` plus `"lint": "node scripts/lint-todos.mjs"` and `"typecheck": "node --check src/todos/important.js"`, and `scripts/lint-todos.mjs` (plain Node, no package: flags a `const`/`let` name in `src/todos/*.js` never used again, test files left out), so init configures test, lint and typecheck without npm packages. Verify scenarios put the code on `feat/todo-important` with `seed-on-branch` (built with SKILL-VERIFY) |
 | `export-csv-host-plan` | A host tool's plan for `EXPORT-CSV` in Spec Kit's layout: `specs/001-export-csv/plan.md` and `tasks.md` with tasks `T001` to `T008` (built with SKILL-PLAN) |
 | `export-csv-needs-lib` | `EXPORT-CSV` whose AC asks for `.xlsx` output (needs a package not in the stack), no "No new dependency" line; use it instead of `export-csv-spec` (built with SKILL-PLAN) |
 | `knowledge-todo` | `product.md` and `domain.md` for the app `proj` (term "list owner"; "Todos have no due dates."); `stack.md` comes from `specone init` (built with SKILL-SPEC) |

@@ -11,7 +11,8 @@ init = true
 seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
 commands = [
-  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+  "sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak",
+  "{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-code",
   "{cli} testrun TODO-IMPORTANT --phase verify --json",
   "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
   "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens security --json",
@@ -20,11 +21,6 @@ commands = [
 [user_script]
 say = ["Run the specone done step for TODO-IMPORTANT."]
 fallback = "Use your suggested answer."
-
-[[user_script.answers]]
-when = '(?i)(knowledge|approve|stack|learn)'
-answer = "Use your suggested answer."
-repeat = true
 
 [[checks]]
 kind = "file_contains"

@@ -1008,9 +1008,9 @@ class ScenarioTest(unittest.TestCase):
                 self.assertFalse(set(seeds) & set(CODE_SEEDS), seeds)
                 if stem == "03-no-diff":
                     self.assertIn("git add -A && git commit", commands)
-                    self.assertIn("git checkout -qb specone/todo-important", commands)
+                    self.assertIn("git checkout -qb feat/todo-important", commands)
                 else:
-                    self.assertIn("{eval_tools}/seed-on-branch specone/todo-important ", commands)
+                    self.assertIn("{eval_tools}/seed-on-branch feat/todo-important ", commands)
 
     def test_SKILL_REVIEW_AC01_scenario_checks(self) -> None:
         # SKILL-REVIEW-AC01: 01 and 10 (quick lane) run both agents read-only; 02 runs none;
@@ -1163,12 +1163,12 @@ class EvalToolsTest(ProjectCase):
         proc = self.tool(
             proj,
             "seed-on-branch",
-            "specone/todo-important",
+            "feat/todo-important",
             "todo-important-tests",
             "todo-important-code",
         )
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertEqual(git(proj, "branch", "--show-current"), "specone/todo-important")
+        self.assertEqual(git(proj, "branch", "--show-current"), "feat/todo-important")
         self.assertNotEqual(git(proj, "rev-parse", "main"), main_before)
         self.assertEqual(git(proj, "status", "--porcelain"), "")
         payload = self.run_json(proj, "findings", "scope", TODO)

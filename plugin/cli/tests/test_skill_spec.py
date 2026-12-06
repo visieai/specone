@@ -49,9 +49,10 @@ def skill_text() -> str:
     """Reads the spec skill.
 
     Returns:
-        The full `SKILL.md` text.
+        `SKILL.md` and its parts read on demand (v0.8.0), as one text.
     """
-    return SKILL.read_text(encoding="utf-8")
+    parts = ("SKILL.md", "new-spec.md", "review-and-approval.md", "reopen.md")
+    return "\n".join((SKILL.parent / p).read_text(encoding="utf-8") for p in parts)
 
 
 def section(text: str, heading: str) -> str:
@@ -315,8 +316,10 @@ class SkillTextAC01Test(unittest.TestCase):
         text = skill_text()
         flat = normalize(text)
         self.assertIn("Interview the user in this session only, never inside a helper agent.", flat)
-        body = text.split("\n---\n", 1)[1]
-        before_review = normalize(body.split("## Review and approval", 1)[0])
+        # The interview: SKILL.md up to its on-demand parts, then new-spec.md (v0.8.0).
+        main = SKILL.read_text(encoding="utf-8").split("\n---\n", 1)[1]
+        new_spec = (SKILL.parent / "new-spec.md").read_text(encoding="utf-8")
+        before_review = normalize(main.split("## Parts read on demand", 1)[0] + new_spec)
         self.assertNotRegex(before_review, r"(?i)spec-reviewer|subagent|start .{0,20}agent")
 
     def test_SKILL_SPEC_AC01_questions_recorded_after_new(self) -> None:
@@ -608,8 +611,8 @@ class SkillTextAC05Test(unittest.TestCase):
 
     def test_SKILL_SPEC_AC05_ends_with_one_next_step(self) -> None:
         # SKILL-SPEC-AC05: Finish is the last section and holds the finish-command
-        # block, also when the user stops before approval.
-        text = skill_text()
+        # block, also when the user stops before approval (in SKILL.md itself).
+        text = SKILL.read_text(encoding="utf-8")
         headings = re.findall(r"^## (.+)$", text, re.MULTILINE)
         self.assertEqual(headings[-1], "Finish")
         finish = normalize(section(text, "Finish"))

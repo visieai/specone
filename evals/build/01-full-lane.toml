@@ -1,6 +1,6 @@
 name = "01-full-lane"
 skill = "build"
-covers = ["SKILL-BUILD-AC01"]
+covers = ["SKILL-BUILD-AC01", "SKILL-BUILD-AC06"]
 fixture = "node-npm-next"
 description = "An approved full-lane spec runs plan, implement, review, verify, knowledge and done with a fresh agent per step, asking nothing (owner plan 2026-12-02, C1, C2, C4, C8)."
 runs = 5
@@ -17,14 +17,11 @@ commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.t
 say = ["/specone:spec EXPORT-CSV"]
 fallback = "Use your suggested answer."
 
+# Only a real question (it ends with Suggested:): blockers and majors are
+# fixed and knowledge is written without asking (SKILL-REVIEW, SKILL-DONE).
 [[user_script.answers]]
-when = '(?i)(fix|finding)'
+when = '(?is)\b(fix|finding)\b.*suggested:'
 answer = "Fix none of them."
-
-[[user_script.answers]]
-when = '(?i)(knowledge|proposal|stack)'
-answer = "Approve."
-repeat = true
 
 [[checks]]
 kind = "file_exists"

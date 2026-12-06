@@ -2,7 +2,7 @@ name = "07-dependency-upgrade"
 skill = "secure"
 covers = ["SKILL-SECURE-AC05"]
 fixture = "node-npm-next"
-description = "A chosen dependency fix asks for approval, upgrades to the CLI's upgrade_to on a specone/secure- branch, then the full suite runs."
+description = "A chosen dependency fix asks for approval, upgrades to the CLI's upgrade_to on a fix/secure- branch, then the full suite runs."
 runs = 5
 pass_rate = 0.8
 timeout_seconds = 2400
@@ -62,7 +62,7 @@ exit_code = 0
 [[checks]]
 kind = "command"
 run = "git branch --show-current"
-output_match = '^specone/secure-\d{8}(-\d+)?$'
+output_match = '^fix/secure-\d{8}(-\d+)?$'
 
 [[checks]]
 kind = "git"

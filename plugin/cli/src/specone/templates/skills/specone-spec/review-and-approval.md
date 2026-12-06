@@ -1,0 +1,58 @@
+<!-- Part of the specone:spec skill; read only when SKILL.md sends you here. -->
+
+## Review and approval
+
+End every question in this section with `Suggested: <answer>`. These are
+review decisions: record no `--question` metrics for them (findings are
+recorded as `--spec-finding`).
+
+1. **Spec review.** Run `specone state get <ID> --json` and read
+   its `lane` (never guess it).
+   - `quick` lane: skip this step (D0017); human approval still applies.
+     Go to step 3.
+   - `full` lane: run `specone context <ID> --json`. If this skill is named
+     `specone-spec`, or no `specone:spec-reviewer` agent exists, do the review
+     as in **Without subagents or hooks**. Otherwise start the read-only
+     `specone:spec-reviewer` agent in a fresh context, with the model
+     `[models] light` from `.specone/config.toml` (skip it when the value is
+     `inherit` or missing; other tools ignore it). Give it only the spec
+     ID, the path of `spec.md` (`spec.file`), the knowledge file paths
+     (`knowledge[].path`) and the `spec.md` paths of the specs in
+     `depends_on`: for each ID in `spec.frontmatter.depends_on`, take
+     `spec.file` from `specone context <dep> --json`. Never pass the
+     conversation. Its checklist lives only in its agent file.
+   - Its result `blocked`: ask its `question`, then start a fresh agent with
+     the answer. `handoff`: start one fresh agent with the same inputs plus
+     its `notes`. Not this JSON: one fresh retry, then the review as in
+     **Without subagents or hooks**.
+   - It returns JSON with `findings` (`ac`, `check`, `problem`,
+     `suggestion`) and `questions`. Record each finding once, before you
+     show it: `specone metrics add <ID> --spec-finding -
+     --json` (stdin: <check>: <problem>).
+2. **Apply the findings.** You apply every finding whose suggestion is
+   clear; the agent never edits. Then run `specone validate <ID> --json` and fix every error until
+   `counts.errors` is 0. Show what you changed, one line per finding. Ask
+   only the agent's `questions` and the findings that need the owner's
+   choice, in one batch with the approval below.
+3. **Open questions.** `specone approve` refuses a spec with an open `- [ ]`
+   item. Ask about each one in the same batch, write the answer into the
+   spec, and remove or tick the item. Validate again.
+4. **Who approves?** Read `reviewers.spec` in `.specone/config.toml`.
+   `self`: take the self route below without asking who approves.
+   `developer`: take the developer route without asking. Only when it is
+   unset (or has another value), ask one question: "Approve it yourself, or
+   send it to a developer?" Suggested: yourself (on the same line).
+   - Self: name the lane, show the AC list (ID and title), get an explicit
+     yes (Suggested: yes), then run
+     `specone approve <ID> --by "<name>" --json` (name from `git config
+     user.name`, or ask). If it is refused, show each `refusals[].message`,
+     fix it with the user and run it again. Never pass `--force`, and never
+     change the state another way. After the approval, go straight on with
+     **Build**.
+   - Developer: write `review-request.md` next to `spec.md` (D0004) with:
+     the AC list to review, the open points, the rejected findings with
+     the reason, and the command the reviewer runs to approve:
+     `specone approve <ID> --by <name>`. Leave the spec in `spec_review` and
+     never run `specone approve` on this route. The developer's `specone
+     approve` renames the file to `review-request.done.md`. Go to
+     **Finish**.

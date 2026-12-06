@@ -82,6 +82,10 @@ If the description is empty or too vague to test, ask what happens, what
 should happen and how to trigger it: one batch, at most 4 questions, each
 with `Suggested:`.
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **Owning spec.** Find the source files involved in the bug: read and
@@ -158,7 +162,8 @@ with `Suggested:`.
 6. **Get to `implementing`.** Write no code in this step.
    - Quick lane: run the branch and state steps of the implement step
      (steps 2 and 3 of `specone:implement`, in other tools `specone-implement`):
-     the branch `specone/<id-lower>`, then the move to `implementing`.
+     the branch from `specone branch <ID> --json` (`fix/<id-lower>`), then
+     the move to `implementing`.
    - Full lane: first load the plan step with the Skill tool (`specone:plan`,
      in other tools `specone-plan`). It writes `design.md` (for a one-AC fix,
      one test task and one code task) and moves the spec to `planned`; the

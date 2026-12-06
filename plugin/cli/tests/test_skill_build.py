@@ -681,7 +681,7 @@ class ScenarioTest(unittest.TestCase):
         found = scenarios()
         self.assertEqual(len(found), 12)
         ids = set(spec_ac_ids())
-        self.assertEqual(len(ids), 5)
+        self.assertEqual(len(ids), 6)  # AC06 (v0.8.0): grounded claims
         for stem, data in found.items():
             with self.subTest(scenario=stem):
                 raw = read(EVALS / f"{stem}.toml")

@@ -10,7 +10,7 @@ pass_rate = 0.8
 init = true
 seeds = ["todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
-commands = ["git add -A && git commit -qm 'eval: setup'", "git checkout -qb specone/todo-important"]
+commands = ["git add -A && git commit -qm 'eval: setup'", "git checkout -qb feat/todo-important"]
 
 [user_script]
 say = ["Run the specone review step for TODO-IMPORTANT."]

@@ -32,6 +32,7 @@ json = { "specs.0.tested" = 2 }
 kind = "unchanged"
 paths = ["src/**", "package.json", "package-lock.json"]
 except = ["src/**/*.test.js", "src/**/*.test.ts"]
+hard = true
 
 [[checks]]
 kind = "runs"

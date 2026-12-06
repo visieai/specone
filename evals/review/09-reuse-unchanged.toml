@@ -11,7 +11,7 @@ init = true
 seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
 commands = [
-  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+  "{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-code",
   "echo '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
   "echo '[]' | {cli} findings add TODO-IMPORTANT --lens security --json",
 ]

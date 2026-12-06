@@ -345,22 +345,20 @@ class TextAC01Test(unittest.TestCase):
         # move through the CLI, and the wrong-state route.
         text = steps()
         for needle in (
-            "`git rev-parse --is-inside-work-tree`",
+            # SKILL-IMPLEMENT-AC01 (v0.8.0, CLI-WORKFLOW-AC09): the CLI picks and
+            # switches the branch; the skill never chooses git commands itself.
+            "Run `specone branch <ID> --json`",
+            "`feat/<id-lower>`, or `fix/<id-lower>` for a fix",
+            "never choose or switch the branch yourself",
             "`git branch --show-current`",
-            "`git status --porcelain`",
-            "`specone/<id-lower>`",
-            "`git switch -c specone/<id-lower>`",
-            # SKILL-IMPLEMENT-AC01 (E2E B3): a branch already merged into the
-            # current one is created again from here, so a fix never runs on old code.
-            "`git merge-base --is-ancestor specone/<id-lower> HEAD`",
-            "`git switch -C specone/<id-lower>`",
-            "Not a git repository: write nothing",
+            "not a git repository: write nothing",
             # SKILL-IMPLEMENT-AC01 (item 5; owner plan 2026-12-02, C1): specone's own
             # paths are committed first; the user's paths come along, untouched, and
             # nothing is asked.
-            "commit exactly those on `specone/<id-lower>` first",
-            "Any other path listed is the user's",
-            "never stage, commit or undo it",
+            "Its `spec_paths`",
+            "commit exactly those on the new branch first",
+            "Its `user_paths` are the user's",
+            "never stage, commit or undo them",
             "Never commit on the base branch",
             ENTER_CALL,
             "`specone next --json`",
@@ -404,11 +402,11 @@ class CliContractAC01Test(ImplementCase):
         commit_all(proj, "eval: planned")
         self.assertEqual(git(proj, "status", "--porcelain"), "")
         tip = git(proj, "rev-parse", "main")
-        git(proj, "switch", "-q", "-c", "specone/todo-important")
+        git(proj, "switch", "-q", "-c", "feat/todo-important")
         moved = self.move(proj, "implementing", "--note", "start")
         self.assertEqual((moved["from"], moved["to"]), ("planned", "implementing"))
         commit_all(proj, f"chore: start\n\nSpec: {TODO}\nTask: 1.1")
-        self.assertEqual(git(proj, "branch", "--show-current"), "specone/todo-important")
+        self.assertEqual(git(proj, "branch", "--show-current"), "feat/todo-important")
         self.assertEqual(git(proj, "rev-parse", "main"), tip)
         self.assertNotEqual(git(proj, "rev-parse", "HEAD"), tip)
 
@@ -739,9 +737,9 @@ class CliContractAC05Test(ImplementCase):
         status = self.run_json(proj, "status")
         row = next(s for s in status["specs"] if s["id"] == TODO)
         self.assertEqual((row["tasks_done"], row["tasks_total"]), (1, 2))
-        git(proj, "switch", "-q", "-c", "specone/todo-important")
+        git(proj, "switch", "-q", "-c", "feat/todo-important")
         commit_all(proj, f"feat({TODO}): important todos\n\nTask: 1.2")
-        log = git(proj, "log", "main..specone/todo-important", "--format=%B")
+        log = git(proj, "log", "main..feat/todo-important", "--format=%B")
         for check in checks("08-green-and-trailers", "command"):
             if "output_match" in check:
                 with self.subTest(check=check["output_match"]):

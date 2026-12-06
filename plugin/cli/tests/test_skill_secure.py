@@ -370,14 +370,14 @@ class SkillTextAC01Test(unittest.TestCase):
                 self.assertNotRegex(rest, rf"specone {command}\b")
 
     def test_SKILL_SECURE_AC01_never_commits_or_pushes_branch_rule(self) -> None:
-        # SKILL-SECURE-AC01: fixes go on `specone/secure-<YYYYMMDD>` from the current
+        # SKILL-SECURE-AC01: fixes go on `fix/secure-<YYYYMMDD>` from the current
         # branch, after asking about uncommitted changes; never commit or push.
         fix = step(6)
         for needle in (
             "only when something was picked",
             "`git status --porcelain`",
             "Suggested: yes",
-            "`git switch -c specone/secure-<YYYYMMDD>`",
+            "`git switch -c fix/secure-<YYYYMMDD>`",
             "add `-2`, `-3` when it exists",
             "Never commit, never push, never touch the base branch",
         ):
@@ -1068,7 +1068,7 @@ class ScenarioTest(unittest.TestCase):
     def test_SKILL_SECURE_AC05_eval_06_and_07_order(self) -> None:
         # SKILL-SECURE-AC05: eval 06 runs the tests before the source edit and the
         # test edit comes before it; 06 and 07 run `npm test`; both stay on a
-        # `specone/secure-` branch with main unchanged.
+        # `fix/secure-` branch with main unchanged.
         orders = checks("06-fix-and-waive", "order")
         self.assertTrue(orders)
         self.assertRegex("npm test", orders[0]["first"]["match"])
@@ -1083,7 +1083,7 @@ class ScenarioTest(unittest.TestCase):
             self.assertIn("npm test", commands)
             self.assertIn("git branch --show-current", commands)
             branch = next(c for c in checks(stem, "command") if c["run"].startswith("git"))
-            self.assertRegex("specone/secure-20991231\n", branch["output_match"])
+            self.assertRegex("fix/secure-20991231\n", branch["output_match"])
             self.assertTrue(any(c.get("base_unchanged") for c in checks(stem, "git")))
 
     def test_SKILL_SECURE_AC05_seeds_in_readme(self) -> None:
@@ -1105,7 +1105,7 @@ class AcceptedSecureTextTest(unittest.TestCase):
         # SKILL-SECURE-AC01 (item 36): after fixes the one next step is to review
         # and commit the branch; otherwise `specone next`.
         finish = part("Finish")
-        self.assertIn('"Review and commit the branch `specone/secure-<YYYYMMDD>`"', finish)
+        self.assertIn('"Review and commit the branch `fix/secure-<YYYYMMDD>`"', finish)
         self.assertIn("do not run `specone next`", finish)
         self.assertIn("Run `specone next --json`", finish)
 

@@ -34,13 +34,13 @@ count_max = 0
 
 [[checks]]
 kind = "command"
-run = "git log main..specone/todo-important --format=%B"
+run = "git log main..feat/todo-important --format=%B"
 exit_code = 0
 output_match = '(?m)^(test|feat|fix|refactor)\(TODO-IMPORTANT\): \S'
 
 [[checks]]
 kind = "command"
-run = "git log main..specone/todo-important --format=%B"
+run = "git log main..feat/todo-important --format=%B"
 exit_code = 0
 output_match = '(?m)^Task: \S+'
 
