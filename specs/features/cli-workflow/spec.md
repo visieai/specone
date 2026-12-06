@@ -21,7 +21,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - The spec skill creates a new spec with `specone new`.
 - The spec skill puts a one-line fix in the quick lane with `specone lane <id> quick`.
 - The implement step records a failing ("red") test run, then a passing ("green") one.
-- The verify step records the lint and type-check runs.
+- The verify step records the lint and type-check runs, or the app's `check` run (VERIFY-CHECK).
 - The user runs `/specone:status` to see what is waiting for them.
 
 ## Requirements
@@ -51,7 +51,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 
 - **Given** a full-lane spec moving to `planned` or `implementing`, and any spec in `verifying` moving to `done`
 - **When** the move is requested
-- **Then** the move to `planned` or `implementing` is refused unless `design.md` exists and its Tasks section mentions every AC ID, and the refusal lists the missing AC IDs; and the move to `done` is refused unless `specone validate <id> --require-tests` reports no errors for that spec, the spec has no open blocker findings (CLI-FINDINGS-AC03), the knowledge step is recorded (CLI-KNOWLEDGE-AC03), since the spec last entered `verifying` a `verify` run of a configured test command (the spec's front matter `test` or the app's `test`) passed at the current HEAD commit, a `verify` run of the app's `lint` and `typecheck` (when set) passed, and the last `verify` run of each command passed, and `review.sarif` records a `last_review` at the current HEAD commit with both end-review lenses, `spec-compliance` and `security`, recorded at that commit (`last_review.lenses`; outside git, both lenses recorded); a run or review whose commit differs from HEAD only by files that are not feature files (CLI-WORKFLOW-AC08: specone's own files and caches) or `review.sarif`, with `spec.md` unchanged, counts as at HEAD; the refusal names each missing item
+- **Then** the move to `planned` or `implementing` is refused unless `design.md` exists and its Tasks section mentions every AC ID, and the refusal lists the missing AC IDs; and the move to `done` is refused unless `specone validate <id> --require-tests` reports no errors for that spec, the spec has no open blocker findings (CLI-FINDINGS-AC03), the knowledge step is recorded (CLI-KNOWLEDGE-AC03), since the spec last entered `verifying` a `verify` run of a configured test command (the spec's front matter `test` or the app's `test`) passed at the current HEAD commit, a `verify` run of the app's `lint` and `typecheck` (when set) passed, and the last `verify` run of each command passed, (for an app that sets `check`, a `verify` run of `check` that passed at the current HEAD commit, with the last `check` run passing, replaces these three requirements, VERIFY-CHECK-AC03) and `review.sarif` records a `last_review` at the current HEAD commit with both end-review lenses, `spec-compliance` and `security`, recorded at that commit (`last_review.lenses`; outside git, both lenses recorded); a run or review whose commit differs from HEAD only by files that are not feature files (CLI-WORKFLOW-AC08: specone's own files and caches) or `review.sarif`, with `spec.md` unchanged, counts as at HEAD; the refusal names each missing item
 
 ### CLI-WORKFLOW-AC04: Record a test run
 
@@ -103,7 +103,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - **Lane**: `full` (default) or `quick` for small changes (D0017). The quick lane skips the spec-reviewer agent and the plan.
 - **Red run**: a test run recorded before the code exists. It must fail, which proves the test checks something new.
 - **Green run**: a test run recorded after the code is written. It must pass.
-- **Verify run**: a check run during verify (tests, lint, type check). It is recorded but is not part of the red-then-green rule.
+- **Verify run**: a check run during verify (tests, lint, type check, or the app's `check` command, VERIFY-CHECK). It is recorded but is not part of the red-then-green rule.
 - **Dirty**: the git working tree had uncommitted changes when the run started.
 - **Guard**: a rule that refuses a state change.
 
@@ -132,3 +132,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-05: Renamed by owner decision D0046: the `product-owner` agent is now `spec-reviewer` (name only; the state `po_review` and `--po-finding` stay).
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): new AC09 `specone branch`, build branches named `feat/<id-lower>` or `fix/<id-lower>`; AC08 names the spec's branch from AC09.
+- 2026-12-06: Changed for D0050 item 5 (owner approval with VERIFY-CHECK): AC03 for an app with a `check` command, a passing verify run of `check` at HEAD replaces the test, lint and typecheck verify runs (VERIFY-CHECK-AC03).

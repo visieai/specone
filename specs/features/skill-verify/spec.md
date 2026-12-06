@@ -24,7 +24,7 @@ Verify is the last check before a spec is done. It proves the change works: the 
 ## Requirements
 
 - When verifying, the system shall run every configured check in the app folder through the CLI, so each run is recorded once, and require all of them to pass.
-- When a lint or typecheck command is not configured, the system shall record it as skipped and tell the user.
+- When a lint or typecheck command is not configured and the app sets no `check`, the system shall record it as skipped and tell the user.
 - When the code and the spec disagree, the system shall let the user choose to change the code or the spec, and never leave them out of sync.
 - When verify fails 3 rounds in a row, the system shall stop and ask the user how to continue.
 
@@ -32,7 +32,7 @@ Verify is the last check before a spec is done. It proves the change works: the 
 
 ### SKILL-VERIFY-AC01: All checks pass
 
-- **Given** a spec in `verifying` whose app has test, lint and typecheck commands in config
+- **Given** a spec in `verifying` whose app has test, lint and typecheck commands in config and sets no `check` (an app with `check` follows VERIFY-CHECK-AC02)
 - **When** verify runs
 - **Then** each command runs once, through `specone testrun <id> --phase verify --cmd <command>`, the three started in parallel (the test command is the spec's own `test` when its front matter sets one), and `specone validate <id> --require-tests` runs; verify passes only when every check passes, and the spec then stays in `verifying`, ready for the done step
 - **And** a missing lint or typecheck command is reported as `skipped` and the user is told; a missing test command, or a command that cannot be started, fails verify with the reason
@@ -62,7 +62,7 @@ Verify is the last check before a spec is done. It proves the change works: the 
 
 ## Glossary
 
-- **Check:** one configured command (test, lint or typecheck) or `specone validate`.
+- **Check:** one configured command (test, lint or typecheck, or the app's `check`, VERIFY-CHECK) or `specone validate`.
 - **Spec sync:** the code does what the ACs say, and nothing the ACs do not say.
 - **Output tail:** the last lines of a command's output, as recorded by `specone testrun`.
 
@@ -81,3 +81,4 @@ Verify is the last check before a spec is done. It proves the change works: the 
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections C1, C2, C7 and D1)): AC01 runs the checks in parallel and uses the spec's own test command; AC02 the spec sync runs in a fresh agent and the base is found without a question.
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-06: Changed for D0050 item 5 (owner approval with VERIFY-CHECK): AC01 applies to apps without a `check` command; an app with `check` follows VERIFY-CHECK-AC02.

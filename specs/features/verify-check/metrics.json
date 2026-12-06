@@ -1,0 +1,98 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "VERIFY-CHECK",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Lean-flow item 5: how should an app's single `check` command (the one CI runs) fit into verify and the done check?",
+      "step": null,
+      "at": "2026-12-06T11:18:08Z"
+    },
+    {
+      "kind": "question",
+      "value": "Should this spec also set `check = \"make check\"` for specone's own apps in `.specone/config.toml`?",
+      "step": null,
+      "at": "2026-12-06T11:18:08Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: verify_check_missing does not follow the done_* refusal codes",
+      "step": null,
+      "at": "2026-12-06T11:20:34Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 does not say whether other failing verify runs still block done when check is set",
+      "step": null,
+      "at": "2026-12-06T11:20:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: the CLI-WORKFLOW-AC03 pointer leaves out the at-HEAD and last-run rules",
+      "step": null,
+      "at": "2026-12-06T11:20:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: empty, whitespace-only or non-string check is not covered",
+      "step": null,
+      "at": "2026-12-06T11:20:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a spec with several apps where only some set check is not covered",
+      "step": null,
+      "at": "2026-12-06T11:20:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a spec front matter test with an app check is not covered",
+      "step": null,
+      "at": "2026-12-06T11:20:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a check longer than the 900 s testrun timeout is not covered",
+      "step": null,
+      "at": "2026-12-06T11:20:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 is skill behavior but tests names only plugin/cli/tests/",
+      "step": null,
+      "at": "2026-12-06T11:20:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 does not say whether unset lint and typecheck are still reported as skipped",
+      "step": null,
+      "at": "2026-12-06T11:20:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: CLI-WORKFLOW prose still lists only test, lint and typecheck verify runs",
+      "step": null,
+      "at": "2026-12-06T11:20:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC03 Then clause is one 70-word sentence",
+      "step": null,
+      "at": "2026-12-06T11:20:36Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 42132,
+      "step": "plan",
+      "at": "2026-12-06T11:40:34Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 33481,
+      "step": "spec_review",
+      "at": "2026-12-06T11:40:34Z"
+    }
+  ],
+  "summary": null
+}
