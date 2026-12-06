@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-WORKFLOW",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -237,6 +237,15 @@
       "note": "review fixes F20 F21",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-06T16:57:07Z",
+      "by": "akmamun",
+      "note": "task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06",
+      "rework": false,
+      "forced": true
     }
   ],
   "last_review": {
