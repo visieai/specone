@@ -70,12 +70,22 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
-1. **Commands.** Run `specone context <ID> --json` and read `app.test`,
-   `app.lint` and `app.typecheck` (each a command or null). The test
-   command is the spec's front matter `test` when it is set
+1. **Commands.** Run `specone context <ID> --json` and read `app.check`,
+   `app.test`, `app.lint` and `app.typecheck` (each a command or null). The
+   test command is the spec's front matter `test` when it is set
    (`spec.frontmatter.test`), else `app.test`.
-   - Both are null: verify fails at once. Say that the app has no test
-     command (`[[apps]].test` in `.specone/config.toml`) and name the fix:
+   - When `app.check` is set, run exactly one
+     `specone testrun <ID> --phase verify --cmd "<check>" --json`, plus
+     the spec's front matter `test` once more with `--phase verify` when it
+     is set (both calls in one message), then the `validate` call of step
+     2. Run no other test, lint or typecheck command; unset lint and
+     typecheck are not reported as `skipped`. A `check` must include the
+     tests. Verify passes only when every run passes. A run over the 900 s
+     timeout fails as `timed_out`. The rules of step 2 for exit codes and
+     `validate` apply. Any failed run: go to "When a check fails"; else go
+     on with step 3.
+   - Both are null: verify fails at once, unless `app.check` is set. Say
+     that the app has no test command (`[[apps]].test` in `.specone/config.toml`) and name the fix:
      `specone stack detect --app <app> --test-command "<cmd>" --json`, with
      the command the user confirms. Suggest one that needs no new
      dependency: `node --test` for Node 22 or newer; for Python
@@ -143,8 +153,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      --json` (stdin: <the user's answer>) (the CLI refuses it without `--note`).
    - There is no third choice: every mismatch ends in a code change, a spec
      change or `blocked`.
-4. **Pass.** Every check passed or was skipped (lint and typecheck only)
-   and there is no mismatch: the spec stays in `verifying`, ready for the
+4. **Pass.** Every check passed or was skipped (lint and typecheck only,
+   never with `app.check`) and there is no mismatch: the spec stays in `verifying`, ready for the
    done step. Report one line per check: `pass` or `skipped` (with the
    missing key), then any `forced_move` warnings.
 
@@ -161,8 +171,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    decision). Spec sync questions are not rounds, and other moves (review,
    forced fixes) do not reset the count.
 3. **Move:** `specone state set <ID> implementing --by specone --note "verify
-   failed: <check>[, <check>]" --json` (rework; `<check>` is `test`,
-   `lint`, `typecheck` or `validate`). This move is counted too.
+   failed: <check>[, <check>]" --json` (rework; `<check>` is `check`,
+   `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed
+   run is named `check` or `test`. This move is counted too.
 4. **At 3** (3 failed rounds: `verify_rounds` read again after the move
    in step 3), **stop** and ask, recording the question with `specone metrics add
    <ID> --question - --step verify --json` (stdin: <text>) (this resets the count):
