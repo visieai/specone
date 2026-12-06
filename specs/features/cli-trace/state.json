@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -51,6 +51,21 @@
       "output_tail": "----------------------------------------------------------------------\nRan 40 tests in 1.257s\n\nOK\n",
       "move_index": 4,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_trace -q",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1a72e046b62e29f3b733a2b4b9355d8cec76900d",
+      "dirty": true,
+      "duration_s": 1.428,
+      "started_at": "2026-12-06T15:22:15Z",
+      "output_tail": "t_CLI_TRACE_AC01_markdown_any_case_not_scanned) (rel='docs/NOTES.MD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_trace.py\", line 1141, in test_CLI_TRACE_AC01_markdown_any_case_not_scanned\n    self.assertNotIn(rel, files)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: 'docs/NOTES.MD' unexpectedly found in {'tests/test_alpha.py', 'docs/x.Md', 'docs/y.mD', 'docs/NOTES.MD'}\n\n======================================================================\nFAIL: test_CLI_TRACE_AC01_markdown_any_case_not_scanned (tests.test_trace.NotTestsAC01Test.test_CLI_TRACE_AC01_markdown_any_case_not_scanned) (rel='docs/x.Md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_trace.py\", line 1141, in test_CLI_TRACE_AC01_markdown_any_case_not_scanned\n    self.assertNotIn(rel, files)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: 'docs/x.Md' unexpectedly found in {'tests/test_alpha.py', 'docs/x.Md', 'docs/y.mD', 'docs/NOTES.MD'}\n\n======================================================================\nFAIL: test_CLI_TRACE_AC01_markdown_any_case_not_scanned (tests.test_trace.NotTestsAC01Test.test_CLI_TRACE_AC01_markdown_any_case_not_scanned) (rel='docs/y.mD')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_trace.py\", line 1141, in test_CLI_TRACE_AC01_markdown_any_case_not_scanned\n    self.assertNotIn(rel, files)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: 'docs/y.mD' unexpectedly found in {'tests/test_alpha.py', 'docs/x.Md', 'docs/y.mD', 'docs/NOTES.MD'}\n\n======================================================================\nFAIL: test_CLI_TRACE_AC01_markdown_any_case_not_scanned (tests.test_trace.NotTestsAC01Test.test_CLI_TRACE_AC01_markdown_any_case_not_scanned)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_trace.py\", line 1142, in test_CLI_TRACE_AC01_markdown_any_case_not_scanned\n    self.assertEqual(files, {\"tests/test_alpha.py\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n'docs/x.Md'\n'docs/y.mD'\n'docs/NOTES.MD'\n\n======================================================================\nFAIL: test_CLI_TRACE_AC01_specs_dir_dot_spec_folder_files_not_scanned (tests.test_trace.NotTestsAC01Test.test_CLI_TRACE_AC01_specs_dir_dot_spec_folder_files_not_scanned)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_trace.py\", line 1117, in test_CLI_TRACE_AC01_specs_dir_dot_spec_folder_files_not_scanned\n    self.assertNotIn(\"alpha/check.py\", set(scan.files))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'alpha/check.py' unexpectedly found in {'alpha/check.py', 'tests/test_alpha.py'}\n\n======================================================================\nFAIL: test_CLI_TRACE_AC01_symlinked_specs_dir_files_not_scanned (tests.test_trace.NotTestsAC01Test.test_CLI_TRACE_AC01_symlinked_specs_dir_files_not_scanned)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_trace.py\", line 1093, in test_CLI_TRACE_AC01_symlinked_specs_dir_files_not_scanned\n    self.assertNotIn(\"real/specs/alpha/check.py\", set(scan.files))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'real/specs/alpha/check.py' unexpectedly found in {'tests/test_alpha.py', 'real/specs/alpha/check.py'}\n\n----------------------------------------------------------------------\nRan 43 tests in 1.306s\n\nFAILED (failures=6)\n",
+      "move_index": 6,
+      "collection_error": false
     }
   ],
   "history": [
@@ -98,6 +113,19 @@
       "note": "task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)",
       "rework": false,
       "forced": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-06T15:20:44Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "1a72e046b62e29f3b733a2b4b9355d8cec76900d",
+    "at": "2026-12-06T15:20:44Z"
+  }
 }

@@ -20,6 +20,12 @@
       "value": 40981,
       "step": "implement",
       "at": "2026-12-06T15:18:28Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 68135,
+      "step": "review",
+      "at": "2026-12-06T15:20:44Z"
     }
   ],
   "summary": null
