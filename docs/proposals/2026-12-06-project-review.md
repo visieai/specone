@@ -27,6 +27,7 @@ the review Action README pins (`002857a`).
 | A8 | Human-only actions have no human check: `approve --by`, `findings waive --by`, `findings accept`, `--force` accept any caller | `approve.py:476-491`, `findings.py:1009-1033`; the hook guards secret files only | decision | Hook denies these from agent Bash calls (or needs a TTY or token); `validate` warns on waived blockers like `forced_move` |
 | A9 | The quick-lane file limit trusts the agent's estimate; lane changes leave no history | `workflow.py:1128-1140` | bug | Count branch files in `lane quick`; record lane changes |
 | A10 | `testrun` counts a command that failed to start (`cd: no such file`, exit 1) as a matched red run | VERIFY-CHECK run at 11:44:57Z (`state.json`) | bug (CLI-WORKFLOW-AC05 excludes runs that cannot start) | Treat shell start errors like collection errors |
+| A11 | The task-review guard counts tasks from an older spec's original build (before the state machine), which have no task commits and can never be reviewed, so every fix to an older spec is refused | CLI-TRACE fix 2026-12-06 (`task_review_missing` for 1.3-5.0; forced once by owner decision) | bug (CLI-FINDINGS-AC05 means this build's tasks) | Count only tasks finished since the spec last entered `implementing` |
 
 ## B. Skills and agents
 
