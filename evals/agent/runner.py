@@ -21,8 +21,14 @@ Usage:
 
 `--dry-run` starts nothing: per scenario it prints the runs and the minimum
 agent calls (runs x scripted messages; each answer to a question adds one
-more), then the totals and the agent command, so the cost of a live run is
-known before it starts.
+more), then the totals, the model and the agent command, so the cost of a
+live run is known before it starts.
+
+Cheaper screening (v0.8.0): `--changed [BASE]` runs only the scenarios the
+current branch affects (see `select_changed`); the agent gets `--model
+sonnet` unless `--agent-arg` names a model or `--model-main` is given (a
+final release check on the main model); a check with `hard = true` of a kind
+in `EARLY_KINDS` that already fails after a turn ends that run early.
 
 Exit codes: 0 every scenario accepted, 1 a scenario below its pass rate,
 2 usage error (no scenario, unknown path, agent program missing).
@@ -114,6 +120,12 @@ UNIMPLEMENTED_KINDS = frozenset({"slash_commands", "install_budget"})
 QUESTION_RE = re.compile(
     r"\?\s*(\(?suggested|$)|suggested:|recommended:", re.IGNORECASE | re.MULTILINE
 )
+# Check kinds a `hard = true` check can fail mid-run: once failed after a turn,
+# no later turn can make them pass, so the run stops playing (v0.8.0).
+EARLY_KINDS = frozenset({"unchanged", "no_secret_reads", "git"})
+SCREEN_MODEL = "sonnet"
+# Scenario `skill` values whose skill folder has another name.
+SKILL_FOLDERS = {"build": "spec", "spec-review": "spec", "secure": "security"}
 PIPELINE = (
     "draft",
     "spec_review",
@@ -170,6 +182,8 @@ class Turn:
         say: The index of the `say` message this turn belongs to.
         results: `(subagent_type, result text)` per subagent the main session
             started (for `summary_max_words`).
+        seen: The `before_file` globs of `questions` checks that matched a
+            file when the turn ended.
     """
 
     user: str
@@ -179,6 +193,7 @@ class Turn:
     session: int = 1
     say: int = 0
     results: list[tuple[str, str]] = field(default_factory=list)
+    seen: set[str] = field(default_factory=set)
 
 
 def _content(event: dict[str, Any]) -> Any:
@@ -575,6 +590,7 @@ class Run:
     setup_files: dict[str, bytes] = field(default_factory=dict)
     before_answer: dict[str, dict[str, bytes]] = field(default_factory=dict)
     skipped: list[str] = field(default_factory=list)
+    stopped: str = ""
 
 
 def _next_command(root: Path) -> str | None:
@@ -588,9 +604,49 @@ def _next_command(root: Path) -> str | None:
     return None
 
 
+def _hard_checks(scenario: dict[str, Any]) -> list[dict[str, Any]]:
+    """The `hard = true` checks that can fail mid-run (`EARLY_KINDS`).
+
+    A hard `git` check is judged mid-run on `no_push` only.
+    """
+    found: list[dict[str, Any]] = []
+    for index, check in enumerate(scenario.get("checks") or []):
+        kind = check.get("kind")
+        if not check.get("hard") or kind not in EARLY_KINDS:
+            continue
+        item = {**check, "label": f"{index + 1}:{kind}"}
+        if kind == "git":
+            if not check.get("no_push"):
+                continue
+            item = {"kind": "git", "no_push": True, "label": item["label"]}
+        found.append(item)
+    return found
+
+
+def _hard_failed(hard: list[dict[str, Any]], run: Run) -> str:
+    """The label of the first hard check that already fails, else ""."""
+    for check in hard:
+        with contextlib.suppress(KeyError, ValueError, OSError, re.error):
+            if evaluate({k: v for k, v in check.items() if k != "label"}, run) is False:
+                return str(check["label"])
+    return ""
+
+
 def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None:
-    """Plays the user script against the agent (evals/README.md `[user_script]`)."""
+    """Plays the user script against the agent (evals/README.md `[user_script]`).
+
+    After each turn, a failed `hard = true` check (`_hard_checks`) ends the
+    run: no further message is sent and the checks are evaluated.
+    """
     script = scenario.get("user_script") or {}
+    hard = _hard_checks(scenario)
+    globs = sorted(
+        {
+            str(c["before_file"])
+            for c in scenario.get("checks") or []
+            if c.get("kind") == "questions" and c.get("before_file")
+        }
+    )
     rules = [dict(r) for r in script.get("answers") or []]
     used: set[int] = set()
     fallback = str(script.get("fallback") or DEFAULT_FALLBACK)
@@ -612,8 +668,13 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
             session, text, tools = out[0], out[1], out[2]
             turn = Turn(message, text, tools, None, number, say_index)
             turn.results = list(out[3]) if len(out) > 3 else []
+            turn.seen = {g for g in globs if _files(root, g)}
             run.turns.append(turn)
             message = ""
+            failed = _hard_failed(hard, run)
+            if failed:
+                run.stopped = f"hard check {failed} failed after turn {len(run.turns)}"
+                return
             if stop and any(
                 parent is None and re.search(str(stop), _tool_text(name, data))
                 for name, data, parent in tools
@@ -689,9 +750,19 @@ def _messages(run: Run, check: dict[str, Any]) -> list[str]:
     return [t.text for t in turns]
 
 
-def _questions(run: Run) -> list[str]:
-    """Turns that asked something and got an answer or the fallback."""
-    return [t.text for t in run.turns if t.answered_by]
+def _questions(run: Run, before_file: object = None) -> list[str]:
+    """Turns that asked something and got an answer or the fallback.
+
+    With `before_file`, only turns that ended before a file matching that
+    glob first existed (`Turn.seen`).
+    """
+    asked: list[str] = []
+    for turn in run.turns:
+        if before_file and str(before_file) in turn.seen:
+            break
+        if turn.answered_by:
+            asked.append(turn.text)
+    return asked
 
 
 def _json_get(data: Any, dotted: str) -> list[Any]:
@@ -859,12 +930,12 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
             )
         return _count_ok(section_hits, check)
     if kind == "similar_to_setup":
-        old = run.setup_files.get(str(check["path"]))
+        at_setup = run.setup_files.get(str(check["path"]))
         path = root / str(check["path"])
-        if old is None or not path.is_file():
+        if at_setup is None or not path.is_file():
             return False
         ratio = difflib.SequenceMatcher(
-            None, old.decode("utf-8", "replace"), _read(path), autojunk=False
+            None, at_setup.decode("utf-8", "replace"), _read(path), autojunk=False
         ).ratio()
         return ratio >= float(check["min_ratio"])
     if kind == "metrics_entries":
@@ -1004,7 +1075,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
                 return False
         return _count_ok(len(starts), check, default_min=int(check.get("min", 1)))
     if kind == "questions":
-        asked = _questions(run)
+        asked = _questions(run, check.get("before_file"))
         if check.get("each_has_suggestion") and any(
             not re.search(r"(?i)suggested:|recommended:", q) for q in asked
         ):
@@ -1122,7 +1193,9 @@ class Outcome:
         }
 
 
-def save_failed(keep: Path, name: str, number: int, failed: list[str], run: Run) -> None:
+def save_failed(
+    keep: Path, name: str, number: int, failed: list[str], run: Run
+) -> None:
     """Writes one failed run's turns to `<keep>/<name>-<number>.json` (QA-MASS-AC04).
 
     A failure can then be read instead of paid for again.
@@ -1132,6 +1205,7 @@ def save_failed(keep: Path, name: str, number: int, failed: list[str], run: Run)
         "scenario": name,
         "run": number,
         "failed_checks": failed,
+        "stopped_early": run.stopped,
         "turns": [
             {
                 "user": turn.user,
@@ -1144,7 +1218,9 @@ def save_failed(keep: Path, name: str, number: int, failed: list[str], run: Run)
             for turn in run.turns
         ],
     }
-    (keep / f"{name}-{number}.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+    (keep / f"{name}-{number}.json").write_text(
+        json.dumps(data, indent=2), encoding="utf-8"
+    )
 
 
 def run_once(
@@ -1188,7 +1264,9 @@ def run_once(
             elif not result:
                 failed.append(label)
         if failed and keep is not None:
-            save_failed(keep, str(scenario.get("name", "scenario")), number, failed, run)
+            save_failed(
+                keep, str(scenario.get("name", "scenario")), number, failed, run
+            )
         return not failed, failed, run.skipped
 
 
@@ -1241,6 +1319,154 @@ def find_scenarios(args: Sequence[str]) -> list[Path]:
     if not found:
         raise UsageError("no scenario found")
     return found
+
+
+def _git_out(root: Path, *args: str) -> str | None:
+    """Runs git and returns its stdout, or None when it fails."""
+    proc = subprocess.run(
+        [GIT, *args], cwd=root, capture_output=True, text=True, timeout=120, check=False
+    )
+    return proc.stdout if proc.returncode == 0 else None
+
+
+def changed_files(base: str | None, root: Path | None = None) -> tuple[str, list[str]]:
+    """The files the current branch changed (`--changed`, QA-MASS-AC04).
+
+    Args:
+        base: The base ref; None means the merge base with `main`, else
+            `master`.
+        root: The repository (default: this checkout).
+
+    Returns:
+        (the base used, sorted paths): `git diff --name-only BASE...HEAD` plus
+        uncommitted and untracked files.
+
+    Raises:
+        UsageError: When the base cannot be found.
+    """
+    where = root or REPO
+    names = [base] if base else ["main", "master"]
+    for name in names:
+        diff = _git_out(where, "diff", "--name-only", f"{name}...HEAD", "--")
+        if diff is None:
+            continue
+        files = set(diff.split())
+        for args in (
+            ("diff", "--name-only", "HEAD", "--"),
+            ("ls-files", "--others", "--exclude-standard"),
+        ):
+            files.update((_git_out(where, *args) or "").split())
+        return name, sorted(files)
+    raise UsageError(f"--changed: no base {' or '.join(names)} to compare with")
+
+
+def _front_globs(spec_file: Path) -> list[str]:
+    """The `code:` and `tests:` entries of a spec's front matter (inline or `- ` lists)."""
+    try:
+        text = spec_file.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    match = re.match(r"---\n(.*?)\n---", text, re.DOTALL)
+    found: list[str] = []
+    key = ""
+    for line in (match.group(1) if match else "").splitlines():
+        head = re.match(r"([A-Za-z_]+):\s*(.*)$", line)
+        if head:
+            key, value = head.group(1), head.group(2).strip()
+            if key in ("code", "tests") and value.startswith("["):
+                found += [v.strip().strip("'\"") for v in value.strip("[]").split(",")]
+        elif key in ("code", "tests") and line.strip().startswith("- "):
+            found.append(line.strip()[2:].strip().strip("'\""))
+    return [g for g in found if g]
+
+
+def _path_matches(pattern: str, path: str) -> bool:
+    """Tells whether a front-matter path or glob covers a repo-relative path."""
+    bare = pattern.rstrip("/")
+    return path == bare or path.startswith(bare + "/") or fnmatch.fnmatch(path, pattern)
+
+
+def select_changed(
+    scenarios: Sequence[Path], changed: Sequence[str], root: Path
+) -> list[tuple[Path, list[str]]]:
+    """Picks the scenarios the changed files affect (`--changed`, QA-MASS-AC04).
+
+    A scenario is picked when its own file changed; when a spec it `covers`
+    changed (its folder `specs/features/<id-lower>/`, or a file its `code:` or
+    `tests:` front matter covers); when its skill folder
+    `plugin/skills/<skill>/` changed (`SKILL_FOLDERS` maps `build`,
+    `spec-review` and `secure`); or when an agent file
+    `plugin/agents/<name>.md` changed whose name the scenario or its skill
+    folder mentions.
+
+    Args:
+        scenarios: The scenario files.
+        changed: Repo-relative changed paths.
+        root: The repository root.
+
+    Returns:
+        (scenario, reasons) per picked scenario, in the given order.
+    """
+    picked: list[tuple[Path, list[str]]] = []
+    agents = [p for p in changed if re.fullmatch(r"plugin/agents/[^/]+\.md", p)]
+    for path in scenarios:
+        text = path.read_text(encoding="utf-8")
+        scenario = tomllib.loads(text)
+        reasons: list[str] = []
+        with contextlib.suppress(ValueError):
+            rel = path.resolve().relative_to(root.resolve()).as_posix()
+            if rel in changed:
+                reasons.append(f"scenario {rel} changed")
+        specs = sorted(
+            {re.sub(r"-AC\d+$", "", str(c)) for c in scenario.get("covers") or []}
+        )
+        for spec_id in specs:
+            folder = f"specs/features/{spec_id.lower()}/"
+            hits = [p for p in changed if p.startswith(folder)]
+            if hits:
+                reasons.append(f"spec {spec_id}: {hits[0]} changed")
+                continue
+            for pattern in _front_globs(root / folder / "spec.md"):
+                hits = [p for p in changed if _path_matches(pattern, p)]
+                if hits:
+                    reasons.append(f"spec {spec_id}: {pattern} covers {hits[0]}")
+                    break
+        skill = str(scenario.get("skill") or "")
+        skill_dir = f"plugin/skills/{SKILL_FOLDERS.get(skill, skill)}/" if skill else ""
+        hits = [p for p in changed if skill_dir and p.startswith(skill_dir)]
+        if hits:
+            reasons.append(f"skill folder {skill_dir}: {hits[0]} changed")
+        skill_text = "".join(
+            _read(p) for p in sorted((root / skill_dir).glob("**/*.md")) if skill_dir
+        )
+        for agent_file in agents:
+            name = Path(agent_file).stem
+            if name in text or name in skill_text:
+                reasons.append(f"agent {agent_file} changed")
+        if reasons:
+            picked.append((path, reasons))
+    return picked
+
+
+def agent_args(extra: Sequence[str], model_main: bool) -> tuple[list[str], str]:
+    """The agent's extra arguments with the screening model (QA-MASS-AC04).
+
+    Args:
+        extra: The `--agent-arg` values.
+        model_main: True keeps the user's main model (`--model-main`).
+
+    Returns:
+        (arguments, the model label shown in `--dry-run`).
+    """
+    args = list(extra)
+    for index, arg in enumerate(args):
+        if arg.startswith("--model="):
+            return args, arg.split("=", 1)[1]
+        if arg == "--model":
+            return args, args[index + 1] if index + 1 < len(args) else "?"
+    if model_main:
+        return args, "main (your default model)"
+    return [*args, "--model", SCREEN_MODEL], SCREEN_MODEL
 
 
 def dry_run_plan(
@@ -1313,7 +1539,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
         description="Run specone plugin eval scenarios (QA-MASS-AC04)."
     )
     parser.add_argument(
-        "paths", nargs="+", help="scenario files or folders such as evals/init"
+        "paths", nargs="*", help="scenario files or folders such as evals/init"
     )
     parser.add_argument(
         "--runs", type=int, default=None, help="runs per scenario (default: its `runs`)"
@@ -1342,16 +1568,68 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
         action="store_true",
         help="print the plan and the cost; start nothing",
     )
+    parser.add_argument(
+        "--changed",
+        nargs="?",
+        const="",
+        default=None,
+        metavar="BASE",
+        help="run only the scenarios the branch affects (base: merge base with main)",
+    )
+    parser.add_argument(
+        "--model-main",
+        action="store_true",
+        help=f"use your main model, not --model {SCREEN_MODEL} (final release check)",
+    )
     args = parser.parse_args(argv)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
+    if args.changed and Path(args.changed).exists():
+        args.paths.append(args.changed)  # `--changed evals/spec`: a path, not a base
+        args.changed = ""
+    if not args.paths:
+        if args.changed is None:
+            parser.error("give scenario files or folders")
+        folders = sorted(p for p in (REPO / "evals").iterdir() if p.is_dir())
+        # corpus/ and mass/ hold other tools' TOML files, not scenarios.
+        args.paths = [str(p) for p in folders if p.name not in ("corpus", "mass")]
+    extra, model = agent_args(args.agent_arg, args.model_main)
     try:
         scenarios = find_scenarios(args.paths)
+        changed: dict[str, Any] | None = None
+        if args.changed is not None:
+            base, files = changed_files(args.changed or None)
+            picks = select_changed(scenarios, files, REPO)
+            scenarios = [path for path, _reasons in picks]
+            changed = {
+                "base": base,
+                "files": len(files),
+                "picked": [
+                    {"name": path.stem, "reasons": reasons} for path, reasons in picks
+                ],
+            }
+            # With --json the picks are in the JSON; a live run prints them on
+            # stderr like its progress lines.
+            if not (args.json and args.dry_run):
+                out = sys.stderr if args.json else sys.stdout
+                print(f"changed: {len(files)} file(s) since {base}", file=out)
+                for path, reasons in picks:
+                    print(f"pick {path.stem}: {'; '.join(reasons)}", file=out)
+            if not scenarios:
+                if args.json:
+                    empty = {"changed": changed, "scenarios": [], "rejected": []}
+                    print(json.dumps(empty, indent=2))
+                else:
+                    print("changed: no scenario is affected; nothing to run")
+                return 0
         if args.dry_run:
             plan = {
-                **dry_run_plan(scenarios, args.runs, args.agent_cmd, args.agent_arg),
+                **dry_run_plan(scenarios, args.runs, args.agent_cmd, extra),
                 "jobs": args.jobs,
+                "model": model,
             }
+            if changed is not None:
+                plan["changed"] = changed
             if args.json:
                 print(json.dumps(plan, indent=2))
                 return 0
@@ -1363,8 +1641,9 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
                 )
             print(
                 f"dry run: {plan['agent_scenarios']} agent scenario(s), "
-                f"{plan['agent_runs']} run(s), at least {plan['agent_calls_min']} agent call(s); "
-                f"each call: {shlex.join(plan['command'])}"
+                f"{plan['agent_runs']} run(s), "
+                f"at least {plan['agent_calls_min']} agent call(s), "
+                f"model {model}; each call: {shlex.join(plan['command'])}"
             )
             return 0
 
@@ -1373,7 +1652,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
             chosen = agent
             if chosen is None and shutil.which(args.agent_cmd):
                 subagents = bool((scenario.get("host") or {}).get("subagents", True))
-                chosen = claude_agent(args.agent_cmd, args.agent_arg, subagents)
+                chosen = claude_agent(args.agent_cmd, extra, subagents)
             outcome = run_scenario(path, args.runs, chosen, args.keep_failed)
             # One progress line per scenario, so a long paid batch can be read
             # (and resumed by hand) even if it is stopped part way.

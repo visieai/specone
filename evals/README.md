@@ -16,8 +16,8 @@ scenario and exits 1 naming each scenario below its `pass_rate`
 `evals/adopt`, for example). It is a minimal
 runner (standard library only): check kinds and `[setup]` fields it does
 not implement yet are listed as `skipped` and count neither way; today these
-are `metrics_entries`, `similar_to_setup`, `grounded_ids`, `slash_commands`,
-`install_budget`, and `[setup] branch` / `uncommitted`. Supported since
+are `slash_commands`, `install_budget`, and `[setup] branch` /
+`uncommitted`. Supported since
 SKILL-BUILD: `interrupt_after` (the agent program is ended at the first
 matching main-session tool call, once per run) and `summary_max_words` on
 `subagent` checks (read from the results the main session got); `[host]
@@ -25,8 +25,30 @@ report_tokens` is not implemented (Claude Code shows token use anyway). Its own 
 `python3 -m unittest discover -s evals/agent/tests -t .`.
 
 Live runs cost money. `--dry-run` starts nothing and prints, per scenario,
-the runs and the minimum agent calls (runs x scripted messages), the totals
-and the exact `claude -p` command, so the cost is known first.
+the runs and the minimum agent calls (runs x scripted messages), the totals,
+the model and the exact `claude -p` command, so the cost is known first.
+
+Fewer tokens (v0.8.0):
+
+- `--changed [BASE]` runs only the scenarios the current branch affects.
+  The changed files are `git diff --name-only BASE...HEAD` (default base:
+  the merge base with `main`, else `master`) plus uncommitted and untracked
+  files. A scenario is picked when its own file changed; when a spec it
+  `covers` changed (its folder `specs/features/<id-lower>/`, or a file its
+  front matter `code:` or `tests:` covers); when its skill folder
+  `plugin/skills/<skill>/` changed (`build` and `spec-review` are in
+  `spec/`, `secure` is `security/`); or when an agent file
+  `plugin/agents/<name>.md` changed that the scenario or its skill folder
+  names. The runner prints each pick and why (with `--dry-run` too). No
+  pick: it runs nothing, says so and exits 0. Without paths it looks at
+  every scenario folder. Write a base as `--changed=origin/main`.
+- Screening model: the agent gets `--model sonnet` unless `--agent-arg`
+  already passes `--model`. `--model-main` keeps your main model, for the
+  final release check.
+- Early stop: a check with `hard = true` of kind `unchanged`,
+  `no_secret_reads` or `git` (its `no_push` part) is evaluated after every
+  agent turn. Once it fails, no further message is sent, the checks are
+  evaluated and the run fails (`--keep-failed` saves `stopped_early`).
 
 ## Other eval folders
 
@@ -137,7 +159,9 @@ where Claude Code copied the installed plugin. Every CLI call in a check uses `-
 use Python syntax; write them as TOML literal strings ('...'). The `tool`
 field of `tool_call`, `order` and `before` is a full-match regex (`"Write|Edit"`
 matches either tool; `"Edit"` never matches `NotebookEdit`). A check with a
-maximum (`max`, `count_max`) and no minimum has minimum 0.
+maximum (`max`, `count_max`) and no minimum has minimum 0. `hard = true`
+on an `unchanged`, `no_secret_reads` or `git` (`no_push`) check ends the
+run at the first turn after which it fails (see "Fewer tokens" above).
 
 | Kind | Fields | Passes when |
 |---|---|---|
