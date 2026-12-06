@@ -522,13 +522,40 @@ def _not_tests_globs(
     return found
 
 
+def _not_tests_prefixes(project: Project, specs: Iterable[Spec]) -> list[tuple[str, ...]]:
+    """Lists the folders whose files never count as tests (CLI-TRACE-AC01).
+
+    These are each spec's own folder and `specs_dir` unless it is the project
+    root. Paths are resolved first, so a symlinked `specs_dir` still matches.
+
+    Args:
+        project: The project.
+        specs: The loaded specs.
+
+    Returns:
+        The folders as root-relative path segments.
+    """
+    root = project.root.resolve()
+    folders = [spec.path.parent.resolve() for spec in specs]
+    specs_dir = project.specs_dir.resolve()
+    if specs_dir != root:
+        folders.append(specs_dir)
+    prefixes: list[tuple[str, ...]] = []
+    for folder in folders:
+        rel = relative(folder, root)
+        if rel != ".":
+            prefixes.append(tuple(rel.split("/")))
+    return prefixes
+
+
 def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = False) -> Scan:
     """Finds the project's test files and records their AC mentions.
 
     Uses `walk_files`, so ignored folders, secret files, symlinks and special
     files are never opened. At most `MAX_TEST_FILE_BYTES + 1` bytes are read
-    from a file; files are decoded as strict UTF-8. Markdown files and files
-    under `specs_dir` never count as tests (CLI-TRACE-AC01).
+    from a file; files are decoded as strict UTF-8. Markdown files (`.md` in any case),
+    files in a spec's own folder and files under `specs_dir` (when it is not
+    the project root) never count as tests (CLI-TRACE-AC01).
 
     Args:
         project: The project.
@@ -541,7 +568,7 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
     """
     specs = list(specs)
     globs = _test_globs(specs)
-    specs_prefix = relative(project.specs_dir, project.root) + "/"
+    prefixes = _not_tests_prefixes(project, specs)
     files: list[str] = []
     mentions: list[Mention] = []
     skipped: list[SkippedFile] = []
@@ -551,7 +578,8 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
         rel = relative(path, project.root)
         if not is_test_file(rel, globs):
             continue
-        if rel.startswith(specs_prefix) or rel.endswith(".md"):
+        parts = tuple(rel.split("/"))
+        if rel.lower().endswith(".md") or any(parts[: len(p)] == p for p in prefixes):
             excluded.append(rel)
             continue
         try:
