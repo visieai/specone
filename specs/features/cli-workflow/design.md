@@ -1,5 +1,9 @@
 # Design: Workflow commands: new, lane, testrun, guards, status (CLI-WORKFLOW)
 
+## Host plan
+
+None.
+
 ## Approach
 
 Two modules. `workflow.py` holds `specone new`, `specone lane`, `specone
@@ -14,6 +18,48 @@ CLI-INIT, built in parallel); the template text is a constant here, and a
 test keeps it equal to `plugin/templates/feature-spec.md`. Rejected: `subprocess.run(
 timeout=...)` for test runs (with `shell=True` a grandchild keeps the pipe
 open and the call hangs); a new process group is killed instead.
+
+### Fix 2026-12-06 (D0051)
+
+Four gaps from the 2026-12-06 History line (AC02, AC03, AC04), all in
+`workflow.py` plus one record in `findings.py`:
+
+- **A9 (AC02):** `run_lane` quick: `quick.max_files` actual = max of
+  `--estimated-files` and `len(branch_files(...))` (workflow.py:1168, the
+  AC08 count; None outside git, so only the estimate is used then). A lane
+  change that is not a move appends a history entry `{from: S, to: S, note:
+  "lane quick"|"lane full", rework: false, forced: false}` (same keys as
+  state.py:677), only when the lane really changes. The quick-to-full
+  switch already logs via `apply_move`.
+- **A2 (AC03):** new `dirty_feature_files(project, spec) -> list[str] | None`
+  = `context.changed_files(project, None)` (context.py:896: uncommitted and
+  untracked changes, without `not_feature_file`, tools.py:245) minus the
+  spec's own folder, shared with `branch_files`. The spec folder holds
+  `state.json`, `metrics.json` and `review.sarif`, which specone writes, so
+  they never count. `testrun` stores `dirty = bool(that list)` (None outside
+  git) in place of the porcelain check at workflow.py:1452. `findings add`
+  (findings.py:820) computes it the same way and passes `dirty=` to `_add`,
+  which keeps `last_review.dirty_lenses` (lenses whose latest end review was
+  dirty; a clean review removes its lens). Checks: `verify_problems` /
+  `_check_problems` ignore runs with `dirty is True`; `review_at_head`
+  treats a lens in `dirty_lenses` as missing; `_done_guard` adds
+  `done_uncommitted` (forceable, names up to 5 files and "and N more")
+  while the list is non-empty.
+- **A6 (AC03):** `_done_guard` refuses `done_test_missing` (forceable) when
+  `configured_tests` (workflow.py:435) is empty and `app_check`
+  (workflow.py:420) is None, and skips `done_verify_missing` in that case.
+  `verify_problems` returns the same problem there, so `next`
+  (context.py:640) never offers done.
+- **A10 (AC04):** `not_started(exit_code, output) -> bool`: exit in
+  `NOT_RUN_EXIT_CODES` (workflow.py:1327), or `NOT_STARTED_RE` matches
+  `command not found` or `cd: ...: No such file or directory`. `matched` is
+  False for every phase when it is true. `_run_notes` uses it.
+
+Rejected: a new run field `feature_dirty` (the run record sits in 6 schemas
+with `additionalProperties: false`; nothing reads `dirty` today). Rejected:
+per-lens `{commit, dirty}` objects in `lenses` (changes the shape other
+readers parse). Rejected: a separate lane-history list (the history already
+carries notes).
 
 ## Architecture
 
@@ -148,6 +194,10 @@ def run(args: argparse.Namespace, project: Project) -> Result
 | `plugin/cli/src/specone/status.py` | New: status command | CLI-WORKFLOW-AC06 |
 | `plugin/cli/tests/test_workflow.py` | New tests | CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC03, CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC05, CLI-WORKFLOW-AC06 |
 | `docs/schemas/new-1`, `lane-1`, `testrun-1`, `status-1` `.schema.json` | Written by the architect; keep in sync | CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC06 |
+| `plugin/cli/src/specone/workflow.py` (fix D0051) | lane file count and lane history; `dirty_feature_files`; `not_started`; done guard, verify and review dirty checks | CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC03, CLI-WORKFLOW-AC04 |
+| `plugin/cli/src/specone/findings.py` (fix D0051) | `findings add` passes `dirty`; `_add` keeps `last_review.dirty_lenses` | CLI-WORKFLOW-AC03 |
+| `docs/schemas/findings-scope-1.schema.json` (fix D0051) | `last_review.dirty_lenses` (array of strings) | CLI-WORKFLOW-AC03 |
+| `plugin/cli/tests/test_workflow.py`, `plugin/cli/tests/test_findings.py` (fix D0051) | New tests | CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC03, CLI-WORKFLOW-AC04 |
 
 ## Stack check
 
@@ -157,6 +207,8 @@ def run(args: argparse.Namespace, project: Project) -> Result
 | `os.killpg`, `signal.SIGKILL` (POSIX), `CREATE_NEW_PROCESS_GROUP` (Windows) | Python 3.11+ stdlib | Python docs |
 | `getpass.getuser`, `datetime.UTC` | Python 3.11+ stdlib | Python docs (`datetime.UTC` added in 3.11) |
 | `specone.approve.ac_hash`, `specone.findings.open_blockers`, `specone.trace.find_ac_refs`, `specone.validate.validate` | this repo | sibling designs and `ARCHITECTURE.md` |
+| `re.compile(..., re.MULTILINE)` (fix D0051) | python >=3.11 | stack.md; code in plugin/cli/src/specone/workflow.py:1344 |
+| `context.changed_files`, `tools.not_feature_file` (fix D0051) | this repo | code in plugin/cli/src/specone/context.py:896, plugin/cli/src/specone/tools.py:245 |
 
 ## New dependencies
 
@@ -185,6 +237,17 @@ None.
 - [x] 3.1 Write failing tests: `status --json` matches `status-1` with all fields, tasks null without design.md, each `waiting_for` value; empty project gives `specs: []`, exit 0 (covers: CLI-WORKFLOW-AC06)
 - [x] 3.2 Implement `status.py` (covers: CLI-WORKFLOW-AC06)
 - [x] 3.3 Run own tests, ruff and mypy (covers: CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC03, CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC05, CLI-WORKFLOW-AC06)
+- [x] 3.4 Existing tests cover the size check, the quick-lane check and the spec's branch (`test_workflow.py`, `test_branch.py`) (covers: CLI-WORKFLOW-AC07, CLI-WORKFLOW-AC08, CLI-WORKFLOW-AC09)
+
+### Phase 4: Fix 2026-12-06 (D0051)
+
+- [ ] 4.1 Write failing tests: `lane quick` on a branch with more changed feature files than `quick.max_files` exits 1 naming `quick.max_files` with no `--estimated-files` and with a smaller one; outside git only the estimate counts; `lane quick` then `lane full` (before implementing) each add one history entry noted `lane quick` / `lane full` with from == to; `lane full` on a full spec adds none (covers: CLI-WORKFLOW-AC02)
+- [ ] 4.2 Write failing tests: a red, green or verify run of `sh -c 'exit 127'`, of `exit 126`, of `nosuchcmd-xyz; true` (output `command not found`, exit 0) and of `cd missing-dir && true` never matches; a normal failing red and passing green still match (covers: CLI-WORKFLOW-AC04)
+- [ ] 4.3 Write failing tests: `verifying -> done` refused `done_test_missing` with no spec `test`, app `test` or `check`; a verify run recorded with an uncommitted feature file has `dirty` true and does not count; an untracked change to `.specone/**`, `__pycache__`, the spec's `state.json` or `review.sarif` leaves `dirty` false; an end review added while a feature file is uncommitted puts its lens in `last_review.dirty_lenses` and `done_review_missing` names it, and a clean re-review clears it; done refused `done_uncommitted` naming the file while a feature file is uncommitted (covers: CLI-WORKFLOW-AC03)
+- [ ] 4.4 Lane: in `run_lane` quick, `quick.max_files` actual = max of `--estimated-files` and `len(branch_files)`; append a from == to history entry inside the `update_state` lambda when the lane changes (covers: CLI-WORKFLOW-AC02; reuse: `branch_files` (plugin/cli/src/specone/workflow.py:1168), history entry keys as in `apply_move` (plugin/cli/src/specone/state.py:677))
+- [ ] 4.5 Testrun: add `dirty_feature_files` (shared spec-folder filter with `branch_files`) and set `dirty` from it in place of the porcelain check; add `NOT_STARTED_RE` and `not_started` and use it in `matched` for every phase and in `_run_notes` (covers: CLI-WORKFLOW-AC03, CLI-WORKFLOW-AC04; reuse: `changed_files` (plugin/cli/src/specone/context.py:896), `NOT_RUN_EXIT_CODES` (plugin/cli/src/specone/workflow.py:1327))
+- [ ] 4.6 Guards and review record: `verify_problems`/`_check_problems` skip runs with `dirty is True` and report a missing test command; `review_at_head` treats lenses in `dirty_lenses` as missing; `_done_guard` adds `done_test_missing` and `done_uncommitted`; `findings add` (findings.py:820) passes `dirty=` (lazy import of `dirty_feature_files`) and `_add` (findings.py:943) keeps `dirty_lenses`; add `dirty_lenses` to `findings-scope-1.schema.json` (covers: CLI-WORKFLOW-AC03; reuse: `configured_tests` (plugin/cli/src/specone/workflow.py:435), `app_check` (plugin/cli/src/specone/workflow.py:420), `review_at_head` (plugin/cli/src/specone/workflow.py:702))
+- [ ] 4.7 Run `make check` (covers: CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC03, CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC05, CLI-WORKFLOW-AC06, CLI-WORKFLOW-AC07, CLI-WORKFLOW-AC08, CLI-WORKFLOW-AC09; reuse: `check` target (Makefile:45))
 
 ## Risks
 
@@ -196,6 +259,16 @@ None.
   erase recorded runs.
 - When CLI-INIT ships `specone/templates/feature-spec.md`, the fixer may
   switch `SPEC_TEMPLATE` to read it; the sync test guards drift until then.
+
+- (D0051) Lane history entries have from == to and occur only before
+  implementing (or for a quick spec outside implementing/verifying), so the
+  red/green and verify windows never see them as entering those states.
+- (D0051) Runs recorded before the fix with the old `dirty` true stop
+  counting for verify (rerun verify). Reviews recorded before the fix have
+  no `dirty_lenses` and count as clean.
+- (D0051) An uncommitted `spec.md` or `design.md` is in the spec folder, so
+  it is not a feature file; `spec_sha256` and the approval hashes still
+  catch a changed spec.
 
 ## Test plan (QA)
 
@@ -218,6 +291,13 @@ None.
 | CLI-WORKFLOW-AC06 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC06_status_fields_and_schema` | integration |
 | CLI-WORKFLOW-AC06 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC06_waiting_for_order` | integration |
 | CLI-WORKFLOW-AC06 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC06_no_specs_empty_list` | integration |
+| CLI-WORKFLOW-AC02 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC02_quick_counts_branch_files` | integration |
+| CLI-WORKFLOW-AC02 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC02_lane_change_in_history` | integration |
+| CLI-WORKFLOW-AC03 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC03_done_needs_test_command` | integration |
+| CLI-WORKFLOW-AC03 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC03_dirty_verify_run_does_not_count` | integration |
+| CLI-WORKFLOW-AC03 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC03_done_refused_with_uncommitted_feature_files` | integration |
+| CLI-WORKFLOW-AC03 | `tests/test_findings.py` | `test_CLI_WORKFLOW_AC03_dirty_end_review_lens_not_counted` | integration |
+| CLI-WORKFLOW-AC04 | `tests/test_workflow.py` | `test_CLI_WORKFLOW_AC04_not_started_never_matches` | integration |
 
 Edge and failure cases covered beyond the ACs' main path:
 

@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CLI-WORKFLOW",
+  "entries": [
+    {
+      "kind": "tokens",
+      "value": 95039,
+      "step": "plan",
+      "at": "2026-12-06T15:42:49Z"
+    }
+  ],
+  "summary": null
+}
