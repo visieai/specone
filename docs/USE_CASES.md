@@ -5,7 +5,7 @@ probably not specone's job (see "Not for" at the end). Each use case names
 the person, the trigger, the commands, what they get, and how they know it
 worked.
 
-> **Built today (v0.9.0):** the CLI commands and the user commands
+> **Built today (v0.10.0):** the CLI commands and the user commands
 > `/specone:spec`, `/specone:fix`, `/specone:status`, `/specone:help`,
 > `/specone:security` and `/specone:init` (plan B of 2026-12-02).
 > **Phase 2:** a single `specone verify` command (spec CLI-VERIFY,
