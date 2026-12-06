@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.9.0 (2026-12-06, in PR #33).** v0.8.0: `feat/<id-lower>` and
+**Current release: v0.9.0 (2026-12-06; PR #33 merged as 449769a, tag and GitHub Release published, `dist` rebuilt).** v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
@@ -38,8 +38,15 @@ decision).
   reviews (CLI-FINDINGS-AC05); D0050 accepts the leaner build flow;
   VERIFY-CHECK done (D0050 item 5: one `check` command for verify and done;
   3/3 ACs, 1 forced no-behavior verify fix, about 46 min, 583k subagent
-  tokens); eval setup fixes. `make check` passes. Released as v0.9.0
-  (owner: "bump to 0.9.0 in this PR"); tag after PR #33 merges.
+  tokens); eval setup fixes. `make check` passes. Released as v0.9.0.
+- **Group A (D0051) in progress, local branches `docs/project-review` ->
+  `fix/cli-trace` -> `fix/cli-workflow` (not pushed; rebase on `main` before
+  the PR):** CLI-TRACE (A3) and CLI-WORKFLOW (A2, A6, A9, A10) are done;
+  CLI-WORKFLOW's verify ran on a clean tree. Next: A5, A1, A4, A7, A8, B1,
+  A11, each its own spec with owner AC approval.
+- **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-1.0-plan.md`
+  (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario
+  release eval set at 2 runs, non-Claude tools labeled unverified).
 - **Next (D0050 order):** item 7 (squash-merge docs, repo setting is the
   owner's), then item 4 (risk-based reviews; its reductions become the
   default only after the A/B gate: 3 runs per side per task), then items 1,
