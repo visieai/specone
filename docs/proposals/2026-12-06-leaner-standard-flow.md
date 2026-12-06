@@ -122,6 +122,13 @@ cannot decide. Before the lean flow replaces the current one:
   v0.8's worst run, regressions stay 0, the security task's finding is
   caught at least as often, and median tokens and time go down.
 - **Otherwise:** keep v0.8's flow for the part that failed and re-measure.
+- **Decided by the owner (2026-12-06):** 3 runs per side per task, matched
+  by task and conditions (same model, scripted answers, fixtures). Record
+  all 12 outcomes and the range. This is a paid screening gate, not a
+  statistical claim: with mixed or noisy results, do not adopt; keep v0.8
+  and decide whether more runs are worth the cost. A pass is never
+  described as proof that the lean flow is generally equivalent (the v0.5
+  A/B also treated its runs as screening).
 
 Cost: 3 runs per side is more than the project's usual lean evals (about 5
 scenarios, 1 run). There is no universal standard for repeated agent-eval
