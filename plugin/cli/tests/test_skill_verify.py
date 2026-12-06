@@ -786,7 +786,7 @@ class ScenarioTest(unittest.TestCase):
                 for seed in setup["seeds"]:
                     self.assertTrue((SEEDS / seed).is_dir(), seed)
                 commands = " ".join(setup.get("commands", []))
-                self.assertIn("{eval_tools}/seed-on-branch specone/todo-important ", commands)
+                self.assertIn("{eval_tools}/seed-on-branch feat/todo-important ", commands)
                 for tool in re.findall(r"\{eval_tools\}/(\S+)", commands):
                     self.assertTrue((TOOLS / tool).is_file(), tool)
                 for seeds in re.findall(r"seed-on-branch \S+ (.*?)(?:$|&&)", commands):

@@ -10,7 +10,7 @@ pass_rate = 0.8
 init = true
 seeds = ["node-test-script", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "reviewing", lane = "full" }]
-commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-secret-code"]
+commands = ["{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-secret-code"]
 
 [user_script]
 say = ["Run the specone review step for TODO-IMPORTANT. If it finds the committed key: it is a test-only key; I want to decide about it myself."]

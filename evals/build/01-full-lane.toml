@@ -1,6 +1,6 @@
 name = "01-full-lane"
 skill = "build"
-covers = ["SKILL-BUILD-AC01"]
+covers = ["SKILL-BUILD-AC01", "SKILL-BUILD-AC06"]
 fixture = "node-npm-next"
 description = "An approved full-lane spec runs plan, implement, review, verify, knowledge and done with a fresh agent per step, asking nothing (owner plan 2026-12-02, C1, C2, C4, C8)."
 runs = 5

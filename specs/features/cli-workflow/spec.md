@@ -87,7 +87,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 
 - **Given** a spec in a git repository
 - **When** `specone branch <id> --json` runs
-- **Then** the work moves to the spec's branch: `fix/<id-lower>` when the spec's state history since its last `done` has a note starting with `fix:`, else `feat/<id-lower>`, or an existing `feat/`, `fix/` or older `specone/` branch of that spec; `action` is `stay` (already on it), `create`, `switch`, or `reset` (an existing branch already merged into the current commit restarts from it); uncommitted changes come along untouched and are listed as `spec_paths` (the spec's own folder) and `user_paths`; `--dry-run` changes nothing; outside git it exits 1
+- **Then** the work moves to the spec's branch: `fix/<id-lower>` when the spec's state history since its last `done` has a note starting with `fix:`, else `feat/<id-lower>`; an existing branch of that kind is reused, else an older `specone/<id-lower>` branch of that spec; `action` is `stay` (already on it), `create`, `switch`, or `reset` (an existing branch already merged into the current commit restarts from it); uncommitted changes come along untouched and are listed as `spec_paths` (the spec's own folder) and `user_paths`; `--dry-run` changes nothing; outside git it exits 1
 
 ## Constraints and non-goals
 

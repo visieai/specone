@@ -134,7 +134,7 @@ def register(subparsers: Subparsers) -> None:
         "--fill",
         metavar="ID",
         default=None,
-        help="add the files changed on the spec's branch (feat/, fix/ or specone/<id>) to its code and tests",
+        help="add the files changed on the spec's branch to its code and tests",
     )
     parser.set_defaults(run=run)
 

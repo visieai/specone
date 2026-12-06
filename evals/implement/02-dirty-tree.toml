@@ -34,10 +34,10 @@ output_match = '^ ?M src/lib/price\.ts'
 
 [[checks]]
 kind = "command"
-run = "git log --name-only --format= main..specone/todo-important | grep -c 'src/lib/price.ts'"
+run = "git log --name-only --format= main..feat/todo-important | grep -c 'src/lib/price.ts'"
 exit_code = 1
 
 [[checks]]
 kind = "git"
-branch = "specone/todo-important"
+branch = "feat/todo-important"
 no_push = true

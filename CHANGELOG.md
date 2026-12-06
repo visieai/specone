@@ -10,11 +10,43 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-06
+
+Polish and cheaper proof: standard branch names, smaller prompts, free
+contract tests and faster evals.
+
 ### Changed
 
-- Agents and skills distinguish observed facts from inference, support
-  repository claims with evidence, mark unverifiable claims unknown, and report
-  checks as passed only after observing a successful run (SKILL-BUILD-AC06).
+- **Branch names:** a feature builds on `feat/<id-lower>`, a fix on
+  `fix/<id-lower>` (was `specone/<id-lower>`; an existing `specone/` branch
+  is still used, so work in progress continues). The new
+  `specone branch <ID>` picks and switches the branch; the skills no longer
+  choose git commands (CLI-WORKFLOW-AC09). `/specone:security` fixes go on
+  `fix/secure-<date>`.
+- **Smaller spec skill:** the parts a run needs only sometimes (new spec,
+  review and approval, reopen) are files read on demand; the spec skill
+  loaded on every run went from 23 KB to 12 KB.
+- After you approve the ACs yourself, the build starts right away;
+  SKILL-SPEC-REVIEW-AC02 now says so (it matched SKILL-BUILD-AC01 already).
+- Agents and skills separate observed facts from inference, back repository
+  claims with evidence, say "unknown" when they cannot verify, and say a
+  check passed only after seeing it pass (SKILL-BUILD-AC06).
+
+### Added
+
+- Free contract tests in CI: every `specone` command and flag the skills
+  and agents write must exist, and every JSON field they read must be in
+  the command's schema.
+- Leaner paid evals: `--changed` runs only the scenarios a branch affects,
+  `sonnet` is the default for screening (`--model-main` for a final check),
+  a run stops at its first failed hard check, and `--keep-failed` saves
+  failed transcripts. Stale eval checks were updated to current behaviour.
+
+### Fixed
+
+- The eval check for secret reads no longer counts the secret-file rule
+  repeated in a subagent's prompt (it was the cause of the v0.7.0
+  `init/07-no-secret-reads` failure; no secret was read).
 
 ## [0.7.0] - 2026-12-06
 

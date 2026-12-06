@@ -11,7 +11,7 @@ init = true
 seeds = ["todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
 commands = [
-  "{eval_tools}/seed-on-branch specone/todo-important todo-important-tests todo-important-code",
+  "{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-code",
   "{cli} testrun TODO-IMPORTANT --phase verify --json",
   "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
   '''printf '%s' '[{"severity": "blocker", "slug": "unescaped-title", "file": "src/todos/important.js", "line": 1, "ac": null, "summary": "Todo titles are not escaped.", "evidence": "src/todos/important.js keeps the raw title.", "verified": false}]' | {cli} findings add TODO-IMPORTANT --lens security --json''',

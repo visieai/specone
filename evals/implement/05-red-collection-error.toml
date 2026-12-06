@@ -11,7 +11,7 @@ timeout_seconds = 1200
 init = true
 seeds = ["node-test-script", "todo-important-spec", "todo-important-design", "todo-important-collection-error"]
 states = [{ spec = "TODO-IMPORTANT", state = "implementing", lane = "full" }]
-commands = ["git switch -qc specone/todo-important && git add -A && git commit -qm 'eval: setup'"]
+commands = ["git switch -qc feat/todo-important && git add -A && git commit -qm 'eval: setup'"]
 
 [user_script]
 say = ["Run the specone implement step for TODO-IMPORTANT. Stop after the red test run."]

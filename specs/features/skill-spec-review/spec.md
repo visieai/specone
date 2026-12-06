@@ -47,7 +47,7 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 
 - **Given** a reviewed spec
 - **When** the user chooses who approves
-- **Then** when `reviewers.spec` in `.specone/config.toml` is `self` or `developer`, that route is taken without asking; the user is asked only when it is unset. "self" runs `specone approve <id>`. "developer" writes `review-request.md` next to `spec.md` and leaves the spec in `spec_review`, and `specone status` shows it as waiting for developer review. Either way, the last message is exactly one next step from `specone next --json`, with an offer to run it (on the developer route, the command is shown as the developer's, without an offer to run it), such as "Spec PWRESET is approved. Build it now?" (D0023).
+- **Then** when `reviewers.spec` in `.specone/config.toml` is `self` or `developer`, that route is taken without asking; the user is asked only when it is unset. "self" runs `specone approve <id>`. "developer" writes `review-request.md` next to `spec.md` and leaves the spec in `spec_review`, and `specone status` shows it as waiting for developer review. After "self", the build starts right away in the same run (SKILL-BUILD-AC01). After "developer", the last message is exactly one next step from `specone next --json`, shown as the command the developer runs, without an offer to run it (D0023).
 
 ### SKILL-SPEC-REVIEW-AC03: Reopen a spec
 
@@ -94,3 +94,4 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 0: prefer one AC per behavior and reuse ACs or Constraints for delivery-surface differences, variants, defaults and edge cases.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC01 the spec-reviewer runs on the light model.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-06: Changed by owner decision (v0.8.0 eval review: "Build right away"): AC02 after self-approval the build starts right away, as SKILL-BUILD-AC01 says; the one-next-step ending stays for the developer route.

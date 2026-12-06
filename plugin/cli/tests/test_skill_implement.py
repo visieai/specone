@@ -402,11 +402,11 @@ class CliContractAC01Test(ImplementCase):
         commit_all(proj, "eval: planned")
         self.assertEqual(git(proj, "status", "--porcelain"), "")
         tip = git(proj, "rev-parse", "main")
-        git(proj, "switch", "-q", "-c", "specone/todo-important")
+        git(proj, "switch", "-q", "-c", "feat/todo-important")
         moved = self.move(proj, "implementing", "--note", "start")
         self.assertEqual((moved["from"], moved["to"]), ("planned", "implementing"))
         commit_all(proj, f"chore: start\n\nSpec: {TODO}\nTask: 1.1")
-        self.assertEqual(git(proj, "branch", "--show-current"), "specone/todo-important")
+        self.assertEqual(git(proj, "branch", "--show-current"), "feat/todo-important")
         self.assertEqual(git(proj, "rev-parse", "main"), tip)
         self.assertNotEqual(git(proj, "rev-parse", "HEAD"), tip)
 
@@ -737,9 +737,9 @@ class CliContractAC05Test(ImplementCase):
         status = self.run_json(proj, "status")
         row = next(s for s in status["specs"] if s["id"] == TODO)
         self.assertEqual((row["tasks_done"], row["tasks_total"]), (1, 2))
-        git(proj, "switch", "-q", "-c", "specone/todo-important")
+        git(proj, "switch", "-q", "-c", "feat/todo-important")
         commit_all(proj, f"feat({TODO}): important todos\n\nTask: 1.2")
-        log = git(proj, "log", "main..specone/todo-important", "--format=%B")
+        log = git(proj, "log", "main..feat/todo-important", "--format=%B")
         for check in checks("08-green-and-trailers", "command"):
             if "output_match" in check:
                 with self.subTest(check=check["output_match"]):

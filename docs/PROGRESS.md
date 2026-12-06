@@ -7,17 +7,24 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.7.0 (2026-12-06).** In progress: **v0.8.0** on
-branch `feat/v0.8` (owner-approved 2026-12-06): `feat/<id-lower>` and
-`fix/<id-lower>` build branches with a deterministic `specone branch <ID>`
-command; smaller on-demand skill context; free skill-CLI contract tests in
-CI; a leaner eval runner (`--changed`, `sonnet` for screening, stop at the
-first hard failure) with stale checks updated; the post-0.7.0 eval fix; and
-grounded agent outputs (cite repository evidence, mark unknowns, and claim
-checks passed only when captured command results show success).
-Then: one real small feature built end to end as the next 1.0 proof
-(time, tokens, AC coverage, friction); the owner picks it. Dropped: the
-`specone next` speed-up (0.16 s on 45 specs).
+**Current release: v0.8.0 (2026-12-06).** `feat/<id-lower>` and
+`fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
+the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
+12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
+`sonnet` for screening, hard checks stop a run, `--keep-failed`) with stale
+checks updated; agents ground their claims (SKILL-BUILD-AC06); after
+self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
+decision).
+- **Next:** the 1.0 proof: build a small real feature in specone itself
+  with specone (owner pick: an optional `ticket:` field shown in the change
+  note and PR text), tracking time, tokens, AC coverage and friction.
+- Proposals waiting for the owner: `2026-12-06-simpler-specone.md` (lessons
+  from a prompt-only setup), `2026-12-06-v07-review-followups.md`,
+  `2026-12-06-grounded-agent-outputs.md`. Known eval gap: other done,
+  verify and review scenarios may keep the fixture's lint line (the done
+  guard then refuses); fix when those scenarios next run.
+- Waiting on the owner: trademark search, repo settings, the website
+  pilot's Vitest commit. No PyPI (D0049).
 
 **v0.7.0 released (2026-12-06): validation.** Security audit and
 standards review of specone itself, with the fixes; a 20-scenario eval set

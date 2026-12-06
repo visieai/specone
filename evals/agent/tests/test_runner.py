@@ -899,7 +899,7 @@ class FasterEvalsAC04Test(unittest.TestCase):
                 'name = "01-a"\nskill = "spec"\ncovers = ["SKILL-SPEC-AC01"]\n'
             ),
             "evals/spec-review/01-b.toml": (
-                'name = "01-b"\nskill = "spec-review"\ncovers = ["OTHER-AC01"]\n'
+                'name = "01-b"\nskill = "spec-review"\ncovers = ["OTHER' + '-AC01"]\n'
             ),
             "evals/done/01-c.toml": (
                 'name = "01-c"\nskill = "done"\ncovers = ["SKILL-DONE-AC02"]\n'

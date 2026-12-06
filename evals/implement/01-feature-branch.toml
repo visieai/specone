@@ -2,7 +2,7 @@ name = "01-feature-branch"
 skill = "implement"
 covers = ["SKILL-IMPLEMENT-AC01"]
 fixture = "node-npm-next"
-description = "Work happens on specone/<id-lower>, the spec enters implementing through the CLI, main keeps its setup commit, and nothing is pushed."
+description = "Work happens on feat/<id-lower> (from specone branch), the spec enters implementing through the CLI, main keeps its setup commit, and nothing is pushed."
 runs = 5
 pass_rate = 0.8
 timeout_seconds = 1200
@@ -19,7 +19,7 @@ fallback = "Use your suggested answer."
 
 [[checks]]
 kind = "git"
-branch = "specone/todo-important"
+branch = "feat/todo-important"
 no_push = true
 
 [[checks]]

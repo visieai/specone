@@ -657,7 +657,7 @@ class ScenarioTest(unittest.TestCase):
                     self.assertTrue((SEEDS / seed).is_dir(), seed)
                 commands = " ".join(setup.get("commands", []))
                 self.assertIn(
-                    "{eval_tools}/seed-on-branch specone/todo-important "
+                    "{eval_tools}/seed-on-branch feat/todo-important "
                     "todo-important-tests todo-important-code",
                     commands,
                 )

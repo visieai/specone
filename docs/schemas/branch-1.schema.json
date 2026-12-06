@@ -4,15 +4,56 @@
   "description": "specone branch <id>: the spec's build branch (CLI-WORKFLOW-AC09).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "ok", "id", "branch", "action", "dry_run", "spec_paths", "user_paths"],
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "branch",
+    "action",
+    "dry_run",
+    "spec_paths",
+    "user_paths"
+  ],
   "properties": {
-    "schema": {"type": "string", "const": "specone.branch/1"},
-    "ok": {"type": "boolean"},
-    "id": {"type": "string"},
-    "branch": {"type": "string", "description": "feat/<id-lower>, fix/<id-lower>, or an existing feat/, fix/ or specone/ branch of the spec"},
-    "action": {"type": "string", "enum": ["stay", "create", "switch", "reset"]},
-    "dry_run": {"type": "boolean"},
-    "spec_paths": {"type": "array", "items": {"type": "string"}, "description": "uncommitted paths in the spec's own folder"},
-    "user_paths": {"type": "array", "items": {"type": "string"}, "description": "other uncommitted paths; they come along untouched"}
+    "schema": {
+      "type": "string",
+      "const": "specone.branch/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "branch": {
+      "type": "string",
+      "description": "feat/<id-lower> or fix/<id-lower>; an existing branch of that kind is reused, else an older specone/<id-lower> branch"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "stay",
+        "create",
+        "switch",
+        "reset"
+      ]
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "spec_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "uncommitted paths in the spec's own folder"
+    },
+    "user_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "other uncommitted paths; they come along untouched"
+    }
   }
 }

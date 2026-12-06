@@ -1068,7 +1068,7 @@ class ScenarioTest(unittest.TestCase):
     def test_SKILL_SECURE_AC05_eval_06_and_07_order(self) -> None:
         # SKILL-SECURE-AC05: eval 06 runs the tests before the source edit and the
         # test edit comes before it; 06 and 07 run `npm test`; both stay on a
-        # `specone/secure-` branch with main unchanged.
+        # `fix/secure-` branch with main unchanged.
         orders = checks("06-fix-and-waive", "order")
         self.assertTrue(orders)
         self.assertRegex("npm test", orders[0]["first"]["match"])
@@ -1083,7 +1083,7 @@ class ScenarioTest(unittest.TestCase):
             self.assertIn("npm test", commands)
             self.assertIn("git branch --show-current", commands)
             branch = next(c for c in checks(stem, "command") if c["run"].startswith("git"))
-            self.assertRegex("specone/secure-20991231\n", branch["output_match"])
+            self.assertRegex("fix/secure-20991231\n", branch["output_match"])
             self.assertTrue(any(c.get("base_unchanged") for c in checks(stem, "git")))
 
     def test_SKILL_SECURE_AC05_seeds_in_readme(self) -> None:

@@ -30,7 +30,7 @@ from specone.cli import build_parser
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
-PROMPTS = sorted((REPO / "plugin" / "skills").glob("*/SKILL.md")) + sorted(
+PROMPTS = sorted((REPO / "plugin" / "skills").glob("*/*.md")) + sorted(
     (REPO / "plugin" / "agents").glob("*.md")
 )
 SCHEMAS = REPO / "docs" / "schemas"
@@ -387,7 +387,10 @@ class SkillFieldsTest(unittest.TestCase):
     def test_CLI_CORE_AC03_prompt_json_fields_exist_in_schemas(self) -> None:
         # covers: CLI-CORE-AC03
         for prompt, command, fields in FIELD_READS:
-            text = (REPO / "plugin" / prompt).read_text(encoding="utf-8")
+            path = REPO / "plugin" / prompt
+            # A skill's parts read on demand (v0.8.0) count as part of its SKILL.md.
+            parts = sorted(path.parent.glob("*.md")) if path.name == "SKILL.md" else [path]
+            text = "\n".join(p.read_text(encoding="utf-8") for p in parts)
             schema = json.loads((SCHEMAS / f"{command}-1.schema.json").read_text(encoding="utf-8"))
             for field in fields:
                 with self.subTest(prompt=prompt, command=command, field=field):

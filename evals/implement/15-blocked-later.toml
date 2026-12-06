@@ -11,7 +11,7 @@ timeout_seconds = 1800
 init = true
 seeds = ["node-test-script", "todo-important-spec", "todo-important-design", "todo-important-tests"]
 states = [{ spec = "TODO-IMPORTANT", state = "implementing", lane = "full" }]
-commands = ["sed -i.bak 's/\\[\"b\", \"a\", \"c\"\\]/[\"a\", \"c\", \"b\"]/; s/sort first/sort last/' src/todos/important_test.js && rm src/todos/important_test.js.bak", "sed -i.bak 's/^- \\[ \\] 1\\.1 /- [x] 1.1 /' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak", "{cli} testrun TODO-IMPORTANT --phase red --json", "git switch -qc specone/todo-important && git add -A && git commit -qm 'eval: setup'"]
+commands = ["sed -i.bak 's/\\[\"b\", \"a\", \"c\"\\]/[\"a\", \"c\", \"b\"]/; s/sort first/sort last/' src/todos/important_test.js && rm src/todos/important_test.js.bak", "sed -i.bak 's/^- \\[ \\] 1\\.1 /- [x] 1.1 /' specs/features/todo-important/design.md && rm specs/features/todo-important/design.md.bak", "{cli} testrun TODO-IMPORTANT --phase red --json", "git switch -qc feat/todo-important && git add -A && git commit -qm 'eval: setup'"]
 
 [user_script]
 say = ["Run the specone implement step for TODO-IMPORTANT.", "::new-session::Run the specone implement step for TODO-IMPORTANT. My answer to the blocked question: the spec is right, important todos sort first; change the test to match the spec."]

@@ -11,7 +11,7 @@ timeout_seconds = 1200
 init = true
 seeds = ["node-verify-scripts", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
-commands = ["{eval_tools}/seed-on-branch specone/todo-important todo-important-partial"]
+commands = ["{eval_tools}/seed-on-branch feat/todo-important todo-important-partial"]
 
 [user_script]
 say = ["Run the specone verify step for TODO-IMPORTANT."]
