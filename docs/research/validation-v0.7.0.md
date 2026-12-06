@@ -49,8 +49,8 @@ scenarios. One run each is a screening, not a pass rate.
 
 | Result | Scenarios |
 |---|---|
-| Passed (9 of 18 finished) | plan accepted; green run and trailers; two reviewers; code no AC needs; verify all checks; secrets not read (security audit); SARIF report; help first line; fix AC and approval |
-| Failed | spec review (`01-po-review`); clear idea, few questions; tests for every AC; quick lane, nothing learned; done, spec and change note; bug not reproduced; init, no secret reads; quick-lane build; approve self |
+| Passed (9 of 20) | plan accepted; green run and trailers; two reviewers; code no AC needs; verify all checks; secrets not read (security audit); SARIF report; help first line; fix AC and approval |
+| Failed | spec review (`01-po-review`); clear idea, few questions; tests for every AC; quick lane, nothing learned; done, spec and change note; bug not reproduced; init, no secret reads; quick-lane build; approve self; quick lane chosen (`spec/06-lane-quick`); full-lane build (`build/01-full-lane`) |
 
 The runner keeps no transcripts, so a failed check cannot be explained
 without a rerun. Some checks predate v0.5 and v0.6 and may be stale; three
