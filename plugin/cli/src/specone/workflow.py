@@ -1130,7 +1130,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             (
                 "quick.max_files",
                 config_int(project, "quick", "max_files", QUICK_DEFAULTS["max_files"]),
-                args.estimated_files,
+                _max_files_actual(project, spec, args.estimated_files),
             ),
         )
         exceeded = [
@@ -1142,7 +1142,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             data["exceeded"] = exceeded
             lines = [f"exceeded {e['limit']}: {e['actual']} > {e['max']}" for e in exceeded]
             return _lane_result(data, 1, "\n".join(lines), size_lines)
-        written = update_state(project, spec_id, lambda s: s.update(lane="quick"))
+        written = update_state(project, spec_id, lambda s: _set_lane(s, "quick", args.by))
         data.update(lane="quick", state=written["state"])
         return _lane_result(data, 0, f"{spec_id}: quick lane", size_lines)
     if previous == "quick" and state["state"] in ("implementing", "verifying"):
@@ -1160,9 +1160,49 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
         return _lane_result(
             data, 0, f"{spec_id}: full lane, moved back to approved to plan", size_lines
         )
-    written = update_state(project, spec_id, lambda s: s.update(lane="full"))
+    written = update_state(project, spec_id, lambda s: _set_lane(s, "full", args.by))
     data.update(lane="full", state=written["state"])
     return _lane_result(data, 0, f"{spec_id}: full lane", size_lines)
+
+
+def _max_files_actual(project: Project, spec: Spec, estimated: int | None) -> int | None:
+    """Returns the larger of the estimate and the branch's changed files (AC02).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        estimated: The `--estimated-files` value, or None.
+
+    Returns:
+        The count checked against `quick.max_files`, or None when neither is known.
+    """
+    found = branch_files(project, spec)
+    counts = [n for n in (estimated, None if found is None else len(found)) if n is not None]
+    return max(counts) if counts else None
+
+
+def _set_lane(state: dict[str, Any], lane: str, by: str) -> None:
+    """Sets the lane and records a real change in the history (AC02).
+
+    Args:
+        state: The state to change in place.
+        lane: The new lane.
+        by: Who changes it.
+    """
+    if state["lane"] == lane:
+        return
+    state["lane"] = lane
+    state["history"].append(
+        {
+            "from": state["state"],
+            "to": state["state"],
+            "at": now_iso(),
+            "by": secrets.mask_secret_values(by),
+            "note": f"lane {lane}",
+            "rework": False,
+            "forced": False,
+        }
+    )
 
 
 def branch_files(project: Project, spec: Spec) -> list[str] | None:
