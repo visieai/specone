@@ -675,6 +675,10 @@ def _check_problems(
         problems.append(
             f"the last passing verify run of `{masked}` is not at the current HEAD commit"
         )
+    if own and counted[1] not in latest:
+        problems.append(
+            f"no verify run of the spec's `test` command `{counted[1]}` since entering verifying"
+        )
     return problems
 
 
