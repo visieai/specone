@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-WORKFLOW",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -85,6 +85,21 @@
       "output_tail": "----------------------------------------------------------------------\nRan 156 tests in 18.682s\n\nOK\n",
       "move_index": 6,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_workflow tests.test_findings -q",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0eed1cf62708a1d4b6c814de13601ab352aaf746",
+      "dirty": true,
+      "duration_s": 18.384,
+      "started_at": "2026-12-06T16:34:10Z",
+      "output_tail": "be_in_repo_is_unknown\n    self.assertNotEqual(dirty, [], f\"failed {argv} reported clean\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] == [] : failed ('ls-files', '-v', '-z') reported clean\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_git_env_redirect_is_unknown_not_other_repo (tests.test_workflow.DirtyDetectionAC03Test.test_CLI_WORKFLOW_AC03_git_env_redirect_is_unknown_not_other_repo) (changed=False)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1224, in test_CLI_WORKFLOW_AC03_git_env_redirect_is_unknown_not_other_repo\n    self.assertNotEqual(dirty, [], \"redirected git reported clean\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] == [] : redirected git reported clean\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_hidden_index_flags_unchanged_not_dirty (tests.test_workflow.DirtyDetectionAC03Test.test_CLI_WORKFLOW_AC03_hidden_index_flags_unchanged_not_dirty) (flag='--skip-worktree')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1242, in test_CLI_WORKFLOW_AC03_hidden_index_flags_unchanged_not_dirty\n    self.assertEqual(self.dirty_of(root), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['src.py'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'src.py'\n\n- ['src.py']\n+ []\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_hidden_index_flags_unchanged_not_dirty (tests.test_workflow.DirtyDetectionAC03Test.test_CLI_WORKFLOW_AC03_hidden_index_flags_unchanged_not_dirty) (flag='--assume-unchanged')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1242, in test_CLI_WORKFLOW_AC03_hidden_index_flags_unchanged_not_dirty\n    self.assertEqual(self.dirty_of(root), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['src.py'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'src.py'\n\n- ['src.py']\n+ []\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_skip_worktree_missing_file_not_dirty (tests.test_workflow.DirtyDetectionAC03Test.test_CLI_WORKFLOW_AC03_skip_worktree_missing_file_not_dirty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1256, in test_CLI_WORKFLOW_AC03_skip_worktree_missing_file_not_dirty\n    self.assertEqual(self.dirty_of(root), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['src.py'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'src.py'\n\n- ['src.py']\n+ []\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC04_not_started_dash_and_cmd_wording (tests.test_workflow.NotStartedAC04Test.test_CLI_WORKFLOW_AC04_not_started_dash_and_cmd_wording) (exit_code=1, output='The system cannot find the path specified.\\n')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1868, in test_CLI_WORKFLOW_AC04_not_started_dash_and_cmd_wording\n    self.assertTrue(not_started(exit_code, output))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 160 tests in 18.260s\n\nFAILED (failures=7)\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
@@ -150,10 +165,19 @@
       "note": "task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06",
       "rework": false,
       "forced": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-06T16:32:29Z",
+      "by": "specone",
+      "note": "review fixes F11 F12 F13 F15 F17 F18 F19",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "f31b94c7d23fe9e6b459e6910111c992c127d9a4",
-    "at": "2026-12-06T16:13:32Z"
+    "commit": "0eed1cf62708a1d4b6c814de13601ab352aaf746",
+    "at": "2026-12-06T16:32:11Z"
   }
 }

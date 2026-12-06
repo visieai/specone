@@ -1196,10 +1196,12 @@ class DirtyDetectionAC03Test(GuardHelpers):
             self.assertTrue(named, payload)
             self.assertEqual(read_state(root, SPEC)["state"], "verifying")
 
-    def test_CLI_WORKFLOW_AC03_git_env_redirects_are_ignored(self) -> None:
-        # CLI-WORKFLOW-AC03 (D0051 A2, review F11): GIT_DIR, GIT_WORK_TREE and
-        # GIT_CEILING_DIRECTORIES from the environment do not redirect the dirty
-        # check to another repository.
+    def test_CLI_WORKFLOW_AC03_git_env_redirect_is_unknown_not_other_repo(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F15/F18): when GIT_DIR and
+        # GIT_WORK_TREE point at another repository, the dirty check does not
+        # read that repository: the dirty state is unknown (dirty), so a clean
+        # other repository can never make this tree look clean and done is
+        # refused.
         from tests.git_support import git, git_env
 
         with mock.patch.dict(os.environ, git_env(), clear=True):
@@ -1208,19 +1210,106 @@ class DirtyDetectionAC03Test(GuardHelpers):
             git(other, "init", "-q", "-b", "main")
             git(other, "add", "-A")
             git(other, "commit", "-q", "-m", "other")
+            redirect = {"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other)}
+            for changed in (False, True):
+                with self.subTest(changed=changed):
+                    root = self.git_ready()
+                    self.ready_for_done(root)
+                    if changed:
+                        (root / "src.py").write_text("x = 2\n", encoding="utf-8")
+                    with mock.patch.dict(os.environ, redirect):
+                        dirty = self.dirty_of(root)
+                        code, payload = self.move(root, SPEC, "done")
+                    self.assertIsNotNone(dirty, "redirected git reported as outside git")
+                    self.assertNotEqual(dirty, [], "redirected git reported clean")
+                    self.assertEqual(code, 1, payload)
+                    self.assertEqual(read_state(root, SPEC)["state"], "verifying")
+
+    def test_CLI_WORKFLOW_AC03_hidden_index_flags_unchanged_not_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F13): a tracked feature file
+        # flagged `--skip-worktree` or `--assume-unchanged` whose content equals
+        # HEAD is not uncommitted: done is allowed when all else is ready.
+        from tests.git_support import git, git_env
+
+        for flag in ("--skip-worktree", "--assume-unchanged"):
+            with (
+                self.subTest(flag=flag),
+                mock.patch.dict(os.environ, git_env(), clear=True),
+            ):
+                root = self.git_ready()
+                self.ready_for_done(root)
+                git(root, "update-index", flag, "src.py")
+                self.assertEqual(self.dirty_of(root), [])
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 0, payload)
+
+    def test_CLI_WORKFLOW_AC03_skip_worktree_missing_file_not_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F13): a skip-worktree file that is
+        # missing from the working tree (sparse checkout) is not uncommitted.
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.git_ready()
             self.ready_for_done(root)
-            (root / "src.py").write_text("x = 2\n", encoding="utf-8")
-            redirect = {
-                "GIT_DIR": str(other / ".git"),
-                "GIT_WORK_TREE": str(other),
-                "GIT_CEILING_DIRECTORIES": str(root),
-            }
-            with mock.patch.dict(os.environ, redirect):
-                self.assertIn("src.py", self.dirty_of(root) or [])
-                code, payload = self.move(root, SPEC, "done")
-            self.assertEqual(code, 1, payload)
-            self.assertIn("src.py", self.refusal(payload, "done_uncommitted")["message"])
+            git(root, "update-index", "--skip-worktree", "src.py")
+            (root / "src.py").unlink()
+            self.assertEqual(self.dirty_of(root), [])
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 0, payload)
+
+    def failing_git(self, argv: tuple[str, ...]) -> Any:
+        """Returns a git stand-in that fails one argv and runs the rest.
+
+        Args:
+            argv: The git arguments that fail (return None).
+
+        Returns:
+            A function with the signature of `secrets.git`.
+        """
+        from specone import secrets
+
+        real_git = secrets.git
+
+        def fake(root: Path, *args: str) -> bytes | None:
+            if tuple(args) == argv:
+                return None
+            return real_git(root, *args)
+
+        return fake
+
+    def test_CLI_WORKFLOW_AC03_failed_git_probe_in_repo_is_unknown(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F11): inside a repository, a failed
+        # `git rev-parse --show-prefix` or `git ls-files -v` makes the dirty
+        # state unknown (dirty), never "outside git" and never clean.
+        from tests.git_support import git_env
+
+        for argv in (("rev-parse", "--show-prefix"), ("ls-files", "-v", "-z")):
+            with (
+                self.subTest(argv=argv),
+                mock.patch.dict(os.environ, git_env(), clear=True),
+            ):
+                root = self.git_ready()
+                self.ready_for_done(root)
+                fake = self.failing_git(argv)
+                with (
+                    mock.patch("specone.context.git", side_effect=fake),
+                    mock.patch("specone.secrets.git", side_effect=fake),
+                ):
+                    dirty = self.dirty_of(root)
+                self.assertIsNotNone(dirty, f"failed {argv} reported as outside git")
+                self.assertNotEqual(dirty, [], f"failed {argv} reported clean")
+
+    def test_CLI_WORKFLOW_AC03_real_non_repository_is_outside_git(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F11): a folder outside any git
+        # repository still reports None (outside git), not unknown.
+        from tests.git_support import git_env
+
+        root = self.project()
+        for folder in (root, *root.parents):
+            if (folder / ".git").exists():
+                self.skipTest(f"{folder} is inside a git repository")
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            self.assertIsNone(self.dirty_of(root))
 
 
 # --- VERIFY-CHECK-AC03: done needs the check at the current commit -----------
@@ -1771,6 +1860,8 @@ class NotStartedAC04Test(WorkflowCase):
                 "operable program or batch file.\n",
             ),
             (9009, ""),
+            # CLI-WORKFLOW-AC04 (review F12): cmd's words for a missing folder.
+            (1, "The system cannot find the path specified.\n"),
         )
         for exit_code, output in cases:
             with self.subTest(exit_code=exit_code, output=output):

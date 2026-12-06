@@ -196,6 +196,7 @@ def run(args: argparse.Namespace, project: Project) -> Result
 | `docs/schemas/new-1`, `lane-1`, `testrun-1`, `status-1` `.schema.json` | Written by the architect; keep in sync | CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC06 |
 | `plugin/cli/src/specone/workflow.py` (fix D0051) | lane file count and lane history; `dirty_feature_files`; `not_started`; done guard, verify and review dirty checks | CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC03, CLI-WORKFLOW-AC04 |
 | `plugin/cli/src/specone/findings.py` (fix D0051) | `findings add` passes `dirty`; `_add` keeps `last_review.dirty_lenses` | CLI-WORKFLOW-AC03 |
+| `plugin/cli/src/specone/context.py` (fix D0051) | `uncommitted_files` (status plus changed files hidden by index flags), shared `_status_paths` | CLI-WORKFLOW-AC03 |
 | `docs/schemas/findings-scope-1.schema.json` (fix D0051) | `last_review.dirty_lenses` (array of strings) | CLI-WORKFLOW-AC03 |
 | `plugin/cli/tests/test_workflow.py`, `plugin/cli/tests/test_findings.py` (fix D0051) | New tests | CLI-WORKFLOW-AC02, CLI-WORKFLOW-AC03, CLI-WORKFLOW-AC04 |
 
@@ -207,7 +208,7 @@ def run(args: argparse.Namespace, project: Project) -> Result
 | `os.killpg`, `signal.SIGKILL` (POSIX), `CREATE_NEW_PROCESS_GROUP` (Windows) | Python 3.11+ stdlib | Python docs |
 | `getpass.getuser`, `datetime.UTC` | Python 3.11+ stdlib | Python docs (`datetime.UTC` added in 3.11) |
 | `specone.approve.ac_hash`, `specone.findings.open_blockers`, `specone.trace.find_ac_refs`, `specone.validate.validate` | this repo | sibling designs and `ARCHITECTURE.md` |
-| `re.compile` (fix D0051) | python >=3.11 | stack.md; code in plugin/cli/src/specone/workflow.py:1344 |
+| `re.compile(..., re.MULTILINE)` (fix D0051) | python >=3.11 | stack.md; `NOT_STARTED_RE` in plugin/cli/src/specone/workflow.py |
 | `context.changed_files`, `tools.not_feature_file` (fix D0051) | this repo | code in plugin/cli/src/specone/context.py:896, plugin/cli/src/specone/tools.py:245 |
 
 ## New dependencies
