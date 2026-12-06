@@ -50,7 +50,7 @@ from specone.state import (
     state_path,
     update_state,
 )
-from specone.tools import SPEC_RECORD_FILES, not_feature_file
+from specone.tools import not_feature_file
 from specone.trace import find_ac_refs
 from specone.validate import validate
 
@@ -1227,7 +1227,29 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
             break
     if not base:
         return None
-    found = changed_files(project, base)
+    return _outside_spec_folder(spec, changed_files(project, base))
+
+
+def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
+    """Lists the uncommitted and untracked feature files (AC03, D0051 A2).
+
+    The AC08 filter applies (`.specone/**`, caches and lock files do not count),
+    and so does the spec's own folder, whose record files specone writes.
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The root-relative paths, or None outside git.
+    """
+    from specone.context import changed_files  # context imports this module
+
+    return _outside_spec_folder(spec, changed_files(project, None))
+
+
+def _outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:
+    """Drops the paths inside the spec's own folder (None stays None)."""
     if found is None:
         return None
     folder = Path(spec.rel_path).parent.as_posix() + "/"
@@ -1365,6 +1387,8 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
 
 
 NOT_RUN_EXIT_CODES = (126, 127)
+# The shell's words for a command that could not start (AC04, D0051 A10).
+NOT_STARTED_RE = re.compile(r"command not found|\bcd: .*: No such file or directory")
 # A run that failed before any test ran (AC04): pytest exit codes 2-5
 # (interrupted, internal error, usage error, no tests), and the output of a
 # collection or import error. The same signatures as the implement skill.
@@ -1407,7 +1431,17 @@ def collection_error(command: str, exit_code: int | None, output: str) -> bool:
     return any(sig in output for sig in COLLECTION_SIGNATURES) or bool(LOAD_ERROR_RE.search(output))
 
 
-DIRTY_EXCLUDES = (":(exclude).specone", ":(exclude,glob)**/*.lock")
+def not_started(exit_code: int | None, output: str) -> bool:
+    """Tells whether the test command could not start (AC04, D0051 A10).
+
+    Args:
+        exit_code: Its exit code (None when it timed out).
+        output: The kept output.
+
+    Returns:
+        True for exit 126 or 127, or output naming a missing command or folder.
+    """
+    return exit_code in NOT_RUN_EXIT_CODES or bool(NOT_STARTED_RE.search(output))
 
 
 def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[str]:
@@ -1420,8 +1454,9 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
     phase, command = record["phase"], record["command"]
     if not_run:
         notes.append(
-            f"the test command could not run (exit {record['exit_code']}: command not found "
-            f"or not executable): `{command}`; this is not a failing test. Install the "
+            f"the test command could not run (exit {record['exit_code']}: command not found, "
+            f"not executable or a missing folder): `{command}`; this is not a failing test. "
+            "Install the "
             "runner, set `test` under [[apps]] in .specone/config.toml, or pass --cmd"
         )
     elif record.get("collection_error") and phase == "red":
@@ -1487,9 +1522,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
     commit = git(project.root, "rev-parse", "HEAD")
     # specone's own runtime files are left out, so `dirty` reflects the code only.
-    specs = relative(project.specs_dir, project.root)
-    records = [f":(exclude,glob){specs}/*/{name}" for name in sorted(SPEC_RECORD_FILES)]
-    status = git(project.root, "status", "--porcelain", "--", ".", *DIRTY_EXCLUDES, *records)
+    dirty = dirty_feature_files(project, spec)
     before = load_state(project, spec_id)
     move_index = len(before["history"])
     started_at = now_iso()
@@ -1497,12 +1530,10 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     exit_code, timed_out, output = _execute(command, cwd, args.timeout)
     duration = round(time.monotonic() - clock, 3)
     phase: str = args.phase
-    not_run = exit_code in NOT_RUN_EXIT_CODES
+    not_run = not_started(exit_code, output)
     collected = collection_error(command, exit_code, output)
-    matched = (
-        (not timed_out and exit_code != 0 and not not_run and not collected)
-        if phase == "red"
-        else exit_code == 0
+    matched = not not_run and (
+        (not timed_out and exit_code != 0 and not collected) if phase == "red" else exit_code == 0
     )
     # The state file is committed (D.3): secret values never reach it (recheck round 3).
     tail = cast(str, secrets.mask_secret_values(output[-OUTPUT_TAIL_CHARS:]))
@@ -1514,7 +1545,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         "timed_out": timed_out,
         "matched": matched,
         "commit": commit,
-        "dirty": None if status is None else bool(status),
+        "dirty": None if dirty is None else bool(dirty),
         "duration_s": duration,
         "started_at": started_at,
         "output_tail": tail,
