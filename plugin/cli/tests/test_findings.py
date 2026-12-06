@@ -1072,5 +1072,102 @@ class TaskReviewAC05Test(FindingsCase):
             self.assertEqual(code, 0, payload)
 
 
+class DirtyEndReviewAC03Test(FindingsCase):
+    """CLI-WORKFLOW-AC03 (D0051 A2): an end review made with uncommitted feature files."""
+
+    def add_clean(self, lens: str) -> tuple[int, dict[str, Any]]:
+        """Records an empty end review of one lens, with the input outside the project.
+
+        Args:
+            lens: The `--lens` value.
+
+        Returns:
+            The exit code and the payload.
+        """
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        path = folder / "input.json"
+        path.write_text("[]", encoding="utf-8")
+        argv = ["findings", "add", SPEC, "--lens", lens, "--input", str(path)]
+        return json_out([*argv, "--root", str(self.root)])
+
+    def dirty_lenses(self) -> list[str]:
+        """Returns `last_review.dirty_lenses` from `review.sarif`, sorted.
+
+        Returns:
+            The lenses; empty when the key is missing.
+        """
+        last = self.sarif_log()["runs"][0]["properties"]["last_review"]
+        return sorted(last.get("dirty_lenses") or [])
+
+    def done_refusal(self, code: str) -> dict[str, Any] | None:
+        """Requests `verifying -> done` and returns one refusal.
+
+        Args:
+            code: The refusal code.
+
+        Returns:
+            The refusal, or None when the move was not refused for it.
+        """
+        _code, payload = self.move("done")
+        found = [r for r in payload.get("refusals", []) if r["code"] == code]
+        return found[0] if found else None
+
+    def test_CLI_WORKFLOW_AC03_dirty_end_review_lens_does_not_count(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2): an end review added while a feature file
+        # is uncommitted puts its lens in `last_review.dirty_lenses`, and
+        # `done_review_missing` names it; a clean re-review clears it.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git, git_env
+
+        history = [
+            {
+                "from": f,
+                "to": t,
+                "at": "2026-12-01T09:00:00Z",
+                "by": "s",
+                "note": "",
+                "rework": False,
+                "forced": False,
+            }
+            for f, t in (
+                (None, "draft"),
+                ("draft", "spec_review"),
+                ("spec_review", "approved"),
+                ("approved", "planned"),
+                ("planned", "implementing"),
+                ("implementing", "reviewing"),
+                ("reviewing", "verifying"),
+            )
+        ]
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            git(self.root, "init", "-q", "-b", "main")
+            git(self.root, "add", "-A")
+            git(self.root, "commit", "-q", "-m", "base")
+            write_state(self.root, SPEC, state="verifying", history=history)
+            code, payload = self.add_clean("security")
+            self.assertEqual(code, 0, payload)
+            (self.root / "src/app.py").write_text("x = 2\n", encoding="utf-8")
+            code, payload = self.add_clean("spec-compliance")
+            self.assertEqual(code, 0, payload)
+            self.assertEqual(self.dirty_lenses(), ["spec-compliance"])
+            refusal = self.done_refusal("done_review_missing")
+            self.assertIsNotNone(refusal, "done_review_missing expected")
+            assert refusal is not None
+            self.assertIn("spec-compliance", refusal["message"])
+            code, payload = self.add_clean("security")
+            self.assertEqual(code, 0, payload)
+            self.assertEqual(self.dirty_lenses(), ["security", "spec-compliance"])
+            git(self.root, "checkout", "-q", "--", "src/app.py")
+            code, payload = self.add_clean("spec-compliance")
+            self.assertEqual(code, 0, payload)
+            self.assertEqual(self.dirty_lenses(), ["security"])
+            code, payload = self.add_clean("security")
+            self.assertEqual(code, 0, payload)
+            self.assertEqual(self.dirty_lenses(), [])
+            self.assertIsNone(self.done_refusal("done_review_missing"))
+
+
 if __name__ == "__main__":
     unittest.main()

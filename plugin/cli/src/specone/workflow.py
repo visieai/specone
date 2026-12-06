@@ -25,6 +25,7 @@ from typing import IO, Any, cast
 
 from specone import secrets
 from specone.approve import ac_hash
+from specone.branch import spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
 from specone.secrets import read_text_bounded
@@ -50,7 +51,7 @@ from specone.state import (
     state_path,
     update_state,
 )
-from specone.tools import SPEC_RECORD_FILES, not_feature_file
+from specone.tools import not_feature_file
 from specone.trace import find_ac_refs
 from specone.validate import validate
 
@@ -572,13 +573,20 @@ def _verify_commands(project: Project, spec: Spec) -> list[str]:
     return found
 
 
+NO_TEST_COMMAND = (
+    "no test command: set `test` in the spec's front matter, or the app's `test` or `check` "
+    "in .specone/config.toml"
+)
+
+
 def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]:
     """Lists what the verify step still misses since the spec last entered `verifying`.
 
     A passing `verify` run of a configured test command (the spec's or the
-    app's; any command when none is set), at HEAD or with only runtime files
+    app's; with none set, `NO_TEST_COMMAND` is the only problem), at HEAD or with only runtime files
     changed since; a passing run of the app's `lint` and `typecheck` when set;
     and the latest run of each command must have passed (AC03, recheck round 3).
+    Runs recorded with uncommitted feature files (`dirty` true) do not count.
     When the app sets `check`, see `_check_problems` (VERIFY-CHECK-AC03).
 
     Args:
@@ -596,11 +604,14 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
         if item.get("phase") == "verify"
         and isinstance(item.get("move_index"), int)
         and item["move_index"] >= start
+        and item.get("dirty") is not True  # D0051 A2: uncommitted feature files
     ]
     check = app_check(project, spec)
     if check is not None:
         return _check_problems(project, spec, runs, check)
     configured = configured_tests(project, spec)
+    if not configured:  # D0051 A6
+        return [NO_TEST_COMMAND]
     latest: dict[str, dict[str, Any]] = {}
     for item in runs:
         latest[str(item.get("command"))] = item
@@ -731,15 +742,17 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
         return False, "the last review is not at the current HEAD commit; run the review again"
     lenses = last.get("lenses")
     lenses = lenses if isinstance(lenses, dict) else {}
+    dirty = last.get("dirty_lenses")
+    dirty = dirty if isinstance(dirty, list) else []
     missing = [
         lens
         for lens in END_REVIEW_LENSES
-        if lens not in lenses or (head is not None and not current(lenses[lens]))
+        if lens not in lenses or lens in dirty or (head is not None and not current(lenses[lens]))
     ]
     if missing:
         return False, (
             f"the {' and '.join(missing)} review is not recorded at the current HEAD "
-            "commit; the end review runs both lenses"
+            "commit with no uncommitted feature files; the end review runs both lenses"
         )
     return True, ""
 
@@ -820,8 +833,10 @@ def _done_guard(move: Move) -> list[Refusal]:
         move: The requested move.
 
     Returns:
-        Forceable `done_validate`, `done_verify_missing` and
-        `done_review_missing` refusals, or nothing.
+        Forceable `done_validate`, `done_test_missing` (no test command, D0051
+        A6; then no `done_verify_missing`), `done_verify_missing`,
+        `done_review_missing` and `done_uncommitted` (D0051 A2) refusals, or
+        nothing.
     """
     if move.to != "done":
         return []
@@ -839,7 +854,9 @@ def _done_guard(move: Move) -> list[Refusal]:
             Refusal("done_validate", f"{len(errors)} validation error(s): {codes}", True)
         )
     problems = verify_problems(move.project, move.spec, move.state)
-    if problems:
+    if problems == [NO_TEST_COMMAND]:
+        refusals.append(Refusal("done_test_missing", NO_TEST_COMMAND, True))
+    elif problems:
         hint = f"specone testrun {spec_id} --phase verify"
         check = app_check(move.project, move.spec)
         if check is not None:
@@ -849,6 +866,26 @@ def _done_guard(move: Move) -> list[Refusal]:
     reviewed, why = review_at_head(move.project, move.spec)
     if not reviewed:
         refusals.append(Refusal("done_review_missing", why, True))
+    dirty = dirty_feature_files(move.project, move.spec) or []
+    if dirty == [DIRTY_UNKNOWN]:
+        refusals.append(
+            Refusal(
+                "done_uncommitted",
+                "the uncommitted state is unknown: `git status` failed; fix git and retry",
+                True,
+            )
+        )
+    elif dirty == [DIRTY_OTHER_TREE]:
+        message = (
+            "the uncommitted state is unknown: git resolves another work tree than the"
+            " project (e.g. GIT_DIR or GIT_WORK_TREE set); unset them and retry"
+        )
+        refusals.append(Refusal("done_uncommitted", message, True))
+    elif dirty:
+        named = ", ".join(dirty[:5]) + (f" and {len(dirty) - 5} more" if len(dirty) > 5 else "")
+        refusals.append(
+            Refusal("done_uncommitted", f"uncommitted feature files: {named}; commit them", True)
+        )
     return refusals
 
 
@@ -1130,7 +1167,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             (
                 "quick.max_files",
                 config_int(project, "quick", "max_files", QUICK_DEFAULTS["max_files"]),
-                args.estimated_files,
+                _max_files_actual(project, spec, args.estimated_files),
             ),
         )
         exceeded = [
@@ -1142,7 +1179,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             data["exceeded"] = exceeded
             lines = [f"exceeded {e['limit']}: {e['actual']} > {e['max']}" for e in exceeded]
             return _lane_result(data, 1, "\n".join(lines), size_lines)
-        written = update_state(project, spec_id, lambda s: s.update(lane="quick"))
+        written = update_state(project, spec_id, lambda s: _set_lane(s, "quick", args.by))
         data.update(lane="quick", state=written["state"])
         return _lane_result(data, 0, f"{spec_id}: quick lane", size_lines)
     if previous == "quick" and state["state"] in ("implementing", "verifying"):
@@ -1160,9 +1197,54 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
         return _lane_result(
             data, 0, f"{spec_id}: full lane, moved back to approved to plan", size_lines
         )
-    written = update_state(project, spec_id, lambda s: s.update(lane="full"))
+    written = update_state(project, spec_id, lambda s: _set_lane(s, "full", args.by))
     data.update(lane="full", state=written["state"])
     return _lane_result(data, 0, f"{spec_id}: full lane", size_lines)
+
+
+def _max_files_actual(project: Project, spec: Spec, estimated: int | None) -> int | None:
+    """Returns the larger of the estimate and the branch's changed files (AC02).
+
+    The branch's files count only on the spec's own branch (AC09's names); on
+    any other branch they are not this spec's work.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        estimated: The `--estimated-files` value, or None.
+
+    Returns:
+        The count checked against `quick.max_files`, or None when neither is known.
+    """
+    found = None
+    if git(project.root, "branch", "--show-current") in spec_branches(cast(str, spec.id)):
+        found = branch_files(project, spec)
+    counts = [n for n in (estimated, None if found is None else len(found)) if n is not None]
+    return max(counts) if counts else None
+
+
+def _set_lane(state: dict[str, Any], lane: str, by: str) -> None:
+    """Sets the lane and records a real change in the history (AC02).
+
+    Args:
+        state: The state to change in place.
+        lane: The new lane.
+        by: Who changes it.
+    """
+    if state["lane"] == lane:
+        return
+    state["lane"] = lane
+    state["history"].append(
+        {
+            "from": state["state"],
+            "to": state["state"],
+            "at": now_iso(),
+            "by": secrets.mask_secret_values(by),
+            "note": f"lane {lane}",
+            "rework": False,
+            "forced": False,
+        }
+    )
 
 
 def branch_files(project: Project, spec: Spec) -> list[str] | None:
@@ -1187,7 +1269,40 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
             break
     if not base:
         return None
-    found = changed_files(project, base)
+    return _outside_spec_folder(spec, changed_files(project, base))
+
+
+# `dirty_feature_files` when git fails inside a repository (review F11).
+DIRTY_UNKNOWN = "(unknown: git status failed)"
+# `dirty_feature_files` when git resolves another work tree than the project,
+# as with GIT_DIR or GIT_WORK_TREE set (review F15/F18/F20).
+DIRTY_OTHER_TREE = "(unknown: git resolves another work tree)"
+
+
+def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
+    """Lists the uncommitted, untracked and index-hidden feature files (AC03, D0051 A2).
+
+    Tracked files flagged skip-worktree or assume-unchanged count when their
+    content differs from HEAD (review F10a, F13). The AC08 filter applies
+    (`.specone/**` and caches do not count; lock files do), and so does the
+    spec's own folder, whose record files specone writes.
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The root-relative paths; `[DIRTY_UNKNOWN]` when git fails inside a
+        repository and `[DIRTY_OTHER_TREE]` when it resolves another work
+        tree, so the state is never taken as clean; None outside git.
+    """
+    from specone.context import uncommitted_files  # context imports this module
+
+    return _outside_spec_folder(spec, uncommitted_files(project))
+
+
+def _outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:
+    """Drops the paths inside the spec's own folder (None stays None)."""
     if found is None:
         return None
     folder = Path(spec.rel_path).parent.as_posix() + "/"
@@ -1324,7 +1439,18 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
     return (None if timed_out else proc.returncode), timed_out, output
 
 
-NOT_RUN_EXIT_CODES = (126, 127)
+NOT_RUN_EXIT_CODES = (126, 127, 9009)  # 9009: Windows cmd
+# The shell's words for a command that could not start (AC04, D0051 A10).
+# bash: `command not found`, `cd: x: No such file or directory`; dash:
+# `sh: 1: x: not found`, `cd: can't cd to x`; Windows cmd: `is not recognized
+# as an internal or external command` (review F1/F12).
+NOT_STARTED_RE = re.compile(
+    r"command not found|\bcd: .*: No such file or directory"
+    r"|^\S+: \d+: [^:\n]+: not found$|\bcan't cd to\b"
+    r"|is not recognized as an internal or external command"
+    r"|The system cannot find the path specified\.",
+    re.MULTILINE,
+)
 # A run that failed before any test ran (AC04): pytest exit codes 2-5
 # (interrupted, internal error, usage error, no tests), and the output of a
 # collection or import error. The same signatures as the implement skill.
@@ -1367,7 +1493,18 @@ def collection_error(command: str, exit_code: int | None, output: str) -> bool:
     return any(sig in output for sig in COLLECTION_SIGNATURES) or bool(LOAD_ERROR_RE.search(output))
 
 
-DIRTY_EXCLUDES = (":(exclude).specone", ":(exclude,glob)**/*.lock")
+def not_started(exit_code: int | None, output: str) -> bool:
+    """Tells whether the test command could not start (AC04, D0051 A10).
+
+    Args:
+        exit_code: Its exit code (None when it timed out).
+        output: The kept output.
+
+    Returns:
+        True for exit 126, 127 or 9009, or output naming a missing command or
+        folder.
+    """
+    return exit_code in NOT_RUN_EXIT_CODES or bool(NOT_STARTED_RE.search(output))
 
 
 def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[str]:
@@ -1380,8 +1517,9 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
     phase, command = record["phase"], record["command"]
     if not_run:
         notes.append(
-            f"the test command could not run (exit {record['exit_code']}: command not found "
-            f"or not executable): `{command}`; this is not a failing test. Install the "
+            f"the test command could not run (exit {record['exit_code']}: command not found, "
+            f"not executable or a missing folder): `{command}`; this is not a failing test. "
+            "Install the "
             "runner, set `test` under [[apps]] in .specone/config.toml, or pass --cmd"
         )
     elif record.get("collection_error") and phase == "red":
@@ -1447,9 +1585,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
     commit = git(project.root, "rev-parse", "HEAD")
     # specone's own runtime files are left out, so `dirty` reflects the code only.
-    specs = relative(project.specs_dir, project.root)
-    records = [f":(exclude,glob){specs}/*/{name}" for name in sorted(SPEC_RECORD_FILES)]
-    status = git(project.root, "status", "--porcelain", "--", ".", *DIRTY_EXCLUDES, *records)
+    dirty = dirty_feature_files(project, spec)
     before = load_state(project, spec_id)
     move_index = len(before["history"])
     started_at = now_iso()
@@ -1457,12 +1593,10 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     exit_code, timed_out, output = _execute(command, cwd, args.timeout)
     duration = round(time.monotonic() - clock, 3)
     phase: str = args.phase
-    not_run = exit_code in NOT_RUN_EXIT_CODES
+    not_run = not_started(exit_code, output)
     collected = collection_error(command, exit_code, output)
-    matched = (
-        (not timed_out and exit_code != 0 and not not_run and not collected)
-        if phase == "red"
-        else exit_code == 0
+    matched = not not_run and (
+        (not timed_out and exit_code != 0 and not collected) if phase == "red" else exit_code == 0
     )
     # The state file is committed (D.3): secret values never reach it (recheck round 3).
     tail = cast(str, secrets.mask_secret_values(output[-OUTPUT_TAIL_CHARS:]))
@@ -1474,7 +1608,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         "timed_out": timed_out,
         "matched": matched,
         "commit": commit,
-        "dirty": None if status is None else bool(status),
+        "dirty": None if dirty is None else bool(dirty),
         "duration_s": duration,
         "started_at": started_at,
         "output_tail": tail,

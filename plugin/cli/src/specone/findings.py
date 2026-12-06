@@ -817,7 +817,18 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         spec = find_spec(project, args.id)
         lock = _local_file(project, spec)
         task = _task_arg(args.task)
-        result = _add(spec, args.lens, _read_input(args.input), lock, root=project.root, task=task)
+        from specone.workflow import dirty_feature_files  # workflow imports this module
+
+        dirty = task is None and bool(dirty_feature_files(project, spec))
+        result = _add(
+            spec,
+            args.lens,
+            _read_input(args.input),
+            lock,
+            root=project.root,
+            task=task,
+            dirty=dirty,
+        )
         last = load_last_review(spec) if result.exit_code == 0 and task is None else None
         if last is not None:
             # CLI-FINDINGS-AC03: the state notes the review, so a lost review.sarif shows.
@@ -948,6 +959,7 @@ def _add(
     *,
     root: Path | None = None,
     task: str | None = None,
+    dirty: bool = False,
 ) -> Result:
     """Checks and records one review run, and stores it as the last review.
 
@@ -960,6 +972,9 @@ def _add(
             (SKILL-REVIEW-AC01); None stores no commit.
         task: The plan task of a per-task review (AC05): the findings get
             `task`, and the last review record is kept as it was.
+        dirty: Whether feature files had uncommitted changes (CLI-WORKFLOW-AC03,
+            D0051 A2): an end review adds its lens to
+            `last_review.dirty_lenses`, a clean one removes it.
 
     Returns:
         The result; nothing is written when a field is invalid.
@@ -996,6 +1011,9 @@ def _add(
             lenses = previous.get("lenses") if previous else None
             kept = dict(lenses) if isinstance(lenses, dict) else {}
             last_review = {**cast(dict[str, Any], last_review), "lenses": {**kept, lens: head}}
+            old = previous.get("dirty_lenses") if previous else None
+            dirty_lenses = {str(x) for x in old} - {lens} if isinstance(old, list) else set()
+            last_review["dirty_lenses"] = sorted(dirty_lenses | ({lens} if dirty else set()))
             # The task reviews stay, so a spec sent back to implementing by
             # this review can leave it again (AC05).
             tasks = previous.get("task_reviews") if previous else None

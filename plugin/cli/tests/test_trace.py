@@ -981,5 +981,170 @@ class SyntaxCheckAC05Test(TraceCase):
                 self.assertIn("too complex to parse", problem.message if problem else "")
 
 
+class NotTestsAC01Test(TraceCase):
+    """Markdown files and files under `specs_dir` never count as tests (CLI-TRACE-AC01)."""
+
+    def test_CLI_TRACE_AC01_markdown_and_specs_dir_files_not_scanned(self) -> None:
+        root = self.project(
+            {
+                spec_file("ALPHA"): spec_text(
+                    "ALPHA",
+                    [(1, "One"), (2, "Two")],
+                    tests=["docs/**", f"{SPECS}/alpha/*.py", "tests/test_alpha.py"],
+                ),
+                "docs/notes.md": f"# {ac_id('ALPHA', 1)}\n# {ac_id('GHOST', 7)}\n",
+                "docs/check.py": "# nothing\n",
+                f"{SPECS}/alpha/check.py": f"# {ac_id('ALPHA', 1)}\n",
+                f"{SPECS}/x/test_a.py": f"# {ac_id('ALPHA', 1)}\n",
+                f"{SPECS}/x/tests/helper.py": f"# {ac_id('ALPHA', 1)}\n",
+                "tests/test_alpha.py": f"# {ac_id('ALPHA', 2)}\n",
+            }
+        )
+        scan = self.scan(root)
+        files = set(scan.files)
+        for rel in (
+            "docs/notes.md",
+            f"{SPECS}/alpha/check.py",
+            f"{SPECS}/x/test_a.py",
+            f"{SPECS}/x/tests/helper.py",
+        ):
+            with self.subTest(rel=rel):
+                self.assertNotIn(rel, files)
+        self.assertEqual(files, {"docs/check.py", "tests/test_alpha.py"})
+        self.assertEqual(
+            {(m.ac_id, m.file, m.line) for m in scan.mentions},
+            {(ac_id("ALPHA", 2), "tests/test_alpha.py", 1)},
+        )
+
+    def test_CLI_TRACE_AC01_excluded_mentions_do_not_count_in_validate(self) -> None:
+        root = self.project(
+            {
+                spec_file("ALPHA"): spec_text("ALPHA", [(1, "One"), (2, "Two")], tests=["docs/**"]),
+                "docs/notes.md": f"# {ac_id('ALPHA', 1)}\n# {ac_id('GHOST', 7)}\n",
+                "docs/check.py": f"# {ac_id('ALPHA', 2)}\n",
+                f"{SPECS}/x/test_a.py": f"# {ac_id('ALPHA', 1)}\n# {ac_id('GHOST', 8)}\n",
+            }
+        )
+        code, payload = self.run_json(root, "validate")
+        self.assertEqual(self.issues(payload, "unknown_ac"), [], payload)
+        untested = {issue["message"] for issue in self.issues(payload, "untested_ac")}
+        self.assertEqual(len(untested), 1, payload)
+        self.assertIn(ac_id("ALPHA", 1), next(iter(untested)))
+        self.assertEqual(code, 0, payload)
+
+    def test_CLI_TRACE_AC01_glob_matching_only_non_tests_is_error(self) -> None:
+        cases = {
+            "markdown": ("docs/**/*.md", {"docs/guide.md": "# guide\n"}),
+            "specs_dir": (f"{SPECS}/alpha/*.py", {f"{SPECS}/alpha/check.py": "# x\n"}),
+            "both": ("docs/**", {"docs/guide.md": "# guide\n", f"{SPECS}/alpha/x.md": "x\n"}),
+        }
+        for name, (pattern, extra) in cases.items():
+            with self.subTest(case=name):
+                root = self.project(
+                    {
+                        spec_file("ALPHA"): spec_text(
+                            "ALPHA", [(1, "One")], tests=[pattern, "tests/test_alpha.py"]
+                        ),
+                        "tests/test_alpha.py": f"# {ac_id('ALPHA', 1)}\n",
+                        **extra,
+                    }
+                )
+                code, payload = self.run_json(root, "validate")
+                found = self.issues(payload, "tests_glob_not_tests")
+                self.assertEqual(len(found), 1, payload)
+                issue = found[0]
+                self.assertEqual(issue["severity"], "error", issue)
+                self.assertEqual(issue["spec_id"], "ALPHA", issue)
+                self.assertIn(pattern, issue["message"], issue)
+                self.assertEqual(code, 1, payload)
+
+    def test_CLI_TRACE_AC01_glob_also_matching_real_test_is_no_error(self) -> None:
+        root = self.project(
+            {
+                spec_file("ALPHA"): spec_text("ALPHA", [(1, "One")], tests=["docs/**"]),
+                "docs/guide.md": "# guide\n",
+                "docs/check.py": f"# {ac_id('ALPHA', 1)}\n",
+            }
+        )
+        code, payload = self.run_json(root, "validate")
+        self.assertEqual(self.issues(payload, "tests_glob_not_tests"), [], payload)
+        self.assertEqual(code, 0, payload)
+
+    def test_CLI_TRACE_AC01_symlinked_specs_dir_files_not_scanned(self) -> None:
+        # CLI-TRACE-AC01: specs_dir that is a symlink to a real folder; files in
+        # the real folder are still under specs_dir and never count as tests.
+        root = self.project(
+            {
+                ".specone/config.toml": 'specs_dir = "speclink"\n',
+                "real/specs/alpha/spec.md": spec_text(
+                    "ALPHA",
+                    [(1, "One"), (2, "Two")],
+                    tests=["real/specs/alpha/*.py", "tests/test_alpha.py"],
+                ),
+                "real/specs/alpha/check.py": f"# {ac_id('ALPHA', 1)}\n",
+                "tests/test_alpha.py": f"# {ac_id('ALPHA', 2)}\n",
+            }
+        )
+        try:
+            (root / "speclink").symlink_to(root / "real" / "specs", target_is_directory=True)
+        except OSError as exc:  # pragma: no cover - platform without symlinks
+            self.skipTest(f"symlinks not available: {exc}")
+        scan = self.scan(root)
+        self.assertNotIn("real/specs/alpha/check.py", set(scan.files))
+        self.assertEqual(set(scan.files), {"tests/test_alpha.py"})
+        self.assertEqual(
+            {(m.ac_id, m.file, m.line) for m in scan.mentions},
+            {(ac_id("ALPHA", 2), "tests/test_alpha.py", 1)},
+        )
+
+    def test_CLI_TRACE_AC01_specs_dir_dot_spec_folder_files_not_scanned(self) -> None:
+        # CLI-TRACE-AC01: with specs_dir = "." (accepted by load_config), a file
+        # in a spec's own folder (the folder holding its spec.md) never counts as
+        # a test; files outside spec folders still do.
+        root = self.project(
+            {
+                ".specone/config.toml": 'specs_dir = "."\n',
+                "alpha/spec.md": spec_text(
+                    "ALPHA",
+                    [(1, "One"), (2, "Two")],
+                    tests=["alpha/check.py", "tests/test_alpha.py"],
+                ),
+                "alpha/check.py": f"# {ac_id('ALPHA', 1)}\n",
+                "tests/test_alpha.py": f"# {ac_id('ALPHA', 2)}\n",
+            }
+        )
+        scan = self.scan(root)
+        self.assertNotIn("alpha/check.py", set(scan.files))
+        self.assertEqual(set(scan.files), {"tests/test_alpha.py"})
+        self.assertEqual(
+            {(m.ac_id, m.file, m.line) for m in scan.mentions},
+            {(ac_id("ALPHA", 2), "tests/test_alpha.py", 1)},
+        )
+
+    def test_CLI_TRACE_AC01_markdown_any_case_not_scanned(self) -> None:
+        # CLI-TRACE-AC01: the Markdown check ignores case (.MD, .Md, .mD).
+        root = self.project(
+            {
+                spec_file("ALPHA"): spec_text(
+                    "ALPHA", [(1, "One"), (2, "Two")], tests=["docs/**", "tests/test_alpha.py"]
+                ),
+                "docs/NOTES.MD": f"# {ac_id('ALPHA', 1)}\n",
+                "docs/x.Md": f"# {ac_id('ALPHA', 1)}\n",
+                "docs/y.mD": f"# {ac_id('ALPHA', 1)}\n",
+                "tests/test_alpha.py": f"# {ac_id('ALPHA', 2)}\n",
+            }
+        )
+        scan = self.scan(root)
+        files = set(scan.files)
+        for rel in ("docs/NOTES.MD", "docs/x.Md", "docs/y.mD"):
+            with self.subTest(rel=rel):
+                self.assertNotIn(rel, files)
+        self.assertEqual(files, {"tests/test_alpha.py"})
+        self.assertEqual(
+            {(m.ac_id, m.file, m.line) for m in scan.mentions},
+            {(ac_id("ALPHA", 2), "tests/test_alpha.py", 1)},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -7,3 +7,19 @@
 - Paths: `plugin/cli/src/specone/**/*.py`
 
 <!-- source: plugin/cli/src/specone/workflow.py:420, updated: 2026-12-06 -->
+
+## How we check that a path is inside a folder
+
+- Use: `plugin/cli/src/specone/trace.py:582` (the canonical example)
+- Helper: `_not_tests_prefixes` in `plugin/cli/src/specone/trace.py` (resolves the folders, then returns root-relative path segments)
+- Paths: `plugin/cli/src/specone/**/*.py`
+
+<!-- source: plugin/cli/src/specone/trace.py:538, updated: 2026-12-06 -->
+
+## How we check for uncommitted feature files
+
+- Use: `plugin/cli/src/specone/workflow.py:1588` (testrun records `dirty`; also `plugin/cli/src/specone/findings.py:822` for review lenses)
+- Helper: `dirty_feature_files` in `plugin/cli/src/specone/workflow.py` (wraps `uncommitted_files` in `plugin/cli/src/specone/context.py`; returns `[DIRTY_UNKNOWN]` or `[DIRTY_OTHER_TREE]` instead of an empty list when the state cannot be read, so it is never read as clean; None only outside git)
+- Paths: `plugin/cli/src/specone/**/*.py`
+
+<!-- source: plugin/cli/src/specone/workflow.py:1282, updated: 2026-12-06 -->

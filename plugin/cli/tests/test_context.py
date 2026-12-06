@@ -1045,7 +1045,14 @@ class StartStepTest(ContextCase):
 
     def step_for(self, state: str, lane: str, *, done: int = 0, **fields: Any) -> object:
         """Runs `specone next <id>` for DEMO in a state and returns `step`."""
-        files: dict[str, str | bytes] = {spec_rel(SPEC): spec_md(SPEC)}
+        # CLI-WORKFLOW-AC03 (D0051 A6): `done` needs a configured test command;
+        # the app `test` is the command `run_record` writes.
+        files: dict[str, str | bytes] = {
+            ".specone/config.toml": (
+                '[[apps]]\nname = "proj"\npath = "."\ntest = "python -m unittest"\n'
+            ),
+            spec_rel(SPEC): spec_md(SPEC, app="proj"),
+        }
         if fields.pop("design", True):
             files[spec_rel(SPEC, "design.md")] = design_md(SPEC, [AC1, AC2], done=done)
         review = fields.pop("review", False)

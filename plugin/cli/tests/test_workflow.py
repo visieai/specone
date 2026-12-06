@@ -460,7 +460,12 @@ class LaneAC02Test(WorkflowCase):
         self.assertEqual(saved["lane"], "quick")
         self.assertEqual(saved["state"], "approved")
         self.assertEqual(saved["approval"], approval)
-        self.assertEqual(len(saved["history"]), len(path_to("approved")))
+        # CLI-WORKFLOW-AC02 (D0051 A9): the lane change is recorded in the history.
+        self.assertEqual(len(saved["history"]), len(path_to("approved")) + 1)
+        last = saved["history"][-1]
+        self.assertEqual(
+            (last["from"], last["to"], last["note"]), ("approved", "approved", "lane quick")
+        )
 
     def test_CLI_WORKFLOW_AC02_quick_refused_from_implementing(self) -> None:
         # CLI-WORKFLOW-AC02: quick is only for a spec before implementing.
@@ -527,10 +532,183 @@ class LaneAC02Test(WorkflowCase):
                 self.assertEqual(payload["state"], state)
                 saved = read_state(root, SPEC)
                 self.assertEqual((saved["state"], saved["lane"]), (state, "full"))
-                self.assertEqual(len(saved["history"]), len(history))
+                # CLI-WORKFLOW-AC02 (D0051 A9): a real lane change adds one history
+                # entry; full on a full spec adds none.
+                added = 1 if lane == "quick" else 0
+                self.assertEqual(len(saved["history"]), len(history) + added)
+                if added:
+                    last = saved["history"][-1]
+                    self.assertEqual(
+                        (last["from"], last["to"], last["note"]), (state, state, "lane full")
+                    )
+
+    def branch_project(self, changed: int, branch: str = "feat/demo") -> Path:
+        """Builds a git project on `branch` with source files changed since `main`.
+
+        Call it inside `mock.patch.dict(os.environ, git_env(), clear=True)`.
+
+        Args:
+            changed: How many source files to add on the branch.
+            branch: The branch to work on; on `main` the files stay
+                uncommitted (untracked), since committed ones would not differ.
+
+        Returns:
+            The project root; DEMO is a one-AC, one-app draft in the full lane.
+        """
+        from tests.git_support import git
+
+        root = self.project(spec=spec_md(SPEC, acs=1, app="api"), design=False)
+        write_state(root, SPEC, history=path_to("draft"))
+        git(root, "init", "-q", "-b", "main")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "base")
+        if branch != "main":
+            git(root, "checkout", "-q", "-b", branch)
+        for num in range(changed):
+            (root / f"src{num}.py").write_text("x = 1\n", encoding="utf-8")
+        if branch != "main":
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "work")
+        return root
+
+    def test_CLI_WORKFLOW_AC02_quick_counts_branch_files(self) -> None:
+        # CLI-WORKFLOW-AC02 (D0051 A9): quick checks the larger of --estimated-files
+        # and the files the branch already changed (counted as in AC08) against
+        # quick.max_files; without an estimate or with a smaller one it exits 1.
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.branch_project(4)
+            for extra in ([], ["--estimated-files", "1"]):
+                with self.subTest(extra=extra):
+                    code, payload = self.cli(root, "lane", SPEC, "quick", *extra)
+                    self.assertEqual(code, 1, payload)
+                    self.assert_schema(payload, "lane-1")
+                    self.assertEqual(
+                        payload["exceeded"],
+                        [{"limit": "quick.max_files", "max": 3, "actual": 4}],
+                    )
+                    self.assertEqual(read_state(root, SPEC)["lane"], "full")
+            code, payload = self.cli(root, "lane", SPEC, "quick", "--estimated-files", "5")
+            self.assertEqual(code, 1, payload)
+            self.assertEqual(
+                payload["exceeded"], [{"limit": "quick.max_files", "max": 3, "actual": 5}]
+            )
+            root = self.branch_project(2)
+            code, payload = self.cli(root, "lane", SPEC, "quick", "--estimated-files", "1")
+            self.assertEqual(code, 0, payload)
+            self.assertEqual(read_state(root, SPEC)["lane"], "quick")
+
+    def test_CLI_WORKFLOW_AC02_quick_counts_own_branch_names(self) -> None:
+        # CLI-WORKFLOW-AC02 (spec-sync): the spec's own branch is `feat/<id>`,
+        # `fix/<id>` or the older `specone/<id>` (as CLI-WORKFLOW-AC09 names it);
+        # on each, the files the branch changed count against quick.max_files.
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            for branch in ("feat/demo", "fix/demo", "specone/demo"):
+                with self.subTest(branch=branch):
+                    root = self.branch_project(4, branch)
+                    code, payload = self.cli(root, "lane", SPEC, "quick", "--estimated-files", "1")
+                    self.assertEqual(code, 1, payload)
+                    self.assertEqual(
+                        payload["exceeded"],
+                        [{"limit": "quick.max_files", "max": 3, "actual": 4}],
+                    )
+                    self.assertEqual(read_state(root, SPEC)["lane"], "full")
+
+    def test_CLI_WORKFLOW_AC02_quick_on_other_branch_only_estimate_counts(self) -> None:
+        # CLI-WORKFLOW-AC02 (spec-sync): only "the spec's branch" counts. On
+        # `main` or another spec's branch, its changed files are not this
+        # spec's, so only --estimated-files is checked; with no estimate the
+        # file limit is not checked.
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            for branch in ("main", "feat/other", "fix/other", "specone/other"):
+                for extra in ([], ["--estimated-files", "2"]):
+                    with self.subTest(branch=branch, extra=extra):
+                        root = self.branch_project(5, branch)
+                        code, payload = self.cli(root, "lane", SPEC, "quick", *extra)
+                        self.assertEqual(code, 0, payload)
+                        self.assertEqual(payload["exceeded"], [])
+                        self.assertEqual(read_state(root, SPEC)["lane"], "quick")
+                with self.subTest(branch=branch, extra="--estimated-files 4"):
+                    root = self.branch_project(5, branch)
+                    code, payload = self.cli(root, "lane", SPEC, "quick", "--estimated-files", "4")
+                    self.assertEqual(code, 1, payload)
+                    self.assertEqual(
+                        payload["exceeded"],
+                        [{"limit": "quick.max_files", "max": 3, "actual": 4}],
+                    )
+
+    def test_CLI_WORKFLOW_AC02_outside_git_only_estimate_counts(self) -> None:
+        # CLI-WORKFLOW-AC02 (D0051 A9): outside git the branch count is unknown,
+        # so only --estimated-files is checked against quick.max_files.
+        from tests.git_support import git_env
+
+        root = self.project(spec=spec_md(SPEC, acs=1, app="api"), design=False)
+        for num in range(5):
+            (root / f"src{num}.py").write_text("x = 1\n", encoding="utf-8")
+        write_state(root, SPEC, history=path_to("draft"))
+        env = git_env({"GIT_CEILING_DIRECTORIES": str(root.parent)})
+        with mock.patch.dict(os.environ, env, clear=True):
+            code, payload = self.cli(root, "lane", SPEC, "quick", "--estimated-files", "4")
+            self.assertEqual(code, 1, payload)
+            self.assertEqual(
+                payload["exceeded"], [{"limit": "quick.max_files", "max": 3, "actual": 4}]
+            )
+            code, payload = self.cli(root, "lane", SPEC, "quick")
+            self.assertEqual(code, 0, payload)
+        self.assertEqual(read_state(root, SPEC)["lane"], "quick")
+
+    def test_CLI_WORKFLOW_AC02_lane_changes_recorded_in_history(self) -> None:
+        # CLI-WORKFLOW-AC02 (D0051 A9): `lane quick` then `lane full` before
+        # implementing each add one history entry with from == to, noted
+        # `lane quick` / `lane full`; a lane that does not change adds none.
+        root = self.project(spec=spec_md(SPEC, acs=1, app="api"), design=False)
+        history = path_to("approved")
+        write_state(root, SPEC, state="approved", history=history)
+        code, payload = self.cli(root, "lane", SPEC, "quick")
+        self.assertEqual(code, 0, payload)
+        saved = read_state(root, SPEC)
+        self.assertEqual(len(saved["history"]), len(history) + 1)
+        last = saved["history"][-1]
+        self.assertEqual(
+            {k: last[k] for k in ("from", "to", "note", "rework", "forced")},
+            {
+                "from": "approved",
+                "to": "approved",
+                "note": "lane quick",
+                "rework": False,
+                "forced": False,
+            },
+        )
+        self.assertRegex(last["at"], ISO_Z)
+        code, payload = self.cli(root, "lane", SPEC, "quick")
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(len(read_state(root, SPEC)["history"]), len(history) + 1)
+        code, payload = self.cli(root, "lane", SPEC, "full")
+        self.assertEqual(code, 0, payload)
+        saved = read_state(root, SPEC)
+        self.assertEqual(len(saved["history"]), len(history) + 2)
+        last = saved["history"][-1]
+        self.assertEqual(
+            (last["from"], last["to"], last["note"], last["rework"], last["forced"]),
+            ("approved", "approved", "lane full", False, False),
+        )
+        self.assertEqual(saved["state"], "approved")
+        code, payload = self.cli(root, "lane", SPEC, "full")
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(len(read_state(root, SPEC)["history"]), len(history) + 2)
 
 
 # --- CLI-WORKFLOW-AC03: plan and done guards ---------------------------------
+
+
+# CLI-WORKFLOW-AC03 (D0051 A6): done needs a configured test command; the
+# fixture verify run of `run()` uses this one.
+APP_TEST_CONFIG = '[[apps]]\nname = "app"\npath = "."\ntest = "python -m unittest"\n'
 
 
 class GuardHelpers(WorkflowCase):
@@ -585,13 +763,40 @@ class GuardHelpers(WorkflowCase):
         }
         fields.setdefault("knowledge", knowledge)
         write_state(root, SPEC, state="verifying", history=history, runs=runs, **fields)
-        source = root / "review-input.json"
+        # Outside the project: an untracked input file would be an uncommitted
+        # feature file (CLI-WORKFLOW-AC03, D0051 A2).
+        source = self.tmp() / "review-input.json"
         source.write_text("[]", encoding="utf-8")
         for lens in lenses:
             code, payload = self.cli(
                 root, "findings", "add", SPEC, "--lens", lens, "--input", str(source)
             )
             self.assertEqual(code, 0, payload)
+
+    def git_ready(self, config: str = APP_TEST_CONFIG) -> Path:
+        """Writes DEMO with every AC tested and commits it all in a new repository.
+
+        Call it inside `mock.patch.dict(os.environ, git_env(), clear=True)`.
+
+        Args:
+            config: The `.specone/config.toml` text.
+
+        Returns:
+            The project root.
+        """
+        from tests.git_support import git
+
+        root = self.project(
+            config=config,
+            extra={
+                "tests/test_demo.py": f"# covers {AC1} and {AC2}\n",
+                "src.py": "x = 1\n",
+            },
+        )
+        git(root, "init", "-q", "-b", "main")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "base")
+        return root
 
 
 class GuardsAC03Test(GuardHelpers):
@@ -675,7 +880,10 @@ class GuardsAC03Test(GuardHelpers):
     def test_CLI_WORKFLOW_AC03_done_guard_passes_when_all_tested(self) -> None:
         # CLI-WORKFLOW-AC03: every AC tested, a passing verify run since entering
         # verifying and a recorded review: done is allowed.
-        root = self.project(extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"})
+        root = self.project(
+            config=APP_TEST_CONFIG,
+            extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"},
+        )
         self.ready_for_done(root)
         code, payload = self.move(root, SPEC, "done")
         self.assertEqual(code, 0, payload)
@@ -717,7 +925,10 @@ class GuardsAC03Test(GuardHelpers):
         # CLI-WORKFLOW-AC03: in git, the recorded review must be at the current HEAD.
         from tests.git_support import git, git_env
 
-        root = self.project(extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"})
+        root = self.project(
+            config=APP_TEST_CONFIG,
+            extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"},
+        )
         with mock.patch.dict(os.environ, git_env(), clear=True):
             git(root, "init", "-q")
             git(root, "add", "-A")
@@ -738,7 +949,10 @@ class GuardsAC03Test(GuardHelpers):
         # two lenses; one lens at HEAD is not a review.
         from tests.git_support import git, git_env
 
-        root = self.project(extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"})
+        root = self.project(
+            config=APP_TEST_CONFIG,
+            extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"},
+        )
         with mock.patch.dict(os.environ, git_env(), clear=True):
             git(root, "init", "-q")
             git(root, "add", "-A")
@@ -768,13 +982,15 @@ class GuardsAC03Test(GuardHelpers):
         # `findings scope` reuses it; a feature file commit does not.
         from tests.git_support import git, git_env
 
-        root = self.project(extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"})
+        root = self.project(
+            config=APP_TEST_CONFIG,
+            extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"},
+        )
         with mock.patch.dict(os.environ, git_env(), clear=True):
             git(root, "init", "-q")
             git(root, "add", "-A")
             git(root, "commit", "-q", "-m", "one")
             self.ready_for_done(root)
-            (root / "review-input.json").unlink()
             git(root, "add", ".specone", "specs")
             git(root, "commit", "-q", "-m", "docs: state and review.sarif")
             code, payload = self.cli(root, "findings", "scope", SPEC)
@@ -825,7 +1041,10 @@ class GuardsAC03Test(GuardHelpers):
         # commit does not count.
         from tests.git_support import git, git_env
 
-        root = self.project(extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"})
+        root = self.project(
+            config=APP_TEST_CONFIG,
+            extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"},
+        )
         with mock.patch.dict(os.environ, git_env(), clear=True):
             git(root, "init", "-q")
             git(root, "add", "-A")
@@ -850,6 +1069,359 @@ class GuardsAC03Test(GuardHelpers):
         code, payload = self.move(root, SPEC, "done")
         self.assertEqual(code, 1, payload)
         self.refusal(payload, "done_validate")
+
+
+class DoneFixAC03Test(GuardHelpers):
+    """CLI-WORKFLOW-AC03 (D0051 A2, A6): a test command, and no uncommitted feature files."""
+
+    def test_CLI_WORKFLOW_AC03_done_refused_without_a_test_command(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A6): with no spec `test`, app `test` or app
+        # `check`, done is refused with the forceable `done_test_missing`, and
+        # `done_verify_missing` is not added on top of it.
+        root = self.project(extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"})
+        self.ready_for_done(root)
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 1, payload)
+        refusal = self.refusal(payload, "done_test_missing")
+        self.assertTrue(refusal["forceable"])
+        self.assertIn("test", refusal["message"])
+        self.assertNotIn("done_verify_missing", self.codes(payload["refusals"]))
+        self.assertEqual(read_state(root, SPEC)["state"], "verifying")
+        code, payload = self.move(root, SPEC, "done", "--force", "--note", "no tests here")
+        self.assertEqual(code, 0, payload)
+
+    def test_CLI_WORKFLOW_AC03_dirty_verify_run_does_not_count(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2): a verify run recorded while a feature file
+        # has uncommitted changes has `dirty` true and does not count for done.
+        from tests.git_support import git_env
+
+        config = '[[apps]]\nname = "app"\npath = "."\ntest = "true"\n'
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_ready(config)
+            self.ready_for_done(root)
+            state = read_state(root, SPEC)
+            state["runs"] = []
+            state_file(root, SPEC).write_text(json.dumps(state), encoding="utf-8")
+            (root / "src.py").write_text("x = 2\n", encoding="utf-8")
+            code, payload = self.cli(root, "testrun", SPEC, "--phase", "verify")
+            self.assertEqual(code, 0, payload)
+            self.assertIs(payload["run"]["dirty"], True)
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            self.refusal(payload, "done_verify_missing")
+
+    def test_CLI_WORKFLOW_AC03_runtime_files_leave_dirty_false(self) -> None:
+        # CLI-WORKFLOW-AC03 with AC08 (D0051 A2): untracked `.specone/**`,
+        # caches and the spec's own state.json, metrics.json and review.sarif
+        # are not feature files, so a run stays clean.
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_ready()
+            write_state(root, SPEC, state="verifying", history=path_to("verifying"))
+            for rel in (
+                ".specone/cache/x.json",
+                "pkg/__pycache__/a.cpython-312.pyc",
+                spec_rel(SPEC, "review.sarif"),
+                spec_rel(SPEC, "metrics.json"),
+            ):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text("{}\n", encoding="utf-8")
+            code, payload = self.cli(
+                root, "testrun", SPEC, "--phase", "verify", "--cmd", py_cmd("print(1)")
+            )
+            self.assertEqual(code, 0, payload)
+            self.assertIs(payload["run"]["dirty"], False)
+
+    def test_CLI_WORKFLOW_AC03_done_refused_while_feature_files_uncommitted(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2): done is refused (forceable)
+        # `done_uncommitted`, naming the file, while a feature file has
+        # uncommitted changes; at most 5 files are named, then "and N more".
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_ready()
+            self.ready_for_done(root)
+            (root / "src.py").write_text("x = 2\n", encoding="utf-8")
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            refusal = self.refusal(payload, "done_uncommitted")
+            self.assertTrue(refusal["forceable"])
+            self.assertIn("src.py", refusal["message"])
+            for num in range(6):
+                (root / f"new{num}.py").write_text("y = 1\n", encoding="utf-8")
+            code, payload = self.move(root, SPEC, "done")
+            self.assertIn("and 2 more", self.refusal(payload, "done_uncommitted")["message"])
+            for num in range(6):
+                (root / f"new{num}.py").unlink()
+            git(root, "checkout", "-q", "--", "src.py")
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 0, payload)
+
+
+class DirtyDetectionAC03Test(GuardHelpers):
+    """CLI-WORKFLOW-AC03 (D0051 A2): hidden, unknown and env-redirected dirty state."""
+
+    def dirty_of(self, root: Path) -> list[str] | None:
+        """Calls `workflow.dirty_feature_files` for DEMO.
+
+        Args:
+            root: The project root.
+
+        Returns:
+            What `dirty_feature_files` returns.
+        """
+        from specone.project import load_project
+        from specone.spec import load_specs
+        from specone.workflow import dirty_feature_files
+
+        project = load_project(str(root))
+        specs, _ = load_specs(project)
+        spec = next(s for s in specs if s.id == SPEC)
+        return dirty_feature_files(project, spec)
+
+    def test_CLI_WORKFLOW_AC03_hidden_index_flags_still_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F10a): a tracked feature file whose
+        # change is hidden by `--skip-worktree` or `--assume-unchanged` is still
+        # uncommitted: the verify run is dirty and done is refused.
+        from tests.git_support import git, git_env
+
+        config = '[[apps]]\nname = "app"\npath = "."\ntest = "true"\n'
+        for flag in ("--skip-worktree", "--assume-unchanged"):
+            with (
+                self.subTest(flag=flag),
+                mock.patch.dict(os.environ, git_env(), clear=True),
+            ):
+                root = self.git_ready(config)
+                self.ready_for_done(root)
+                (root / "src.py").write_text("x = 2\n", encoding="utf-8")
+                git(root, "update-index", flag, "src.py")
+                self.assertIn("src.py", self.dirty_of(root) or [])
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 1, payload)
+                self.assertIn("src.py", self.refusal(payload, "done_uncommitted")["message"])
+                state = read_state(root, SPEC)
+                state["runs"] = []
+                state_file(root, SPEC).write_text(json.dumps(state), encoding="utf-8")
+                code, payload = self.cli(root, "testrun", SPEC, "--phase", "verify")
+                self.assertEqual(code, 0, payload)
+                self.assertIs(payload["run"]["dirty"], True)
+
+    def test_CLI_WORKFLOW_AC03_failed_git_status_is_unknown_and_refused(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F11): inside a repository, when
+        # `git status` fails the dirty state is unknown, never clean: done is
+        # refused (forceable `done_uncommitted`, or a refusal naming the unknown
+        # dirty state).
+        from specone import secrets
+        from tests.git_support import git_env
+
+        real_git = secrets.git
+
+        def failing_status(root: Path, *args: str) -> bytes | None:
+            if args and args[0] == "status":
+                return None
+            return real_git(root, *args)
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_ready()
+            self.ready_for_done(root)
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 0, payload)  # clean with a working git status
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_ready()
+            self.ready_for_done(root)
+            with mock.patch("specone.context.git", side_effect=failing_status):
+                self.assertNotEqual(self.dirty_of(root), [], "unknown dirty state reported clean")
+                code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            refusals = payload["refusals"]
+            named = [
+                r
+                for r in refusals
+                if r["code"] == "done_uncommitted" or "unknown" in r["message"].lower()
+            ]
+            self.assertTrue(named, payload)
+            self.assertEqual(read_state(root, SPEC)["state"], "verifying")
+
+    def test_CLI_WORKFLOW_AC03_git_env_redirect_is_unknown_not_other_repo(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F15/F18): when GIT_DIR and
+        # GIT_WORK_TREE point at another repository, the dirty check does not
+        # read that repository: the dirty state is unknown (dirty), so a clean
+        # other repository can never make this tree look clean and done is
+        # refused.
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            other = self.tmp()
+            (other / "a.txt").write_text("a\n", encoding="utf-8")
+            git(other, "init", "-q", "-b", "main")
+            git(other, "add", "-A")
+            git(other, "commit", "-q", "-m", "other")
+            redirect = {"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other)}
+            for changed in (False, True):
+                with self.subTest(changed=changed):
+                    root = self.git_ready()
+                    self.ready_for_done(root)
+                    if changed:
+                        (root / "src.py").write_text("x = 2\n", encoding="utf-8")
+                    with mock.patch.dict(os.environ, redirect):
+                        dirty = self.dirty_of(root)
+                        code, payload = self.move(root, SPEC, "done")
+                    self.assertIsNotNone(dirty, "redirected git reported as outside git")
+                    self.assertNotEqual(dirty, [], "redirected git reported clean")
+                    self.assertEqual(code, 1, payload)
+                    self.assertEqual(read_state(root, SPEC)["state"], "verifying")
+
+    def test_CLI_WORKFLOW_AC03_hidden_index_flags_unchanged_not_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F13): a tracked feature file
+        # flagged `--skip-worktree` or `--assume-unchanged` whose content equals
+        # HEAD is not uncommitted: done is allowed when all else is ready.
+        from tests.git_support import git, git_env
+
+        for flag in ("--skip-worktree", "--assume-unchanged"):
+            with (
+                self.subTest(flag=flag),
+                mock.patch.dict(os.environ, git_env(), clear=True),
+            ):
+                root = self.git_ready()
+                self.ready_for_done(root)
+                git(root, "update-index", flag, "src.py")
+                self.assertEqual(self.dirty_of(root), [])
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 0, payload)
+
+    def test_CLI_WORKFLOW_AC03_skip_worktree_missing_file_not_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F13/F21): a skip-worktree file that
+        # is missing from the working tree while sparse checkout is on is not
+        # uncommitted.
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_ready()
+            self.ready_for_done(root)
+            git(root, "config", "core.sparseCheckout", "true")
+            git(root, "update-index", "--skip-worktree", "src.py")
+            (root / "src.py").unlink()
+            self.assertEqual(self.dirty_of(root), [])
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 0, payload)
+
+    def test_CLI_WORKFLOW_AC03_skip_worktree_missing_without_sparse_is_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F21): a skip-worktree file that is
+        # missing while sparse checkout is off was deleted: it is uncommitted
+        # and done is refused naming it.
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_ready()
+            self.ready_for_done(root)
+            git(root, "config", "core.sparseCheckout", "false")
+            git(root, "update-index", "--skip-worktree", "src.py")
+            (root / "src.py").unlink()
+            self.assertIn("src.py", self.dirty_of(root) or [])
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            self.assertIn("src.py", self.refusal(payload, "done_uncommitted")["message"])
+
+    def test_CLI_WORKFLOW_AC03_assume_unchanged_deleted_file_is_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F21): a tracked feature file flagged
+        # `--assume-unchanged` and then deleted is uncommitted: done is refused
+        # (`done_uncommitted` naming it), even with sparse checkout on.
+        from tests.git_support import git, git_env
+
+        for sparse in ("false", "true"):
+            with (
+                self.subTest(sparse=sparse),
+                mock.patch.dict(os.environ, git_env(), clear=True),
+            ):
+                root = self.git_ready()
+                self.ready_for_done(root)
+                git(root, "config", "core.sparseCheckout", sparse)
+                git(root, "update-index", "--assume-unchanged", "src.py")
+                (root / "src.py").unlink()
+                self.assertIn("src.py", self.dirty_of(root) or [])
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 1, payload)
+                self.assertIn("src.py", self.refusal(payload, "done_uncommitted")["message"])
+
+    def test_CLI_WORKFLOW_AC03_git_env_redirect_refusal_names_other_work_tree(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F20): when GIT_DIR/GIT_WORK_TREE
+        # point git at another work tree, the done refusal says so (names
+        # GIT_DIR, GIT_WORK_TREE or another work tree), not "`git status` failed".
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            other = self.tmp()
+            (other / "a.txt").write_text("a\n", encoding="utf-8")
+            git(other, "init", "-q", "-b", "main")
+            git(other, "add", "-A")
+            git(other, "commit", "-q", "-m", "other")
+            root = self.git_ready()
+            self.ready_for_done(root)
+            redirect = {"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other)}
+            with mock.patch.dict(os.environ, redirect):
+                code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            messages = " ".join(r["message"] for r in payload["refusals"])
+            self.assertNotIn("`git status` failed", messages)
+            self.assertTrue(
+                any(word in messages for word in ("GIT_DIR", "GIT_WORK_TREE", "another work tree")),
+                messages,
+            )
+
+    def failing_git(self, argv: tuple[str, ...]) -> Any:
+        """Returns a git stand-in that fails one argv and runs the rest.
+
+        Args:
+            argv: The git arguments that fail (return None).
+
+        Returns:
+            A function with the signature of `secrets.git`.
+        """
+        from specone import secrets
+
+        real_git = secrets.git
+
+        def fake(root: Path, *args: str) -> bytes | None:
+            if tuple(args) == argv:
+                return None
+            return real_git(root, *args)
+
+        return fake
+
+    def test_CLI_WORKFLOW_AC03_failed_git_probe_in_repo_is_unknown(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F11): inside a repository, a failed
+        # `git rev-parse --show-prefix` or `git ls-files -v` makes the dirty
+        # state unknown (dirty), never "outside git" and never clean.
+        from tests.git_support import git_env
+
+        for argv in (("rev-parse", "--show-prefix"), ("ls-files", "-v", "-z")):
+            with (
+                self.subTest(argv=argv),
+                mock.patch.dict(os.environ, git_env(), clear=True),
+            ):
+                root = self.git_ready()
+                self.ready_for_done(root)
+                fake = self.failing_git(argv)
+                with (
+                    mock.patch("specone.context.git", side_effect=fake),
+                    mock.patch("specone.secrets.git", side_effect=fake),
+                ):
+                    dirty = self.dirty_of(root)
+                self.assertIsNotNone(dirty, f"failed {argv} reported as outside git")
+                self.assertNotEqual(dirty, [], f"failed {argv} reported clean")
+
+    def test_CLI_WORKFLOW_AC03_real_non_repository_is_outside_git(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F11): a folder outside any git
+        # repository still reports None (outside git), not unknown.
+        from tests.git_support import git_env
+
+        root = self.project()
+        for folder in (root, *root.parents):
+            if (folder / ".git").exists():
+                self.skipTest(f"{folder} is inside a git repository")
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            self.assertIsNone(self.dirty_of(root))
 
 
 # --- VERIFY-CHECK-AC03: done needs the check at the current commit -----------
@@ -1294,6 +1866,120 @@ class TestrunAC04Test(WorkflowCase):
         )
         self.assertEqual(code, 1, out + err)
         self.assertFalse(marker.exists())
+
+
+class NotStartedAC04Test(WorkflowCase):
+    """CLI-WORKFLOW-AC04 (D0051 A10): a command that could not start never matches."""
+
+    # The shell's own words differ (bash: `command not found`, `cd: x: No such
+    # file or directory`; dash: `not found`, `can't cd`), so these commands print
+    # the bash text themselves to stay the same on every runner.
+    NOT_STARTED = (
+        ("exit 127", "sh -c 'exit 127'"),
+        ("exit 126", "sh -c 'exit 126'"),
+        (
+            "command not found, exit 0",
+            py_cmd(
+                "import sys; sys.stderr.write('sh: nosuchcmd-xyz: command not found' + chr(10))"
+            ),
+        ),
+        (
+            "cd failed",
+            py_cmd(
+                "import sys; sys.stderr.write('sh: line 1: cd: missing-dir: No such file or "
+                "directory' + chr(10)); sys.exit(1)"
+            ),
+        ),
+    )
+
+    def test_CLI_WORKFLOW_AC04_not_started_never_matches(self) -> None:
+        # CLI-WORKFLOW-AC04 (D0051 A10): red, green and verify runs of a command
+        # that could not start are recorded with `matched` false and exit 1.
+        root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
+        for label, command in self.NOT_STARTED:
+            for phase in ("red", "green", "verify"):
+                with self.subTest(command=label, phase=phase):
+                    code, payload = self.cli(
+                        root, "testrun", SPEC, "--phase", phase, "--cmd", command
+                    )
+                    self.assertEqual(code, 1, payload)
+                    self.assertIs(payload["run"]["matched"], False)
+
+    def test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches(self) -> None:
+        # CLI-WORKFLOW-AC04 (D0051 A10): the commands named in task 4.2, run by
+        # the real shell. Checked where the shell prints the AC's words (bash,
+        # the macOS `sh`); dash prints other text that the AC does not name.
+        root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
+        words = ("command not found", "No such file or directory")
+        checked = 0
+        for command in ("nosuchcmd-xyz; true", "cd missing-dir && true"):
+            for phase in ("red", "green", "verify"):
+                _code, payload = self.cli(root, "testrun", SPEC, "--phase", phase, "--cmd", command)
+                if not any(w in payload["run"]["output_tail"] for w in words):
+                    continue
+                checked += 1
+                with self.subTest(command=command, phase=phase):
+                    self.assertIs(payload["run"]["matched"], False, payload)
+        if not checked:
+            self.skipTest("this shell does not print bash's not-started messages")
+
+    def test_CLI_WORKFLOW_AC04_normal_runs_still_match(self) -> None:
+        # CLI-WORKFLOW-AC04 (D0051 A10): an ordinary failing red run and a
+        # passing green run still match.
+        root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
+        code, payload = self.cli(
+            root, "testrun", SPEC, "--phase", "red", "--cmd", py_cmd("import sys; sys.exit(1)")
+        )
+        self.assertEqual(code, 0, payload)
+        self.assertIs(payload["run"]["matched"], True)
+        code, payload = self.cli(
+            root, "testrun", SPEC, "--phase", "green", "--cmd", py_cmd("print('3 passed')")
+        )
+        self.assertEqual(code, 0, payload)
+        self.assertIs(payload["run"]["matched"], True)
+
+    def test_CLI_WORKFLOW_AC04_not_started_helper(self) -> None:
+        # CLI-WORKFLOW-AC04 (D0051 A10): `not_started(exit_code, output)`.
+        from specone import workflow
+
+        not_started = getattr(workflow, "not_started", None)
+        if not_started is None:
+            self.fail("specone.workflow.not_started is missing")
+        self.assertTrue(not_started(127, ""))
+        self.assertTrue(not_started(126, ""))
+        self.assertTrue(not_started(0, "bash: nosuchcmd-xyz: command not found\n"))
+        self.assertTrue(not_started(1, "sh: line 1: cd: missing-dir: No such file or directory\n"))
+        self.assertFalse(not_started(1, "FAILED (failures=1)\n"))
+        self.assertFalse(not_started(0, "OK\n"))
+
+    def test_CLI_WORKFLOW_AC04_not_started_dash_and_cmd_wording(self) -> None:
+        # CLI-WORKFLOW-AC04 (D0051 A10, review F1/F12): dash and Windows cmd
+        # print other words for a command that could not start; cmd exits 9009.
+        from specone import workflow
+
+        not_started = getattr(workflow, "not_started", None)
+        if not_started is None:
+            self.fail("specone.workflow.not_started is missing")
+        cases = (
+            (2, "sh: 1: nosuchcmd: not found\n"),
+            (2, "sh: 1: cd: can't cd to missing\n"),
+            (
+                1,
+                "'x' is not recognized as an internal or external command,\n"
+                "operable program or batch file.\n",
+            ),
+            (9009, ""),
+            # CLI-WORKFLOW-AC04 (review F12): cmd's words for a missing folder.
+            (1, "The system cannot find the path specified.\n"),
+        )
+        for exit_code, output in cases:
+            with self.subTest(exit_code=exit_code, output=output):
+                self.assertTrue(not_started(exit_code, output))
+        self.assertFalse(not_started(1, "FAILED (failures=1)\nAssertionError: 2 != 3\n"))
+        self.assertFalse(not_started(1, "E   AssertionError: value not found in list\n"))
 
 
 # --- CLI-WORKFLOW-AC05: red before green -------------------------------------
