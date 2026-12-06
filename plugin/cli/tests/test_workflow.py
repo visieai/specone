@@ -631,7 +631,7 @@ class LaneAC02Test(WorkflowCase):
                         root = self.branch_project(5, branch)
                         code, payload = self.cli(root, "lane", SPEC, "quick", *extra)
                         self.assertEqual(code, 0, payload)
-                        self.assertNotIn("exceeded", payload)
+                        self.assertEqual(payload["exceeded"], [])
                         self.assertEqual(read_state(root, SPEC)["lane"], "quick")
                 with self.subTest(branch=branch, extra="--estimated-files 4"):
                     root = self.branch_project(5, branch)
