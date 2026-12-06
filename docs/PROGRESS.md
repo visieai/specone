@@ -43,6 +43,9 @@ decision).
   are done and released in v0.10.0 (PR #34); CLI-WORKFLOW's verify ran on a
   clean tree. Next: A5, A1, A4, A7, A8, B1,
   A11, each its own spec with owner AC approval.
+- **Stable channel (D0053, 2026-12-07):** the `stable` branch points at
+  v0.10.0's `dist` build; `docs/contract.md` lists stable and beta parts.
+  Promote a later release by moving `stable` to its `dist` commit.
 - **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-1.0-plan.md`
   (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario
   release eval set at 2 runs, non-Claude tools labeled unverified).

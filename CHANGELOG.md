@@ -10,6 +10,13 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Docs
+
+- **Stable channel and maturity levels (D0053):** a `stable` branch points
+  at the last release promoted as stable (v0.10.0); install `#stable` /
+  `@stable`. `docs/contract.md` marks each part stable or beta: the core
+  formats, CLI JSON, config keys and user commands are stable since v0.10.0.
+
 ## [0.10.0] - 2026-12-07
 
 Proof integrity, part 1 (D0051): five ways a spec could reach done without

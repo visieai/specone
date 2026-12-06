@@ -25,6 +25,9 @@ pipx install "git+https://github.com/visieai/specone.git@v0.10.0#subdirectory=pl
   branch moves only when a release is published, so
   `uv tool upgrade specone` (or `pipx upgrade specone`) brings the newest
   release, never unreleased work.
+- The stable channel: install `@stable` instead. It points at the last
+  release promoted as stable (now v0.10.0) and moves only on promotion
+  ([release channels](contract.md#release-channels-d0053)).
 - Uninstall: `uv tool uninstall specone` (or `pipx uninstall specone`).
 
 Then, in your project: `/specone:spec <idea>` with the Claude Code plugin
@@ -64,7 +67,9 @@ Then run `/plugin`, open **Marketplaces**, select `specone` and turn on
 auto-update. Claude Code keeps auto-update off for marketplaces other than
 the official ones, and a marketplace cannot turn it on by itself. Without
 auto-update, `claude plugin update specone@specone` updates by hand. A tag
-such as `#v0.10.0` stays on that release. Uninstall: `claude plugin marketplace remove
+such as `#v0.10.0` stays on that release. For the stable channel, add the
+marketplace from `#stable` instead of `#dist`: it moves only when a release
+is promoted as stable ([release channels](contract.md#release-channels-d0053)). Uninstall: `claude plugin marketplace remove
 specone` (it also removes the plugin).
 
 The plugin brings its own copy of the CLI, so it works without the uv or

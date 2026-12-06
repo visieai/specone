@@ -61,7 +61,9 @@ project's knowledge notes and finishes.
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
-  tag, and turn on plugin auto-update.
+  tag, and turn on plugin auto-update. **Stable channel:** use `#stable`
+  (or `@stable`), which moves only when a release is promoted as stable
+  (now v0.10.0; [channels and what is stable](docs/contract.md)).
 - **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
   template; `specone validate <ID>` checks it.
 - **Upgrading?** Update the plugin (or reinstall the CLI with the new tag),
