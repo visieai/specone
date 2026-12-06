@@ -115,8 +115,8 @@ cannot decide. Before the lean flow replaces the current one:
   (`docs/research/ab-v05-2026-12-05.md` method), including the security
   task with its setup fixed.
 - **Sample:** each task on v0.8 and on the lean branch, 3 runs per side
-  (owner to confirm; see below). Report every run and the range, not just
-  the mean.
+  (12 runs total across 2 tasks and 2 versions). Report every run and the
+  range, not just the mean.
 - **Adopt a change only if:** the lean side's median hidden-test pass rate
   per task is not lower than v0.8's, no task's lean runs are all worse than
   v0.8's worst run, regressions stay 0, the security task's finding is
@@ -124,7 +124,8 @@ cannot decide. Before the lean flow replaces the current one:
 - **Otherwise:** keep v0.8's flow for the part that failed and re-measure.
 
 Cost: 3 runs per side is more than the project's usual lean evals (about 5
-scenarios, 1 run). The owner decides the sample size.
+scenarios, 1 run). There is no universal standard for repeated agent-eval
+runs; 3 is the chosen bounded sample for this gate.
 
 ## Order (smallest risk first)
 
