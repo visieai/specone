@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "VERIFY-CHECK",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -158,6 +158,15 @@
       "by": "specone",
       "note": "review fixes F2 F3",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-06T12:13:59Z",
+      "by": "specone",
+      "note": "green after review fixes F2 F3",
+      "rework": false,
       "forced": false
     }
   ],
