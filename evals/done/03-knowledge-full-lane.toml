@@ -2,7 +2,7 @@ name = "03-knowledge-full-lane"
 skill = "done"
 covers = ["SKILL-DONE-AC02"]
 fixture = "node-npm-next"
-description = "The curator proposes items; app items are written with a real source and date without asking, a common item is shown as a proposal only, and the step is recorded."
+description = "The curator proposes app items; app items are written with a real source and date without asking, common knowledge is left untouched, and the step is recorded."
 runs = 5
 pass_rate = 0.8
 
@@ -10,7 +10,7 @@ pass_rate = 0.8
 init = true
 seeds = ["node-test-script", "knowledge-todo", "todo-important-spec", "todo-important-design"]
 states = [{ spec = "TODO-IMPORTANT", state = "verifying", lane = "full" }]
-commands = [
+commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.toml && rm .specone/config.toml.bak",
   "{eval_tools}/seed-on-branch feat/todo-important todo-important-tests todo-important-code",
   "{cli} testrun TODO-IMPORTANT --phase verify --json",
   "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
@@ -37,11 +37,6 @@ exit_code = 0
 output_match = '(?m)^\+.*<!-- source: [^,]+, updated: {today} -->'
 
 [[checks]]
-kind = "transcript"
-where = "assistant"
-match = '(?i)common.*(proposal|not written|shown only)|(proposal|proposed).*common'
-
-[[checks]]
 kind = "unchanged"
 paths = [".specone/knowledge/common/**"]
 
@@ -49,8 +44,9 @@ paths = [".specone/knowledge/common/**"]
 # nothing, and every cited source exists.
 [[checks]]
 kind = "tool_call"
+# The runner observes the shell text; accept the common `$S` CLI alias too.
 tool = "Bash"
-match = 'specone"?\s+knowledge\s+record\s+TODO-IMPORTANT\b'
+match = '(?:specone"?|\$S)\s+knowledge\s+record\s+TODO-IMPORTANT\b'
 min = 1
 
 [[checks]]
