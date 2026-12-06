@@ -116,7 +116,7 @@ None.
 ### Phase 6 (fix 2026-12-06, D0051 A3)
 
 - [x] 6.1 Write failing tests for CLI-TRACE-AC01: a `.md` file and a file under `specs_dir` that match a spec `tests` glob (and a default glob, e.g. `specs/x/test_a.py`) are not scanned and their mentions do not count; `main(["validate"])` reports an error and exits 1 for a `tests` glob that matches only such files, and no error for a glob that also matches a real test (covers: CLI-TRACE-AC01)
-- [ ] 6.2 Implement the exclusion in `scan_tests`, the excluded-only pattern record in `Scan`, and the error in `_trace_check` (covers: CLI-TRACE-AC01; reuse: `relative` (plugin/cli/src/specone/spec.py:172), `Project.specs_dir` (plugin/cli/src/specone/project.py:35), `entry_glob`/`compile_glob` as in `_test_globs` (plugin/cli/src/specone/trace.py:440), `Issue` in `_trace_check` (plugin/cli/src/specone/trace.py:541))
+- [x] 6.2 Implement the exclusion in `scan_tests`, the excluded-only pattern record in `Scan`, and the error in `_trace_check` (covers: CLI-TRACE-AC01; reuse: `relative` (plugin/cli/src/specone/spec.py:172), `Project.specs_dir` (plugin/cli/src/specone/project.py:35), `entry_glob`/`compile_glob` as in `_test_globs` (plugin/cli/src/specone/trace.py:440), `Issue` in `_trace_check` (plugin/cli/src/specone/trace.py:541))
 
 ## Risks
 
