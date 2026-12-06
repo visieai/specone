@@ -123,15 +123,12 @@ scripts, and using specone without an AI tool.
 | Command | What it does |
 |---|---|
 | `specone status` | Show every spec and its next step |
-| `specone next` | Show the one next step |
-| `specone validate` | Check every spec |
-| `specone validate --require-tests` | Also fail when an acceptance criterion has no test (use in CI) |
+| `specone validate --require-tests` | Check every spec, and fail when an acceptance criterion has no test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
-| `specone init` | Set up specone in a project without the plugin |
 | `specone approve <ID> --by <name>` | Approve a spec's ACs yourself, for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) |
 
-`specone --help` lists the user commands first; the others are used by the
-skills.
+`specone --help` lists every command, the ones you use first (`init`,
+`next`, `validate` and more); the others are used by the skills.
 
 ## Supported AI tools
 
