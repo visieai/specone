@@ -1,7 +1,7 @@
 # A leaner build flow with the same proof (from the SKILL-TICKET proof)
 
-**Status: proposed 2026-12-06, revised the same day after review; waits for
-the owner (D0034).** Keeps idea -> spec -> approve ACs -> plan -> failing
+**Status: accepted 2026-12-06 (D0050), revised the same day after review;
+built item by item, each through its own approved spec.** Keeps idea -> spec -> approve ACs -> plan -> failing
 tests -> code -> review -> verify -> done as recorded checkpoints and
 changes the work between them. Complements `2026-12-06-simpler-specone.md`
 (docs and concepts) and `2026-12-06-self-build-friction.md` (CLI bugs).
