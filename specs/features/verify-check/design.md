@@ -36,13 +36,13 @@ None.
 ## Tasks
 
 ### Phase 1: context
-- [ ] 1.1 Write failing tests for `app.check`: set, missing, blank, non-string -> null; other fields unchanged; schema-valid (test_context.py) (covers: VERIFY-CHECK-AC01)
+- [x] 1.1 Write failing tests for `app.check`: set, missing, blank, non-string -> null; other fields unchanged; schema-valid (test_context.py) (covers: VERIFY-CHECK-AC01)
 - [ ] 1.2 Add `app_check` in workflow.py and `"check"` in `_app_entry`; update context-1 schema and cli-json.md (covers: VERIFY-CHECK-AC01; reuse: `app_for` (plugin/cli/src/specone/workflow.py:381), `_app_entry` (plugin/cli/src/specone/context.py:323))
 
 ### Phase 2: done guard
-- [ ] 2.1 Write failing tests in test_workflow.py: with `check`, done is refused naming `check` without a passing check run at HEAD; refused when the last check run or the last spec-`test` run failed; app test/lint/typecheck runs are not needed and other runs are ignored; without `check`, behavior is as before (covers: VERIFY-CHECK-AC03)
+- [x] 2.1 Write failing tests in test_workflow.py: with `check`, done is refused naming `check` without a passing check run at HEAD; refused when the last check run or the last spec-`test` run failed; app test/lint/typecheck runs are not needed and other runs are ignored; without `check`, behavior is as before (covers: VERIFY-CHECK-AC03)
 - [ ] 2.2 Add the check branch in `verify_problems` and the done hint; update cli-json.md; set `check = "make check"` for `cli` and `action` in .specone/config.toml (covers: VERIFY-CHECK-AC03; reuse: `configured_tests`/`spec_test` (plugin/cli/src/specone/workflow.py:420, :407), `unchanged_since` + `_done_guard` (plugin/cli/src/specone/workflow.py:560, :746), `mask_secret_values` (plugin/cli/src/specone/secrets.py:103))
 
 ### Phase 3: verify skill
-- [ ] 3.1 Write failing tests in test_skill_verify.py: with `app.check`, one `testrun --phase verify --cmd "<check>"`, plus spec `test` when set, plus `validate --require-tests`; no other check, no `skipped`; failure loop names `check` or `test`; portable copy equals source (covers: VERIFY-CHECK-AC02)
+- [x] 3.1 Write failing tests in test_skill_verify.py: with `app.check`, one `testrun --phase verify --cmd "<check>"`, plus spec `test` when set, plus `validate --require-tests`; no other check, no `skipped`; failure loop names `check` or `test`; portable copy equals source (covers: VERIFY-CHECK-AC02)
 - [ ] 3.2 Edit plugin/skills/verify/SKILL.md (check branch; `check` must include the tests; 900 s timeout -> `timed_out` fails); run `make skills` (covers: VERIFY-CHECK-AC02; reuse: existing Steps 1-2 and "When a check fails" (plugin/skills/verify/SKILL.md:73, :151))

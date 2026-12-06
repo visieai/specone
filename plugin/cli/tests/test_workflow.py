@@ -848,6 +848,174 @@ class GuardsAC03Test(WorkflowCase):
         self.refusal(payload, "done_validate")
 
 
+# --- VERIFY-CHECK-AC03: done needs the check at the current commit -----------
+
+CHECK_CONFIG = (
+    '[[apps]]\nname = "app"\npath = "."\ntest = "python -m unittest"\n'
+    'lint = "ruff check ."\ntypecheck = "mypy ."\ncheck = "make check"\n'
+)
+
+
+def verify_run(command: str, *, passed: bool = True) -> dict[str, Any]:
+    """Builds one verify run of a command since entering `verifying`.
+
+    Args:
+        command: The recorded command.
+        passed: Whether it exited 0.
+
+    Returns:
+        A run dict as in the state file contract.
+    """
+    return {
+        **run("verify", matched=passed, move_index=len(path_to("verifying"))),
+        "command": command,
+    }
+
+
+class VerifyCheckDoneAC03Test(WorkflowCase):
+    """VERIFY-CHECK-AC03: with `check` set, done needs a passing check run at HEAD."""
+
+    move = GuardsAC03Test.move
+    refusal = GuardsAC03Test.refusal
+    ready_for_done = GuardsAC03Test.ready_for_done
+
+    def check_project(self, *, spec: str | None = None, config: str = CHECK_CONFIG) -> Path:
+        """Writes DEMO with every AC tested, in an app that sets `check`.
+
+        Args:
+            spec: The `spec.md` text; the default two-AC spec when None.
+            config: The `.specone/config.toml` text.
+
+        Returns:
+            The project root.
+        """
+        return self.project(
+            spec=spec, config=config, extra={"tests/test_demo.py": f"# covers {AC1} and {AC2}\n"}
+        )
+
+    def set_runs(self, root: Path, runs: list[dict[str, Any]]) -> None:
+        """Replaces DEMO's recorded runs.
+
+        Args:
+            root: The project root.
+            runs: The new runs.
+        """
+        state = read_state(root, SPEC)
+        state["runs"] = runs
+        state_file(root, SPEC).write_text(json.dumps(state), encoding="utf-8")
+
+    def test_VERIFY_CHECK_AC03_done_needs_a_passing_check_run(self) -> None:
+        # VERIFY-CHECK-AC03: without a verify run of `check`, done is refused with
+        # the forceable `done_verify_missing`, naming `check`; a passing app test
+        # run does not stand in for it.
+        root = self.check_project()
+        self.ready_for_done(root)  # one passing verify run of the app test only
+        for runs in ([], [verify_run("python -m unittest")]):
+            with self.subTest(runs=runs):
+                self.set_runs(root, runs)
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 1, payload)
+                refusal = self.refusal(payload, "done_verify_missing")
+                self.assertIn("`check`", refusal["message"])
+                self.assertIn("`make check`", refusal["message"])
+                self.assertTrue(refusal["forceable"])
+
+    def test_VERIFY_CHECK_AC03_app_test_lint_typecheck_runs_not_needed(self) -> None:
+        # VERIFY-CHECK-AC03: one passing verify run of `check` is enough; no app
+        # test, lint or typecheck verify run is needed.
+        root = self.check_project()
+        self.ready_for_done(root)
+        self.set_runs(root, [verify_run("make check")])
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(read_state(root, SPEC)["state"], "done")
+
+    def test_VERIFY_CHECK_AC03_last_check_run_must_pass(self) -> None:
+        # VERIFY-CHECK-AC03: the last verify run of `check` must have passed.
+        root = self.check_project()
+        self.ready_for_done(root)
+        self.set_runs(root, [verify_run("make check"), verify_run("make check", passed=False)])
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 1, payload)
+        message = self.refusal(payload, "done_verify_missing")["message"]
+        self.assertIn("`make check`", message)
+        self.assertIn("failed", message)
+        self.set_runs(root, [verify_run("make check", passed=False), verify_run("make check")])
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 0, payload)
+
+    def test_VERIFY_CHECK_AC03_last_spec_test_run_must_pass(self) -> None:
+        # VERIFY-CHECK-AC03: when the spec sets its own `test`, its last verify
+        # run must have passed too.
+        root = self.check_project(spec=with_test(spec_md(SPEC), "pytest -q"))
+        self.ready_for_done(root)
+        check_ok = verify_run("make check")
+        self.set_runs(root, [check_ok, verify_run("pytest -q", passed=False)])
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 1, payload)
+        message = self.refusal(payload, "done_verify_missing")["message"]
+        self.assertIn("`pytest -q`", message)
+        self.assertIn("failed", message)
+        self.set_runs(
+            root, [check_ok, verify_run("pytest -q", passed=False), verify_run("pytest -q")]
+        )
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 0, payload)
+
+    def test_VERIFY_CHECK_AC03_other_verify_runs_are_ignored(self) -> None:
+        # VERIFY-CHECK-AC03: failed verify runs of the app test, lint, typecheck or
+        # any other command since entering verifying do not block done.
+        root = self.check_project()
+        self.ready_for_done(root)
+        self.set_runs(
+            root,
+            [
+                verify_run("make check"),
+                verify_run("python -m unittest", passed=False),
+                verify_run("ruff check .", passed=False),
+                verify_run("mypy .", passed=False),
+                verify_run("true", passed=False),
+            ],
+        )
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 0, payload)
+
+    def test_VERIFY_CHECK_AC03_check_run_must_be_at_head(self) -> None:
+        # VERIFY-CHECK-AC03: the at-HEAD rule of CLI-WORKFLOW-AC03 applies to the
+        # check run: one before a later code commit does not count.
+        from tests.git_support import git, git_env
+
+        root = self.check_project()
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            git(root, "init", "-q")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "one")
+            first = git(root, "rev-parse", "HEAD").strip()
+            (root / "src.py").write_text("x = 1\n", encoding="utf-8")
+            git(root, "add", "src.py")
+            git(root, "commit", "-q", "-m", "two")
+            head = git(root, "rev-parse", "HEAD").strip()
+            self.ready_for_done(root)
+            self.set_runs(root, [{**verify_run("make check"), "commit": first, "dirty": False}])
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            message = self.refusal(payload, "done_verify_missing")["message"]
+            self.assertIn("`make check`", message)
+            self.assertIn("HEAD", message)
+            self.set_runs(root, [{**verify_run("make check"), "commit": head, "dirty": False}])
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 0, payload)
+
+    def test_VERIFY_CHECK_AC03_blank_check_keeps_the_old_rule(self) -> None:
+        # VERIFY-CHECK-AC03 (with AC01): a blank `check` counts as not set; the
+        # configured test run is what done needs, as before.
+        config = '[[apps]]\nname = "app"\npath = "."\ntest = "python -m unittest"\ncheck = "  "\n'
+        root = self.check_project(config=config)
+        self.ready_for_done(root)  # one passing verify run of the app test
+        code, payload = self.move(root, SPEC, "done")
+        self.assertEqual(code, 0, payload)
+
+
 # --- CLI-WORKFLOW-AC04: record a test run ------------------------------------
 
 

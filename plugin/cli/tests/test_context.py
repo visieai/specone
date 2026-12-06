@@ -242,6 +242,7 @@ class ContextBundleTest(ContextCase):
                 "test": "pytest -q",
                 "lint": "ruff check .",
                 "typecheck": None,
+                "check": None,  # VERIFY-CHECK-AC01: an unset `check` is null
             },
         )
 
@@ -326,6 +327,83 @@ class ContextBundleTest(ContextCase):
                 code, payload = self.cli(root, *args)
                 self.assertEqual(code, 0, payload)
         self.assertEqual(self.snapshot(root), before)
+
+
+# --- VERIFY-CHECK-AC01: the app's check command ------------------------------
+
+
+class AppCheckTest(ContextCase):
+    """VERIFY-CHECK-AC01: `app.check` is the app's check command, or null."""
+
+    def check_project(self, web_check: str) -> Path:
+        """Writes apps `api` (check set) and `web`, with specs DEMO (api) and WEB (web).
+
+        Args:
+            web_check: The raw `check` line of app `web`, or "" to leave it out.
+
+        Returns:
+            The project root.
+        """
+        config = (
+            '[[apps]]\nname = "api"\npath = "services/api"\ntest = "pytest -q"\n'
+            'lint = "ruff check ."\ncheck = "make check"\n\n'
+            f'[[apps]]\nname = "web"\npath = "web"\ntest = "npm test"\n{web_check}'
+        )
+        return make_project(
+            self.tmp(),
+            {
+                ".specone/config.toml": config,
+                spec_rel(SPEC): spec_md(SPEC, app="api"),
+                spec_rel("WEB"): spec_md("WEB", app="web"),
+            },
+        )
+
+    def test_VERIFY_CHECK_AC01_check_set_is_in_app(self) -> None:
+        # VERIFY-CHECK-AC01: the spec's app sets `check`: `app.check` is the
+        # command; the other app fields are unchanged; schema-valid.
+        root = self.check_project("")
+        code, payload = self.cli(root, "context", SPEC)
+        self.assertEqual(code, 0, payload)
+        self.assert_schema(payload, "context-1")
+        self.assertEqual(
+            payload["app"],
+            {
+                "name": "api",
+                "path": "services/api",
+                "test": "pytest -q",
+                "lint": "ruff check .",
+                "typecheck": None,
+                "check": "make check",
+            },
+        )
+
+    def test_VERIFY_CHECK_AC01_missing_blank_or_non_string_check_is_null(self) -> None:
+        # VERIFY-CHECK-AC01: `check` missing, blank or not a string: `check: null`
+        # (counts as not set); the other app fields are unchanged; schema-valid.
+        for label, line in (
+            ("missing", ""),
+            ("empty", 'check = ""\n'),
+            ("blank", 'check = "   "\n'),
+            ("number", "check = 5\n"),
+            ("list", 'check = ["make", "check"]\n'),
+            ("bool", "check = true\n"),
+        ):
+            with self.subTest(check=label):
+                root = self.check_project(line)
+                code, payload = self.cli(root, "context", "WEB")
+                self.assertEqual(code, 0, payload)
+                self.assert_schema(payload, "context-1")
+                self.assertEqual(
+                    payload["app"],
+                    {
+                        "name": "web",
+                        "path": "web",
+                        "test": "npm test",
+                        "lint": None,
+                        "typecheck": None,
+                        "check": None,
+                    },
+                )
 
 
 # --- CLI-CONTEXT-AC02: next step for one spec --------------------------------

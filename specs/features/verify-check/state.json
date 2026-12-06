@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "VERIFY-CHECK",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -19,7 +19,38 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "cd plugin/cli && PYTHONPATH=src python3 -m unittest tests.test_context tests.test_workflow tests.test_skill_verify -q",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c3fc8a012a79edc0ddc06bc2097536589418a3a8",
+      "dirty": true,
+      "duration_s": 0.006,
+      "started_at": "2026-12-06T11:44:57Z",
+      "output_tail": "/bin/sh: line 0: cd: plugin/cli: No such file or directory\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_context tests.test_workflow tests.test_skill_verify -q",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c3fc8a012a79edc0ddc06bc2097536589418a3a8",
+      "dirty": true,
+      "duration_s": 15.052,
+      "started_at": "2026-12-06T11:45:05Z",
+      "output_tail": "ere is no mismatch: the spec stays in `verifying`, ready for the done step. Report one line per check: `pass` or `skipped` (with the missing key), then any `forced_move` warnings. ## When a check fails 1. **Print** each failed check from its recorded run (the `specone testrun` JSON): `command`, `exit_code` and the last lines of `output_tail`. Never run a command again to get its output. 2. **Round count.** Read `verify_rounds` from `specone state get <ID> --json`; never count rounds yourself. The CLI counts the `verifying -> implementing` moves whose note starts `verify failed:`, after the last move into `approved` and after the latest verify question recorded with `specone metrics add ... --step verify` (the user\\'s last decision). Spec sync questions are not rounds, and other moves (review, forced fixes) do not reset the count. 3. **Move:** `specone state set <ID> implementing --by specone --note \"verify failed: <check>[, <check>]\" --json` (rework; `<check>` is `test`, `lint`, `typecheck` or `validate`). This move is counted too. 4. **At 3** (3 failed rounds: `verify_rounds` read again after the move in step 3), **stop** and ask, recording the question with `specone metrics add <ID> --question - --step verify --json` (stdin: <text>) (this resets the count): \"Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel? Suggested: <one, with a reason>\". - keep fixing: go on with step 5; - change the AC: hand over to `specone-spec <ID>` (back to `spec_review`); - cancel: `specone state set <ID> cancelled --by specone --json`. 5. **Fix** in the implement step\\'s \"Fix mode\", with the failed checks: - A fix that changes behavior (a failing test, a wrong result): first a test that fails without the fix, then the fix; red and green runs are recorded as usual, and the implement step makes its normal move. - A fix that changes no behavior (lint, typecheck): change the code, run `specone testrun <ID> --phase green --json` with no `--cmd` (the configured test; a green run counts only with the red run\\'s command or the configured test), then `specone state set <ID> <next> --by specone --force --note \"verify fix <check>, no behavior change\" --json`. `<next>` is `reviewing` in the full lane and `verifying` in the quick lane (the CLI allows no other move out of `implementing`). `<check>` is one word: `lint` or `typecheck`. Use `--force` only here. - If that green run fails, the fix changed behavior: go the behavior-fix way. 6. **Again.** When the spec is back in `verifying`, run this step again from step 1. In the full lane it reaches `verifying` through the review step, which `specone-spec` runs. ## Blocked and handoff Verify runs one helper agent, the sync reviewer; a `blocked` or `handoff` result gets one fresh agent. Fixes go to the implement step, which handles its own `blocked` and `handoff` results. If the user cannot answer now, run `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop. ## Without subagents or hooks Run the three checks one after the other, and do the spec sync yourself by the sync mode of `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md` (in other tools, `references/reviewer-spec-compliance.md` in this skill\\'s folder). Everything else is the same. ## Finish When `specone-spec` runs this step, return to it only: `{\"step\": \"verify\", \"status\": \"ok\" | \"failed\" | \"blocked\" | \"stopped\", \"summary\": \"<= 300 words\", \"next\": \"done\" | \"implement\" | \"spec\"}`. `ok` with `done` when everything passed; `failed` with `implement` after a failed round or a \"change the code\" answer; `stopped` with `spec` after \"change the spec\" or \"change the AC\" (the spec stays in `verifying`; `specone-spec` reopens it); `stopped` when no test command is configured or the user cancelled. When run alone, run `specone next --json`, end with exactly that one next step, and offer to run it.'\n\n----------------------------------------------------------------------\nRan 184 tests in 14.921s\n\nFAILED (failures=26)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -54,6 +85,15 @@
       "at": "2026-12-06T11:40:34Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-06T11:40:44Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
