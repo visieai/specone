@@ -6,6 +6,7 @@ imported inside the tests, so the Phase 0 tests keep running on their own.
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import io
 import json
@@ -270,6 +271,26 @@ class CliCoreAC02Test(unittest.TestCase):
         self.assertIn("getting started", out)
         # Owner plan 2026-12-02 (PROGRESS section B.2): start with `/specone:spec`.
         self.assertIn("/specone:spec <idea>", " ".join(out.split()))
+
+    def test_CLI_CORE_AC05_spec_id_placeholder_is_upper_case(self) -> None:
+        # CLI-CORE-AC05 (v0.8 command review): every command's help shows the
+        # spec ID placeholder as `ID`, the standard upper-case form.
+        from specone.cli import build_parser
+
+        def commands(
+            parser: argparse.ArgumentParser, prefix: str
+        ) -> Iterator[tuple[str, argparse.ArgumentParser]]:
+            for action in parser._actions:
+                if isinstance(action, argparse._SubParsersAction):
+                    for name, sub in action.choices.items():
+                        label = f"{prefix} {name}".strip()
+                        yield label, sub
+                        yield from commands(sub, label)
+
+        for label, cmd in commands(build_parser(), ""):
+            with self.subTest(command=label):
+                usage = cmd.format_usage()
+                self.assertNotRegex(usage, r"(?<![\w-])\[?id\]?(?![\w-])")
 
     def test_CLI_CORE_AC05_help_groups_commands(self) -> None:
         # CLI-CORE-AC05 (owner plan B4): "you use" first, then "used by the skills".

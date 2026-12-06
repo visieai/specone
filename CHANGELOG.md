@@ -10,6 +10,11 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed
+
+- `--help` shows the spec ID placeholder as `ID` in every command (was
+  `id` in some), the standard upper-case form (CLI-CORE-AC05).
+
 ## [0.8.0] - 2026-12-06
 
 Polish and cheaper proof: standard branch names, smaller prompts, free

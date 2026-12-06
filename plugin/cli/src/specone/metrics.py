@@ -213,7 +213,7 @@ def register(subparsers: Subparsers) -> None:
     parser = add_command(subparsers, "metrics", "add metrics entries or record the summary")
     actions = parser.add_subparsers(dest="metrics_action", metavar="<action>", required=True)
     add = actions.add_parser("add", parents=[global_flags()], help="add one entry")
-    add.add_argument("id", help="spec ID or folder name")
+    add.add_argument("id", metavar="ID", help="spec ID or folder name")
     kind = add.add_mutually_exclusive_group(required=True)
     kind.add_argument("--question", help="a question asked (`-` reads stdin)")
     kind.add_argument(
@@ -224,7 +224,7 @@ def register(subparsers: Subparsers) -> None:
     record = actions.add_parser(
         "record", parents=[global_flags()], help="compute and store the summary"
     )
-    record.add_argument("id", help="spec ID or folder name")
+    record.add_argument("id", metavar="ID", help="spec ID or folder name")
     parser.set_defaults(run=run)
 
 
