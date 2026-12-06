@@ -533,8 +533,8 @@ class LaneAC02Test(WorkflowCase):
 # --- CLI-WORKFLOW-AC03: plan and done guards ---------------------------------
 
 
-class GuardsAC03Test(WorkflowCase):
-    """CLI-WORKFLOW-AC03: the plan guard and the done guard."""
+class GuardHelpers(WorkflowCase):
+    """Helpers for the done and plan guard tests; holds no tests itself."""
 
     def move(self, root: Path, *args: str) -> tuple[int, dict[str, Any]]:
         """Runs `specone state set` with JSON output.
@@ -561,6 +561,41 @@ class GuardsAC03Test(WorkflowCase):
         found = [r for r in payload["refusals"] if r["code"] == code]
         self.assertEqual(len(found), 1, payload)
         return dict(found[0])
+
+    def ready_for_done(
+        self, root: Path, lenses: tuple[str, ...] = ("spec-compliance", "security"), **fields: Any
+    ) -> None:
+        """Writes DEMO in verifying with a passing verify run and a recorded review.
+
+        Args:
+            root: The project root.
+            lenses: The review lenses recorded at HEAD.
+            **fields: More state fields.
+        """
+        history = path_to("verifying")
+        runs = [run("verify", matched=True, move_index=len(history))]
+        # CLI-KNOWLEDGE-AC03: the knowledge step is recorded too.
+        knowledge = {
+            "at": "2026-12-01T11:00:00Z",
+            "by": "specone",
+            "summary": None,
+            "nothing_new": True,
+            "reason": "test",
+            "move_index": len(history),
+        }
+        fields.setdefault("knowledge", knowledge)
+        write_state(root, SPEC, state="verifying", history=history, runs=runs, **fields)
+        source = root / "review-input.json"
+        source.write_text("[]", encoding="utf-8")
+        for lens in lenses:
+            code, payload = self.cli(
+                root, "findings", "add", SPEC, "--lens", lens, "--input", str(source)
+            )
+            self.assertEqual(code, 0, payload)
+
+
+class GuardsAC03Test(GuardHelpers):
+    """CLI-WORKFLOW-AC03: the plan guard and the done guard."""
 
     def test_CLI_WORKFLOW_AC03_plan_guard_without_design(self) -> None:
         # CLI-WORKFLOW-AC03: full lane approved -> planned needs design.md.
@@ -636,37 +671,6 @@ class GuardsAC03Test(WorkflowCase):
         self.assertTrue(refusal["forceable"])
         self.assertIn("untested_ac", refusal["message"])
         self.assertEqual(path.read_bytes(), before)
-
-    def ready_for_done(
-        self, root: Path, lenses: tuple[str, ...] = ("spec-compliance", "security"), **fields: Any
-    ) -> None:
-        """Writes DEMO in verifying with a passing verify run and a recorded review.
-
-        Args:
-            root: The project root.
-            lenses: The review lenses recorded at HEAD.
-            **fields: More state fields.
-        """
-        history = path_to("verifying")
-        runs = [run("verify", matched=True, move_index=len(history))]
-        # CLI-KNOWLEDGE-AC03: the knowledge step is recorded too.
-        knowledge = {
-            "at": "2026-12-01T11:00:00Z",
-            "by": "specone",
-            "summary": None,
-            "nothing_new": True,
-            "reason": "test",
-            "move_index": len(history),
-        }
-        fields.setdefault("knowledge", knowledge)
-        write_state(root, SPEC, state="verifying", history=history, runs=runs, **fields)
-        source = root / "review-input.json"
-        source.write_text("[]", encoding="utf-8")
-        for lens in lenses:
-            code, payload = self.cli(
-                root, "findings", "add", SPEC, "--lens", lens, "--input", str(source)
-            )
-            self.assertEqual(code, 0, payload)
 
     def test_CLI_WORKFLOW_AC03_done_guard_passes_when_all_tested(self) -> None:
         # CLI-WORKFLOW-AC03: every AC tested, a passing verify run since entering
@@ -872,12 +876,8 @@ def verify_run(command: str, *, passed: bool = True) -> dict[str, Any]:
     }
 
 
-class VerifyCheckDoneAC03Test(WorkflowCase):
+class VerifyCheckDoneAC03Test(GuardHelpers):
     """VERIFY-CHECK-AC03: with `check` set, done needs a passing check run at HEAD."""
-
-    move = GuardsAC03Test.move
-    refusal = GuardsAC03Test.refusal
-    ready_for_done = GuardsAC03Test.ready_for_done
 
     def check_project(self, *, spec: str | None = None, config: str = CHECK_CONFIG) -> Path:
         """Writes DEMO with every AC tested, in an app that sets `check`.

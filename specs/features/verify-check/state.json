@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "VERIFY-CHECK",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -94,6 +94,36 @@
       "output_tail": "----------------------------------------------------------------------\nRan 185 tests in 13.039s\n\nOK\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "4b4cc53047e72b414357165f7269f3edd925cade",
+      "dirty": false,
+      "duration_s": 2.043,
+      "started_at": "2026-12-06T12:14:49Z",
+      "output_tail": "e function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\ntests/test_workflow.py:940: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"refusal\" with type \"Callable[[GuardsAC03Test, Mapping[str, Any], str], dict[str, Any]]\"  [misc]\ntests/test_workflow.py:944: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\ntests/test_workflow.py:951: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"ready_for_done\" with type \"def ready_for_done(self: GuardsAC03Test, root: Path, lenses: tuple[str, ...] = ..., **fields: Any) -> None\"  [misc]\ntests/test_workflow.py:954: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\ntests/test_workflow.py:956: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"refusal\" with type \"Callable[[GuardsAC03Test, Mapping[str, Any], str], dict[str, Any]]\"  [misc]\ntests/test_workflow.py:962: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\ntests/test_workflow.py:970: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"ready_for_done\" with type \"def ready_for_done(self: GuardsAC03Test, root: Path, lenses: tuple[str, ...] = ..., **fields: Any) -> None\"  [misc]\ntests/test_workflow.py:972: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\ntests/test_workflow.py:974: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"refusal\" with type \"Callable[[GuardsAC03Test, Mapping[str, Any], str], dict[str, Any]]\"  [misc]\ntests/test_workflow.py:983: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"ready_for_done\" with type \"def ready_for_done(self: GuardsAC03Test, root: Path, lenses: tuple[str, ...] = ..., **fields: Any) -> None\"  [misc]\ntests/test_workflow.py:994: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\ntests/test_workflow.py:1012: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"ready_for_done\" with type \"def ready_for_done(self: GuardsAC03Test, root: Path, lenses: tuple[str, ...] = ..., **fields: Any) -> None\"  [misc]\ntests/test_workflow.py:1014: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\ntests/test_workflow.py:1016: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"refusal\" with type \"Callable[[GuardsAC03Test, Mapping[str, Any], str], dict[str, Any]]\"  [misc]\ntests/test_workflow.py:1020: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\ntests/test_workflow.py:1028: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"ready_for_done\" with type \"def ready_for_done(self: GuardsAC03Test, root: Path, lenses: tuple[str, ...] = ..., **fields: Any) -> None\"  [misc]\ntests/test_workflow.py:1029: error: Invalid self argument \"VerifyCheckDoneAC03Test\" to attribute function \"move\" with type \"def move(self: GuardsAC03Test, root: Path, *args: str) -> tuple[int, dict[str, Any]]\"  [misc]\nFound 24 errors in 1 file (checked 92 source files)\nmake: *** [typecheck] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_context tests.test_workflow tests.test_skill_verify -q",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4b4cc53047e72b414357165f7269f3edd925cade",
+      "dirty": true,
+      "duration_s": 12.98,
+      "started_at": "2026-12-06T12:16:36Z",
+      "output_tail": "----------------------------------------------------------------------\nRan 185 tests in 12.827s\n\nOK\n",
+      "move_index": 10,
+      "collection_error": false
     }
   ],
   "history": [
@@ -168,10 +198,28 @@
       "note": "green after review fixes F2 F3",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-06T12:14:41Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-06T12:15:13Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ef0092816bba2aaa95c5d7aba018c36c134903b4",
-    "at": "2026-12-06T12:06:35Z"
+    "commit": "4b4cc53047e72b414357165f7269f3edd925cade",
+    "at": "2026-12-06T12:14:40Z"
   }
 }
