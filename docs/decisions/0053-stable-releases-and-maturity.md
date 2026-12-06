@@ -1,10 +1,10 @@
-# 0053: A stable channel and maturity levels before 1.0
+# 0053: Stable releases and maturity levels before 1.0
 
 - Status: accepted
 - Date: 2026-12-07
 - Decided by: product owner ("want to stable release not actually mean
   separate version"; then "do those as stable, can do with v0.10")
-- Changes: `docs/contract.md` (adds maturity levels and release channels);
+- Changes: `docs/contract.md` (adds maturity levels and which version to install);
   extends D0048 (incremental releases) and D0052 (1.0 gates)
 
 ## Problem
@@ -13,13 +13,11 @@ but 1.0 is still some gates away (D0052). The version number alone says only
 "0.x, may change".
 
 ## Decision
-1. **Release channels.** Besides tags and `dist` (the newest release), a
-   `stable` branch points at the last release promoted as stable. It moves
-   only when a release passes the stable gate and the owner promotes it,
-   and it is always a `dist` build of a tagged release, never unreleased
-   work. v0.10.0 is the first stable release.
-2. **Stable gate:** CI green on the release, `make check` on a clean tree,
-   no open blocker or major finding, and the owner's promotion.
+1. **No extra channel (owner: "make simple").** Installs use a tag (one
+   release) or `dist` (the newest release). There is no `stable` branch.
+2. **"Stable" is a label:** a release is stable when CI is green on it,
+   `make check` passed on a clean tree and no blocker or major finding is
+   open. The docs name the latest stable release (now v0.10.0).
 3. **Maturity levels.** Each part is stable or beta (table in
    `docs/contract.md`). Stable parts keep the semver promise now: a breaking
    change needs a deprecation note in one minor release first. Beta parts
@@ -33,8 +31,7 @@ but 1.0 is still some gates away (D0052). The version number alone says only
 5. 1.0 stays a separate milestone (D0052): the whole product stable.
 
 ## Consequences
-- Promoting a release is one step: move `stable` to that release's `dist`
-  commit (`git push origin <dist-sha>:refs/heads/stable`), done by the
-  owner or on the owner's word.
-- The `stable` branch should be protected like `dist` (G10).
-- Docs name `#stable` / `@stable` next to `#dist` / `@dist`.
+- Each release updates one line: the latest stable release in the
+  README and `docs/contract.md`.
+- A `stable` branch was created briefly on 2026-12-07 and removed the same
+  day for simplicity.

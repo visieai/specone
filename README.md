@@ -61,9 +61,8 @@ project's knowledge notes and finishes.
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
-  tag, and turn on plugin auto-update. **Stable channel:** use `#stable`
-  (or `@stable`), which moves only when a release is promoted as stable
-  (now v0.10.0; [channels and what is stable](docs/contract.md)).
+  tag, and turn on plugin auto-update. The latest stable release is
+  v0.10.0 ([what is stable](docs/contract.md)).
 - **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
   template; `specone validate <ID>` checks it.
 - **Upgrading?** Update the plugin (or reinstall the CLI with the new tag),
@@ -199,12 +198,8 @@ specone is at 0.x: each improvement ships as soon as it is ready (D0048).
 A breaking change is listed in the [changelog](CHANGELOG.md) with the step
 to take, usually `specone init`. [What semver covers](docs/contract.md).
 
-1.0.0 comes when every 1.0 gate holds (D0052), including: the proof cannot be
-bypassed, CI is green on Linux, macOS and Windows, a release set of agent
-evaluations passes, one real feature is built with specone on a separate
-project, the review Action has run on a real pull request, and no high
-security finding is open. There is no date. The gates and their status:
-[docs/proposals/2026-12-06-release-1.0-plan.md](docs/proposals/2026-12-06-release-1.0-plan.md).
+The latest stable release is v0.10.0. Which parts are stable and which
+are still beta: [docs/contract.md](docs/contract.md).
 
 ## Learn more
 

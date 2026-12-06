@@ -1,12 +1,12 @@
 # What semver covers (the public contract)
 
 specone follows [Semantic Versioning](https://semver.org/) (D0011). This
-page lists what counts as the public contract. After 1.0, a breaking change
-to any item below needs a new major version. Before 1.0, a breaking change to a
-**beta** part ships in a minor release and is listed in the
-[changelog](../CHANGELOG.md) with what to do (D0048: no compatibility layers
-before 1.0); a **stable** part first gets a deprecation note for one minor
-release (see Maturity below, D0053).
+page lists what counts as the public contract, and how stable each part
+is. A **stable** part does not change in a breaking way without a
+deprecation note in one minor release first; a **beta** part may change in
+any minor release. Every breaking change is listed in the
+[changelog](../CHANGELOG.md) with what to do (D0048: no compatibility
+layers in 0.x).
 
 ## Covered
 
@@ -23,8 +23,8 @@ release (see Maturity below, D0053).
 
 ## Maturity: stable and beta (D0053)
 
-Even before 1.0, each part has a maturity level. A **stable** part keeps
-the semver promise now: it does not change in a breaking way without a
+Each part has a maturity level. A **stable** part keeps the semver
+promise: it does not change in a breaking way without a
 deprecation note in one minor release first, and the change is listed under
 **Changed** with the step to take. A **beta** part works and is supported,
 but may still change in any minor release.
@@ -44,22 +44,20 @@ but may still change in any minor release.
 | Spec Kit and Superpowers integration (`specone adopt`, host plans) | beta | |
 | Lean-flow behaviour (D0050: lanes, review rules, `specone pr` when built) | beta | |
 
-The proof itself is still being completed (D0051, 1.0 gate G1): the guards
+The proof itself is still being completed (D0051): the guards
 may get stricter in a minor release. Stricter guards are not a break of a
 stable part; they are listed under **Changed** with the step to take.
 
-## Release channels (D0053)
+## Which version to install (D0053)
 
-| Channel | What it points at | Install |
-|---|---|---|
-| `stable` | The last release promoted as stable (now v0.10.0). It moves only when a release passes the stable gate and the owner promotes it | `#stable` / `@stable` |
-| `dist` | The newest release, as soon as it is published | `#dist` / `@dist` |
-| a tag such as `v0.10.0` | Exactly that release | `#v0.10.0` / `@v0.10.0` |
+- **A tag** such as `#v0.10.0` / `@v0.10.0`: exactly that release. Use the
+  **latest stable release, now v0.10.0**.
+- **`#dist` / `@dist`:** always the newest release, as soon as it is
+  published (never unreleased work).
 
-**Stable gate:** CI green on the release, `make check` on a clean tree, no
-open blocker or major finding, and the owner's promotion. Promoting moves
-the `stable` branch to that release's `dist` build; it never contains
-unreleased work.
+A release is called stable when CI is green on it, `make check` passed on a
+clean tree, and no blocker or major finding is open. The latest stable
+release is named here, in the README and in the CHANGELOG.
 
 ## Not covered
 
