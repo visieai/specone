@@ -15,7 +15,10 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- **Next:** the 1.0 proof: build a small real feature in specone itself
+- **Next, in order:** (1) review and finalize the owner's Codex eval
+  results; (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
+  accepted: missing UI test runner found early, UI ACs as checkable
+  behaviour, clear JS load errors); (3) the 1.0 proof: build a small real feature in specone itself
   with specone (owner pick: an optional `ticket:` field shown in the change
   note and PR text), tracking time, tokens, AC coverage and friction.
 - Proposals waiting for the owner: `2026-12-06-simpler-specone.md` (lessons
