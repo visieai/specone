@@ -25,6 +25,7 @@ from typing import IO, Any, cast
 
 from specone import secrets
 from specone.approve import ac_hash
+from specone.branch import spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
 from specone.secrets import read_text_bounded
@@ -1204,6 +1205,9 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
 def _max_files_actual(project: Project, spec: Spec, estimated: int | None) -> int | None:
     """Returns the larger of the estimate and the branch's changed files (AC02).
 
+    The branch's files count only on the spec's own branch (AC09's names); on
+    any other branch they are not this spec's work.
+
     Args:
         project: The project.
         spec: The spec.
@@ -1212,7 +1216,9 @@ def _max_files_actual(project: Project, spec: Spec, estimated: int | None) -> in
     Returns:
         The count checked against `quick.max_files`, or None when neither is known.
     """
-    found = branch_files(project, spec)
+    found = None
+    if git(project.root, "branch", "--show-current") in spec_branches(cast(str, spec.id)):
+        found = branch_files(project, spec)
     counts = [n for n in (estimated, None if found is None else len(found)) if n is not None]
     return max(counts) if counts else None
 
