@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "CLI-TRACE",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-06T15:11:21Z",
+    "hash": "634e37c2cb56bdc1c4f37a28b7aa73072422f311ae77783f0acc7d1eefb8da72",
+    "ac_hashes": {
+      "CLI-TRACE-AC01": "cd3807169c6f7554dffdb8d6a34524db0621a9497bbeb0b97b816d7eb6665e74",
+      "CLI-TRACE-AC02": "e24263b5ee43e44149e4e7ec30fc127732bb297ef46d3e3a0792c2c94456835c",
+      "CLI-TRACE-AC03": "e19c77762f50fec076ca17784676f7744ae047b91ba363a79a2ef04934b0a500",
+      "CLI-TRACE-AC04": "042bcb5395217c982ee91b8d31f9e5edc87d5d8346b7d690d91e3cf1909b3750",
+      "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-06T15:10:36Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval (project review group A: A3)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-06T15:11:21Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

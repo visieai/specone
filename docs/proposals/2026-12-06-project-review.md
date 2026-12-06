@@ -1,6 +1,6 @@
 # Full project review after v0.9.0 (2026-12-06)
 
-**Status: proposed 2026-12-06; waits for the owner (D0034).** Source: four
+**Status: group A accepted 2026-12-06 (D0051); groups B to D wait for the owner (D0034).** Source: four
 read-only reviews of `feat/lean-flow` (CLI core; skills and agents; product
 and docs; CI, release, evals and the review Action), plus what the
 SKILL-TICKET and VERIFY-CHECK builds showed. The owner asked for a full

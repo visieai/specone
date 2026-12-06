@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "CLI-WORKFLOW",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-06T15:11:20Z",
+    "hash": "8be3e87e64c3b1caf4f4594a22f2d28215d5f7ad1a07f247d1c58c1174cf7e7a",
+    "ac_hashes": {
+      "CLI-WORKFLOW-AC01": "16d8fbccb86d13736ae87f4ea038a60d7fdc3d7df18c0229620cd3fa33967a60",
+      "CLI-WORKFLOW-AC02": "eaea60de5da067e9ba26318e113b884e51a48054e7fe67f58d903bc9fa4607a4",
+      "CLI-WORKFLOW-AC03": "2e8b78e94efa9cdf6997a6ebb0bc174346807d9f8741af09916966211304a069",
+      "CLI-WORKFLOW-AC04": "368f2e27c54d9ccefab6ccc04fd8a644d9f2110e747fc73cab37ecfcf5b337f9",
+      "CLI-WORKFLOW-AC05": "aba2d08288efdf336dcadc117afc93c5765cbef41deabf1de14dd874732aef2b",
+      "CLI-WORKFLOW-AC06": "5774f2afa3a7e3c8d881573b2659b84c80ddeef5a0a7a29972ce9c93c213f40d",
+      "CLI-WORKFLOW-AC07": "2ba9bca9668ec4ace6c1e7f86e64c121b106c24577d116aade542cc3ca068f56",
+      "CLI-WORKFLOW-AC08": "828ae52681500c8e5d2daa0f091fcf6d19715c1ae9818fd7222966975828024d",
+      "CLI-WORKFLOW-AC09": "bf6358ec9c372b73a7c6812b71d0a2f6fc332fe29d38da273da10a815f831d11"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-06T15:10:36Z",
+      "by": "specone",
+      "note": "fix: AC ready for approval (project review group A: A2, A6, A9, A10)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-06T15:11:20Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
