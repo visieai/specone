@@ -300,8 +300,17 @@ class CliAC01Test(VerifyCase):
         # null for one that is not configured.
         self.build()
         app = self.ok("context", SPEC)["app"]
+        # VERIFY-CHECK-AC01: `app.check` is always present, null when unset.
         self.assertEqual(
-            app, {"name": "proj", "path": ".", "test": PASS, "lint": PASS, "typecheck": PASS}
+            app,
+            {
+                "name": "proj",
+                "path": ".",
+                "test": PASS,
+                "lint": PASS,
+                "typecheck": PASS,
+                "check": None,
+            },
         )
         self.build(lint=None, typecheck=None)
         app = self.ok("context", SPEC)["app"]
