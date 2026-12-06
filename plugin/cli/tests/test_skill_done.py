@@ -179,8 +179,13 @@ class DoneCase(unittest.TestCase):
             extra: More files to write.
         """
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        # CLI-WORKFLOW-AC03 (D0051 A6): done needs a configured test command;
+        # the app `test` matches the verify run recorded below.
+        command = f"{shlex.quote(sys.executable)} -c pass"
         files = {
-            ".specone/config.toml": '[[apps]]\nname = "proj"\npath = "."\n',
+            ".specone/config.toml": (
+                f'[[apps]]\nname = "proj"\npath = "."\ntest = {json.dumps(command)}\n'
+            ),
             spec_rel(SPEC): spec_md(SPEC, app="proj"),
             spec_rel(SPEC, "design.md"): design_md(SPEC, [AC1, AC2]),
             "tests/test_demo.py": tests if tests is not None else f"# covers: {AC1}, {AC2}\n",
@@ -193,9 +198,7 @@ class DoneCase(unittest.TestCase):
         for step in ("planned", "implementing", "reviewing", "verifying"):
             self.ok("state", "set", SPEC, step, "--by", "eval", "--note", "setup", "--force")
         # CLI-WORKFLOW-AC03 (item 29): the done guard needs a verify run and a review.
-        self.ok(
-            "testrun", SPEC, "--phase", "verify", "--cmd", f"{shlex.quote(sys.executable)} -c pass"
-        )
+        self.ok("testrun", SPEC, "--phase", "verify", "--cmd", command)
         (tmp / "review.json").write_text("[]", encoding="utf-8")
         for lens in ("spec-compliance", "security"):  # the end review has two lenses
             self.ok("findings", "add", SPEC, "--lens", lens, "--input", str(tmp / "review.json"))

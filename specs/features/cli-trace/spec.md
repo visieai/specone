@@ -1,7 +1,7 @@
 ---
 id: CLI-TRACE
 title: Trace acceptance criteria to tests
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/trace.py]
@@ -34,7 +34,7 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 
 - **Given** a project with files in many folders, including `.git`, `node_modules`, `.venv`, `venv`, `__pycache__`, `dist`, `build` and `.specone`; files named `.env.test`, `server.key` and `id_rsa` inside a `tests` folder; and a test-pattern file over 1 MB and one that is not valid UTF-8
 - **When** tracing runs
-- **Then** exactly the files that match a default pattern (`**/test_*.py`, `**/*_test.py`, `**/tests/**/*.py`, `**/*.test.js`, `**/*.test.ts`, `**/*.test.jsx`, `**/*.test.tsx`, `**/*.spec.js`, `**/*.spec.ts`, `**/*.spec.jsx`, `**/*.spec.tsx`) or any spec's `tests` globs are scanned; no file inside the listed folders is scanned; the secret files are never opened, even inside a test folder (CLI-PROJECT-AC03); and the large file and the non-UTF-8 file are skipped with a warning, without a crash
+- **Then** exactly the files that match a default pattern (`**/test_*.py`, `**/*_test.py`, `**/tests/**/*.py`, `**/*.test.js`, `**/*.test.ts`, `**/*.test.jsx`, `**/*.test.tsx`, `**/*.spec.js`, `**/*.spec.ts`, `**/*.spec.jsx`, `**/*.spec.tsx`) or any spec's `tests` globs are scanned, except files under the specs folder (`specs_dir`) and Markdown (`.md`) files, which never count as tests (`specone validate` reports a `tests` glob that matches only such files as an error); no file inside the listed folders is scanned; the secret files are never opened, even inside a test folder (CLI-PROJECT-AC03); and the large file and the non-UTF-8 file are skipped with a warning, without a crash
 
 ### CLI-TRACE-AC02: Hyphen and underscore forms
 
@@ -89,3 +89,5 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-5-followups.md items 4 and 9): Constraints: folder entries in `tests` trace every file under them.
 - 2026-12-01: Changed by owner-accepted recommendation (Phase 1 checkpoint Q4b, specone-review request): new AC05 syntax-only warning `test_syntax_error` for a cited Python test file under `--require-tests`; project code is never imported or run.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-06: Fixed by owner approval (project review, group A: A3): AC01 files under `specs_dir` and Markdown files never count as tests.
+- 2026-12-06: Done (full lane); change note changes/2026-12-06-cli-trace.md.
