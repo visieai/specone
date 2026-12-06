@@ -699,10 +699,22 @@ class ScenarioTest(unittest.TestCase):
         for stem in ("03-knowledge-full-lane", "04-quick-lane-no-learning"):
             calls = [c["match"] for c in checks(stem, "tool_call")]
             self.assertTrue(any("knowledge" in m and "record" in m for m in calls), stem)
+        record_pattern = checks("03-knowledge-full-lane", "tool_call")[-1]["match"]
+        self.assertRegex(
+            "S=/path/to/specone; $S knowledge record TODO-IMPORTANT --summary - --json",
+            record_pattern,
+        )
+        self.assertRegex(
+            ".specone/bin/specone knowledge record TODO-IMPORTANT --summary - --json",
+            record_pattern,
+        )
         self.assertFalse(scenarios()["08-subagents-off"]["host"]["subagents"])
         for stem in ("03-knowledge-full-lane", "08-subagents-off"):
             paths = [p for c in checks(stem, "unchanged") for p in c["paths"]]
             self.assertIn(".specone/knowledge/common/**", paths, stem)
+        # The seed has no shared knowledge candidate, so this scenario tests
+        # that common knowledge stays untouched without requiring a proposal.
+        self.assertFalse(checks("03-knowledge-full-lane", "transcript"))
 
     def test_SKILL_DONE_AC03_scenario_checks(self) -> None:
         # SKILL-DONE-AC03: 05 bumps the Docker runtime and writes after the read
