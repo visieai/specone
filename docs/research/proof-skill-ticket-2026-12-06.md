@@ -36,20 +36,26 @@ repo (`plugin/cli/bin/specone`, `plugin/skills/*`), full lane, on branch
    Worked around with `--base 8b53b85`.
 4. **Uncommitted owner files** enter the review diff and keep
    `reuse` false; reviewers had to be told to ignore them.
-5. **Task-review guard vs skill text:** the skill says per-task review only
-   with 2+ code tasks; the guard counted 1.3 + 1.4 (a `make skills` task).
-   One commit with two tasks needed two `Task:` trailers.
+5. **Planner made `make skills` its own code task** (1.4), so the
+   per-task review rule (2+ code tasks) applied. Not a skill/CLI mismatch
+   (corrected 2026-12-06). One commit with two tasks needed two `Task:`
+   trailers.
 6. **`task_reviews` lost on later lens records:** the guard reads only the
-   last review (`findings.py:670-673`), so recording spec-compliance or
-   security after the task lens hides the task reviews. Recording order
-   matters.
-7. **Done guard needs review and verify at HEAD**, but the skill commits
-   along the way; any commit after review (even state-only) forces a
-   re-review. Committing the done files before the move also breaks it.
+   last review (`findings.py:670-673`), and recording spec-compliance or
+   security rebuilt it without `task_reviews`. **Fixed** on
+   `fix/task-reviews-kept` (`bcecb09`, test cites CLI-FINDINGS-AC05).
+7. **Done guard needs review and verify at HEAD.** This matches
+   `docs/cli-json.md:456`; `next` reports `done` once both are at HEAD. The
+   re-review was caused by extra commits this run made after the review
+   (`6b366d3`, `7358b43`, `769cf85`), not by a CLI inconsistency
+   (corrected 2026-12-06).
 8. **Concurrent session in the same repo** added test lines between my
    snapshot and commit; one line was committed by mistake and removed
    (`7358b43`).
-9. The live eval for the done skill was skipped by design (lean testing);
+9. **Lint was not re-run after the review fix:** `make check` failed on
+   E501 in the F1/F2 test; fixed in `0538c3d`. Verify ran `make test` only,
+   because app `plugin` has no `lint` key (see item 2).
+10. The live eval for the done skill was skipped by design (lean testing);
    the contract tests check the skill text, not a real done run.
 
 ## Common knowledge proposal (not written)
