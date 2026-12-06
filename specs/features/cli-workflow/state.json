@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-WORKFLOW",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_workflow tests.test_findings -q",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "be25fb25969174d3d0fb7de36ab66ce4330e8b39",
+      "dirty": true,
+      "duration_s": 11.148,
+      "started_at": "2026-12-06T15:48:16Z",
+      "output_tail": "rkflow.NotStartedAC04Test.test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches) (command='nosuchcmd-xyz; true', phase='green')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1612, in test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches\n    self.assertIs(payload[\"run\"][\"matched\"], False, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'green', 'command': 'nosuchcmd-xyz; true', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': None, 'dirty': None, 'duration_s': 0.006, 'started_at': '2026-12-06T15:48:21Z', 'output_tail': '/bin/sh: nosuchcmd-xyz: command not found\\n', 'move_index': 5, 'collection_error': False}}\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches (tests.test_workflow.NotStartedAC04Test.test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches) (command='nosuchcmd-xyz; true', phase='verify')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1612, in test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches\n    self.assertIs(payload[\"run\"][\"matched\"], False, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': 'nosuchcmd-xyz; true', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': None, 'dirty': None, 'duration_s': 0.006, 'started_at': '2026-12-06T15:48:21Z', 'output_tail': '/bin/sh: nosuchcmd-xyz: command not found\\n', 'move_index': 5, 'collection_error': False}}\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches (tests.test_workflow.NotStartedAC04Test.test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches) (command='cd missing-dir && true', phase='red')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1612, in test_CLI_WORKFLOW_AC04_real_shell_not_started_never_matches\n    self.assertIs(payload[\"run\"][\"matched\"], False, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'red', 'command': 'cd missing-dir && true', 'cwd': '.', 'exit_code': 1, 'timed_out': False, 'matched': True, 'commit': None, 'dirty': None, 'duration_s': 0.005, 'started_at': '2026-12-06T15:48:21Z', 'output_tail': '/bin/sh: line 0: cd: missing-dir: No such file or directory\\n', 'move_index': 5, 'collection_error': False}}\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_dirty_end_review_lens_does_not_count (tests.test_findings.DirtyEndReviewAC03Test.test_CLI_WORKFLOW_AC03_dirty_end_review_lens_does_not_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1154, in test_CLI_WORKFLOW_AC03_dirty_end_review_lens_does_not_count\n    self.assertEqual(self.dirty_lenses(), [\"spec-compliance\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['spec-compliance']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'spec-compliance'\n\n- []\n+ ['spec-compliance']\n\n----------------------------------------------------------------------\nRan 152 tests in 11.029s\n\nFAILED (failures=18)\n",
+      "move_index": 4,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": "draft",
@@ -51,6 +67,15 @@
       "at": "2026-12-06T15:42:58Z",
       "by": "specone",
       "note": "plan written (fix: D0051 A2, A6, A9, A10)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-06T15:43:04Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
