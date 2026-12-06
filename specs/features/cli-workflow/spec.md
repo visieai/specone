@@ -1,7 +1,7 @@
 ---
 id: CLI-WORKFLOW
 title: Workflow commands: new, lane, testrun, guards, status
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py]
@@ -135,3 +135,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-06: Changed for D0050 item 5 (owner approval with VERIFY-CHECK): AC03 for an app with a `check` command, a passing verify run of `check` at HEAD replaces the test, lint and typecheck verify runs (VERIFY-CHECK-AC03).
 - 2026-12-06: Fixed by owner approval (project review, group A: A2, A6, A9, A10): AC02 quick counts the branch's changed files and records lane changes; AC03 done needs a configured test command and counts only verify runs and reviews made with no uncommitted feature files; AC04 a command that could not start never matches.
 - 2026-12-06: Glossary only, no AC text changed (CLI-WORKFLOW review F6, F14): Dirty means uncommitted feature files (AC03); when the state cannot be read it counts as dirty, the safe reading of AC03 (accepted review finding F14).
+- 2026-12-06: Done (full lane); change note changes/2026-12-06-cli-workflow.md.
