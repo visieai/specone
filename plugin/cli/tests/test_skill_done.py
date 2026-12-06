@@ -853,7 +853,9 @@ class TicketAC02Test(unittest.TestCase):
         copy = read(PORTABLE / "SKILL.md")
         self.assertEqual(copy, portable_skill_text("done"))
         self.assertRegex(
-            normalize(copy).lower(), r"non-scalar|mapping", "portable copy does not omit non-scalar values"
+            normalize(copy).lower(),
+            r"non-scalar|mapping",
+            "portable copy does not omit non-scalar values",
         )
 
     def test_SKILL_TICKET_AC02_template_has_no_ticket_line(self) -> None:
