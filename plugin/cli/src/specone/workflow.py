@@ -874,6 +874,12 @@ def _done_guard(move: Move) -> list[Refusal]:
                 True,
             )
         )
+    elif dirty == [DIRTY_OTHER_TREE]:
+        message = (
+            "the uncommitted state is unknown: git resolves another work tree than the"
+            " project (e.g. GIT_DIR or GIT_WORK_TREE set); unset them and retry"
+        )
+        refusals.append(Refusal("done_uncommitted", message, True))
     elif dirty:
         named = ", ".join(dirty[:5]) + (f" and {len(dirty) - 5} more" if len(dirty) > 5 else "")
         refusals.append(
@@ -1260,9 +1266,11 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
     return _outside_spec_folder(spec, changed_files(project, base))
 
 
-# `dirty_feature_files` when git fails inside a repository (review F11) or the
-# environment points git at another work tree (review F15/F18).
+# `dirty_feature_files` when git fails inside a repository (review F11).
 DIRTY_UNKNOWN = "(unknown: git status failed)"
+# `dirty_feature_files` when git resolves another work tree than the project,
+# as with GIT_DIR or GIT_WORK_TREE set (review F15/F18/F20).
+DIRTY_OTHER_TREE = "(unknown: git resolves another work tree)"
 
 
 def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
@@ -1279,8 +1287,8 @@ def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
 
     Returns:
         The root-relative paths; `[DIRTY_UNKNOWN]` when git fails inside a
-        repository or resolves another work tree, so the state is never taken
-        as clean; None outside git.
+        repository and `[DIRTY_OTHER_TREE]` when it resolves another work
+        tree, so the state is never taken as clean; None outside git.
     """
     from specone.context import uncommitted_files  # context imports this module
 

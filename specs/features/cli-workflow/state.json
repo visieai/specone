@@ -130,6 +130,21 @@
       "output_tail": "======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_assume_unchanged_deleted_file_is_dirty (tests.test_workflow.DirtyDetectionAC03Test.test_CLI_WORKFLOW_AC03_assume_unchanged_deleted_file_is_dirty) (sparse='false')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1295, in test_CLI_WORKFLOW_AC03_assume_unchanged_deleted_file_is_dirty\n    self.assertIn(\"src.py\", self.dirty_of(root) or [])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src.py' not found in []\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_assume_unchanged_deleted_file_is_dirty (tests.test_workflow.DirtyDetectionAC03Test.test_CLI_WORKFLOW_AC03_assume_unchanged_deleted_file_is_dirty) (sparse='true')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1295, in test_CLI_WORKFLOW_AC03_assume_unchanged_deleted_file_is_dirty\n    self.assertIn(\"src.py\", self.dirty_of(root) or [])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src.py' not found in []\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_git_env_redirect_refusal_names_other_work_tree (tests.test_workflow.DirtyDetectionAC03Test.test_CLI_WORKFLOW_AC03_git_env_redirect_refusal_names_other_work_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1319, in test_CLI_WORKFLOW_AC03_git_env_redirect_refusal_names_other_work_tree\n    self.assertNotIn(\"`git status` failed\", messages)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`git status` failed' unexpectedly found in 'the last review is not at the current HEAD commit; run the review again the uncommitted state is unknown: `git status` failed; fix git and retry 2 validation error(s): untested_ac'\n\n======================================================================\nFAIL: test_CLI_WORKFLOW_AC03_skip_worktree_missing_without_sparse_is_dirty (tests.test_workflow.DirtyDetectionAC03Test.test_CLI_WORKFLOW_AC03_skip_worktree_missing_without_sparse_is_dirty)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_workflow.py\", line 1274, in test_CLI_WORKFLOW_AC03_skip_worktree_missing_without_sparse_is_dirty\n    self.assertIn(\"src.py\", self.dirty_of(root) or [])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'src.py' not found in []\n\n----------------------------------------------------------------------\nRan 163 tests in 21.739s\n\nFAILED (failures=4)\n",
       "move_index": 10,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_workflow tests.test_findings -q",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e50d3d6300caaeff3a9c749c09cf7caf9d2e31f",
+      "dirty": true,
+      "duration_s": 22.487,
+      "started_at": "2026-12-06T16:56:44Z",
+      "output_tail": "----------------------------------------------------------------------\nRan 163 tests in 22.343s\n\nOK\n",
+      "move_index": 10,
+      "collection_error": false
     }
   ],
   "history": [
