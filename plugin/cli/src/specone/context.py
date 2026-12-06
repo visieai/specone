@@ -46,6 +46,7 @@ from specone.trace import (
 )
 from specone.upgrade import migrate
 from specone.workflow import (
+    DIRTY_UNKNOWN,
     Design,
     Task,
     app_check,
@@ -912,8 +913,54 @@ def changed_files(project: Project, base: str | None) -> list[str] | None:
         diff = git(project.root, "diff", "--name-only", "-z", "--relative", base)
         if diff is not None:
             found.update(os.fsdecode(raw) for raw in diff.split(b"\0") if raw)
+    found.update(_status_paths(project, prefix) or set())
+    specs = relative(project.specs_dir, project.root)
+    return sorted(p for p in found if p and not not_feature_file(p, specs))
+
+
+def uncommitted_files(project: Project) -> list[str] | None:
+    """Lists the uncommitted, untracked and index-hidden feature files (CLI-WORKFLOW-AC03).
+
+    Tracked files flagged skip-worktree or assume-unchanged count too (review
+    F10a); ignored files do not. The AC08 filter applies.
+
+    Args:
+        project: The project.
+
+    Returns:
+        Sorted unique root-relative paths; `[DIRTY_UNKNOWN]` when `git status`
+        fails inside a repository (review F11); None outside git.
+    """
+    prefix_raw = git(project.root, "rev-parse", "--show-prefix")
+    if prefix_raw is None:
+        return None
+    found = _status_paths(project, os.fsdecode(prefix_raw).strip())
+    if found is None:
+        return [DIRTY_UNKNOWN]
+    flagged = git(project.root, "ls-files", "-v", "-z")
+    for raw in (flagged or b"").split(b"\0"):
+        entry = os.fsdecode(raw)
+        if len(entry) > 2 and (entry[0] == "S" or entry[0].islower()):
+            found.add(entry[2:])
+    specs = relative(project.specs_dir, project.root)
+    return sorted(p for p in found if p and not not_feature_file(p, specs))
+
+
+def _status_paths(project: Project, prefix: str) -> set[str] | None:
+    """Lists the paths `git status` reports under the project root.
+
+    Args:
+        project: The project.
+        prefix: The project root relative to the repository root.
+
+    Returns:
+        The root-relative paths, or None when `git status` fails.
+    """
     status = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
-    entries = [os.fsdecode(raw) for raw in (status or b"").split(b"\0")]
+    if status is None:
+        return None
+    found: set[str] = set()
+    entries = [os.fsdecode(raw) for raw in status.split(b"\0")]
     index = 0
     while index < len(entries):
         entry = entries[index]
@@ -925,8 +972,7 @@ def changed_files(project: Project, base: str | None) -> list[str] | None:
         path = entry[3:]
         if path.startswith(prefix):
             found.add(path[len(prefix) :])
-    specs = relative(project.specs_dir, project.root)
-    return sorted(p for p in found if p and not not_feature_file(p, specs))
+    return found
 
 
 def _run_line(run: dict[str, Any] | None) -> str:

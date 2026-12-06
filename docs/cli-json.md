@@ -440,8 +440,12 @@ A2), `done_review_missing` (no `last_review` in `review.sarif`, one at another
 commit than HEAD, or the `spec-compliance` or `security` lens not recorded
 at HEAD in `last_review.lenses`, or listed in `last_review.dirty_lenses`;
 outside git both lenses recorded) and `done_uncommitted` (D0051 A2: feature
-files with uncommitted or untracked changes, outside `.specone/**`, caches,
-lock files and the spec's own folder; names up to 5, then "and N more"). A run or
+files with uncommitted or untracked changes, or tracked files flagged
+skip-worktree or assume-unchanged, outside `.specone/**`, caches and the
+spec's own folder (lock files count); names up to 5, then "and N more"; when
+`git status` fails inside a repository the state is unknown and the refusal
+says so; `GIT_DIR`, `GIT_WORK_TREE` and `GIT_CEILING_DIRECTORIES` from the
+environment are ignored). A run or
 review counts as at HEAD when only runtime files (`.specone/**`, caches,
 `review.sarif`) changed since its commit and `spec.md` did not.
 The red/green guard (CLI-WORKFLOW-AC05): with a configured `test`, a red

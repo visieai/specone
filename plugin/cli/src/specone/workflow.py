@@ -573,7 +573,8 @@ def _verify_commands(project: Project, spec: Spec) -> list[str]:
 
 
 NO_TEST_COMMAND = (
-    "no test command: set the spec's `test` or the app's `test` or `check` in .specone/config.toml"
+    "no test command: set `test` in the spec's front matter, or the app's `test` or `check` "
+    "in .specone/config.toml"
 )
 
 
@@ -865,7 +866,15 @@ def _done_guard(move: Move) -> list[Refusal]:
     if not reviewed:
         refusals.append(Refusal("done_review_missing", why, True))
     dirty = dirty_feature_files(move.project, move.spec) or []
-    if dirty:
+    if dirty == [DIRTY_UNKNOWN]:
+        refusals.append(
+            Refusal(
+                "done_uncommitted",
+                "the uncommitted state is unknown: `git status` failed; fix git and retry",
+                True,
+            )
+        )
+    elif dirty:
         named = ", ".join(dirty[:5]) + (f" and {len(dirty) - 5} more" if len(dirty) > 5 else "")
         refusals.append(
             Refusal("done_uncommitted", f"uncommitted feature files: {named}; commit them", True)
@@ -1251,22 +1260,30 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
     return _outside_spec_folder(spec, changed_files(project, base))
 
 
-def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
-    """Lists the uncommitted and untracked feature files (AC03, D0051 A2).
+# `dirty_feature_files` when `git status` fails inside a repository (review F11).
+DIRTY_UNKNOWN = "(unknown: git status failed)"
 
-    The AC08 filter applies (`.specone/**`, caches and lock files do not count),
-    and so does the spec's own folder, whose record files specone writes.
+
+def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
+    """Lists the uncommitted, untracked and index-hidden feature files (AC03, D0051 A2).
+
+    Tracked files flagged skip-worktree or assume-unchanged count (review
+    F10a). The AC08 filter applies (`.specone/**` and caches do not count; lock
+    files do), and so does the spec's own folder, whose record files specone
+    writes.
 
     Args:
         project: The project.
         spec: The spec.
 
     Returns:
-        The root-relative paths, or None outside git.
+        The root-relative paths; `[DIRTY_UNKNOWN]` when `git status` fails
+        inside a repository, so the state is never taken as clean; None
+        outside git.
     """
-    from specone.context import changed_files  # context imports this module
+    from specone.context import uncommitted_files  # context imports this module
 
-    return _outside_spec_folder(spec, changed_files(project, None))
+    return _outside_spec_folder(spec, uncommitted_files(project))
 
 
 def _outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:
@@ -1407,9 +1424,17 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
     return (None if timed_out else proc.returncode), timed_out, output
 
 
-NOT_RUN_EXIT_CODES = (126, 127)
+NOT_RUN_EXIT_CODES = (126, 127, 9009)  # 9009: Windows cmd
 # The shell's words for a command that could not start (AC04, D0051 A10).
-NOT_STARTED_RE = re.compile(r"command not found|\bcd: .*: No such file or directory")
+# bash: `command not found`, `cd: x: No such file or directory`; dash:
+# `sh: 1: x: not found`, `cd: can't cd to x`; Windows cmd: `is not recognized
+# as an internal or external command` (review F1/F12).
+NOT_STARTED_RE = re.compile(
+    r"command not found|\bcd: .*: No such file or directory"
+    r"|^\S+: \d+: [^:\n]+: not found$|\bcan't cd to\b"
+    r"|is not recognized as an internal or external command",
+    re.MULTILINE,
+)
 # A run that failed before any test ran (AC04): pytest exit codes 2-5
 # (interrupted, internal error, usage error, no tests), and the output of a
 # collection or import error. The same signatures as the implement skill.
@@ -1460,7 +1485,8 @@ def not_started(exit_code: int | None, output: str) -> bool:
         output: The kept output.
 
     Returns:
-        True for exit 126 or 127, or output naming a missing command or folder.
+        True for exit 126, 127 or 9009, or output naming a missing command or
+        folder.
     """
     return exit_code in NOT_RUN_EXIT_CODES or bool(NOT_STARTED_RE.search(output))
 
