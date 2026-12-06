@@ -1244,18 +1244,83 @@ class DirtyDetectionAC03Test(GuardHelpers):
                 self.assertEqual(code, 0, payload)
 
     def test_CLI_WORKFLOW_AC03_skip_worktree_missing_file_not_dirty(self) -> None:
-        # CLI-WORKFLOW-AC03 (D0051 A2, review F13): a skip-worktree file that is
-        # missing from the working tree (sparse checkout) is not uncommitted.
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F13/F21): a skip-worktree file that
+        # is missing from the working tree while sparse checkout is on is not
+        # uncommitted.
         from tests.git_support import git, git_env
 
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.git_ready()
             self.ready_for_done(root)
+            git(root, "config", "core.sparseCheckout", "true")
             git(root, "update-index", "--skip-worktree", "src.py")
             (root / "src.py").unlink()
             self.assertEqual(self.dirty_of(root), [])
             code, payload = self.move(root, SPEC, "done")
             self.assertEqual(code, 0, payload)
+
+    def test_CLI_WORKFLOW_AC03_skip_worktree_missing_without_sparse_is_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F21): a skip-worktree file that is
+        # missing while sparse checkout is off was deleted: it is uncommitted
+        # and done is refused naming it.
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_ready()
+            self.ready_for_done(root)
+            git(root, "config", "core.sparseCheckout", "false")
+            git(root, "update-index", "--skip-worktree", "src.py")
+            (root / "src.py").unlink()
+            self.assertIn("src.py", self.dirty_of(root) or [])
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            self.assertIn("src.py", self.refusal(payload, "done_uncommitted")["message"])
+
+    def test_CLI_WORKFLOW_AC03_assume_unchanged_deleted_file_is_dirty(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F21): a tracked feature file flagged
+        # `--assume-unchanged` and then deleted is uncommitted: done is refused
+        # (`done_uncommitted` naming it), even with sparse checkout on.
+        from tests.git_support import git, git_env
+
+        for sparse in ("false", "true"):
+            with (
+                self.subTest(sparse=sparse),
+                mock.patch.dict(os.environ, git_env(), clear=True),
+            ):
+                root = self.git_ready()
+                self.ready_for_done(root)
+                git(root, "config", "core.sparseCheckout", sparse)
+                git(root, "update-index", "--assume-unchanged", "src.py")
+                (root / "src.py").unlink()
+                self.assertIn("src.py", self.dirty_of(root) or [])
+                code, payload = self.move(root, SPEC, "done")
+                self.assertEqual(code, 1, payload)
+                self.assertIn("src.py", self.refusal(payload, "done_uncommitted")["message"])
+
+    def test_CLI_WORKFLOW_AC03_git_env_redirect_refusal_names_other_work_tree(self) -> None:
+        # CLI-WORKFLOW-AC03 (D0051 A2, review F20): when GIT_DIR/GIT_WORK_TREE
+        # point git at another work tree, the done refusal says so (names
+        # GIT_DIR, GIT_WORK_TREE or another work tree), not "`git status` failed".
+        from tests.git_support import git, git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            other = self.tmp()
+            (other / "a.txt").write_text("a\n", encoding="utf-8")
+            git(other, "init", "-q", "-b", "main")
+            git(other, "add", "-A")
+            git(other, "commit", "-q", "-m", "other")
+            root = self.git_ready()
+            self.ready_for_done(root)
+            redirect = {"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other)}
+            with mock.patch.dict(os.environ, redirect):
+                code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            messages = " ".join(r["message"] for r in payload["refusals"])
+            self.assertNotIn("`git status` failed", messages)
+            self.assertTrue(
+                any(word in messages for word in ("GIT_DIR", "GIT_WORK_TREE", "another work tree")),
+                messages,
+            )
 
     def failing_git(self, argv: tuple[str, ...]) -> Any:
         """Returns a git stand-in that fails one argv and runs the rest.
