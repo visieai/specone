@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-TICKET",
+  "state": "planned",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-06T08:11:50Z",
+    "hash": "bf7f8f903da5be9bbff689f0eeaaca7e8c8c7c1443c04c628ac08f5785bcdbda",
+    "ac_hashes": {
+      "SKILL-TICKET-AC01": "b525a6ecdbfb1d72fb645c91fb188c5438c587b2276725ed3e43903ca4e8ddb6",
+      "SKILL-TICKET-AC02": "d934769933753385ecb423890c42cb8f37d141d99b0884adb58d59d9c126c30f"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-06T04:13:51Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-06T07:46:49Z",
+      "by": "specone",
+      "note": "draft written; owner answered open questions",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-06T08:11:50Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-06T08:12:54Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

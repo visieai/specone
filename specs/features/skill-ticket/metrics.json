@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SKILL-TICKET",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "SKILL-TICKET (the 1.0 proof feature): what value should the optional `ticket:` front-matter field accept?",
+      "step": null,
+      "at": "2026-12-06T07:46:43Z"
+    },
+    {
+      "kind": "question",
+      "value": "How should the Ticket entry appear in the change note and pr.md?",
+      "step": null,
+      "at": "2026-12-06T07:46:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 joins present and absent cases in one Given, says 'clearly labeled' and does not say where the entry goes",
+      "step": null,
+      "at": "2026-12-06T07:47:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: blank, padded, multi-line, non-string and Markdown-character values are not covered",
+      "step": null,
+      "at": "2026-12-06T07:47:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: the ticket value is free text and the spec does not say it is data only",
+      "step": null,
+      "at": "2026-12-06T07:47:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: the generated portable specone-done folder is missing from code:",
+      "step": null,
+      "at": "2026-12-06T07:47:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: portable done skill, front matter, done step, change note and pr.md are not in the Glossary",
+      "step": null,
+      "at": "2026-12-06T07:47:52Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: does not say whether the ticket changes the PR title, commit message or branch name",
+      "step": null,
+      "at": "2026-12-06T07:47:52Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 19176,
+      "step": "spec_review",
+      "at": "2026-12-06T08:12:54Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 40719,
+      "step": "plan",
+      "at": "2026-12-06T08:12:58Z"
+    }
+  ],
+  "summary": null
+}
