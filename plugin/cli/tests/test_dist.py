@@ -716,10 +716,12 @@ class ReleaseWorkflowTest(unittest.TestCase):
             r"(?m)^on:\n  push:\n    branches: \[main\]\n  pull_request:\n"
             r"    branches: \[main\]$",
         )
-        for job in ("check", "mass"):
+        for job in ("check", "mass", "os-tests"):
             with self.subTest(job=job):
                 self.assertRegex(text, rf"(?m)^  {job}:$")
-        self.assertNotIn("windows-latest", text)
+        # D0052 ends the D0041 Windows waiver: the os-tests job runs the test
+        # suites on macOS and Windows (not a required check until green).
+        self.assertIn("os: [macos-latest, windows-latest]", text)
 
     def test_INSTALL_ANY_TOOL_AC04_dependabot_watches_github_actions_only(self) -> None:
         text = (REPO / ".github" / "dependabot.yml").read_text(encoding="utf-8")
