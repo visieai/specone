@@ -80,6 +80,30 @@
       "value": 25027,
       "step": "implement",
       "at": "2026-12-06T08:26:18Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 36562,
+      "step": "review",
+      "at": "2026-12-06T08:27:35Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 25405,
+      "step": "review",
+      "at": "2026-12-06T08:27:39Z"
+    },
+    {
+      "kind": "question",
+      "value": "Should the ticket-reference feature escape markup, reject markup-like values, or keep exact raw text despite the PR-body injection finding?",
+      "step": null,
+      "at": "2026-12-06T08:45:02Z"
+    },
+    {
+      "kind": "tokens",
+      "value": 16387,
+      "step": "implement",
+      "at": "2026-12-06T09:52:08Z"
     }
   ],
   "summary": null
