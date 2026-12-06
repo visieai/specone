@@ -1,7 +1,7 @@
 ---
 id: SKILL-TICKET
 title: Optional ticket reference in change note and PR text
-status: draft
+status: active
 owner: akmamun
 app: plugin
 code: [plugin/skills/done/, plugin/templates/change-note.md, plugin/cli/src/specone/templates/skills/specone-done/]
@@ -98,3 +98,4 @@ implementation and the work request without guessing or manually copying it.
   text) and approved AC01.
 - 2026-12-06: Spec review applied: AC01 split into AC01 (present) and AC02
   (absent); edge cases, glossary and non-goals added.
+- 2026-12-06: Done (full lane); change note changes/2026-12-06-skill-ticket.md.
