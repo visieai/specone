@@ -164,8 +164,10 @@ Guards enforced by the CLI:
 - Leaving `implementing` with 2 or more code tasks needs a recorded review
   of each task.
 - `done` needs `specone validate --require-tests` to pass for the spec, a
-  passing verify run (tests, plus lint and type check when configured) at
-  the current commit, both end-review lenses recorded at the current
+  configured test command (the spec's `test`, the app's `test` or `check`),
+  a passing verify run (the app's `check`, or tests plus lint and type check
+  when configured) at the current commit made with every feature file
+  committed, no uncommitted feature files when moving, both end-review lenses recorded at the current
   commit, no open blocker or major finding, and the recorded knowledge
   step. The refusal codes are in [cli-json.md](cli-json.md#refusals-speconemove1-speconeapprove1-speconelane1).
 - A guard can be overridden only with `--force` and a note, which is logged.
@@ -244,7 +246,7 @@ be fixed or explicitly waived by the user. The finding format is a public
 contract (D0011).
 
 ### Stage 7: Verify
-All must pass: tests, linter, type checker, `specone validate
+All must pass: the app's `check` command (or tests, linter, type checker), `specone validate
 --require-tests`, and a spec-sync check (the code does what the spec says;
 if behavior changed on purpose, the spec is updated and goes back through
 approval).

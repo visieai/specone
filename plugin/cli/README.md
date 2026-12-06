@@ -20,8 +20,10 @@ With [pipx](https://pipx.pypa.io/):
 pipx install "git+https://github.com/visieai/specone.git@v0.10.0#subdirectory=plugin/cli"
 ```
 
-`@v0.10.0` pins the release; always install a tag. To upgrade, run the
-install line again with the new tag and `--force`. To uninstall:
+`@v0.10.0` pins the release. For a channel instead, install `@stable` (the
+last release promoted as stable) or `@dist` (the newest release); see
+[release channels](../../docs/contract.md#release-channels-d0053). To upgrade a
+pinned install, run the install line again with the new tag and `--force`. To uninstall:
 `uv tool uninstall specone` (or `pipx uninstall specone`).
 
 ## Use

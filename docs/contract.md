@@ -2,9 +2,11 @@
 
 specone follows [Semantic Versioning](https://semver.org/) (D0011). This
 page lists what counts as the public contract. After 1.0, a breaking change
-to any item below needs a new major version. Before 1.0, a breaking change
-ships in a minor release and is listed in the [changelog](../CHANGELOG.md)
-with what to do (D0048: no compatibility layers before 1.0).
+to any item below needs a new major version. Before 1.0, a breaking change to a
+**beta** part ships in a minor release and is listed in the
+[changelog](../CHANGELOG.md) with what to do (D0048: no compatibility layers
+before 1.0); a **stable** part first gets a deprecation note for one minor
+release (see Maturity below, D0053).
 
 ## Covered
 

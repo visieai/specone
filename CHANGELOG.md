@@ -16,6 +16,9 @@ The detailed log of how 0.1.0 was built is in
   at the last release promoted as stable (v0.10.0); install `#stable` /
   `@stable`. `docs/contract.md` marks each part stable or beta: the core
   formats, CLI JSON, config keys and user commands are stable since v0.10.0.
+- Docs made consistent with v0.10.0: troubleshooting entries for
+  `done_uncommitted` and `done_test_missing`; verify described with `check`;
+  ROADMAP links and status fixed; path-to-1.0 marked superseded by D0052.
 
 ## [0.10.0] - 2026-12-07
 

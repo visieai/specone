@@ -199,7 +199,7 @@ specone is at 0.x: each improvement ships as soon as it is ready (D0048).
 A breaking change is listed in the [changelog](CHANGELOG.md) with the step
 to take, usually `specone init`. [What semver covers](docs/contract.md).
 
-1.0.0 comes when every 1.0 gate holds (D0052): the proof cannot be
+1.0.0 comes when every 1.0 gate holds (D0052), including: the proof cannot be
 bypassed, CI is green on Linux, macOS and Windows, a release set of agent
 evaluations passes, one real feature is built with specone on a separate
 project, the review Action has run on a real pull request, and no high
