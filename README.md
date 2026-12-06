@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.8.0, an early preview. See [Versions](#versions).
+**Status:** version 0.9.0, an early preview. See [Versions](#versions).
 
 ## How it works
 
@@ -39,7 +39,7 @@ files and tasks that cover every AC). Small changes skip the plan.
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.8.0
+/plugin install specone --marketplace visieai/specone#v0.9.0
 ```
 
 Then, in your project:
@@ -57,7 +57,7 @@ project's knowledge notes and finishes.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.8.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.9.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -74,21 +74,37 @@ the one-page guide.
 
 ## Commands
 
-In your AI tool (plugin names shown; other tools use `specone-<name>`, for
-example the skill `specone-spec`):
+### Where you type what
+
+The same specone, three doors. Each tool names commands its own way, so the
+format differs but the word stays the same:
+
+| Where | How you call it | Example |
+|---|---|---|
+| Claude Code chat (plugin) | `/specone:<name>` | `/specone:fix the total is wrong` |
+| Other AI tools (Codex, Cursor, Copilot, ...) | ask for the skill `specone-<name>` | "use the skill specone-fix: the total is wrong" |
+| A terminal or CI | `specone <command>` | `specone validate --require-tests` |
+
+Day to day you only use the chat commands. The agent runs the `specone`
+terminal commands for you.
+
+### In your AI tool
 
 | Command | What it does |
 |---|---|
 | `/specone:spec <idea or ID>` | Build a feature from an idea, all the way to done. With an ID, it resumes or changes that spec |
 | `/specone:fix <bug>` | Fix a bug with a test that failed first and keeps it fixed |
-| `/specone:status` | Show every spec, what waits for you, and how to fix each problem |
-| `/specone:help` | Say what to do next |
-| `/specone:security [folder]` | Check code and dependencies for security problems |
+| `/specone:status` | Show your specs: what state each is in, what waits for you, how to fix each problem |
+| `/specone:help` | List the commands and say the one next step |
+| `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
 | `/specone:init` | Set up again, or change settings |
 
 A stopped run (a question, your approval) goes on with the same command.
 
-In a terminal:
+### In a terminal and CI
+
+You rarely type these yourself: the skills run them. They are for CI,
+scripts, and using specone without an AI tool.
 
 | Command | What it does |
 |---|---|
@@ -98,8 +114,9 @@ In a terminal:
 | `specone validate --require-tests` | Also fail when an acceptance criterion has no test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
 | `specone init` | Set up specone in a project without the plugin |
+| `specone approve <ID> --by <name>` | Approve a spec's ACs yourself, for example as the teammate on the team route |
 
-`specone --help` lists these first; the other commands are used by the
+`specone --help` lists the user commands first; the others are used by the
 skills.
 
 ## Supported AI tools

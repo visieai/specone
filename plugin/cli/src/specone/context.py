@@ -48,6 +48,7 @@ from specone.upgrade import migrate
 from specone.workflow import (
     Design,
     Task,
+    app_check,
     app_for,
     config_int,
     load_design,
@@ -328,7 +329,7 @@ def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
         spec: The spec.
 
     Returns:
-        `{"name", "path", "test", "lint", "typecheck"}`, or None.
+        `{"name", "path", "test", "lint", "typecheck", "check"}`, or None.
     """
     app = app_for(project, spec)
     if app is None:
@@ -344,6 +345,7 @@ def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
         "test": text("test"),
         "lint": text("lint"),
         "typecheck": text("typecheck"),
+        "check": app_check(project, spec),
     }
 
 
@@ -1037,7 +1039,7 @@ def register(subparsers: Subparsers) -> None:
         subparsers: The top-level subparsers object.
     """
     parser = add_command(subparsers, "context", "everything a skill needs about one spec")
-    parser.add_argument("id", help="spec ID")
+    parser.add_argument("id", metavar="ID", help="spec ID")
     parser.add_argument("--task", help="task number in design.md, for example 1.3")
     parser.add_argument(
         "--role", choices=["review"], help="only what a reviewer needs (CLI-CONTEXT-AC08)"
@@ -1045,11 +1047,11 @@ def register(subparsers: Subparsers) -> None:
     parser.set_defaults(run=run_context)
 
     parser = add_command(subparsers, "next", "suggest the next step", needs_config=False)
-    parser.add_argument("id", nargs="?", help="spec ID (default: the whole project)")
+    parser.add_argument("id", metavar="ID", nargs="?", help="spec ID (default: the whole project)")
     parser.set_defaults(run=run_next)
 
     parser = add_command(subparsers, "handoff", "write a handoff note for the next session")
-    parser.add_argument("id", help="spec ID")
+    parser.add_argument("id", metavar="ID", help="spec ID")
     parser.add_argument("--note", required=True, help="where the work stopped (`-` reads stdin)")
     parser.add_argument("--task", help="the plan task the work stopped in, for example 1.3")
     parser.set_defaults(run=run_handoff)

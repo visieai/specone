@@ -749,7 +749,7 @@ def register(subparsers: Subparsers) -> None:
     add = actions.add_parser(
         "add", parents=[global_flags()], help="record the findings of one review lens"
     )
-    add.add_argument("id", help="spec ID or folder name")
+    add.add_argument("id", metavar="ID", help="spec ID or folder name")
     add.add_argument("--lens", required=True, help="review lens, for example security")
     add.add_argument(
         "--input",
@@ -768,7 +768,7 @@ def register(subparsers: Subparsers) -> None:
         help="a per-task review of plan task N: keeps the last review record",
     )
     waive = actions.add_parser("waive", parents=[global_flags()], help="waive a finding")
-    waive.add_argument("id", help="spec ID or folder name")
+    waive.add_argument("id", metavar="ID", help="spec ID or folder name")
     waive.add_argument("finding", help="finding ID, for example F1")
     waive.add_argument("--by", required=True, help="who waives it")
     waive.add_argument("--reason", required=True, help="why it is waived (`-` reads stdin)")
@@ -777,7 +777,7 @@ def register(subparsers: Subparsers) -> None:
         parents=[global_flags()],
         help="record findings the user chose not to fix (never a blocker)",
     )
-    accept.add_argument("id", help="spec ID or folder name")
+    accept.add_argument("id", metavar="ID", help="spec ID or folder name")
     accept.add_argument("findings", nargs="+", metavar="finding", help="finding IDs, e.g. F2")
     accept.add_argument("--by", required=True, help="who accepts them")
     scope = actions.add_parser(
@@ -785,7 +785,7 @@ def register(subparsers: Subparsers) -> None:
         parents=[global_flags()],
         help="what a review covers: base commit, changed files and the diff file",
     )
-    scope.add_argument("id", help="spec ID or folder name")
+    scope.add_argument("id", metavar="ID", help="spec ID or folder name")
     scope.add_argument("--base", metavar="REF", help="review from this commit or branch")
     scope.add_argument(
         "--task",
@@ -996,6 +996,11 @@ def _add(
             lenses = previous.get("lenses") if previous else None
             kept = dict(lenses) if isinstance(lenses, dict) else {}
             last_review = {**cast(dict[str, Any], last_review), "lenses": {**kept, lens: head}}
+            # The task reviews stay, so a spec sent back to implementing by
+            # this review can leave it again (AC05).
+            tasks = previous.get("task_reviews") if previous else None
+            if isinstance(tasks, dict):
+                last_review["task_reviews"] = dict(tasks)
         stored, added, fixed = merge(load_findings(spec), reported, lens, task)
         _write(spec, stored, last_review)
     return _result(spec, stored, added=added, fixed=fixed)
