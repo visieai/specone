@@ -1,7 +1,7 @@
 ---
 id: VERIFY-CHECK
 title: One project check command for verify and done
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/workflow.py, plugin/skills/verify/, plugin/cli/src/specone/templates/skills/specone-verify/, docs/cli-json.md, docs/schemas/context-1.schema.json, .specone/config.toml]
@@ -123,3 +123,4 @@ flow (D0050).
   blank check counts as unset; the spec's own `test` still runs; other
   verify runs are ignored; timeout and test location stated; AC03 split.
 - 2026-12-06: Owner confirmed: the spec's own `test` also runs in verify; `check` keeps the 900 s timeout. ACs approved with the SKILL-VERIFY-AC01 and CLI-WORKFLOW-AC03 pointers.
+- 2026-12-06: Done (full lane); change note changes/2026-12-06-verify-check.md.
