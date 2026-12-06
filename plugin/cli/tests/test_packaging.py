@@ -13,6 +13,7 @@ temporary copy, so no `build/` or `*.egg-info` lands in the repository.
 
 from __future__ import annotations
 
+import importlib.metadata
 import importlib.util
 import os
 import shutil
@@ -89,9 +90,17 @@ class PackageConfigTests(unittest.TestCase):
         self.assertEqual(data - matched, set(), "data files the wheel would miss")
 
 
+def _setuptools_builds() -> bool:
+    """Tells whether setuptools 77+ (the build requirement) is installed."""
+    if importlib.util.find_spec("setuptools") is None:
+        return False
+    major = importlib.metadata.version("setuptools").split(".", 1)[0]
+    return major.isdigit() and int(major) >= 77
+
+
 @unittest.skipUnless(
-    importlib.util.find_spec("setuptools"),
-    "setuptools is not installed here (build-time only, D0039); "
+    _setuptools_builds(),
+    "setuptools 77+ is not installed here (build-time only, D0039); "
     "the release check builds the wheel with `pip install git+...`",
 )
 class WheelTests(unittest.TestCase):

@@ -37,7 +37,7 @@ from unittest import mock
 from tests.adopt_support import EMPTY_PLAN, LOGIN_PLAN, ac_id, plan, task
 from tests.flow_support import portable_skill_text
 from tests.schema_check import check, load_schema
-from tests.support import make_project, run_cli
+from tests.support import POSIX_ONLY, make_project, run_cli
 from tests.test_plugin_files import (
     is_internal,
     normalize,
@@ -379,6 +379,7 @@ class PlanAdoptedAC01Test(unittest.TestCase):
             self.assertGreater(listed, 0)
             self.assertEqual(listed + int(match.group(1)), 60)
 
+    @POSIX_ONLY
     def test_HOST_SUPERPOWERS_AC01_hooks_json_command_end_to_end(self) -> None:
         # HOST-SUPERPOWERS-AC01: the `command` string from hooks.json, run with
         # `sh -c` and CLAUDE_PLUGIN_ROOT, adopts the plan; exit 0, one JSON object.
@@ -517,6 +518,7 @@ class QuietAC02Test(unittest.TestCase):
             self.assertIn("(api, web)", text)
             self.assertFalse((root / ".specone" / "adopted.json").exists())
 
+    @POSIX_ONLY
     def test_HOST_SUPERPOWERS_AC02_python_missing_wrapper_exit_0(self) -> None:
         # HOST-SUPERPOWERS-AC02: without python3 on PATH the wrapper exits 0: a plan
         # input gives the fixed Python line, any other input gives nothing.
@@ -553,6 +555,7 @@ class QuietAC02Test(unittest.TestCase):
             self.assertEqual(plan.returncode, 0)
             self.assertTrue(marker.exists())
 
+    @POSIX_ONLY
     def test_HOST_SUPERPOWERS_AC02_cli_failure_wrapper_exit_0(self) -> None:
         # HOST-SUPERPOWERS-AC02: when the CLI itself fails (here a broken config in
         # the hook's cwd), the wrapper still exits 0 with one line to run.

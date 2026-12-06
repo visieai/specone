@@ -71,7 +71,7 @@ from specone_review.workspace import materialize
 from tests.support.ac import ac_id, under
 from tests.support.fake_git import FakeGit
 from tests.support.fake_specone import Handler, TreeSpeconeRunner
-from tests.support.real_specone import SPECONE_EXE
+from tests.support.real_specone import SPECONE_ARGV
 from tests.support.stub_llm import StubLlm
 from tests.test_action_io import (
     BASE_SHA,
@@ -1305,7 +1305,7 @@ class RealSpeconeContractTest(MapCase):
         path.write_text(json.dumps(state), encoding="utf-8")
         done = subprocess.run(
             [
-                SPECONE_EXE,
+                *SPECONE_ARGV,
                 "--root",
                 str(root),
                 "approve",
@@ -1342,7 +1342,7 @@ class RealSpeconeContractTest(MapCase):
         self.approve(base_dir, "LOGIN")
         state = base_dir / SPECS / "login" / "state.json"
         shutil.copy(state, head_dir / SPECS / "login" / "state.json")
-        result = mapping.build_map(base_dir, head_dir, diff, SpeconeCli([SPECONE_EXE]), SPECS)
+        result = mapping.build_map(base_dir, head_dir, diff, SpeconeCli(SPECONE_ARGV), SPECS)
         return result, base_text, head_text
 
     def test_REVIEW_MAP_AC03_ac_hash_matches_real_specone_approve(self) -> None:
@@ -1355,7 +1355,7 @@ class RealSpeconeContractTest(MapCase):
         head = self.head_with({"src/auth.py": b"x = 1\n", "src/signup/deep/form.py": b"y\n"})
         head["docs/notes.md"] = b"n\n"
         base_dir, head_dir, diff = self.trees(base_files(), head)
-        real = mapping.build_map(base_dir, head_dir, diff, SpeconeCli([SPECONE_EXE]), SPECS)
+        real = mapping.build_map(base_dir, head_dir, diff, SpeconeCli(SPECONE_ARGV), SPECS)
         self.assertEqual(sorted(real.touched), ["LOGIN", "SIGNUP"])
         fallback, _runner, _b, _h = self.build(base_files(), head, with_map=False)
         self.assertEqual(sorted(fallback.touched), sorted(real.touched))

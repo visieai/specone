@@ -8,7 +8,11 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import shlex
 import shutil
+import subprocess
+import sys
+import unittest
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -16,6 +20,33 @@ from specone.cli import main
 
 CONFIG_FILE = ".specone/config.toml"
 FIXTURES = Path(__file__).resolve().parents[3] / "evals" / "mass" / "fixtures"
+
+WINDOWS = sys.platform == "win32"
+"""Windows runs test commands with cmd.exe and cannot run shell scripts."""
+
+POSIX_ONLY = unittest.skipIf(WINDOWS, "POSIX only (CLI-WINDOWS-AC03)")
+"""Skips a test that checks something only POSIX has (file modes, `/bin/sh`)."""
+
+
+def shell_quote(text: str) -> str:
+    """Quotes one word for the shell that runs test commands (cmd.exe on Windows)."""
+    return subprocess.list2cmdline([text]) if WINDOWS else shlex.quote(text)
+
+
+PY = shell_quote(sys.executable)
+"""This Python, quoted for a test command."""
+
+
+def script_argv(argv: Sequence[str]) -> list[str]:
+    """Returns `argv`, run through Python on Windows when it starts a script.
+
+    specone's launchers are shell-and-Python files; Windows cannot run them
+    directly, so tests start them as `python <launcher>` there.
+    """
+    first = Path(argv[0]) if argv else None
+    if WINDOWS and first is not None and first.suffix == "" and first.is_file():
+        return [sys.executable, *argv]
+    return list(argv)
 
 
 def _exit_code(code: object) -> int:
@@ -74,7 +105,7 @@ def make_project(tmp: Path, files: Mapping[str, str | bytes]) -> Path:
         if isinstance(content, bytes):
             path.write_bytes(content)
         else:
-            path.write_text(content, encoding="utf-8")
+            path.write_text(content, encoding="utf-8", newline="\n")  # same bytes on every OS
     return tmp
 
 

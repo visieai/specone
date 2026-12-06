@@ -25,6 +25,7 @@ from typing import Any
 from tests.flow_support import portable_skill_text
 from tests.git_support import commit_all, git, path_env
 from tests.git_support import run as run_cmd
+from tests.support import script_argv
 from tests.test_dist import DistTestCase, run_dist
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 
@@ -191,7 +192,7 @@ def specone(cwd: Path, *args: str) -> tuple[int, str, str]:
     drop = {"SPECONE_CLI", "CLAUDE_PLUGIN_ROOT", "PYTHONPATH"}
     env = {k: v for k, v in os.environ.items() if k not in drop}
     proc = subprocess.run(
-        [str(LAUNCHER), *args],
+        script_argv([str(LAUNCHER), *args]),
         cwd=cwd,
         env=env,
         capture_output=True,

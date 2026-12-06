@@ -14,6 +14,8 @@ import sys
 from collections.abc import Mapping
 from pathlib import Path
 
+from tests.support import script_argv
+
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 COPY_IGNORE = shutil.ignore_patterns(
@@ -164,6 +166,12 @@ def run(argv: list[str], cwd: Path, env: Mapping[str, str]) -> tuple[int, str]:
         The exit code and stdout + stderr.
     """
     proc = subprocess.run(
-        argv, cwd=cwd, env=dict(env), capture_output=True, text=True, timeout=120, check=False
+        script_argv(argv),
+        cwd=cwd,
+        env=dict(env),
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
     )
     return proc.returncode, proc.stdout + proc.stderr

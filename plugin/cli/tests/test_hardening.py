@@ -9,7 +9,6 @@ state history.
 from __future__ import annotations
 
 import os
-import shlex
 import shutil
 import subprocess
 import sys
@@ -20,10 +19,9 @@ from pathlib import Path
 from typing import Any
 
 from tests.flow_support import json_out, spec_md, spec_rel, write_state
-from tests.support import make_project
+from tests.support import POSIX_ONLY, PY, make_project
 
 SPEC = "DEMO"
-PY = shlex.quote(sys.executable)
 
 
 class HardeningCase(unittest.TestCase):
@@ -228,6 +226,7 @@ class ProgramLookupTest(HardeningCase):
             self.assertEqual(found, str(tools / "git.exe"))
             self.assertIsNone(secrets.find_program("git", path=".", windows=True))
 
+    @POSIX_ONLY
     def test_FORK_SECURITY_AC05_find_program_posix_needs_an_executable(self) -> None:
         from specone import secrets
 

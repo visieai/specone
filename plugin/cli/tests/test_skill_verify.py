@@ -16,10 +16,8 @@ from __future__ import annotations
 
 import json
 import re
-import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
 import tomllib
 import unittest
@@ -28,7 +26,7 @@ from typing import Any
 
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
-from tests.support import make_project
+from tests.support import PY, make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
 
@@ -47,7 +45,6 @@ NODE = shutil.which("node")
 SPEC = "DEMO"
 AC1, AC2 = ac_ids(SPEC, 2)
 TODO = "TODO-IMPORTANT"
-PY = shlex.quote(sys.executable)
 PASS = f'{PY} -c "raise SystemExit(0)"'
 FAIL = f"{PY} -c \"import sys; print('lint: x is never used'); sys.exit(3)\""
 SUPPORTED_SETUP = {"init", "seeds", "states", "commands"}

@@ -26,6 +26,7 @@ from unittest import mock
 from specone import __version__
 from specone.frontmatter import parse_frontmatter
 from specone.secrets import DENYLIST
+from tests.support import script_argv
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
@@ -201,7 +202,7 @@ def run_with_path(argv: list[str], path: str, cwd: Path) -> subprocess.Completed
     }
     env["PATH"] = path
     return subprocess.run(
-        argv, capture_output=True, text=True, env=env, cwd=cwd, timeout=60, check=False
+        script_argv(argv), capture_output=True, text=True, env=env, cwd=cwd, timeout=60, check=False
     )
 
 

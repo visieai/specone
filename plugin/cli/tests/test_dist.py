@@ -30,6 +30,7 @@ from unittest import mock
 from specone import __version__
 from tests.git_support import REPO, commit_all, copy_specone, git, git_env, path_env
 from tests.git_support import run as run_cmd
+from tests.support import POSIX_ONLY
 
 DIST_SCRIPT = REPO / "scripts" / "dist.py"
 FIRST_COMMIT_HINT = 'git add -A && git commit -m "chore: first commit"'
@@ -219,6 +220,7 @@ class DistIntegrationsTest(unittest.TestCase):
 class DistWithoutCommitTest(DistTestCase):
     """INSTALL-ANY-TOOL-AC04: `make dist` before the first commit."""
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC04_dist_refused_without_commit(self) -> None:
         # INSTALL-ANY-TOOL-AC04: exit 1 with the exact commit command; build/dist/
         # holds the slim tree; no dist ref; git status unchanged.
@@ -254,6 +256,7 @@ class DistWithoutCommitTest(DistTestCase):
 class DistWithCommitTest(DistTestCase):
     """INSTALL-ANY-TOOL-AC04: the `dist` branch from `HEAD`."""
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC04_dist_branch_from_head_names_source(self) -> None:
         # INSTALL-ANY-TOOL-AC04: the dist tree is exactly the filtered HEAD tree with
         # modes kept, and the message names the source commit.

@@ -19,10 +19,8 @@ import itertools
 import json
 import os
 import re
-import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 import unittest
@@ -44,13 +42,12 @@ from tests.flow_support import (
     write_state,
 )
 from tests.schema_check import check, load_schema
-from tests.support import make_project, run_cli
+from tests.support import PY, make_project, run_cli
 
 SPEC = "DEMO"
 AC1, AC2, AC3 = ac_ids(SPEC, 3)
 ISO_Z = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$")
 REPO = Path(__file__).resolve().parents[3]
-PY = shlex.quote(sys.executable)
 ORDER = (
     "draft",
     "spec_review",

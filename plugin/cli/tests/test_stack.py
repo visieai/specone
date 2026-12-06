@@ -23,7 +23,7 @@ from unittest import mock
 
 from specone.secrets import is_secret
 from tests.schema_check import check, load_schema
-from tests.support import copy_fixture, run_cli
+from tests.support import POSIX_ONLY, copy_fixture, run_cli
 
 FIXTURES = Path(__file__).resolve().parents[3] / "evals" / "mass" / "fixtures"
 STACK_MD = ".specone/knowledge/apps/{app}/stack.md"
@@ -1723,6 +1723,7 @@ STDLIB_APP = {
 class Step17bStackTest(StackTestCase):
     """CLI-STACK-AC02, AC03, AC06, AC07 changes from step-1-7-followups items 2-4, 12."""
 
+    @POSIX_ONLY
     def test_CLI_STACK_AC02_interpreter_first_that_answers(self) -> None:
         # CLI-STACK-AC02: `interpreter` is the first of python3, python that
         # answers `--version`, else null (Windows: py, then python).

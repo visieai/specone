@@ -93,7 +93,7 @@ from tests.support.fake_git import FakeGit, blob_sha
 from tests.support.fake_specone import FakeSpeconeRunner, TreeSpeconeRunner, greet_payloads
 from tests.support.fork_case import Answer, FakeHttps, seed_compare
 from tests.support.git_repo import GIT_EXE, make_repo
-from tests.support.real_specone import SPECONE_EXE
+from tests.support.real_specone import SPECONE_ARGV
 from tests.support.replies import ac_reply, hunk_label
 from tests.support.spec_project import BASE_SHA, HEAD_SHA, FixtureSpec, commits, payloads
 from tests.support.stub_llm import StubLlm
@@ -982,7 +982,7 @@ class TrapRepoTest(unittest.TestCase):
     def test_FORK_SECURITY_AC05_traps_never_run_with_real_specone(self) -> None:
         # Checked first, so a real specone never writes caches into its own install.
         self.assertEqual(specone_cli.child_env().get("PYTHONDONTWRITEBYTECODE"), "1")
-        specone = SpeconeCli([SPECONE_EXE])
+        specone = SpeconeCli(SPECONE_ARGV)
         for mode in ("analyze", "both"):
             with self.subTest(mode=mode):
                 self.assert_no_trap_ran(self.run_real(mode, specone))

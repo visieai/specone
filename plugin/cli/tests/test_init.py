@@ -31,7 +31,7 @@ from specone import __version__
 from tests.git_support import commit_all, copy_specone, git, path_env
 from tests.git_support import run as run_cmd
 from tests.schema_check import check, load_schema
-from tests.support import copy_fixture, run_cli
+from tests.support import POSIX_ONLY, copy_fixture, run_cli
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
@@ -1048,6 +1048,7 @@ class LauncherTests(InitTestCase):
             self.assertIn("where python >nul 2>nul", text)
             self.assertIn('python "%SPECONE_LAUNCHER%" %*', text)
 
+    @POSIX_ONLY
     def test_CLI_INIT_AC05_launcher_mode_0755(self) -> None:
         with temp_dir() as tmp:
             root = copy_fixture("monorepo", tmp)
@@ -1168,6 +1169,7 @@ class LauncherTests(InitTestCase):
             code, out = run_script(root / LAUNCHER, ["--version"], run_env, tmp)
             self.assertEqual(code, 0, out)
 
+    @POSIX_ONLY
     def test_CLI_INIT_AC05_broken_launcher_updated(self) -> None:
         broken = (
             "#!/usr/bin/env python3\n# specone-launcher: 1\n"
@@ -1299,6 +1301,7 @@ class LauncherTests(InitTestCase):
             self.assertEqual(code, 0, out)
             self.assertIn(f"specone {__version__}", out)
 
+    @POSIX_ONLY
     def test_CLI_INIT_AC05_launcher_without_python_says_python_311(self) -> None:
         # CLI-INIT-AC05, PLUGIN-BASE-AC02: the project launcher is a sh / Python file
         # like bin/specone: without python3 on PATH it exits 2 naming Python 3.11 and
