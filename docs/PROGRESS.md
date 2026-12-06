@@ -7,6 +7,57 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
+**Current release: v0.7.0 (2026-12-06).** In progress: **v0.8.0** on
+branch `feat/v0.8` (owner-approved 2026-12-06): `feat/<id-lower>` and
+`fix/<id-lower>` build branches with a deterministic `specone branch <ID>`
+command; smaller on-demand skill context; free skill-CLI contract tests in
+CI; a leaner eval runner (`--changed`, `sonnet` for screening, stop at the
+first hard failure) with stale checks updated; the post-0.7.0 eval fix.
+Then: one real small feature built end to end as the next 1.0 proof
+(time, tokens, AC coverage, friction); the owner picks it. Dropped: the
+`specone next` speed-up (0.16 s on 45 specs).
+
+**v0.7.0 released (2026-12-06): validation.** Security audit and
+standards review of specone itself, with the fixes; a 20-scenario eval set
+(`docs/research/validation-v0.7.0.md`). No high or critical security
+finding is open. No PyPI (D0049).
+- v0.7.1 was not needed: the one rerun (`init/07-no-secret-reads`, transcript
+  kept) showed no secret read; the check matched the secret-file rule in a
+  subagent prompt, an eval bug fixed in #28. Waiting on the owner:
+  trademark search, repo settings, the website pilot's Vitest commit, the
+  small real feature for the 1.0 gate.
+
+## Release history
+
+**v0.6.0 released (2026-12-06; D0048).** Releases are incremental now:
+each finished piece ships as soon as every check passes. v0.6.0: `po_review`
+renamed `spec_review` (and `po_finding`, `--po-finding`), `specone init`
+updates old records once and `specone next` asks for it after an upgrade;
+`/specone:fix` names the evidence after "bug not reproduced";
+`docs/contract.md` and `docs/troubleshooting.md`; README Versions section.
+- **Next (owner, 2026-12-06: "broader quality and security validation"):**
+  a validation release: `/specone:security` and `specone audit` on specone
+  itself, the review Action on a specone PR, a representative eval set
+  (about 20 scenarios, 1 run each), then the A/B gate once (2 runs per
+  task, both sides). Also the website pilot moves to 0.6.0 after the owner
+  commits its Vitest branch. Waiting on the owner: trademark search, repo
+  settings. The pilot feature build was dropped (owner: "dont need this
+  feature"); a different small real feature is needed for the 1.0 gate.
+
+**v0.5.0 released (2026-12-06; D0047).** Faster specone: leaner specs
+(item 0), `[models] light` (item 5), `specone context --role review`
+(item 4), one quick-lane reviewer for both lenses (item 1). Release check
+(`docs/research/ab-v05-2026-12-05.md`, two tasks, side B, one run each):
+v0.5 used 44% fewer tokens, 41% less time and 7 fresh agents instead of
+23, with the same hidden-test results as v0.4.0. The security task was 0/3
+on both versions (a task-setup issue, not a regression); the owner chose to
+release. Items 2, 3 and 6 come later.
+- **Next:** fix the security task's hidden setup (create the product with
+  an `X-User` header, or scope the scripted answer to orders); then Section
+  I step 4 on v0.5.0; then the path-to-1.0 checkpoint.
+- Local note: `make mass` needs stdin closed (`make mass < /dev/null`) when
+  run from a shell whose stdin stays open; the guard calls wait on it.
+
 **v0.4.0 is released (2026-12-05).** Tag `v0.4.0` is merge commit
 `cd8c54f` (#16); the release workflow passed, built `dist` (`67b3360`) and
 published "specone v0.4.0". It holds: secret files enforced in Claude Code
@@ -81,58 +132,15 @@ Release notes for the record:
 
 ## Next step
 
-**v0.7.0 released (2026-12-06): validation.** Security audit and
-standards review of specone itself, with the fixes; a 20-scenario eval set
-(`docs/research/validation-v0.7.0.md`). No high or critical security
-finding is open. No PyPI (D0049).
-- **Next (v0.7.1, only if needed):** the eval runner saves failed-run
-  transcripts; with the owner's OK, rerun only `init/07-no-secret-reads`
-  and the three rule checks (1 run each) and fix what is real; update stale
-  eval checks. Testing stays lean (owner: "future less evals test").
-  Optional refactors wait at the checkpoint
-  (`docs/proposals/2026-12-06-v07-review-followups.md`). Waiting on the
-  owner: trademark search, repo settings, the website pilot's Vitest
-  commit, a small real feature for the 1.0 gate.
-
-**Earlier: v0.6.0 released (2026-12-06; D0048).** Releases are incremental now:
-each finished piece ships as soon as every check passes. v0.6.0: `po_review`
-renamed `spec_review` (and `po_finding`, `--po-finding`), `specone init`
-updates old records once and `specone next` asks for it after an upgrade;
-`/specone:fix` names the evidence after "bug not reproduced";
-`docs/contract.md` and `docs/troubleshooting.md`; README Versions section.
-- **Next (owner, 2026-12-06: "broader quality and security validation"):**
-  a validation release: `/specone:security` and `specone audit` on specone
-  itself, the review Action on a specone PR, a representative eval set
-  (about 20 scenarios, 1 run each), then the A/B gate once (2 runs per
-  task, both sides). Also the website pilot moves to 0.6.0 after the owner
-  commits its Vitest branch. Waiting on the owner: trademark search, repo
-  settings. The pilot feature build was dropped (owner: "dont need this
-  feature"); a different small real feature is needed for the 1.0 gate.
-
-**Earlier: v0.5.0 released (2026-12-06; D0047).** Faster specone: leaner specs
-(item 0), `[models] light` (item 5), `specone context --role review`
-(item 4), one quick-lane reviewer for both lenses (item 1). Release check
-(`docs/research/ab-v05-2026-12-05.md`, two tasks, side B, one run each):
-v0.5 used 44% fewer tokens, 41% less time and 7 fresh agents instead of
-23, with the same hidden-test results as v0.4.0. The security task was 0/3
-on both versions (a task-setup issue, not a regression); the owner chose to
-release. Items 2, 3 and 6 come later.
-- **Next:** fix the security task's hidden setup (create the product with
-  an `X-User` header, or scope the scripted answer to orders); then Section
-  I step 4 on v0.5.0; then the path-to-1.0 checkpoint.
-- Local note: `make mass` needs stdin closed (`make mass < /dev/null`) when
-  run from a shell whose stdin stays open; the guard calls wait on it.
-
 **Section I progress (2026-12-05):**
 - Steps 1, 2 and 5 done; step 3 done as a lean pilot (above).
-- Step 4 waits for v0.5 (owner, 2026-12-05: "wait for v0.5"). Both pilot
-  projects run specone 0.4.0. A 4-AC full-lane pilot feature was written,
-  spec-reviewed and approved, then cancelled before the build as too
-  expensive with today's specone (about 10M tokens, 20-40 min); build it
-  after the faster-specone work. Lessons for specone: spec-review findings
-  inflated the ACs (7, folded back to 4: faster-specone item 0); a pilot
-  whose own test suite cannot start blocks red/green (troubleshooting docs,
-  path to 1.0); a front-end pilot needed a test runner first.
+- Step 4 (updated 2026-12-06): the earlier pilot feature was dropped by
+  the owner ("dont need this feature"); the pilot backend runs 0.5.0. The
+  next end-to-end proof is one real small feature after v0.8.0, picked by
+  the owner, tracking time, tokens, AC coverage and friction. Lessons so
+  far: spec-review findings inflated ACs (fixed by one AC per behaviour,
+  v0.5); a pilot whose own test suite cannot start blocks red/green
+  (`docs/troubleshooting.md`); a front-end pilot needed a test runner.
 - Step 6: name research done (specone.io uses "SpecOne(TM)"); the
   trademark search waits for the owner.
 
