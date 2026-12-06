@@ -932,7 +932,9 @@ def register(subparsers: Subparsers) -> None:
         subparsers: The top-level subparsers object.
     """
     new = add_command(subparsers, "new", "create a spec from the template")
-    new.add_argument("id", help="new spec ID: upper-case words joined by '-', for example PWRESET")
+    new.add_argument(
+        "id", metavar="ID", help="new spec ID: upper-case words joined by '-', for example PWRESET"
+    )
     new.add_argument("--title", required=True, help="the spec title (`-` reads stdin)")
     new.add_argument(
         "--owner", default=None, help="owner (default: git config user.name, else the OS user)"
@@ -940,7 +942,7 @@ def register(subparsers: Subparsers) -> None:
     new.add_argument("--app", default=None, help="app name for the `app` field")
     new.set_defaults(run=run_new)
     lane = add_command(subparsers, "lane", "put a spec in the quick or full lane")
-    lane.add_argument("id", help="spec ID or folder name")
+    lane.add_argument("id", metavar="ID", help="spec ID or folder name")
     lane.add_argument("lane", choices=("quick", "full"), help="the lane")
     lane.add_argument("--by", default="specone", help="who changes it (default: specone)")
     lane.add_argument(
@@ -958,7 +960,7 @@ def register(subparsers: Subparsers) -> None:
     )
     lane.set_defaults(run=run_lane)
     testrun = add_command(subparsers, "testrun", "run the tests and record the result")
-    testrun.add_argument("id", help="spec ID or folder name")
+    testrun.add_argument("id", metavar="ID", help="spec ID or folder name")
     testrun.add_argument("--phase", required=True, choices=PHASES, help="red, green or verify")
     testrun.add_argument("--cmd", default=None, help="command to run instead of [[apps]].test")
     testrun.add_argument(

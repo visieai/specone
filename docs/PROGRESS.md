@@ -15,8 +15,11 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- The 1.0 proof (a small real feature built with specone) is done:
-  SKILL-TICKET, see below.
+- **Next, in order:** (1) review and finalize the owner's Codex eval
+  results; (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
+  accepted: missing UI test runner found early, UI ACs as checkable
+  behaviour, clear JS load errors); (3) the 1.0 proof is done: SKILL-TICKET,
+  see below. The lean-flow items (D0050) follow the owner's order.
 - Proposals waiting for the owner: `2026-12-06-simpler-specone.md` (lessons
   from a prompt-only setup), `2026-12-06-v07-review-followups.md`,
   `2026-12-06-grounded-agent-outputs.md`. The known eval setup gap is fixed in

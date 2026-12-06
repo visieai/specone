@@ -24,7 +24,10 @@ You answer a few questions the code cannot answer (each comes with a
 recommended answer), then approve the ACs. That is your main job: the ACs
 are the contract. A spec has one AC per behaviour; variants and edge cases
 go under that AC or into Constraints, which keeps specs short. Bugs go to `/specone:fix <bug>`. When lost, run
-`/specone:status` or `/specone:help`.
+`/specone:status` (your specs and what waits for you) or `/specone:help`
+(the commands and the next step). In other AI tools the same commands are
+the skills `specone-<name>`; the `specone <command>` lines you may see are
+the terminal commands the agent runs for you ([where you type what](../README.md#where-you-type-what)).
 
 ## In a team: someone else approves the spec, engineers build
 

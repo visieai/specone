@@ -29,6 +29,11 @@ local verify runs what CI runs.
   shows `app.check`. Apps without `check` are unchanged (VERIFY-CHECK).
   specone's own apps now run the root `make check`.
 
+### Changed
+
+- `--help` shows the spec ID placeholder as `ID` in every command (was
+  `id` in some), the standard upper-case form (CLI-CORE-AC05).
+
 ### Fixed
 
 - Recording an end-review lens no longer drops `last_review.task_reviews`,

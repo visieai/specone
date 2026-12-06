@@ -19,8 +19,8 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 
 Claude Code loads a plugin when it starts. After `claude plugin update
 specone@specone`, restart Claude Code. The commands are named
-`/specone:<name>` (with a colon), such as `/specone:spec` and
-`/specone:fix`; `/specone fix` with a space is not a command.
+`/specone:<name>` (with a colon); see "`/specone:fix`, `specone-fix` or
+`specone fix`?" below.
 
 ## `specone next` says "specone was upgraded"
 
@@ -43,6 +43,14 @@ that command cannot start (a missing setting in your local environment
 file, a missing service, an import error), specone sees a collection error,
 not a failing test, and does not count the run. Run the test command by
 hand first and fix the setup; specone never reads secret files for you.
+
+## `/specone:fix`, `specone-fix` or `specone fix`?
+
+Three doors to the same specone. In Claude Code chat it is `/specone:fix`
+(Claude Code names plugin commands `/<plugin>:<name>`). In other AI tools
+you ask for the skill `specone-fix`. In a terminal, `specone <command>` is
+the CLI the agent runs for you; there is no `specone fix` there, because a
+fix needs the agent. See [where you type what](../README.md#where-you-type-what).
 
 ## Something else
 

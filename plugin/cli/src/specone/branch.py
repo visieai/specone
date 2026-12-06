@@ -29,7 +29,7 @@ def register(subparsers: Subparsers) -> None:
         subparsers: The top-level subparsers object.
     """
     parser = add_command(subparsers, "branch", "switch to the spec's build branch")
-    parser.add_argument("id", help="spec ID")
+    parser.add_argument("id", metavar="ID", help="spec ID")
     parser.add_argument(
         "--dry-run", action="store_true", help="say what would happen; change nothing"
     )
