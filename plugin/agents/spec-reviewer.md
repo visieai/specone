@@ -66,6 +66,8 @@ ask a question instead.
 - One spec per run. Stop after the tool-call limit the caller gives
   (default 60) and return `handoff`.
 
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Return
 
 Return only this JSON, with no text before or after it (the specone agent

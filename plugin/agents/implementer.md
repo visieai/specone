@@ -58,6 +58,8 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 - One task per run. When you near the tool-call limit the caller gives
   (default 60), stop and return `handoff`.
 
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Return
 
 Return only this JSON (the specone agent envelope, D0027). `summary` is at

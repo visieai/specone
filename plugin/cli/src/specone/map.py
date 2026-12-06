@@ -18,6 +18,7 @@ from pathlib import PurePath
 from typing import Any
 
 from specone import trace
+from specone.branch import spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
 from specone.secrets import git, is_secret
@@ -133,7 +134,7 @@ def register(subparsers: Subparsers) -> None:
         "--fill",
         metavar="ID",
         default=None,
-        help="add the files changed on branch specone/<id> to the spec's code and tests",
+        help="add the files changed on the spec's branch to its code and tests",
     )
     parser.set_defaults(run=run)
 
@@ -147,7 +148,7 @@ def _branch_files(project: Project, branch: str) -> list[str]:
 
     Args:
         project: The project.
-        branch: The spec branch, `specone/<id-lower>`.
+        branch: The spec branch (`feat/`, `fix/` or `specone/<id-lower>`).
 
     Returns:
         Root-relative POSIX paths that exist on the branch (deletions left
@@ -273,7 +274,15 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     """
     spec = find_spec(project, spec_arg)
     spec_id = str(spec.id)
-    branch = f"specone/{spec_id.lower()}"
+    names = spec_branches(spec_id)  # feat/, fix/ or the older specone/ (CLI-WORKFLOW-AC09)
+    branch = next(
+        (
+            n
+            for n in names
+            if git(project.root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
+        ),
+        names[0],
+    )
     changed = _branch_files(project, branch)
     specs, _failures = load_specs(project)
     test_globs = trace._test_globs(specs)

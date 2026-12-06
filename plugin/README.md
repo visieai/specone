@@ -13,6 +13,7 @@ plugin/
   .claude-plugin/plugin.json      # manifest: name specone, version, author, license
   skills/
     spec/SKILL.md                 # /specone:spec     idea to done; setup on first use (SKILL-SPEC, SKILL-BUILD)
+    spec/new-spec.md, review-and-approval.md, reopen.md  # parts of /specone:spec read on demand
     fix/SKILL.md                  # /specone:fix      (SKILL-FIX)
     status/SKILL.md               # /specone:status   (PLUGIN-BASE)
     help/SKILL.md                 # /specone:help     (SKILL-HELP)
@@ -57,10 +58,10 @@ skill ends with one next step from `specone next --json` (D0023) and has a
 In Claude Code (2.1.275 or later):
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.7.0
+/plugin install specone --marketplace visieai/specone#v0.8.0
 ```
 
-Older Claude Code versions: `/plugin marketplace add visieai/specone#v0.7.0`, then
+Older Claude Code versions: `/plugin marketplace add visieai/specone#v0.8.0`, then
 `/plugin install specone@specone`. Then run `/specone:spec <idea>`; the
 first run sets the project up. More ways (uv, pipx, a team submodule):
 the [README](../README.md#quick-start) and

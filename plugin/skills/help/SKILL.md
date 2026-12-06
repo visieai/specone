@@ -73,6 +73,8 @@ task, stop and report it.
 
 ## Rules
 
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 - Never list internal steps (plan, implement, review, verify, done).
 - List only the commands above: they are the ones in this version.
 - Only read. This command changes no file and reads no secret file.

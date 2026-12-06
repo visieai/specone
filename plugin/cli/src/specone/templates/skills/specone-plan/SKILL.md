@@ -67,6 +67,10 @@ question on stdin as above (CLI-METRICS-AC01).
 
 For example, the CLI plan guard checks that every AC ID is under Tasks.
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **Check it should run.** Run `specone context <ID> --json` once and read

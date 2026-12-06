@@ -383,6 +383,7 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
             f"refusing symlink(s) in skill {skill_dir.name}: {', '.join(links)}; "
             "replace them with files"
         )
+    own = list(files)  # the skill folder's own files, before references are added
     text = files.get("SKILL.md")
     if text is not None:
         plugin_root = skill_dir.parent.parent
@@ -407,6 +408,9 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
                 break
         body = PLUGIN_COMMAND_RE.sub(rb"specone-\1", b"\n".join(lines))
         files["SKILL.md"] = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
+        for name in [n for n in own if n.endswith(".md") and n != "SKILL.md"]:
+            # The skill's own parts read on demand name commands the same way.
+            files[name] = PLUGIN_COMMAND_RE.sub(rb"specone-\1", files[name])
     return dict(sorted(files.items()))
 
 

@@ -64,6 +64,10 @@ Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
 question on stdin as above (CLI-METRICS-AC01).
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **Commands.** Run `specone context <ID> --json` and read `app.test`,
@@ -105,7 +109,8 @@ question on stdin as above (CLI-METRICS-AC01).
      failure. Any failed check: go to "When a check fails".
 3. **Spec sync.** Only when every check passed (a failing build makes every
    AC look unbuilt).
-   - Base: the commit the branch `specone/<id-lower>` started from, `git
+   - Base: the commit the spec's branch (`feat/` or `fix/<id-lower>`)
+     started from, `git
      merge-base <base branch> HEAD`, with the repository's main branch
      (`main`, or `master` when only that exists). Check the whole final
      diff, not only the part since the last review.

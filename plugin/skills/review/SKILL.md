@@ -74,6 +74,10 @@ quick-lane spec in `verifying` right after the implement step. It runs again
 after fix mode. Users do not call it
 directly.
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **What to review.** Run `specone state get <ID> --json` (read `lane` and

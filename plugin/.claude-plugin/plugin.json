@@ -1,6 +1,6 @@
 {
   "name": "specone",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "The proof layer for spec-driven development: checks by code that every acceptance criterion is tested, tests failed first, and nothing ships with open blockers.",
   "author": {
     "name": "specone authors"

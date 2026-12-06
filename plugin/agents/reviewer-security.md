@@ -84,6 +84,8 @@ findings you reproduced, complete, with `"verified": false` (the second
 pass is a filter; specone keeps `verified` false in Phase 1). Leave out the
 rest.
 
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Return
 
 Return only this JSON (the specone agent envelope, D0027). `summary` is at

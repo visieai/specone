@@ -66,6 +66,10 @@ The secret-file rule holds for you and for any helper agent. Never install
 a package, and never change files under `.specify/` (Spec Kit) or the
 Superpowers plans and skills: other tools own them.
 
+## Evidence and outcomes
+
+Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
 ## Steps
 
 1. **Choose the knowledge mode.** Do not ask about it. If
