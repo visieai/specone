@@ -10,16 +10,6 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
-### Docs
-
-- **Stable releases and maturity levels (D0053):** the latest stable
-  release is v0.10.0 (install the tag, or `#dist` for the newest).
-  `docs/contract.md` marks each part stable or beta: the core
-  formats, CLI JSON, config keys and user commands are stable since v0.10.0.
-- Docs made consistent with v0.10.0: troubleshooting entries for
-  `done_uncommitted` and `done_test_missing`; verify described with `check`;
-  ROADMAP links and status fixed; the older release-path proposal marked superseded by D0052.
-
 ## [0.10.0] - 2026-12-07
 
 Proof integrity, part 1 (D0051): five ways a spec could reach done without
@@ -61,6 +51,13 @@ real proof are closed.
   (D0052).
 - The full project review, D0051 (proof integrity) and the release plan with
   its gates (D0052).
+- **Stable releases and maturity levels (D0053):** v0.10.0 is the first
+  stable release (install the tag, or `#dist` for the newest).
+  `docs/contract.md` marks each part stable or beta: the core formats, CLI
+  JSON, config keys and user commands are stable.
+- Troubleshooting entries for `done_uncommitted` and `done_test_missing`;
+  verify described with `check`; the older release-path proposal marked
+  superseded by D0052.
 
 ## [0.9.0] - 2026-12-06
 

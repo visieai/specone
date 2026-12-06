@@ -12,7 +12,8 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.10.0, an early preview. See [Versions](#versions).
+**Status:** version 0.10.0, the latest stable release; some parts are
+still beta. See [Versions](#versions).
 
 ## How it works
 
