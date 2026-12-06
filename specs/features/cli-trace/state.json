@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -137,6 +137,15 @@
       "note": "review fixes F1 F2 F3 F4",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-06T15:29:15Z",
+      "by": "akmamun",
+      "note": "task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06",
+      "rework": false,
+      "forced": true
     }
   ],
   "last_review": {
