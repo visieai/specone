@@ -99,6 +99,8 @@ class HookAC01Test(unittest.TestCase):
             "specone approve A --by me <<< `echo -h`",
             "python3 -X utf8 -m specone approve A --by me",
             "python3 -W ignore -m specone findings accept A F1 --by me",
+            "python3 -W a -W b -W c -W d -m specone approve A --by me",
+            "python3 " + "-I " * 20 + "-m specone approve A --by me",
         ]
         for command in commands:
             with self.subTest(command=command):
@@ -121,7 +123,13 @@ class HookAC01Test(unittest.TestCase):
         # HUMAN-ONLY-AC01 (security re-review F23): crafted commands just under the
         # size cap (python-named flags, an unsplittable line full of `specone`) are
         # decided fast, and a human-only command after them is still refused.
-        for filler in ("-/python " * 7000, "python -X " * 6000, "'specone x " * 5400):
+        fillers = (
+            "-/python " * 7000,
+            "python -X " * 6000,
+            "'specone x " * 5400,
+            "'" + "specone " * 7990,  # an unclosed quote: the raw check runs
+        )
+        for filler in fillers:
             command = filler + "; specone approve A --by me"
             with self.subTest(filler=filler[:12]):
                 self.assertLess(len(command), 64_000)
