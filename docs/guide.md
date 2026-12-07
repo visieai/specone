@@ -44,7 +44,11 @@ Small changes skip the plan and the spec review.
 
 specone asks only the questions the code cannot answer. Each question comes
 with a recommended answer. Then you approve the ACs. That is your main job:
-the ACs are the contract.
+the ACs are the contract. You run the approval yourself: the agent shows
+the command and you type it at the prompt with `!` in front (for example
+`! specone approve CHECKOUT --by "Ann"`), or run it in a terminal. In
+Claude Code, a hook stops the agent from approving, waiving or accepting a
+finding, or forcing a move, on its own.
 
 A spec has one AC per behaviour. Variants and edge cases go under that AC
 or into Constraints, so specs stay short. Bugs go to `/specone:fix <bug>`.

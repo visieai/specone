@@ -57,7 +57,7 @@ SUPPORTED_SETUP = {"init", "seeds", "states", "commands"}
 RUNNER_KINDS = runner_kinds()  # the runner's one list (QA-MASS-AC04)
 LANE_QUICK = "`specone lane <ID> quick --estimated-files <n> --json`"
 LANE_FULL = "`specone lane <ID> full --json`"
-APPROVE = '`specone approve <ID> --by "<name>" --json`'
+APPROVE = '`! specone approve <ID> --by "<name>"`'  # HUMAN-ONLY-AC05: the owner runs it
 RED = "`specone testrun <ID> --phase red --json`"
 BLOCKED_QUESTION = "Bug not reproduced: exact steps or input?"
 FIX_AC_TEST = '''"""A used reset token is rejected (covers: {ac})."""
@@ -425,7 +425,7 @@ class SkillTextAC02Test(unittest.TestCase):
         self.assertIn('"Approve <ID>-ACnn? Suggested: yes"', approval)
         self.assertIn("`git config user.name`", approval)
         self.assertIn(APPROVE, approval)
-        self.assertIn("Write no test before `specone approve` exits 0.", approval)
+        self.assertIn("Write no test before the state is `approved`.", approval)  # HUMAN-ONLY-AC05
         text = flat()
         self.assertLess(text.index(APPROVE), text.index("Write one test for the fix AC"))
 

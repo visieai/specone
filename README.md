@@ -40,6 +40,10 @@ files and tasks that cover every AC).
   failing before the code and passing after, and nothing reaches done with
   an open blocker. Whether a test really checks its AC is judged by the
   review step and by you, not by the CLI.
+- **Your decisions stay yours:** you run the approval yourself (the agent
+  shows the command; in Claude Code type it with `!` in front). In Claude
+  Code a hook stops agents from approving, waiving, accepting or forcing
+  on their own ([details](docs/troubleshooting.md)).
 - **Secrets stay out:** agents never open `.env`, keys or credentials
   files; in Claude Code a hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).

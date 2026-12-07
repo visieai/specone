@@ -64,8 +64,8 @@ None.
 ## Tasks
 
 ### Phase 1: CLI
-- [ ] 1.1 Write failing tests for the hook, shortened options and waived_blocker (covers: HUMAN-ONLY-AC01, HUMAN-ONLY-AC02, HUMAN-ONLY-AC03, HUMAN-ONLY-AC04, HUMAN-ONLY-AC06)
-- [ ] 1.2 Implement the checks in guard.py, allow_abbrev in cli.py and the warning in approve.py; docs (covers: HUMAN-ONLY-AC01, HUMAN-ONLY-AC02, HUMAN-ONLY-AC03, HUMAN-ONLY-AC04, HUMAN-ONLY-AC06; reuse: `shell_words` (plugin/cli/src/specone/guard.py:69), `forced_move` check (plugin/cli/src/specone/approve.py:466), `load_findings` (plugin/cli/src/specone/findings.py:408))
+- [x] 1.1 Write failing tests for the hook, shortened options and waived_blocker (covers: HUMAN-ONLY-AC01, HUMAN-ONLY-AC02, HUMAN-ONLY-AC03, HUMAN-ONLY-AC04, HUMAN-ONLY-AC06)
+- [x] 1.2 Implement the checks in guard.py, allow_abbrev in cli.py and the warning in approve.py; docs (covers: HUMAN-ONLY-AC01, HUMAN-ONLY-AC02, HUMAN-ONLY-AC03, HUMAN-ONLY-AC04, HUMAN-ONLY-AC06; reuse: `shell_words` (plugin/cli/src/specone/guard.py:69), `forced_move` check (plugin/cli/src/specone/approve.py:466), `load_findings` (plugin/cli/src/specone/findings.py:408))
 
 ### Phase 2: skills
-- [ ] 2.1 Write failing skill tests and change the spec, fix and review skills; run `make skills` (covers: HUMAN-ONLY-AC05; reuse: the "If this skill is named `specone-spec`" rule (plugin/skills/spec/SKILL.md:18))
+- [x] 2.1 Write failing skill tests and change the spec, fix and review skills; run `make skills` (covers: HUMAN-ONLY-AC05; reuse: the "If this skill is named `specone-spec`" rule (plugin/skills/spec/SKILL.md:18))

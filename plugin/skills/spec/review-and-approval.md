@@ -43,16 +43,21 @@ recorded as `--spec-finding`).
    unset (or has another value), ask one question: "Approve it yourself, or
    send it to a developer?" Suggested: yourself (on the same line).
    - Self: name the lane, show the AC list (ID and title), get an explicit
-     yes (Suggested: yes), then run
-     `specone approve <ID> --by "<name>" --json` (name from `git config
-     user.name`, or ask). If it is refused, show each `refusals[].message`,
-     fix it with the user and run it again. Never pass `--force`, and never
-     change the state another way. After the approval, go straight on with
-     **Build**.
+     yes (Suggested: yes), then ask the owner to approve by running, at the
+     prompt, `! specone approve <ID> --by "<name>"` (name from `git config
+     user.name`, or ask; write the CLI path in full). If this skill is
+     named `specone-spec`, show the command without `! `, to run in a
+     terminal. The approval is the owner's act: never run `specone approve`
+     yourself (the plugin's hook refuses it). When the owner says it ran,
+     run `specone state get <ID> --json`. Still not `approved`: say so,
+     show each `refusals[].message` from the command's output (with `!`
+     it is in the chat), fix it with the user, then
+     show the command again and do not go on. Never pass `--force`, and never change the
+     state another way. Once `approved`, go straight on with **Build**.
    - Developer: write `review-request.md` next to `spec.md` (D0004) with:
      the AC list to review, the open points, the rejected findings with
-     the reason, and the command the reviewer runs to approve:
-     `specone approve <ID> --by <name>`. Leave the spec in `spec_review` and
+     the reason, and the command the developer runs to approve
+     (in a terminal: `specone approve <ID> --by <name>`). Leave the spec in `spec_review` and
      never run `specone approve` on this route. The developer's `specone
      approve` renames the file to `review-request.done.md`. Go to
      **Finish**.
