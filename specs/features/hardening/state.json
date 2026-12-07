@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "HARDENING",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-07T16:45:38Z",
+    "hash": "a602b58d9ee02090de19002a5df0d65f2d62c837cb92e19e01e6f1527d2377d8",
+    "ac_hashes": {
+      "HARDENING-AC01": "f268ce275bfd1c08168ed79aebe91218cf487014b470866cd9a54fa2983b5abb",
+      "HARDENING-AC02": "fa787a466ec32ffb15897cc616bb0dcc9ff01ac1feb87758889b567caa0e1437",
+      "HARDENING-AC03": "ec9e0e19ea83a236eeb1865d16f3d7e8daba4da2b166565c77552a6fc446c1fd",
+      "HARDENING-AC04": "de6f3f6436db317db283e69fb5b9ce2fea2b12cc75918b32cd48a5f3857056de",
+      "HARDENING-AC05": "84232a414ae62afcb1bc948bf1f435d3862125651e23ab49845c703868b53911"
+    },
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-07T16:40:55Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-07T16:41:45Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T16:45:38Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

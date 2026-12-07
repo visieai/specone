@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "FRONTEND-READY",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: framework list differs from CLI-STACK-AC06",
+      "step": null,
+      "at": "2026-12-07T16:43:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: runner list too narrow (karma, node --test, monorepo root)",
+      "step": null,
+      "at": "2026-12-07T16:43:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: closed warning-code list",
+      "step": null,
+      "at": "2026-12-07T16:43:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: spec skill never runs stack detect; overlap with no_test_command",
+      "step": null,
+      "at": "2026-12-07T16:43:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: SyntaxError rule vs red inside a test",
+      "step": null,
+      "at": "2026-12-07T16:43:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: partial load failures, exit 0",
+      "step": null,
+      "at": "2026-12-07T16:43:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: Mocha has no new signature",
+      "step": null,
+      "at": "2026-12-07T16:43:14Z"
+    }
+  ],
+  "summary": null
+}
