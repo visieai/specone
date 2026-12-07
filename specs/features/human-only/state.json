@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "HUMAN-ONLY",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-07T12:23:08Z",
+    "hash": "b5f0e1f6ab1139481db9d8ae0eb40585ea5274b6fae9b5d6c41a4031d99f08b0",
+    "ac_hashes": {
+      "HUMAN-ONLY-AC01": "e0cdb917ae54dcdc83e0a2a30e9d3f47031130795bb695a76f870a3f2a9bdabb",
+      "HUMAN-ONLY-AC02": "037f1ae211e8f4cdd7c7277d2a4acac4a2a20500c66d482f61abd1e344309ac1",
+      "HUMAN-ONLY-AC03": "49a9bb2339dd16d5f17f1b660b76e603c4c08125fc87f49e98ebb66a7c9aa487",
+      "HUMAN-ONLY-AC04": "2309c896a0f12bf9a2ddace3fe3638ca2efee0d174605699bc023f73a61729e8",
+      "HUMAN-ONLY-AC05": "dc2dd9858c255aefec036174ec43e7f696ec1f9ce7ac4ff594717eb56ca3d8d2",
+      "HUMAN-ONLY-AC06": "cbb806e1f68da98045b91496a931fe39cd04946b93638f5db7eda2bbf4a67f73"
+    },
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-07T12:19:04Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-07T12:19:48Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T12:23:08Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
