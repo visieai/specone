@@ -67,12 +67,12 @@ None.
 ## Tasks
 
 ### Phase 1: git runner
-- [ ] 1.1 Write failing tests in test_windows.py: with `selectors.DefaultSelector` patched to raise `OSError` as on Windows, `git_files` lists a file with spaces and non-ASCII letters by its exact name and `specone validate` gives no `internal error`; git missing gives None; a program running past the timeout is killed and has ended; more than 64 KiB on stdout and stderr is read in full (covers: CLI-WINDOWS-AC01, CLI-WINDOWS-AC04)
-- [ ] 1.2 Rewrite `run_quietly` with reader threads (covers: CLI-WINDOWS-AC01, CLI-WINDOWS-AC04; reuse: `run_quietly` (plugin/cli/src/specone/secrets.py:240))
+- [x] 1.1 Write failing tests in test_windows.py: with `selectors.DefaultSelector` patched to raise `OSError` as on Windows, `git_files` lists a file with spaces and non-ASCII letters by its exact name and `specone validate` gives no `internal error`; git missing gives None; a program running past the timeout is killed and has ended; more than 64 KiB on stdout and stderr is read in full (covers: CLI-WINDOWS-AC01, CLI-WINDOWS-AC04)
+- [x] 1.2 Rewrite `run_quietly` with reader threads (covers: CLI-WINDOWS-AC01, CLI-WINDOWS-AC04; reuse: `run_quietly` (plugin/cli/src/specone/secrets.py:240))
 
 ### Phase 2: repository and CI
-- [ ] 2.1 Write failing tests in test_windows.py: `.gitattributes` has `* text=auto eol=lf` and `*.cmd text eol=crlf`; `os-tests` runs on macOS and Windows with Python 3.11, installs `requirements-dev.txt` with `--require-hashes`, and runs both suites with `python -m unittest` (covers: CLI-WINDOWS-AC02, CLI-WINDOWS-AC03)
-- [ ] 2.2 Edit `.gitattributes` and ci.yml; update docs/install.md (covers: CLI-WINDOWS-AC02, CLI-WINDOWS-AC03; reuse: the `os-tests` job (.github/workflows/ci.yml:39), the `check` job's dev tools install (.github/workflows/ci.yml:34))
+- [x] 2.1 Write failing tests in test_windows.py: `.gitattributes` has `* text=auto eol=lf` and `*.cmd text eol=crlf`; `os-tests` runs on macOS and Windows with Python 3.11, installs `requirements-dev.txt` with `--require-hashes`, and runs both suites with `python -m unittest` (covers: CLI-WINDOWS-AC02, CLI-WINDOWS-AC03)
+- [x] 2.2 Edit `.gitattributes` and ci.yml; update docs/install.md (covers: CLI-WINDOWS-AC02, CLI-WINDOWS-AC03; reuse: the `os-tests` job (.github/workflows/ci.yml:39), the `check` job's dev tools install (.github/workflows/ci.yml:34))
 
 ### Phase 3: portable tests
-- [ ] 3.1 Fix the test fixtures the macOS and Windows CI runs show failing, until both jobs pass; POSIX-only checks skipped on Windows with the AC03 reason (covers: CLI-WINDOWS-AC03; reuse: the fixture helpers in plugin/cli/tests/support.py and plugin/cli/tests/git_support.py)
+- [x] 3.1 Fix the test fixtures the macOS and Windows CI runs show failing, until both jobs pass; POSIX-only checks skipped on Windows with the AC03 reason (covers: CLI-WINDOWS-AC03; reuse: the fixture helpers in plugin/cli/tests/support.py and plugin/cli/tests/git_support.py)
