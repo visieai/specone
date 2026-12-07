@@ -2,7 +2,7 @@
 
 `specone` is the command-line half of [specone](https://github.com/visieai/specone),
 which turns a plain idea into tested, reviewed code with your AI coding
-agent. The CLI, not the AI, proves that every acceptance criterion has a
+agent. The CLI, not the AI, checks that every acceptance criterion has a
 test that failed first and passes now. It creates and checks
 specs, tracks each spec's state, and places the specone skills where your AI
 tool reads them. It needs Python 3.11 or newer and nothing else (no runtime

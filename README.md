@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 specone turns a plain idea into tested, reviewed code with your AI coding
-agent. You approve a short spec; the CLI, not the AI, proves that every
+agent. You approve a short spec; the CLI, not the AI, checks that every
 acceptance criterion has a test that failed first and passes now.
 
 **Why:** AI agents write code fast, but nothing checks that the code does
@@ -27,9 +27,10 @@ files and tasks that cover every AC). Small changes skip the plan.
   are frozen; a change needs a new approval.
 - **The agents build how:** each step runs in a fresh agent, and the run
   goes on by itself until it needs your decision.
-- **The CLI proves it:** every AC has a test, each test was seen failing
-  before the code and passing after, and nothing reaches done with an open
-  blocker.
+- **The CLI checks it:** every AC is named by a test, the tests were seen
+  failing before the code and passing after, and nothing reaches done with
+  an open blocker. Whether a test really checks its AC is judged by the
+  review step and by you, not by the CLI.
 - **Secrets stay out:** agents never open `.env`, keys or credentials
   files; in Claude Code a hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
@@ -152,8 +153,8 @@ leave `claude` out, or each skill shows twice. Per-tool details: [docs/install.m
 ## How specone fits with other spec tools
 
 GitHub Spec Kit, Kiro and OpenSpec help you write specs and plans. specone
-does that too, and adds the proof: approved ACs frozen by hash, a test per
-AC seen red then green, and a done guard the agent cannot skip. Already on
+does that too, and adds checks by code: approved ACs frozen by hash, a test
+per AC seen red then green, and a done guard the agent cannot skip. Already on
 Spec Kit or Superpowers? specone works alongside them and checks their
 plans by code: [docs/install.md](docs/install.md).
 

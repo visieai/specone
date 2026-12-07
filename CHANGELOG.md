@@ -16,6 +16,9 @@ The detailed log of how 0.1.0 was built is in
 
 ### Docs
 
+- The README says what the CLI checks, not that it "proves" an AC: a test
+  names the AC and was seen failing, then passing. Whether the test really
+  checks the AC is judged by the review step and by you.
 - The user docs are consistent with each other and in plain English: one
   stable-parts table in `docs/contract.md`, the same upgrade steps
   everywhere, and the optional `ticket` field in the spec format page and
@@ -23,7 +26,6 @@ The detailed log of how 0.1.0 was built is in
 - Clearer CLI help texts, hints and messages: full commands in hints,
   dry-run wording in `specone branch`, one "unknown app" message, and a
   `SPEC STATUS` column in `specone status`.
-
 - OpenAI Codex and GitHub Copilot are marked **verified**: the whole flow,
   from idea to done, was run in both. The README defines the two labels,
   verified and compatible; the other tools stay compatible.
