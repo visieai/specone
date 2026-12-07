@@ -69,6 +69,46 @@ class RenamesAC01Test(FullDiffCase):
         self.check(payload, root)
 
 
+class CopiesAC01Test(RenamesAC01Test):
+    """HARDENING-AC01: copies of an unchanged secret file, committed or staged."""
+
+    def copied(self, *, commit: bool) -> Path:
+        root = self.repo()
+        self.commit(root, {".env.local": SECRET_LINE + "\n"}, "secret on main")
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        (root / "notes.txt").write_text(SECRET_LINE + "\n", encoding="utf-8")
+        git(root, "add", "notes.txt")
+        if commit:
+            git(root, "commit", "-q", "-m", "copy")
+        return root
+
+    def check_copy(self, payload: dict[str, Any], root: Path) -> None:
+        self.assertIn("notes.txt", payload["secret_files"], payload)
+        if payload["diff_file"]:
+            text = (root / payload["diff_file"]).read_text("utf-8")
+            self.assertNotIn("sk-live-0123456789abcdef", text)
+
+    def test_HARDENING_AC01_committed_copy(self) -> None:
+        # HARDENING-AC01
+        root = self.copied(commit=True)
+        for args in ((), ("--full",)):
+            with self.subTest(args=args):
+                code, payload = self.cli(root, "findings", "scope", SPEC, *args)
+                self.assertEqual(code, 0, payload)
+                self.check_copy(payload, root)
+
+    def test_HARDENING_AC01_staged_copy_and_rename_normal_scope(self) -> None:
+        # HARDENING-AC01: uncommitted changes in the normal scope.
+        root = self.copied(commit=False)
+        code, payload = self.cli(root, "findings", "scope", SPEC)
+        self.assertEqual(code, 0, payload)
+        self.check_copy(payload, root)
+        root = self.renamed(commit=False)
+        code, payload = self.cli(root, "findings", "scope", SPEC)
+        self.assertEqual(code, 0, payload)
+        self.check(payload, root)
+
+
 class LoadersAC02Test(FullDiffCase):
     """HARDENING-AC02: ignored files a test runner loads are reported."""
 
