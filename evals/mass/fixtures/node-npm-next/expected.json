@@ -107,6 +107,10 @@
     {
       "code": "no_test_command",
       "app": "node-npm-next"
+    },
+    {
+      "code": "ui_test_runner_missing",
+      "app": "node-npm-next"
     }
   ],
   "must_ignore": [

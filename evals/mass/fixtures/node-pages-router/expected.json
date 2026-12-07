@@ -26,6 +26,10 @@
     {
       "code": "no_test_command",
       "app": "pages-site"
+    },
+    {
+      "code": "ui_test_runner_missing",
+      "app": "pages-site"
     }
   ],
   "modules": [
