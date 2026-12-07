@@ -1130,6 +1130,44 @@ class TaskReviewAC05Test(FindingsCase):
             self.assertNotIn("6.1", message)
             self.assertNotIn("1.1", message)
 
+    def test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates(self) -> None:
+        # TASK-REVIEW-SINCE-AC02 (security review F1, F2): each commit is judged
+        # by its own date, so a back-dated commit at the tip hides nothing; a
+        # build start that is not a valid past time falls back to every task
+        # commit on the branch.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git_env
+
+        new = [(t, "2026-12-03T00:00:00Z") for t in ("4.1", "5.1")]
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            self.since_case([*new, ("6.1", "2026-01-01T00:00:00Z")], list(self.BUILD))
+            message = self.refused_tasks() or ""
+            self.assertIn("4.1", message)
+        for bad in ("yesterday", "2999-01-01T00:00:00Z"):
+            moves = [*self.BUILD[:-1], ("planned", "implementing", bad)]
+            with self.subTest(at=bad), mock.patch.dict(os.environ, git_env(), clear=True):
+                self.setUp()  # a fresh project per case
+                self.since_case([(t, "2026-12-03T00:00:00Z") for t in ("1.1", "2.1")], moves)
+                self.assertIn("1.1", self.refused_tasks() or "")
+
+    def test_TASK_REVIEW_SINCE_AC02_old_build_major_still_blocks(self) -> None:
+        # TASK-REVIEW-SINCE-AC02: an open task-review major recorded for an old
+        # build's task still refuses the move.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            new = [(t, "2026-12-03T00:00:00Z") for t in ("4.1", "5.1")]
+            self.since_case(new, list(self.BUILD))
+            major = finding(lens="task", severity="major", slug="old", file="src/app.py")
+            self.assertEqual(self.add_task("1.1", [major])[0], 0)
+            self.assertEqual(self.add_task("4.1", [])[0], 0)
+            self.assertIn("F1", self.refused_tasks() or "")
+
     def test_TASK_REVIEW_SINCE_AC03_blocked_return_keeps_the_build(self) -> None:
         # TASK-REVIEW-SINCE-AC03: implementing -> blocked -> implementing keeps the
         # build, so task 1.1 (committed before the block) still needs a review.
