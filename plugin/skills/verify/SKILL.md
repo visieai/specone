@@ -119,16 +119,16 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      failure. Any failed check: go to "When a check fails".
 3. **Spec sync.** Only when every check passed (a failing build makes every
    AC look unbuilt).
-   - Base: the commit the spec's branch (`feat/` or `fix/<id-lower>`)
-     started from, `git
-     merge-base <base branch> HEAD`, with the repository's main branch
-     (`main`, or `master` when only that exists). Check the whole final
-     diff, not only the part since the last review.
-   - Write `git diff <base>...HEAD -- . ':!specs/' ':!.specone/'` to a temp
-     file and start a fresh read-only
-     `specone:reviewer-spec-compliance` agent in sync mode. Give it only the
-     spec path, the ACs (`acs` in `specone context <ID> --json`) and that
-     diff file. It returns `mismatches`, each on its own line:
+   - Run `specone findings scope <ID> --full --json`. It writes the whole
+     final diff of the branch since it left the main branch (not only the
+     part since the last review), without secret files, and names it in
+     `diff_file`.
+     Never build this diff yourself with git. When `diff_file` is null,
+     report "no code change found for the ACs" as a mismatch (below).
+   - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync
+     mode. Give it only the
+     spec path, the ACs (`acs` in `specone context <ID> --json`) and the
+     `diff_file`. It returns `mismatches`, each on its own line:
      - behavior in the diff that no AC describes, as `<file>:<line>: <what
        it does>`;
      - an AC whose Then clause the code does not do, as `<AC ID>: <what is

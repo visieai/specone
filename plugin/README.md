@@ -33,7 +33,7 @@ plugin/
     reviewer-security.md          # review lens (SKILL-REVIEW, SKILL-SECURE)
     knowledge-curator.md          # read-only knowledge drafting (SKILL-INIT, SKILL-DONE)
   hooks/
-    hooks.json                    # PreToolUse: `specone guard` refuses secret files (SECRET-GUARD);
+    hooks.json                    # PreToolUse: `specone guard` refuses secret files (SECRET-GUARD) and agent runs of human-only commands (HUMAN-ONLY);
                                   # PostToolUse Write|Edit: adopt Superpowers plans (HOST-SUPERPOWERS)
     superpowers-plan.sh           # POSIX wrapper: runs `specone superpowers hook`, always exits 0
   templates/                      # spec, design, change note, decision, AGENTS.md, knowledge starters
