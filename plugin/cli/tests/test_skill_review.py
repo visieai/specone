@@ -598,7 +598,8 @@ class AcceptAC04Test(ReviewCase):
         self.assertEqual(self.accept("F3")[0], 0)
         self.assertEqual(self.waive("F2", "known gap")[0], 0)
         self.assertEqual(self.add("security", [finding(lens="security", slug="old")])[0], 0)
-        self.assertEqual(self.add("security", [])[0], 0)  # F4 is now fixed
+        (self.root / "src/app.py").write_text("print('bye')\n", encoding="utf-8")
+        self.assertEqual(self.add("security", [])[0], 0)  # F4 is now fixed (file changed)
         cases = {
             "F9": "unknown finding: F9",
             "F4": "finding F4 is fixed, nothing to accept",

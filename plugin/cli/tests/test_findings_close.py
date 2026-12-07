@@ -52,7 +52,9 @@ class CloseCase(GuardHelpers):
     ) -> dict[str, Any]:
         source = self.tmp() / "input.json"
         source.write_text(json.dumps(items), encoding="utf-8")
-        code, payload = self.cli(root, "findings", "add", SPEC, "--lens", lens, "--input", str(source))
+        code, payload = self.cli(
+            root, "findings", "add", SPEC, "--lens", lens, "--input", str(source)
+        )
         self.assertEqual(code, 0, payload)
         return payload
 
@@ -191,7 +193,7 @@ class OlderAC06Test(CloseCase):
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.repo()
             self.add(root, [finding()])
-            self.edit_finding(root, baseline=None, first_seen="2999-01-01T00:00:00Z")
+            self.edit_finding(root, baseline=None, first_seen="2099-01-01T00:00:00Z")
             payload = self.add(root, [])
             self.assertEqual(self.status(payload)["status"], "open")
 
@@ -199,7 +201,7 @@ class OlderAC06Test(CloseCase):
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.repo()
             self.add(root, [finding()])
-            self.edit_finding(root, baseline=None, first_seen="2999-01-01T00:00:00Z")
+            self.edit_finding(root, baseline=None, first_seen="2099-01-01T00:00:00Z")
             (root / "src/a.py").write_text("x = 3\n", encoding="utf-8")
             payload = self.add(root, [])
             self.assertEqual(self.status(payload)["status"], "fixed")
