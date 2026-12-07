@@ -15,12 +15,13 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
-  accepted: missing UI test runner found early, UI ACs as checkable
-  behaviour, clear JS load errors); (3) the proof work of 1.0 gate G1 (D0051: A5, A1, A4, A7, A8, B1, A11).
-  SKILL-TICKET and VERIFY-CHECK were self-build proofs; the 1.0 real-feature
-  gate (G2) is a website pilot feature (D0052). The lean-flow items (D0050)
-  follow the owner's order.
+- **Next:** nothing is planned. specone is a finished product at v0.14.0
+  (D0055: no 1.0 plan). Optional work, only when the owner asks: the review
+  Action's first real-PR run (`SPECONE_REVIEW_SMOKE`); recording the Codex
+  and Copilot evidence; frontend-ready specone
+  (`docs/proposals/2026-12-06-frontend-ready.md`, accepted); A12-A15 and
+  FULL-DIFF F5; the lean-flow items (D0050). New work ships in batches, one
+  release per batch.
 - Eval setup: the known gap is fixed: done/review scenarios remove the unavailable fixture
   lint and typecheck commands. The verify scenarios retain their working lint
   fixture because they exercise those checks. A five-run live sample also
@@ -46,16 +47,16 @@ decision).
   minor for later: a secret file renamed to a harmless name shows in
   review diffs (FULL-DIFF F5, also in the plain scope). Very long commands
   slowing the secret check (HUMAN-ONLY F30, a Windows CI failure) were fixed
-  through SECRET-GUARD (AC03, quick lane). Next: decide
-  A12-A15, then the lean-flow items below.
+  through SECRET-GUARD (AC03, quick lane; done, PR #46).
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
   v0.14.0 (install the tag, or `dist` for the newest); `docs/contract.md`
   lists the stable parts (all documented parts since D0054). No extra branch.
-- **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-plan.md`
-  (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario
-  release eval set at 2 runs, each non-Claude tool labeled verified or compatible;
-  Codex and Copilot verified 2026-12-07).
-- **Lean flow (D0050), after G1:** item 7 (squash-merge docs, repo setting
+- **No 1.0 plan (D0055, 2026-12-07):** the owner retired the 1.0 gates
+  (D0052). specone is a finished product at v0.14.0; stable 0.x releases
+  come in batches. Optional improvements, only when the owner asks:
+  A12-A15 and FULL-DIFF F5 (project review), the lean-flow items below, the
+  review Action smoke job.
+- **Lean flow (D0050), optional:** item 7 (squash-merge docs, repo setting
   is the owner's), then item 4 (risk-based reviews; its reductions become
   the default only after the A/B gate: 3 runs per side per task), then items
   1, 6, 2, 3, 8.

@@ -1,6 +1,6 @@
 # 0052: Release 1.0 gates, as updated after v0.9.0
 
-- Status: accepted
+- Status: superseded by D0055 (2026-12-07: no 1.0 plan)
 - Date: 2026-12-06
 - Decided by: product owner ("want to plan stable release 1.0", then four
   answers, each the recommended option)

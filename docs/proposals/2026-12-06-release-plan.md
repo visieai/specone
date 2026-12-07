@@ -1,3 +1,6 @@
+> **History:** this plan was retired by D0055 (2026-12-07): there is no
+> 1.0 plan. G1 and G3 were done; the rest are optional improvements.
+
 # Release 1.0 plan (updates path-to-1.0)
 
 **Status: accepted 2026-12-06 (D0052).** Updates

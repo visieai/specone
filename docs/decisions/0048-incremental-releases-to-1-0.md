@@ -1,6 +1,6 @@
 # 0048: Incremental releases on the way to 1.0
 
-- Status: accepted
+- Status: accepted (its 1.0 goal retired by D0055)
 - Date: 2026-12-06
 - Decided by: product owner, at the path-to-1.0 checkpoint ("not need to
   direct 1 also can be incremental and stable release if all ok do it
