@@ -1,10 +1,9 @@
 # What semver covers (the public contract)
 
 specone follows [Semantic Versioning](https://semver.org/) (D0011). This
-page lists what counts as the public contract, and how stable each part
-is. A **stable** part does not change in a breaking way without a
-deprecation note in one minor release first; a **beta** part may change in
-any minor release. Every breaking change is listed in the
+page lists what counts as the public contract. Every part listed here is
+stable: it does not change in a breaking way without a deprecation note in
+one minor release first. Every breaking change is listed in the
 [changelog](../CHANGELOG.md) with what to do.
 
 ## Covered
@@ -20,28 +19,24 @@ any minor release. Every breaking change is listed in the
 | Command names: the `specone` CLI commands, the Claude Code commands (`/specone:<name>`) and the portable skills (`specone-<name>`) | [README](../README.md), [install.md](install.md) |
 | The review Action's inputs and outputs | [review/README.md](../review/README.md) |
 
-## Maturity: stable and beta (D0053)
+## Stable parts (D0053, D0054)
 
-Each part has a maturity level. A **stable** part keeps the semver
-promise: it does not change in a breaking way without a
-deprecation note in one minor release first, and the change is listed under
-**Changed** with the step to take. A **beta** part works and is supported,
-but may still change in any minor release.
+All of these are stable. A breaking change needs a deprecation note in one
+minor release first, and is listed under **Changed** with the step to take.
 
-| Part | Level | Since |
-|---|---|---|
-| The spec format (front matter, sections, AC IDs) | stable | v0.10.0 |
-| The state file `state.json` (states, lanes, runs, history) | stable | v0.10.0 |
-| The metrics file `metrics.json` | stable | v0.10.0 |
-| The review finding format and `review.sarif` | stable | v0.10.0 |
-| CLI `--json` outputs listed in [cli-json.md](cli-json.md) | stable | v0.10.0 |
-| `.specone/config.toml` keys (`[[apps]]` `test`, `lint`, `typecheck`, `check`, `[quick]`, `[size]`) | stable | v0.10.0 |
-| Commands `/specone:spec`, `/specone:fix`, `/specone:status`, `/specone:help`, `/specone:init`, `/specone:security` and their portable skills | stable | v0.10.0 |
-| The done guard's refusal codes (`done_*`) | stable | v0.10.0 |
-| The review Action (inputs, outputs, publishing) | beta | |
-| AI tools other than Claude Code (OpenAI Codex and GitHub Copilot verified, the others compatible; D0052) | beta | |
-| Spec Kit and Superpowers integration (`specone adopt`, host plans) | beta | |
-| Lean-flow behaviour (D0050: lanes, review rules, `specone pr` when built) | beta | |
+| Part | Stable since |
+|---|---|
+| The spec format (front matter, sections, AC IDs) | v0.10.0 |
+| The state file `state.json` (states, lanes, runs, history) | v0.10.0 |
+| The metrics file `metrics.json` | v0.10.0 |
+| The review finding format and `review.sarif` | v0.10.0 |
+| CLI `--json` outputs listed in [cli-json.md](cli-json.md) | v0.10.0 |
+| `.specone/config.toml` keys (`[[apps]]` `test`, `lint`, `typecheck`, `check`, `[quick]`, `[size]`) | v0.10.0 |
+| Commands `/specone:spec`, `/specone:fix`, `/specone:status`, `/specone:help`, `/specone:init`, `/specone:security` and their portable skills | v0.10.0 |
+| The done guard's refusal codes (`done_*`) | v0.10.0 |
+| The review Action (inputs, outputs, publishing) | v0.10.0 |
+| Spec Kit and Superpowers integration (`specone adopt`, host plans) | v0.10.0 |
+| The build lanes and review rules (D0050) | v0.10.0 |
 
 The proof itself is still being completed (D0051): the guards
 may get stricter in a minor release. Stricter guards are not a break of a
@@ -60,6 +55,9 @@ release is named here, in the README and in the CHANGELOG.
 
 ## Not covered
 
+- How an AI tool marked **compatible** in the README behaves: the skills
+  install there, but the full flow is verified only in Claude Code, OpenAI
+  Codex and GitHub Copilot (D0052).
 - The text of prompts, skills and agent files: they change in any release
   to make the agents work better.
 - The text output without `--json`, and the wording of messages.

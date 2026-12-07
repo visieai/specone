@@ -4,7 +4,7 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/). Public contracts (D0011) are the
 CLI `--json` schemas, the state file, the spec format and the review finding
-format. Which parts are stable and which are beta: [docs/contract.md](docs/contract.md).
+format. What is stable: [docs/contract.md](docs/contract.md).
 The detailed log of how 0.1.0 was built is in
 [docs/history/changelog-before-0.1.0.md](docs/history/changelog-before-0.1.0.md).
 
@@ -15,8 +15,10 @@ The detailed log of how 0.1.0 was built is in
 - OpenAI Codex and GitHub Copilot are marked **verified**: the whole flow,
   from idea to done, was run in both. The README defines the two labels,
   verified and compatible; the other tools stay compatible.
-- README Versions section: shorter, and no longer says "0.x"; the stable and
-  beta parts are in `docs/contract.md`.
+- **Everything documented is stable (D0054):** the review Action, the Spec
+  Kit and Superpowers integration and the build lanes and review rules join
+  the stable parts; there is no beta level any more. The README Versions
+  section says what is stable in one paragraph.
 
 ## [0.10.0] - 2026-12-07
 

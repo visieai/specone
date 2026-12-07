@@ -12,8 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.10.0, the latest stable release; some parts are
-still beta. See [Versions](#versions).
+**Status:** version 0.10.0, a stable release. See [Versions](#versions).
 
 ## How it works
 
@@ -63,7 +62,7 @@ project's knowledge notes and finishes.
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
   tag, and turn on plugin auto-update. The latest stable release is
-  v0.10.0 ([what is stable](docs/contract.md)).
+  v0.10.0 ([what is stable](#versions)).
 - **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
   template; `specone validate <ID>` checks it.
 - **Upgrading?** Update the plugin (or reinstall the CLI with the new tag),
@@ -192,9 +191,11 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-The latest stable release is v0.10.0. Releases follow semantic
-versioning: which parts are stable and which are still beta is in
-[docs/contract.md](docs/contract.md). Every change, with the step to take
+The latest stable release is v0.10.0, and releases follow semantic
+versioning. The spec format, the CLI and its JSON output, the settings, the
+commands, the review Action and the Spec Kit and Superpowers integration are
+stable: none of them breaks without a notice one release ahead
+([the full list](docs/contract.md)). Every change, with the step to take
 when one is needed, is in the [changelog](CHANGELOG.md).
 
 ## Learn more

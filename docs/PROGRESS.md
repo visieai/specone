@@ -44,7 +44,7 @@ decision).
   A11, each its own spec with owner AC approval.
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
   v0.10.0 (install the tag, or `dist` for the newest); `docs/contract.md`
-  lists stable and beta parts. No extra branch.
+  lists the stable parts (all documented parts since D0054). No extra branch.
 - **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-plan.md`
   (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario
   release eval set at 2 runs, non-Claude tools labeled unverified).
