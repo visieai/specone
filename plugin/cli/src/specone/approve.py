@@ -455,7 +455,8 @@ def _waived_blockers(spec: Spec) -> list[Issue]:
     for item in stored:
         if item.get("severity") != "blocker" or item.get("status") != "waived":
             continue
-        waiver = item.get("waiver") if isinstance(item.get("waiver"), dict) else {}
+        raw = item.get("waiver")
+        waiver: dict[str, Any] = raw if isinstance(raw, dict) else {}
         issues.append(
             Issue(
                 "warning",
@@ -485,6 +486,7 @@ def _approval_check(ctx: CheckContext) -> list[Issue]:
     for spec in ctx.selected:
         if spec.id is None:
             continue
+        issues.extend(_waived_blockers(spec))
         try:
             state = load_state(ctx.project, spec.id)
         except SpeconeError:
@@ -516,7 +518,6 @@ def _approval_check(ctx: CheckContext) -> list[Issue]:
             )
             for item in forced_since_approval(state)
         )
-        issues.extend(_waived_blockers(spec))
         if state["state"] in LATE_STATES and not ctx.require_tests:
             late.append((spec, state["state"]))
     if late:

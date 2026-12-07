@@ -34,6 +34,13 @@ def denied(payload: dict[str, Any]) -> tuple[bool, str]:
     return data["permissionDecision"] == "deny", data["permissionDecisionReason"]
 
 
+def silent(payload: dict[str, Any]) -> bool:
+    """Runs the hook and says whether it printed nothing (the call goes on)."""
+    code, out, err = guard(payload)
+    assert code == 0, err
+    return out == ""
+
+
 def bash(command: str) -> dict[str, Any]:
     return call("Bash", command=command)
 
@@ -45,7 +52,7 @@ class HookAC01Test(unittest.TestCase):
         # HUMAN-ONLY-AC01
         commands = [
             "specone approve DEMO --by me",
-            "/home/u/.claude/plugins/cache/specone/specone/0.13.0/cli/bin/specone approve DEMO --by me",
+            "/home/u/.claude/plugins/specone/0.13.0/cli/bin/specone approve DEMO --by me",
             ".specone/bin/specone findings waive DEMO F1 --by me --reason x",
             "specone findings accept DEMO F2 --by specone --json",
             "specone state set DEMO done --force --note x",
@@ -66,8 +73,28 @@ class HookAC01Test(unittest.TestCase):
             with self.subTest(command=command):
                 refused, reason = denied(bash(command))
                 self.assertTrue(refused, command)
-                self.assertIn("! ", reason)
+                self.assertIn(f"! {command}", reason)
                 self.assertIn("owner", reason)
+                names = ("approve", "findings waive", "findings accept", "--force")
+                self.assertTrue(any(f"`{name}`" in reason for name in names), reason)
+
+    def test_HUMAN_ONLY_AC01_review_bypasses_refused(self) -> None:
+        # HUMAN-ONLY-AC01 (task 1.2 review F8, F9, F10): help words the shell does not
+        # pass, subshells and substitutions, a second CLI word, python flags before -m.
+        commands = [
+            "specone approve A --by me # -h",
+            "specone approve A --by me > -h",
+            "specone state set A reviewing --force --note x <<< -h",
+            "(specone approve A --by me)",
+            "echo $(specone approve A --by me)",
+            "echo `specone findings waive A F --by me --reason x`",
+            "env -u specone specone approve A --by me",
+            "python3 -I -m specone approve A --by me",
+            "python3 -mspecone approve A --by me",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertTrue(denied(bash(command))[0], command)
 
     def test_HUMAN_ONLY_AC01_subagent_payload_refused(self) -> None:
         # HUMAN-ONLY-AC01: a subagent's call carries agent_id; it is refused the same way.
@@ -103,7 +130,16 @@ class HookAC02Test(unittest.TestCase):
         ]
         for command in commands:
             with self.subTest(command=command):
-                self.assertFalse(denied(bash(command))[0], command)
+                self.assertTrue(silent(bash(command)), command)
+
+    def test_HUMAN_ONLY_AC02_heredoc_text_allowed(self) -> None:
+        # HUMAN-ONLY-AC02 (task 1.2 review F13): only the part that cannot be split is
+        # searched, so heredoc data after an allowed command is not refused.
+        command = (
+            "specone findings add X --lens task --input - <<'EOF'\n"
+            '{"summary": "the skill doesn\'t wait after approve"}\nEOF'
+        )
+        self.assertTrue(silent(bash(command)))
 
     def test_HUMAN_ONLY_AC02_secret_guard_unchanged(self) -> None:
         # HUMAN-ONLY-AC02: SECRET-GUARD refusals still apply.
@@ -154,15 +190,23 @@ class WaivedBlockerAC04Test(CloseCase):
     def test_HUMAN_ONLY_AC04_waived_blocker_warns(self) -> None:
         # HUMAN-ONLY-AC04
         root = self.repo()
-        self.add(root, [finding(), finding(slug="other", severity="minor", file="src/b.py", evidence="y = 1")])
-        code_before, _ = self.warnings(root)
-        code, out = self.cli(
-            root, "findings", "waive", SPEC, "F1", "--by", "Ann", "--reason", "risk taken"
+        self.add(
+            root,
+            [
+                finding(),
+                finding(slug="other", severity="minor", file="src/b.py", evidence="y = 1"),
+                finding(slug="second", file="src/b.py", evidence="y = 1"),
+            ],
         )
-        self.assertEqual(code, 0, out)
-        self.cli(root, "findings", "waive", SPEC, "F2", "--by", "Ann", "--reason", "minor one")
+        code_before, _ = self.warnings(root)
+        for finding_id, reason in (("F1", "risk taken"), ("F2", "minor one"), ("F3", "later")):
+            code, out = self.cli(
+                root, "findings", "waive", SPEC, finding_id, "--by", "Ann", "--reason", reason
+            )
+            self.assertEqual(code, 0, out)
         code_after, warnings = self.warnings(root)
-        self.assertEqual(len(warnings), 1, warnings)
+        self.assertEqual(len(warnings), 2, warnings)
+        self.assertIn("F3", warnings[1]["message"])
         item = warnings[0]
         self.assertEqual(item["severity"], "warning")
         for text in ("F1", "Ann", "risk taken"):
@@ -170,6 +214,22 @@ class WaivedBlockerAC04Test(CloseCase):
         self.assertRegex(item["message"], r"\d{4}-\d{2}-\d{2}")
         self.assertEqual(item["hint"], "A blocker was waived; check the reason before merging.")
         self.assertEqual(code_after, code_before)
+        state_path = root / spec_rel(SPEC, "state.json")
+        for state in ("implementing", "done", "cancelled"):
+            with self.subTest(state=state):
+                data = json.loads(state_path.read_text("utf-8"))
+                data["state"] = state
+                state_path.write_text(json.dumps(data), encoding="utf-8")
+                self.assertEqual(len(self.warnings(root)[1]), 2)
+
+    def test_HUMAN_ONLY_AC04_broken_state_still_warns(self) -> None:
+        # HUMAN-ONLY-AC04 (task 1.2 review F14): a broken state.json does not hide it.
+        root = self.repo()
+        self.add(root, [finding()])
+        code, out = self.cli(root, "findings", "waive", SPEC, "F1", "--by", "Ann", "--reason", "r")
+        self.assertEqual(code, 0, out)
+        (root / spec_rel(SPEC, "state.json")).write_text("{broken", encoding="utf-8")
+        self.assertEqual(len(self.warnings(root)[1]), 1)
 
     def test_HUMAN_ONLY_AC04_no_waiver_no_warning(self) -> None:
         # HUMAN-ONLY-AC04
@@ -221,6 +281,21 @@ class ProofFilesAC06Test(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertTrue(denied(bash(command))[0], command)
 
+    def test_HUMAN_ONLY_AC06_review_bypasses_refused(self) -> None:
+        # HUMAN-ONLY-AC06 (task 1.2 review F11, F12): a trailing redirect after cp or
+        # mv, a path relative to a cwd inside specs/, and a `cd` into the spec folder.
+        refused = [
+            bash("cp /tmp/forged.json specs/features/x/state.json 2>/dev/null"),
+            bash("mv /tmp/f specs/features/x/review.sarif >/dev/null"),
+            bash("cd specs/features/x && echo '{}' > state.json"),
+            {**bash("printf '{}' > state.json"), "cwd": "/repo/specs/features/x"},
+            {**call("Write", file_path="/repo/specs/features/x/state.json"), "cwd": "/repo/specs"},
+            {**call("Edit", file_path="state.json"), "cwd": "/repo/specs/features/x"},
+        ]
+        for payload in refused:
+            with self.subTest(payload=payload["tool_input"]):
+                self.assertTrue(denied(payload)[0])
+
     def test_HUMAN_ONLY_AC06_reads_and_git_allowed(self) -> None:
         # HUMAN-ONLY-AC06
         allowed = [
@@ -243,16 +318,36 @@ class ProofFilesAC06Test(unittest.TestCase):
 def skill_files() -> list[Path]:
     """The spec, fix and review skills and their portable copies."""
     files: list[Path] = []
-    for base, names in ((SKILLS, ("spec", "fix", "review")), (PORTABLE, ("specone-spec", "specone-fix", "specone-review"))):
+    sets = (
+        (SKILLS, ("spec", "fix", "review")),
+        (PORTABLE, ("specone-spec", "specone-fix", "specone-review")),
+    )
+    for base, names in sets:
         for name in names:
             files.extend(sorted((base / name).rglob("*.md")))
     return files
 
 
-RUNS_HUMAN_ONLY = re.compile(
-    r"`(?!! )[^`]*specone (approve|findings (waive|accept))\b[^`]*--by[^`]*`"
+HUMAN_ONLY_SPAN = re.compile(
+    r"`([^`]*(?:specone (?:approve|findings (?:waive|accept))|--force)[^`]*)`"
 )
-ALLOWED_LINE = re.compile(r"\b(never|not|in a terminal|developer)\b", re.IGNORECASE)
+# A span may stand in a sentence that forbids it, or be shown for a person to run.
+FORBIDS = re.compile(r"\b(never|in a terminal)\b", re.IGNORECASE)
+
+
+def human_only_spans(text: str) -> list[str]:
+    """Backtick spans (lines joined) that run a human-only command for the agent."""
+    flat = " ".join(text.split())
+    found = []
+    for match in HUMAN_ONLY_SPAN.finditer(flat):
+        span = match.group(1)
+        if span.startswith("! ") or ("--by" not in span and "--force" not in span):
+            continue
+        before = flat[max(0, match.start() - 120) : match.start()]
+        sentence = before.rsplit(". ", 1)[-1]
+        if not FORBIDS.search(sentence + span):
+            found.append(span)
+    return found
 
 
 class SkillsAC05Test(unittest.TestCase):
@@ -280,7 +375,11 @@ class SkillsAC05Test(unittest.TestCase):
         for path in (SKILLS / "review" / "SKILL.md", PORTABLE / "specone-review" / "SKILL.md"):
             with self.subTest(path=str(path)):
                 text = self.text(path)
-                self.assertIn("`! specone findings waive <ID> <id> --by", text)
+                self.assertIn(
+                    '`! specone findings waive <ID> <id> --by "<git user.name>" '
+                    '--reason "<their reason>"`',
+                    text,
+                )
                 self.assertIn("without `! `", text)
                 self.assertIn("specone findings list", text)
 
@@ -294,14 +393,19 @@ class SkillsAC05Test(unittest.TestCase):
                 self.assertIn("stay open", text)
 
     def test_HUMAN_ONLY_AC05_no_skill_runs_human_only_commands(self) -> None:
-        # HUMAN-ONLY-AC05: no line tells the agent to run them itself.
+        # HUMAN-ONLY-AC05: no text tells the agent to run them itself (wrapped lines too).
         for path in skill_files():
-            for number, line in enumerate(self.text(path).splitlines(), 1):
-                if RUNS_HUMAN_ONLY.search(line) and not ALLOWED_LINE.search(line):
-                    self.fail(f"{path}:{number}: {line}")
-                for match in re.finditer(r"`[^`]*--force[^`]*`", line):
-                    if not match.group(0).startswith("`! ") and not ALLOWED_LINE.search(line):
-                        self.fail(f"{path}:{number}: {line}")
+            with self.subTest(path=str(path)):
+                self.assertEqual(human_only_spans(self.text(path)), [])
+
+    def test_HUMAN_ONLY_AC05_span_check_catches_old_text(self) -> None:
+        # HUMAN-ONLY-AC05: the check finds a wrapped agent instruction.
+        old = (
+            "A waiver needs a reason: run\n   `specone findings waive <ID> <id> --by "
+            '"<git user.name>" --reason -\n   --json` (stdin: <the user\'s words>).'
+        )
+        self.assertEqual(len(human_only_spans(old)), 1)
+        self.assertEqual(human_only_spans("Never pass `--force`."), [])
 
     def test_HUMAN_ONLY_AC05_owner_still_not_approved(self) -> None:
         # HUMAN-ONLY-AC05: a failed or declined owner step shows the command again.
@@ -309,6 +413,9 @@ class SkillsAC05Test(unittest.TestCase):
             SKILLS / "spec" / "review-and-approval.md",
             SKILLS / "fix" / "SKILL.md",
             SKILLS / "review" / "SKILL.md",
+            PORTABLE / "specone-spec" / "review-and-approval.md",
+            PORTABLE / "specone-fix" / "SKILL.md",
+            PORTABLE / "specone-review" / "SKILL.md",
         ):
             with self.subTest(path=str(path)):
                 self.assertIn("show the command again", self.text(path))

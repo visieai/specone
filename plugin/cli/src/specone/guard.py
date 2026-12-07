@@ -15,6 +15,7 @@ from __future__ import annotations
 import fnmatch
 import json
 import os
+import posixpath
 import re
 import shlex
 import sys
@@ -103,119 +104,179 @@ def named_secret(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | 
 
 
 # HUMAN-ONLY: the commands only the owner runs, and the files only the CLI writes.
-HUMAN_ONLY = {("approve",): "approve", ("findings", "waive"): "findings waive",
-              ("findings", "accept"): "findings accept"}
+HUMAN_ONLY = {
+    ("approve",): "approve",
+    ("findings", "waive"): "findings waive",
+    ("findings", "accept"): "findings accept",
+}
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
 HELP_WORDS = ("-h", "--help")
 PROOF_FILES = ("state.json", "review.sarif")
 COMMAND_SPLIT = re.compile(r"&&|\|\||[;|&\n]")
-RAW_HUMAN_ONLY = re.compile(r"\bspecone\b.*?(\b(approve|waive|accept)\b|--force(?![\w-]))", re.DOTALL)
-REDIRECT = re.compile(r">>?\|?\s*['\"]?([^\s'\";&|<>]+)")
+# Shell operators inside one command: subshells, substitutions and redirects.
+OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
+REDIRECTS = ("<<<", "<<", ">>", "<", ">")
+WRITES = (">>", ">")
+RAW_HUMAN_ONLY = re.compile(r"\bspecone\b.*?(\b(approve|waive|accept)\b|--force(?![\w-]))")
 IN_PLACE = re.compile(r"^-[A-Za-z]*i|^--in-place")
 
 
-def _cli_index(words: list[str]) -> int | None:
-    """Returns the index of the specone CLI word, or None (HUMAN-ONLY-AC01)."""
+def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
+    """Splits one command part into simple commands and their write targets.
+
+    Subshells, substitutions and backticks start a new simple command; a
+    redirect's target is taken out of the words (and kept when it is written),
+    and comments are dropped. Returns None when the part cannot be split.
+    """
+    spaced = OPERATOR.sub(lambda m: f" {m.group(0)} ", part)
+    try:
+        tokens = shlex.split(spaced, comments=True, posix=True)
+    except ValueError:
+        return None
+    segments: list[tuple[list[str], list[str]]] = [([], [])]
+    pending: str | None = None
+    for token in tokens:
+        words, writes = segments[-1]
+        if pending is not None:
+            if pending in WRITES:
+                writes.append(token)
+            pending = None
+        elif token in REDIRECTS:
+            if words and words[-1].isdigit():
+                words.pop()  # `2>` is one redirect
+            pending = token
+        elif token in ("(", ")", "`", "$("):
+            segments.append(([], []))
+        else:
+            words.append(token)
+    return [segment for segment in segments if segment[0] or segment[1]]
+
+
+def _cli_starts(words: list[str]) -> list[int]:
+    """The indexes where the specone CLI's own words start (HUMAN-ONLY-AC01)."""
+    starts: list[int] = []
     for index, word in enumerate(words):
         name = word.replace("\\", "/").rsplit("/", 1)[-1]
         if name == "specone":
-            return index
-        if (
-            name.startswith("python")
-            and words[index + 1 : index + 3] == ["-m", "specone"]
-        ):
-            return index + 2
-    return None
+            starts.append(index + 1)
+        elif name.startswith("python"):
+            for offset, flag in enumerate(words[index + 1 :], index + 1):
+                if flag == "-mspecone":
+                    starts.append(offset + 1)
+                elif flag == "-m" and words[offset + 1 : offset + 2] == ["specone"]:
+                    starts.append(offset + 2)
+                if not flag.startswith("-") or flag.startswith("-m"):
+                    break
+    return starts
 
 
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
-    start = _cli_index(words)
-    if start is None:
-        return None
-    rest = words[start + 1 :]
-    if any(word in HELP_WORDS for word in rest):
-        return None
-    if any(word == "--force" or word.startswith("--force=") for word in rest):
-        return "--force"
-    names: list[str] = []
-    skip = False
-    for word in rest:
-        if skip:
-            skip = False
-        elif word.startswith("-"):
-            skip = word in VALUE_FLAGS
-        else:
-            names.append(word)
-    return HUMAN_ONLY.get(tuple(names[:1])) or HUMAN_ONLY.get(tuple(names[:2]))
-
-
-def human_only(command: str) -> str | None:
-    """Returns the human-only command a Bash command runs, or None (AC01, AC02).
-
-    Each simple command (split at `;`, `&&`, `||`, `|`, `&` and newlines) is
-    checked on its own. A command that cannot be split into words is checked
-    on its raw text, so a broken quote does not let one through.
-    """
-    for part in COMMAND_SPLIT.split(command):
-        try:
-            words = shlex.split(part, posix=True)
-        except ValueError:
-            match = RAW_HUMAN_ONLY.search(command)
-            return match.group(1) if match else None
-        found = _human_only_words(words)
+    for start in _cli_starts(words):
+        rest = words[start:]
+        if any(word in HELP_WORDS for word in rest):
+            continue
+        if any(word == "--force" or word.startswith("--force=") for word in rest):
+            return "--force"
+        names: list[str] = []
+        skip = False
+        for word in rest:
+            if skip:
+                skip = False
+            elif word.startswith("-"):
+                skip = word in VALUE_FLAGS
+            else:
+                names.append(word)
+        found = HUMAN_ONLY.get(tuple(names[:1])) or HUMAN_ONLY.get(tuple(names[:2]))
         if found:
             return found
     return None
 
 
+def human_only(command: str) -> str | None:
+    """Returns the human-only command a Bash command runs, or None (AC01, AC02).
+
+    Each part (split at `;`, `&&`, `||`, `|`, `&` and newlines) and each
+    subshell or substitution in it is checked on its own. A part that cannot
+    be split into words is checked on its raw text, so a broken quote does not
+    let a command through.
+    """
+    for part in COMMAND_SPLIT.split(command):
+        segments = _segments(part)
+        if segments is None:
+            match = RAW_HUMAN_ONLY.search(part)
+            if match:
+                return match.group(1)
+            continue
+        for words, _writes in segments:
+            found = _human_only_words(words)
+            if found:
+                return found
+    return None
+
+
 def _proof_file(value: str, cwd: str) -> str | None:
-    """Returns the path when it names a proof file under a specs folder."""
+    """Returns the path when it names a spec's `state.json` or `review.sarif`.
+
+    The path is resolved against the working folder; it counts when a folder
+    on it is named `specs` or a `spec.md` sits next to it.
+    """
     path = value.strip().strip("'\"").replace("\\", "/")
-    parts = path.split("/")
-    if parts[-1] not in PROOF_FILES:
+    if posixpath.basename(path) not in PROOF_FILES:
         return None
-    if cwd and os.path.isabs(path):
-        rel = os.path.relpath(path, cwd).replace("\\", "/")
-        if not rel.startswith(".."):
-            parts = rel.split("/")
-    return path if "specs" in parts[:-1] else None
-
-
-def _write_targets(part: str) -> list[str]:
-    """The files one simple shell command writes (HUMAN-ONLY-AC06)."""
-    targets = REDIRECT.findall(part)
+    full = posixpath.normpath(posixpath.join(cwd.replace("\\", "/"), path)) if cwd else path
+    if "specs" in full.split("/")[:-1]:
+        return path
     try:
-        words = shlex.split(SHELL_SPLIT.sub(" ", part), posix=True)
-    except ValueError:
-        words = part.split()
+        beside = os.path.isfile(os.path.join(os.path.dirname(full), "spec.md"))
+    except (OSError, ValueError):
+        beside = False
+    return path if beside else None
+
+
+def _write_targets(words: list[str]) -> list[str]:
+    """The files one simple command writes by its arguments (HUMAN-ONLY-AC06)."""
     while words and "=" in words[0] and not words[0].startswith("-"):
         words = words[1:]
     if not words:
-        return targets
+        return []
     tool = words[0].rsplit("/", 1)[-1]
     args = [word for word in words[1:] if not word.startswith("-")]
     if tool in ("tee", "rm"):
-        targets += args
-    elif tool in ("cp", "mv", "install") and args:
-        targets.append(args[-1])
-    elif tool in ("sed", "perl") and any(IN_PLACE.match(word) for word in words[1:]):
-        targets += args
-    return targets
+        return args
+    if tool in ("cp", "mv", "install") and args:
+        return [args[-1]]
+    if tool in ("sed", "perl") and any(IN_PLACE.match(word) for word in words[1:]):
+        return args
+    return []
+
+
+def _bash_writes(command: str, cwd: str) -> str | None:
+    """The proof file a Bash command writes, following `cd` (HUMAN-ONLY-AC06)."""
+    for part in COMMAND_SPLIT.split(command):
+        segments = _segments(part)
+        if segments is None:
+            segments = [(part.split(), [])]
+        for words, writes in segments:
+            if words[:1] == ["cd"] and len(words) > 1:
+                cwd = posixpath.join(cwd.replace("\\", "/"), words[1]) if cwd else words[1]
+                continue
+            for target in [*writes, *_write_targets(words)]:
+                found = _proof_file(target, cwd)
+                if found:
+                    return found
+    return None
 
 
 def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
     """Returns the proof file a tool call writes, or None (HUMAN-ONLY-AC06)."""
     if tool == "Bash":
         command = tool_input.get("command")
-        if not isinstance(command, str):
-            return None
-        values = [t for part in COMMAND_SPLIT.split(command) for t in _write_targets(part)]
-    elif tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
-        values = [tool_input.get(key) for key in PATH_KEYS[tool]]
-    else:
+        return _bash_writes(command, cwd) if isinstance(command, str) else None
+    if tool not in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return None
-    for value in values:
+    for key in PATH_KEYS[tool]:
+        value = tool_input.get(key)
         if isinstance(value, str):
             found = _proof_file(value, cwd)
             if found:
@@ -296,7 +357,9 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
             stdout.write(json.dumps(deny(proof_file_reason(written))) + "\n")
             return 0
         command = tool_input.get("command")
-        name = human_only(command) if tool == "Bash" and isinstance(command, str) else None
+        if tool != "Bash" or not isinstance(command, str):
+            return 0
+        name = human_only(command)
         if name:
             stdout.write(json.dumps(deny(human_only_reason(name, command))) + "\n")
     except Exception:  # a hook must never break the session (AC03)

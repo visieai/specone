@@ -73,9 +73,7 @@ CODE_SEEDS = (
 SCOPE_CALL = "`specone findings scope <ID> --json`"
 ADD_CALL = "`specone findings add <ID> --lens <lens> --input <file> --json`"
 # HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC05: the owner runs the waiver.
-WAIVE_CALL = (
-    '`! specone findings waive <ID> <id> --by "<git user.name>" --reason "<their reason>"`'
-)
+WAIVE_CALL = '`! specone findings waive <ID> <id> --by "<git user.name>" --reason "<their reason>"`'
 REWORK_CALL = (
     '`specone state set <ID> implementing --by specone --note "review fixes <ids>" --json`'
 )
