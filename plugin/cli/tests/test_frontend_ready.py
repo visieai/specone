@@ -41,6 +41,23 @@ class RunnerAC01Test(unittest.TestCase):
         self.assertEqual(warnings[0]["message"], MESSAGE)
         self.assertEqual(warnings[0]["files"], ["package.json"])
 
+    def test_FRONTEND_READY_AC01_order_and_groups(self) -> None:
+        # FRONTEND-READY-AC01: the warning follows no_test_command; a runner only
+        # in optional or peer dependencies does not count.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        files = {
+            "package.json": package(
+                dependencies={"react": "18.3.1"},
+                peerDependencies={"vitest": "2.1.8"},
+                optionalDependencies={"jest": "29.7.0"},
+            )
+        }
+        root = make_project(tmp, {".specone/config.toml": "", **files})
+        _code, payload = json_out(["stack", "detect", "--root", str(root)])
+        codes = [w["code"] for w in payload["warnings"] if w["app"] == "web"]
+        self.assertIn("ui_test_runner_missing", codes)
+        self.assertLess(codes.index("no_test_command"), codes.index("ui_test_runner_missing"))
+
     def test_FRONTEND_READY_AC01_runner_present_no_warning(self) -> None:
         # FRONTEND-READY-AC01
         cases = {
@@ -130,9 +147,60 @@ class LoadErrorsAC04Test(unittest.TestCase):
             with self.subTest(output=output[:40]):
                 self.assertTrue(self.collected(output))
 
+    def test_FRONTEND_READY_AC04_header_needs_the_next_line(self) -> None:
+        # FRONTEND-READY-AC04: only the line right after the header counts.
+        spaced = " FAIL  src/a.test.ts [ src/a.test.ts ]\n\n\nSyntaxError: Unexpected token"
+        self.assertFalse(self.collected(spaced))
+
     def test_FRONTEND_READY_AC04_red_stays_red(self) -> None:
         # FRONTEND-READY-AC04: a SyntaxError inside a test, exit 0, or not started.
         inside = " FAIL  src/a.test.ts > parses config\nSyntaxError: Unexpected token in JSON"
         self.assertFalse(self.collected(inside))
         self.assertFalse(self.collected("Error: Failed to load url /x", exit_code=0))
         self.assertFalse(self.collected("Error: Failed to load url /x", exit_code=127))
+
+
+class TestrunAC04Test(unittest.TestCase):
+    """FRONTEND-READY-AC04 through `specone testrun`."""
+
+    def run_output(self, phase: str, output: str) -> tuple[int, dict[str, Any], str]:
+        from tests.flow_support import write_state
+        from tests.support import run_cli
+        from tests.test_workflow import SPEC, spec_md
+
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        root = make_project(
+            tmp,
+            {
+                ".specone/config.toml": "",
+                f"specs/features/{SPEC.lower()}/spec.md": spec_md(SPEC),
+                "out.txt": output,
+            },
+        )
+        write_state(root, SPEC, state="implementing")
+        script = "cat out.txt; exit 1"
+        code, payload = json_out(
+            ["testrun", SPEC, "--phase", phase, "--cmd", script, "--root", str(root)]
+        )
+        _c, text, _e = run_cli(
+            ["testrun", SPEC, "--phase", phase, "--cmd", script, "--root", str(root)]
+        )
+        return code, payload, text
+
+    def test_FRONTEND_READY_AC04_testrun_records_and_says_so(self) -> None:
+        # FRONTEND-READY-AC04
+        for phase in ("red", "green"):
+            with self.subTest(phase=phase):
+                _code, payload, text = self.run_output(
+                    phase, "Error: Failed to load url /src/x.ts\n"
+                )
+                self.assertIs(payload["run"]["collection_error"], True)
+                self.assertIn("the tests did not run", text)
+
+    def test_FRONTEND_READY_AC04_test_level_syntax_error_stays_red(self) -> None:
+        # FRONTEND-READY-AC04
+        output = " FAIL  src/a.test.ts > parses config\nSyntaxError: Unexpected token in JSON\n"
+        code, payload, _text = self.run_output("red", output)
+        self.assertEqual(code, 0, payload)
+        self.assertIs(payload["run"]["collection_error"], False)
+        self.assertIs(payload["run"]["matched"], True)
