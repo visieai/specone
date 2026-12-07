@@ -1614,6 +1614,8 @@ def _scope(
         spec: The spec.
         option: The `--base` value, or None.
         task: The plan task of a per-task review (CLI-FINDINGS-AC05), or None.
+        full: The whole branch since it left main, for verify's spec sync
+            (FULL-DIFF-AC01, AC02).
 
     Returns:
         The `specone.findings-scope/1` result.
