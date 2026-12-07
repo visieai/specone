@@ -165,3 +165,110 @@ class SkillsAC05Test(GuardHelpers):
                 for line in text.splitlines():
                     if "--force" in line:
                         self.assertIn("Never", line, f"{name}: {line}")
+
+
+class ReviewFixesTest(FlagCase):
+    """NO-BEHAVIOR-CHANGE AC01-AC05: cases the reviews found."""
+
+    def test_NO_BEHAVIOR_CHANGE_AC02_green_missing_lists_other_refusals(self) -> None:
+        root = self.implementing(runs=[])
+        two = DESIGN + f"- [x] 1.3 Add more (covers: {AC1}; new pattern: second task)\n"
+        (root / spec_rel(SPEC, "design.md")).write_text(two, encoding="utf-8")
+        before = read_state(root, SPEC)
+        code, payload = self.nbc(root)
+        self.assertEqual(code, 1, payload)
+        codes = self.codes(payload["refusals"])
+        self.assertIn("green_missing", codes)
+        self.assertIn("task_review_missing", codes)
+        self.assertNotIn("red_green_missing", codes)
+        self.assertEqual(read_state(root, SPEC), before)
+
+    def test_NO_BEHAVIOR_CHANGE_AC01_quick_lane_to_verifying(self) -> None:
+        root = self.implementing()
+        state = read_state(root, SPEC)
+        state["lane"] = "quick"
+        (root / spec_rel(SPEC, "state.json")).write_text(
+            __import__("json").dumps(state), encoding="utf-8"
+        )
+        code, payload = self.cli(
+            root, "state", "set", SPEC, "verifying", FLAG, "--note", "lint fix"
+        )
+        self.assertEqual(code, 0, payload)
+        self.assertIs(read_state(root, SPEC)["history"][-1]["no_behavior_change"], True)
+
+    def test_NO_BEHAVIOR_CHANGE_AC03_nothing_written_and_no_config(self) -> None:
+        root = self.implementing(runs=[])
+        before = read_state(root, SPEC)
+        self.nbc(root)
+        self.assertEqual(read_state(root, SPEC), before)
+        # No configured test command: no green run can count.
+        bare = self.project(config="", extra={"tests/test_demo.py": f"# {AC1} {AC2}\n"})
+        (bare / spec_rel(SPEC, "design.md")).write_text(DESIGN, encoding="utf-8")
+        history = path_to("implementing")
+        write_state(
+            bare,
+            SPEC,
+            state="implementing",
+            history=history,
+            runs=[run("green", matched=True, move_index=len(history))],
+        )
+        code, payload = self.nbc(bare)
+        self.assertEqual(code, 1, payload)
+        self.assertIn("green_missing", self.codes(payload["refusals"]))
+
+    def test_NO_BEHAVIOR_CHANGE_AC03_dirty_green_run_does_not_count(self) -> None:
+        history = path_to("implementing")
+        dirty = run("green", matched=True, move_index=len(history))
+        dirty["dirty"] = True
+        root = self.implementing(runs=[dirty])
+        code, payload = self.nbc(root)
+        self.assertEqual(code, 1, payload)
+        self.assertIn("green_missing", self.codes(payload["refusals"]))
+
+    def test_NO_BEHAVIOR_CHANGE_AC04_messages_blank_note_nothing_written(self) -> None:
+        from tests.support import run_cli
+
+        root = self.implementing()
+        before = read_state(root, SPEC)
+        cases = {
+            "--note": ["state", "set", SPEC, "reviewing", FLAG, "--note", "  "],
+            "--force": ["state", "set", SPEC, "reviewing", FLAG, "--force", "--note", "x"],
+            "implementing": ["state", "set", SPEC, "cancelled", FLAG, "--note", "x"],
+        }
+        for word, argv in cases.items():
+            with self.subTest(case=word):
+                code, out, err = run_cli(["--root", str(root), *argv])
+                self.assertEqual(code, 2, out + err)
+                self.assertIn(word, out + err)
+                self.assertEqual(read_state(root, SPEC), before)
+        write_state(root, SPEC, state="reviewing", history=path_to("reviewing"))
+        moved = read_state(root, SPEC)
+        code, _payload = self.cli(root, "state", "set", SPEC, "verifying", FLAG, "--note", "x")
+        self.assertEqual(code, 2)
+        self.assertEqual(read_state(root, SPEC), moved)
+
+
+class SkillStepsAC05Test(SkillsAC05Test):
+    """NO-BEHAVIOR-CHANGE-AC05: the step order and the actor; the spec skill too."""
+
+    def test_NO_BEHAVIOR_CHANGE_AC05_green_run_then_move_by_specone(self) -> None:
+        for name, text in self.texts().items():
+            if "review" in name:
+                continue
+            with self.subTest(skill=name):
+                flat = " ".join(text.split())
+                move = flat.index(f"--by specone {FLAG} --note")
+                self.assertIn("green", flat[max(0, move - 600) : move])
+
+    def test_NO_BEHAVIOR_CHANGE_AC05_spec_skill_and_wording(self) -> None:
+        for path in (
+            REPO / "plugin/skills/spec/SKILL.md",
+            REPO / "plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md",
+            REPO / "plugin/skills/verify/SKILL.md",
+        ):
+            text = path.read_text("utf-8")
+            with self.subTest(path=path.name):
+                for line in text.splitlines():
+                    if "--force" in line:
+                        self.assertIn("Never", line, line)
+                self.assertNotIn("forced fixes", text)
