@@ -309,7 +309,7 @@ Issue codes. Errors: `read_error`, `frontmatter_missing`,
 `ac_duplicate`, `gwt_missing`, `placeholder_text`, `acs_missing`, `test_invalid`,
 `unknown_spec`, `unknown_ac` and `tests_glob_not_tests` (trace), `knowledge_source_missing` and
 `plan_source_missing` (knowledge). Warnings: `plan_reuse_missing` and
-`plan_latest_version` (knowledge), `forced_move` (approve), `no_specs`, `test_file_skipped` (trace), `test_syntax_error` (trace,
+`plan_latest_version` (knowledge), `forced_move`, `waived_blocker` (approve), `no_specs`, `test_file_skipped` (trace), `test_syntax_error` (trace,
 only with `--require-tests`: a cited `.py` test file that `ast.parse` rejects;
 never imported or run; CLI-TRACE-AC05). Either:
 `open_question` (error if `active`, warning if `draft`), `untested_ac`

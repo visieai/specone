@@ -27,7 +27,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d9d86054c407df5d7695d0f23c4e3f86f1fd6ea9",
+      "dirty": false,
+      "duration_s": 3.698,
+      "started_at": "2026-12-07T12:25:20Z",
+      "output_tail": "<ids...>\\n     --by specone --json`. Never accept a blocker (the CLI refuses it).\\n\\n   Ask the owner only about a finding that needs their choice: its fix\\n   would change an approved AC, or it needs a product decision. Ask \"<id>:\\n   fix it, change the spec, or waive it? Suggested: <one, with a reason>\".\\n   A waiver needs a reason the user typed in this session: run\\n   `specone findings waive <ID> <id> --by \"<git user.name>\" --reason -\\n   --json` (stdin: <the user\\'s words>). Never write, shorten or improve the reason\\n   yourself. No reason typed: the blocker stays open; the CLI blocks the\\n   move until it is fixed or waived. \"Change the spec\": return `stopped`\\n   with `next: \"spec\"`.\\n5. **Act.**\\n   - Fixes chosen: `specone state set <ID> implementing --by specone --note\\n     \"review fixes <ids>\" --json` (from `reviewing` in the full lane, from\\n     `verifying` in the quick lane; the CLI counts it as rework). Hand the\\n     finding ids to the implement step\\'s \"Fix mode\", which alone holds the\\n     test and move rules for fixes. After fix mode moves the spec back, run\\n     this step again from step 1: the scope then starts at the last review.\\n   - No fix chosen and no open blocker, also with no findings: full lane\\n     `specone state set <ID> verifying --by specone --note \"review clean\"\\n     --json`; quick lane, the spec is already in `verifying`, so no move. A\\n     refusal with `open_blockers` goes back to step 4.\\n   - Never use `--force` in this skill.\\n\\n## What to ask the user\\n\\nOnly: a finding that needs the owner\\'s choice (step 4), a reason for each\\nblocker the user does not want fixed, what to do outside git, and what to do after two rejected reviewer\\noutputs. Each question ends with\\na suggested answer, except the waiver reason, which only the user writes.\\n\\n## Blocked and handoff\\n\\n- A reviewer that returns `{\"status\": \"blocked\", \"question\": ...}`: ask the\\n  user, then run a fresh reviewer for that lens with the answer.\\n- `{\"status\": \"handoff\", \"notes\": ...}`: run `specone handoff <ID> --note - --json`\\n  (stdin: <its notes>), then a fresh reviewer for the same lens starts from\\n  `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.\\n- One lens per agent. Keep only its summary and findings.\\n\\n## Without subagents or hooks\\n\\nRun both lenses yourself, inline, spec-compliance first, then security, as\\nin step 2, as a stranger to the code. Do the second pass the same way.\\n\\n## Finish\\n\\nWhen `specone-spec` runs this step, return to it only: `{\"step\": \"review\",\\n\"status\": \"ok\" | \"fixes\" | \"blocked\" | \"stopped\", \"summary\": \"<= 300\\nwords\", \"next\": \"verify\" | \"implement\" | \"spec\"}`.\\n\\nWhen run alone, run `specone next --json`, end with exactly that one next\\nstep, and offer to run it.\\n'\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC04_waived_blocker_warns (tests.test_human_only.WaivedBlockerAC04Test.test_HUMAN_ONLY_AC04_waived_blocker_warns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 153, in test_HUMAN_ONLY_AC04_waived_blocker_warns\n    self.add(root, [finding(), finding(slug=\"other\", severity=\"minor\", line=2)])\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 58, in add\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.findings/1', 'ok': False, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [{'index': 1, 'field': 'line', 'message': 'src/a.py has 1 lines, not 2'}], 'added': [], 'fixed': [], 'accepted': [], 'kept_open': [], 'findings': [], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 18 tests in 3.542s\n\nFAILED (failures=49, errors=1)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

@@ -433,6 +433,44 @@ def forced_since_approval(state: StateData) -> list[dict[str, Any]]:
     return [item for item in history[start:] if item.get("forced") is True]
 
 
+WAIVED_BLOCKER_HINT = "A blocker was waived; check the reason before merging."
+
+
+def _waived_blockers(spec: Spec) -> list[Issue]:
+    """One `waived_blocker` warning per waived blocker in `review.sarif` (HUMAN-ONLY-AC04).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The warnings; none when `review.sarif` is missing or cannot be read.
+    """
+    from specone.findings import load_findings  # lazy: findings imports this module's peers
+
+    try:
+        stored = load_findings(spec)
+    except SpeconeError:
+        return []
+    issues: list[Issue] = []
+    for item in stored:
+        if item.get("severity") != "blocker" or item.get("status") != "waived":
+            continue
+        waiver = item.get("waiver") if isinstance(item.get("waiver"), dict) else {}
+        issues.append(
+            Issue(
+                "warning",
+                "waived_blocker",
+                spec.id,
+                spec.rel_path,
+                None,
+                f"{spec.id}: blocker {item.get('id')} waived by {waiver.get('by')} at "
+                f"{waiver.get('at')}: {waiver.get('reason') or 'no reason'}",
+                WAIVED_BLOCKER_HINT,
+            )
+        )
+    return issues
+
+
 def _approval_check(ctx: CheckContext) -> list[Issue]:
     """Reports stale approvals and untested ACs in late states (AC02, AC03).
 
@@ -478,6 +516,7 @@ def _approval_check(ctx: CheckContext) -> list[Issue]:
             )
             for item in forced_since_approval(state)
         )
+        issues.extend(_waived_blockers(spec))
         if state["state"] in LATE_STATES and not ctx.require_tests:
             late.append((spec, state["state"]))
     if late:

@@ -73,6 +73,17 @@ spec's front matter, or `test` or `check` for the app in
 `.specone/config.toml`, then run verify again. `check` is the command your
 CI runs, for example `check = "make check"` (it runs from the app's folder).
 
+## "is a human-only command" or "written only by the specone CLI"
+
+In Claude Code, the specone plugin's hook stops an agent from running
+`specone approve`, `specone findings waive`, `specone findings accept` or
+any specone command with `--force`, and from editing a spec's `state.json`
+or `review.sarif` by hand. These are your decisions. Run the command the
+agent shows you yourself, at the prompt with `!` in front (for example
+`! specone approve CHECKOUT --by "Ann"`), or in a terminal. The hook is a
+safety net, not a sandbox: a script that calls the CLI itself is not
+caught.
+
 ## Something else
 
 Run `specone next --json` and `specone validate --json`: each problem comes

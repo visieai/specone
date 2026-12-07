@@ -102,6 +102,156 @@ def named_secret(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | 
     return None
 
 
+# HUMAN-ONLY: the commands only the owner runs, and the files only the CLI writes.
+HUMAN_ONLY = {("approve",): "approve", ("findings", "waive"): "findings waive",
+              ("findings", "accept"): "findings accept"}
+VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
+HELP_WORDS = ("-h", "--help")
+PROOF_FILES = ("state.json", "review.sarif")
+COMMAND_SPLIT = re.compile(r"&&|\|\||[;|&\n]")
+RAW_HUMAN_ONLY = re.compile(r"\bspecone\b.*?(\b(approve|waive|accept)\b|--force(?![\w-]))", re.DOTALL)
+REDIRECT = re.compile(r">>?\|?\s*['\"]?([^\s'\";&|<>]+)")
+IN_PLACE = re.compile(r"^-[A-Za-z]*i|^--in-place")
+
+
+def _cli_index(words: list[str]) -> int | None:
+    """Returns the index of the specone CLI word, or None (HUMAN-ONLY-AC01)."""
+    for index, word in enumerate(words):
+        name = word.replace("\\", "/").rsplit("/", 1)[-1]
+        if name == "specone":
+            return index
+        if (
+            name.startswith("python")
+            and words[index + 1 : index + 3] == ["-m", "specone"]
+        ):
+            return index + 2
+    return None
+
+
+def _human_only_words(words: list[str]) -> str | None:
+    """Returns the human-only command one simple command runs, or None."""
+    start = _cli_index(words)
+    if start is None:
+        return None
+    rest = words[start + 1 :]
+    if any(word in HELP_WORDS for word in rest):
+        return None
+    if any(word == "--force" or word.startswith("--force=") for word in rest):
+        return "--force"
+    names: list[str] = []
+    skip = False
+    for word in rest:
+        if skip:
+            skip = False
+        elif word.startswith("-"):
+            skip = word in VALUE_FLAGS
+        else:
+            names.append(word)
+    return HUMAN_ONLY.get(tuple(names[:1])) or HUMAN_ONLY.get(tuple(names[:2]))
+
+
+def human_only(command: str) -> str | None:
+    """Returns the human-only command a Bash command runs, or None (AC01, AC02).
+
+    Each simple command (split at `;`, `&&`, `||`, `|`, `&` and newlines) is
+    checked on its own. A command that cannot be split into words is checked
+    on its raw text, so a broken quote does not let one through.
+    """
+    for part in COMMAND_SPLIT.split(command):
+        try:
+            words = shlex.split(part, posix=True)
+        except ValueError:
+            match = RAW_HUMAN_ONLY.search(command)
+            return match.group(1) if match else None
+        found = _human_only_words(words)
+        if found:
+            return found
+    return None
+
+
+def _proof_file(value: str, cwd: str) -> str | None:
+    """Returns the path when it names a proof file under a specs folder."""
+    path = value.strip().strip("'\"").replace("\\", "/")
+    parts = path.split("/")
+    if parts[-1] not in PROOF_FILES:
+        return None
+    if cwd and os.path.isabs(path):
+        rel = os.path.relpath(path, cwd).replace("\\", "/")
+        if not rel.startswith(".."):
+            parts = rel.split("/")
+    return path if "specs" in parts[:-1] else None
+
+
+def _write_targets(part: str) -> list[str]:
+    """The files one simple shell command writes (HUMAN-ONLY-AC06)."""
+    targets = REDIRECT.findall(part)
+    try:
+        words = shlex.split(SHELL_SPLIT.sub(" ", part), posix=True)
+    except ValueError:
+        words = part.split()
+    while words and "=" in words[0] and not words[0].startswith("-"):
+        words = words[1:]
+    if not words:
+        return targets
+    tool = words[0].rsplit("/", 1)[-1]
+    args = [word for word in words[1:] if not word.startswith("-")]
+    if tool in ("tee", "rm"):
+        targets += args
+    elif tool in ("cp", "mv", "install") and args:
+        targets.append(args[-1])
+    elif tool in ("sed", "perl") and any(IN_PLACE.match(word) for word in words[1:]):
+        targets += args
+    return targets
+
+
+def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
+    """Returns the proof file a tool call writes, or None (HUMAN-ONLY-AC06)."""
+    if tool == "Bash":
+        command = tool_input.get("command")
+        if not isinstance(command, str):
+            return None
+        values = [t for part in COMMAND_SPLIT.split(command) for t in _write_targets(part)]
+    elif tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
+        values = [tool_input.get(key) for key in PATH_KEYS[tool]]
+    else:
+        return None
+    for value in values:
+        if isinstance(value, str):
+            found = _proof_file(value, cwd)
+            if found:
+                return found
+    return None
+
+
+def deny(reason: str) -> dict[str, Any]:
+    """A PreToolUse `deny` decision with a reason."""
+    return {
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+    }
+
+
+def human_only_reason(name: str, command: str) -> str:
+    """The refusal reason for a human-only command (HUMAN-ONLY-AC01)."""
+    return (
+        f"specone: `{name}` is a human-only command (approve, findings waive, findings "
+        "accept, --force); an agent never runs it. Ask the owner to run it themselves "
+        f"at the prompt: `! {command.strip()}`, then check the result."
+    )
+
+
+def proof_file_reason(path: str) -> str:
+    """The refusal reason for a write to a proof file (HUMAN-ONLY-AC06)."""
+    return (
+        f"specone: {path} holds the approval or the findings and is written only by the "
+        "specone CLI; an agent never edits it by hand. Use the specone command that "
+        "records the change, or ask the owner."
+    )
+
+
 def decision(name: str) -> dict[str, Any]:
     """The PreToolUse `deny` output for a secret file."""
     reason = (
@@ -136,9 +286,19 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
         if not isinstance(tool, str) or not isinstance(tool_input, dict):
             return 0
         cwd = payload.get("cwd")
-        found = named_secret(tool, tool_input, cwd if isinstance(cwd, str) else "")
+        where = cwd if isinstance(cwd, str) else ""
+        found = named_secret(tool, tool_input, where)
         if found:
             stdout.write(json.dumps(decision(found)) + "\n")
+            return 0
+        written = proof_file_write(tool, tool_input, where)
+        if written:
+            stdout.write(json.dumps(deny(proof_file_reason(written))) + "\n")
+            return 0
+        command = tool_input.get("command")
+        name = human_only(command) if tool == "Bash" and isinstance(command, str) else None
+        if name:
+            stdout.write(json.dumps(deny(human_only_reason(name, command))) + "\n")
     except Exception:  # a hook must never break the session (AC03)
         return 0
     return 0

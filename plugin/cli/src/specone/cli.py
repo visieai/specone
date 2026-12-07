@@ -14,7 +14,7 @@ import pkgutil
 import sys
 from collections.abc import Callable, Sequence
 from importlib import import_module
-from typing import NoReturn, cast
+from typing import Any, NoReturn, cast
 
 import specone
 from specone import __version__
@@ -55,7 +55,15 @@ USER_COMMANDS = ("init", "status", "next", "validate", "audit")
 
 
 class _Parser(argparse.ArgumentParser):
-    """An argument parser that raises `UsageError` instead of exiting."""
+    """An argument parser that raises `UsageError` instead of exiting.
+
+    It takes no shortened options (`--forc` for `--force`), so the plugin hook
+    sees every human-only flag by its full name (HUMAN-ONLY-AC03).
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
 
     def error(self, message: str) -> NoReturn:
         """Raises a usage error (exit 2) for a parse problem.
