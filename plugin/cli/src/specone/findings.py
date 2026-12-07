@@ -1278,15 +1278,26 @@ def _mask_config_diff(text: str) -> str:
         `secrets.mask_secret_values`; other files are unchanged.
     """
     out: list[str] = []
+    section: list[str] = []  # the config section's lines, masked as one text
     in_config = False
+
+    def flush() -> None:
+        if section:
+            # One text, so patterns that span lines (a private key) match too.
+            out.append(cast(str, secrets.mask_secret_values("".join(section))))
+            section.clear()
+
     for line in text.splitlines(keepends=True):
-        # Each file section starts with a git header or our own `new file` line.
-        # The config is matched by its path's end, whatever the diff prefix
-        # (`b/`, none, mnemonic) or the project's folder in the repository.
-        if line.startswith(("diff --git ", "new file ")):
+        # Each file section starts with a git header or our own `new file` line
+        # (not git's `new file mode`). The config is matched by its path's end,
+        # whatever the diff prefix (`b/`, none, mnemonic) or the project's
+        # folder in the repository.
+        if line.startswith(("diff --git ", "new file ")) and not line.startswith("new file mode "):
+            flush()
             last = line.rstrip("\n").rsplit(" ", 1)[-1]
             in_config = last == CONFIG_FILE or last.endswith(f"/{CONFIG_FILE}")
-        out.append(cast(str, secrets.mask_secret_values(line)) if in_config else line)
+        (section if in_config else out).append(line)
+    flush()
     return "".join(out)
 
 
