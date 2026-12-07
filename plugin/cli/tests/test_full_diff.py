@@ -61,6 +61,9 @@ class BaseAC01Test(FullDiffCase):
         main = git(root, "rev-parse", "main").strip()
         self.commit(root, {"src/a.py": "x = 2\n"})
         self.add(root, [finding(severity="minor")])  # a recorded review
+        self.commit(root, {"src/c.py": "c = 1\n"})
+        code, _ = self.cli(root, "findings", "scope", SPEC)  # writes the review's diff
+        self.assertEqual(code, 0)
         self.commit(root, {"src/b.py": "y = 2\n"})
         sarif = (root / spec_rel(SPEC, "review.sarif")).read_bytes()
         review_diff = root / ".specone" / "state" / f"{SPEC}.review.diff"
@@ -73,6 +76,7 @@ class BaseAC01Test(FullDiffCase):
         self.assertIn("src/a.py", payload["changed_files"])
         self.assertIn("src/b.py", payload["changed_files"])
         self.assertEqual((root / spec_rel(SPEC, "review.sarif")).read_bytes(), sarif)
+        self.assertIsNotNone(before)
         after = review_diff.read_bytes() if review_diff.exists() else None
         self.assertEqual(after, before)
 
@@ -116,6 +120,7 @@ class SecretsAC02Test(FullDiffCase):
                 ".env.local": SECRET_LINE + "\n",
                 spec_rel(SPEC, "notes.md"): "spec folder file\n",
                 ".specone/config.toml": config + f'\n[env]\napi_key = "{SECRET_LINE}"\n',
+                ".specone/knowledge/apps/app/notes.md": "knowledge\n",
             },
         )
         (root / "src" / "untracked.py").write_text("z = 1\n", encoding="utf-8")
@@ -127,6 +132,7 @@ class SecretsAC02Test(FullDiffCase):
         self.assertIn(".env.local", changed)
         self.assertIn(".specone/config.toml", changed)
         self.assertNotIn(spec_rel(SPEC, "notes.md"), changed)
+        self.assertNotIn(".specone/knowledge/apps/app/notes.md", changed)
         self.assertEqual(payload["secret_files"], [".env.local"])
         self.assertEqual(payload["diff_file"], f".specone/state/{SPEC}.full.review.diff")
         text = (root / payload["diff_file"]).read_text("utf-8")
@@ -172,6 +178,8 @@ class ErrorsAC03Test(FullDiffCase):
                 text = json.dumps(payload)
                 self.assertIn("--full", text)
                 self.assertIn(extra[0], text)
+                full_diff = root / ".specone" / "state" / f"{SPEC}.full.review.diff"
+                self.assertFalse(full_diff.exists())
 
 
 class VerifyAC04Test(FullDiffCase):
