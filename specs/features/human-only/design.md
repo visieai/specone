@@ -33,8 +33,8 @@ imports `state`; a `SpeconeError` from a broken file is skipped) (AC04).
 
 The spec, fix and review skills show the owner the exact command, wait and
 check the result; the review skill stops accepting findings; `make
-skills` refreshes the portable copies, whose generator drops the `! `
-prefix (AC05).
+skills` refreshes the portable copies; each skill says to show the
+command without `! ` when it is named `specone-<name>` (AC05).
 
 Rejected: a CLI-side check (TTY or token): agents can run a pseudo-TTY,
 and a token needs setup; D0051 chose the hook.
@@ -46,7 +46,7 @@ and a token needs setup; D0051 chose the hook.
 | plugin/cli/src/specone/guard.py | human-only and proof-file checks | HUMAN-ONLY-AC01, HUMAN-ONLY-AC02, HUMAN-ONLY-AC06 |
 | plugin/cli/src/specone/cli.py | `allow_abbrev=False` | HUMAN-ONLY-AC03 |
 | plugin/cli/src/specone/approve.py | `waived_blocker` warning | HUMAN-ONLY-AC04 |
-| plugin/skills/spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/review/SKILL.md (+ portable copies, skills generator) | ask the owner | HUMAN-ONLY-AC05 |
+| plugin/skills/spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/review/SKILL.md (+ portable copies) | ask the owner | HUMAN-ONLY-AC05 |
 | docs/cli-json.md, docs/troubleshooting.md | warning code, hook refusals | HUMAN-ONLY-AC04, HUMAN-ONLY-AC01 |
 | plugin/cli/tests/test_human_only.py | tests | all |
 
@@ -68,4 +68,4 @@ None.
 - [ ] 1.2 Implement the checks in guard.py, allow_abbrev in cli.py and the warning in approve.py; docs (covers: HUMAN-ONLY-AC01, HUMAN-ONLY-AC02, HUMAN-ONLY-AC03, HUMAN-ONLY-AC04, HUMAN-ONLY-AC06; reuse: `shell_words` (plugin/cli/src/specone/guard.py:69), `forced_move` check (plugin/cli/src/specone/approve.py:466), `load_findings` (plugin/cli/src/specone/findings.py:408))
 
 ### Phase 2: skills
-- [ ] 2.1 Write failing skill tests and change the spec, fix and review skills; run `make skills` (covers: HUMAN-ONLY-AC05)
+- [ ] 2.1 Write failing skill tests and change the spec, fix and review skills; run `make skills` (covers: HUMAN-ONLY-AC05; reuse: the "If this skill is named `specone-spec`" rule (plugin/skills/spec/SKILL.md:13))
