@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from tests.flow_support import read_state, spec_rel, write_state
+from tests.git_support import git, git_env
 from tests.test_workflow import AC1, AC2, APP_TEST_CONFIG, SPEC, GuardHelpers, path_to, run
 
 REPO = Path(__file__).resolve().parents[3]
@@ -40,6 +41,18 @@ class FlagCase(GuardHelpers):
             runs=default if runs is None else runs,
         )
         return root
+
+    def task_commits(self, root: Path, *tasks: str) -> None:
+        """Commits the project, then one task commit per task (TASK-REVIEW-SINCE)."""
+        env = git_env()
+        git(root, "init", "-q", "-b", "main", env=env)
+        git(root, "add", "-A", env=env)
+        git(root, "commit", "-q", "-m", "base", env=env)
+        for task in tasks:
+            (root / "src").mkdir(exist_ok=True)
+            (root / "src" / f"t{task}.py").write_text("x = 1\n", encoding="utf-8")
+            git(root, "add", "-A", env=env)
+            git(root, "commit", "-q", "-m", f"feat({SPEC}): {task}\n\nTask: {task}", env=env)
 
     def nbc(self, root: Path, *extra: str) -> tuple[int, dict[str, Any]]:
         return self.cli(root, "state", "set", SPEC, "reviewing", FLAG, "--note", "lint fix", *extra)
@@ -76,6 +89,7 @@ class OthersAC02Test(FlagCase):
         # Two code tasks and no task review: `task_review_missing` stays.
         two = DESIGN + f"- [x] 1.3 Add more (covers: {AC1}; new pattern: second task)\n"
         (root / spec_rel(SPEC, "design.md")).write_text(two, encoding="utf-8")
+        self.task_commits(root, "1.2", "1.3")  # this build's tasks (TASK-REVIEW-SINCE)
         before = read_state(root, SPEC)
         code, payload = self.nbc(root)
         self.assertEqual(code, 1, payload)
@@ -174,6 +188,7 @@ class ReviewFixesTest(FlagCase):
         root = self.implementing(runs=[])
         two = DESIGN + f"- [x] 1.3 Add more (covers: {AC1}; new pattern: second task)\n"
         (root / spec_rel(SPEC, "design.md")).write_text(two, encoding="utf-8")
+        self.task_commits(root, "1.2", "1.3")  # this build's tasks (TASK-REVIEW-SINCE)
         before = read_state(root, SPEC)
         code, payload = self.nbc(root)
         self.assertEqual(code, 1, payload)

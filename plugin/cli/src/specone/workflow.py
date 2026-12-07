@@ -293,7 +293,7 @@ def load_design(spec: Spec) -> Design | None:
 TASK_TRAILER_RE = re.compile(r"^Task:\s*(\S+)\s*$")
 
 
-def committed_tasks(project: Project, spec: Spec) -> set[str]:
+def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> set[str]:
     """Lists the plan tasks that have a commit on the branch (recheck round 3).
 
     A task commit has a Conventional Commits subject with the scope `(<ID>)`
@@ -304,6 +304,8 @@ def committed_tasks(project: Project, spec: Spec) -> set[str]:
     Args:
         project: The project.
         spec: The spec.
+        since: An ISO time; only commits whose committer date is at or after
+            it count (TASK-REVIEW-SINCE), or None for every commit.
 
     Returns:
         The task numbers; empty outside git.
@@ -311,6 +313,8 @@ def committed_tasks(project: Project, spec: Spec) -> set[str]:
     head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not head:
         return set()
+    if since:  # the build's start bounds the commits, on any branch
+        return _task_trailers(project, spec, ["--since=" + since, "HEAD"])
     base = None
     for name in ("main", "master"):
         base = git(project.root, "merge-base", "HEAD", f"refs/heads/{name}")
@@ -319,7 +323,12 @@ def committed_tasks(project: Project, spec: Spec) -> set[str]:
     if base == head:
         return set()
     rev = f"{base}..HEAD" if base else "HEAD"
-    out = secrets.git(project.root, "log", "-n", "2000", "--format=%B%x1e", rev)
+    return _task_trailers(project, spec, [rev])
+
+
+def _task_trailers(project: Project, spec: Spec, rev: list[str]) -> set[str]:
+    """The `Task: <n>` numbers of the spec's task commits in a `git log` range."""
+    out = secrets.git(project.root, "log", "-n", "2000", "--format=%B%x1e", *rev)
     subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
     found: set[str] = set()
     for body in os.fsdecode(out or b"").split("\x1e"):

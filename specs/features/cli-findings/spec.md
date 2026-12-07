@@ -97,3 +97,4 @@ while a blocker finding is still open.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-07: Amended by PROOF-INPUTS (D0051 item 3): `.specone/config.toml` counts in review scopes, also per task (AC05), with secret values masked in its diff.
 - 2026-12-07: Amended by FINDINGS-CLOSE (D0051 item 2): an unreported finding is marked fixed only when its code changed since it was last reported; each closure records `fixed_by`.
+- 2026-12-07: Changed by TASK-REVIEW-SINCE (owner-approved, project review A11): AC05's task-review guard counts only code tasks with a task commit since the spec last entered `implementing` (not from `blocked`).

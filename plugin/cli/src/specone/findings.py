@@ -19,7 +19,7 @@ import os
 import re
 import sys
 from collections.abc import Callable, Collection, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
@@ -683,16 +683,31 @@ def _task_review_guard(move: Move) -> list[Refusal]:
     Returns:
         One forceable `task_review_missing` refusal, or nothing.
     """
-    from specone.workflow import load_design, with_committed_tasks  # workflow imports us
+    from specone.workflow import (  # workflow imports us
+        committed_tasks,
+        implementing_start,
+        load_design,
+    )
 
     if move.frm != "implementing" or move.to not in ("reviewing", "verifying"):
         return []
     if move.state.get("lane") != "full":
         return []
-    design = with_committed_tasks(move.project, move.spec, load_design(move.spec))
+    design = load_design(move.spec)
     if design is None or _host_plan(design.path):
         return []
-    code = [t for t in design.tasks if t.id and not _TEST_TASK_RE.search(t.text)]
+    # TASK-REVIEW-SINCE: only tasks with a task commit in this build count; the
+    # build starts when the spec last entered implementing (not from blocked).
+    start = implementing_start(move.state)
+    history = move.state.get("history") or []
+    entry = history[start - 1] if 0 < start <= len(history) else None
+    since = entry.get("at") if isinstance(entry, dict) else None
+    built = committed_tasks(move.project, move.spec, since if isinstance(since, str) else None)
+    code = [
+        replace(t, done=True)
+        for t in design.tasks
+        if t.id in built and not _TEST_TASK_RE.search(t.text)
+    ]
     if len(code) < 2:
         return []
     last = load_last_review(move.spec) if sarif_path(move.spec).is_file() else None

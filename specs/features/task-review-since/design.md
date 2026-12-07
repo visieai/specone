@@ -41,5 +41,5 @@ None.
 ## Tasks
 
 ### Phase 1: guard
-- [ ] 1.1 Write failing tests: old tasks ignored, mixed old and new, this build's tasks need reviews, blocked return keeps the build (covers: TASK-REVIEW-SINCE-AC01, TASK-REVIEW-SINCE-AC02, TASK-REVIEW-SINCE-AC03)
-- [ ] 1.2 Count only this build's task commits in the guard (covers: TASK-REVIEW-SINCE-AC01, TASK-REVIEW-SINCE-AC02, TASK-REVIEW-SINCE-AC03; reuse: `committed_tasks` (plugin/cli/src/specone/workflow.py:296), `implementing_start` (plugin/cli/src/specone/workflow.py:783))
+- [x] 1.1 Write failing tests: old tasks ignored, mixed old and new, this build's tasks need reviews, blocked return keeps the build (covers: TASK-REVIEW-SINCE-AC01, TASK-REVIEW-SINCE-AC02, TASK-REVIEW-SINCE-AC03)
+- [x] 1.2 Count only this build's task commits in the guard (covers: TASK-REVIEW-SINCE-AC01, TASK-REVIEW-SINCE-AC02, TASK-REVIEW-SINCE-AC03; reuse: `committed_tasks` (plugin/cli/src/specone/workflow.py:296), `implementing_start` (plugin/cli/src/specone/workflow.py:783))

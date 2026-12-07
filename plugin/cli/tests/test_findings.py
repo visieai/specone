@@ -1035,9 +1035,7 @@ class TaskReviewAC05Test(FindingsCase):
             commits: (task, committer date) per task commit, oldest first.
             moves: (from, to, at) history entries; the spec ends in `implementing`.
         """
-        import os
-
-        from tests.git_support import git
+        from tests.git_support import git, git_env
 
         tasks = "".join(
             f"- [x] {n} Add part {n} (covers: {AC1}; new pattern: p{n})\n"
@@ -1049,12 +1047,16 @@ class TaskReviewAC05Test(FindingsCase):
         )
         (self.root / spec_rel(SPEC, "design.md")).write_text(design, encoding="utf-8")
         git(self.root, "init", "-q", "-b", "main")
-        os.environ["GIT_COMMITTER_DATE"] = "2026-10-01T00:00:00Z"
-        self.commit("base", {"README.md": "x\n"})
-        for index, (task, date) in enumerate(commits):
-            os.environ["GIT_COMMITTER_DATE"] = date
-            self.commit(f"feat({SPEC}): {task}\n\nTask: {task}", {f"src/t{index}.py": "x\n"})
-        os.environ.pop("GIT_COMMITTER_DATE", None)
+        dated = [("base", "README.md", "2026-10-01T00:00:00Z")] + [
+            (f"feat({SPEC}): {task}\n\nTask: {task}", f"src/t{index}.py", date)
+            for index, (task, date) in enumerate(commits)
+        ]
+        for message, rel, date in dated:
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text("x\n", encoding="utf-8")
+            env = git_env({"GIT_COMMITTER_DATE": date})
+            git(self.root, "add", "-A", env=env)
+            git(self.root, "commit", "-q", "-m", message, env=env)
         history = [
             {"from": f, "to": t, "at": at, "by": "s", "note": "", "rework": False, "forced": False}
             for f, t, at in moves
