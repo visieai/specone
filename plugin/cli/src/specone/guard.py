@@ -232,7 +232,8 @@ def _cli_starts(words: list[str]) -> list[int]:
             starts.append(index + 1)
         elif name.startswith("python"):
             value = False
-            for offset, flag in enumerate(words[index + 1 :], index + 1):
+            # python takes few flags before -m: scan a bounded window (linear time)
+            for offset, flag in enumerate(words[index + 1 : index + 9], index + 1):
                 if value:
                     value = False
                     continue

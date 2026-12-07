@@ -102,6 +102,36 @@
       "output_tail": "E..........................\n======================================================================\nERROR: test_HUMAN_ONLY_AC01_huge_command_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_huge_command_checked_fast)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 113, in test_HUMAN_ONLY_AC01_huge_command_checked_fast\n    refused = denied(bash(command))[0]\n              ~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 29, in denied\n    code, out, err = guard(payload)\n                     ~~~~~^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 39, in guard\n    proc = subprocess.run(\n        [sys.executable, \"-m\", \"specone\", \"guard\"],\n    ...<6 lines>...\n        check=False,\n    )\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 557, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 1221, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 2154, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 1268, in _check_timeout\n    raise TimeoutExpired(\n    ...<2 lines>...\n            stderr=b''.join(stderr_seq) if stderr_seq else None)\nsubprocess.TimeoutExpired: Command '['/Users/mamun/dev/me/kothokai-backend/.venv/bin/python3', '-m', 'specone', 'guard']' timed out after 30 seconds\n\n----------------------------------------------------------------------\nRan 27 tests in 36.052s\n\nFAILED (errors=1)\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "16ec184297900d81967a4b0951afb1e75ba0457c",
+      "dirty": false,
+      "duration_s": 9.613,
+      "started_at": "2026-12-07T12:59:34Z",
+      "output_tail": "...........................\n----------------------------------------------------------------------\nRan 27 tests in 9.480s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7a34d3aad5387ee0cf9c023944f5824a37476d28",
+      "dirty": false,
+      "duration_s": 12.336,
+      "started_at": "2026-12-07T13:02:05Z",
+      "output_tail": ".FF..........................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='-/python -/p')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 130, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1.5)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2.1197499169502407 not less than 1.5\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='python -X py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 130, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1.5)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.8425308750011027 not less than 1.5\n\n----------------------------------------------------------------------\nRan 28 tests in 12.187s\n\nFAILED (failures=2)\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
@@ -167,10 +197,28 @@
       "note": "review fixes F23 F24 F25 F26 F27",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T12:59:44Z",
+      "by": "specone",
+      "note": "review fixes F23-F27 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T13:01:08Z",
+      "by": "specone",
+      "note": "review fix F23 (security)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "b7c49796628c12385d694b7d9a6ceb9c10550c32",
-    "at": "2026-12-07T12:50:49Z"
+    "commit": "16ec184297900d81967a4b0951afb1e75ba0457c",
+    "at": "2026-12-07T13:01:08Z"
   }
 }
