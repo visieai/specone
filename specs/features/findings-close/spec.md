@@ -101,12 +101,15 @@ D0051, item 2).
   code change. CLI-FINDINGS gets a History line citing D0051 item 2.
 - New finding fields, optional in the findings schema: `baseline` (for a
   file: the SHA-256 of its content, or null when it is missing; for an
-  AC-only finding: the HEAD commit plus a SHA-256 over the uncommitted
-  feature files and their contents) and `fixed_by`. The output gets
+  AC-only finding: one SHA-256 over HEAD and the uncommitted feature files
+  with their contents, leaving out the spec's own `review.sarif`) and
+  `fixed_by`. The output gets
   `kept_open` (a list of `{id, reason}`, empty for waive and accept).
 - Feature files are decided by `tools.not_proof_file` (so
-  `.specone/config.toml` counts). A commit read from the findings file is
-  checked with `secrets.COMMIT_RE` before git sees it.
+  `.specone/config.toml` counts). A commit found through `first_seen` is
+  checked with `secrets.COMMIT_RE` before git sees it. A stored path that
+  leaves the project, or a git state that cannot be read, keeps a finding
+  open (`baseline unknown`).
 - A file over the read limit (8 MB) or a secret file is hashed by size and
   modification time only, never opened.
 - Waivers and acceptances do not change.

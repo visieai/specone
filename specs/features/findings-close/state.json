@@ -42,6 +42,36 @@
       "output_tail": "d_by'\n\n======================================================================\nERROR: test_FINDINGS_CLOSE_AC05_reopened_needs_a_new_change (tests.test_findings_close.ResetAC05Test.test_FINDINGS_CLOSE_AC05_reopened_needs_a_new_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 171, in test_FINDINGS_CLOSE_AC05_reopened_needs_a_new_change\n    self.assertIsNone(reopened[\"fixed_by\"])\n                      ~~~~~~~~^^^^^^^^^^^^\nKeyError: '***'\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC03_ac_only_needs_a_feature_change (tests.test_findings_close.AcOnlyAC03Test.test_FINDINGS_CLOSE_AC03_ac_only_needs_a_feature_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 117, in test_FINDINGS_CLOSE_AC03_ac_only_needs_a_feature_change\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_invalid_baseline_stays_open (tests.test_findings_close.OlderAC06Test.test_FINDINGS_CLOSE_AC06_invalid_baseline_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 222, in test_FINDINGS_CLOSE_AC06_invalid_baseline_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_older_unchanged_stays_open (tests.test_findings_close.OlderAC06Test.test_FINDINGS_CLOSE_AC06_older_unchanged_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 196, in test_FINDINGS_CLOSE_AC06_older_unchanged_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC01_empty_review_keeps_blocker_open (tests.test_findings_close.UnchangedAC01Test.test_FINDINGS_CLOSE_AC01_empty_review_keeps_blocker_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 71, in test_FINDINGS_CLOSE_AC01_empty_review_keeps_blocker_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC01_uncommitted_file_unchanged_stays_open (tests.test_findings_close.UnchangedAC01Test.test_FINDINGS_CLOSE_AC01_uncommitted_file_unchanged_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 82, in test_FINDINGS_CLOSE_AC01_uncommitted_file_unchanged_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n----------------------------------------------------------------------\nRan 12 tests in 3.592s\n\nFAILED (failures=5, errors=4)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings_close tests.test_findings",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "509de535418098abbdbffc3d9fc6bdd20990ddb3",
+      "dirty": false,
+      "duration_s": 14.129,
+      "started_at": "2026-12-07T08:18:08Z",
+      "output_tail": "........................................................\n----------------------------------------------------------------------\nRan 56 tests in 14.000s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings_close",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "509de535418098abbdbffc3d9fc6bdd20990ddb3",
+      "dirty": true,
+      "duration_s": 9.758,
+      "started_at": "2026-12-07T08:22:01Z",
+      "output_tail": "..........F.F.F.F..\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC02_symlinked_file_closes_after_change (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC02_symlinked_file_closes_after_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 273, in test_FINDINGS_CLOSE_AC02_symlinked_file_closes_after_change\n    self.assertEqual(self.status(payload)[\"status\"], \"fixed\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'open' != 'fixed'\n- open\n+ fixed\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC03_other_specs_review_file_counts (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC03_other_specs_review_file_counts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 242, in test_FINDINGS_CLOSE_AC03_other_specs_review_file_counts\n    self.assertEqual(self.status(payload)[\"status\"], \"fixed\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'open' != 'fixed'\n- open\n+ fixed\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_bad_baseline_value_stays_open (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC06_bad_baseline_value_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 263, in test_FINDINGS_CLOSE_AC06_bad_baseline_value_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_stored_path_outside_project_stays_open (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC06_stored_path_outside_project_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 281, in test_FINDINGS_CLOSE_AC06_stored_path_outside_project_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n----------------------------------------------------------------------\nRan 19 tests in 9.640s\n\nFAILED (failures=4)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -90,5 +120,9 @@
       "rework": false,
       "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "509de535418098abbdbffc3d9fc6bdd20990ddb3",
+    "at": "2026-12-07T08:21:04Z"
+  }
 }
