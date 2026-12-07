@@ -9,6 +9,11 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-07
+
+Proof integrity, part 4 (D0051 item 4): a fix with no behavior change no
+longer needs `--force`.
+
 ### Changed (may need a step when you upgrade)
 
 - **A fix with no behavior change no longer uses `--force`.** `specone state

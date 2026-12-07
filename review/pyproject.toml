@@ -1,6 +1,6 @@
 [project]
 name = "specone-review"
-version = "0.12.0"
+version = "0.13.0"
 description = "Spec-aware review of pull requests against specone acceptance criteria"
 readme = "README.md"
 license = "MIT"
