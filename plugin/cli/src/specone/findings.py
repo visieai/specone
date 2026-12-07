@@ -49,7 +49,7 @@ from specone.state import (
     write_json_atomic,
     write_text_atomic,
 )
-from specone.tools import not_feature_file
+from specone.tools import CONFIG_FILE, not_proof_file
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
 LEVELS: dict[str, str] = {"blocker": "error", "major": "error", "minor": "warning", "nit": "note"}
@@ -75,7 +75,6 @@ INPUT_FIELDS = (
 )
 STATUSES = ("open", "fixed", "waived", "accepted")
 CLOSED = ("waived", "accepted")  # never marked fixed, never reopened (D0034)
-COMMIT_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")  # SHA-1 or SHA-256 object name
 
 
 @dataclass(frozen=True)
@@ -1194,7 +1193,7 @@ def _base(
         if commit is None:
             raise SpeconeError(f"--base {option!r} is not a commit or branch")
         return commit, "option"
-    if last is not None and COMMIT_RE.fullmatch(str(last.get("commit") or "")):
+    if last is not None and secrets.COMMIT_RE.fullmatch(str(last.get("commit") or "")):
         return str(last["commit"]), "last_review"
     # The merge base comes before the first red run, so a first review also
     # shows the tests written before that run (SKILL-REVIEW Constraints).
@@ -1211,7 +1210,7 @@ def _base(
         if run_record.get("matched") is not True or run_record.get("exit_code") == 127:
             continue  # a red run that could not start is never the base
         commit = str(run_record.get("commit") or "")
-        if COMMIT_RE.fullmatch(commit):
+        if secrets.COMMIT_RE.fullmatch(commit):
             return commit, "first_red_run"
     return None, None
 
@@ -1265,6 +1264,40 @@ def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str:
         *files,
     )
     return os.fsdecode(out or b"")
+
+
+def _mask_config_diff(text: str) -> str:
+    """Masks secret values in the `.specone/config.toml` part of a diff (PROOF-INPUTS-AC04).
+
+    Args:
+        text: The unified diff text of one or more files.
+
+    Returns:
+        The text with each line of the config file's section passed through
+        `secrets.mask_secret_values`; other files are unchanged.
+    """
+    out: list[str] = []
+    section: list[str] = []  # the config section's lines, masked as one text
+    in_config = False
+
+    def flush() -> None:
+        if section:
+            # One text, so patterns that span lines (a private key) match too.
+            out.append(cast(str, secrets.mask_secret_values("".join(section))))
+            section.clear()
+
+    for line in text.splitlines(keepends=True):
+        # Each file section starts with a git header or our own `new file` line
+        # (not git's `new file mode`). The config is matched by its path's end,
+        # whatever the diff prefix (`b/`, none, mnemonic) or the project's
+        # folder in the repository.
+        if line.startswith(("diff --git ", "new file ")) and not line.startswith("new file mode "):
+            flush()
+            last = line.rstrip("\n").rsplit(" ", 1)[-1]
+            in_config = last == CONFIG_FILE or last.endswith(f"/{CONFIG_FILE}")
+        (section if in_config else out).append(line)
+    flush()
+    return "".join(out)
 
 
 def _diff_text(root: Path, base: str | None, files: Sequence[str], has_head: bool) -> str:
@@ -1369,7 +1402,9 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
     end = head
     if task is None:
         base, base_from = _base(project, spec, option, last)
-        changed = [p for p in changed_files(project, base) or [] if p != sarif_rel]
+        changed = [
+            p for p in changed_files(project, base, include_config=True) or [] if p != sarif_rel
+        ]
         reuse_ok = True
         name = f"{spec_id}.review.diff"
     else:
@@ -1378,7 +1413,7 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
         names = secrets.git(root, "diff", "--name-only", "-z", "--relative", base, end)
         found = {os.fsdecode(raw) for raw in (names or b"").split(b"\0") if raw}
         specs = relative(project.specs_dir, root)
-        changed = sorted(p for p in found if p != sarif_rel and not not_feature_file(p, specs))
+        changed = sorted(p for p in found if p != sarif_rel and not not_proof_file(p, specs))
         reuse_ok = False
         name = f"{spec_id}.task-{task}.review.diff"
     secret = [p for p in changed if secrets.is_secret(PurePosixPath(p).name)]
@@ -1397,6 +1432,7 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
             raise SpeconeError(
                 f"{diff_path.parent} is outside the project; review diff not written"
             )
+        text = _mask_config_diff(text)  # PROOF-INPUTS-AC04
         write_text_atomic(diff_path, text)  # replaces a symlink, never writes through it
         diff_rel = diff_path.relative_to(root).as_posix()
     elif diff_path.exists():

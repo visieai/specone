@@ -49,6 +49,10 @@ IGNORED_DIRS: frozenset[str] = frozenset(
 )
 
 GIT_TIMEOUT_SECONDS = 60
+
+COMMIT_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
+"""A git object name (SHA-1 or SHA-256): check a state-file value with it
+before passing it to git, so it can never be read as an option."""
 READER_GRACE_SECONDS = 1.0
 MAX_TEXT_BYTES = 1_000_000
 
