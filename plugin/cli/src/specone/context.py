@@ -955,7 +955,8 @@ def secret_renames(
     pairs: list[tuple[str, str]] = []
     commits = [c for c in (base, end) if c and COMMIT_RE.fullmatch(c)]
     if base in commits:
-        args = ["diff", "--name-status", "-z", "-M", "-C", "--find-copies-harder", "--relative"]
+        args = ["diff", "--raw", "--no-abbrev", "-z", "-M", "-C", "--find-copies-harder"]
+        args.append("--relative")
         args.append(base)
         if end in commits:
             args.append(end)
@@ -963,9 +964,12 @@ def secret_renames(
         tokens = [os.fsdecode(raw) for raw in (out or b"").split(b"\0")]
         index = 0
         while index < len(tokens):
-            status = tokens[index]
+            meta = tokens[index].split()  # :mode mode src-blob dst-blob status
+            status = meta[4] if len(meta) >= 5 else ""
             if status[:1] in ("R", "C") and index + 2 < len(tokens):
-                pairs.append((tokens[index + 1], tokens[index + 2]))
+                # An empty file "copied" from an empty secret file is no copy.
+                if not (status[:1] == "C" and meta[3] in EMPTY_BLOBS):
+                    pairs.append((tokens[index + 1], tokens[index + 2]))
                 index += 3
             else:
                 index += 2
@@ -992,22 +996,38 @@ def secret_renames(
     return found
 
 
+# The empty blob in SHA-1 and SHA-256 repositories.
+EMPTY_BLOBS = (
+    "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813",
+)
+
+
+def _project_path(prefix: str, path: str) -> str:
+    """A repository path relative to the project folder when it is inside."""
+    return path[len(prefix) :] if prefix and path.startswith(prefix) else path
+
+
 def _secret_copies(
     project: Project, trees: list[str], candidates: list[str], end: str | None
 ) -> set[str]:
-    """Candidates whose content equals a secret file's stored content."""
-    blobs: set[str] = set()
+    """Candidates whose content equals a secret file's stored content, with that file."""
+    prefix_raw = git(project.root, "rev-parse", "--show-prefix")
+    prefix = os.fsdecode(prefix_raw).strip() if prefix_raw is not None else ""
+    blobs: dict[str, str] = {}  # blob ID -> a secret path with that content
     for tree in trees:
         out = git(project.root, "ls-tree", "-r", "-z", "--full-tree", tree)
         for line in os.fsdecode(out or b"").split("\0"):
             meta, _, path = line.partition("\t")
             if path and is_secret(PurePosixPath(path).name) and meta.split()[1:2] == ["blob"]:
-                blobs.add(meta.split()[2])
+                blobs.setdefault(meta.split()[2], _project_path(prefix, path))
     staged = git(project.root, "ls-files", "-s", "-z")
     for line in os.fsdecode(staged or b"").split("\0"):
         meta, _, path = line.partition("\t")
         if path and is_secret(PurePosixPath(path).name) and len(meta.split()) >= 2:
-            blobs.add(meta.split()[1])
+            blobs.setdefault(meta.split()[1], _project_path(prefix, path))
+    for empty in EMPTY_BLOBS:  # an empty secret file matches nothing
+        blobs.pop(empty, None)
     if not blobs:
         return set()
     plain = [c for c in candidates if not is_secret(PurePosixPath(c).name)]
@@ -1015,15 +1035,18 @@ def _secret_copies(
     if end and COMMIT_RE.fullmatch(end):
         for path in plain:
             out = git(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}")
-            if out is not None and os.fsdecode(out).strip() in blobs:
-                found.add(path)
+            blob = os.fsdecode(out).strip() if out is not None else ""
+            if blob in blobs:
+                found.update((path, blobs[blob]))
         return found
     on_disk = [c for c in plain if (project.root / c).is_file()]
     for start in range(0, len(on_disk), 200):
         chunk = on_disk[start : start + 200]
         out = git(project.root, "hash-object", "--", *chunk)
         ids = os.fsdecode(out or b"").split()
-        found.update(path for path, blob in zip(chunk, ids, strict=False) if blob in blobs)
+        for path, blob in zip(chunk, ids, strict=False):
+            if blob in blobs:
+                found.update((path, blobs[blob]))
     return found
 
 
