@@ -342,6 +342,8 @@ class RecordFindings(FindingsCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["added"], ["F3"])
 
+        # F1 closes only after its file changed (FINDINGS-CLOSE-AC02).
+        (self.root / "src/db.py").write_text("x = 2\n" * 60, encoding="utf-8")
         code, payload = self.add("security", [finding(slug="weak-hash", severity="major")])
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["added"], [])
@@ -759,7 +761,8 @@ class BlockerGuard(FindingsCase):
 
     def test_CLI_FINDINGS_AC03_waive_errors(self) -> None:
         self.add("security", [finding(), finding(slug="xss", severity="minor")])
-        self.add("security", [finding()])  # F2 is now fixed
+        (self.root / "src/db.py").write_text("x = 2\n" * 60, encoding="utf-8")
+        self.add("security", [finding()])  # F2 is now fixed (its file changed)
         before = self.sarif.read_bytes()
         for finding_id in ("F9", "F2"):
             with self.subTest(finding=finding_id):
@@ -946,6 +949,7 @@ class TaskReviewAC05Test(FindingsCase):
         # Another task's review never closes it; the same task's review does.
         code, payload = self.add_task("1.2", [])
         self.assertEqual((code, payload["fixed"]), (0, []))
+        (self.root / "src/app.py").write_text("x = 2\n" * 60, encoding="utf-8")
         code, payload = self.add_task("1.1", [])
         self.assertEqual(payload["fixed"], ["F1"])
         # The end review (no --task) records the last review as before.
@@ -1012,6 +1016,7 @@ class TaskReviewAC05Test(FindingsCase):
             code, payload = self.move("reviewing")
             refusal = [r for r in payload["refusals"] if r["code"] == "task_review_missing"]
             self.assertIn("F1", refusal[0]["message"])
+            (self.root / "src/app.py").write_text("x = 2\n" * 60, encoding="utf-8")
             self.add_task("1.2", [])
             code, payload = self.move("reviewing")
             self.assertEqual(code, 0, payload)

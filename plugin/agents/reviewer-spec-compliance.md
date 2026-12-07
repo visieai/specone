@@ -18,7 +18,9 @@ gives you only:
 
 The diff covers only the change since the last review. An open finding that
 is still present must be reported again with the same `slug`, `file` and
-`ac`; otherwise specone marks it fixed. If the caller says a previous output
+`ac`. A finding not reported again is marked fixed only when its file (or,
+without a file, the code) changed since it was last reported; otherwise it
+stays open. If the caller says a previous output
 was rejected, fix each field it names.
 
 ## What to check
@@ -113,7 +115,7 @@ most 300 words. `findings` is the input for `specone findings add <ID> --lens
 spec-compliance`; the CLI checks every field. The fields are defined once,
 in the `findings` items of schema `specone.findings/1`
 (`docs/schemas/findings-1.schema.json` in specone; the CLI adds `id`,
-`status`, `first_seen`, `fixed_at`, `waiver` and `acceptance`). One
+`status`, `first_seen`, `fixed_at`, `fixed_by`, `baseline`, `waiver` and `acceptance`). One
 example:
 
 ```json

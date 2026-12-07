@@ -30,7 +30,7 @@ listed under **Changed** with the step to take.
 
 ## Which version to install
 
-- **A tag** such as `#v0.11.0` / `@v0.11.0`: exactly that release. Use the
+- **A tag** such as `#v0.12.0` / `@v0.12.0`: exactly that release. Use the
   latest stable release named in the [README](../README.md#versions).
 - **`#dist` / `@dist`:** always the newest release, as soon as it is
   published (never unreleased work).

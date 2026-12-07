@@ -1,6 +1,6 @@
 {
   "name": "specone",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Spec-driven development for AI coding agents: checks by code that every acceptance criterion has a test that failed first and passes now, and that nothing ships with open blockers.",
   "author": {
     "name": "specone authors"

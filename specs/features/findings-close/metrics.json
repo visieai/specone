@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "FINDINGS-CLOSE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: commit baseline misses a file already dirty at first sighting; empty review would still close it",
+      "step": null,
+      "at": "2026-12-07T08:02:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a reopened finding keeps its old baseline and can close again with no new change",
+      "step": null,
+      "at": "2026-12-07T08:02:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: no outcome for invalid or rebased-away commit, empty repo, new finding outside git",
+      "step": null,
+      "at": "2026-12-07T08:02:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: kept_open shape and reasons undefined; schema needs it",
+      "step": null,
+      "at": "2026-12-07T08:02:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: fixed_by keys unnamed; findings JSON command misnamed",
+      "step": null,
+      "at": "2026-12-07T08:02:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 does not say which files count or committed vs uncommitted",
+      "step": null,
+      "at": "2026-12-07T08:02:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: glossary feature-file definition vs config.toml rule",
+      "step": null,
+      "at": "2026-12-07T08:02:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: hand edits of review.sarif not addressed",
+      "step": null,
+      "at": "2026-12-07T08:02:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: baseline, HEAD, kept_open not in glossary",
+      "step": null,
+      "at": "2026-12-07T08:02:18Z"
+    }
+  ],
+  "summary": null
+}
