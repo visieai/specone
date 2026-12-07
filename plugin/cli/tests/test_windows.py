@@ -124,6 +124,19 @@ class GitRunnerTest(unittest.TestCase):
         self.assertEqual(len(started), 1)
         self.assertIsNotNone(started[0].poll(), "the timed-out process is still running")
 
+    def test_CLI_WINDOWS_AC04_open_pipe_in_a_child_never_hangs(self) -> None:
+        # A child that keeps stdout open after the program ends cannot hold
+        # the runner past the timeout.
+        script = (
+            "import subprocess, sys\n"
+            "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n"
+            "print('started')\n"
+        )
+        begin = time.monotonic()
+        with mock.patch.object(secrets, "GIT_TIMEOUT_SECONDS", 0.5):
+            self.run_quietly([sys.executable, "-c", script])
+        self.assertLess(time.monotonic() - begin, 15)
+
 
 class RepositoryTest(unittest.TestCase):
     """Text files keep LF on every checkout (AC02); CI covers macOS and Windows (AC03)."""

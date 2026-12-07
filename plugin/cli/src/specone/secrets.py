@@ -13,6 +13,7 @@ import re
 import stat
 import subprocess
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -48,6 +49,7 @@ IGNORED_DIRS: frozenset[str] = frozenset(
 )
 
 GIT_TIMEOUT_SECONDS = 60
+READER_GRACE_SECONDS = 1.0
 MAX_TEXT_BYTES = 1_000_000
 
 
@@ -283,6 +285,7 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
     ]
     for reader in readers:
         reader.start()
+    deadline = time.monotonic() + GIT_TIMEOUT_SECONDS
     timed_out = False
     try:
         code = process.wait(timeout=GIT_TIMEOUT_SECONDS)
@@ -291,7 +294,11 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
         code = process.wait()
         timed_out = True
     for reader in readers:
-        reader.join()
+        # A process the program started may keep a pipe open after it ends;
+        # wait for the output only until the deadline (plus a short grace).
+        reader.join(max(0.0, deadline - time.monotonic()) + READER_GRACE_SECONDS)
+    if any(reader.is_alive() for reader in readers):
+        return None  # the readers keep their pipe ends; they close at exit
     os.close(out_read)
     os.close(err_read)
     return None if timed_out else (code, b"".join(chunks))
