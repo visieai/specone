@@ -1600,13 +1600,20 @@ COLLECTION_SIGNATURES = (
     "Cannot find module",
     "ERR_MODULE_NOT_FOUND",
     "Test suite failed to run",
+    # FRONTEND-READY-AC04: Vitest and Jest files that could not load.
+    "Failed to load url",
+    "Failed to parse source for import analysis",
+    "Transform failed",
+    "No test suite found in file",
 )
 # A test file that does not compile (recheck round 2 B2): unittest loading a
 # module by name, or node loading a CommonJS or ES module. A SyntaxError thrown
 # inside a test (JSON.parse) has neither frame, so it still counts as red.
 LOAD_ERROR_RE = re.compile(
     r'unittest[\\/]loader\.py", line \d+, in loadTestsFromNames?\b'
-    r"|^\s*at (?:wrapSafe|compileSourceTextModule) \(node:internal/",
+    r"|^\s*at (?:wrapSafe|compileSourceTextModule) \(node:internal/"
+    # A SyntaxError right after a Vitest file-level header (FRONTEND-READY-AC04).
+    r"|^\s*FAIL\s+(\S+)\s+\[\s*\1\s*\]\s*\n\s*SyntaxError\b",
     re.MULTILINE,
 )
 

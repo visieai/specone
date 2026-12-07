@@ -13,7 +13,12 @@ from typing import Any, Literal
 Ecosystem = Literal["python", "node"]
 Kind = Literal["frontend-web", "backend-api", "docs", "other"]
 WarningCode = Literal[
-    "runtime_missing", "runtime_conflict", "manifest_invalid", "no_apps", "no_test_command"
+    "runtime_missing",
+    "runtime_conflict",
+    "manifest_invalid",
+    "no_apps",
+    "no_test_command",
+    "ui_test_runner_missing",
 ]
 
 STACK_FILE = ".specone/knowledge/apps/{name}/stack.md"

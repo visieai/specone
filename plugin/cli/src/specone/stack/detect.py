@@ -217,6 +217,70 @@ def conflict_warnings(app: AppRef, result: EcosystemResult) -> list[StackWarning
     return warnings
 
 
+# FRONTEND-READY-AC01: test runners for a frontend app, as packages and as
+# commands in its `test` script.
+UI_RUNNERS = frozenset(
+    {
+        "vitest",
+        "jest",
+        "@playwright/test",
+        "cypress",
+        "mocha",
+        "karma",
+        "jasmine",
+        "@web/test-runner",
+        "ava",
+    }
+)
+UI_RUNNER_COMMANDS = re.compile(
+    r"\b(vitest|jest|playwright test|cypress run|mocha|node --test|ng test|karma)\b"
+)
+
+
+def _package(root: Path, rel: str, files: frozenset[str]) -> dict[str, Any]:
+    """Reads one `package.json` as a dict, or {} when missing or broken."""
+    if rel not in files:
+        return {}
+    try:
+        data = json.loads(read_text(root / rel))
+    except (ReadError, ValueError, RecursionError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _runner_names(data: dict[str, Any]) -> set[str]:
+    """The dependency names of a package.json, every group."""
+    names: set[str] = set()
+    for group in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
+        value = data.get(group)
+        if isinstance(value, dict):
+            names.update(str(k) for k in value)
+    return names
+
+
+def ui_runner_missing(
+    root: Path, ref: AppRef, files: frozenset[str], dependencies: Sequence[Dependency]
+) -> str | None:
+    """Returns the app's `package.json` path when it has no UI test runner (AC01).
+
+    A runner package in any dependency group of the app or the workspace root,
+    or a runner command in the app's `test` script, counts.
+    """
+    rel = "package.json" if ref.path == "." else f"{ref.path}/package.json"
+    if any(d.ecosystem == "node" and d.name in UI_RUNNERS for d in dependencies):
+        return None
+    app = _package(root, rel, files)
+    if _runner_names(app) & UI_RUNNERS:
+        return None
+    scripts = app.get("scripts")
+    test = scripts.get("test") if isinstance(scripts, dict) else None
+    if isinstance(test, str) and UI_RUNNER_COMMANDS.search(test):
+        return None
+    if ref.path != "." and _runner_names(_package(root, "package.json", files)) & UI_RUNNERS:
+        return None
+    return rel
+
+
 def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
     """Detects one app's stack, merging Python and Node.
 
@@ -227,7 +291,8 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
 
     Returns:
         The app's stack with its warnings in the order manifest_invalid,
-        runtime_missing, runtime_conflict, no_test_command.
+        runtime_missing, runtime_conflict, no_test_command,
+        ui_test_runner_missing.
     """
     results = [
         r for r in (detect_python(root, ref, files), detect_node(root, ref, files)) if r.present
@@ -267,6 +332,20 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
         no_test.append(
             StackWarning("no_test_command", ref.name, (), f"no test command found for {ref.name}")
         )
+    ui_missing = []
+    if kind == "frontend-web" and "node" in languages:
+        found = ui_runner_missing(root, ref, files, dependencies)
+        if found:
+            framework = frameworks[0].name if frameworks else "frontend"
+            ui_missing.append(
+                StackWarning(
+                    "ui_test_runner_missing",
+                    ref.name,
+                    (found,),
+                    f"no UI test runner for {ref.name} ({framework}); suggested: Vitest with "
+                    "Testing Library for components, Playwright for end-to-end",
+                )
+            )
     runtimes: tuple[RuntimeValue, ...] = tuple(r.candidates[0] for r in results if r.candidates)
     return AppStack(
         name=ref.name,
@@ -279,7 +358,7 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
         package_manager=next((r.package_manager for r in results if r.package_manager), None),
         dependencies=dependencies,
         commands=commands,
-        warnings=tuple(invalid + missing + conflicts + no_test),
+        warnings=tuple(invalid + missing + conflicts + no_test + ui_missing),
         interpreter=next((r.interpreter for r in results if r.ecosystem == "python"), None),
     )
 
