@@ -422,7 +422,8 @@ forceable. Codes: `not_allowed` (the transition table), `use_approve`,
 `plan_unchecked`, `plan_missing`, `red_green_missing`,
 `done_validate`, `done_test_missing`, `done_verify_missing`,
 `done_review_missing`, `done_uncommitted` and `lane_too_late`
-(CLI-WORKFLOW). Only `plan_missing`, `plan_unchecked`,
+(CLI-WORKFLOW), and `green_missing` (NO-BEHAVIOR-CHANGE, with
+`--no-behavior-change` only). Only `plan_missing`, `plan_unchecked`,
 `red_green_missing`, `task_review_missing`, `done_validate`,
 `done_test_missing`, `done_verify_missing`, `done_review_missing`,
 `done_uncommitted`, `open_majors` and `knowledge_missing` are forceable.

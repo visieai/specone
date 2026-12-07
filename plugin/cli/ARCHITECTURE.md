@@ -385,7 +385,7 @@ contract) and each spec's design. The shared rules:
   (CLI-FINDINGS), `knowledge_missing`, `plan_unchecked` (CLI-KNOWLEDGE),
   `plan_missing`, `red_green_missing`, `done_validate`,
   `done_verify_missing`, `done_review_missing`, `lane_too_late`
-  (CLI-WORKFLOW). The forceable ones are listed in `docs/cli-json.md`
+  (CLI-WORKFLOW), `green_missing` (NO-BEHAVIOR-CHANGE). The forceable ones are listed in `docs/cli-json.md`
   ("Refusals").
   `specone state set <id> approved` always answers `use_approve`.
 - **Locks**: `state.locked(path)` holds `<path>.lock` (never deleted).
