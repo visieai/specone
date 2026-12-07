@@ -169,7 +169,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    after the last move into `approved` and after the latest verify question
    recorded with `specone metrics add ... --step verify` (the user's last
    decision). Spec sync questions are not rounds, and other moves (review,
-   forced fixes) do not reset the count.
+   fixes with no behavior change) do not reset the count.
 3. **Move:** `specone state set <ID> implementing --by specone --note "verify
    failed: <check>[, <check>]" --json` (rework; `<check>` is `check`,
    `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed
