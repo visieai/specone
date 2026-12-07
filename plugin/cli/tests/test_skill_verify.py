@@ -62,9 +62,10 @@ SYNC_CALL = (
     ' --note "spec sync: <AC ID or file:line>" --json`'
 )
 GREEN_CALL = "`specone testrun <ID> --phase green --json`"
+# NO-BEHAVIOR-CHANGE-AC05 amends SKILL-VERIFY-AC03: the fix leaves with the flag, not --force.
 FORCE_CALL = (
-    '`specone state set <ID> <next> --by specone --force --note "verify fix <check>, no behavior'
-    ' change" --json`'
+    '`specone state set <ID> <next> --by specone --no-behavior-change --note "verify fix <check>,'
+    ' no behavior change" --json`'
 )
 QUESTION_CALL = "`specone metrics add <ID> --question - --step verify --json` (stdin: <text>)"
 BLOCKED_CALL = "`specone state set <ID> blocked --question - --json` (stdin: <text>)"

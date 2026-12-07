@@ -26,12 +26,18 @@ class FlagCase(GuardHelpers):
     """DEMO in `implementing`, full lane, with a design whose tasks are done."""
 
     def implementing(self, runs: list[dict[str, Any]] | None = None) -> Path:
-        root = self.project(config=APP_TEST_CONFIG, extra={"tests/test_demo.py": f"# {AC1} {AC2}\n"})
+        root = self.project(
+            config=APP_TEST_CONFIG, extra={"tests/test_demo.py": f"# {AC1} {AC2}\n"}
+        )
         (root / spec_rel(SPEC, "design.md")).write_text(DESIGN, encoding="utf-8")
         history = path_to("implementing")
         default = [run("green", matched=True, move_index=len(history))]
         write_state(
-            root, SPEC, state="implementing", history=history, runs=default if runs is None else runs
+            root,
+            SPEC,
+            state="implementing",
+            history=history,
+            runs=default if runs is None else runs,
         )
         return root
 
@@ -58,7 +64,7 @@ class WaiveAC01Test(FlagCase):
 
     def test_NO_BEHAVIOR_CHANGE_AC01_plain_move_reports_false(self) -> None:
         root = self.implementing()
-        code, payload = self.cli(root, "state", "set", SPEC, "reviewing", "--note", "x")
+        _code, payload = self.cli(root, "state", "set", SPEC, "reviewing", "--note", "x")
         self.assertIs(payload["no_behavior_change"], False)
 
 
@@ -67,15 +73,16 @@ class OthersAC02Test(FlagCase):
 
     def test_NO_BEHAVIOR_CHANGE_AC02_other_refusals_block(self) -> None:
         root = self.implementing()
-        design = (root / spec_rel(SPEC, "design.md")).read_text("utf-8")
-        (root / spec_rel(SPEC, "design.md")).write_text(design.replace("- [x]", "- [ ]", 1), encoding="utf-8")
+        # Two code tasks and no task review: `task_review_missing` stays.
+        two = DESIGN + f"- [x] 1.3 Add more (covers: {AC1}; new pattern: second task)\n"
+        (root / spec_rel(SPEC, "design.md")).write_text(two, encoding="utf-8")
         before = read_state(root, SPEC)
         code, payload = self.nbc(root)
         self.assertEqual(code, 1, payload)
         self.assertIs(payload["moved"], False)
         codes = self.codes(payload["refusals"])
         self.assertNotIn("red_green_missing", codes)
-        self.assertTrue(codes)
+        self.assertIn("task_review_missing", codes)
         self.assertEqual(read_state(root, SPEC), before)
         _code, out, _err = self.text_cli(root)
         self.assertNotIn("--force", out)
@@ -144,7 +151,9 @@ class SkillsAC05Test(GuardHelpers):
         found: dict[str, str] = {}
         for name in self.SKILLS:
             found[name] = (REPO / "plugin/skills" / name / "SKILL.md").read_text("utf-8")
-            portable = REPO / "plugin/cli/src/specone/templates/skills" / f"specone-{name}" / "SKILL.md"
+            portable = (
+                REPO / "plugin/cli/src/specone/templates/skills" / f"specone-{name}" / "SKILL.md"
+            )
             found[f"specone-{name}"] = portable.read_text("utf-8")
         return found
 
