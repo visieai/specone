@@ -106,6 +106,46 @@ class BaseAC01Test(FullDiffCase):
         self.assertEqual((payload["base"], payload["base_from"]), (red, "first_red_run"))
 
 
+class FallbackAC01Test(FullDiffCase):
+    """FULL-DIFF-AC01: the red-run fallback on the spec's branch, and the help text."""
+
+    def test_FULL_DIFF_AC01_no_merge_base_on_branch(self) -> None:
+        # FULL-DIFF-AC01: on the spec's branch with no main or master, the first
+        # matched red run's commit.
+        root = self.repo()
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        git(root, "branch", "-q", "-D", "main")
+        red = self.commit(root, {"src/a.py": "x = 5\n"})
+        run = {
+            "phase": "red",
+            "command": "true",
+            "cwd": ".",
+            "exit_code": 1,
+            "timed_out": False,
+            "matched": True,
+            "commit": red,
+            "dirty": False,
+            "duration_s": 0.1,
+            "started_at": "2026-12-07T00:00:00Z",
+            "output_tail": "",
+            "move_index": 0,
+        }
+        write_state(root, SPEC, state="implementing", runs=[run])
+        code, payload = self.full(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual((payload["base"], payload["base_from"]), (red, "first_red_run"))
+
+    def test_FULL_DIFF_AC01_help_names_the_base_rules(self) -> None:
+        # FULL-DIFF-AC01, AC03: the option's help states the base order and the error.
+        from tests.flow_support import run_cli
+
+        _code, out, _err = run_cli(["findings", "scope", "--help"])
+        text = " ".join(out.split())
+        for needle in ("last review is ignored", "first matched red run", "exits 1"):
+            with self.subTest(needle=needle):
+                self.assertIn(needle, text)
+
+
 class SecretsAC02Test(FullDiffCase):
     """FULL-DIFF-AC02: the diff leaves out secret files."""
 
