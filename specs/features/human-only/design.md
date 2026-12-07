@@ -20,9 +20,11 @@ allows it. When `shlex` cannot split the command, a regex on the raw text
 `state.json` or `review.sarif` under the specs folder, and Bash write
 targets: redirect targets, `tee` arguments, the last argument of `cp`,
 `mv` and `install`, and the file arguments of `sed -i`, `perl -i` and `rm`
-(AC06). The specs folder is read from the hook's `cwd` only by name
-(`specs/` in the path or the project's `specs_dir` is not loaded): any
-`state.json` or `review.sarif` whose path has a `specs` part counts.
+(AC06). The path is resolved against the hook's `cwd` (and a `cd` in the
+command); it counts when a folder on it is named `specs` or a `spec.md` sits
+beside it (a project whose specs folder has another name), without loading
+the project. A command over 64 KB is not parsed: it is refused when it names
+the CLI or a proof file, so the hook stays far inside its timeout.
 
 `cli._Parser` sets `allow_abbrev=False`; subparsers inherit the class, so
 every command rejects shortened options (AC03).

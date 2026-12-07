@@ -1,10 +1,13 @@
-"""`specone guard`: the plugin's PreToolUse hook (spec: SECRET-GUARD).
+"""`specone guard`: the plugin's PreToolUse hook (specs: SECRET-GUARD, HUMAN-ONLY).
 
-Claude Code sends each tool call's JSON on stdin. A call that names a
-secret file (the CLI's own list, `secrets.DENYLIST`) gets a `deny` decision
-with a reason Claude sees (AC01, AC02). Everything else, and any input this
-module does not understand, is let through without output (AC03): a hook
-that crashed or exited 2 would block the user's session.
+Claude Code sends each tool call's JSON on stdin. A `deny` decision, with a
+reason Claude sees, goes to a call that names a secret file (the CLI's own
+list, `secrets.DENYLIST`; SECRET-GUARD AC01, AC02), a Bash call that runs a
+human-only command (`specone approve`, `findings waive`, `findings accept`,
+`--force`; HUMAN-ONLY-AC01), or a call that writes a spec's `state.json` or
+`review.sarif` (HUMAN-ONLY-AC06). Everything else, and any input this module
+does not understand, is let through without output (SECRET-GUARD-AC03): a
+hook that crashed or exited 2 would block the user's session.
 
 `cli.main` runs this before the normal project loading, so a broken
 `.specone/config.toml` can never turn into exit 2 ("block").
@@ -19,6 +22,7 @@ import posixpath
 import re
 import shlex
 import sys
+from collections import deque
 from collections.abc import Iterable
 from typing import IO, Any
 
@@ -116,12 +120,15 @@ PROOF_FILES = ("state.json", "review.sarif")
 OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
-RAW_HUMAN_ONLY = re.compile(r"\bspecone\b.*?(\b(approve|waive|accept)\b|--force(?![\w-]))")
+RAW_HUMAN_ONLY = re.compile(r"\bspecone\b[^\n]*?(\b(approve|waive|accept)\b|--force(?![\w-]))")
 # sed and perl in-place flags (`-i`, `-i.bak`, `-pi`, `--in-place`), not `-MList` or `-Ilib`.
 IN_PLACE = re.compile(r"^-[nrsEplae0]*i|^--in-place")
 # Written redirects bash accepts that would split at `|` or `&`: `>|`, `>&file`, `&>`.
 CLOBBER = re.compile(r">\||>&(?![0-9-])|&>")
 PYTHON_VALUE_FLAGS = ("-X", "-W", "-Q")
+# A longer command is not parsed (the work would pass the hook's timeout): it is
+# refused when it names the CLI or a proof file (security review, CWE-407).
+MAX_COMMAND = 64_000
 RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 
 
@@ -132,11 +139,11 @@ def _drop_heredocs(command: str) -> str:
     """Removes heredoc bodies: their lines are data, not commands."""
     lines = command.split("\n")
     kept: list[str] = []
-    ends: list[str] = []
+    ends: deque[str] = deque()
     for line in lines:
         if ends:
             if line.strip() == ends[0]:
-                ends.pop(0)
+                ends.popleft()
             continue
         kept.append(line)
         ends.extend(match.group(2) for match in HEREDOC.finditer(line))
@@ -241,12 +248,16 @@ def _cli_starts(words: list[str]) -> list[int]:
 
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
+    helps = [index for index, word in enumerate(words) if word in HELP_WORDS]
+    last_help = helps[-1] if helps else -1
+    forces = [i for i, w in enumerate(words) if w == "--force" or w.startswith("--force=")]
+    last_force = forces[-1] if forces else -1
     for start in _cli_starts(words):
-        rest = words[start:]
-        if any(word in HELP_WORDS for word in rest):
+        if last_help >= start:
             continue
-        if any(word == "--force" or word.startswith("--force=") for word in rest):
+        if last_force >= start:
             return "--force"
+        rest = words[start : start + 8]  # the command words come first
         names: list[str] = []
         skip = False
         for word in rest:
@@ -270,6 +281,8 @@ def human_only(command: str) -> str | None:
     be split into words is checked on its raw text, so a broken quote does not
     let a command through.
     """
+    if len(command) > MAX_COMMAND:
+        return "a command too long to check" if "specone" in command else None
     for part in _parts(command):
         segments = _segments(part)
         if segments is None:
@@ -347,6 +360,8 @@ def _write_targets(words: list[str]) -> list[str]:
 
 def _bash_writes(command: str, cwd: str) -> str | None:
     """The proof file a Bash command writes, following `cd` (HUMAN-ONLY-AC06)."""
+    if len(command) > MAX_COMMAND:
+        return next((name for name in PROOF_FILES if name in command), None)
     for part in _parts(command):
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
@@ -391,10 +406,12 @@ def deny(reason: str) -> dict[str, Any]:
 
 def human_only_reason(name: str, command: str) -> str:
     """The refusal reason for a human-only command (HUMAN-ONLY-AC01)."""
+    shown = command.strip()
+    shown = shown if len(shown) <= 500 else shown[:500] + " ..."
     return (
         f"specone: `{name}` is a human-only command (approve, findings waive, findings "
         "accept, --force); an agent never runs it. Ask the owner to run it themselves "
-        f"at the prompt: `! {command.strip()}`, then check the result."
+        f"at the prompt: `! {shown}`, then check the result."
     )
 
 
@@ -414,13 +431,7 @@ def decision(name: str) -> dict[str, Any]:
         "credentials). It is never read or changed by an agent; ask the user to "
         "handle it themselves, or do it yourself without the agent."
     )
-    return {
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "deny",
-            "permissionDecisionReason": reason,
-        }
-    }
+    return deny(reason)
 
 
 def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
@@ -473,7 +484,10 @@ def register(subparsers: Subparsers) -> None:
     parser = add_command(
         subparsers,
         "guard",
-        "PreToolUse hook: refuse tool calls on secret files (reads hook JSON on stdin)",
+        (
+            "PreToolUse hook: refuse secret files, human-only commands and proof-file "
+            "writes (reads hook JSON on stdin)"
+        ),
         needs_config=False,
     )
     parser.set_defaults(run=run)
