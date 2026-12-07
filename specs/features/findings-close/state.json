@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "FINDINGS-CLOSE",
+  "state": "implementing",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-07T08:02:57Z",
+    "hash": "dc950252e7f63890b8dbc095edb8778b486fa2120ef6a8557425a58e33a56314",
+    "ac_hashes": {
+      "FINDINGS-CLOSE-AC01": "e8e38c246ce482442b49ec6ed864c4a1466f0baa03e712604eb9c4ab6216f6b3",
+      "FINDINGS-CLOSE-AC02": "ae50dea76a45063e8371457e2cd296edc777db178b8a99a62a92247df0d84bee",
+      "FINDINGS-CLOSE-AC03": "0a8d42b61a9ea2bf9f6a8afd884a4ccf241b4d460bea84588d9d93e863670cc4",
+      "FINDINGS-CLOSE-AC04": "e4cf25df29efde05a645467da4701172a15ad5670daa5ec76b967a16903b772c",
+      "FINDINGS-CLOSE-AC05": "bd88004e7da46eedf56210357335de4213794e198afb70f9a2072a77714823b9",
+      "FINDINGS-CLOSE-AC06": "a66573998f64f95133b6d8401f51ce4910456d15c01785dcb6a585053985eb51"
+    },
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings_close",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "058f7de967b701ac953970e00ed7097c123375bc",
+      "dirty": true,
+      "duration_s": 3.713,
+      "started_at": "2026-12-07T08:04:24Z",
+      "output_tail": "d_by'\n\n======================================================================\nERROR: test_FINDINGS_CLOSE_AC05_reopened_needs_a_new_change (tests.test_findings_close.ResetAC05Test.test_FINDINGS_CLOSE_AC05_reopened_needs_a_new_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 171, in test_FINDINGS_CLOSE_AC05_reopened_needs_a_new_change\n    self.assertIsNone(reopened[\"fixed_by\"])\n                      ~~~~~~~~^^^^^^^^^^^^\nKeyError: '***'\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC03_ac_only_needs_a_feature_change (tests.test_findings_close.AcOnlyAC03Test.test_FINDINGS_CLOSE_AC03_ac_only_needs_a_feature_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 117, in test_FINDINGS_CLOSE_AC03_ac_only_needs_a_feature_change\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_invalid_baseline_stays_open (tests.test_findings_close.OlderAC06Test.test_FINDINGS_CLOSE_AC06_invalid_baseline_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 222, in test_FINDINGS_CLOSE_AC06_invalid_baseline_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_older_unchanged_stays_open (tests.test_findings_close.OlderAC06Test.test_FINDINGS_CLOSE_AC06_older_unchanged_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 196, in test_FINDINGS_CLOSE_AC06_older_unchanged_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC01_empty_review_keeps_blocker_open (tests.test_findings_close.UnchangedAC01Test.test_FINDINGS_CLOSE_AC01_empty_review_keeps_blocker_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 71, in test_FINDINGS_CLOSE_AC01_empty_review_keeps_blocker_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC01_uncommitted_file_unchanged_stays_open (tests.test_findings_close.UnchangedAC01Test.test_FINDINGS_CLOSE_AC01_uncommitted_file_unchanged_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 82, in test_FINDINGS_CLOSE_AC01_uncommitted_file_unchanged_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n----------------------------------------------------------------------\nRan 12 tests in 3.592s\n\nFAILED (failures=5, errors=4)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-07T08:00:45Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-07T08:01:05Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T08:02:57Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-07T08:04:15Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T08:04:15Z",
+      "by": "specone",
+      "note": "tests written for task 1.1",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
