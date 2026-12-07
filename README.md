@@ -16,12 +16,21 @@ decision is needed.
 
 ## How it works
 
+Four stages. Each one has checkpoints the CLI enforces:
+
 ```text
-idea → spec → you approve the ACs → plan → failing tests → code → review → verify → done
+Spec  →  Approve  →  Build  →  Ship
 ```
 
+| Stage | What happens | Checkpoints |
+|---|---|---|
+| **Spec** | The agent asks only what the code cannot answer and writes a short spec with acceptance criteria (ACs) | spec review |
+| **Approve** | You approve the ACs; from then on they are frozen | your approval |
+| **Build** | A plan (skipped for small changes), failing tests first, then code until they pass, then a review | plan, red, green, review |
+| **Ship** | Verify runs your checks, the project notes are updated, and the PR text is written | verify, done |
+
 The spec says **what** (the ACs you approve); the plan says **how** (the
-files and tasks that cover every AC). Small changes skip the plan.
+files and tasks that cover every AC).
 
 - **You decide what:** the acceptance criteria (ACs). Once approved, they
   are frozen; a change needs a new approval.
@@ -175,8 +184,8 @@ team workflow.
 
 ## Check every pull request
 
-**In CI**, this step fails the build when a spec is broken or an approved
-acceptance criterion has no test:
+**In CI**, this step fails the build when a spec is broken, or when a spec
+in progress has an acceptance criterion without a test:
 
 ```yaml
 - run: specone validate --require-tests --from-state implementing
@@ -202,7 +211,7 @@ when one is needed, is in the changelog.
 - Guide: spec-driven development with AI agents, one page
 - Install details: team submodule, Windows, each AI
   tool, CI, Spec Kit and Superpowers
-- Use cases: the six jobs specone does
+- Use cases: the seven jobs specone does
 - Spec format: specone's open spec format, version 1
 - Review Action
 - Troubleshooting: setup and upgrade problems

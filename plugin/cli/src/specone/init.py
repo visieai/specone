@@ -85,7 +85,7 @@ SUBMODULE_CLI = ("plugin", "cli", "bin", "specone")
 
 CONFIG_HEAD = """\
 # specone configuration. Written by `specone init`; see docs/guide.md.
-autonomy = "balanced"
+autonomy = "balanced"  # Not read by specone yet; kept for a later version.
 specs_dir = "specs/features"
 """
 
@@ -98,7 +98,7 @@ allow_new_dependencies = false
 
 [reviewers]
 spec = "self"
-code = "self"
+code = "self"  # Not read by specone yet; kept for a later version.
 
 [size]
 max_acs = 7
