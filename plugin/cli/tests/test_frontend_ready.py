@@ -164,9 +164,9 @@ class TestrunAC04Test(unittest.TestCase):
     """FRONTEND-READY-AC04 through `specone testrun`."""
 
     def run_output(self, phase: str, output: str) -> tuple[int, dict[str, Any], str]:
-        from tests.flow_support import write_state
+        from tests.flow_support import spec_md, write_state
         from tests.support import run_cli
-        from tests.test_workflow import SPEC, spec_md
+        from tests.test_workflow import SPEC
 
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         root = make_project(
