@@ -192,6 +192,13 @@ class LoadersAC02Test(FullDiffCase):
         code, payload = self.cli(root, "testrun", SPEC, "--phase", "green", "--cmd", "true")
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["run"]["ignored_loaders"], ["local/conftest.py"])
+        (root / ".gitignore").write_text("local/\nnode_modules/\nout/\n", encoding="utf-8")
+        git(root, "add", ".gitignore")
+        git(root, "commit", "-q", "-m", "ignore out")
+        (root / "out").mkdir()
+        (root / "out" / "conftest.py").write_text("y = 1\n", encoding="utf-8")
+        code, payload = self.cli(root, "testrun", SPEC, "--phase", "green", "--cmd", "true")
+        self.assertIn("out/conftest.py", payload["run"]["ignored_loaders"])
 
     def test_HARDENING_AC02_none_without_loaders(self) -> None:
         # HARDENING-AC02
@@ -278,6 +285,26 @@ class ReviewHashMoreAC03Test(ReviewHashAC03Test):
         spec_path.write_text(text[:end] + "\n  plus a wrapped line" + text[end:], encoding="utf-8")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "wrap")
+        self.assertFalse(self.at_head(root))
+
+    def test_HARDENING_AC03_heading_case_and_fenced_heading(self) -> None:
+        # HARDENING-AC03: the section is found as the spec parser finds it.
+        root = self.reviewed()
+        self.edit(root, "## Acceptance criteria", "## Acceptance Criteria")
+        self.assertTrue(self.at_head(root))  # a heading case change is not an AC change
+        spec_path = root / spec_rel(SPEC)
+        text = spec_path.read_text("utf-8")
+        marker = "- **Then**"
+        end = text.index("\n", text.index(marker))
+        fence = "\n\n```\n## not a heading\n```\n"
+        spec_path.write_text(text[:end] + fence + text[end:], encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "fence")
+        self.assertFalse(self.at_head(root))
+        text = spec_path.read_text("utf-8").replace("## not a heading", "## still not one")
+        spec_path.write_text(text, encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "fence edit")
         self.assertFalse(self.at_head(root))
 
     def test_HARDENING_AC03_older_review_keeps_whole_file_check(self) -> None:
