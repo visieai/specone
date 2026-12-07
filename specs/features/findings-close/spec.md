@@ -109,7 +109,8 @@ D0051, item 2).
   `.specone/config.toml` counts). A commit found through `first_seen` is
   checked with `secrets.COMMIT_RE` before git sees it. A stored path that
   leaves the project, or a git state that cannot be read, keeps a finding
-  open (`baseline unknown`).
+  open (`baseline unknown`). Outside git an AC-only finding cannot see a
+  change, so it stays open (`baseline unknown`) until it is waived.
 - A file over the read limit (8 MB) or a secret file is hashed by size and
   modification time only, never opened.
 - Waivers and acceptances do not change.

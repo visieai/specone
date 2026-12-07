@@ -72,6 +72,36 @@
       "output_tail": "..........F.F.F.F..\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC02_symlinked_file_closes_after_change (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC02_symlinked_file_closes_after_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 273, in test_FINDINGS_CLOSE_AC02_symlinked_file_closes_after_change\n    self.assertEqual(self.status(payload)[\"status\"], \"fixed\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'open' != 'fixed'\n- open\n+ fixed\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC03_other_specs_review_file_counts (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC03_other_specs_review_file_counts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 242, in test_FINDINGS_CLOSE_AC03_other_specs_review_file_counts\n    self.assertEqual(self.status(payload)[\"status\"], \"fixed\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'open' != 'fixed'\n- open\n+ fixed\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_bad_baseline_value_stays_open (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC06_bad_baseline_value_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 263, in test_FINDINGS_CLOSE_AC06_bad_baseline_value_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_stored_path_outside_project_stays_open (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC06_stored_path_outside_project_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 281, in test_FINDINGS_CLOSE_AC06_stored_path_outside_project_stays_open\n    self.assertEqual(self.status(payload)[\"status\"], \"open\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'fixed' != 'open'\n- fixed\n+ open\n\n\n----------------------------------------------------------------------\nRan 19 tests in 9.640s\n\nFAILED (failures=4)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings_close tests.test_findings",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ab65d2ddbf6c84c94dc693c55085b86595e493a2",
+      "dirty": false,
+      "duration_s": 15.498,
+      "started_at": "2026-12-07T08:28:35Z",
+      "output_tail": "...............................................................\n----------------------------------------------------------------------\nRan 63 tests in 15.350s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings_close",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ab65d2ddbf6c84c94dc693c55085b86595e493a2",
+      "dirty": true,
+      "duration_s": 9.997,
+      "started_at": "2026-12-07T08:30:13Z",
+      "output_tail": "................FF...\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_older_outside_path_stays_open (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC06_older_outside_path_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 293, in test_FINDINGS_CLOSE_AC06_older_outside_path_stays_open\n    self.assertEqual(payload[\"kept_open\"], [{\"id\": \"F1\", \"reason\": \"baseline unknown\"}])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [{'id': 'F1', 'reason': 'baseline unknown'}]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n{'id': 'F1', 'reason': 'baseline unknown'}\n\n- []\n+ [{'id': 'F1', 'reason': 'baseline unknown'}]\n\n======================================================================\nFAIL: test_FINDINGS_CLOSE_AC06_older_unreadable_git_state_stays_open (tests.test_findings_close.ReviewFixesTest.test_FINDINGS_CLOSE_AC06_older_unreadable_git_state_stays_open)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 306, in test_FINDINGS_CLOSE_AC06_older_unreadable_git_state_stays_open\n    self.assertEqual(payload[\"kept_open\"], [{\"id\": \"F1\", \"reason\": \"baseline unknown\"}])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [{'id': 'F1', 'reason': 'baseline unknown'}]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n{'id': 'F1', 'reason': 'baseline unknown'}\n\n- []\n+ [{'id': 'F1', 'reason': 'baseline unknown'}]\n\n----------------------------------------------------------------------\nRan 21 tests in 9.853s\n\nFAILED (failures=2)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -122,7 +152,7 @@
     }
   ],
   "last_review": {
-    "commit": "509de535418098abbdbffc3d9fc6bdd20990ddb3",
-    "at": "2026-12-07T08:21:04Z"
+    "commit": "ab65d2ddbf6c84c94dc693c55085b86595e493a2",
+    "at": "2026-12-07T08:31:31Z"
   }
 }
