@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-GUARD",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -156,6 +156,21 @@
       "output_tail": "....F.........\n======================================================================\nFAIL: test_SECRET_GUARD_AC03_only_candidate_words_checked (tests.test_guard.LongCommandAC03Test.test_SECRET_GUARD_AC03_only_candidate_words_checked)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 291, in test_SECRET_GUARD_AC03_only_candidate_words_checked\n    self.assertLess(len(calls), 10)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: 70002 not less than 10\n\n----------------------------------------------------------------------\nRan 14 tests in 2.971s\n\nFAILED (failures=1)\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=plugin/cli/src:plugin/cli python3 -m unittest tests.test_guard",
+      "cwd": ".",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5bf5ccdf73df46402d6d9a65f931e22d73a6900c",
+      "dirty": false,
+      "duration_s": 2.335,
+      "started_at": "2026-12-07T15:31:04Z",
+      "output_tail": "..............\n----------------------------------------------------------------------\nRan 14 tests in 2.217s\n\nOK\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -257,11 +272,20 @@
       "note": "CI fix: prefilter words before the secret check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-07T15:31:07Z",
+      "by": "specone",
+      "note": "CI fix done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d8effa98f8169492b8de93947919769ae9ad7bcc",
-    "at": "2026-12-07T15:30:21Z"
+    "commit": "5bf5ccdf73df46402d6d9a65f931e22d73a6900c",
+    "at": "2026-12-07T15:31:52Z"
   },
   "knowledge": {
     "at": "2026-12-07T15:09:52Z",
