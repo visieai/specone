@@ -72,6 +72,21 @@
       "output_tail": "........................\n----------------------------------------------------------------------\nRan 24 tests in 6.632s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b7c49796628c12385d694b7d9a6ceb9c10550c32",
+      "dirty": false,
+      "duration_s": 6.453,
+      "started_at": "2026-12-07T12:47:55Z",
+      "output_tail": "..........................\n----------------------------------------------------------------------\nRan 26 tests in 6.305s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -119,6 +134,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T12:48:41Z",
+      "by": "specone",
+      "note": "tasks done, task reviews clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T12:50:58Z",
+      "by": "specone",
+      "note": "review fixes F23 F24 F25 F26 F27",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "b7c49796628c12385d694b7d9a6ceb9c10550c32",
+    "at": "2026-12-07T12:50:49Z"
+  }
 }

@@ -103,6 +103,21 @@ class HookAC01Test(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertTrue(denied(bash(command))[0], command)
 
+    def test_HUMAN_ONLY_AC01_huge_command_checked_fast(self) -> None:
+        # HUMAN-ONLY-AC01 (security review F23): a huge, repetitive command is
+        # decided well inside the hook timeout and does not fail open.
+        import time
+
+        command = "specone " * 40000 + "approve A --by me"
+        started = time.monotonic()
+        refused = denied(bash(command))[0]
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertTrue(refused)
+        command = "echo 'unbalanced " + "specone x " * 40000
+        started = time.monotonic()
+        denied(bash(command))
+        self.assertLess(time.monotonic() - started, 5)
+
     def test_HUMAN_ONLY_AC01_subagent_payload_refused(self) -> None:
         # HUMAN-ONLY-AC01: a subagent's call carries agent_id; it is refused the same way.
         payload = {**bash("specone approve DEMO --by me"), "agent_id": "a1", "agent_type": "x"}
