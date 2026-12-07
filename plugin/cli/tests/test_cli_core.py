@@ -292,6 +292,16 @@ class CliCoreAC02Test(unittest.TestCase):
                 usage = cmd.format_usage()
                 self.assertNotRegex(usage, r"(?<![\w-])\[?id\]?(?![\w-])")
 
+    def test_CLI_CORE_AC05_command_help_lists_positional_arguments(self) -> None:
+        # CLI-CORE-AC05: each command's help shows its arguments, such as the ID.
+        code, out, _err = run_cli(["new", "--help"])
+        self.assertEqual(code, 0)
+        self.assertIn("positional arguments:", out)
+        self.assertIn("ID", out)
+        code, out, _err = run_cli(["state", "set", "--help"])
+        self.assertEqual(code, 0)
+        self.assertIn("positional arguments:", out)
+
     def test_CLI_CORE_AC05_help_groups_commands(self) -> None:
         # CLI-CORE-AC05 (owner plan B4): "you use" first, then "used by the skills".
         from specone.cli import USER_COMMANDS, command_names

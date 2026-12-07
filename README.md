@@ -49,12 +49,12 @@ Then, in your project:
 /specone:spec Users can reset their password by email
 ```
 
-Or just describe what you want in your own words; specone starts by
-itself (use `/specone:spec` to be sure). The first run sets up the project,
-with at most one setup question. Then specone asks only what the code
-cannot answer, writes the spec and waits for you to approve its ACs. After that it plans, writes
-tests that fail first, writes the code, reviews, verifies, updates the
-project's knowledge notes and finishes.
+Or just describe what you want in your own words; specone starts by itself
+(use `/specone:spec` to be sure). The first run sets up the project, with at
+most one setup question. Then specone asks only what the code cannot answer,
+writes the spec and waits for you to approve its ACs. After that it plans,
+writes tests that fail first, writes the code, reviews, verifies, updates
+the project's knowledge notes and finishes.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
@@ -120,7 +120,7 @@ scripts, and using specone without an AI tool.
 | Command | What it does |
 |---|---|
 | `specone status` | Show every spec and its next step |
-| `specone validate --require-tests` | Check every spec, and fail when an acceptance criterion has no test (use in CI) |
+| `specone validate --require-tests --from-state implementing` | Check every spec, and fail when a spec in progress has an acceptance criterion without a test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
 | `specone approve <ID> --by <name>` | Approve a spec's ACs yourself, for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) |
 
@@ -147,8 +147,9 @@ full flow has not been run there yet.
 | Zed | `specone init --tools zed` | skill `specone-spec` | compatible |
 | Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible |
 
-Several at once: `specone init --tools codex,cursor`. With the plugin,
-leave `claude` out, or each skill shows twice. Per-tool details: [docs/install.md](docs/install.md).
+Several at once: `specone init --tools codex,cursor`. With the plugin, leave
+`claude` out, or each skill shows twice. Per-tool details:
+[docs/install.md](docs/install.md).
 
 ## How specone fits with other spec tools
 
@@ -158,7 +159,7 @@ per AC seen red then green, and a done guard the agent cannot skip. Already on
 Spec Kit or Superpowers? specone works alongside them and checks their
 plans by code: [docs/install.md](docs/install.md).
 
-Its project layout follows theirs: specs live in `specs/features/<id in lower case>/`
+Its project layout follows theirs: specs live in `specs/features/<id-lower>/`
 (each spec's `state.json` sits next to its `spec.md`), and project
 settings and knowledge live in `.specone/`. Its spec format is open and
 versioned, but specone-defined, not an industry standard:

@@ -1003,7 +1003,9 @@ def register(subparsers: Subparsers) -> None:
     testrun = add_command(subparsers, "testrun", "run the tests and record the result")
     testrun.add_argument("id", metavar="ID", help="spec ID or folder name")
     testrun.add_argument("--phase", required=True, choices=PHASES, help="red, green or verify")
-    testrun.add_argument("--cmd", default=None, help="command to run instead of [[apps]].test")
+    testrun.add_argument(
+        "--cmd", default=None, help="command to run instead of the spec's `test` or [[apps]].test"
+    )
     testrun.add_argument(
         "--timeout",
         type=_timeout,

@@ -82,7 +82,7 @@ A change to an approved AC names who decided it.
 
 ## How tests cite AC IDs
 
-A test proves an AC by naming its ID in the test file: in a test name
+A test is linked to an AC by naming its ID in the test file: in a test name
 (`test_LOGIN_AC03_rejects_expired_token`, with `_` for `-`) or in a comment
 (`# LOGIN-AC03`). An underscore or hyphen counts as a word boundary;
 `LOGIN-AC031` is not `LOGIN-AC03`. Test files are found by the default
@@ -110,7 +110,7 @@ example `Task: 1.2`). `specone findings scope <ID> --task <N>` uses it to
 review one task's commits.
 
 A pull request description has four parts: **Summary**; **Acceptance
-criteria** with the tests that prove each one; **Evidence**: the red run
+criteria** with the tests that check each one; **Evidence**: the red run
 then the green run; and **Review**: the findings and how each was handled.
 
 ## Example

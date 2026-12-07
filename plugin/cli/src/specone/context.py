@@ -1193,7 +1193,7 @@ def _unknown_app_warnings(project: Project, spec: Spec, names: list[str]) -> lis
             "file": spec.rel_path,
             "message": (
                 f"app {name!r} is not in [[apps]] of .specone/config.toml "
-                f"(known: {', '.join(known) or 'none'}), so its knowledge and commands "
+                f"(known apps: {', '.join(known) or 'none'}), so its knowledge and commands "
                 "are not loaded; fix `app:` in the spec or add the app"
             ),
         }

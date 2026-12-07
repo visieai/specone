@@ -15,9 +15,8 @@ waived is not raised again for unchanged code.
 
 **Status:** stable since v0.10.0. Its inputs, outputs and publishing do not
 break without notice ([what is stable](../docs/contract.md)). Its release
-tags follow specone's releases (`v0.10.0`). The live smoke test on a real
-pull request runs only when the repository variable `SPECONE_REVIEW_SMOKE`
-is `"true"`.
+tags follow specone's releases (`v0.10.0`). Its tests cover the whole run;
+it has not yet run on a real pull request of this repository.
 
 ## Quick start
 
@@ -218,8 +217,8 @@ What to know:
 - **Shared account:** with the job token, the action posts as
   `github-actions[bot]`, like every workflow that uses `GITHUB_TOKEN`.
   Another workflow that copies pull request text into its comments posts
-  as the same account. If other workflows post comments, give
-  specone-review a GitHub App token.
+  as the same account, so its comments could carry fake specone markers.
+  If other workflows post comments, give specone-review a GitHub App token.
 - **Self-hosted runners:** hardening them is your job; follow GitHub's
   [security hardening guide for self-hosted runners](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).
 - The example files use `visieai/specone/review@RELEASE_SHA`: replace it

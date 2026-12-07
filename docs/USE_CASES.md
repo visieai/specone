@@ -37,7 +37,7 @@ worked.
   a passing test that was seen failing first, the app's `check` (or lint
   and types) passes on committed code, no open blockers.
 
-## 3. Prove my existing spec workflow's output (proof layer)
+## 3. Check my existing spec workflow's output
 
 - **Who:** teams already using Spec Kit or Superpowers (`specone adopt`
   reads only these two).

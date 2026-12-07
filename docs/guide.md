@@ -145,10 +145,10 @@ new agent continues, so no agent works from a full, stale context.
 ## The files
 
 ```text
-specs/features/<id>/spec.md     # the spec: front matter, ACs, History
+specs/features/<id-lower>/spec.md     # the spec: front matter, ACs, History
 .specone/config.toml            # settings
 .specone/knowledge/             # stack, patterns and notes, with sources
-specs/features/<id>/state.json  # state, approvals, red/green runs (commit it)
+specs/features/<id-lower>/state.json  # state, approvals, red/green runs (commit it)
 ```
 
 The spec format (version 1) is described in [spec-format.md](spec-format.md).

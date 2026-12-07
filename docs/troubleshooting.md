@@ -5,7 +5,8 @@ Installing is covered in [install.md](install.md).
 
 ## "specone needs Python 3.11 or newer"
 
-specone needs Python 3.11 or newer; it has no other runtime dependencies. Install a current
+specone needs Python 3.11 or newer and git; no Python packages. Install a
+current
 Python from https://www.python.org/downloads/ (or `uv python install
 3.13`), then run the command again. Check with `python3 --version`.
 
@@ -17,12 +18,12 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 
 ## The Claude Code commands are missing or old after an update
 
-Claude Code loads a plugin when it starts, so restart Claude Code after
-any update. A tag install (such as `#v0.10.0`) does not move on
-`claude plugin update`: reinstall with the new tag
-([install.md](install.md#claude-code-plugin)), then restart. The commands are named
-`/specone:<name>` (with a colon); see "`/specone:fix`, `specone-fix` or
-`specone fix`?" below.
+Claude Code loads a plugin when it starts, so restart Claude Code after any
+update. A tag install (such as `#v0.10.0`) does not move on `claude plugin
+update`: reinstall with the new tag
+([install.md](install.md#claude-code-plugin)), then restart. The commands
+are named `/specone:<name>` (with a colon); see "`/specone:fix`,
+`specone-fix` or `specone fix`?" below.
 
 ## `specone next` says "specone was upgraded"
 
@@ -57,12 +58,12 @@ fix needs the agent. See [where you type what](../README.md#where-you-type-what)
 ## Done is refused: `done_uncommitted`
 
 Since v0.10.0, a spec reaches done only with every feature file committed,
-and verify runs and reviews made with uncommitted changes do not count. Commit your work, then run verify (and, when the
-refusal names the review, the review step) again on the committed code:
-`/specone:spec <ID>` does both. The spec's own folder and `.specone/` never
-count. If the refusal says the state is unknown, git could not report the state.
-Check that `git status` works in the project and that `GIT_DIR` and
-`GIT_WORK_TREE` are not set. Then retry.
+and verify runs and reviews made with uncommitted changes do not count.
+Commit your work, then run verify (and, when the refusal names the review,
+the review step) again on the committed code: `/specone:spec <ID>` does
+both. The spec's own folder and `.specone/` never count. If the refusal says
+the state is unknown, check that `git status` works in the project and that
+`GIT_DIR` and `GIT_WORK_TREE` are not set. Then retry.
 
 ## Done is refused: `done_test_missing`
 

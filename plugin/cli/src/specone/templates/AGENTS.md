@@ -25,15 +25,15 @@ criteria (ACs), and every AC is covered by a test.
 PATH). Run `.specone/bin/specone next` to see the next step, and follow it. The
 flow for each spec is: write the spec (`specone new`), a human reviews and
 approves it, plan (`design.md`), write the failing test and record it
-(`specone testrun <id> --phase red`), implement until it passes (`--phase
-green`), review,
-verify, done. `specone status` shows every spec; `specone context <id>` lists
-what to read for one spec. Each step is a skill: `specone-<name>` in
-`.agents/skills/` or `.claude/skills/` (placed by `specone init --tools`); with
-the Claude Code plugin it is `/specone:<name>`. Start a feature with the skill
-`specone-spec <idea>` and a bug with `specone-fix <bug>`. When lost, use
-`specone-help` or `specone-status`; `specone-security` checks the code and the dependencies
-and `specone-init` changes the setup. The other specone skills are internal
+(`specone testrun <id> --phase red`), implement until it passes
+(`--phase green`), review, verify, done. `specone status` shows every spec;
+`specone context <id>` lists what to read for one spec. Each step is a skill:
+`specone-<name>` in `.agents/skills/` or `.claude/skills/` (placed by
+`specone init --tools`); with the Claude Code plugin it is `/specone:<name>`.
+Start a feature with the skill `specone-spec <idea>` and a bug with
+`specone-fix <bug>`. When lost, use `specone-help` or `specone-status`;
+`specone-security` checks the code and the dependencies, and `specone-init`
+changes the setup. The other specone skills are internal
 steps that `specone-spec` and `specone-fix` run.
 
 On Windows, use `.specone/bin/specone.cmd`; it tries `py -3` and then `python`.
