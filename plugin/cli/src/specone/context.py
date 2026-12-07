@@ -935,7 +935,7 @@ def secret_renames(
 ) -> set[str]:
     """Paths that are a rename or copy of a secret file, or its source (HARDENING-AC01).
 
-    Committed changes come from `git diff --name-status -M -C
+    Committed changes come from `git diff --raw --no-abbrev -M -C
     --find-copies-harder` since `base` (to `end`, or the working tree), so a
     copy of an unchanged file is found too; staged renames come from `git
     status`. A candidate whose content is exactly that of a secret file git
