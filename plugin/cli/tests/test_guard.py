@@ -252,3 +252,16 @@ class LongCommandAC03Test(unittest.TestCase):
         elapsed, out = self.decide("echo " + "a" * 400_000)
         self.assertLess(elapsed, 1)
         self.assertEqual(out, "")
+
+    def test_SECRET_GUARD_AC03_many_words_and_inner_quotes(self) -> None:
+        # SECRET-GUARD-AC02, AC03 (review): a padded command still finds a secret
+        # name written with inner quotes or a backslash, and 200,000 short words
+        # are checked in under one second.
+        pad = "# " + "a" * 70_000 + "\n"
+        for word in ('x=".env"', './".env"', '.e""nv', ".e\\nv"):
+            with self.subTest(word=word):
+                _elapsed, out = self.decide(pad + "cat " + word)
+                self.assertIn('"deny"', out)
+        elapsed, out = self.decide("a " * 200_000)
+        self.assertLess(elapsed, 1)
+        self.assertEqual(out, "")
