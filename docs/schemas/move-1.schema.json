@@ -50,6 +50,10 @@
     "forced": {
       "type": "boolean"
     },
+    "no_behavior_change": {
+      "description": "Whether --no-behavior-change asked for the move (NO-BEHAVIOR-CHANGE-AC01).",
+      "type": "boolean"
+    },
     "refusals": {
       "type": "array",
       "items": {
@@ -328,6 +332,9 @@
               },
               "forced": {
                 "type": "boolean"
+              },
+              "no_behavior_change": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -435,7 +442,8 @@
     "forced",
     "refusals",
     "allowed",
-    "state"
+    "state",
+    "no_behavior_change"
   ],
   "additionalProperties": false
 }

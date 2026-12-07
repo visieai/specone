@@ -780,6 +780,35 @@ def _plan_guard(move: Move) -> list[Refusal]:
     return []
 
 
+def green_since_implementing(project: Project, spec: Spec, state: StateData) -> bool:
+    """Tells whether the last green run since implementing began passed (NO-BEHAVIOR-CHANGE-AC03).
+
+    With a configured test command, only its green runs count.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        True when the last such green run matched (passed).
+    """
+    start = 0
+    for index, item in enumerate(state.get("history", [])):
+        if item.get("to") == "implementing" and item.get("from") != "blocked":
+            start = index + 1
+    configured = configured_tests(project, spec)
+    last: dict[str, Any] | None = None
+    for item in state.get("runs", []):
+        index = item.get("move_index")
+        if not isinstance(index, int) or index < start or item.get("phase") != "green":
+            continue
+        if configured and item.get("command") not in configured:
+            continue
+        last = item
+    return last is not None and bool(last.get("matched"))
+
+
 def _red_green_guard(move: Move) -> list[Refusal]:
     """Refuses leaving implementing without red then green runs (AC05).
 
