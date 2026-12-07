@@ -5,10 +5,10 @@ Installing is covered in [install.md](install.md).
 
 ## "specone needs Python 3.11 or newer"
 
-specone needs Python 3.11 or newer and git; no Python packages. Install a
-current
-Python from https://www.python.org/downloads/ (or `uv python install
-3.13`), then run the command again. Check with `python3 --version`.
+specone needs Python 3.11 or newer and git, and no other Python packages.
+Install a current Python from https://www.python.org/downloads/ (or
+`uv python install 3.13`), then run the command again. Check with
+`python3 --version` (on Windows, `py -3 --version`).
 
 ## `specone: command not found` after `uv tool install`
 

@@ -231,8 +231,8 @@ specone keeps agents away from secret files: `.env` and `.env.*`, keys
 `credentials*`, `.npmrc`, `.netrc` and `.pypirc`. Every skill says never to
 open them, and in Claude Code this is enforced:
 
-- **The plugin's hook** refuses any Read, Edit, Write, Grep, Glob or Bash
-  call that names one of these files, in the main session and in subagents.
+- **The plugin's hook** refuses any Read, Edit, MultiEdit, Write,
+  NotebookEdit, Grep, Glob or Bash call that names one of these files, in the main session and in subagents.
   Claude is told why and asks you to handle the file yourself.
 - **`specone init`** adds matching `Read(...)` and `Edit(...)` deny rules to
   `.claude/settings.json` when the project uses Claude Code (`--tools claude`

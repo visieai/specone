@@ -229,8 +229,7 @@ class SeededCase(unittest.TestCase):
         for item in states or []:
             # The setup ignores CLI errors; name them here when a state is missing.
             _code, got = json_out(["state", "get", item["spec"], "--root", str(root)])
-            _vcode, valid = json_out(["validate", item["spec"], "--root", str(root)])
-            self.assertEqual(got.get("state"), item["state"], valid)
+            self.assertEqual(got.get("state"), item["state"], got)
         return Path(root)
 
     def cli(self, root: Path, *argv: str) -> tuple[int, dict[str, Any]]:

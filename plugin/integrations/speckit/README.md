@@ -72,5 +72,6 @@ result.
 
 ## Windows
 
-The launcher is a POSIX-shell/Python file; under PowerShell the command runs
-it as `python .specone/bin/specone`.
+The launcher is a POSIX-shell/Python file. On Windows the command runs it as
+`python .specone/bin/specone`; in a terminal, use `.specone\bin\specone.cmd`
+(it tries `py -3`, then `python`).

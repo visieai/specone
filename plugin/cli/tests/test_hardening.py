@@ -11,7 +11,6 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 import unittest
@@ -131,12 +130,11 @@ class HandoffBaseTest(HardeningCase):
 class TestrunLimitsTest(HardeningCase):
     """CLI-WORKFLOW-AC04: the timeout holds and the app path stays inside the root."""
 
+    @POSIX_ONLY  # POSIX process groups
     def test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe(self) -> None:
         root = self.project()
         child = "import os,time; os.setsid(); time.sleep(30)"
         command = f'{PY} -c "{child}" & {PY} -c "import time; time.sleep(30)"'
-        if sys.platform == "win32":  # pragma: no cover - POSIX process groups
-            self.skipTest("POSIX only")
         start = time.monotonic()
         code, payload = self.cli(
             root, "testrun", SPEC, "--phase", "green", "--cmd", command, "--timeout", "1"

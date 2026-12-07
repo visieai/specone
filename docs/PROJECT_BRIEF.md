@@ -76,9 +76,8 @@ grounded, measured: defined in
 ### Non-goals for v1
 - No GUI or web dashboard.
 - No tool-specific adapters beyond Claude Code (Phase 4). The portable
-  skills are expected to work in other tools from Phase 1. Claude Code,
-  OpenAI Codex and GitHub Copilot are verified (the full flow was run in
-  each, 2026-12-07); the other tools are compatible, not yet verified.
+  skills are expected to work in other tools from Phase 1. Tool status
+  (verified or compatible): see the README.
 - No pushing, merging into the base branch, or deploying, ever.
 - Only git.
 

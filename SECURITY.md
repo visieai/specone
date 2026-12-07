@@ -8,7 +8,8 @@ repository (Security tab). We aim to reply within 5 working days.
 
 ## Supported versions
 
-specone is in 0.x. Only the latest release gets security fixes.
+specone is at 0.x, and every documented part is stable
+([contract](docs/contract.md)). Only the latest release gets security fixes.
 
 ## What specone promises
 
