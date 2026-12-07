@@ -61,6 +61,30 @@
         "type": "string"
       }
     },
+    "kept_open": {
+      "description": "Findings this run did not report but kept open, with why (FINDINGS-CLOSE-AC01, AC03, AC06); empty for waive and accept.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "file unchanged",
+              "no feature file changed",
+              "baseline unknown"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
     "findings": {
       "type": "array",
       "items": {
@@ -184,6 +208,47 @@
           },
           "task": {
             "type": "string"
+          },
+          "baseline": {
+            "description": "The state of the finding's file (`file_sha256`) or, without a file, of the feature files (`tree`) when a review last reported it (FINDINGS-CLOSE).",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "fixed_by": {
+            "description": "The review run that marked the finding fixed (FINDINGS-CLOSE-AC04); null otherwise.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "lens": {
+                "type": "string"
+              },
+              "task": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "at": {
+                "type": "string"
+              },
+              "commit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "lens",
+              "task",
+              "at",
+              "commit"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -202,7 +267,8 @@
           "status",
           "first_seen",
           "fixed_at",
-          "waiver"
+          "waiver",
+          "fixed_by"
         ],
         "additionalProperties": false
       }
@@ -223,7 +289,8 @@
     "added",
     "fixed",
     "findings",
-    "open_blockers"
+    "open_blockers",
+    "kept_open"
   ],
   "additionalProperties": false
 }

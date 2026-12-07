@@ -18,7 +18,7 @@ import json
 import os
 import re
 import sys
-from collections.abc import Collection, Iterator, Sequence
+from collections.abc import Callable, Collection, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
@@ -491,11 +491,22 @@ def _key(finding: dict[str, Any]) -> tuple[str, str, str, str]:
     return (finding["lens"], finding["slug"], finding.get("file") or "", finding.get("ac") or "")
 
 
+Baseline = Callable[[dict[str, Any]], dict[str, Any]]
+"""Returns a finding's current baseline (FINDINGS-CLOSE)."""
+KeepOpen = Callable[[dict[str, Any]], str | None]
+"""Returns why an unreported finding stays open, or None to close it."""
+
+
 def merge(
     stored: list[dict[str, Any]],
     reported: Sequence[dict[str, Any]],
     lens: str,
     task: str | None = None,
+    *,
+    baseline_of: Baseline | None = None,
+    keep_open: KeepOpen | None = None,
+    closer: dict[str, Any] | None = None,
+    kept: list[dict[str, str]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     """Merges one review run of a lens into the stored findings.
 
@@ -505,6 +516,12 @@ def merge(
         lens: The lens of this run.
         task: The plan task a per-task review covers (AC05), or None. Only
             findings of the same lens and task are marked fixed.
+        baseline_of: Gives each reported finding its baseline, reset on every
+            report (FINDINGS-CLOSE-AC05); None stores none.
+        keep_open: Decides whether an unreported open finding stays open
+            (FINDINGS-CLOSE-AC01 to AC03, AC06); None closes it, as before.
+        closer: The `fixed_by` record of this run (FINDINGS-CLOSE-AC04).
+        kept: Receives `{id, reason}` for each finding kept open.
 
     Returns:
         The stored findings, the IDs added and the IDs marked fixed.
@@ -526,11 +543,14 @@ def merge(
                 "status": "open",
                 "first_seen": now,
                 "fixed_at": None,
+                "fixed_by": None,
                 "waiver": None,
                 "acceptance": None,
             }
             if task is not None:
                 current["task"] = task
+            if baseline_of is not None:
+                current["baseline"] = baseline_of(current)
             next_number += 1
             stored.append(current)
             by_key[key] = current
@@ -541,12 +561,21 @@ def merge(
         if current["status"] == "fixed":
             current["status"] = "open"
             current["fixed_at"] = None
+            current["fixed_by"] = None
+        if baseline_of is not None:
+            current["baseline"] = baseline_of(current)  # reset on every report
     fixed: list[str] = []
     for finding in stored:
         same = finding["lens"] == lens and finding.get("task") == task
         if same and finding["status"] == "open" and _key(finding) not in seen:
+            reason = keep_open(finding) if keep_open is not None else None
+            if reason is not None:
+                if kept is not None:
+                    kept.append({"id": finding["id"], "reason": reason})
+                continue
             finding["status"] = "fixed"
             finding["fixed_at"] = now
+            finding["fixed_by"] = {**closer, "at": now} if closer is not None else None
             fixed.append(finding["id"])
     stored.sort(key=lambda f: _number(f["id"]))
     return stored, added, fixed
@@ -831,6 +860,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             root=project.root,
             task=task,
             dirty=dirty,
+            project=project,
         )
         last = load_last_review(spec) if result.exit_code == 0 and task is None else None
         if last is not None:
@@ -910,6 +940,7 @@ def _result(
     fixed: Sequence[str] = (),
     accepted: Sequence[str] = (),
     counts: bool = True,
+    kept_open: Sequence[dict[str, str]] = (),
 ) -> Result:
     """Builds the `specone.findings/1` result.
 
@@ -922,6 +953,8 @@ def _result(
         accepted: IDs accepted by this call.
         counts: Whether the text names the added and fixed counts (false for
             a waiver, which adds and fixes nothing).
+        kept_open: `{id, reason}` of the findings this run kept open
+            (FINDINGS-CLOSE-AC01).
 
     Returns:
         The result.
@@ -934,7 +967,9 @@ def _result(
         "added": list(added),
         "fixed": list(fixed),
         "accepted": list(accepted),
-        "findings": list(findings),
+        "kept_open": [dict(k) for k in kept_open],
+        # Every finding says which review closed it, or null (FINDINGS-CLOSE-AC04).
+        "findings": [{**f, "fixed_by": f.get("fixed_by")} for f in findings],
         "open_blockers": blockers,
     }
     if errors:
@@ -948,10 +983,121 @@ def _result(
         line = f"{spec.id}: {open_count} open finding(s)"
         if counts:
             line += f", added {len(added)}, fixed {len(fixed)}"
+            if kept_open:
+                line += f", kept open {len(kept_open)}"
         lines = [line]
         if blockers:
             lines.append(f"open blockers: {', '.join(blockers)}")
     return Result("specone.findings/1", data, 1 if errors else 0, "\n".join(lines))
+
+
+def _file_sha256(root: Path, rel: str) -> str | None:
+    """Hashes a file's content for a finding's baseline (FINDINGS-CLOSE-AC01).
+
+    A secret file or one over 8 MB is never opened: its size and modification
+    time stand in for the content.
+
+    Args:
+        root: The project root.
+        rel: The root-relative path.
+
+    Returns:
+        The SHA-256 of the content, a size-and-time stand-in, or None when
+        the file is missing or cannot be read.
+    """
+    path = root / rel
+    try:
+        info = path.lstat()
+    except OSError:
+        return None
+    if secrets.is_secret(path.name) or info.st_size > MAX_LOCATION_BYTES:
+        return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
+    try:
+        data = secrets.read_bounded(path, MAX_LOCATION_BYTES)
+    except OSError:
+        return None
+    return hashlib.sha256(data).hexdigest()
+
+
+def _review_record(rel: str, specs: str) -> bool:
+    """Tells whether a path is a spec's own `review.sarif`."""
+    return rel.startswith(f"{specs.strip('/')}/") and rel.endswith(f"/{SARIF_NAME}")
+
+
+def _feature_state(project: Project, head: str | None) -> str:
+    """Hashes HEAD and the uncommitted feature files with their content (FINDINGS-CLOSE-AC03)."""
+    from specone.context import uncommitted_files  # context imports this module
+
+    parts = [head or ""]
+    specs = relative(project.specs_dir, project.root)
+    for rel in uncommitted_files(project) or []:
+        if not _review_record(rel, specs):  # the review's own write is no change
+            parts.append(f"{rel}\0{_file_sha256(project.root, rel)}")
+    return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
+
+
+def _baseline(project: Project, state: str) -> Baseline:
+    """Returns the baseline function of one run: a file hash, or the feature state."""
+
+    def baseline_of(finding: dict[str, Any]) -> dict[str, Any]:
+        rel = finding.get("file")
+        if isinstance(rel, str) and rel:
+            return {"file_sha256": _file_sha256(project.root, rel)}
+        return {"tree": state}
+
+    return baseline_of
+
+
+def _older_changed(project: Project, finding: dict[str, Any]) -> bool | None:
+    """Tells whether an older finding's code changed since its first sighting (AC06).
+
+    Args:
+        project: The project.
+        finding: A finding with no `baseline`.
+
+    Returns:
+        True or False from git; None outside git or with no commit at or
+        before `first_seen` (the caller then closes it, as before).
+    """
+    first_seen = finding.get("first_seen")
+    if not isinstance(first_seen, str) or not first_seen or first_seen.startswith("-"):
+        return None
+    raw = secrets.git(project.root, "log", "-1", "--format=%H", f"--before={first_seen}", "HEAD")
+    commit = raw.decode().strip() if raw else ""
+    if not secrets.COMMIT_RE.fullmatch(commit):
+        return None
+    rel = finding.get("file")
+    args = ["diff", "--name-only", "-z", "--relative", commit, "--"]
+    if isinstance(rel, str) and rel:
+        out = secrets.git(project.root, "--literal-pathspecs", *args, rel)
+        tracked = secrets.git(project.root, "ls-files", "--error-unmatch", "--", rel)
+        return bool(out) or (tracked is None and (project.root / rel).exists())
+    from specone.context import uncommitted_files  # context imports this module
+
+    names = [n for n in os.fsdecode(secrets.git(project.root, *args) or b"").split("\0") if n]
+    specs = relative(project.specs_dir, project.root)
+    dirty = [n for n in uncommitted_files(project) or [] if not _review_record(n, specs)]
+    return any(
+        not not_proof_file(n, specs) and not _review_record(n, specs) for n in names
+    ) or bool(dirty)
+
+
+def _keep_open(project: Project, baseline_of: Baseline) -> KeepOpen:
+    """Returns the close rule of one run (FINDINGS-CLOSE-AC01 to AC03, AC06)."""
+
+    def keep_open(finding: dict[str, Any]) -> str | None:
+        has_file = isinstance(finding.get("file"), str) and bool(finding.get("file"))
+        unchanged = "file unchanged" if has_file else "no feature file changed"
+        if "baseline" not in finding:
+            changed = _older_changed(project, finding)
+            return None if changed is None or changed else unchanged
+        stored = finding["baseline"]
+        key = "file_sha256" if has_file else "tree"
+        if not isinstance(stored, dict) or set(stored) != {key}:
+            return "baseline unknown"
+        return unchanged if stored == baseline_of(finding) else None
+
+    return keep_open
 
 
 def _add(
@@ -963,6 +1109,7 @@ def _add(
     root: Path | None = None,
     task: str | None = None,
     dirty: bool = False,
+    project: Project | None = None,
 ) -> Result:
     """Checks and records one review run, and stores it as the last review.
 
@@ -978,6 +1125,8 @@ def _add(
         dirty: Whether feature files had uncommitted changes (CLI-WORKFLOW-AC03,
             D0051 A2): an end review adds its lens to
             `last_review.dirty_lenses`, a clean one removes it.
+        project: The project; with it, a finding closes only when its code
+            changed, and records the review that closed it (FINDINGS-CLOSE).
 
     Returns:
         The result; nothing is written when a field is invalid.
@@ -1022,9 +1171,19 @@ def _add(
             tasks = previous.get("task_reviews") if previous else None
             if isinstance(tasks, dict):
                 last_review["task_reviews"] = dict(tasks)
-        stored, added, fixed = merge(load_findings(spec), reported, lens, task)
+        kept_open: list[dict[str, str]] = []
+        rules: dict[str, Any] = {}
+        if project is not None:
+            baseline_of = _baseline(project, _feature_state(project, head))
+            rules = {
+                "baseline_of": baseline_of,
+                "keep_open": _keep_open(project, baseline_of),
+                "closer": {"lens": lens, "task": task, "commit": head},
+                "kept": kept_open,
+            }
+        stored, added, fixed = merge(load_findings(spec), reported, lens, task, **rules)
         _write(spec, stored, last_review)
-    return _result(spec, stored, added=added, fixed=fixed)
+    return _result(spec, stored, added=added, fixed=fixed, kept_open=kept_open)
 
 
 def _waive(spec: Spec, finding_id: str, by: str, reason: str, lock: Path | None = None) -> Result:
