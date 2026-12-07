@@ -177,6 +177,13 @@
           },
           "collection_error": {
             "type": "boolean"
+          },
+          "ignored_loaders": {
+            "description": "Git-ignored files a test runner loads (HARDENING-AC02).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [

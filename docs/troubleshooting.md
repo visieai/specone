@@ -84,6 +84,15 @@ agent shows you yourself, at the prompt with `!` in front (for example
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
 
+## Is my email stored?
+
+When you approve a spec, specone records the name you pass with `--by` and
+the `user.name` and `user.email` from your git config, in the spec's
+`state.json`, which you commit. Every git commit already carries the same
+email, so this shows nothing new. To keep your email private, use GitHub's
+noreply address in git (`git config user.email
+<id>+<user>@users.noreply.github.com`); specone then stores that one.
+
 ## Something else
 
 Run `specone next --json` and `specone validate --json`: each problem comes

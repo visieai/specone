@@ -961,8 +961,8 @@ def secret_renames(project: Project, base: str | None, end: str | None = None) -
                 index += 2
     prefix_raw = git(project.root, "rev-parse", "--show-prefix")
     prefix = os.fsdecode(prefix_raw).strip() if prefix_raw is not None else ""
-    status = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
-    entries = [os.fsdecode(raw) for raw in (status or b"").split(b"\0")]
+    listing = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
+    entries = [os.fsdecode(raw) for raw in (listing or b"").split(b"\0")]
     index = 0
     while index < len(entries):
         entry = entries[index]

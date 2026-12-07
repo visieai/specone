@@ -114,7 +114,9 @@ class ReviewHashAC03Test(FullDiffCase):
     def reviewed(self) -> Path:
         root = self.branch()
         self.commit(root, {"src/a.py": "x = 4\n"})
-        self.add(root, [])
+        self.add(root, [], lens="spec-compliance")
+        self.add(root, [], lens="security")
+        self.assertTrue(self.at_head(root))
         return root
 
     def at_head(self, root: Path) -> bool:
@@ -172,4 +174,5 @@ class LaneBranchAC04Test(FullDiffCase):
     def max_files(self, root: Path) -> int | None:
         _code, payload = self.cli(root, "lane", SPEC, "quick", "--check")
         limit = next(x for x in payload["limits"] if x["limit"] == "quick.max_files")
-        return limit["actual"]
+        actual = limit["actual"]
+        return actual if isinstance(actual, int) else None

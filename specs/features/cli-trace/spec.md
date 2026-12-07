@@ -91,3 +91,4 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-06: Fixed by owner approval (project review, group A: A3): AC01 files under `specs_dir` and Markdown files never count as tests.
 - 2026-12-06: Done (full lane); change note changes/2026-12-06-cli-trace.md.
+- 2026-12-07: HARDENING-AC05 states AC01's "under the specs folder" exactly: a spec's own folder never counts; files under `specs_dir` never count when it is not the project root (no behavior change).

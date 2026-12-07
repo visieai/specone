@@ -53,6 +53,6 @@ None.
 ## Tasks
 
 ### Phase 1: hardening
-- [ ] 1.1 Write failing tests for every AC (covers: HARDENING-AC01, HARDENING-AC02, HARDENING-AC03, HARDENING-AC04, HARDENING-AC05)
-- [ ] 1.2 Secret renames in every scope (covers: HARDENING-AC01; reuse: `_status_paths` (plugin/cli/src/specone/context.py:1030), `_scope` (plugin/cli/src/specone/findings.py:1602))
-- [ ] 1.3 Ignored loaders, review hash and branch count (covers: HARDENING-AC02, HARDENING-AC03, HARDENING-AC04, HARDENING-AC05; reuse: `review_at_head` (plugin/cli/src/specone/workflow.py:751), `branch_files` (plugin/cli/src/specone/workflow.py:1344), `spec_hash` (plugin/cli/src/specone/approve.py:108))
+- [x] 1.1 Write failing tests for every AC (covers: HARDENING-AC01, HARDENING-AC02, HARDENING-AC03, HARDENING-AC04, HARDENING-AC05)
+- [x] 1.2 Secret renames in every scope (covers: HARDENING-AC01; reuse: `_status_paths` (plugin/cli/src/specone/context.py:1030), `_scope` (plugin/cli/src/specone/findings.py:1602))
+- [x] 1.3 Ignored loaders, review hash and branch count (covers: HARDENING-AC02, HARDENING-AC03, HARDENING-AC04, HARDENING-AC05; reuse: `review_at_head` (plugin/cli/src/specone/workflow.py:751), `branch_files` (plugin/cli/src/specone/workflow.py:1344), `spec_hash` (plugin/cli/src/specone/approve.py:108))

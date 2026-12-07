@@ -599,6 +599,27 @@ def load_last_review(spec: Spec) -> dict[str, Any] | None:
     return dict(record) if isinstance(record, dict) else None
 
 
+def spec_ac_sha256(spec: Spec) -> str:
+    """Hashes the Acceptance criteria section and the test fields (HARDENING-AC03).
+
+    The done step's own edits (status, History) leave it unchanged.
+    """
+    from specone.approve import spec_hash, test_hash  # approve imports state peers
+
+    return hashlib.sha256(f"{spec_hash(spec)}:{test_hash(spec)}".encode()).hexdigest()
+
+
+def same_review_spec(last: dict[str, Any], spec: Spec) -> bool:
+    """Tells whether the spec still matches the recorded review (HARDENING-AC03).
+
+    A review that stored `ac_sha256` compares it; an older one compares the
+    whole file (`spec_sha256`).
+    """
+    if isinstance(last.get("ac_sha256"), str):
+        return bool(last["ac_sha256"] == spec_ac_sha256(spec))
+    return bool(last.get("spec_sha256") == spec_sha256(spec))
+
+
 def spec_sha256(spec: Spec) -> str:
     """Returns the SHA-256 of the whole `spec.md` file.
 
@@ -1212,6 +1233,7 @@ def _add(
     last_review: dict[str, Any] | None = {
         "commit": head,
         "spec_sha256": spec_sha256(spec),
+        "ac_sha256": spec_ac_sha256(spec),
         "at": now_iso(),
     }
     with locked(lock or sarif_path(spec)):
@@ -1634,7 +1656,7 @@ def _scope(
     head = _git_text(root, "rev-parse", "--verify", "-q", "HEAD")
     last = load_last_review(spec)
     sarif_rel = _sarif_rel(spec)
-    spec_changed = last is None or last.get("spec_sha256") != spec_sha256(spec)
+    spec_changed = last is None or not same_review_spec(last, spec)
     end = head
     if full:
         # FULL-DIFF-AC01: the merge base on the spec's branch, else the first
