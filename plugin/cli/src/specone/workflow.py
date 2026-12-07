@@ -51,7 +51,7 @@ from specone.state import (
     state_path,
     update_state,
 )
-from specone.tools import not_feature_file
+from specone.tools import not_proof_file
 from specone.trace import find_ac_refs
 from specone.validate import validate
 
@@ -559,7 +559,8 @@ def unchanged_since(project: Project, spec: Spec, commit: object, head: str) -> 
     sarif = relative(spec.path.parent / "review.sarif", project.root)
     names = [os.fsdecode(raw) for raw in out.split(b"\0") if raw]
     specs = relative(project.specs_dir, project.root)
-    return all(name == sarif or not_feature_file(name, specs) for name in names)
+    # A config commit counts: its commands drive the runs (PROOF-INPUTS-AC05).
+    return all(name == sarif or not_proof_file(name, specs) for name in names)
 
 
 def _verify_commands(project: Project, spec: Spec) -> list[str]:

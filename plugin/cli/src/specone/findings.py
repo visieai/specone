@@ -49,7 +49,7 @@ from specone.state import (
     write_json_atomic,
     write_text_atomic,
 )
-from specone.tools import not_feature_file
+from specone.tools import CONFIG_FILE, not_proof_file
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
 LEVELS: dict[str, str] = {"blocker": "error", "major": "error", "minor": "warning", "nit": "note"}
@@ -1267,6 +1267,25 @@ def _range_diff(root: Path, base: str, end: str, files: Sequence[str]) -> str:
     return os.fsdecode(out or b"")
 
 
+def _mask_config_diff(text: str) -> str:
+    """Masks secret values in the `.specone/config.toml` part of a diff (PROOF-INPUTS-AC04).
+
+    Args:
+        text: The unified diff text of one or more files.
+
+    Returns:
+        The text with each line of the config file's section passed through
+        `secrets.mask_secret_values`; other files are unchanged.
+    """
+    out: list[str] = []
+    in_config = False
+    for line in text.splitlines(keepends=True):
+        if line.startswith("diff --git "):
+            in_config = line.rstrip("\n").endswith(f" b/{CONFIG_FILE}")
+        out.append(cast(str, secrets.mask_secret_values(line)) if in_config else line)
+    return "".join(out)
+
+
 def _diff_text(root: Path, base: str | None, files: Sequence[str], has_head: bool) -> str:
     """Builds the review diff of the given files (never a secret file).
 
@@ -1369,7 +1388,9 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
     end = head
     if task is None:
         base, base_from = _base(project, spec, option, last)
-        changed = [p for p in changed_files(project, base) or [] if p != sarif_rel]
+        changed = [
+            p for p in changed_files(project, base, include_config=True) or [] if p != sarif_rel
+        ]
         reuse_ok = True
         name = f"{spec_id}.review.diff"
     else:
@@ -1378,7 +1399,7 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
         names = secrets.git(root, "diff", "--name-only", "-z", "--relative", base, end)
         found = {os.fsdecode(raw) for raw in (names or b"").split(b"\0") if raw}
         specs = relative(project.specs_dir, root)
-        changed = sorted(p for p in found if p != sarif_rel and not not_feature_file(p, specs))
+        changed = sorted(p for p in found if p != sarif_rel and not not_proof_file(p, specs))
         reuse_ok = False
         name = f"{spec_id}.task-{task}.review.diff"
     secret = [p for p in changed if secrets.is_secret(PurePosixPath(p).name)]
@@ -1397,6 +1418,7 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
             raise SpeconeError(
                 f"{diff_path.parent} is outside the project; review diff not written"
             )
+        text = _mask_config_diff(text)  # PROOF-INPUTS-AC04
         write_text_atomic(diff_path, text)  # replaces a symlink, never writes through it
         diff_rel = diff_path.relative_to(root).as_posix()
     elif diff_path.exists():

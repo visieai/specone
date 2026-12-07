@@ -35,7 +35,7 @@ from specone.state import (
     runtime_dir,
     write_text_atomic,
 )
-from specone.tools import not_feature_file
+from specone.tools import not_feature_file, not_proof_file
 from specone.trace import (
     DEFAULT_TEST_GLOBS,
     Glob,
@@ -895,12 +895,16 @@ def next_for_project(project: Project) -> dict[str, Any]:
     )
 
 
-def changed_files(project: Project, base: str | None) -> list[str] | None:
+def changed_files(
+    project: Project, base: str | None, *, include_config: bool = False
+) -> list[str] | None:
     """Lists files changed since a commit, plus uncommitted changes (CLI-CONTEXT-AC04).
 
     Args:
         project: The project.
         base: The commit of the last green run, or None.
+        include_config: Whether `.specone/config.toml` counts (review scopes,
+            PROOF-INPUTS-AC04); the quick-lane count leaves it out.
 
     Returns:
         Sorted unique paths relative to the project root, or None outside git.
@@ -916,7 +920,8 @@ def changed_files(project: Project, base: str | None) -> list[str] | None:
             found.update(os.fsdecode(raw) for raw in diff.split(b"\0") if raw)
     found.update(_status_paths(project, prefix) or set())
     specs = relative(project.specs_dir, project.root)
-    return sorted(p for p in found if p and not not_feature_file(p, specs))
+    skip = not_proof_file if include_config else not_feature_file
+    return sorted(p for p in found if p and not skip(p, specs))
 
 
 def uncommitted_files(project: Project) -> list[str] | None:
@@ -953,7 +958,8 @@ def uncommitted_files(project: Project) -> list[str] | None:
         return [DIRTY_UNKNOWN]
     found.update(_changed_flagged(project, flagged))
     specs = relative(project.specs_dir, project.root)
-    return sorted(p for p in found if p and not not_feature_file(p, specs))
+    # The config counts: its commands drive every proof run (PROOF-INPUTS-AC03).
+    return sorted(p for p in found if p and not not_proof_file(p, specs))
 
 
 def _same_folder(path: Path, project: Project) -> bool:
