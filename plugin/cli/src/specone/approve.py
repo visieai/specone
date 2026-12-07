@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-import functools
 import hashlib
 import json
 import os
@@ -156,6 +155,8 @@ def _field_values(values: dict[str, Any] | None) -> dict[str, Any]:
     values = values or {}
     test = values.get("test")
     tests = values.get("tests")
+    if isinstance(tests, str):
+        tests = [tests]  # read as a one-item list, as `Spec.list_field` does
     return {
         "test": test if isinstance(test, str) else None,
         "tests": [str(item) for item in tests] if isinstance(tests, list) else None,
@@ -197,7 +198,6 @@ def test_field_hashes(spec: Spec) -> dict[str, str]:
     return {name: _json_hash(value) for name, value in test_fields(spec).items()}
 
 
-@functools.lru_cache(maxsize=64)
 def _baseline_fields(spec_file: str, approved_at: str) -> dict[str, Any] | None:
     """The test fields in `spec.md` at the last commit at or before the approval.
 
@@ -245,8 +245,11 @@ def changed_test_fields(spec: Spec, state: StateData) -> list[str]:
     recorded = approval.get("test_field_hashes")
     if isinstance(recorded, dict):
         return [name for name in TEST_FIELDS if recorded.get(name) != current[name]]
+    if "test_hash" in approval:
+        # Only the combined hash: it tells that a field changed, not which.
+        return [] if approval["test_hash"] == test_hash(spec) else list(TEST_FIELDS)
     approved_at = approval.get("at")
-    if "test_hash" in approval or not isinstance(approved_at, str):
+    if not isinstance(approved_at, str):
         return []
     baseline = _baseline_fields(str(spec.path), approved_at)
     if baseline is None:
