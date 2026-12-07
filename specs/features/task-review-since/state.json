@@ -99,6 +99,36 @@
       "output_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 3.547s\n\nOK\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b2682e163f32411b8f16c47a87f24f6259c482de",
+      "dirty": true,
+      "duration_s": 3.837,
+      "started_at": "2026-12-07T13:33:48Z",
+      "output_tail": ".........F...\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC02_offset_build_start_read (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC02_offset_build_start_read)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1185, in test_TASK_REVIEW_SINCE_AC02_offset_build_start_read\n    self.assertNotIn(\"1.1\", message)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: '1.1' unexpectedly found in 'no task review for task 1.1, 4.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`'\n\n----------------------------------------------------------------------\nRan 13 tests in 3.744s\n\nFAILED (failures=1)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b2682e163f32411b8f16c47a87f24f6259c482de",
+      "dirty": false,
+      "duration_s": 3.996,
+      "started_at": "2026-12-07T13:33:53Z",
+      "output_tail": ".............\n----------------------------------------------------------------------\nRan 13 tests in 3.924s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
