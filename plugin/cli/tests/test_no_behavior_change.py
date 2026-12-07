@@ -272,3 +272,18 @@ class SkillStepsAC05Test(SkillsAC05Test):
                     if "--force" in line:
                         self.assertIn("Never", line, line)
                 self.assertNotIn("forced fixes", text)
+
+
+class CommitFirstAC05Test(SkillsAC05Test):
+    """NO-BEHAVIOR-CHANGE-AC05: the fix is committed before its green run counts."""
+
+    def test_NO_BEHAVIOR_CHANGE_AC05_commit_before_green(self) -> None:
+        for name, text in self.texts().items():
+            if "review" in name:
+                continue
+            with self.subTest(skill=name):
+                flat = " ".join(text.split())
+                move = flat.index(f"--by specone {FLAG} --note")
+                step = flat[max(0, move - 700) : move]
+                self.assertIn("commit", step)
+                self.assertLess(step.rindex("commit"), step.rindex("green"))
