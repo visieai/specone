@@ -100,7 +100,7 @@ class HookAC01Test(unittest.TestCase):
             "python3 -X utf8 -m specone approve A --by me",
             "python3 -W ignore -m specone findings accept A F1 --by me",
             "python3 -W a -W b -W c -W d -m specone approve A --by me",
-            "python3 " + "-I " * 20 + "-m specone approve A --by me",
+            "python3 " + "-I " * 20 + "-mspecone approve A --by me",
         ]
         for command in commands:
             with self.subTest(command=command):
@@ -130,12 +130,12 @@ class HookAC01Test(unittest.TestCase):
             "'" + "specone " * 7990,  # an unclosed quote: the raw check runs
         )
         for filler in fillers:
-            command = filler + "; specone approve A --by me"
+            command = filler + "\nspecone approve A --by me"
             with self.subTest(filler=filler[:12]):
                 self.assertLess(len(command), 64_000)
                 started = time.monotonic()
                 refused = denied(bash(command))[0]
-                self.assertLess(time.monotonic() - started, 1.5)
+                self.assertLess(time.monotonic() - started, 1)
                 self.assertTrue(refused)
 
     def test_HUMAN_ONLY_AC01_subagent_payload_refused(self) -> None:
