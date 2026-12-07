@@ -58,6 +58,17 @@ class CloseCase(GuardHelpers):
         self.assertEqual(code, 0, payload)
         return payload
 
+    def edit_finding(self, root: Path, **changes: Any) -> None:
+        path = root / spec_rel(SPEC, "review.sarif")
+        sarif = json.loads(path.read_text("utf-8"))
+        props = sarif["runs"][0]["results"][0]["properties"]
+        for key, value in changes.items():
+            if value is None:
+                props.pop(key, None)
+            else:
+                props[key] = value
+        path.write_text(json.dumps(sarif), encoding="utf-8")
+
     def status(self, payload: dict[str, Any], finding_id: str = "F1") -> dict[str, Any]:
         return next(f for f in payload["findings"] if f["id"] == finding_id)
 
@@ -178,17 +189,6 @@ class ResetAC05Test(CloseCase):
 class OlderAC06Test(CloseCase):
     """FINDINGS-CLOSE-AC06: findings recorded before this change."""
 
-    def edit_finding(self, root: Path, **changes: Any) -> None:
-        path = root / spec_rel(SPEC, "review.sarif")
-        sarif = json.loads(path.read_text("utf-8"))
-        props = sarif["runs"][0]["results"][0]["properties"]
-        for key, value in changes.items():
-            if value is None:
-                props.pop(key, None)
-            else:
-                props[key] = value
-        path.write_text(json.dumps(sarif), encoding="utf-8")
-
     def test_FINDINGS_CLOSE_AC06_older_unchanged_stays_open(self) -> None:
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.repo()
@@ -257,7 +257,7 @@ class ReviewFixesTest(CloseCase):
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.repo()
             self.add(root, [finding()])
-            OlderAC06Test.edit_finding(self, root, baseline={"file_sha256": 5})  # type: ignore[arg-type]
+            self.edit_finding(root, baseline={"file_sha256": 5})
             (root / "src/a.py").write_text("x = 3\n", encoding="utf-8")
             payload = self.add(root, [])
             self.assertEqual(self.status(payload)["status"], "open")
@@ -276,9 +276,34 @@ class ReviewFixesTest(CloseCase):
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.repo()
             self.add(root, [finding()])
-            OlderAC06Test.edit_finding(self, root, file="../outside.py")  # type: ignore[arg-type]
+            self.edit_finding(root, file="../outside.py")
             payload = self.add(root, [])
             self.assertEqual(self.status(payload)["status"], "open")
+            self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
+
+    def test_FINDINGS_CLOSE_AC06_older_outside_path_stays_open(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            (root.parent / "outside.py").write_text("z = 1\n", encoding="utf-8")
+            self.add(root, [finding()])
+            self.edit_finding(
+                root, baseline=None, file="../outside.py", first_seen="2099-01-01T00:00:00Z"
+            )
+            payload = self.add(root, [])
+            self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
+
+    def test_FINDINGS_CLOSE_AC06_older_unreadable_git_state_stays_open(self) -> None:
+        from specone.workflow import DIRTY_UNKNOWN
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            item = finding(ac=AC1)
+            del item["file"], item["line"]
+            self.add(root, [item])
+            self.edit_finding(root, baseline=None, first_seen="2099-01-01T00:00:00Z")
+            with mock.patch("specone.context.uncommitted_files", return_value=[DIRTY_UNKNOWN]):
+                payload = self.add(root, [])
+            self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
 
     def test_FINDINGS_CLOSE_AC04_task_and_accept_and_sarif_null(self) -> None:
         with mock.patch.dict(os.environ, git_env(), clear=True):
@@ -328,11 +353,11 @@ class ReviewFixesTest(CloseCase):
             item = finding(ac=AC1)
             del item["file"], item["line"]
             self.add(root, [item])
-            OlderAC06Test.edit_finding(self, root, baseline=None, first_seen="2099-01-01T00:00:00Z")  # type: ignore[arg-type]
+            self.edit_finding(root, baseline=None, first_seen="2099-01-01T00:00:00Z")
             payload = self.add(root, [])
             self.assertEqual(self.status(payload)["status"], "open")
         plain = self.project(config=CONFIG, extra={"src/a.py": "x = 1\n"})
         self.add(plain, [finding()])
-        OlderAC06Test.edit_finding(self, plain, baseline=None)  # type: ignore[arg-type]
+        self.edit_finding(plain, baseline=None)
         payload = self.add(plain, [])
         self.assertEqual(self.status(payload)["status"], "fixed")
