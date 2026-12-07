@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40; gate G3 done), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
+**Current release: v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40; gate G3 done), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,

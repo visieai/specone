@@ -19,7 +19,7 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 ## The Claude Code commands are missing or old after an update
 
 Claude Code loads a plugin when it starts, so restart Claude Code after any
-update. A tag install (such as `#v0.10.0`) does not move on `claude plugin
+update. A tag install (such as `#v0.11.0`) does not move on `claude plugin
 update`: reinstall with the new tag
 ([install.md](install.md#claude-code-plugin)), then restart. The commands
 are named `/specone:<name>` (with a colon); see "`/specone:fix`,

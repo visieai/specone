@@ -9,6 +9,11 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-07
+
+Proof integrity, part 2 (D0051 item 3): the test commands and the project
+config can no longer change unseen after approval or review.
+
 ### Changed (may need a step when you upgrade)
 
 - **The approval covers the spec's test commands.** Changing a spec's
