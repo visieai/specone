@@ -190,10 +190,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `specone testrun <ID> --phase green --json` with no `--cmd` (the
      configured test; a green run counts only with the red run's command or
      the configured test), then `specone state set <ID> <next> --by specone
-     --force --note "verify fix <check>, no behavior change" --json`.
-     `<next>` is `reviewing` in the full lane and `verifying` in the quick
-     lane (the CLI allows no other move out of `implementing`). `<check>` is
-     one word: `lint` or `typecheck`. Use `--force` only here.
+     --no-behavior-change --note "verify fix <check>, no behavior change"
+     --json`. `<next>` is `reviewing` in the full lane and `verifying` in the
+     quick lane (the CLI allows no other move out of `implementing`).
+     `<check>` is one word: `lint` or `typecheck`. Never use `--force`.
    - If that green run fails, the fix changed behavior: go the
      behavior-fix way.
 6. **Again.** When the spec is back in `verifying`, run this step again from
