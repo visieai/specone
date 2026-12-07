@@ -842,6 +842,11 @@ def register(subparsers: Subparsers) -> None:
         metavar="N",
         help="only plan task N: its commits (subject scope `(<ID>)`, trailer `Task: N`)",
     )
+    scope.add_argument(
+        "--full",
+        action="store_true",
+        help="the whole branch since it left main, without secret files (verify's spec sync)",
+    )
     parser.set_defaults(run=run)
 
 
@@ -891,9 +896,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return _result(spec, load_findings(spec), counts=False)
     if action == "scope":
         task = _task_arg(args.task)
+        if args.full and (task is not None or args.base is not None):
+            other = "--task" if task is not None else "--base"
+            raise UsageError(f"--full and {other} cannot be used together")  # FULL-DIFF-AC03
         if task is not None and args.base is not None:
             raise UsageError("--task and --base cannot be used together")
-        return _scope(project, find_spec(project, args.id), args.base, task)
+        return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
     if not args.by.strip():
         raise UsageError("--by must not be empty")
     if action == "accept":
@@ -1591,7 +1599,14 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
-def _scope(project: Project, spec: Spec, option: str | None, task: str | None = None) -> Result:
+def _scope(
+    project: Project,
+    spec: Spec,
+    option: str | None,
+    task: str | None = None,
+    *,
+    full: bool = False,
+) -> Result:
     """Decides what a review covers and writes the diff file (SKILL-REVIEW-AC01).
 
     Args:
@@ -1617,7 +1632,26 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
     sarif_rel = _sarif_rel(spec)
     spec_changed = last is None or last.get("spec_sha256") != spec_sha256(spec)
     end = head
-    if task is None:
+    if full:
+        # FULL-DIFF-AC01: the merge base on the spec's branch, else the first
+        # matched red run; never the last review.
+        base, base_from = _base(project, spec, None, None)
+        if base is None:
+            raise SpeconeError(
+                "no base for a full diff: no merge base with main or master and no matched red run"
+            )
+        specs = relative(project.specs_dir, root)
+        own = relative(spec.path.parent, root).rstrip("/") + "/"
+        changed = [  # FULL-DIFF-AC02: the spec's folder and .specone/ (but config) left out
+            p
+            for p in changed_files(project, base, include_config=True) or []
+            if not p.startswith(own)
+            and (p == CONFIG_FILE or not p.startswith(".specone/"))
+            and not not_proof_file(p, specs)
+        ]
+        reuse_ok = False
+        name = f"{spec_id}.full.review.diff"
+    elif task is None:
         base, base_from = _base(project, spec, option, last)
         changed = [
             p for p in changed_files(project, base, include_config=True) or [] if p != sarif_rel
