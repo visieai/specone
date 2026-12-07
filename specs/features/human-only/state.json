@@ -132,6 +132,51 @@
       "output_tail": ".FF..........................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='-/python -/p')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 130, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1.5)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2.1197499169502407 not less than 1.5\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='python -X py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 130, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1.5)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.8425308750011027 not less than 1.5\n\n----------------------------------------------------------------------\nRan 28 tests in 12.187s\n\nFAILED (failures=2)\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "45c7d03b0e670267211bcde7fde4d91dbeaabf30",
+      "dirty": false,
+      "duration_s": 8.539,
+      "started_at": "2026-12-07T13:02:18Z",
+      "output_tail": "............................\n----------------------------------------------------------------------\nRan 28 tests in 8.439s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "6611cb4993c1e512cd5efdb7f5d10256dd15af2d",
+      "dirty": true,
+      "duration_s": 9.021,
+      "started_at": "2026-12-07T13:03:57Z",
+      "output_tail": "............................\n----------------------------------------------------------------------\nRan 28 tests in 8.869s\n\nOK\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6bc5351a828501322f32b889539f3f93d4d5e28e",
+      "dirty": true,
+      "duration_s": 13.364,
+      "started_at": "2026-12-07T13:04:47Z",
+      "output_tail": ".F..F.......................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler=\"'specone spe\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 138, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4.5737258329754695 not less than 1\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_review_bypasses_refused (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_review_bypasses_refused) (command='python3 -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -mspecone approve A --by me')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 107, in test_HUMAN_ONLY_AC01_review_bypasses_refused\n    self.assertTrue(denied(bash(command))[0], command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : python3 -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -mspecone approve A --by me\n\n----------------------------------------------------------------------\nRan 28 tests in 13.236s\n\nFAILED (failures=2)\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -215,10 +260,28 @@
       "note": "review fix F23 (security)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:02:35Z",
+      "by": "specone",
+      "note": "review fix F23 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T13:03:42Z",
+      "by": "specone",
+      "note": "review fixes: python flag scan, raw regex",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "16ec184297900d81967a4b0951afb1e75ba0457c",
-    "at": "2026-12-07T13:01:08Z"
+    "commit": "45c7d03b0e670267211bcde7fde4d91dbeaabf30",
+    "at": "2026-12-07T13:03:42Z"
   }
 }

@@ -120,12 +120,28 @@ PROOF_FILES = ("state.json", "review.sarif")
 OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
-RAW_HUMAN_ONLY = re.compile(r"\bspecone\b[^\n]*?(\b(approve|waive|accept)\b|--force(?![\w-]))")
+SPECONE_WORD = re.compile(r"\bspecone\b")
+RAW_KEYWORD = re.compile(r"\b(approve|waive|accept)\b|--force(?![\w-])")
+
+
+def _raw_human_only(part: str) -> str | None:
+    """The human-only word after `specone` on a line that cannot be split.
+
+    Each line is searched once from its first `specone`, so the check stays
+    linear (security review, CWE-407).
+    """
+    for line in part.split("\n"):
+        first = SPECONE_WORD.search(line)
+        found = RAW_KEYWORD.search(line, first.end()) if first else None
+        if found:
+            return found.group(0)
+    return None
+
+
 # sed and perl in-place flags (`-i`, `-i.bak`, `-pi`, `--in-place`), not `-MList` or `-Ilib`.
 IN_PLACE = re.compile(r"^-[nrsEplae0]*i|^--in-place")
 # Written redirects bash accepts that would split at `|` or `&`: `>|`, `>&file`, `&>`.
 CLOBBER = re.compile(r">\||>&(?![0-9-])|&>")
-PYTHON_VALUE_FLAGS = ("-X", "-W", "-Q")
 # A longer command is not parsed (the work would pass the hook's timeout): it is
 # refused when it names the CLI or a proof file (security review, CWE-407).
 MAX_COMMAND = 64_000
@@ -224,26 +240,17 @@ def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
 
 
 def _cli_starts(words: list[str]) -> list[int]:
-    """The indexes where the specone CLI's own words start (HUMAN-ONLY-AC01)."""
+    """The indexes where the specone CLI's own words start (HUMAN-ONLY-AC01).
+
+    The CLI is a word named `specone` (a path to it, or the module name in
+    `python -m specone`) or python's joined `-mspecone`. One pass, so the hook
+    stays linear in the command's length.
+    """
     starts: list[int] = []
     for index, word in enumerate(words):
         name = word.replace("\\", "/").rsplit("/", 1)[-1]
-        if name == "specone":
+        if name == "specone" or word == "-mspecone":
             starts.append(index + 1)
-        elif name.startswith("python"):
-            value = False
-            # python takes few flags before -m: scan a bounded window (linear time)
-            for offset, flag in enumerate(words[index + 1 : index + 9], index + 1):
-                if value:
-                    value = False
-                    continue
-                if flag == "-mspecone":
-                    starts.append(offset + 1)
-                elif flag == "-m" and words[offset + 1 : offset + 2] == ["specone"]:
-                    starts.append(offset + 2)
-                if not flag.startswith("-") or flag.startswith("-m"):
-                    break
-                value = flag in PYTHON_VALUE_FLAGS
     return starts
 
 
@@ -287,9 +294,9 @@ def human_only(command: str) -> str | None:
     for part in _parts(command):
         segments = _segments(part)
         if segments is None:
-            match = RAW_HUMAN_ONLY.search(part)
-            if match:
-                return match.group(1)
+            raw = _raw_human_only(part)
+            if raw:
+                return raw
             continue
         for words, _writes in segments:
             found = _human_only_words(words)
