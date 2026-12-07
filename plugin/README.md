@@ -33,7 +33,8 @@ plugin/
     reviewer-security.md          # review lens (SKILL-REVIEW, SKILL-SECURE)
     knowledge-curator.md          # read-only knowledge drafting (SKILL-INIT, SKILL-DONE)
   hooks/
-    hooks.json                    # PostToolUse Write|Edit: adopt Superpowers plans (HOST-SUPERPOWERS)
+    hooks.json                    # PreToolUse: `specone guard` refuses secret files (SECRET-GUARD);
+                                  # PostToolUse Write|Edit: adopt Superpowers plans (HOST-SUPERPOWERS)
     superpowers-plan.sh           # POSIX wrapper: runs `specone superpowers hook`, always exits 0
   templates/                      # spec, design, change note, decision, AGENTS.md, knowledge starters
   integrations/speckit/           # Spec Kit extension (HOST-SPECKIT), installed with `specify`
@@ -55,17 +56,7 @@ skill ends with one next step from `specone next --json` (D0023) and has a
 
 ## Install
 
-In Claude Code (2.1.275 or later):
-
-```text
-/plugin install specone --marketplace visieai/specone#v0.10.0
-```
-
-Older Claude Code versions: `/plugin marketplace add visieai/specone#v0.10.0`, then
-`/plugin install specone@specone`. Then run `/specone:spec <idea>`; the
-first run sets the project up. More ways (uv, pipx, a team submodule):
-the [README](../README.md#quick-start) and
-docs/install.md.
+See docs/install.md.
 
 ## Validate
 

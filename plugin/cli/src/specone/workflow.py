@@ -815,7 +815,11 @@ def _red_green_guard(move: Move) -> list[Refusal]:
             if command in red_commands or command in configured:
                 return []
             green_other = True
-    message = "record a failing red run, then a passing green run, since entering implementing"
+    spec_id = move.spec.id
+    message = (
+        f"record a failing red run (`specone testrun {spec_id} --phase red`), then a passing "
+        f"green run (`specone testrun {spec_id} --phase green`), since entering implementing"
+    )
     if red_other:
         message += f"; the red run must use the configured test command {_named(configured)}"
     if green_other:
@@ -878,7 +882,7 @@ def _done_guard(move: Move) -> list[Refusal]:
     elif dirty == [DIRTY_OTHER_TREE]:
         message = (
             "the uncommitted state is unknown: git resolves another work tree than the"
-            " project (e.g. GIT_DIR or GIT_WORK_TREE set); unset them and retry"
+            " project (for example GIT_DIR or GIT_WORK_TREE is set); unset them and retry"
         )
         refusals.append(Refusal("done_uncommitted", message, True))
     elif dirty:
@@ -999,7 +1003,9 @@ def register(subparsers: Subparsers) -> None:
     testrun = add_command(subparsers, "testrun", "run the tests and record the result")
     testrun.add_argument("id", metavar="ID", help="spec ID or folder name")
     testrun.add_argument("--phase", required=True, choices=PHASES, help="red, green or verify")
-    testrun.add_argument("--cmd", default=None, help="command to run instead of [[apps]].test")
+    testrun.add_argument(
+        "--cmd", default=None, help="command to run instead of the spec's `test` or [[apps]].test"
+    )
     testrun.add_argument(
         "--timeout",
         type=_timeout,
@@ -1067,7 +1073,7 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     path = folder / "spec.md"
     folder.mkdir(parents=True)
     try:
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
         create_state(project, spec_id, by=owner)
     except BaseException:
         with contextlib.suppress(OSError):
@@ -1367,12 +1373,26 @@ def _lane_result(data: dict[str, Any], code: int, text: str, size_lines: list[st
 
 
 def _kill_group(proc: subprocess.Popen[bytes]) -> None:
-    """Kills a process and, on POSIX, its whole process group.
+    """Kills a process and its children.
+
+    POSIX kills the process group; Windows kills the process tree with
+    `taskkill /T`, since killing `cmd.exe` alone would leave the test command
+    running (CLI-WINDOWS-AC03).
 
     Args:
         proc: The process started by `_execute`.
     """
     if sys.platform == "win32":
+        taskkill = Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "System32" / "taskkill.exe"
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            subprocess.run(  # noqa: S603 - fixed absolute program and arguments
+                [str(taskkill), "/F", "/T", "/PID", str(proc.pid)],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=30,
+                check=False,
+            )
         proc.kill()
     else:
         with contextlib.suppress(OSError):
@@ -1519,8 +1539,8 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
         notes.append(
             f"the test command could not run (exit {record['exit_code']}: command not found, "
             f"not executable or a missing folder): `{command}`; this is not a failing test. "
-            "Install the "
-            "runner, set `test` under [[apps]] in .specone/config.toml, or pass --cmd"
+            "Install the runner, set `test` in the spec's front matter or under [[apps]] "
+            "in .specone/config.toml, or pass --cmd"
         )
     elif record.get("collection_error") and phase == "red":
         notes.append(
@@ -1531,8 +1551,8 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
         notes.append("the tests passed on the current code; a red run must fail first")
     if state["state"] != "implementing":
         notes.append(
-            f"not counted for red before green: the spec is in {state['state']}; "
-            "only runs since entering implementing count"
+            f"not counted for red-then-green: the spec is in {state['state']}; "
+            "only runs after it enters implementing count"
         )
         return notes
     start = 0

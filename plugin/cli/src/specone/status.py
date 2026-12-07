@@ -118,7 +118,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.status/1` result (always exit 0).
     """
     rows = status_rows(project)
-    table = [("ID", "STATUS", "STATE", "LANE", "TESTED", "WAITING FOR")]
+    table = [("ID", "SPEC STATUS", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [
         (
             r["id"],

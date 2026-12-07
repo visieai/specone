@@ -117,8 +117,12 @@ def _build() -> tuple[argparse.ArgumentParser, Subparsers]:
         parents=[global_flags()],
     )
     parser.add_argument("--version", action="version", version=f"specone {__version__}")
-    # Subparsers inherit _Parser, so their usage errors also raise UsageError.
-    subparsers = cast(Subparsers, parser.add_subparsers(dest="command", metavar="<command>"))
+    # Subparsers are plain _Parser (not _TopParser), so their usage errors also
+    # raise UsageError and their help lists their own positional arguments.
+    subparsers = cast(
+        Subparsers,
+        parser.add_subparsers(dest="command", metavar="<command>", parser_class=_Parser),
+    )
     for register in COMMANDS if COMMANDS is not None else _commands():
         register(subparsers)
     return parser, subparsers

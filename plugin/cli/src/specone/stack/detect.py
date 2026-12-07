@@ -304,7 +304,8 @@ def detect(root: Path, refs: Sequence[AppRef] | None = None, only: str | None = 
         known = [a.name for a in apps]
         apps = [a for a in apps if a.name == only]
         if not apps:
-            raise UsageError(f"unknown app: {only} (known: {', '.join(known) or 'none'})")
+            names = ", ".join(known) or "none"
+            raise UsageError(f"unknown app: {only}; known apps: {names}")
     stacks = tuple(detect_app(root, ref, files) for ref in apps)
     warnings: list[StackWarning] = []
     if not stacks:

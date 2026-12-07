@@ -711,7 +711,7 @@ def register(subparsers: Subparsers) -> None:
     parser = add_command(
         subparsers,
         "audit",
-        "check dependencies against OSV and write the security report",
+        "check dependency versions against OSV; with --sarif, write the security report",
         needs_config=False,
     )
     parser.add_argument(
