@@ -65,6 +65,34 @@ writes the spec and waits for you to approve its ACs. After that it plans,
 writes tests that fail first, writes the code, reviews, verifies, updates
 the project's knowledge notes and finishes.
 
+<details>
+<summary>What a run looks like (shortened)</summary>
+
+```text
+> /specone:spec Users can reset their password by email
+
+specone: Should a reset link expire? Suggested: after 30 minutes
+> yes, 30 minutes
+
+specone: PWRESET has 3 ACs, full lane:
+  PWRESET-AC01  Request a reset link by email
+  PWRESET-AC02  A link works once, within 30 minutes
+  PWRESET-AC03  An unknown email gets the same answer
+Approve them? Suggested: yes
+> yes
+
+plan done: state planned, next: implement
+implement done: red run (3 tests failed), green run (3 passed)
+review done: no blocker or major
+verify done: make check passed at commit 4f2a9c1
+done: PWRESET done; change note and PR text written
+```
+
+Your part is the answer and the approval. The CLI records each run in the
+spec's `state.json`, so the evidence stays in the repository.
+
+</details>
+
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
   `uv tool install "git+https://github.com/visieai/specone.git@v0.11.0#subdirectory=plugin/cli"`,

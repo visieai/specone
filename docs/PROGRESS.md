@@ -15,7 +15,7 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); first-run example in the README (project review D6); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
+- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
   accepted: missing UI test runner found early, UI ACs as checkable
   behaviour, clear JS load errors); (3) the proof work of 1.0 gate G1 (D0051: A5, A1, A4, A7, A8, B1, A11).
   SKILL-TICKET and VERIFY-CHECK were self-build proofs; the 1.0 real-feature
@@ -42,7 +42,7 @@ decision).
   clean tree. Next: A5, A1, A4, A7, A8, B1,
   A11, each its own spec with owner AC approval.
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
-  v0.10.0 (install the tag, or `dist` for the newest); `docs/contract.md`
+  v0.11.0 (install the tag, or `dist` for the newest); `docs/contract.md`
   lists the stable parts (all documented parts since D0054). No extra branch.
 - **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-plan.md`
   (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario

@@ -32,6 +32,8 @@ config can no longer change unseen after approval or review.
 
 - The four stages follow D0050: review and its fixes are part of Ship, not
   Build.
+- The README shows a short sample run: the question, the approval prompt
+  and the evidence recorded at done.
 
 ## [0.10.0] - 2026-12-07
 
