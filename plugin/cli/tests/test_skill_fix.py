@@ -27,7 +27,7 @@ from typing import Any
 
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import ac_ids, json_out, portable_skill_text
-from tests.support import POSIX_ONLY, run_cli
+from tests.support import POSIX_ONLY, PY, WINDOWS, run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
 
@@ -223,7 +223,10 @@ class SeededCase(unittest.TestCase):
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         setup: dict[str, Any] = {"init": True, "seeds": seeds, "states": states or []}
         if test_command:
-            setup["commands"] = [SETUP_COMMAND.replace("python3", sys.executable)]
+            command = SETUP_COMMAND.replace("python3", sys.executable)
+            if WINDOWS:  # cmd.exe cannot run the launcher script itself
+                command = command.replace("{cli}", f"{PY} {{cli}}", 1)
+            setup["commands"] = [command]
         root, skipped = runner().setup_project({"fixture": fixture, "setup": setup}, tmp)
         self.assertEqual(skipped, [])
         for item in states or []:
