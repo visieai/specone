@@ -1613,7 +1613,7 @@ LOAD_ERROR_RE = re.compile(
     r'unittest[\\/]loader\.py", line \d+, in loadTestsFromNames?\b'
     r"|^\s*at (?:wrapSafe|compileSourceTextModule) \(node:internal/"
     # A SyntaxError right after a Vitest file-level header (FRONTEND-READY-AC04).
-    r"|^\s*FAIL\s+(\S+)\s+\[\s*\1\s*\]\s*\n\s*SyntaxError\b",
+    r"|^[ \t]*FAIL[ \t]+(\S+)[ \t]+\[[ \t]*\1[ \t]*\][ \t]*\r?\n[ \t]*SyntaxError\b",
     re.MULTILINE,
 )
 
@@ -1666,7 +1666,7 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
             "Install the runner, set `test` in the spec's front matter or under [[apps]] "
             "in .specone/config.toml, or pass --cmd"
         )
-    elif record.get("collection_error") and phase == "red":
+    elif record.get("collection_error"):  # any phase (FRONTEND-READY-AC04)
         notes.append(
             "the tests did not run: a collection or import error, not a failing test; "
             "fix the test file or its imports, then run red again"

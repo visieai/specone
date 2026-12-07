@@ -8,7 +8,7 @@ None.
 
 AC01: `stack/detect.py` gets `ui_runner_missing(root, ref, files,
 dependencies)`: for a `frontend-web` app with Node, it looks for a runner
-package in the app's dependencies (any group) or in the workspace root
+package in the app's dependencies or devDependencies, or in the workspace root
 `package.json`, and for a runner command in the app's `test` script. When
 none is found, `detect_app` adds the `ui_test_runner_missing` warning after
 `no_test_command`. The warning code joins `WarningCode`, the stack schema

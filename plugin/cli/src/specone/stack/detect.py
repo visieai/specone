@@ -249,9 +249,9 @@ def _package(root: Path, rel: str, files: frozenset[str]) -> dict[str, Any]:
 
 
 def _runner_names(data: dict[str, Any]) -> set[str]:
-    """The dependency names of a package.json, every group."""
+    """The names in a package.json's dependencies and devDependencies."""
     names: set[str] = set()
-    for group in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
+    for group in ("dependencies", "devDependencies"):
         value = data.get(group)
         if isinstance(value, dict):
             names.update(str(k) for k in value)
@@ -263,11 +263,14 @@ def ui_runner_missing(
 ) -> str | None:
     """Returns the app's `package.json` path when it has no UI test runner (AC01).
 
-    A runner package in any dependency group of the app or the workspace root,
-    or a runner command in the app's `test` script, counts.
+    A runner package in the dependencies or devDependencies of the app or the
+    workspace root, or a runner command in the app's `test` script, counts.
     """
     rel = "package.json" if ref.path == "." else f"{ref.path}/package.json"
-    if any(d.ecosystem == "node" and d.name in UI_RUNNERS for d in dependencies):
+    if any(
+        d.ecosystem == "node" and d.group in ("main", "dev") and d.name in UI_RUNNERS
+        for d in dependencies
+    ):
         return None
     app = _package(root, rel, files)
     if _runner_names(app) & UI_RUNNERS:
