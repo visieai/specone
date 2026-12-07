@@ -1,10 +1,11 @@
 # specone CLI
 
-`specone` is the command-line half of [specone](https://github.com/visieai/specone):
-feature-spec driven development for AI coding agents. It creates and checks
+`specone` is the command-line half of [specone](https://github.com/visieai/specone),
+which turns a plain idea into tested, reviewed code with your AI coding
+agent. The CLI, not the AI, checks that every acceptance criterion has a
+test that failed first and passes now. It creates and checks
 specs, tracks each spec's state, and places the specone skills where your AI
-tool reads them. It needs Python 3.11 or newer and nothing else (no runtime
-dependencies).
+tool reads them. It needs Python 3.11 or newer and git; no Python packages.
 
 ## Install
 
@@ -21,8 +22,9 @@ pipx install "git+https://github.com/visieai/specone.git@v0.10.0#subdirectory=pl
 ```
 
 `@v0.10.0` pins the release (the latest stable release); `@dist` always
-gets the newest release ([which to use](../../docs/contract.md#which-version-to-install-d0053)).
-To upgrade a pinned install, run the install line again with the new tag and `--force`. To uninstall:
+gets the newest release ([which to use](../../docs/contract.md#which-version-to-install)).
+To upgrade a pinned install, run the install line again with the new tag
+and `--force`, then run `specone init` once in each project. To uninstall:
 `uv tool uninstall specone` (or `pipx uninstall specone`).
 
 ## Use
@@ -33,7 +35,7 @@ call this CLI. For another AI tool, set the project up once:
 ```sh
 specone --version
 cd your-project
-specone init --tools codex       # or cursor, gemini, copilot, claude, ...
+specone init --tools codex   # or cursor, copilot, gemini, ... (see the main README)
 ```
 
 The commands you use yourself:

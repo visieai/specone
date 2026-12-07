@@ -491,7 +491,10 @@ class ScopeAC01Test(ReviewCase):
         code, payload = self.scope()
         self.assertEqual(code, 1, payload)
         self.assertEqual(payload["schema"], "specone.error/1")
-        self.assertIn("review needs a git repository", payload["error"])
+        self.assertIn(
+            "specone findings scope needs a git repository; run `git init` first",
+            payload["error"],
+        )
 
     def test_SKILL_REVIEW_AC01_add_stores_last_review(self) -> None:
         # SKILL-REVIEW-AC01: `findings add` stores the commit and spec hash of the
@@ -710,7 +713,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "before any reviewer starts",
             "Never compute the base, the changed files or the diff with git yourself",
             "`specone findings scope <ID> --base <ref> --json`",
-            "review needs a git repository",
+            "needs a git repository",
             "`reuse` is true",
             '"nothing changed since the last review; reusing its result"',
             "Run no reviewer",

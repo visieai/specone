@@ -5,7 +5,7 @@ name: specone-review
 description: Spec-aware review of pull requests against specone acceptance criteria.
 inputs:
   api-key:
-    description: "LLM provider API key. Empty: only the checks that need no LLM run (ACTION-IO-AC07)."
+    description: "LLM provider API key. Empty: only the checks that need no LLM run."
     required: false
     default: ""
   llm-provider:
@@ -17,7 +17,7 @@ inputs:
     required: false
     default: ""
   llm-model:
-    description: "Model name. No default; required in mode `publish`, and in mode `both` when `api-key` is set."
+    description: "Model ID. No default; required in mode `publish`, and in mode `both` when `api-key` is set."
     required: false
   github-token:
     description: "Token for reviews and the findings store."
@@ -32,7 +32,7 @@ inputs:
     required: false
     default: ""
   min-severity:
-    description: "Lowest severity that is posted: `blocker`, `major`, `minor` or `nit`."
+    description: "Lowest severity posted inline: `blocker`, `major`, `minor` or `nit`."
     required: false
     default: major
   max-comments:
@@ -52,7 +52,7 @@ inputs:
     required: false
     default: "true"
   correctness:
-    description: "Run the `correctness` lens: `true` or `false`."
+    description: "Also look for likely bugs (one extra LLM call per spec): `true` or `false`."
     required: false
     default: "false"
   state-ref:
@@ -89,7 +89,7 @@ outputs:
     description: "Touched ACs that no test mentions, one per line."
     value: ${{ steps.review.outputs.acs-untested }}
   cost-usd:
-    description: "LLM cost of this run, in US dollars."
+    description: "LLM cost of this run, in US dollars; `0` when no LLM call was made, `unknown` when the model has no known price."
     value: ${{ steps.review.outputs.cost-usd }}
   reused:
     description: "`true` when an earlier review of the same inputs was reused."

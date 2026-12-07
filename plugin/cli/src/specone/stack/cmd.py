@@ -54,7 +54,9 @@ def register(subparsers: Subparsers) -> None:
         help="with --app: set the app's confirmed test command in .specone/config.toml",
     )
     detect_parser.add_argument(
-        "--replace", action="store_true", help="with --test-command: replace an existing test"
+        "--replace",
+        action="store_true",
+        help="with --test-command: replace an existing test command",
     )
     detect_parser.set_defaults(run=run, needs_config=False)
 
@@ -264,7 +266,8 @@ def set_test_command(
             match = _NAME_RE.match(lines[i])
             if match:
                 known.append(str(_toml_value(match.group(1))))
-    raise SpeconeError(f"unknown app: {app}; known: {', '.join(known) or 'none'}")
+    known_text = ", ".join(known) or "none"
+    raise SpeconeError(f"unknown app: {app}; known apps: {known_text}")
 
 
 def _toml_value(raw: str) -> str | None:

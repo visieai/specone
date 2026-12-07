@@ -72,6 +72,9 @@
     },
     "source": {
       "type": "string"
+    },
+    "ticket": {
+      "type": "string"
     }
   },
   "required": [

@@ -632,7 +632,8 @@ def _major_guard(move: Move) -> list[Refusal]:
             "open_majors",
             f"open major findings: {', '.join(ids)}; fix them and run the review again, or "
             f"close one with `specone findings accept {move.spec.id} {ids[0]} --by <name>` "
-            "(the owner's choice) or `findings waive`",
+            f"(the owner's choice) or `specone findings waive {move.spec.id} {ids[0]} "
+            "--by <name> --reason <text>`",
             True,
         )
     ]
@@ -686,7 +687,8 @@ def _task_review_guard(move: Move) -> list[Refusal]:
     if missing:
         parts.append(
             f"no task review for task {', '.join(missing)}; run `specone findings scope "
-            f"{move.spec.id} --task <n>` and record the reviewer with `findings add --task <n>`"
+            f"{move.spec.id} --task <n>` and record the reviewer with "
+            f"`specone findings add {move.spec.id} --lens <lens> --task <n>`"
         )
     if open_ids:
         parts.append(f"open task-review findings: {', '.join(open_ids)}; fix them first")
@@ -765,7 +767,7 @@ def register(subparsers: Subparsers) -> None:
     add.add_argument(
         "--task",
         metavar="N",
-        help="a per-task review of plan task N: keeps the last review record",
+        help="review of plan task N only; the last full review stays as it is",
     )
     waive = actions.add_parser("waive", parents=[global_flags()], help="waive a finding")
     waive.add_argument("id", metavar="ID", help="spec ID or folder name")
@@ -775,10 +777,12 @@ def register(subparsers: Subparsers) -> None:
     accept = actions.add_parser(
         "accept",
         parents=[global_flags()],
-        help="record findings the user chose not to fix (never a blocker)",
+        help="record findings the user chose not to fix (blockers cannot be accepted)",
     )
     accept.add_argument("id", metavar="ID", help="spec ID or folder name")
-    accept.add_argument("findings", nargs="+", metavar="finding", help="finding IDs, e.g. F2")
+    accept.add_argument(
+        "findings", nargs="+", metavar="finding", help="finding IDs, for example F2"
+    )
     accept.add_argument("--by", required=True, help="who accepts them")
     scope = actions.add_parser(
         "scope",
@@ -1356,7 +1360,7 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
 
     root = project.root
     if secrets.git(root, "rev-parse", "--is-inside-work-tree") is None:
-        raise SpeconeError("review needs a git repository")
+        raise SpeconeError("specone findings scope needs a git repository; run `git init` first")
     spec_id = cast(str, spec.id)
     head = _git_text(root, "rev-parse", "--verify", "-q", "HEAD")
     last = load_last_review(spec)

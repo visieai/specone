@@ -644,7 +644,11 @@ def register(subparsers: Subparsers) -> None:
     Args:
         subparsers: The top-level subparsers object.
     """
-    parser = add_command(subparsers, "validate", "check spec format")
+    parser = add_command(
+        subparsers,
+        "validate",
+        "check specs, plans and knowledge sources; with --require-tests, also AC tests",
+    )
     parser.add_argument("ids", nargs="*", metavar="ID", help="spec IDs or folder names")
     parser.add_argument(
         "--require-tests",

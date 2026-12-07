@@ -7,8 +7,8 @@ feature an AC ID (`specone adopt`), then `specone validate --require-tests` and
 `specone trace` list every scenario that no test names. A gap is reported,
 never a stop; CI enforces it (see "CI" below).
 
-Spec (HOST-SPECKIT) and design: `specs/features/host-speckit/` in the specone
-repository. Needs Spec Kit 1.4.5 or newer.
+Needs Spec Kit 1.4.5 or newer. Spec and design:
+`specs/features/host-speckit/` in the specone repository.
 
 ## Install
 
@@ -17,7 +17,7 @@ then the extension:
 
 ```sh
 git submodule add -b dist https://github.com/visieai/specone.git tools/specone
-tools/specone/specone init --tools claude
+tools/specone/specone init --tools codex   # your AI tool; leave out claude when you use the Claude Code plugin
 specify extension add --dev tools/specone/plugin/integrations/speckit
 ```
 
@@ -25,8 +25,7 @@ specify extension add --dev tools/specone/plugin/integrations/speckit
 calls, so teammates and CI only need `git clone --recursive`. When it finds
 `.specify/`, `specone init` warns `speckit_found` and names `specone adopt`.
 The extension needs specone as the submodule `tools/specone`: the install
-command and the "not set up" fix use that path, and teammates and CI get
-the launcher with `git clone --recursive`. With only the Claude Code
+command and the "not set up" fix use that path. With only the Claude Code
 plugin, the launcher points at your local plugin copy and is kept out of
 git, so add the submodule before you install the extension.
 
@@ -66,9 +65,10 @@ Commit `.specone/adopted.json` and the generated specs. In CI, run:
 .specone/bin/specone validate --require-tests
 ```
 
-`specone adopt --check` fails when the source changed since the last adopt (a
-stale adoption), even when lines only moved, because adopt records line
-numbers; it writes nothing. Run `specone adopt` and commit the result.
+`specone adopt --check` writes nothing. It fails when the source changed
+since the last adopt (a stale adoption). Adopt records line numbers, so it
+also fails when lines only moved. Then run `specone adopt` and commit the
+result.
 
 ## Windows
 

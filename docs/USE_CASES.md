@@ -5,13 +5,9 @@ probably not specone's job (see "Not for" at the end). Each use case names
 the person, the trigger, the commands, what they get, and how they know it
 worked.
 
-> **Built today (v0.10.0):** the CLI commands and the user commands
-> `/specone:spec`, `/specone:fix`, `/specone:status`, `/specone:help`,
-> `/specone:security` and `/specone:init` (plan B of 2026-12-02).
-> **Phase 2:** a single `specone verify` command (spec CLI-VERIFY,
-> owner decision 2026-12-01). Until it exists, "verify is green" means:
-> `specone validate --require-tests` passes, `specone testrun <id> --phase
-> verify` passes, and no review blocker is open.
+> **What "verify is green" means:** `specone validate --require-tests`
+> passes, `specone testrun <ID> --phase verify` passes, and no review
+> blocker is open.
 
 ## 1. Set up an AI agent with real facts about my project
 
@@ -21,8 +17,8 @@ worked.
   the project up. `/specone:init` sets it up again or changes settings.
 - **Get:** each app detected with its kind (backend API, frontend web,
   docs), exact runtime and library versions with the file each came from,
-  test/lint/typecheck commands (or one `check` command), and short knowledge notes drafted from the
-  real code with sources. Nothing invented.
+  test/lint/typecheck commands (or one `check` command), and short
+  knowledge notes drafted from the real code with sources. Nothing invented.
 - **Done when:** you confirm the stack in one step, and agents stop using
   APIs that do not exist in your versions.
 - **Example:** pilot backend → `backend-api`, Python 3.14 (Dockerfile),
@@ -41,10 +37,10 @@ worked.
   a passing test that was seen failing first, the app's `check` (or lint
   and types) passes on committed code, no open blockers.
 
-## 3. Prove my existing spec workflow's output (proof layer)
+## 3. Check my existing spec workflow's output
 
-- **Who:** teams already using Spec Kit, OpenSpec, BMAD, Superpowers or
-  Spec Kitty.
+- **Who:** teams already using Spec Kit or Superpowers (`specone adopt`
+  reads only these two).
 - **When:** after the AI says "done".
 - **Do:** `.specone/bin/specone adopt`, then `.specone/bin/specone validate
   --require-tests <ID>` (or the integration runs it for you:
@@ -54,16 +50,16 @@ worked.
 - **Get:** a checked-by-code answer to "is every acceptance criterion really
   tested, did the tests fail before the code, does the code match the
   spec, and is anything blocking?"
-- **Done when:** the verify report is green, or it lists exactly which AC is
-  untested or which blocker is open.
+- **Done when:** `specone validate --require-tests` passes, or it lists
+  exactly which AC is untested or which blocker is open.
 
 ## 4. Fix a bug so it stays fixed
 
 - **Who:** a developer with a bug report.
 - **When:** "Password reset link still works after it was used."
 - **Do:** `/specone:fix <problem>`
-- **Get:** the right behavior written as an AC, a test that reproduces the
-  bug (fails first), the fix, and a regression test that guards it forever.
+- **Get:** the right behavior written as an AC, one test that reproduces
+  the bug (it fails first and then guards against the bug), and the fix.
 - **Done when:** the reproducing test passed after the fix and was recorded
   failing before it.
 
@@ -82,9 +78,9 @@ worked.
 
 - **Who:** a team lead.
 - **When:** every pull request.
-- **Do:** add `specone validate --require-tests` to CI; with Spec Kit or
-  Superpowers, run `specone adopt --check` first so a source change that was
-  never adopted fails the check (`specone verify` joins in Phase 2).
+- **Do:** add `specone validate --require-tests --from-state implementing`
+  to CI; with Spec Kit or Superpowers, run `specone adopt --check` first so
+  a source change that was never adopted fails the check.
 - **Get:** a failing check when a spec is malformed, an AC has no test, a
   test cites an AC that does not exist, approved ACs changed without
   re-approval, or adopted Spec Kit or Superpowers files changed without
@@ -95,5 +91,5 @@ worked.
 
 - Big multi-team planning with personas and sprints (use BMAD).
 - Splitting work into parallel worktrees (use Spec Kitty).
-- Replacing your spec tool: specone works alongside it (D0031).
+- Replacing your spec tool: specone works alongside it.
 - Deploying, merging or pushing: specone never does these.

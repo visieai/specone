@@ -1156,9 +1156,7 @@ def register(subparsers: Subparsers) -> None:
     parser = add_command(subparsers, "context", "everything a skill needs about one spec")
     parser.add_argument("id", metavar="ID", help="spec ID")
     parser.add_argument("--task", help="task number in design.md, for example 1.3")
-    parser.add_argument(
-        "--role", choices=["review"], help="only what a reviewer needs (CLI-CONTEXT-AC08)"
-    )
+    parser.add_argument("--role", choices=["review"], help="only what a reviewer needs")
     parser.set_defaults(run=run_context)
 
     parser = add_command(subparsers, "next", "suggest the next step", needs_config=False)
@@ -1195,7 +1193,7 @@ def _unknown_app_warnings(project: Project, spec: Spec, names: list[str]) -> lis
             "file": spec.rel_path,
             "message": (
                 f"app {name!r} is not in [[apps]] of .specone/config.toml "
-                f"(known: {', '.join(known) or 'none'}), so its knowledge and commands "
+                f"(known apps: {', '.join(known) or 'none'}), so its knowledge and commands "
                 "are not loaded; fix `app:` in the spec or add the app"
             ),
         }
