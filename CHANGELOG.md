@@ -9,6 +9,11 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-07
+
+Proof integrity, part 3 (D0051 item 2): an empty review can no longer close
+open findings.
+
 ### Changed (may need a step when you upgrade)
 
 - **An empty review no longer closes findings.** A finding the review does
