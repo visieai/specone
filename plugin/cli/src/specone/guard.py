@@ -48,6 +48,17 @@ SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST)
 ORDINARY_SAMPLES = ("readme.md", "main.py", "notes.txt", "src", ".gitignore")
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 UNQUOTE = str.maketrans("", "", "'\"")
+# Literal pieces of the secret patterns (`.env`, `id_rsa`, `.pem`, ...) and
+# the glob characters: a word without any of them names no secret file.
+CANDIDATE = re.compile(
+    "|".join(
+        sorted(
+            {re.escape(piece) for pattern in DENYLIST for piece in pattern.split("*") if piece}
+            | {r"[*?\[]"}
+        )
+    ),
+    re.IGNORECASE,
+)
 
 
 def secret_name(value: str) -> str | None:
@@ -87,7 +98,9 @@ def shell_words(command: str) -> list[str]:
         # path separator (`/`).
         plain = spaced.translate(UNQUOTE)
         both = plain.replace("\\", "").split() + plain.replace("\\", "/").split()
-        return [w for w in dict.fromkeys(both) if not SHELL_SPLIT.fullmatch(w)]
+        # Only a word with a literal piece of a secret pattern, or a glob
+        # character, can name a secret file (SECRET-GUARD-AC03: stays fast).
+        return [w for w in dict.fromkeys(both) if CANDIDATE.search(w)]
     try:
         words = shlex.split(spaced, posix=True)
     except ValueError:  # unbalanced quotes: a plain split is good enough here
