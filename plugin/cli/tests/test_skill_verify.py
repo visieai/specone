@@ -16,10 +16,8 @@ from __future__ import annotations
 
 import json
 import re
-import shlex
 import shutil
 import subprocess
-import sys
 import tempfile
 import tomllib
 import unittest
@@ -28,7 +26,7 @@ from typing import Any
 
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
-from tests.support import make_project
+from tests.support import POSIX_ONLY, PY, make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
 
@@ -47,7 +45,6 @@ NODE = shutil.which("node")
 SPEC = "DEMO"
 AC1, AC2 = ac_ids(SPEC, 2)
 TODO = "TODO-IMPORTANT"
-PY = shlex.quote(sys.executable)
 PASS = f'{PY} -c "raise SystemExit(0)"'
 FAIL = f"{PY} -c \"import sys; print('lint: x is never used'); sys.exit(3)\""
 SUPPORTED_SETUP = {"init", "seeds", "states", "commands"}
@@ -331,6 +328,7 @@ class CliAC01Test(VerifyCase):
         )
         self.assertIn("never used", runs[1]["output_tail"])
 
+    @POSIX_ONLY
     def test_SKILL_VERIFY_AC01_command_that_cannot_start_is_a_failure(self) -> None:
         # SKILL-VERIFY-AC01: a command that cannot start is recorded with exit 127
         # and the shell's reason in the output tail.
@@ -991,7 +989,9 @@ class SeedNodeTest(unittest.TestCase):
             timeout=120,
             check=False,
         )
-        self.assertRegex(proc.stdout + proc.stderr, r"src/todos/important\.js:\d+: .*never used")
+        self.assertRegex(
+            proc.stdout + proc.stderr, r"src[\\/]todos[\\/]important\.js:\d+: .*never used"
+        )
 
     def test_SKILL_VERIFY_AC02_drift_and_partial_pass_every_check(self) -> None:
         # SKILL-VERIFY-AC02: -drift passes every check and auto-archives;

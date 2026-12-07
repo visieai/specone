@@ -17,7 +17,6 @@ import io
 import json
 import os
 import re
-import shutil
 import stat
 import sys
 import tempfile
@@ -30,6 +29,7 @@ from unittest import mock
 from specone import __version__
 from tests.git_support import REPO, commit_all, copy_specone, git, git_env, path_env
 from tests.git_support import run as run_cmd
+from tests.support import POSIX_ONLY, rmtree_force
 
 DIST_SCRIPT = REPO / "scripts" / "dist.py"
 FIRST_COMMIT_HINT = 'git add -A && git commit -m "chore: first commit"'
@@ -219,6 +219,7 @@ class DistIntegrationsTest(unittest.TestCase):
 class DistWithoutCommitTest(DistTestCase):
     """INSTALL-ANY-TOOL-AC04: `make dist` before the first commit."""
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC04_dist_refused_without_commit(self) -> None:
         # INSTALL-ANY-TOOL-AC04: exit 1 with the exact commit command; build/dist/
         # holds the slim tree; no dist ref; git status unchanged.
@@ -254,6 +255,7 @@ class DistWithoutCommitTest(DistTestCase):
 class DistWithCommitTest(DistTestCase):
     """INSTALL-ANY-TOOL-AC04: the `dist` branch from `HEAD`."""
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC04_dist_branch_from_head_names_source(self) -> None:
         # INSTALL-ANY-TOOL-AC04: the dist tree is exactly the filtered HEAD tree with
         # modes kept, and the message names the source commit.
@@ -392,7 +394,7 @@ class DistWithCommitTest(DistTestCase):
         code, out = run_cmd([str(clone / ".specone/bin/specone"), "--version"], tmp, env)
         self.assertEqual(code, 0, out)
         self.assertIn(f"specone {__version__}", out)
-        shutil.rmtree(clone)
+        rmtree_force(clone)
 
 
 def run_dist_args(*argv: str) -> tuple[int, str]:
@@ -716,10 +718,12 @@ class ReleaseWorkflowTest(unittest.TestCase):
             r"(?m)^on:\n  push:\n    branches: \[main\]\n  pull_request:\n"
             r"    branches: \[main\]$",
         )
-        for job in ("check", "mass"):
+        for job in ("check", "mass", "os-tests"):
             with self.subTest(job=job):
                 self.assertRegex(text, rf"(?m)^  {job}:$")
-        self.assertNotIn("windows-latest", text)
+        # D0052 ends the D0041 Windows waiver: the os-tests job runs the test
+        # suites on macOS and Windows (not a required check until green).
+        self.assertIn("os: [macos-latest, windows-latest]", text)
 
     def test_INSTALL_ANY_TOOL_AC04_dependabot_watches_github_actions_only(self) -> None:
         text = (REPO / ".github" / "dependabot.yml").read_text(encoding="utf-8")

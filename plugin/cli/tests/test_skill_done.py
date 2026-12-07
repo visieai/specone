@@ -16,7 +16,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-import shlex
 import shutil
 import sys
 import tempfile
@@ -28,7 +27,7 @@ from typing import Any
 
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
-from tests.support import make_project
+from tests.support import POSIX_ONLY, PY, make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
 
@@ -181,7 +180,7 @@ class DoneCase(unittest.TestCase):
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         # CLI-WORKFLOW-AC03 (D0051 A6): done needs a configured test command;
         # the app `test` matches the verify run recorded below.
-        command = f"{shlex.quote(sys.executable)} -c pass"
+        command = f"{PY} -c pass"
         files = {
             ".specone/config.toml": (
                 f'[[apps]]\nname = "proj"\npath = "."\ntest = {json.dumps(command)}\n'
@@ -731,6 +730,7 @@ class ScenarioTest(unittest.TestCase):
         self.assertIn(".specone/knowledge/apps/*/stack.md", unchanged)
         self.assertTrue(checks("09-stack-unchanged", "transcript")[0].get("not_match"))
 
+    @POSIX_ONLY
     def test_SKILL_DONE_AC04_waiver_scenario_setup_runs(self) -> None:
         # SKILL-DONE-AC04: the runner's setup of 06 records a waived finding with
         # its reason, and of 07 an open blocker, both in `verifying`.

@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from tests.flow_support import portable_skill_text
+from tests.support import script_argv
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 
 CLI_DIR = Path(__file__).resolve().parents[1]
@@ -185,7 +186,7 @@ def specone(cwd: Path, *args: str) -> tuple[int, str, str]:
     drop = {"SPECONE_CLI", "CLAUDE_PLUGIN_ROOT", "PYTHONPATH"}
     env = {k: v for k, v in os.environ.items() if k not in drop}
     proc = subprocess.run(
-        [str(LAUNCHER), *args],
+        script_argv([str(LAUNCHER), *args]),
         cwd=cwd,
         env=env,
         capture_output=True,

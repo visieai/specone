@@ -110,12 +110,18 @@ Teammates need the same path and the same `-c` option when they clone.
 
 ## Windows
 
-Before init, run `py -3 tools\specone\plugin\cli\bin\specone init --tools codex`
-(or use `python` instead of `py -3`). `.specone/bin/specone` is an `sh`
-script, so after init use `.specone\bin\specone.cmd` for project commands.
-With uv or pipx, the `specone` command works as on any other system.
+specone runs on Windows, and CI tests every change on Windows and macOS as
+well as Linux.
 
-Windows is not tested in CI yet (waived for 0.x in D0041); macOS and Windows CI jobs are planned (D0052). Report problems as issues.
+- **uv or pipx:** the `specone` command works as on any other system.
+- **Claude Code plugin:** its launcher and hooks are shell scripts; they run
+  with Git Bash (Git for Windows), which Claude Code on Windows needs anyway.
+- **Team submodule:** for the first `init`, run
+  `py -3 tools\specone\plugin\cli\bin\specone init --tools codex` (or
+  `python` instead of `py -3`). After that, use `.specone\bin\specone.cmd`
+  for project commands: `.specone/bin/specone` is a shell script.
+- **Test commands** run in `cmd.exe`, so write them as you would type them
+  there (for example `python -m pytest`).
 
 A clone without symlink support (git `core.symlinks=false`, the Windows
 default) turns each linked `specone-*` skill folder into a small text

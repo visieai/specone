@@ -111,7 +111,7 @@ from tests.support.eval_llm import INPUT_TOKENS, OUTPUT_TOKENS, OracleLlm
 from tests.support.eval_pr_agent import SAMPLE_ISSUES, FakePrAgentRunner
 from tests.support.eval_specone import DiskSpeconeRunner
 from tests.support.git_repo import GIT_EXE, make_repo
-from tests.support.real_specone import SPECONE_EXE
+from tests.support.real_specone import SPECONE_ARGV
 from tests.support.stub_llm import StubLlm
 from tests.test_action_io import input_env
 
@@ -2098,7 +2098,7 @@ def is_stale(cli: SpeconeCli, tree: Path) -> bool:
 
 class RealSpeconeContractTest(TempCase):
     def test_EVAL_SUITE_AC02_disk_runner_agrees_with_real_specone(self) -> None:
-        real = SpeconeCli([SPECONE_EXE])
+        real = SpeconeCli(SPECONE_ARGV)
         fake = SpeconeCli(["specone"], runner=DiskSpeconeRunner())
         for case in seed.seed_cases():
             with self.subTest(case.id):
@@ -2113,7 +2113,7 @@ class RealSpeconeContractTest(TempCase):
     def test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone(self) -> None:
         # The v1 corpus must be valid specone input: a changed approved AC is
         # `approval_stale` at head and no other case is, and no spec has errors.
-        real = SpeconeCli([SPECONE_EXE])
+        real = SpeconeCli(SPECONE_ARGV)
         for case in corpus.load(ROOT / "evals" / "corpus"):
             with self.subTest(case.id):
                 tree = self.tmp / case.id

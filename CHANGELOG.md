@@ -9,35 +9,11 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
-### Fixed
-
-- `specone <command> --help` lists the command's positional arguments
-  again (for example the spec ID).
-
-### Docs
-
-- The README says what the CLI checks, not that it "proves" an AC: a test
-  names the AC and was seen failing, then passing. Whether the test really
-  checks the AC is judged by the review step and by you.
-- The user docs are consistent with each other and in plain English: one
-  stable-parts table in `docs/contract.md`, the same upgrade steps
-  everywhere, and the optional `ticket` field in the spec format page and
-  schema.
-- Clearer CLI help texts, hints and messages: full commands in hints,
-  dry-run wording in `specone branch`, one "unknown app" message, and a
-  `SPEC STATUS` column in `specone status`.
-- OpenAI Codex and GitHub Copilot are marked **verified**: the whole flow,
-  from idea to done, was run in both. The README defines the two labels,
-  verified and compatible; the other tools stay compatible.
-- **Everything documented is stable (D0054):** the review Action, the Spec
-  Kit and Superpowers integration and the build lanes and review rules join
-  the stable parts; there is no beta level any more. The README Versions
-  section says what is stable in one paragraph.
-
 ## [0.10.0] - 2026-12-07
 
-Proof integrity, part 1 (D0051): five ways a spec could reach done without
-real proof are closed.
+The first stable release. Proof integrity, part 1 (D0051): five ways a spec
+could reach done without real proof are closed. specone now runs on Windows,
+and CI tests every change on Linux, macOS and Windows.
 
 ### Changed (may need a step when you upgrade)
 
@@ -67,21 +43,37 @@ real proof are closed.
   never counts as red, green or verify (CLI-WORKFLOW-AC04).
 - Recording an end-review lens keeps `last_review.task_reviews`
   (CLI-FINDINGS-AC05).
+- **Windows:** specone now works on Windows, and CI tests every change on
+  Windows and macOS. Fixed on Windows: commands that read git's output
+  stopped with an internal error; the project launcher reported success
+  (exit 0) when a command failed; a timed-out test command kept running;
+  `specone map` refused normal files. Text files are stored with LF line
+  endings, so checkouts match on every OS.
+- `specone <command> --help` lists the command's positional arguments
+  again (for example the spec ID).
 
 ### Docs
 
-- README and guide describe `check` and `ticket:`; the AI tools table
-  marks Claude Code as tested and the others as compatible, unverified
-  (D0052).
+- **Everything documented is stable (D0053, D0054):** install the tag, or
+  `#dist` for the newest release. `docs/contract.md` lists the stable parts:
+  the spec format, state and metrics files, findings, CLI JSON, config keys,
+  commands, the review Action, the Spec Kit and Superpowers integration, and
+  the build lanes and review rules.
+- Claude Code, OpenAI Codex and GitHub Copilot are **verified** (the whole
+  flow, from idea to done, was run in each); the other tools are
+  **compatible**.
+- The README says what the CLI checks, not that it "proves" an AC: a test
+  names the AC and was seen failing, then passing. Whether the test really
+  checks the AC is judged by the review step and by you.
+- The user docs are consistent with each other and in plain English; the
+  README and guide describe `check` and `ticket:`; the spec format page and
+  schema list `ticket`; troubleshooting covers `done_uncommitted` and
+  `done_test_missing`.
+- Clearer CLI help texts, hints and messages: full commands in hints,
+  dry-run wording in `specone branch`, one "unknown app" message, and a
+  `SPEC STATUS` column in `specone status`.
 - The full project review, D0051 (proof integrity) and the release plan with
   its gates (D0052).
-- **Stable releases and maturity levels (D0053):** v0.10.0 is the first
-  stable release (install the tag, or `#dist` for the newest).
-  `docs/contract.md` marks each part stable or beta: the core formats, CLI
-  JSON, config keys and user commands are stable.
-- Troubleshooting entries for `done_uncommitted` and `done_test_missing`;
-  verify described with `check`; the older release-path proposal marked
-  superseded by D0052.
 
 ## [0.9.0] - 2026-12-06
 

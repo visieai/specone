@@ -24,7 +24,7 @@ from unittest import mock
 from specone.project import load_project
 from specone.spec import load_specs
 from tests.schema_check import check, load_schema
-from tests.support import make_project, run_cli
+from tests.support import POSIX_ONLY, make_project, run_cli
 
 SPECS = "specs/features"
 
@@ -501,7 +501,7 @@ class ReadOnlyAC04Test(MapCase):
                 self.assertEqual(payload["error"], f"not a file inside the project root: {arg}")
                 self.assertEqual(err, "")
 
-    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    @POSIX_ONLY  # symlinks need privileges on Windows
     def test_CLI_MAP_AC04_symlinked_absolute_prefix_refused(self) -> None:
         """Design risk under AC04: symlinks are not followed, even for absolute paths.
 

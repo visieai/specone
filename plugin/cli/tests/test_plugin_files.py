@@ -26,6 +26,7 @@ from unittest import mock
 from specone import __version__
 from specone.frontmatter import parse_frontmatter
 from specone.secrets import DENYLIST
+from tests.support import POSIX_ONLY, script_argv
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
@@ -201,7 +202,13 @@ def run_with_path(argv: list[str], path: str, cwd: Path) -> subprocess.Completed
     }
     env["PATH"] = path
     return subprocess.run(
-        argv, capture_output=True, text=True, env=env, cwd=cwd, timeout=60, check=False
+        script_argv(argv, cwd),
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=cwd,
+        timeout=60,
+        check=False,
     )
 
 
@@ -271,6 +278,7 @@ class BundledCliAC02Test(unittest.TestCase):
         """
         return Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
 
+    @POSIX_ONLY
     def test_PLUGIN_BASE_AC02_missing_python_names_311_and_link(self) -> None:
         # PLUGIN-BASE-AC02: without python3 on PATH both launchers exit 2, name
         # Python 3.11 and the download link, and write no file.
@@ -298,6 +306,7 @@ class BundledCliAC02Test(unittest.TestCase):
         self.assertIn("Python 3.11 or newer (found 3.10)", message)
         self.assertIn(PYTHON_LINK, message)
 
+    @POSIX_ONLY
     def test_PLUGIN_BASE_AC02_old_python3_falls_back_to_newer_or_installed(self) -> None:
         # PLUGIN-BASE-AC02 (recheck round 1): stock macOS `python3` is 3.9; the plugin
         # CLI then uses `python3.11` (or newer) on PATH, else a `specone` on PATH
@@ -321,6 +330,7 @@ class BundledCliAC02Test(unittest.TestCase):
         proc = run_with_path([str(PLUGIN_BIN), "--version"], f"{old}:{tool}", work)
         self.assertEqual(proc.stdout.strip(), "from-uv-tool", proc.stderr)
 
+    @POSIX_ONLY
     def test_PLUGIN_BASE_AC02_launcher_still_runs_under_python(self) -> None:
         # PLUGIN-BASE-AC02: `python3 bin/specone` (project launcher, mass runner) and
         # the shell form both run the CLI.

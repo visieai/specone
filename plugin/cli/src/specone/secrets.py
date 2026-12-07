@@ -10,9 +10,9 @@ from __future__ import annotations
 import fnmatch
 import os
 import re
-import selectors
 import stat
 import subprocess
+import threading
 import time
 from collections.abc import Iterator
 from pathlib import Path
@@ -49,6 +49,7 @@ IGNORED_DIRS: frozenset[str] = frozenset(
 )
 
 GIT_TIMEOUT_SECONDS = 60
+READER_GRACE_SECONDS = 1.0
 MAX_TEXT_BYTES = 1_000_000
 
 
@@ -237,12 +238,22 @@ def git(root: Path, *args: str) -> bytes | None:
     return result[1]
 
 
+def _drain(fd: int, chunks: list[bytes] | None) -> None:
+    """Reads a raw pipe until it closes, keeping the data when `chunks` is a list."""
+    while data := os.read(fd, 1 << 16):
+        if chunks is not None:
+            chunks.append(data)
+
+
 def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
     """Runs a program and returns its exit code and stdout.
 
     Uses raw pipes read with `os.read` and no `open` call at all (not even
     on `os.devnull`), so the walker provably opens no file. stdin is an
-    empty pipe; stderr is read and dropped.
+    empty pipe; stderr is read and dropped. Each pipe is read in its own
+    thread, which works on every OS: `selectors` cannot wait on pipes on
+    Windows (CLI-WINDOWS-AC01). Both pipes are drained, so large output
+    never blocks the program (CLI-WINDOWS-AC04).
 
     Args:
         argv: The program (an absolute path) and its arguments.
@@ -250,7 +261,8 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
 
     Returns:
         `(exit code, stdout)`, or None when the program cannot start or
-        runs longer than `GIT_TIMEOUT_SECONDS`.
+        runs longer than `GIT_TIMEOUT_SECONDS` (it is then killed and has
+        ended before this returns).
     """
     in_read, in_write = os.pipe()
     out_read, out_write = os.pipe()
@@ -267,28 +279,28 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
     for fd in (in_read, out_write, err_write):
         os.close(fd)
     chunks: list[bytes] = []
-    timed_out = False
+    readers = [
+        threading.Thread(target=_drain, args=(out_read, chunks), daemon=True),
+        threading.Thread(target=_drain, args=(err_read, None), daemon=True),
+    ]
+    for reader in readers:
+        reader.start()
     deadline = time.monotonic() + GIT_TIMEOUT_SECONDS
-    with selectors.DefaultSelector() as selector:
-        selector.register(out_read, selectors.EVENT_READ)
-        selector.register(err_read, selectors.EVENT_READ)
-        while selector.get_map():
-            remaining = deadline - time.monotonic()
-            events = selector.select(remaining) if remaining > 0 else []
-            if not events:
-                process.kill()
-                timed_out = True
-                break
-            for key, _ in events:
-                fd = int(key.fd)
-                data = os.read(fd, 1 << 16)
-                if not data:
-                    selector.unregister(fd)
-                elif fd == out_read:
-                    chunks.append(data)
+    timed_out = False
+    try:
+        code = process.wait(timeout=GIT_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        code = process.wait()
+        timed_out = True
+    for reader in readers:
+        # A process the program started may keep a pipe open after it ends;
+        # wait for the output only until the deadline (plus a short grace).
+        reader.join(max(0.0, deadline - time.monotonic()) + READER_GRACE_SECONDS)
+    if any(reader.is_alive() for reader in readers):
+        return None  # the readers keep their pipe ends; they close at exit
     os.close(out_read)
     os.close(err_read)
-    code = process.wait()
     return None if timed_out else (code, b"".join(chunks))
 
 

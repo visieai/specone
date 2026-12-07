@@ -186,7 +186,7 @@ def write_event(path: Path, repo: Repo, sha: str) -> None:
             "head": {"sha": sha, **side},
         }
     }
-    path.write_text(json.dumps(payload), encoding="utf-8")
+    path.write_text(json.dumps(payload), encoding="utf-8", newline="\n")
 
 
 class SpeconeReview:
@@ -257,7 +257,7 @@ class SpeconeReview:
         folder = Path(tempfile.mkdtemp(prefix="review-", dir=self.workdir))
         head = export(repo, sha, folder / "head")
         for name in ("output", "summary"):
-            (folder / name).write_text("", encoding="utf-8")
+            (folder / name).write_text("", encoding="utf-8", newline="\n")
         (folder / "work").mkdir()
         (folder / "runner").mkdir()
         event_path = folder / "event.json"

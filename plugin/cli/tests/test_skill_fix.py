@@ -27,7 +27,7 @@ from typing import Any
 
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import ac_ids, json_out, portable_skill_text
-from tests.support import run_cli
+from tests.support import POSIX_ONLY, run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
 
@@ -226,6 +226,11 @@ class SeededCase(unittest.TestCase):
             setup["commands"] = [SETUP_COMMAND.replace("python3", sys.executable)]
         root, skipped = runner().setup_project({"fixture": fixture, "setup": setup}, tmp)
         self.assertEqual(skipped, [])
+        for item in states or []:
+            # The setup ignores CLI errors; name them here when a state is missing.
+            _code, got = json_out(["state", "get", item["spec"], "--root", str(root)])
+            _vcode, valid = json_out(["validate", item["spec"], "--root", str(root)])
+            self.assertEqual(got.get("state"), item["state"], valid)
         return Path(root)
 
     def cli(self, root: Path, *argv: str) -> tuple[int, dict[str, Any]]:
@@ -839,6 +844,7 @@ class ScenarioTest(unittest.TestCase):
         self.assertIn("| `pwreset-done` | `PWRESET`: 2 ACs", text)
         self.assertIn("| `two-owners` | `TODO-FILTER`", text)
 
+    @POSIX_ONLY
     def test_SKILL_FIX_AC02_eval_setup_runs(self) -> None:
         # SKILL-FIX-AC02..AC04: the runner's setup brings each python scenario to
         # its state with the unittest command configured.

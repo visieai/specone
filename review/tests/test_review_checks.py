@@ -67,7 +67,7 @@ from tests.support.ac import ac_id
 from tests.support.fake_git import FakeGit
 from tests.support.fake_specone import TreeSpeconeRunner
 from tests.support.fork_case import seed_compare
-from tests.support.real_specone import SPECONE_EXE
+from tests.support.real_specone import SPECONE_ARGV
 from tests.support.replies import ac_reply, bug, bugs_reply, fenced, hunk_label
 from tests.support.spec_project import BASE_SHA, HEAD_SHA, FixtureSpec, commits, payloads
 from tests.support.stub_llm import StubLlm
@@ -1208,7 +1208,7 @@ class SpeconeFindingsContractTest(unittest.TestCase):
                     data.write_text(json.dumps(items), encoding="utf-8")
                     done = subprocess.run(
                         [
-                            *(SPECONE_EXE, "--root", str(root), "findings", "add", "LOGIN"),
+                            *(*SPECONE_ARGV, "--root", str(root), "findings", "add", "LOGIN"),
                             *("--lens", lens, "--input", str(data), "--json"),
                         ],
                         cwd=root,

@@ -31,7 +31,7 @@ from typing import Any
 from specone.state import FORWARD, QUICK_FORWARD, STATES
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
-from tests.support import make_project
+from tests.support import POSIX_ONLY, make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
 
@@ -755,6 +755,7 @@ class ScenarioTest(unittest.TestCase):
         self.assertNotRegex(sample.format(2), never[0]["match"])
         self.assertRegex(sample.format(2), once[0]["match"])
 
+    @POSIX_ONLY
     def test_SKILL_BUILD_AC02_eval_setup_runs(self) -> None:
         # SKILL-BUILD-AC02: the runner's setup brings each start-state scenario
         # to its state; 03 has only task 1.1 checked; 05 seeds a done spec with

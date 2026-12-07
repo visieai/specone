@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone_review import specone_cli
 from specone_review.errors import ReviewError
 from specone_review.gitcmd import Git
 from specone_review.github import (
@@ -477,6 +478,8 @@ class RunnerEnvTest(unittest.TestCase):
         with (
             mock.patch.dict(os.environ, {**SECRETS, **ALLOWED}, clear=True),
             mock.patch("subprocess.run", fake_run),
+            # Program lookup has its own tests (resolve_exe); these check the env.
+            mock.patch.object(specone_cli, "WINDOWS", False),
         ):
             call()
         env: dict[str, str] = fake_run.call_args.kwargs["env"]

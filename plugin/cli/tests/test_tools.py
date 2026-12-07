@@ -30,7 +30,7 @@ from specone.command import UsageError
 from tests.git_support import REPO, commit_all, copy_specone, git, git_env, path_env
 from tests.git_support import run as run_cmd
 from tests.schema_check import check, load_schema
-from tests.support import run_cli
+from tests.support import POSIX_ONLY, run_cli
 
 SKILLS = REPO / "plugin" / "skills"
 PORTABLE = REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "skills"
@@ -233,6 +233,7 @@ class RootLauncherAC01Test(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.assertEqual(out.strip(), f"specone {__version__}")
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC01_root_launcher_ignores_cdpath_and_symlinked_path(
         self,
     ) -> None:
@@ -256,6 +257,7 @@ class RootLauncherAC01Test(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.assertEqual(out.strip(), f"specone {__version__}")
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC01_root_launcher_without_python_exits_2(self) -> None:
         # INSTALL-ANY-TOOL-AC01: no python3 on PATH gives a clear message and exit 2.
         tmp = self.tmp()
@@ -315,6 +317,7 @@ class EndToEndAC01Test(unittest.TestCase):
         commit_all(project, "add specone")
         return tmp, project, env
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC01_submodule_init_clone_recursive(self) -> None:
         # INSTALL-ANY-TOOL-AC01, INSTALL-ANY-TOOL-AC02: after `git clone --recursive`
         # the launcher runs and every specone-* link resolves to a SKILL.md.
@@ -485,6 +488,7 @@ class ParseToolsAC02Test(unittest.TestCase):
 class PlaceSkillsAC02Test(ToolsTestCase):
     """INSTALL-ANY-TOOL-AC02: placing skills with `plan_tools` / `apply_tools`."""
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC02_links_relative_inside_project(self) -> None:
         # INSTALL-ANY-TOOL-AC02: a source inside the project gives relative links.
         tools = tools_module()

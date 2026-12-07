@@ -279,12 +279,12 @@ def write(root: Path, case: Case) -> None:
     labels = {"findings": case.findings, "verdicts": case.verdicts}
     for name, data in (("case.json", meta), ("labels.json", labels)):
         text = json.dumps(data, indent=2, sort_keys=True) + "\n"
-        (folder / name).write_text(text, encoding="utf-8")
+        (folder / name).write_text(text, encoding="utf-8", newline="\n")
     for side, tree in (("base", case.base), ("head", case.head)):
         for rel, text in tree.items():
             path = folder / side / (rel + SUFFIX)
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def all_impl(p: Project, acs: Sequence[Ac] | None = None) -> dict[str, str]:

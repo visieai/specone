@@ -454,13 +454,22 @@ def specone(root: Path, *args: str) -> tuple[int, str]:
     return proc.returncode, proc.stdout + proc.stderr
 
 
+def _quote(word: str) -> str:
+    """Quotes one word for the shell that runs setup commands (cmd.exe on Windows).
+
+    The same rule as `shell_quote` in plugin/cli/tests/support.py: the eval
+    runner is a standalone script that cannot import the CLI test package.
+    """
+    return subprocess.list2cmdline([word]) if sys.platform == "win32" else shlex.quote(word)
+
+
 def expand(text: str, root: Path) -> str:
     """Fills the placeholders `{cli}`, `{today}`, `{eval_tools}`."""
     if "{specone_git_url}" in text:
         text = text.replace("{specone_git_url}", specone_git_url())
     return (
         text.replace(
-            "{cli}", f"{shlex.quote(sys.executable)} {shlex.quote(str(cli_path(root)))}"
+            "{cli}", f"{_quote(sys.executable)} {_quote(str(cli_path(root)))}"
         )
         .replace("{today}", _dt.date.today().isoformat())
         .replace("{eval_tools}", str(REPO / "evals" / "tools"))

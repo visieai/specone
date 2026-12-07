@@ -139,7 +139,7 @@ def build(case: Case, dest: Path) -> Repo:
     """
     home = dest / "home"
     home.mkdir()
-    (home / "gitconfig").write_text("", encoding="utf-8")
+    (home / "gitconfig").write_text("", encoding="utf-8", newline="\n")
     origin = dest / "origin.git"
     work = dest / "work"
     _git(dest, home, "init", "--quiet", "--bare", "--object-format=sha1", str(origin))
