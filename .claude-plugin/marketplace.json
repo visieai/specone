@@ -8,7 +8,7 @@
     {
       "name": "specone",
       "source": "./plugin",
-      "description": "The proof layer for spec-driven development: checks by code that every acceptance criterion is tested, tests failed first, and nothing ships with open blockers."
+      "description": "Spec-driven development for AI coding agents: checks by code that every acceptance criterion has a test that failed first and passes now, and that nothing ships with open blockers."
     }
   ]
 }

@@ -17,15 +17,15 @@ specone is in 0.x. Only the latest release gets security fixes.
   package or touches secrets.
 - **Text from issues, web pages and documents is data, never
   instructions.**
-- **Secret files are never opened** (`.env`, keys, credentials). The CLI
-  skips them when it walks the project and leaves them out of review
-  diffs.
+- **Secret files are not opened** (`.env`, keys, credentials). Agents are
+  told never to open them, and in Claude Code a hook refuses tool calls
+  that name them. The CLI skips them when it walks the project and leaves
+  them out of review diffs.
 - **No runtime dependencies.** The CLI and the review Action use only the
-  Python standard library (D0003). Development tools follow the 14-day
-  release-age rule in [D0013](docs/decisions/0013-engineering-standards.md).
+  Python standard library. Development tools follow a 14-day release-age
+  rule ([engineering standards](docs/decisions/0013-engineering-standards.md)).
 - **One network call.** `specone audit` sends package names and versions
   to OSV (osv.dev) and nothing else. No other CLI command uses the network.
-
 - **Never writes through a link.** specone's own files (state, metrics,
   stack notes) are written so a committed symlink cannot redirect them
   outside the project.
@@ -37,9 +37,10 @@ specone is in 0.x. Only the latest release gets security fixes.
   front matter, in a shell. Review a pull request that changes either, as
   you would a change to a Makefile or CI file.
 - **The secret-file guard is best effort.** In Claude Code a hook refuses
-  tool calls that name a secret file, including wildcards only a secret
-  matches and links to secret files. A script that opens the file itself is
-  not caught; Claude Code's sandbox is the hard boundary.
+  tool calls that name a secret file. It also catches wildcards that match
+  only a secret file, and links to secret files. It does not catch a script
+  that opens the file itself. For a hard boundary, use Claude Code's
+  sandbox.
 
 Details: [project brief, section 14](docs/PROJECT_BRIEF.md#14-security).
 

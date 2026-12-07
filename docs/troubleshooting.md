@@ -5,7 +5,8 @@ Installing is covered in [install.md](install.md).
 
 ## "specone needs Python 3.11 or newer"
 
-specone runs on Python 3.11 or newer and nothing else. Install a current
+specone needs Python 3.11 or newer and git; no Python packages. Install a
+current
 Python from https://www.python.org/downloads/ (or `uv python install
 3.13`), then run the command again. Check with `python3 --version`.
 
@@ -17,10 +18,12 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 
 ## The Claude Code commands are missing or old after an update
 
-Claude Code loads a plugin when it starts. After `claude plugin update
-specone@specone`, restart Claude Code. The commands are named
-`/specone:<name>` (with a colon); see "`/specone:fix`, `specone-fix` or
-`specone fix`?" below.
+Claude Code loads a plugin when it starts, so restart Claude Code after any
+update. A tag install (such as `#v0.10.0`) does not move on `claude plugin
+update`: reinstall with the new tag
+([install.md](install.md#claude-code-plugin)), then restart. The commands
+are named `/specone:<name>` (with a colon); see "`/specone:fix`,
+`specone-fix` or `specone fix`?" below.
 
 ## `specone next` says "specone was upgraded"
 
@@ -46,7 +49,7 @@ hand first and fix the setup; specone never reads secret files for you.
 
 ## `/specone:fix`, `specone-fix` or `specone fix`?
 
-Three doors to the same specone. In Claude Code chat it is `/specone:fix`
+One specone, three ways to call it. In Claude Code chat it is `/specone:fix`
 (Claude Code names plugin commands `/<plugin>:<name>`). In other AI tools
 you ask for the skill `specone-fix`. In a terminal, `specone <command>` is
 the CLI the agent runs for you; there is no `specone fix` there, because a
@@ -55,13 +58,12 @@ fix needs the agent. See [where you type what](../README.md#where-you-type-what)
 ## Done is refused: `done_uncommitted`
 
 Since v0.10.0, a spec reaches done only with every feature file committed,
-and verify runs and reviews made with uncommitted changes do not count
-(CLI-WORKFLOW-AC03). Commit your work, then run verify (and, when the
-refusal names the review, the review step) again on the committed code:
-`/specone:spec <ID>` does both. The spec's own folder and `.specone/` never
-count. If the refusal says the state is unknown, `git status` failed or git
-points at another work tree (for example `GIT_DIR` or `GIT_WORK_TREE` is
-set): fix git, or unset those variables, and retry.
+and verify runs and reviews made with uncommitted changes do not count.
+Commit your work, then run verify (and, when the refusal names the review,
+the review step) again on the committed code: `/specone:spec <ID>` does
+both. The spec's own folder and `.specone/` never count. If the refusal says
+the state is unknown, check that `git status` works in the project and that
+`GIT_DIR` and `GIT_WORK_TREE` are not set. Then retry.
 
 ## Done is refused: `done_test_missing`
 

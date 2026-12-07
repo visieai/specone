@@ -2315,7 +2315,7 @@ class StatusAC06Test(WorkflowCase):
             out.splitlines()[0],
             next(ln for ln in out.splitlines() if ln.startswith(SPEC)),
         )
-        self.assertEqual(header.split()[:3], ["ID", "STATUS", "STATE"])
+        self.assertEqual(header.split()[:4], ["ID", "SPEC", "STATUS", "STATE"])
         self.assertEqual(line.split()[:3], [SPEC, "draft", "approved"])
         code, out, _err = run_cli(["status", "--root", str(root), "--json"])
         self.assertNotIn("STATUS", out)

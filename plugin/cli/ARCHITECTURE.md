@@ -9,11 +9,9 @@ Setup and checks: `make setup`, then `make check` from the repo root
 `bin/specone` (launcher), `pyproject.toml`.
 
 The shared contract for the CLI modules. Designs in
-`specs/features/cli-*/design.md` build on it; change it here first. Step 1.1
-covers CLI-CORE, CLI-PROJECT, CLI-VALIDATE and CLI-TRACE; Step 1.2 adds
-CLI-STATE, CLI-FINDINGS, CLI-APPROVE, CLI-WORKFLOW, CLI-METRICS and
-CLI-CONTEXT; Step 1.3 adds CLI-STACK, CLI-INIT and the QA-MASS runner. Standard library
-only (D0003), Python 3.11+, `mypy --strict`, Google docstrings (D0013).
+`specs/features/cli-*/design.md` build on it; change it here first. The
+module map below names the spec of each module. Standard library only
+(D0003), Python 3.11+, `mypy --strict`, Google docstrings (D0013).
 
 ## Module map
 
@@ -22,7 +20,9 @@ Imports only point down this table. No module imports a module above it.
 | Module | Role | Spec |
 |---|---|---|
 | `cli.py` | Parser, command discovery, dispatch, output, exit codes | CLI-CORE |
+| `guard.py` | `specone guard`: the plugin's PreToolUse hook; refuses a tool call that names a secret file (`deny` decision), lets everything else through, always exit 0. `cli.main` runs it before any project loading | SECRET-GUARD |
 | `init.py` | `specone init`: config, knowledge files, module files (`apps` mode), AGENTS.md, launcher | CLI-INIT |
+| `upgrade.py` | `migrate`: renames the names from before 0.6 (`po_review`, `po_finding`) in spec `state.json` and `metrics.json` files; used by `init` (writes) and `next` (detects) | CLI-INIT |
 | `context.py` | `specone context` (module files by glob overlap in `apps` mode), `specone next`, `specone handoff` | CLI-CONTEXT |
 | `status.py` | `specone status` (rows: waiting for the user first, then by ID; PLUGIN-BASE-AC04) | CLI-WORKFLOW |
 | `metrics.py` | `specone metrics add|record` | CLI-METRICS |
@@ -106,8 +106,9 @@ result can be produced.
 ## cli.py
 
 ```python
-COMMANDS: tuple[Callable[[Subparsers], None], ...] = (
-    validate.register, trace.register)
+COMMANDS: tuple[Callable[[Subparsers], None], ...] | None = None
+    # None: found on first use by _commands() (see Command discovery);
+    # tests may set it to a fixed tuple.
 
 class _Parser(argparse.ArgumentParser):  # error() raises UsageError instead of exiting
 def build_parser() -> argparse.ArgumentParser   # --version, global flags, COMMANDS
@@ -115,8 +116,11 @@ def command_names() -> list[str]                # registered subcommand names, s
 def main(argv: Sequence[str] | None = None) -> int
 ```
 
-`main` flow: `want_json = "--json" in argv` (tokens before `--`), so usage
-errors can print JSON. Parse; `UsageError` gives exit 2. No subcommand:
+`main` flow: argv exactly `["guard"]` is a short-cut: it runs
+`guard.hook_main` with no parser and no project loading, so a broken config
+can never become exit 2 (which Claude Code reads as "block"). Otherwise
+`want_json = "--json" in argv` (tokens before `--`), so usage errors can
+print JSON. Parse; `UsageError` gives exit 2. No subcommand:
 print help, exit 0. `project = load_project(getattr(args, "root", None),
 need_config=args.needs_config)`. `result = args.run(args, project)`.
 Output: with `--json`, `json.dumps(result.payload(), indent=2)` on stdout
@@ -376,7 +380,7 @@ contract) and each spec's design. The shared rules:
   `config_int`, `changed_acs`.
 - **Commands without a config**: `--version`, `init`, `next` (returns
   `init`), `stack detect` (used before `init` and by the mass runner),
-  `audit` and `superpowers hook`.
+  `audit`, `superpowers hook` and `guard` (all `needs_config=False`).
 - **`testrun`**: runs the command in its own process group with an empty
   stdin, keeps only the last 64 KB of output in memory, kills the group at
   the timeout, and refuses an app path outside the project root.

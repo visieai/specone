@@ -107,6 +107,9 @@ The full index of docs is [docs/README.md](docs/README.md).
   uses that section as the release notes.
 - Docs and examples name a release tag (`@v0.10.0`) or the release-only
   `dist` branch, never `main`.
+- In the release commit, update the latest stable release named in
+  `README.md` (Status and Versions) and the release tags in `README.md`,
+  `docs/install.md` and the other docs and examples.
 - One logical change per pull request. CI must be green. The PR
   description has a summary, the ACs with their tests, red/green
   evidence and the review findings.

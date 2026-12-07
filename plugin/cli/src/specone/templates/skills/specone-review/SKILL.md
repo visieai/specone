@@ -84,7 +84,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `state`), then `specone findings scope <ID> --json` before any reviewer
    starts. Never compute the base, the changed files or the diff with git
    yourself.
-   - Exit 1 "review needs a git repository": write nothing, show the
+   - Exit 1 "... needs a git repository ...": write nothing, show the
      message and ask what to do.
    - `base` is `null`: use `main` (or `master` when only that branch
      exists), say so in one line, and run `specone findings scope <ID>

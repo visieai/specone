@@ -5,15 +5,14 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 specone turns a plain idea into tested, reviewed code with your AI coding
-agent. You approve a short spec; the CLI, not the AI, proves that every
+agent. You approve a short spec; the CLI, not the AI, checks that every
 acceptance criterion has a test that failed first and passes now.
 
 **Why:** AI agents write code fast, but nothing checks that the code does
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.10.0, the latest stable release; some parts are
-still beta. See [Versions](#versions).
+**Status:** version 0.10.0, a stable release. See [Versions](#versions).
 
 ## How it works
 
@@ -28,9 +27,10 @@ files and tasks that cover every AC). Small changes skip the plan.
   are frozen; a change needs a new approval.
 - **The agents build how:** each step runs in a fresh agent, and the run
   goes on by itself until it needs your decision.
-- **The CLI proves it:** every AC has a test, each test was seen failing
-  before the code and passing after, and nothing reaches done with an open
-  blocker.
+- **The CLI checks it:** every AC is named by a test, the tests were seen
+  failing before the code and passing after, and nothing reaches done with
+  an open blocker. Whether a test really checks its AC is judged by the
+  review step and by you, not by the CLI.
 - **Secrets stay out:** agents never open `.env`, keys or credentials
   files; in Claude Code a hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
@@ -49,12 +49,12 @@ Then, in your project:
 /specone:spec Users can reset their password by email
 ```
 
-Or just describe what you want in your own words; specone starts by
-itself (use `/specone:spec` to be sure). The first run sets up the project
-and asks at most one question. Then specone asks only what the code cannot answer, writes the
-spec and waits for you to approve its ACs. After that it plans, writes
-tests that fail first, writes the code, reviews, verifies, updates the
-project's knowledge notes and finishes.
+Or just describe what you want in your own words; specone starts by itself
+(use `/specone:spec` to be sure). The first run sets up the project, with at
+most one setup question. Then specone asks only what the code cannot answer,
+writes the spec and waits for you to approve its ACs. After that it plans,
+writes tests that fail first, writes the code, reviews, verifies, updates
+the project's knowledge notes and finishes.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
@@ -62,13 +62,13 @@ project's knowledge notes and finishes.
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
-  tag, and turn on plugin auto-update. The latest stable release is
-  v0.10.0 ([what is stable](docs/contract.md)).
+  tag, and turn on plugin auto-update.
 - **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
   template; `specone validate <ID>` checks it.
-- **Upgrading?** Update the plugin (or reinstall the CLI with the new tag),
-  restart Claude Code, then run `/specone:init` (or `specone init`) once in
-  each project; `specone next` tells you when it is needed.
+- **Upgrading?** Install the new tag
+  ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then run
+  `/specone:init` (or `specone init`) once in each project. `specone next`
+  tells you when it is needed.
 
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read
@@ -76,21 +76,18 @@ the one-page [guide](docs/guide.md).
 
 ## Optional settings
 
-- **One check command:** set `check` for an app in `.specone/config.toml`
-  to the command your CI runs, for example `check = "make check"` under
-  `[[apps]]`. Verify then runs that command, and a spec reaches done only
-  when it passed at the current commit with every feature file committed.
-  Commands run from the app's folder.
-- **Ticket link:** add `ticket: PROJ-123` (an ID or a URL) to a spec's front
-  matter; the done step puts it in the change note and the PR text.
+- **One check command:** set `check = "make check"` (the command your CI
+  runs) for an app in `.specone/config.toml`, and verify runs that.
+- **Ticket link:** add `ticket: PROJ-123` to a spec's front matter, and the
+  done step copies it into the change note and the PR text.
 
-Details: [docs/guide.md](docs/guide.md) and [docs/cli-json.md](docs/cli-json.md).
+Details: [docs/guide.md](docs/guide.md#optional-settings).
 
 ## Commands
 
 ### Where you type what
 
-The same specone, three doors. Each tool names commands its own way, so the
+One specone, three ways to call it. Each tool names commands its own way, so the
 format differs but the word stays the same:
 
 | Where | How you call it | Example |
@@ -123,48 +120,46 @@ scripts, and using specone without an AI tool.
 | Command | What it does |
 |---|---|
 | `specone status` | Show every spec and its next step |
-| `specone next` | Show the one next step |
-| `specone validate` | Check every spec |
-| `specone validate --require-tests` | Also fail when an acceptance criterion has no test (use in CI) |
+| `specone validate --require-tests --from-state implementing` | Check every spec, and fail when a spec in progress has an acceptance criterion without a test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
-| `specone init` | Set up specone in a project without the plugin |
 | `specone approve <ID> --by <name>` | Approve a spec's ACs yourself, for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) |
 
-`specone --help` lists the user commands first; the others are used by the
-skills.
+`specone --help` lists every command. The ones you use most (`init`,
+`status`, `next`, `validate`, `audit`) come first; the skills use the rest.
 
 ## Supported AI tools
 
-Claude Code is tested end to end. The other tools get the same skills and
-rules and are compatible, but their agent flow is not yet verified end to
-end (D0052).
+Every tool gets the same skills and rules. **Verified** means the whole
+flow, from idea to done, was run in that tool (Claude Code also in
+automated evals). **Compatible** means the skills install there, but the
+full flow has not been run there yet.
 
 | Tool | Setup | How to start | Status |
 |---|---|---|---|
-| Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | tested |
-| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | compatible, unverified |
-| Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible, unverified |
-| Gemini CLI, Antigravity | `--tools gemini` or `--tools antigravity` | skill `specone-spec` | compatible, unverified |
-| GitHub Copilot | `--tools copilot` | skill `specone-spec` | compatible, unverified |
-| Windsurf | `--tools windsurf` | skill `specone-spec` | compatible, unverified |
-| Cline | `--tools cline` | skill `specone-spec` | compatible, unverified |
-| OpenCode | `--tools opencode` | skill `specone-spec` | compatible, unverified |
-| Zed | `--tools zed` | skill `specone-spec` | compatible, unverified |
-| Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible, unverified |
+| Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | verified |
+| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | verified |
+| GitHub Copilot | `specone init --tools copilot` | skill `specone-spec` | verified |
+| Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible |
+| Gemini CLI, Antigravity | `specone init --tools gemini` (or `antigravity`) | skill `specone-spec` | compatible |
+| Windsurf | `specone init --tools windsurf` | skill `specone-spec` | compatible |
+| Cline | `specone init --tools cline` | skill `specone-spec` | compatible |
+| OpenCode | `specone init --tools opencode` | skill `specone-spec` | compatible |
+| Zed | `specone init --tools zed` | skill `specone-spec` | compatible |
+| Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible |
 
-Several at once: `specone init --tools codex,cursor`. With the plugin,
-leave `claude` out, or each skill shows twice. Every tool gets the same
-skills and rules. Per-tool details: [docs/install.md](docs/install.md).
+Several at once: `specone init --tools codex,cursor`. With the plugin, leave
+`claude` out, or each skill shows twice. Per-tool details:
+[docs/install.md](docs/install.md).
 
 ## How specone fits with other spec tools
 
 GitHub Spec Kit, Kiro and OpenSpec help you write specs and plans. specone
-does that too, and adds the proof: approved ACs frozen by hash, a test per
-AC seen red then green, and a done guard the agent cannot skip. Already on
+does that too, and adds checks by code: approved ACs frozen by hash, a test
+per AC seen red then green, and a done guard the agent cannot skip. Already on
 Spec Kit or Superpowers? specone works alongside them and checks their
 plans by code: [docs/install.md](docs/install.md).
 
-Its project layout follows theirs: specs live in `specs/features/<id>/`
+Its project layout follows theirs: specs live in `specs/features/<id-lower>/`
 (each spec's `state.json` sits next to its `spec.md`), and project
 settings and knowledge live in `.specone/`. Its spec format is open and
 versioned, but specone-defined, not an industry standard:
@@ -195,12 +190,12 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-specone is at 0.x: each improvement ships as soon as it is ready (D0048).
-A breaking change is listed in the [changelog](CHANGELOG.md) with the step
-to take, usually `specone init`. [What semver covers](docs/contract.md).
-
-The latest stable release is v0.10.0. Which parts are stable and which
-are still beta: [docs/contract.md](docs/contract.md).
+The latest stable release is v0.10.0, and releases follow semantic
+versioning. The spec format, the CLI and its JSON output, the settings, the
+commands, the review Action and the Spec Kit and Superpowers integration are
+stable: none of them breaks without a notice one release ahead
+([the full list](docs/contract.md)). Every change, with the step to take
+when one is needed, is in the [changelog](CHANGELOG.md).
 
 ## Learn more
 

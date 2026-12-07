@@ -4,7 +4,7 @@ The short version is in the [README](../README.md#quick-start). This page
 has the details: each install way, Windows, each AI tool, CI, and Spec Kit
 and Superpowers.
 
-The only thing specone needs is Python 3.11 or newer. Without it, every
+specone needs Python 3.11 or newer and git. Without Python, every
 launcher stops with "specone needs Python 3.11 or newer" and a link to
 https://www.python.org/downloads/.
 
@@ -18,8 +18,8 @@ pipx install "git+https://github.com/visieai/specone.git@v0.10.0#subdirectory=pl
 
 - `@v0.10.0` pins the version: you stay on it until you upgrade.
 - Upgrade: run the install line again with the new tag and `--force`,
-  then run `specone init` once in each project (it updates old records,
-  CLI-INIT-AC07; `specone next` tells you when it is needed). Problems:
+  then run `specone init` once in each project (it updates old records;
+  `specone next` tells you when it is needed). Problems:
   [troubleshooting](troubleshooting.md).
 - Always the newest release: install `@dist` instead of a tag. The `dist`
   branch moves only when a release is published, so
@@ -64,15 +64,16 @@ Then run `/plugin`, open **Marketplaces**, select `specone` and turn on
 auto-update. Claude Code keeps auto-update off for marketplaces other than
 the official ones, and a marketplace cannot turn it on by itself. Without
 auto-update, `claude plugin update specone@specone` updates by hand. A tag
-such as `#v0.10.0` stays on that release. Uninstall: `claude plugin marketplace remove
-specone` (it also removes the plugin).
+such as `#v0.10.0` stays on that release, even after `claude plugin update`.
+Uninstall: `claude plugin marketplace remove specone` (it also removes the
+plugin).
 
 The plugin brings its own copy of the CLI, so it works without the uv or
-pipx install. It uses the newest `python3.11` or later on PATH (stock
-macOS `python3` is 3.9), else a `specone` from the uv install. Skills
-call it as `${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`. With the plugin,
-leave `claude` out of `--tools`, or each skill shows twice. To use the
-CLI in a terminal too, install it with uv or pipx.
+pipx install. It uses the newest `python3.11` or later on PATH (stock macOS
+`python3` is 3.9), else a `specone` on PATH (from a uv or pipx install).
+Skills call it as `${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`. With the plugin,
+leave `claude` out of `--tools`, or each skill shows twice. To use the CLI
+in a terminal too, install it with uv or pipx.
 
 ## Team: git submodule
 
@@ -128,18 +129,20 @@ folders (for example `specone-spec`) where each tool reads them, and
 records the names in `.specone/config.toml`. A later `specone init`
 without `--tools` checks those skills again.
 
-| Tool | `--tools` name | Skills folder | How to start (when lost: `help`) | Support |
-|---|---|---|---|---|
-| Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` |
-| OpenAI Codex | `codex` | `.agents/skills/` | ask for the skill `specone-spec` | skills + `AGENTS.md` |
-| Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` |
-| Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) |
-| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` |
-| Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` |
-| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills |
-| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills |
-| Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` |
-| Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only |
+| Tool | `--tools` name | Skills folder | How to start | Support | Status |
+|---|---|---|---|---|---|
+| Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` | verified |
+| OpenAI Codex | `codex` | `.agents/skills/` | ask for the skill `specone-spec` | skills + `AGENTS.md` | verified |
+| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` | verified |
+| Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
+| Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) | compatible |
+| Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
+| Cline | `cline` | `.cline/skills/` | skill `specone-spec` | skills | compatible |
+| OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills | compatible |
+| Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` | compatible |
+| Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only | compatible |
+
+When lost, ask for the skill `specone-help`.
 
 Good to know:
 
@@ -197,7 +200,7 @@ For a spec-aware review of each pull request, see the free
 
 ## Spec Kit and Superpowers
 
-specone can prove the output of these tools without changing their files.
+specone can check the output of these tools without changing their files.
 
 - `specone adopt` gives Spec Kit acceptance scenarios and Superpowers plan
   tasks stable IDs in `.specone/adopted.json` (commit it). Then

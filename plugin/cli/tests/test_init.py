@@ -908,7 +908,7 @@ class NeverOverwriteTests(InitTestCase):
             self.assertIn("launcher_absolute", out)
             exclude = "':(exclude).specone/bin/specone'"
             self.assertIn(f"git add .specone {exclude} AGENTS.md\n", steps + "\n")
-            self.assertIn("Claude Code plugin: /specone:init", steps)
+            self.assertIn("/specone:init with the Claude Code plugin", steps)
             code, out, _err = run_cli(["--root", str(root), "init", "--tools", "codex,cursor"])
             self.assertEqual(code, 0, out)
             steps = out[out.index("next:") :]

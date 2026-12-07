@@ -127,7 +127,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if git(root, *argv) is None:
             raise SpeconeError(
                 f"git could not switch to {name}; commit or stash the conflicting changes, "
-                "then run `specone branch` again"
+                f"then run `specone branch {spec_id}` again"
             )
     data = {
         "id": spec_id,
@@ -137,13 +137,23 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "spec_paths": spec_paths,
         "user_paths": user_paths,
     }
-    verb = {
-        "stay": "already on",
-        "create": "created",
-        "switch": "switched to",
-        "reset": "restarted",
-    }
-    text = f"{spec_id}: {verb[action]} {name}" + (" (dry run)" if args.dry_run else "")
+    if args.dry_run:
+        verb = {
+            "stay": "would stay on {}",
+            "create": "would create {}",
+            "switch": "would switch to {}",
+            "reset": "would recreate {} from the current commit",
+        }
+        came = "your uncommitted changes would come along: "
+    else:
+        verb = {
+            "stay": "already on {}",
+            "create": "created {}",
+            "switch": "switched to {}",
+            "reset": "recreated {} from the current commit",
+        }
+        came = "your uncommitted changes came along: "
+    text = f"{spec_id}: " + verb[action].format(name)
     if user_paths:
-        text += "\nyour uncommitted changes came along: " + ", ".join(user_paths)
+        text += "\n" + came + ", ".join(user_paths)
     return Result(SCHEMA, data, 0, text)

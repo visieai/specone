@@ -20,7 +20,7 @@ product owner.
 
 **Status (2026-12-07):** Steps 1.1 to 1.8 are done; v0.1.0, v0.2.0 (per-spec files in the spec folder, D0045) v0.3.0 (agents follow conventions.md; spec-reviewer rename, D0046) v0.4.0 (secret files enforced in Claude Code; portable command names; security fixes stay in scope) v0.5.0 (faster specone: leaner specs, a model per agent, smaller reviewer context, one quick-lane reviewer; D0047) v0.6.0 (`po_review` renamed `spec_review` with a one-time `specone init` update; contract and troubleshooting pages; D0048) v0.7.0 (security and standards review fixes; validation report) v0.8.0 (feat/ and fix/ branches with `specone branch`; smaller spec skill; contract tests; leaner evals) v0.9.0 (optional ticket reference; one `check` command for verify and done; D0050) and v0.10.0 (proof integrity part 1: clean tree and test command required for done, D0051; the first stable release, D0053) are released
 (the paid eval re-run was skipped for v0.1.0, D0043). Next is the release plan and its gates
-(`docs/proposals/2026-12-06-release-plan.md`, D0052); stable releases and maturity levels are in D0053. The table keeps each step as it was
+(`docs/proposals/2026-12-06-release-plan.md`, D0052); stable releases are in D0053, and D0054 makes every documented part stable. The table keeps each step as it was
 planned: commands it names that were later removed or renamed
 (`/specone:validate`, `/specone:build`, `/specone:secure`) are history;
 the current user commands are in
