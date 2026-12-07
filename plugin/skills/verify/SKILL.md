@@ -169,7 +169,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    after the last move into `approved` and after the latest verify question
    recorded with `specone metrics add ... --step verify` (the user's last
    decision). Spec sync questions are not rounds, and other moves (review,
-   forced fixes) do not reset the count.
+   fixes with no behavior change) do not reset the count.
 3. **Move:** `specone state set <ID> implementing --by specone --note "verify
    failed: <check>[, <check>]" --json` (rework; `<check>` is `check`,
    `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed
@@ -186,14 +186,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - A fix that changes behavior (a failing test, a wrong result): first a
      test that fails without the fix, then the fix; red and green runs are
      recorded as usual, and the implement step makes its normal move.
-   - A fix that changes no behavior (lint, typecheck): change the code, run
+   - A fix that changes no behavior (lint, typecheck): change the code and
+     commit it (a green run with uncommitted files does not count), run
      `specone testrun <ID> --phase green --json` with no `--cmd` (the
      configured test; a green run counts only with the red run's command or
      the configured test), then `specone state set <ID> <next> --by specone
-     --force --note "verify fix <check>, no behavior change" --json`.
-     `<next>` is `reviewing` in the full lane and `verifying` in the quick
-     lane (the CLI allows no other move out of `implementing`). `<check>` is
-     one word: `lint` or `typecheck`. Use `--force` only here.
+     --no-behavior-change --note "verify fix <check>, no behavior change"
+     --json`. `<next>` is `reviewing` in the full lane and `verifying` in the
+     quick lane (the CLI allows no other move out of `implementing`).
+     `<check>` is one word: `lint` or `typecheck`. Never use `--force`.
    - If that green run fails, the fix changed behavior: go the
      behavior-fix way.
 6. **Again.** When the spec is back in `verifying`, run this step again from

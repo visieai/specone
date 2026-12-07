@@ -780,6 +780,59 @@ def _plan_guard(move: Move) -> list[Refusal]:
     return []
 
 
+def implementing_start(state: StateData) -> int:
+    """Returns the history index right after the spec last entered implementing.
+
+    A return from `blocked` does not count as entering it again.
+
+    Args:
+        state: The spec's state data.
+
+    Returns:
+        The index; runs with `move_index` at or above it belong to this round.
+    """
+    start = 0
+    for index, item in enumerate(state.get("history", [])):
+        if (
+            isinstance(item, dict)
+            and item.get("to") == "implementing"
+            and item.get("from") != "blocked"
+        ):
+            start = index + 1
+    return start
+
+
+def green_since_implementing(project: Project, spec: Spec, state: StateData) -> bool:
+    """Tells whether the last green run since implementing began passed (NO-BEHAVIOR-CHANGE-AC03).
+
+    Only green runs of the configured test command count, and only runs
+    recorded with every feature file committed; with no configured test
+    command, none counts (a `--cmd true` run proves nothing).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        True when the last such green run matched (passed).
+    """
+    configured = configured_tests(project, spec)
+    if not configured:
+        return False
+    start = implementing_start(state)
+    last: dict[str, Any] | None = None
+    for item in state.get("runs", []):
+        if not isinstance(item, dict) or item.get("phase") != "green":
+            continue
+        index = item.get("move_index")
+        if not isinstance(index, int) or index < start or item.get("dirty") is True:
+            continue
+        if item.get("command") in configured:
+            last = item
+    return last is not None and bool(last.get("matched"))
+
+
 def _red_green_guard(move: Move) -> list[Refusal]:
     """Refuses leaving implementing without red then green runs (AC05).
 
@@ -794,10 +847,7 @@ def _red_green_guard(move: Move) -> list[Refusal]:
     """
     if move.frm != "implementing" or move.to not in ("reviewing", "verifying"):
         return []
-    start = 0
-    for index, item in enumerate(move.state.get("history", [])):
-        if item.get("to") == "implementing" and item.get("from") != "blocked":
-            start = index + 1
+    start = implementing_start(move.state)
     configured = configured_tests(move.project, move.spec)
     red_commands: set[str] = set()
     green_other = False
@@ -1556,10 +1606,7 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
             "only runs after it enters implementing count"
         )
         return notes
-    start = 0
-    for index, item in enumerate(state.get("history", [])):
-        if item.get("to") == "implementing" and item.get("from") != "blocked":
-            start = index + 1
+    start = implementing_start(state)
     reds = [
         r
         for r in state.get("runs", [])

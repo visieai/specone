@@ -235,7 +235,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
   do.
 - Never push, never merge into the base branch, never open the PR.
 - Never change an approved AC without the owner's new approval.
-- Never pass `--force`; only the steps' own fix rules use it.
+- Never pass `--force`; a fix with no behavior change uses `--no-behavior-change` instead.
 
 ## Without subagents or hooks
 

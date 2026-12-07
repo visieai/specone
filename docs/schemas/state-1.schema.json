@@ -244,6 +244,9 @@
           },
           "forced": {
             "type": "boolean"
+          },
+          "no_behavior_change": {
+            "type": "boolean"
           }
         },
         "required": [
