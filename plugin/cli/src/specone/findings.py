@@ -503,10 +503,10 @@ def merge(
     lens: str,
     task: str | None = None,
     *,
-    baseline_of: Baseline | None = None,
-    keep_open: KeepOpen | None = None,
-    closer: dict[str, Any] | None = None,
-    kept: list[dict[str, str]] | None = None,
+    baseline_of: Baseline,
+    keep_open: KeepOpen,
+    closer: dict[str, Any],
+    kept: list[dict[str, str]],
 ) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     """Merges one review run of a lens into the stored findings.
 
@@ -517,9 +517,9 @@ def merge(
         task: The plan task a per-task review covers (AC05), or None. Only
             findings of the same lens and task are marked fixed.
         baseline_of: Gives each reported finding its baseline, reset on every
-            report (FINDINGS-CLOSE-AC05); None stores none.
+            report (FINDINGS-CLOSE-AC05).
         keep_open: Decides whether an unreported open finding stays open
-            (FINDINGS-CLOSE-AC01 to AC03, AC06); None closes it, as before.
+            (FINDINGS-CLOSE-AC01 to AC03, AC06).
         closer: The `fixed_by` record of this run (FINDINGS-CLOSE-AC04).
         kept: Receives `{id, reason}` for each finding kept open.
 
@@ -549,8 +549,7 @@ def merge(
             }
             if task is not None:
                 current["task"] = task
-            if baseline_of is not None:
-                current["baseline"] = baseline_of(current)
+            current["baseline"] = baseline_of(current)
             next_number += 1
             stored.append(current)
             by_key[key] = current
@@ -562,23 +561,19 @@ def merge(
             current["status"] = "open"
             current["fixed_at"] = None
             current["fixed_by"] = None
-        if baseline_of is not None:
-            current["baseline"] = baseline_of(current)  # reset on every report
+        current["baseline"] = baseline_of(current)  # reset on every report
     fixed: list[str] = []
     for finding in stored:
         same = finding["lens"] == lens and finding.get("task") == task
         if same and finding["status"] == "open" and _key(finding) not in seen:
-            reason = keep_open(finding) if keep_open is not None else None
+            reason = keep_open(finding)
             if reason is not None:
-                if kept is not None:
-                    kept.append({"id": finding["id"], "reason": reason})
+                kept.append({"id": finding["id"], "reason": reason})
                 continue
             finding["status"] = "fixed"
             finding["fixed_at"] = now
-            finding["fixed_by"] = {**closer, "at": now} if closer is not None else None
+            finding["fixed_by"] = {**closer, "at": now}
             fixed.append(finding["id"])
-    for finding in stored:
-        finding.setdefault("fixed_by", None)  # older findings too (AC04)
     stored.sort(key=lambda f: _number(f["id"]))
     return stored, added, fixed
 
@@ -626,6 +621,8 @@ def _write(
         findings: The stored findings.
         last_review: The last review record to keep, or None.
     """
+    for finding in findings:
+        finding.setdefault("fixed_by", None)  # older findings too, on any write (AC04)
     props: dict[str, Any] = {"spec_id": spec.id}
     if last_review is not None:
         props["last_review"] = last_review
@@ -1039,9 +1036,9 @@ def _feature_state(project: Project, spec: Spec, head: str | None) -> str | None
 
     parts = [head or ""]
     own = _sarif_rel(spec)  # the review's own write is no change, as in unchanged_since
-    files = uncommitted_files(project) or []
-    if DIRTY_UNKNOWN in files or DIRTY_OTHER_TREE in files:
-        return None  # git could not tell: nothing closes on it
+    files = uncommitted_files(project)
+    if files is None or DIRTY_UNKNOWN in files or DIRTY_OTHER_TREE in files:
+        return None  # outside git, or git could not tell: nothing closes on it
     for rel in files:
         if rel != own:
             parts.append(f"{rel}\0{_file_sha256(project.root, rel)}")
@@ -1060,7 +1057,7 @@ def _baseline(project: Project, state: str | None) -> Baseline:
     return baseline_of
 
 
-def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> bool | None:
+def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str:
     """Tells whether an older finding's code changed since its first sighting (AC06).
 
     Args:
@@ -1069,31 +1066,43 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> boo
         finding: A finding with no `baseline`.
 
     Returns:
-        True or False from git; None outside git or with no commit at or
-        before `first_seen` (the caller then closes it, as before).
+        `changed` or `unchanged` from git; `close` outside git or with no
+        commit at or before `first_seen` (closed as before); `unknown` when
+        the stored path leaves the project or git cannot tell.
     """
+    from specone.context import uncommitted_files  # context imports this module
+    from specone.workflow import DIRTY_OTHER_TREE, DIRTY_UNKNOWN  # workflow imports this module
+
     first_seen = finding.get("first_seen")
     if not isinstance(first_seen, str) or not first_seen or first_seen.startswith("-"):
-        return None
+        return "close"
     raw = secrets.git(project.root, "log", "-1", "--format=%H", f"--before={first_seen}", "HEAD")
     commit = raw.decode().strip() if raw else ""
     if not secrets.COMMIT_RE.fullmatch(commit):
-        return None
+        return "close"
     rel = finding.get("file")
     args = ["--literal-pathspecs", "diff", "--name-only", "-z", "--relative", commit, "--"]
     if isinstance(rel, str) and rel:
+        if _file_sha256(project.root, rel) == OUTSIDE:
+            return "unknown"
         out = secrets.git(project.root, *args, rel)
+        if out is None:
+            return "unknown"
         tracked = secrets.git(
             project.root, "--literal-pathspecs", "ls-files", "--error-unmatch", "--", rel
         )
-        return bool(out) or (tracked is None and (project.root / rel).exists())
-    from specone.context import uncommitted_files  # context imports this module
-
+        changed = bool(out) or (tracked is None and (project.root / rel).exists())
+        return "changed" if changed else "unchanged"
     own = _sarif_rel(spec)
-    names = [n for n in os.fsdecode(secrets.git(project.root, *args) or b"").split("\0") if n]
+    out = secrets.git(project.root, *args)
+    files = uncommitted_files(project)
+    if out is None or files is None or DIRTY_UNKNOWN in files or DIRTY_OTHER_TREE in files:
+        return "unknown"
+    names = [n for n in os.fsdecode(out).split("\0") if n]
     specs = relative(project.specs_dir, project.root)
-    dirty = [n for n in uncommitted_files(project) or [] if n != own]
-    return any(n != own and not not_proof_file(n, specs) for n in names) or bool(dirty)
+    dirty = [n for n in files if n != own]
+    changed = any(n != own and not not_proof_file(n, specs) for n in names) or bool(dirty)
+    return "changed" if changed else "unchanged"
 
 
 def _valid_baseline(stored: object, key: str) -> bool:
@@ -1113,8 +1122,10 @@ def _keep_open(project: Project, spec: Spec, baseline_of: Baseline) -> KeepOpen:
         has_file = isinstance(finding.get("file"), str) and bool(finding.get("file"))
         unchanged = "file unchanged" if has_file else "no feature file changed"
         if "baseline" not in finding:
-            changed = _older_changed(project, spec, finding)
-            return None if changed is None or changed else unchanged
+            older = _older_changed(project, spec, finding)
+            if older == "unknown":
+                return "baseline unknown"
+            return unchanged if older == "unchanged" else None
         key = "file_sha256" if has_file else "tree"
         current = baseline_of(finding)
         if not _valid_baseline(finding["baseline"], key) or not _valid_baseline(current, key):
