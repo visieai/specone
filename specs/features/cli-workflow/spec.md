@@ -136,3 +136,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-06: Fixed by owner approval (project review, group A: A2, A6, A9, A10): AC02 quick counts the branch's changed files and records lane changes; AC03 done needs a configured test command and counts only verify runs and reviews made with no uncommitted feature files; AC04 a command that could not start never matches.
 - 2026-12-06: Glossary only, no AC text changed (CLI-WORKFLOW review F6, F14): Dirty means uncommitted feature files (AC03); when the state cannot be read it counts as dirty, the safe reading of AC03 (accepted review finding F14).
 - 2026-12-06: Done (full lane); change note changes/2026-12-06-cli-workflow.md.
+- 2026-12-07: Amended by PROOF-INPUTS (D0051 item 3): `.specone/config.toml` counts as a feature file for done and for runs at HEAD (AC03), but not for the quick-lane count (AC08).

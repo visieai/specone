@@ -57,6 +57,12 @@
         "ac_hashes": {
           "type": "object"
         },
+        "test_hash": {
+          "type": "string"
+        },
+        "test_field_hashes": {
+          "type": "object"
+        },
         "git": {
           "type": [
             "object",

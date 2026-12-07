@@ -26,10 +26,10 @@ flowchart LR
     a1[you approve the ACs]
   end
   subgraph Build
-    b1[plan] --> b2[failing tests] --> b3[code] --> b4[review]
+    b1[plan] --> b2[failing tests] --> b3[code]
   end
   subgraph Ship
-    v1[verify] --> v2[done]
+    v0[review and fixes] --> v1[verify] --> v2[done]
   end
   Spec --> Approve --> Build --> Ship
 ```

@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.10.0, a stable release. See [Versions](#versions).
+**Status:** version 0.11.0, a stable release. See [Versions](#versions).
 
 ## How it works
 
@@ -26,8 +26,8 @@ Spec  →  Approve  →  Build  →  Ship
 |---|---|---|
 | **Spec** | The agent asks only what the code cannot answer and writes a short spec with acceptance criteria (ACs) | spec review |
 | **Approve** | You approve the ACs; from then on they are frozen | your approval |
-| **Build** | A plan (skipped for small changes), failing tests first, then code until they pass, then a review | plan, red, green, review |
-| **Ship** | Verify runs your checks, the project notes are updated, and the PR text is written | verify, done |
+| **Build** | A plan (skipped for small changes), failing tests first, then code until they pass | plan, red, green |
+| **Ship** | A review of the change and its fixes, then verify runs your checks, the project notes are updated, and the PR text is written | review, verify, done |
 
 The spec says **what** (the ACs you approve); the plan says **how** (the
 files and tasks that cover every AC).
@@ -49,7 +49,7 @@ files and tasks that cover every AC).
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.10.0
+/plugin install specone --marketplace visieai/specone#v0.11.0
 ```
 
 Then, in your project:
@@ -65,9 +65,37 @@ writes the spec and waits for you to approve its ACs. After that it plans,
 writes tests that fail first, writes the code, reviews, verifies, updates
 the project's knowledge notes and finishes.
 
+<details>
+<summary>What a run looks like (shortened)</summary>
+
+```text
+> /specone:spec Users can reset their password by email
+
+specone: Should a reset link expire? Suggested: after 30 minutes
+> yes, 30 minutes
+
+specone: PWRESET has 3 ACs, full lane:
+  PWRESET-AC01  Request a reset link by email
+  PWRESET-AC02  A link works once, within 30 minutes
+  PWRESET-AC03  An unknown email gets the same answer
+Approve them? Suggested: yes
+> yes
+
+plan done: state planned, next: implement
+implement done: red run (3 tests failed), green run (3 passed)
+review done: no blocker or major
+verify done: make check passed at commit 4f2a9c1
+done: PWRESET done; change note and PR text written
+```
+
+Your part is the answer and the approval. The CLI records each run in the
+spec's `state.json`, so the evidence stays in the repository.
+
+</details>
+
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.10.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.11.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -199,7 +227,7 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-The latest stable release is v0.10.0, and releases follow semantic
+The latest stable release is v0.11.0, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead

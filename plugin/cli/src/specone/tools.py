@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from specone.command import SpeconeError, UsageError
+from specone.project import CONFIG_PATH
 from specone.secrets import git
 
 Method = Literal["link", "copy", "unchanged", "conflict"]
@@ -257,6 +258,28 @@ def not_feature_file(rel: str, specs_dir: str | None = None) -> bool:
     if specs_dir is not None and is_spec_record(rel, specs_dir):
         return True
     return is_init_file(rel) or is_tool_output(rel)
+
+
+CONFIG_FILE = CONFIG_PATH.as_posix()
+"""The project config: its commands drive every proof run, so it is reviewed."""
+
+
+def not_proof_file(rel: str, specs_dir: str | None = None) -> bool:
+    """Tells whether a changed path never counts for review, verify and done.
+
+    Like `not_feature_file`, except that `.specone/config.toml` counts: its
+    test, check, lint and typecheck commands drive every proof run
+    (PROOF-INPUTS-AC03 to AC05). The quick-lane file count and `map --fill`
+    keep using `not_feature_file`.
+
+    Args:
+        rel: A root-relative POSIX path.
+        specs_dir: The root-relative specs folder, as for `not_feature_file`.
+
+    Returns:
+        True when the path is not a feature file and is not the config.
+    """
+    return rel != CONFIG_FILE and not_feature_file(rel, specs_dir)
 
 
 def parse_tools(value: str) -> tuple[str, ...]:

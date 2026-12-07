@@ -95,3 +95,4 @@ while a blocker finding is still open.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.3, recheck round 2): AC01 refuses a finding whose file does not exist (neither in the working tree nor in git) or whose line is past the end of the file.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.3, C.5 and C.6, recheck round 3): AC01 a folder or a file only on another branch is not a real file; AC03 open majors refuse done (forceable); AC05 task reviews are recorded in `last_review.task_reviews` and checked when leaving `implementing`.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-07: Amended by PROOF-INPUTS (D0051 item 3): `.specone/config.toml` counts in review scopes, also per task (AC05), with secret values masked in its diff.
