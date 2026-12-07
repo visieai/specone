@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HUMAN-ONLY",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -177,6 +177,21 @@
       "output_tail": ".F..F.......................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler=\"'specone spe\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 138, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4.5737258329754695 not less than 1\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_review_bypasses_refused (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_review_bypasses_refused) (command='python3 -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -mspecone approve A --by me')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 107, in test_HUMAN_ONLY_AC01_review_bypasses_refused\n    self.assertTrue(denied(bash(command))[0], command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : python3 -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -mspecone approve A --by me\n\n----------------------------------------------------------------------\nRan 28 tests in 13.236s\n\nFAILED (failures=2)\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7739b7eaba6d8960e283c0f70f3383830d9ea19a",
+      "dirty": false,
+      "duration_s": 9.016,
+      "started_at": "2026-12-07T13:05:31Z",
+      "output_tail": "............................\n----------------------------------------------------------------------\nRan 28 tests in 8.857s\n\nOK\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -278,10 +293,19 @@
       "note": "review fixes: python flag scan, raw regex",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:05:40Z",
+      "by": "specone",
+      "note": "review fixes F28 F29 done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "45c7d03b0e670267211bcde7fde4d91dbeaabf30",
-    "at": "2026-12-07T13:03:42Z"
+    "commit": "7739b7eaba6d8960e283c0f70f3383830d9ea19a",
+    "at": "2026-12-07T13:07:38Z"
   }
 }

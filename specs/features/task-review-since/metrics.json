@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "TASK-REVIEW-SINCE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: mixed old and new tasks not tested",
+      "step": null,
+      "at": "2026-12-07T13:07:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: host plan condition missing in AC02",
+      "step": null,
+      "at": "2026-12-07T13:07:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: last entered implementing undefined (blocked, rework)",
+      "step": null,
+      "at": "2026-12-07T13:07:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: rebase example wrong",
+      "step": null,
+      "at": "2026-12-07T13:07:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: ticked tasks without commits stop counting",
+      "step": null,
+      "at": "2026-12-07T13:07:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: old-build open findings unclear",
+      "step": null,
+      "at": "2026-12-07T13:07:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: undefined terms",
+      "step": null,
+      "at": "2026-12-07T13:07:06Z"
+    }
+  ],
+  "summary": null
+}
