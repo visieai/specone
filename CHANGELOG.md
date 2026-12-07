@@ -65,10 +65,12 @@ and CI tests every change on Linux, macOS and Windows.
 - The README says what the CLI checks, not that it "proves" an AC: a test
   names the AC and was seen failing, then passing. Whether the test really
   checks the AC is judged by the review step and by you.
-- The user docs are consistent with each other and in plain English; the
-  README and guide describe `check` and `ticket:`; the spec format page and
+- User docs: a consistency and plain-English pass. The README and guide describe `check` and `ticket:`; the spec format page and
   schema list `ticket`; troubleshooting covers `done_uncommitted` and
   `done_test_missing`.
+- The README and guide show the flow in four stages (Spec, Approve, Build,
+  Ship) with their checkpoints; the guide lists every setting with its
+  default; diagrams in the guide and the CLI architecture notes.
 - Clearer CLI help texts, hints and messages: full commands in hints,
   dry-run wording in `specone branch`, one "unknown app" message, and a
   `SPEC STATUS` column in `specone status`.

@@ -6,7 +6,7 @@
 - [Guide](guide.md): spec-driven development with AI agents, one page
 - [Install details](install.md): uv, pipx, Claude Code plugin, team
   submodule, Windows, each AI tool, CI, Spec Kit and Superpowers
-- [Use cases](USE_CASES.md): the six jobs specone does
+- [Use cases](USE_CASES.md): the seven jobs specone does
 - [CLI package README](../plugin/cli/README.md): install and first commands
   of the `specone` command alone
 - [Review Action](../review/README.md): free spec-aware review of pull

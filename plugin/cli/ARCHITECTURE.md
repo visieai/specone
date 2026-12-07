@@ -16,6 +16,22 @@ module map below names the spec of each module. Standard library only
 ## Module map
 
 Imports only point down this table. No module imports a module above it.
+In short:
+
+```mermaid
+flowchart TD
+  cli[cli.py: parse and dispatch] --> cmds
+  subgraph cmds[command modules]
+    c1[init, context, status, branch]
+    c2[workflow, approve, findings, knowledge, metrics]
+    c3[validate, trace, map, adopt, audit, stack, tools]
+  end
+  cmds --> core
+  subgraph core[shared core]
+    k1[state] --> k2[spec, frontmatter]
+    k2 --> k3[project, secrets, command]
+  end
+```
 
 | Module | Role | Spec |
 |---|---|---|

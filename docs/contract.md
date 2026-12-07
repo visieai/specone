@@ -18,7 +18,7 @@ Every part below is stable since v0.10.0.
 | The review finding format and `review.sarif` | [findings-1 schema](schemas/findings-1.schema.json), [cli-json.md](cli-json.md#specone-findings-add-input) |
 | Every CLI `--json` output (`"schema": "specone.<command>/<n>"`) | [cli-json.md](cli-json.md), [schemas/](schemas/) |
 | The done guard's refusal codes (`done_*`) | [cli-json.md](cli-json.md#refusals-speconemove1-speconeapprove1-speconelane1) |
-| `.specone/config.toml` keys (`[[apps]]` with `test`, `lint`, `typecheck` and `check`, `[quick]`, `[size]`, `[reviewers]`, `[models]`) | [README](../README.md#optional-settings), [guide](guide.md), [`specone lane`](cli-json.md#schemas) for `[quick]` and `[size]` |
+| `.specone/config.toml` keys (`[[apps]]` with `test`, `lint`, `typecheck` and `check`, `[quick]`, `[size]`, `[reviewers]`, `[models]`) | [guide: all settings](guide.md#optional-settings) |
 | Command names: the `specone` CLI commands, the Claude Code commands (`/specone:<name>`) and the portable skills (`specone-<name>`) | [README](../README.md#commands), [install.md](install.md) |
 | The review Action (inputs, outputs, publishing) | [review/README.md](../review/README.md) |
 | The Spec Kit and Superpowers integration (`specone adopt`, host plans) | [install.md](install.md#spec-kit-and-superpowers) |
@@ -41,9 +41,8 @@ release is named in the README and the CHANGELOG.
 
 ## Not covered
 
-- How an AI tool marked **compatible** in the README behaves: the skills
-  install there, but the full flow is verified only in Claude Code, OpenAI
-  Codex and GitHub Copilot.
+- How an AI tool marked **compatible** behaves (tool status: see the
+  [README](../README.md#supported-ai-tools)).
 - The text of prompts, skills and agent files: they change in any release
   to make the agents work better.
 - The text output without `--json`, and the wording of messages.

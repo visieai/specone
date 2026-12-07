@@ -14,6 +14,28 @@ it:
 2. each test was seen failing before the code, and passes now;
 3. nothing ships with an open blocker.
 
+The flow has four stages. The boxes inside each stage are the checkpoints
+the CLI enforces:
+
+```mermaid
+flowchart LR
+  subgraph Spec
+    s1[questions] --> s2[spec review]
+  end
+  subgraph Approve
+    a1[you approve the ACs]
+  end
+  subgraph Build
+    b1[plan] --> b2[failing tests] --> b3[code] --> b4[review]
+  end
+  subgraph Ship
+    v1[verify] --> v2[done]
+  end
+  Spec --> Approve --> Build --> Ship
+```
+
+Small changes skip the plan and the spec review.
+
 ## What you do
 
 ```text
@@ -146,14 +168,14 @@ new agent continues, so no agent works from a full, stale context.
 
 ```text
 specs/features/<id-lower>/spec.md     # the spec: front matter, ACs, History
-.specone/config.toml            # settings
-.specone/knowledge/             # stack, patterns and notes, with sources
 specs/features/<id-lower>/state.json  # state, approvals, red/green runs (commit it)
+.specone/config.toml                  # settings
+.specone/knowledge/                   # stack, patterns and notes, with sources
 ```
 
 The spec format (version 1) is described in [spec-format.md](spec-format.md).
 
-### Optional settings
+## Optional settings
 
 **One check command.** Give an app the command your CI runs, and verify
 runs exactly that:
@@ -175,14 +197,30 @@ the app's `test`, `lint` and `typecheck` commands.
 such as `PROJ-123` or a URL. The done step copies it, exactly and as plain
 text, into the change note (`- Ticket: PROJ-123`) and the PR text.
 
+
+**All settings.** `specone init` writes `.specone/config.toml` with these
+defaults. The CLI reads the first three groups; the skills read the rest.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `[[apps]]` `test`, `lint`, `typecheck`, `check` | from `specone stack detect` | The commands red, green and verify run, from the app's folder |
+| `[quick]` `max_acs`, `max_apps`, `max_files` | 2, 1, 3 | Limits for the quick lane |
+| `[size]` `max_acs`, `max_apps`, `max_estimated_files` | 7, 1, 15 | Above these, specone suggests splitting the spec (a warning only) |
+| `[quick]` `allow_new_dependencies` | `false` | The agent keeps a change that needs a new package out of the quick lane |
+| `[reviewers]` `spec` | `"self"` | Who approves a spec: `self` or `developer` |
+| `[models]` `light` | `"sonnet"` | Claude Code only: the model for the simple jobs (`inherit` uses your main model) |
+
+Other keys in the file (`autonomy`, `[reviewers] code`, `[dependencies]`, some
+`[agents]` limits) are not read yet and are marked so in the file.
+
 ## In CI
 
 ```yaml
 - run: specone validate --require-tests --from-state implementing
 ```
 
-This fails a pull request when a spec is broken or an approved AC has no
-test. The free [review Action](../review/README.md) adds a spec-aware
+This fails a pull request when a spec is broken, or when a spec in progress
+has an AC without a test. The free [review Action](../review/README.md) adds a spec-aware
 review of each pull request.
 
 ## Already using another spec tool?

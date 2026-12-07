@@ -58,7 +58,7 @@ and non-goals are required; the others are recommended.
 
 Each AC is a `### ` heading under Acceptance criteria:
 
-```
+```text
 ### <ID>-AC01: <short title>
 
 - **Given** <the starting situation>
@@ -96,7 +96,7 @@ error, and `specone trace` lists the tests per AC.
 The flow writes [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
 with the spec ID as the scope:
 
-```
+```text
 test(<ID>): failing tests for <ID>-AC01, <ID>-AC02
 feat(<ID>): <what the code now does>
 fix(<ID>): <the bug that is fixed>
