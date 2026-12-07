@@ -9,6 +9,16 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed (may need a step when you upgrade)
+
+- **An empty review no longer closes findings.** A finding the review does
+  not report again is marked fixed only when its file (or, for a finding
+  without a file, the feature files) changed since the review that last
+  reported it; otherwise it stays open and `findings add` lists it in
+  `kept_open`. Each closure records `fixed_by` (lens, task, time, commit).
+  **Upgrade:** to close a finding, change the code and review again, or
+  waive it (FINDINGS-CLOSE).
+
 ## [0.11.0] - 2026-12-07
 
 Proof integrity, part 2 (D0051 item 3): the test commands and the project

@@ -18,7 +18,9 @@ gives you only:
 
 The diff covers only the change since the last review. An open finding that
 is still present must be reported again with the same `slug`, `file` and
-`ac`; otherwise specone marks it fixed. If the caller says a previous output
+`ac`. A finding not reported again is marked fixed only when its file (or,
+without a file, the code) changed since it was last reported; otherwise it
+stays open. If the caller says a previous output
 was rejected, fix each field it names.
 
 ## What to check

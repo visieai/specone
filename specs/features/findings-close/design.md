@@ -54,5 +54,5 @@ None.
 ## Tasks
 
 ### Phase 1: close rule
-- [ ] 1.1 Write failing tests for every AC: unchanged file keeps a finding open, a changed or deleted file closes it, AC-only findings, `fixed_by`, the baseline reset on re-report, older findings and invalid baselines (covers: FINDINGS-CLOSE-AC01, FINDINGS-CLOSE-AC02, FINDINGS-CLOSE-AC03, FINDINGS-CLOSE-AC04, FINDINGS-CLOSE-AC05, FINDINGS-CLOSE-AC06)
-- [ ] 1.2 Implement baselines, the close rule, `fixed_by` and `kept_open`; update the schema and cli-json.md (covers: FINDINGS-CLOSE-AC01, FINDINGS-CLOSE-AC02, FINDINGS-CLOSE-AC03, FINDINGS-CLOSE-AC04, FINDINGS-CLOSE-AC05, FINDINGS-CLOSE-AC06; reuse: `merge` (plugin/cli/src/specone/findings.py:494), `uncommitted_files` (plugin/cli/src/specone/context.py), `secrets.COMMIT_RE`)
+- [x] 1.1 Write failing tests for every AC: unchanged file keeps a finding open, a changed or deleted file closes it, AC-only findings, `fixed_by`, the baseline reset on re-report, older findings and invalid baselines (covers: FINDINGS-CLOSE-AC01, FINDINGS-CLOSE-AC02, FINDINGS-CLOSE-AC03, FINDINGS-CLOSE-AC04, FINDINGS-CLOSE-AC05, FINDINGS-CLOSE-AC06)
+- [x] 1.2 Implement baselines, the close rule, `fixed_by` and `kept_open`; update the schema and cli-json.md (covers: FINDINGS-CLOSE-AC01, FINDINGS-CLOSE-AC02, FINDINGS-CLOSE-AC03, FINDINGS-CLOSE-AC04, FINDINGS-CLOSE-AC05, FINDINGS-CLOSE-AC06; reuse: `merge` (plugin/cli/src/specone/findings.py:494), `uncommitted_files` (plugin/cli/src/specone/context.py), `secrets.COMMIT_RE`)
