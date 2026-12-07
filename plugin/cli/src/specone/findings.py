@@ -1280,8 +1280,12 @@ def _mask_config_diff(text: str) -> str:
     out: list[str] = []
     in_config = False
     for line in text.splitlines(keepends=True):
-        if line.startswith("diff --git "):
-            in_config = line.rstrip("\n").endswith(f" b/{CONFIG_FILE}")
+        # Each file section starts with a git header or our own `new file` line.
+        # The config is matched by its path's end, whatever the diff prefix
+        # (`b/`, none, mnemonic) or the project's folder in the repository.
+        if line.startswith(("diff --git ", "new file ")):
+            last = line.rstrip("\n").rsplit(" ", 1)[-1]
+            in_config = last == CONFIG_FILE or last.endswith(f"/{CONFIG_FILE}")
         out.append(cast(str, secrets.mask_secret_values(line)) if in_config else line)
     return "".join(out)
 
