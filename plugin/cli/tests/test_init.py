@@ -1336,7 +1336,7 @@ class LauncherTests(InitTestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
-    @unittest.skipIf(os.name == "nt", "POSIX shell part")
+    @POSIX_ONLY  # the POSIX shell part of the launcher
     def test_CLI_INIT_AC05_launcher_skips_an_old_python3(self) -> None:
         # CLI-INIT-AC05 (recheck round 2, ease 1): stock macOS `python3` is 3.9; the
         # project launcher, like bin/specone, uses python3.14 down to python3.11 first.
@@ -1406,7 +1406,7 @@ class LauncherTests(InitTestCase):
         shim.chmod(0o755)
         return folder
 
-    @unittest.skipIf(os.name == "nt", "POSIX shell shim")
+    @POSIX_ONLY  # a POSIX shell shim
     def test_CLI_INIT_AC05_module_launcher_runs_specone_from_path(self) -> None:
         # CLI-INIT-AC05, INSTALL-ANY-TOOL-AC01 (finding B1): after `uv tool install`
         # or `pipx install`, the `module` launcher runs the `specone` on PATH, not
@@ -1448,7 +1448,7 @@ class LauncherTests(InitTestCase):
             self.assertEqual(code, 2, out)
             self.assertEqual(json.loads(out)["schema"], "specone.error/1")
 
-    @unittest.skipIf(os.name == "nt", "POSIX shell shim")
+    @POSIX_ONLY  # a POSIX shell shim
     def test_CLI_INIT_AC05_installed_cli_writes_a_launcher_that_works(self) -> None:
         # CLI-INIT-AC05, INSTALL-ANY-TOOL-AC01 (finding B1, end to end): `specone init`
         # run from an installed package (no `bin/specone` next to it) writes a

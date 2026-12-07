@@ -278,7 +278,7 @@ class RuntimeDirTest(HardeningCase):
                 self.assertIn("symlink", payload["error"])
                 self.assertEqual(outside.read_text(encoding="utf-8"), '{"token": "x"}\n')
 
-    @unittest.skipIf(sys.platform == "win32", "O_NOFOLLOW")
+    @POSIX_ONLY  # O_NOFOLLOW
     def test_CLI_STATE_AC04_lock_file_symlink_is_not_followed(self) -> None:
         root = self.project()
         outside = self.tmp()

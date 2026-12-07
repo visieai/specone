@@ -26,6 +26,23 @@ the current code avoided).
 Risk: Windows test fixes need several CI rounds, since Windows cannot run
 locally.
 
+## Found during the build
+
+Running the whole suite on Windows (AC03) exposed three more Windows bugs,
+fixed here because AC03 needs those tests to pass:
+- The project launcher used `os.execv`, which on Windows starts a new
+  process and exits 0 at once, so a failing command looked like a success
+  and setup steps overlapped. `launcher.tmpl` `run()` now waits for the
+  CLI there (test: `test_CLI_WINDOWS_AC03_launcher_keeps_exit_code_on_windows`;
+  the Spec Kit and fix-skill suites check exit codes through it).
+- A timed-out test command killed only `cmd.exe`; `workflow._kill_group`
+  now kills the process tree with `taskkill /T` (covered on Windows by
+  `test_CLI_WORKFLOW_AC04_timeout_recorded`).
+- `specone map` compared the raw current folder (a Windows short name such
+  as `RUNNER~1`) with the resolved root and refused normal files; it now
+  resolves the current folder only (covered on Windows by the review
+  Action's real-specone map tests).
+
 ## Files to change
 
 | File | Change | ACs |

@@ -91,6 +91,29 @@ class GitRunnerTest(unittest.TestCase):
         self.assertEqual(code, 0, out + err)
         self.assertEqual(json.loads(out)["schema"], "specone.validate/1")
 
+    def test_CLI_WINDOWS_AC01_init_stack_and_state_set_without_select(self) -> None:
+        root = git_repo(self.tmp)
+        spec = "spec.md"
+        with windows_pipes():
+            for argv in (
+                ["init", "--json"],
+                ["stack", "detect", "--write", "--confirmed", "--json"],
+                ["new", "ODD", "--title", "Odd names", "--app", "proj", "--json"],
+                ["state", "set", "ODD", "cancelled", "--by", "t", "--note", "n", "--json"],
+            ):
+                with self.subTest(argv=argv[0]):
+                    code, out, err = run_cli(["--root", str(root), *argv])
+                    self.assertNotIn("internal error", out + err)
+                    self.assertEqual(code, 0, out + err)
+        self.assertTrue((root / "specs/features/odd" / spec).is_file())
+
+    def test_CLI_WINDOWS_AC04_git_missing_falls_back_to_the_folder_walk(self) -> None:
+        root = git_repo(self.tmp)
+        with mock.patch.object(secrets, "find_program", return_value=None):
+            names = sorted(p.relative_to(root).as_posix() for p in secrets.walk_files(root))
+        self.assertIn(ODD_NAME, names)
+        self.assertIn("src/app.py", names)
+
     def test_CLI_WINDOWS_AC04_missing_program_gives_none(self) -> None:
         self.assertIsNone(self.run_quietly([str(self.tmp / "no-such-git")]))
 
