@@ -10,13 +10,17 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import hashlib
+import json
 import os
 import re
+from pathlib import Path
 from typing import Any, cast
 
 from specone import secrets
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.project import Project
 from specone.spec import AC, Spec
 from specone.state import (
@@ -143,21 +147,129 @@ def open_questions(spec: Spec) -> list[str]:
     return [line.strip() for _, line in section.lines if _OPEN_BOX_RE.match(line)]
 
 
-def is_stale(spec: Spec, state: StateData) -> bool:
-    """Tells whether an approval no longer matches the ACs (CLI-APPROVE-AC02).
+TEST_FIELDS = ("test", "tests")
+"""Front matter fields the approval covers besides the ACs (PROOF-INPUTS-AC01)."""
+
+
+def _field_values(values: dict[str, Any] | None) -> dict[str, Any]:
+    """The parsed `test` string and `tests` list, null when absent."""
+    values = values or {}
+    test = values.get("test")
+    tests = values.get("tests")
+    return {
+        "test": test if isinstance(test, str) else None,
+        "tests": [str(item) for item in tests] if isinstance(tests, list) else None,
+    }
+
+
+def test_fields(spec: Spec) -> dict[str, Any]:
+    """Returns the spec's `test` and `tests` front matter (PROOF-INPUTS-AC01).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        `{"test": str | None, "tests": list[str] | None}`.
+    """
+    return _field_values(spec.frontmatter.values if spec.frontmatter is not None else None)
+
+
+def _json_hash(value: object) -> str:
+    """SHA-256 of a value as compact JSON (lists keep their order)."""
+    return hashlib.sha256(json.dumps(value, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def test_hash(spec: Spec) -> str:
+    """Returns the hash of the spec's test fields (PROOF-INPUTS-AC01).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The SHA-256 hex digest of the `test_fields` compact JSON. A quoting
+        change alone does not change it; reordering `tests` does.
+    """
+    return _json_hash(test_fields(spec))
+
+
+def test_field_hashes(spec: Spec) -> dict[str, str]:
+    """Returns one hash per test field, so a stale message can name it."""
+    return {name: _json_hash(value) for name, value in test_fields(spec).items()}
+
+
+@functools.lru_cache(maxsize=64)
+def _baseline_fields(spec_file: str, approved_at: str) -> dict[str, Any] | None:
+    """The test fields in `spec.md` at the last commit at or before the approval.
+
+    Args:
+        spec_file: The absolute path of `spec.md`.
+        approved_at: The approval time (ISO 8601).
+
+    Returns:
+        The fields, or None outside git, with no such commit, or when the
+        file did not exist or had no front matter there (PROOF-INPUTS-AC02).
+    """
+    folder = Path(spec_file).parent
+    commit = secrets.git(folder, "log", "-1", "--format=%H", f"--before={approved_at}", "HEAD")
+    if not commit or not commit.strip():
+        return None
+    name = Path(spec_file).name
+    raw = secrets.git(folder, "show", f"{commit.decode().strip()}:./{name}")
+    if raw is None:
+        return None
+    try:
+        front = parse_frontmatter(raw.decode("utf-8", errors="replace"))
+    except FrontMatterError:
+        return None
+    return _field_values(front.values) if front is not None else None
+
+
+def changed_test_fields(spec: Spec, state: StateData) -> list[str]:
+    """Names the test fields changed since the approval (PROOF-INPUTS-AC01, AC02).
+
+    An approval with `test_field_hashes` is compared with them. An older
+    approval without them is compared with `spec.md` at the approval commit;
+    with no such commit (or outside git) nothing counts as changed.
 
     Args:
         spec: The spec.
         state: The spec's state data.
 
     Returns:
-        True when an approval is recorded and its hash differs from the
-        current spec hash.
+        `test`, `tests`, both or neither, in that order.
+    """
+    approval = state.get("approval")
+    if not isinstance(approval, dict):
+        return []
+    current = test_field_hashes(spec)
+    recorded = approval.get("test_field_hashes")
+    if isinstance(recorded, dict):
+        return [name for name in TEST_FIELDS if recorded.get(name) != current[name]]
+    approved_at = approval.get("at")
+    if "test_hash" in approval or not isinstance(approved_at, str):
+        return []
+    baseline = _baseline_fields(str(spec.path), approved_at)
+    if baseline is None:
+        return []
+    old = {name: _json_hash(value) for name, value in baseline.items()}
+    return [name for name in TEST_FIELDS if old[name] != current[name]]
+
+
+def is_stale(spec: Spec, state: StateData) -> bool:
+    """Tells whether an approval no longer matches the spec (CLI-APPROVE-AC02).
+
+    Args:
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        True when an approval is recorded and its AC hash differs from the
+        current one, or a test field changed since (PROOF-INPUTS-AC01, AC02).
     """
     approval = state.get("approval")
     if not isinstance(approval, dict):
         return False
-    return bool(approval.get("hash") != spec_hash(spec))
+    return bool(approval.get("hash") != spec_hash(spec)) or bool(changed_test_fields(spec, state))
 
 
 def changed_acs(spec: Spec, state: StateData) -> list[str]:
@@ -185,8 +297,14 @@ def stale_text(spec: Spec, state: StateData) -> str:
     if not isinstance(approval, dict):
         approval = {}
     changed = changed_acs(spec, state)
-    which = f" ({', '.join(changed)})" if changed else ""
-    return f"the ACs{which} changed after approval by {approval.get('by')} on {approval.get('at')}"
+    fields = changed_test_fields(spec, state)
+    parts = []
+    if changed or approval.get("hash") != spec_hash(spec):
+        parts.append(f"the ACs ({', '.join(changed)})" if changed else "the ACs")
+    if fields:
+        parts.append("the front matter " + " and ".join(f"`{name}`" for name in fields))
+    what = " and ".join(parts) or "the ACs"
+    return f"{what} changed after approval by {approval.get('by')} on {approval.get('at')}"
 
 
 def reapprove_hint(spec_id: str | None, state: StateData | None = None) -> str:
@@ -489,6 +607,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "at": now_iso(),
         "hash": spec_hash(spec),
         "ac_hashes": ac_hashes(spec),
+        "test_hash": test_hash(spec),
+        "test_field_hashes": test_field_hashes(spec),
         "git": git_identity(project),
     }
 
