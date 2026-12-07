@@ -186,7 +186,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - A fix that changes behavior (a failing test, a wrong result): first a
      test that fails without the fix, then the fix; red and green runs are
      recorded as usual, and the implement step makes its normal move.
-   - A fix that changes no behavior (lint, typecheck): change the code, run
+   - A fix that changes no behavior (lint, typecheck): change the code and
+     commit it (a green run with uncommitted files does not count), run
      `specone testrun <ID> --phase green --json` with no `--cmd` (the
      configured test; a green run counts only with the red run's command or
      the configured test), then `specone state set <ID> <next> --by specone
