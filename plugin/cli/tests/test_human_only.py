@@ -112,14 +112,18 @@ class HookAC02Test(unittest.TestCase):
         self.assertIn("secret", reason)
 
 
+def snapshot(root: Path) -> dict[Path, bytes]:
+    """Every file under the project's specs folder, with its bytes."""
+    return {p: p.read_bytes() for p in sorted((root / "specs").rglob("*")) if p.is_file()}
+
+
 class ShortOptionsAC03Test(CloseCase):
     """HUMAN-ONLY-AC03: the CLI takes no shortened options."""
 
     def test_HUMAN_ONLY_AC03_shortened_options_refused(self) -> None:
         # HUMAN-ONLY-AC03
         root = self.repo()
-        state = root / spec_rel(SPEC, "state.json")
-        before = state.read_bytes()
+        before = snapshot(root)
         for args in (
             ("state", "set", SPEC, "blocked", "--question", "q", "--forc", "--note", "x"),
             ("state", "set", SPEC, "blocked", "--question", "q", "--fo", "--note", "x"),
@@ -130,7 +134,7 @@ class ShortOptionsAC03Test(CloseCase):
                 code, payload = self.cli(root, *args)
                 self.assertEqual(code, 2, payload)
                 self.assertIn("unrecognized arguments", json.dumps(payload))
-                self.assertEqual(state.read_bytes(), before)
+                self.assertEqual(snapshot(root), before)
 
     def test_HUMAN_ONLY_AC03_full_names_work(self) -> None:
         # HUMAN-ONLY-AC03
@@ -150,7 +154,7 @@ class WaivedBlockerAC04Test(CloseCase):
     def test_HUMAN_ONLY_AC04_waived_blocker_warns(self) -> None:
         # HUMAN-ONLY-AC04
         root = self.repo()
-        self.add(root, [finding(), finding(slug="other", severity="minor", line=2)])
+        self.add(root, [finding(), finding(slug="other", severity="minor", file="src/b.py", evidence="y = 1")])
         code_before, _ = self.warnings(root)
         code, out = self.cli(
             root, "findings", "waive", SPEC, "F1", "--by", "Ann", "--reason", "risk taken"
