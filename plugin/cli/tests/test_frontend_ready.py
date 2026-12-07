@@ -115,6 +115,9 @@ class SkillsAC02AC03Test(unittest.TestCase):
                 self.assertIn("Vitest with Testing Library", body)
                 self.assertIn("Playwright", body)
                 self.assertIn("install nothing", body)
+                self.assertIn("Suggested: yes", body)
+                self.assertIn("instead of proposing a test command", body)
+                self.assertIn("--test-command", body)
 
     def test_FRONTEND_READY_AC03_ui_acs_are_behaviour(self) -> None:
         # FRONTEND-READY-AC03
@@ -123,6 +126,7 @@ class SkillsAC02AC03Test(unittest.TestCase):
                 body = text(path)
                 self.assertIn("what a test can check", body)
                 self.assertIn("colour, spacing, fonts", body)
+                self.assertIn("go under Constraints and non-goals", body)
 
 
 class LoadErrorsAC04Test(unittest.TestCase):
