@@ -152,7 +152,8 @@ class HookAC02Test(unittest.TestCase):
         # HUMAN-ONLY-AC02 (verify review): heredoc bodies and quoted multi-line
         # messages are data, not commands.
         commands = [
-            "git commit -m \"$(cat <<'EOF'\nfix: hook\n\n- hook refuses specone approve now\nEOF\n)\"",
+            "git commit -m \"$(cat <<'EOF'\nfix: hook\n\n"
+            '- hook refuses specone approve now\nEOF\n)"',
             "specone findings add X --lens task --input - <<'EOF'\n"
             '{"summary": "keeps -h in the CLI\'s words: specone approve A"}\nEOF',
             'git commit -m "first line\n\nspecone findings waive is refused; --force too"',
