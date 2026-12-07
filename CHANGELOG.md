@@ -9,6 +9,40 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07
+
+Proof integrity, part 5 (D0051 item 5 and project review items B1 and A11):
+only the owner approves, waives, accepts or forces; verify reads a
+secret-safe diff; old tasks no longer block a fix.
+
+### Changed (may need a step when you upgrade)
+
+- **You run the approval yourself.** In Claude Code, the plugin's hook now
+  refuses agent runs of `specone approve`, `specone findings waive`,
+  `specone findings accept` and any specone command with `--force`, and
+  agent edits of a spec's `state.json` or `review.sarif`. The skills show
+  you the command; type it at the prompt with `!` in front (or run it in a
+  terminal). The review step no longer accepts findings it does not fix:
+  minor and nit findings stay open (they never block `done`).
+  **Upgrade:** approve with `! specone approve <ID> --by "<name>"` when the
+  agent asks (HUMAN-ONLY).
+- **Shortened options are refused.** `--forc` for `--force` and similar
+  prefixes now exit 2 with "unrecognized arguments"; use full option names
+  (HUMAN-ONLY).
+- **The task-review check counts only this build's tasks.** Leaving
+  `implementing` needs task reviews only for code tasks with a task commit
+  since the spec last entered `implementing`; old ticked tasks without
+  commits no longer block a fix (TASK-REVIEW-SINCE).
+
+### Added
+
+- `specone validate` warns `waived_blocker` for each waived blocker, with
+  who waived it and why (HUMAN-ONLY).
+- `specone findings list <ID>` prints the stored findings (HUMAN-ONLY).
+- `specone findings scope <ID> --full` writes the whole branch's diff
+  without secret files; verify's spec sync uses it instead of `git diff`
+  (FULL-DIFF).
+
 ## [0.13.0] - 2026-12-07
 
 Proof integrity, part 4 (D0051 item 4): a fix with no behavior change no
