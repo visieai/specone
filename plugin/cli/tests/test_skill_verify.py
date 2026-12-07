@@ -589,10 +589,10 @@ class SkillTextAC02Test(unittest.TestCase):
         text = steps()
         for needle in (
             "Only when every check passed",
-            "`git merge-base <base branch> HEAD`",
-            "`git diff <base>...HEAD -- . ':!specs/' ':!.specone/'`",
+            # FULL-DIFF-AC04 amended SKILL-VERIFY-AC02: the CLI builds the diff.
+            "`specone findings scope <ID> --full --json`",
             "the whole final diff",
-            "(`main`, or `master` when only that exists)",
+            "without secret files",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)

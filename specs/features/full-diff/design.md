@@ -44,6 +44,6 @@ None.
 ## Tasks
 
 ### Phase 1: CLI and skill
-- [ ] 1.1 Write failing tests: base order, secret-free diff, config masked, empty diff, no base, option errors, verify skill text (covers: FULL-DIFF-AC01, FULL-DIFF-AC02, FULL-DIFF-AC03, FULL-DIFF-AC04)
-- [ ] 1.2 Add `--full` to `findings scope` (covers: FULL-DIFF-AC01, FULL-DIFF-AC02, FULL-DIFF-AC03; reuse: `_scope` (plugin/cli/src/specone/findings.py:1579), `_base` (plugin/cli/src/specone/findings.py:1371), `not_proof_file` (plugin/cli/src/specone/tools.py))
-- [ ] 1.3 Verify skill spec sync uses `--full`; `make skills` (covers: FULL-DIFF-AC04; reuse: the Spec sync step (plugin/skills/verify/SKILL.md:120))
+- [x] 1.1 Write failing tests: base order, secret-free diff, config masked, empty diff, no base, option errors, verify skill text (covers: FULL-DIFF-AC01, FULL-DIFF-AC02, FULL-DIFF-AC03, FULL-DIFF-AC04)
+- [x] 1.2 Add `--full` to `findings scope` (covers: FULL-DIFF-AC01, FULL-DIFF-AC02, FULL-DIFF-AC03; reuse: `_scope` (plugin/cli/src/specone/findings.py:1579), `_base` (plugin/cli/src/specone/findings.py:1371), `not_proof_file` (plugin/cli/src/specone/tools.py))
+- [x] 1.3 Verify skill spec sync uses `--full`; `make skills` (covers: FULL-DIFF-AC04; reuse: the Spec sync step (plugin/skills/verify/SKILL.md:120))
