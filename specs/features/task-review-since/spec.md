@@ -72,7 +72,9 @@ since the build started.
 - "The last" is the last of this build's code tasks in `design.md` order;
   the end review covers it.
 - A task commit counts when its committer date is at or after the moment
-  the build started. A rebased or cherry-picked commit gets a new committer
+  the build started. A build start that cannot be read, or lies in the
+  future, counts every task commit reachable from HEAD (stricter, never
+  weaker). A rebased or cherry-picked commit gets a new committer
   date and counts as this build's.
 - A task ticked in `design.md` without a task commit in this build is not
   counted; the `Task:` line stays the only evidence of a task, as in
@@ -108,3 +110,5 @@ since the build started.
   (AC01), host plan (AC02), build defined and a blocked return kept
   (AC03), rebase note corrected, ticked tasks without commits named,
   old-build findings still block, glossary.
+- 2026-12-07: Review: an unreadable or future build start counts every task
+  commit (Constraints; no AC change).

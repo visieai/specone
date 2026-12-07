@@ -69,6 +69,21 @@
       "output_tail": "........F...\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1147, in test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates\n    self.assertIn(\"4.1\", message)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: '4.1' not found in ''\n\n----------------------------------------------------------------------\nRan 12 tests in 3.414s\n\nFAILED (failures=1)\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+      "dirty": false,
+      "duration_s": 3.893,
+      "started_at": "2026-12-07T13:26:21Z",
+      "output_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 3.808s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -134,10 +149,28 @@
       "note": "review fixes F1-F7 (dates per commit, docs, tests)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:26:32Z",
+      "by": "specone",
+      "note": "review fixes done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T13:32:43Z",
+      "by": "specone",
+      "note": "review fixes F8-F10 (docs, reuse)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "1cf832c8580bc1876167ca997f9362aad7487f04",
-    "at": "2026-12-07T13:24:53Z"
+    "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+    "at": "2026-12-07T13:32:25Z"
   }
 }

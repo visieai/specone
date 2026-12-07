@@ -47,6 +47,7 @@ from specone.state import (
     find_spec,
     load_state,
     now_iso,
+    parse_time,
     register_guard,
     state_path,
     update_state,
@@ -301,14 +302,15 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
     commits since the merge base with `main` or `master` count, so an earlier
     build of the same spec never marks a task of this one done. With `since`
     (TASK-REVIEW-SINCE), every commit reachable from HEAD whose own committer
-    date is at or after it counts; a `since` that is not a past UTC time
-    (`YYYY-MM-DDTHH:MM:SSZ`) counts every task commit reachable from HEAD.
+    date is at or after it counts; a `since` that is not a past time
+    counts every task commit reachable from HEAD.
 
     Args:
         project: The project.
         spec: The spec.
-        since: An ISO time; only commits whose committer date is at or after
-            it count (TASK-REVIEW-SINCE), or None for every commit.
+        since: The build start (an ISO time): only commits whose own committer
+            date is at or after it count (TASK-REVIEW-SINCE); None keeps the
+            merge-base range.
 
     Returns:
         The task numbers; empty outside git.
@@ -330,10 +332,14 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
 
 
 def _since_seconds(since: str) -> int:
-    """The build start as Unix seconds; 0 (every commit) when it is not a past UTC time."""
-    try:
-        when = datetime.strptime(since, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
-    except ValueError:
+    """The build start as Unix seconds (TASK-REVIEW-SINCE).
+
+    Returns 0, so every task commit counts, when the time cannot be read or
+    lies in the future: a broken history makes the guard stricter, never
+    weaker.
+    """
+    when = parse_time(since)
+    if when is None:
         return 0
     seconds = int(when.timestamp())
     return seconds if seconds <= int(time.time()) else 0

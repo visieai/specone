@@ -55,6 +55,21 @@
       "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.397s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_full_diff",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+      "dirty": false,
+      "duration_s": 1.674,
+      "started_at": "2026-12-07T13:26:25Z",
+      "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.578s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
