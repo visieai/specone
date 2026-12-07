@@ -9,6 +9,15 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed (may need a step when you upgrade)
+
+- **A fix with no behavior change no longer uses `--force`.** `specone state
+  set <ID> <next> --no-behavior-change --note <why>` waives only the
+  red/green check on the move out of `implementing`, still needs a passing
+  green run (`green_missing`), and is recorded in the history. Every other
+  refusal still applies. The implement and verify skills use it; no skill
+  tells the agent to run `--force` (NO-BEHAVIOR-CHANGE).
+
 ## [0.12.0] - 2026-12-07
 
 Proof integrity, part 3 (D0051 item 2): an empty review can no longer close

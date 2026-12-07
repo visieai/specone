@@ -48,6 +48,6 @@ None.
 ## Tasks
 
 ### Phase 1: flag and skills
-- [ ] 1.1 Write failing tests for every AC: only red/green waived and recorded, other refusals kept without a --force hint, green_missing, usage errors, skills use the flag and never --force (covers: NO-BEHAVIOR-CHANGE-AC01, NO-BEHAVIOR-CHANGE-AC02, NO-BEHAVIOR-CHANGE-AC03, NO-BEHAVIOR-CHANGE-AC04, NO-BEHAVIOR-CHANGE-AC05)
-- [ ] 1.2 Implement the flag in state.py and `green_since_implementing` in workflow.py; schemas and cli-json (covers: NO-BEHAVIOR-CHANGE-AC01, NO-BEHAVIOR-CHANGE-AC02, NO-BEHAVIOR-CHANGE-AC03, NO-BEHAVIOR-CHANGE-AC04; reuse: `apply_move` (plugin/cli/src/specone/state.py:625), `_red_green_guard` (plugin/cli/src/specone/workflow.py:783))
-- [ ] 1.3 Change the fix steps of the implement, review and verify skills; run `make skills` (covers: NO-BEHAVIOR-CHANGE-AC05; reuse: the Fix mode section (plugin/skills/implement/SKILL.md:268))
+- [x] 1.1 Write failing tests for every AC: only red/green waived and recorded, other refusals kept without a --force hint, green_missing, usage errors, skills use the flag and never --force (covers: NO-BEHAVIOR-CHANGE-AC01, NO-BEHAVIOR-CHANGE-AC02, NO-BEHAVIOR-CHANGE-AC03, NO-BEHAVIOR-CHANGE-AC04, NO-BEHAVIOR-CHANGE-AC05)
+- [x] 1.2 Implement the flag in state.py and `green_since_implementing` in workflow.py; schemas and cli-json (covers: NO-BEHAVIOR-CHANGE-AC01, NO-BEHAVIOR-CHANGE-AC02, NO-BEHAVIOR-CHANGE-AC03, NO-BEHAVIOR-CHANGE-AC04; reuse: `apply_move` (plugin/cli/src/specone/state.py:625), `_red_green_guard` (plugin/cli/src/specone/workflow.py:783))
+- [x] 1.3 Change the fix steps of the implement, review and verify skills; run `make skills` (covers: NO-BEHAVIOR-CHANGE-AC05; reuse: the Fix mode section (plugin/skills/implement/SKILL.md:268))

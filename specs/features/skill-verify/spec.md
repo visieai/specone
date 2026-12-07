@@ -82,3 +82,4 @@ Verify is the last check before a spec is done. It proves the change works: the 
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-06: Changed for D0050 item 5 (owner approval with VERIFY-CHECK): AC01 applies to apps without a `check` command; an app with `check` follows VERIFY-CHECK-AC02.
+- 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): AC03's no-behavior fix leaves `implementing` with `--no-behavior-change --note`, not `--force`.

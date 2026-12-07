@@ -105,3 +105,4 @@ stops the spec, is in CLI-FINDINGS.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS sections C.2 and C.5, recheck round 2): AC01 the quick lane also uses the two fresh reviewer agents when the tool has subagents (inline only without them), and the spec-compliance reviewer gets the `patterns`.
 - 2026-12-05: Changed by owner-accepted proposal (docs/proposals/2026-12-05-agents-follow-conventions.md): new AC06, the spec-compliance reviewer checks the written conventions.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` items 1 and 4 (D0047): AC01 one reviewer for both lenses in the quick lane, second pass for its blockers and majors; reviewers get the `--role review` context.
+- 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): AC04's no-behavior fix leaves `implementing` with `--no-behavior-change --note`, not `--force`.
