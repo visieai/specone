@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "SECRET-GUARD",
-  "state": "approved",
-  "lane": "full",
+  "state": "implementing",
+  "lane": "quick",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-05T14:43:54Z",
@@ -47,6 +47,24 @@
       "at": "2026-12-05T14:43:54Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "approved",
+      "at": "2026-12-07T14:27:59Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-07T14:27:59Z",
+      "by": "specone",
+      "note": "fix: secret check on very long Bash commands (AC03, Windows CI 5.6 s)",
       "rework": false,
       "forced": false
     }

@@ -227,3 +227,28 @@ class PluginHookAC05Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LongCommandAC03Test(unittest.TestCase):
+    """SECRET-GUARD-AC03: very long Bash commands are decided in under one second."""
+
+    def decide(self, command: str) -> tuple[float, str]:
+        import io
+
+        from specone.guard import hook_main
+
+        payload = json.dumps(call("Bash", command=command))
+        out = io.StringIO()
+        started = time.monotonic()
+        self.assertEqual(hook_main(io.StringIO(payload), out), 0)
+        return time.monotonic() - started, out.getvalue()
+
+    def test_SECRET_GUARD_AC03_long_token_is_fast(self) -> None:
+        # SECRET-GUARD-AC03: one 400 KB word is checked in under one second, and a
+        # secret file named after it is still refused.
+        elapsed, out = self.decide("echo " + "a" * 400_000 + " ; cat .env")
+        self.assertLess(elapsed, 1)
+        self.assertIn('"deny"', out)
+        elapsed, out = self.decide("echo " + "a" * 400_000)
+        self.assertLess(elapsed, 1)
+        self.assertEqual(out, "")
