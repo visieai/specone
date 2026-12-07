@@ -154,9 +154,11 @@ class GitRunnerTest(unittest.TestCase):
     def test_CLI_WINDOWS_AC04_open_pipe_in_a_child_never_hangs(self) -> None:
         # A child that keeps stdout open after the program ends cannot hold
         # the runner past the timeout.
+        # The child runs in another folder, so Windows can delete self.tmp after.
         script = (
-            "import subprocess, sys\n"
-            "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])\n"
+            "import subprocess, sys, tempfile\n"
+            "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(8)'],"
+            " cwd=tempfile.gettempdir())\n"
             "print('started')\n"
         )
         begin = time.monotonic()

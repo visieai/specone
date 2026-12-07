@@ -23,3 +23,4 @@
 - Paths: `plugin/cli/src/specone/**/*.py`
 
 <!-- source: plugin/cli/src/specone/workflow.py:1282, updated: 2026-12-06 -->
+- Cross-platform rules (Windows and macOS run in CI): write text files with `newline="\n"`; never wait on pipes with `selectors` (Windows supports sockets only), read each pipe in its own thread; never use `os.execv` to hand over to another program on Windows (it exits 0 at once), run it as a child and pass its exit code on; kill a test command's whole process tree on Windows (`taskkill /T`). <!-- source: specs/features/cli-windows/design.md, updated: 2026-12-07 -->
