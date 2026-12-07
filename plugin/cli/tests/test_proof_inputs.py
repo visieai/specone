@@ -111,7 +111,11 @@ class TestFieldsMoreAC01Test(ApprovalCase):
         state_file(root, SPEC).write_text(json.dumps(state), encoding="utf-8")
         self.assertIsNone(self.stale_issue(root))
         (root / spec_rel(SPEC)).write_text(spec_with(test='"true"'), encoding="utf-8")
-        self.assertIsNotNone(self.stale_issue(root))
+        issue = self.stale_issue(root)
+        self.assertIsNotNone(issue)
+        assert issue is not None
+        # Only the combined hash: it cannot tell which field changed.
+        self.assertIn("`test` or `tests`", issue["message"])
 
 
 class OldApprovalCase(ApprovalCase):
@@ -150,6 +154,7 @@ class OldApprovalAC02Test(OldApprovalCase):
             self.assertIsNotNone(issue)
             assert issue is not None
             self.assertIn("`test`", issue["message"])
+            self.assertNotIn("`tests`", issue["message"])
 
     def test_PROOF_INPUTS_AC02_next_approve_records_test_hash(self) -> None:
         root = self.approved(spec_with(test="make test"))
@@ -460,6 +465,24 @@ class ConfigMoreTest(ConfigCase):
             code, payload = self.cli(root, "map", "--fill", SPEC)
             self.assertEqual(code, 0, payload)
             self.assertNotIn(".specone/config.toml", payload["fill"]["added"])
+
+
+class StateCommitTest(ConfigCase):
+    """PROOF-INPUTS-AC05: the run commit read from state.json is checked before git sees it."""
+
+    def test_PROOF_INPUTS_AC05_option_shaped_commit_is_refused(self) -> None:
+        from specone.project import load_project
+        from specone.state import find_spec
+        from specone.workflow import unchanged_since
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            out = self.tmp() / "written-by-git.txt"
+            project = load_project(str(root))
+            spec = find_spec(project, SPEC)
+            head = git(root, "rev-parse", "HEAD")
+            self.assertFalse(unchanged_since(project, spec, f"--output={out}", head))
+            self.assertFalse(out.exists())
 
 
 __all__ = ["AC1", "AC2"]
