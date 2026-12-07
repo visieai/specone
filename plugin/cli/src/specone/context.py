@@ -1064,8 +1064,8 @@ def _secret_copies(
     for start in range(0, len(on_disk), 200):
         chunk = on_disk[start : start + 200]
         out = git(project.root, "hash-object", "--", *chunk)
-        ids = os.fsdecode(out or b"").split()
-        for path, blob in zip(chunk, ids, strict=False):
+        candidate_ids = os.fsdecode(out or b"").split()
+        for path, blob in zip(chunk, candidate_ids, strict=False):
             if blob in blobs:
                 found.update((path, blobs[blob]))
     return found
