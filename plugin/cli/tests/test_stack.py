@@ -1685,6 +1685,7 @@ class FixtureMatrixTest(StackTestCase):
                     self.warning_keys(payload),
                 )
 
+    @POSIX_ONLY
     def test_CLI_STACK_fixture_matrix(self) -> None:
         # CLI-STACK-AC01, AC02, AC03, AC05, AC06: every fixture's expected.json
         # (keys present only) matches `specone stack detect --json`.
@@ -1744,6 +1745,7 @@ class Step17bStackTest(StackTestCase):
             path = fake_programs(tmp / "win", {"py": 0, "python": 0})
             self.assertEqual(py.find_interpreter(path, windows=True), "py")
 
+    @POSIX_ONLY
     def test_CLI_STACK_AC02_interpreter_in_output(self) -> None:
         # CLI-STACK-AC02: every Python app has `interpreter`; Node-only apps null.
         with temp_dir() as tmp:
@@ -1760,6 +1762,7 @@ class Step17bStackTest(StackTestCase):
             self.assertEqual(self.app(payload, "api")["interpreter"], "python3")
             self.assertIsNone(self.app(payload, "web")["interpreter"])
 
+    @POSIX_ONLY
     def test_CLI_STACK_AC02_unittest_command_without_pytest(self) -> None:
         # CLI-STACK-AC02: no pytest and tests/test_*.py -> `<interpreter> -m unittest`.
         with temp_dir() as tmp:

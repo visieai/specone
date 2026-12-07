@@ -176,7 +176,7 @@ def _publish(args: argparse.Namespace) -> int:
         return USAGE
     text = report.render(results)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(text, encoding="utf-8")
+    args.out.write_text(text, encoding="utf-8", newline="\n")
     _say(f"report written to {args.out}")
     return 0
 

@@ -25,7 +25,7 @@ from unittest import mock
 from specone.project import load_project
 from specone.spec import load_specs
 from tests.schema_check import check, load_schema
-from tests.support import make_project, run_cli
+from tests.support import POSIX_ONLY, make_project, run_cli
 
 SPECS = "specs/features"
 
@@ -423,6 +423,7 @@ class DiscoveryAC01Test(TraceCase):
         )
 
     @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0, "root can read anything")
+    @POSIX_ONLY
     def test_CLI_TRACE_AC01_unreadable_file_skipped(self) -> None:
         root = self.project(
             {

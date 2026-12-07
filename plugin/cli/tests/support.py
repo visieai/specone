@@ -8,12 +8,14 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import unittest
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 from specone.cli import main
@@ -37,16 +39,34 @@ PY = shell_quote(sys.executable)
 """This Python, quoted for a test command."""
 
 
-def script_argv(argv: Sequence[str]) -> list[str]:
+def script_argv(argv: Sequence[str], cwd: Path | None = None) -> list[str]:
     """Returns `argv`, run through Python on Windows when it starts a script.
 
     specone's launchers are shell-and-Python files; Windows cannot run them
-    directly, so tests start them as `python <launcher>` there.
+    directly, so tests start them as `python <launcher>` there. A relative
+    program is looked up from `cwd`, the folder the command runs in.
     """
-    first = Path(argv[0]) if argv else None
-    if WINDOWS and first is not None and first.suffix == "" and first.is_file():
-        return [sys.executable, *argv]
+    if not WINDOWS or not argv:
+        return list(argv)
+    first = Path(argv[0])
+    if cwd is not None and not first.is_absolute():
+        first = Path(cwd) / first
+    if first.suffix == "" and first.is_file():
+        return [sys.executable, str(first), *argv[1:]]
     return list(argv)
+
+
+def rmtree_force(path: Path) -> None:
+    """Removes a folder, including read-only files (git objects on Windows)."""
+
+    def retry(func: Callable[..., object], name: str, _exc: object) -> None:
+        os.chmod(name, stat.S_IWRITE)
+        func(name)
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry)  # type: ignore[call-arg,unused-ignore]
+    else:
+        shutil.rmtree(path, onerror=retry)
 
 
 def _exit_code(code: object) -> int:

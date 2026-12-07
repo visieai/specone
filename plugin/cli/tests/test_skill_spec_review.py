@@ -25,6 +25,7 @@ from typing import Any
 from specone.frontmatter import parse_frontmatter
 from specone.spec import SPEC_ID_RE
 from tests.flow_support import portable_skill_text
+from tests.support import POSIX_ONLY
 from tests.test_plugin_files import normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import ProjectCase, section, specone
 
@@ -637,6 +638,7 @@ class CliContractAC04Test(ReviewCase):
         issue = data["issues"][0]
         self.assertEqual((issue["file"], issue["line"]), (None, None))
 
+    @POSIX_ONLY
     def test_SKILL_SPEC_REVIEW_AC04_eval_regexes_match_skill_format(self) -> None:
         # SKILL-SPEC-REVIEW-AC04: output in the skill's line format passes the
         # regexes of scenario 09; a summary without file and line fails; the clean

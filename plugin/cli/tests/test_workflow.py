@@ -42,7 +42,7 @@ from tests.flow_support import (
     write_state,
 )
 from tests.schema_check import check, load_schema
-from tests.support import PY, make_project, run_cli
+from tests.support import POSIX_ONLY, PY, make_project, run_cli
 
 SPEC = "DEMO"
 AC1, AC2, AC3 = ac_ids(SPEC, 3)
@@ -1644,6 +1644,7 @@ class TestrunAC04Test(WorkflowCase):
         self.assertEqual(saved["runs"], [got])
         self.assertEqual(saved["history"], history)
 
+    @POSIX_ONLY
     def test_CLI_WORKFLOW_AC04_secret_values_masked(self) -> None:
         # CLI-WORKFLOW-AC04 (security recheck round 3): the state file is
         # committed, so secret values in the command and output tail are masked.

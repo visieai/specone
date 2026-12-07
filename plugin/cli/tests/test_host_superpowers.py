@@ -534,6 +534,7 @@ class QuietAC02Test(unittest.TestCase):
             other = run_command(hook_command(), payload(root / "src" / "a.py"), root, empty)
             self.assertEqual((other.returncode, other.stdout), (0, ""))
 
+    @POSIX_ONLY
     def test_HOST_SUPERPOWERS_AC02_wrapper_skips_cli_for_other_files(self) -> None:
         # HOST-SUPERPOWERS-AC02 (v0.7 review): the hook runs after every Write and
         # Edit, so the wrapper starts the CLI only for a plan path.
@@ -616,6 +617,7 @@ class NewestPlanAC03Test(unittest.TestCase):
         path.write_text(LOGIN_PLAN, encoding="utf-8")
         os.utime(path, (mtime, mtime))
 
+    @POSIX_ONLY
     def test_HOST_SUPERPOWERS_AC03_newest_plan_rule(self) -> None:
         # HOST-SUPERPOWERS-AC03: latest date prefix; same date: latest mtime; then
         # name; undated files after dated ones; empty or missing folder: None.

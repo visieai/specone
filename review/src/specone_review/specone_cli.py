@@ -198,6 +198,8 @@ class SpeconeCli:
         return payload
 
     def _expect(self, command: str, payload: dict[str, Any]) -> dict[str, Any]:
+        if payload.get("schema") == "specone.error/1":
+            raise ReviewError(f"specone {command}: {str(payload.get('error'))[:200]}")
         if payload.get("schema") != f"specone.{command}/1":
             raise ReviewError(f"specone {command}: unexpected output")
         return payload

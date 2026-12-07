@@ -324,11 +324,11 @@ def run(
     }
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(
-        json.dumps(results, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+        json.dumps(results, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     posts = {system.name: system.posts for system in systems}
     (out / "posts.json").write_text(
-        json.dumps(posts, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+        json.dumps(posts, sort_keys=True, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
     return results
 

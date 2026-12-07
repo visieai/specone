@@ -1067,7 +1067,7 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     path = folder / "spec.md"
     folder.mkdir(parents=True)
     try:
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
         create_state(project, spec_id, by=owner)
     except BaseException:
         with contextlib.suppress(OSError):
@@ -1367,12 +1367,26 @@ def _lane_result(data: dict[str, Any], code: int, text: str, size_lines: list[st
 
 
 def _kill_group(proc: subprocess.Popen[bytes]) -> None:
-    """Kills a process and, on POSIX, its whole process group.
+    """Kills a process and its children.
+
+    POSIX kills the process group; Windows kills the process tree with
+    `taskkill /T`, since killing `cmd.exe` alone would leave the test command
+    running (CLI-WINDOWS-AC03).
 
     Args:
         proc: The process started by `_execute`.
     """
     if sys.platform == "win32":
+        taskkill = Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "System32" / "taskkill.exe"
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            subprocess.run(  # noqa: S603 - fixed absolute program and arguments
+                [str(taskkill), "/F", "/T", "/PID", str(proc.pid)],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=30,
+                check=False,
+            )
         proc.kill()
     else:
         with contextlib.suppress(OSError):

@@ -36,7 +36,7 @@ from tests.flow_support import (
 )
 from tests.git_support import commit_all, git, path_env
 from tests.schema_check import check, load_schema
-from tests.support import make_project, run_cli
+from tests.support import make_project, rmtree_force, run_cli, script_argv
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import ProjectCase, section
 
@@ -487,7 +487,7 @@ class ScopeAC01Test(ReviewCase):
 
     def test_SKILL_REVIEW_AC01_scope_outside_git_exit_1(self) -> None:
         # SKILL-REVIEW-AC01: outside a git repository the scope stops with exit 1.
-        shutil.rmtree(self.root / ".git")
+        rmtree_force(self.root / ".git")
         code, payload = self.scope()
         self.assertEqual(code, 1, payload)
         self.assertEqual(payload["schema"], "specone.error/1")
@@ -513,7 +513,7 @@ class ScopeAC01Test(ReviewCase):
 
     def test_SKILL_REVIEW_AC01_scope_without_commits(self) -> None:
         # SKILL-REVIEW-AC01: a repository with no commit yet: every file is new.
-        shutil.rmtree(self.root / ".git")
+        rmtree_force(self.root / ".git")
         git(self.root, "init", "-q", "-b", "main")
         code, payload = self.scope()
         self.assertEqual(code, 0, payload)
@@ -1146,7 +1146,7 @@ class EvalToolsTest(ProjectCase):
         """
         env = path_env(proj.parent)
         return subprocess.run(
-            [str(TOOLS / argv[0]), *argv[1:]],
+            script_argv([str(TOOLS / argv[0]), *argv[1:]]),
             cwd=proj,
             env=env,
             capture_output=True,

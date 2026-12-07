@@ -166,7 +166,7 @@ def run(argv: list[str], cwd: Path, env: Mapping[str, str]) -> tuple[int, str]:
         The exit code and stdout + stderr.
     """
     proc = subprocess.run(
-        script_argv(argv),
+        script_argv(argv, cwd),
         cwd=cwd,
         env=dict(env),
         capture_output=True,
