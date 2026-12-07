@@ -21,7 +21,38 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_guard",
+      "cwd": ".",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "d53f117bb85b17b5dead923040bc2cddcf87eb0a",
+      "dirty": false,
+      "duration_s": 0.076,
+      "started_at": "2026-12-07T14:28:13Z",
+      "output_tail": "E\n======================================================================\nERROR: tests (unittest.loader._FailedTest.tests)\n----------------------------------------------------------------------\nImportError: Failed to import test module: tests\nTraceback (most recent call last):\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py\", line 141, in loadTestsFromName\n    module = __import__(module_name)\nModuleNotFoundError: No module named 'tests'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+      "move_index": 5,
+      "collection_error": true
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=plugin/cli/src:plugin/cli python3 -m unittest tests.test_guard",
+      "cwd": ".",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d53f117bb85b17b5dead923040bc2cddcf87eb0a",
+      "dirty": false,
+      "duration_s": 3.79,
+      "started_at": "2026-12-07T14:28:24Z",
+      "output_tail": "..F.........\n======================================================================\nFAIL: test_SECRET_GUARD_AC03_long_token_is_fast (tests.test_guard.LongCommandAC03Test.test_SECRET_GUARD_AC03_long_token_is_fast)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 250, in test_SECRET_GUARD_AC03_long_token_is_fast\n    self.assertLess(elapsed, 1)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: 1.6554173339391127 not less than 1\n\n----------------------------------------------------------------------\nRan 12 tests in 3.729s\n\nFAILED (failures=1)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

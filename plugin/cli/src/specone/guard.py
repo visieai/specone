@@ -72,12 +72,19 @@ def secret_name(value: str) -> str | None:
 
 
 def shell_words(command: str) -> list[str]:
-    """Splits a shell command into words, redirect targets included."""
+    """Splits a shell command into words, redirect targets included.
+
+    A command over `MAX_COMMAND` characters is split on white space only:
+    `shlex` builds each word one character at a time, which on a very long
+    word would pass the hook's time limit (SECRET-GUARD-AC03).
+    """
     spaced = SHELL_SPLIT.sub(lambda m: f" {m.group(0)} ", command)
     try:
+        if len(spaced) > MAX_COMMAND:
+            raise ValueError("too long for shlex")
         words = shlex.split(spaced, posix=True)
-    except ValueError:  # unbalanced quotes: a plain split is good enough here
-        words = spaced.split()
+    except ValueError:  # unbalanced quotes or a huge command: a plain split
+        words = [w.strip("'\"") for w in spaced.split()]
     return [w for w in words if w and not SHELL_SPLIT.fullmatch(w)]
 
 
