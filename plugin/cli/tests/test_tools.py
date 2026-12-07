@@ -317,6 +317,7 @@ class EndToEndAC01Test(unittest.TestCase):
         commit_all(project, "add specone")
         return tmp, project, env
 
+    @POSIX_ONLY
     def test_INSTALL_ANY_TOOL_AC01_submodule_init_clone_recursive(self) -> None:
         # INSTALL-ANY-TOOL-AC01, INSTALL-ANY-TOOL-AC02: after `git clone --recursive`
         # the launcher runs and every specone-* link resolves to a SKILL.md.

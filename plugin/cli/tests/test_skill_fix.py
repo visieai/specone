@@ -226,6 +226,11 @@ class SeededCase(unittest.TestCase):
             setup["commands"] = [SETUP_COMMAND.replace("python3", sys.executable)]
         root, skipped = runner().setup_project({"fixture": fixture, "setup": setup}, tmp)
         self.assertEqual(skipped, [])
+        for item in states or []:
+            # The setup ignores CLI errors; name them here when a state is missing.
+            _code, got = json_out(["state", "get", item["spec"], "--root", str(root)])
+            _vcode, valid = json_out(["validate", item["spec"], "--root", str(root)])
+            self.assertEqual(got.get("state"), item["state"], valid)
         return Path(root)
 
     def cli(self, root: Path, *argv: str) -> tuple[int, dict[str, Any]]:

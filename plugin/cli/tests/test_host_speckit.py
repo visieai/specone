@@ -579,7 +579,7 @@ class SequenceTest(unittest.TestCase):
             check(adopted, load_schema("adopt-1"))
             check(valid, load_schema("validate-1"))
             check(trace, load_schema("trace-1"))
-            self.assertEqual((a_code, v_code, t_code), (0, 1, 0))
+            self.assertEqual((a_code, v_code, t_code), (0, 1, 0), (valid, trace))
             spec = adopted["specs"][0]
             self.assertEqual(spec["id"], SK)
             self.assertEqual(len(spec["acs"]), 3)

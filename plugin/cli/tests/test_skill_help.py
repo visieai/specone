@@ -25,7 +25,7 @@ from typing import Any
 from tests.flow_support import portable_skill_text
 from tests.git_support import commit_all, git, path_env
 from tests.git_support import run as run_cmd
-from tests.support import script_argv
+from tests.support import POSIX_ONLY, script_argv
 from tests.test_dist import DistTestCase, run_dist
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 
@@ -616,6 +616,7 @@ class EvalScenariosTest(unittest.TestCase):
 class PortableSubmoduleTest(DistTestCase):
     """SKILL-HELP-AC01, AC02: the portable path of scenario 05, run without an agent."""
 
+    @POSIX_ONLY
     def test_SKILL_HELP_AC01_dist_submodule_help_reaches_cli(self) -> None:
         # SKILL-HELP-AC01, SKILL-HELP-AC02: a scratch specone repo with one commit
         # builds dist; a project adds it at tools/specone, inits with --tools claude;

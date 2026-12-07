@@ -49,7 +49,11 @@ def _relative_paths(args: Sequence[str], root: PurePath) -> list[str]:
         SpeconeError: A path is not below the project root, or is the root
             itself (exit 1).
     """
-    cwd = os.getcwd()
+    # The current folder is resolved like the root, so a relative argument
+    # matches it even when the folder name differs only in form (a Windows
+    # short name such as RUNNER~1, CLI-WINDOWS-AC01). Arguments are still
+    # joined by text and never resolved.
+    cwd = os.path.realpath(os.getcwd())
     found: list[str] = []
     seen: set[str] = set()
     for arg in args:

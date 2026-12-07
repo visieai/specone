@@ -36,7 +36,7 @@ from tests.flow_support import (
 )
 from tests.git_support import commit_all, git, path_env
 from tests.schema_check import check, load_schema
-from tests.support import make_project, rmtree_force, run_cli, script_argv
+from tests.support import POSIX_ONLY, make_project, rmtree_force, run_cli, script_argv
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import ProjectCase, section
 
@@ -1187,6 +1187,7 @@ class EvalToolsTest(ProjectCase):
                 self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
                 self.assertEqual(git(proj, "branch", "--show-current"), "main")
 
+    @POSIX_ONLY
     def test_SKILL_REVIEW_AC02_reject_tool_rejects_add(self) -> None:
         # SKILL-REVIEW-AC02: after reject-findings-add, every `findings add` exits 1
         # with a `severity` error and writes nothing; other calls still work.

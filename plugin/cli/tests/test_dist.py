@@ -17,7 +17,6 @@ import io
 import json
 import os
 import re
-import shutil
 import stat
 import sys
 import tempfile
@@ -30,7 +29,7 @@ from unittest import mock
 from specone import __version__
 from tests.git_support import REPO, commit_all, copy_specone, git, git_env, path_env
 from tests.git_support import run as run_cmd
-from tests.support import POSIX_ONLY
+from tests.support import POSIX_ONLY, rmtree_force
 
 DIST_SCRIPT = REPO / "scripts" / "dist.py"
 FIRST_COMMIT_HINT = 'git add -A && git commit -m "chore: first commit"'
@@ -395,7 +394,7 @@ class DistWithCommitTest(DistTestCase):
         code, out = run_cmd([str(clone / ".specone/bin/specone"), "--version"], tmp, env)
         self.assertEqual(code, 0, out)
         self.assertIn(f"specone {__version__}", out)
-        shutil.rmtree(clone)
+        rmtree_force(clone)
 
 
 def run_dist_args(*argv: str) -> tuple[int, str]:
