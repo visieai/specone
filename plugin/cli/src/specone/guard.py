@@ -47,6 +47,7 @@ GLOB_CHARS = "*?["
 SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST)
 ORDINARY_SAMPLES = ("readme.md", "main.py", "notes.txt", "src", ".gitignore")
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
+UNQUOTE = str.maketrans("", "", "'\"\\")
 
 
 def secret_name(value: str) -> str | None:
@@ -79,11 +80,14 @@ def shell_words(command: str) -> list[str]:
     word would pass the hook's time limit (SECRET-GUARD-AC03).
     """
     spaced = SHELL_SPLIT.sub(lambda m: f" {m.group(0)} ", command)
+    if len(spaced) > MAX_COMMAND:
+        # Every quote and backslash goes (over-matching, never under-matching),
+        # and each distinct word is checked once, so the check stays linear.
+        plain = spaced.translate(UNQUOTE).split()
+        return [w for w in dict.fromkeys(plain) if not SHELL_SPLIT.fullmatch(w)]
     try:
-        if len(spaced) > MAX_COMMAND:
-            raise ValueError("too long for shlex")
         words = shlex.split(spaced, posix=True)
-    except ValueError:  # unbalanced quotes or a huge command: a plain split
+    except ValueError:  # unbalanced quotes: a plain split is good enough here
         words = [w.strip("'\"") for w in spaced.split()]
     return [w for w in words if w and not SHELL_SPLIT.fullmatch(w)]
 

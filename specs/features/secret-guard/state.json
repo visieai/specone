@@ -66,6 +66,21 @@
       "output_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 2.064s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=plugin/cli/src:plugin/cli python3 -m unittest tests.test_guard",
+      "cwd": ".",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3faaa8ba2ae1869bc61f5450b2df2468dc115f75",
+      "dirty": false,
+      "duration_s": 3.268,
+      "started_at": "2026-12-07T14:30:07Z",
+      "output_tail": "...FFFF.........\n======================================================================\nFAIL: test_SECRET_GUARD_AC03_many_words_and_inner_quotes (tests.test_guard.LongCommandAC03Test.test_SECRET_GUARD_AC03_many_words_and_inner_quotes) (word='x=\".env\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 264, in test_SECRET_GUARD_AC03_many_words_and_inner_quotes\n    self.assertIn('\"deny\"', out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: '\"deny\"' not found in ''\n\n======================================================================\nFAIL: test_SECRET_GUARD_AC03_many_words_and_inner_quotes (tests.test_guard.LongCommandAC03Test.test_SECRET_GUARD_AC03_many_words_and_inner_quotes) (word='./\".env\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 264, in test_SECRET_GUARD_AC03_many_words_and_inner_quotes\n    self.assertIn('\"deny\"', out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: '\"deny\"' not found in ''\n\n======================================================================\nFAIL: test_SECRET_GUARD_AC03_many_words_and_inner_quotes (tests.test_guard.LongCommandAC03Test.test_SECRET_GUARD_AC03_many_words_and_inner_quotes) (word='.e\"\"nv')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 264, in test_SECRET_GUARD_AC03_many_words_and_inner_quotes\n    self.assertIn('\"deny\"', out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: '\"deny\"' not found in ''\n\n======================================================================\nFAIL: test_SECRET_GUARD_AC03_many_words_and_inner_quotes (tests.test_guard.LongCommandAC03Test.test_SECRET_GUARD_AC03_many_words_and_inner_quotes) (word='.e\\\\nv')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 264, in test_SECRET_GUARD_AC03_many_words_and_inner_quotes\n    self.assertIn('\"deny\"', out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: '\"deny\"' not found in ''\n\n----------------------------------------------------------------------\nRan 13 tests in 3.174s\n\nFAILED (failures=4)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
