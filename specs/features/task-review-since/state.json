@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "712dc9c97d5523f6edb599d58d740be10762f07a",
+      "dirty": false,
+      "duration_s": 3.078,
+      "started_at": "2026-12-07T13:18:44Z",
+      "output_tail": "......FFFF.\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC01_old_build_commits_do_not_count (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC01_old_build_commits_do_not_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1112, in test_TASK_REVIEW_SINCE_AC01_old_build_commits_do_not_count\n    self.assertIsNone(self.refused_tasks())\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no task review for task 1.1, 2.1, 3.1, 4.1, 5.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`' is not None\n\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count) (commits=[])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1100, in test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count\n    self.assertIsNone(self.refused_tasks())\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no task review for task 1.1, 2.1, 3.1, 4.1, 5.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`' is not None\n\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count) (commits=[('6.1', '2026-12-03T00:00:00Z')])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1100, in test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count\n    self.assertIsNone(self.refused_tasks())\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no task review for task 1.1, 2.1, 3.1, 4.1, 5.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`' is not None\n\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC02_this_build_needs_reviews (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC02_this_build_needs_reviews)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1129, in test_TASK_REVIEW_SINCE_AC02_this_build_needs_reviews\n    self.assertNotIn(\"1.1\", message)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: '1.1' unexpectedly found in 'no task review for task 1.1, 2.1, 3.1, 4.1, 5.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`'\n\n----------------------------------------------------------------------\nRan 10 tests in 2.986s\n\nFAILED (failures=4)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

@@ -1123,8 +1123,8 @@ class TaskReviewAC05Test(FindingsCase):
         with mock.patch.dict(os.environ, git_env(), clear=True):
             new = [(t, "2026-12-03T00:00:00Z") for t in ("4.1", "5.1", "6.1")]
             self.since_case([("1.1", "2026-10-01T00:00:00Z"), *new], list(self.BUILD))
-            message = self.refused_tasks()
-            self.assertIsNotNone(message)
+            message = self.refused_tasks() or ""
+            self.assertTrue(message)
             self.assertIn("4.1", message)
             self.assertIn("5.1", message)
             self.assertNotIn("6.1", message)
@@ -1147,8 +1147,8 @@ class TaskReviewAC05Test(FindingsCase):
         with mock.patch.dict(os.environ, git_env(), clear=True):
             commits = [("1.1", "2026-12-03T00:00:00Z"), ("2.1", "2026-12-06T00:00:00Z")]
             self.since_case(commits, moves)
-            message = self.refused_tasks()
-            self.assertIsNotNone(message)
+            message = self.refused_tasks() or ""
+            self.assertTrue(message)
             self.assertIn("1.1", message)
 
     def test_CLI_FINDINGS_AC05_end_review_keeps_task_reviews(self) -> None:
