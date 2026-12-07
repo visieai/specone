@@ -11,6 +11,12 @@ The detailed log of how 0.1.0 was built is in
 
 ### Fixed
 
+- **Windows:** specone now works on Windows, and CI tests every change on
+  Windows and macOS. Fixed on Windows: commands that read git's output
+  stopped with an internal error; the project launcher reported success
+  (exit 0) when a command failed; a timed-out test command kept running;
+  `specone map` refused normal files. Text files are stored with LF line
+  endings, so checkouts match on every OS.
 - `specone <command> --help` lists the command's positional arguments
   again (for example the spec ID).
 

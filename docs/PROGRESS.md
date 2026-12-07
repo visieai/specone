@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 at PR #38 so it also carries the docs from PR #36 (owner decision: nobody had pinned it yet).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
+**Current release: v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), and Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40; gate G3 done).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
@@ -15,7 +15,7 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- **Next, in order:** (1) review and finalize the owner's Codex eval
+- **Next, in order:** (0) owner: make the macOS and Windows CI jobs required in branch protection; the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); first-run example in the README (project review D6); (1) review and finalize the owner's Codex eval
   results; (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
   accepted: missing UI test runner found early, UI ACs as checkable
   behaviour, clear JS load errors); (3) the proof work of 1.0 gate G1 (D0051: A5, A1, A4, A7, A8, B1, A11).

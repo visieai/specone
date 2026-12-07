@@ -148,8 +148,8 @@ class RepositoryTest(unittest.TestCase):
         self.assertIn('python-version: "3.11"', job)
         self.assertIn("python -m pip install --require-hashes -r requirements-dev.txt", job)
         self.assertEqual(job.count("python -m unittest discover -s tests -t ."), 2)
-        self.assertIn("working-directory: plugin/cli", job)
-        self.assertIn("working-directory: review", job)
+        self.assertIn("cd plugin/cli && python -m unittest", job)
+        self.assertIn("cd review && python -m unittest", job)
         self.assertNotIn("continue-on-error", job)
 
 

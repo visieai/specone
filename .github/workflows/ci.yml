@@ -62,17 +62,23 @@ jobs:
           node-version: "26"
       - name: Install dev tools
         run: python -m pip install --require-hashes -r requirements-dev.txt
-      - name: CLI tests
-        working-directory: plugin/cli
+      # Both suites run at the same time to keep the job short; each log is
+      # printed after it ends, and the step fails when either suite fails.
+      - name: CLI and review Action tests
         env:
           PYTHONPATH: src
-        run: python -m unittest discover -s tests -t . -q
-      - name: Review Action tests
-        if: always()
-        working-directory: review
-        env:
-          PYTHONPATH: src
-        run: python -m unittest discover -s tests -t . -q
+        run: |
+          (cd plugin/cli && python -m unittest discover -s tests -t . -q) > cli.log 2>&1 &
+          cli=$!
+          (cd review && python -m unittest discover -s tests -t . -q) > review.log 2>&1 &
+          review=$!
+          status=0
+          wait "$cli" || status=1
+          wait "$review" || status=1
+          echo "::group::CLI tests"; cat cli.log; echo "::endgroup::"
+          echo "::group::Review Action tests"; cat review.log; echo "::endgroup::"
+          tail -n 3 cli.log review.log
+          exit "$status"
 
   mass:
     # QA-MASS (D0022): the fixture matrix (AC01), the spec parser fuzz (AC03),
