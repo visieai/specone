@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "NO-BEHAVIOR-CHANGE",
+  "state": "implementing",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-07T09:23:58Z",
+    "hash": "d50f59b750947dc9635875c5788e5f040a54f94aadf9d426f7c7203abf2ed182",
+    "ac_hashes": {
+      "NO-BEHAVIOR-CHANGE-AC01": "99d7cbad683d49a880ac897ddd662121bd84675f22fd4af52323d27f79337a39",
+      "NO-BEHAVIOR-CHANGE-AC02": "055fdd91ce0df926109add36d146fa61fa6a68867dde010e44020a36a14f4772",
+      "NO-BEHAVIOR-CHANGE-AC03": "f4c9e665d5068a75c474d476d2e4e2ed94a27fb9ba8b61878a207d649ef122ea",
+      "NO-BEHAVIOR-CHANGE-AC04": "c3b1c0b59899430b0e9593535cc286e637d62008687708b23637808b795de659",
+      "NO-BEHAVIOR-CHANGE-AC05": "ccff63ac20c5778ee55a90fab45ee29973804c3b6a5cd85d193b94aa2b78b545"
+    },
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_no_behavior_change",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "562100695b6a5bd1cae33ee1aff9405a72467689",
+      "dirty": true,
+      "duration_s": 0.233,
+      "started_at": "2026-12-07T09:25:35Z",
+      "output_tail": "). Spec sync questions are not rounds, and other moves (review, forced fixes) do not reset the count. 3. **Move:** `specone state set <ID> implementing --by specone --note \"verify failed: <check>[, <check>]\" --json` (rework; `<check>` is `check`, `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed run is named `check` or `test`. This move is counted too. 4. **At 3** (3 failed rounds: `verify_rounds` read again after the move in step 3), **stop** and ask, recording the question with `specone metrics add <ID> --question - --step verify --json` (stdin: <text>) (this resets the count): \"Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel? Suggested: <one, with a reason>\". - keep fixing: go on with step 5; - change the AC: hand over to `specone-spec <ID>` (back to `spec_review`); - cancel: `specone state set <ID> cancelled --by specone --json`. 5. **Fix** in the implement step\\'s \"Fix mode\", with the failed checks: - A fix that changes behavior (a failing test, a wrong result): first a test that fails without the fix, then the fix; red and green runs are recorded as usual, and the implement step makes its normal move. - A fix that changes no behavior (lint, typecheck): change the code, run `specone testrun <ID> --phase green --json` with no `--cmd` (the configured test; a green run counts only with the red run\\'s command or the configured test), then `specone state set <ID> <next> --by specone --force --note \"verify fix <check>, no behavior change\" --json`. `<next>` is `reviewing` in the full lane and `verifying` in the quick lane (the CLI allows no other move out of `implementing`). `<check>` is one word: `lint` or `typecheck`. Use `--force` only here. - If that green run fails, the fix changed behavior: go the behavior-fix way. 6. **Again.** When the spec is back in `verifying`, run this step again from step 1. In the full lane it reaches `verifying` through the review step, which `specone-spec` runs. ## Blocked and handoff Verify runs one helper agent, the sync reviewer; a `blocked` or `handoff` result gets one fresh agent. Fixes go to the implement step, which handles its own `blocked` and `handoff` results. If the user cannot answer now, run `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop. ## Without subagents or hooks Run the three checks one after the other, and do the spec sync yourself by the sync mode of `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md` (in other tools, `references/reviewer-spec-compliance.md` in this skill\\'s folder). Everything else is the same. ## Finish When `specone-spec` runs this step, return to it only: `{\"step\": \"verify\", \"status\": \"ok\" | \"failed\" | \"blocked\" | \"stopped\", \"summary\": \"<= 300 words\", \"next\": \"done\" | \"implement\" | \"spec\"}`. `ok` with `done` when everything passed; `failed` with `implement` after a failed round or a \"change the code\" answer; `stopped` with `spec` after \"change the spec\" or \"change the AC\" (the spec stays in `verifying`; `specone-spec` reopens it); `stopped` when no test command is configured or the user cancelled. When run alone, run `specone next --json`, end with exactly that one next step, and offer to run it.'\n\n======================================================================\nFAIL: test_NO_BEHAVIOR_CHANGE_AC01_moves_and_records (tests.test_no_behavior_change.WaiveAC01Test.test_NO_BEHAVIOR_CHANGE_AC01_moves_and_records)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_no_behavior_change.py\", line 51, in test_NO_BEHAVIOR_CHANGE_AC01_moves_and_records\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --no-behavior-change'}\n\n----------------------------------------------------------------------\nRan 8 tests in 0.121s\n\nFAILED (failures=8, errors=1)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-07T09:05:06Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-07T09:05:24Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T09:23:58Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-07T09:24:57Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T09:24:58Z",
+      "by": "specone",
+      "note": "tests written for task 1.1",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "NO-BEHAVIOR-CHANGE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: SKILL-VERIFY-AC03, SKILL-REVIEW-AC04 and CLI-APPROVE prescribe --force; not named",
+      "step": null,
+      "at": "2026-12-07T09:06:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: the flag drops the green-run requirement",
+      "step": null,
+      "at": "2026-12-07T09:06:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: behavior in Constraints (other moves, JSON field) needs ACs",
+      "step": null,
+      "at": "2026-12-07T09:06:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: refusal output still suggests --force",
+      "step": null,
+      "at": "2026-12-07T09:06:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC04 wording; review skill not covered",
+      "step": null,
+      "at": "2026-12-07T09:06:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: schemas missing from code list",
+      "step": null,
+      "at": "2026-12-07T09:06:56Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary lacks red/green guard, portable copies, lanes",
+      "step": null,
+      "at": "2026-12-07T09:06:56Z"
+    }
+  ],
+  "summary": null
+}
