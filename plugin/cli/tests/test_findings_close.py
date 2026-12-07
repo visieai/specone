@@ -223,3 +223,116 @@ class OlderAC06Test(CloseCase):
             payload = self.add(root, [])
             self.assertEqual(self.status(payload)["status"], "open")
             self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
+
+
+class ReviewFixesTest(CloseCase):
+    """FINDINGS-CLOSE AC02-AC06: cases the reviews found."""
+
+    def test_FINDINGS_CLOSE_AC03_other_specs_review_file_counts(self) -> None:
+        # Only this spec's own review.sarif is left out of the feature state.
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            item = finding(ac=AC1)
+            del item["file"], item["line"]
+            self.add(root, [item])
+            other = root / "specs/features/other/review.sarif"
+            other.parent.mkdir(parents=True)
+            other.write_text("{}\n", encoding="utf-8")
+            payload = self.add(root, [])
+            self.assertEqual(self.status(payload)["status"], "fixed")
+
+    def test_FINDINGS_CLOSE_AC03_new_commit_closes_ac_only(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            item = finding(ac=AC1)
+            del item["file"], item["line"]
+            self.add(root, [item])
+            (root / "src/b.py").write_text("y = 2\n", encoding="utf-8")
+            git(root, "add", "src/b.py")
+            git(root, "commit", "-q", "-m", "change b")
+            payload = self.add(root, [])
+            self.assertEqual(self.status(payload)["status"], "fixed")
+
+    def test_FINDINGS_CLOSE_AC06_bad_baseline_value_stays_open(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            self.add(root, [finding()])
+            OlderAC06Test.edit_finding(self, root, baseline={"file_sha256": 5})  # type: ignore[arg-type]
+            (root / "src/a.py").write_text("x = 3\n", encoding="utf-8")
+            payload = self.add(root, [])
+            self.assertEqual(self.status(payload)["status"], "open")
+            self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
+
+    def test_FINDINGS_CLOSE_AC02_symlinked_file_closes_after_change(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            (root / "src/link.py").symlink_to("a.py")
+            self.add(root, [finding(file="src/link.py")])
+            (root / "src/a.py").write_text("x = 9\n", encoding="utf-8")
+            payload = self.add(root, [])
+            self.assertEqual(self.status(payload)["status"], "fixed")
+
+    def test_FINDINGS_CLOSE_AC06_stored_path_outside_project_stays_open(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            self.add(root, [finding()])
+            OlderAC06Test.edit_finding(self, root, file="../outside.py")  # type: ignore[arg-type]
+            payload = self.add(root, [])
+            self.assertEqual(self.status(payload)["status"], "open")
+
+    def test_FINDINGS_CLOSE_AC04_task_and_accept_and_sarif_null(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            source = self.tmp() / "task.json"
+            source.write_text(json.dumps([finding(lens="task")]), encoding="utf-8")
+            code, payload = self.cli(
+                root,
+                "findings",
+                "add",
+                SPEC,
+                "--lens",
+                "task",
+                "--task",
+                "1.1",
+                "--input",
+                str(source),
+            )
+            self.assertEqual(code, 0, payload)
+            (root / "src/a.py").write_text("x = 3\n", encoding="utf-8")
+            source.write_text("[]", encoding="utf-8")
+            code, payload = self.cli(
+                root,
+                "findings",
+                "add",
+                SPEC,
+                "--lens",
+                "task",
+                "--task",
+                "1.1",
+                "--input",
+                str(source),
+            )
+            self.assertEqual(self.status(payload)["fixed_by"]["task"], "1.1")
+            payload = self.add(root, [finding(slug="other", severity="major")])
+            code, payload = self.cli(root, "findings", "accept", SPEC, "F2", "--by", "owner")
+            self.assertEqual(code, 0, payload)
+            self.assertIsNone(self.status(payload, "F2")["fixed_by"])
+            sarif = json.loads((root / spec_rel(SPEC, "review.sarif")).read_text("utf-8"))
+            props = {r["properties"]["id"]: r["properties"] for r in sarif["runs"][0]["results"]}
+            self.assertIn("fixed_by", props["F2"])
+            self.assertIsNone(props["F2"]["fixed_by"])
+
+    def test_FINDINGS_CLOSE_AC06_older_ac_only_and_outside_git(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            item = finding(ac=AC1)
+            del item["file"], item["line"]
+            self.add(root, [item])
+            OlderAC06Test.edit_finding(self, root, baseline=None, first_seen="2099-01-01T00:00:00Z")  # type: ignore[arg-type]
+            payload = self.add(root, [])
+            self.assertEqual(self.status(payload)["status"], "open")
+        plain = self.project(config=CONFIG, extra={"src/a.py": "x = 1\n"})
+        self.add(plain, [finding()])
+        OlderAC06Test.edit_finding(self, plain, baseline=None)  # type: ignore[arg-type]
+        payload = self.add(plain, [])
+        self.assertEqual(self.status(payload)["status"], "fixed")
