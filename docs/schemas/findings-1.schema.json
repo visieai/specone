@@ -267,8 +267,7 @@
           "status",
           "first_seen",
           "fixed_at",
-          "waiver",
-          "fixed_by"
+          "waiver"
         ],
         "additionalProperties": false
       }
