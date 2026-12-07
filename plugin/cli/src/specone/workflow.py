@@ -297,9 +297,12 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
     """Lists the plan tasks that have a commit on the branch (recheck round 3).
 
     A task commit has a Conventional Commits subject with the scope `(<ID>)`
-    and a `Task: <n>` trailer (docs/spec-format.md). Only commits since the
-    merge base with `main` or `master` count, so an earlier build of the same
-    spec never marks a task of this one done.
+    and a `Task: <n>` trailer (docs/spec-format.md). Without `since`, only
+    commits since the merge base with `main` or `master` count, so an earlier
+    build of the same spec never marks a task of this one done. With `since`
+    (TASK-REVIEW-SINCE), every commit reachable from HEAD whose own committer
+    date is at or after it counts; a `since` that is not a past UTC time
+    (`YYYY-MM-DDTHH:MM:SSZ`) counts every task commit reachable from HEAD.
 
     Args:
         project: The project.
@@ -313,8 +316,8 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
     head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not head:
         return set()
-    if since:  # the build's start bounds the commits, on any branch
-        return _task_trailers(project, spec, ["--since=" + since, "HEAD"])
+    if since is not None:  # the build's start bounds the commits, on any branch
+        return _task_trailers(project, spec, ["HEAD"], _since_seconds(since))
     base = None
     for name in ("main", "master"):
         base = git(project.root, "merge-base", "HEAD", f"refs/heads/{name}")
@@ -326,12 +329,31 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
     return _task_trailers(project, spec, [rev])
 
 
-def _task_trailers(project: Project, spec: Spec, rev: list[str]) -> set[str]:
-    """The `Task: <n>` numbers of the spec's task commits in a `git log` range."""
-    out = secrets.git(project.root, "log", "-n", "2000", "--format=%B%x1e", *rev)
+def _since_seconds(since: str) -> int:
+    """The build start as Unix seconds; 0 (every commit) when it is not a past UTC time."""
+    try:
+        when = datetime.strptime(since, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+    except ValueError:
+        return 0
+    seconds = int(when.timestamp())
+    return seconds if seconds <= int(time.time()) else 0
+
+
+def _task_trailers(
+    project: Project, spec: Spec, rev: list[str], since: int | None = None
+) -> set[str]:
+    """The `Task: <n>` numbers of the spec's task commits in a `git log` range.
+
+    With `since`, each commit is judged by its own committer date (`%ct`), so
+    one back-dated commit never hides the commits under it.
+    """
+    out = secrets.git(project.root, "log", "-n", "2000", "--format=%ct%x00%B%x1e", *rev)
     subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
     found: set[str] = set()
-    for body in os.fsdecode(out or b"").split("\x1e"):
+    for record in os.fsdecode(out or b"").split("\x1e"):
+        stamp, _, body = record.strip("\n").partition("\0")
+        if since and (not stamp.strip().isdigit() or int(stamp) < since):
+            continue
         lines = [line.strip() for line in body.strip().splitlines()]
         if not lines or not subject_re.match(lines[0]):
             continue

@@ -19,7 +19,7 @@ import os
 import re
 import sys
 from collections.abc import Callable, Collection, Iterator, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
@@ -673,9 +673,11 @@ _TEST_TASK_RE = re.compile(r"\b(?:failing tests?|tests? for|host tasks)\b", re.I
 def _task_review_guard(move: Move) -> list[Refusal]:
     """Refuses leaving `implementing` before each code task was reviewed (AC05).
 
-    With 2 or more code tasks in a full-lane plan without a host plan, every
-    finished code task but the last needs a task review (`findings add
-    --task`), and no task-lens blocker or major may be open (owner plan C.6).
+    With 2 or more code tasks of this build (a task commit since the spec
+    last entered `implementing`, TASK-REVIEW-SINCE) in a full-lane plan without
+    a host plan, each of them but the last needs a task review (`findings add
+    --task`), and no task-lens blocker or major of any build may be open
+    (owner plan C.6).
 
     Args:
         move: The requested move.
@@ -703,17 +705,13 @@ def _task_review_guard(move: Move) -> list[Refusal]:
     entry = history[start - 1] if 0 < start <= len(history) else None
     since = entry.get("at") if isinstance(entry, dict) else None
     built = committed_tasks(move.project, move.spec, since if isinstance(since, str) else None)
-    code = [
-        replace(t, done=True)
-        for t in design.tasks
-        if t.id in built and not _TEST_TASK_RE.search(t.text)
-    ]
+    code = [t for t in design.tasks if t.id in built and not _TEST_TASK_RE.search(t.text)]
     if len(code) < 2:
         return []
     last = load_last_review(move.spec) if sarif_path(move.spec).is_file() else None
     reviews = last.get("task_reviews") if last else None
     reviewed = set(reviews) if isinstance(reviews, dict) else set()
-    missing = [str(t.id) for t in code[:-1] if t.done and t.id not in reviewed]
+    missing = [str(t.id) for t in code[:-1] if t.id not in reviewed]
     open_ids = []
     if sarif_path(move.spec).is_file():
         open_ids = [
@@ -1647,9 +1645,7 @@ def _scope(
         changed = [  # FULL-DIFF-AC02: the spec's folder and .specone/ (but config) left out
             p
             for p in changed_files(project, base, include_config=True) or []
-            if not p.startswith(own)
-            and (p == CONFIG_FILE or not p.startswith(".specone/"))
-            and not not_proof_file(p, specs)
+            if not p.startswith(own) and not not_proof_file(p, specs)
         ]
         reuse_ok = False
         name = f"{spec_id}.full.review.diff"

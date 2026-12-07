@@ -54,6 +54,21 @@
       "output_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 2.777s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "84f974ca7457c9b38c38b145a7384f92b812a052",
+      "dirty": false,
+      "duration_s": 3.497,
+      "started_at": "2026-12-07T13:26:11Z",
+      "output_tail": "........F...\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1147, in test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates\n    self.assertIn(\"4.1\", message)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: '4.1' not found in ''\n\n----------------------------------------------------------------------\nRan 12 tests in 3.414s\n\nFAILED (failures=1)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
