@@ -1693,7 +1693,7 @@ def _scope(
     from specone.context import secret_renames  # context imports this module
 
     # HARDENING-AC01: a rename or copy touching a secret file hides both paths.
-    renamed = secret_renames(project, base, end if task is not None else None)
+    renamed = secret_renames(project, base, end if task is not None else None, changed)
     changed = sorted(set(changed) | renamed)
     secret = [p for p in changed if p in renamed or secrets.is_secret(PurePosixPath(p).name)]
     shown = [p for p in changed if p not in secret]

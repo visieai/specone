@@ -930,24 +930,34 @@ def changed_files(
     return sorted(p for p in found if p and not skip(p, specs))
 
 
-def secret_renames(project: Project, base: str | None, end: str | None = None) -> set[str]:
-    """Both paths of every rename or copy that touches a secret file (HARDENING-AC01).
+def secret_renames(
+    project: Project, base: str | None, end: str | None = None, candidates: Iterable[str] = ()
+) -> set[str]:
+    """Paths that are a rename or copy of a secret file, or its source (HARDENING-AC01).
 
-    Committed changes come from `git diff --name-status -M -C` since `base`
-    (to `end`, or the working tree); staged renames come from `git status`.
+    Committed changes come from `git diff --name-status -M -C
+    --find-copies-harder` since `base` (to `end`, or the working tree), so a
+    copy of an unchanged file is found too; staged renames come from `git
+    status`. A candidate whose content is exactly that of a secret file git
+    tracks (at `base`, `end`, HEAD or in the index) counts as a copy, so a
+    copy git does not report is still hidden. Secret files themselves are
+    never read: git's stored blob IDs are compared.
 
     Args:
         project: The project.
         base: The commit the review starts from, or None.
         end: The last commit of a task range, or None.
+        candidates: Changed paths to check by content.
 
     Returns:
         Root-relative paths; empty outside git.
     """
     pairs: list[tuple[str, str]] = []
-    if base and COMMIT_RE.fullmatch(base):
-        args = ["diff", "--name-status", "-z", "-M", "-C", "--relative", base]
-        if end and COMMIT_RE.fullmatch(end):
+    commits = [c for c in (base, end) if c and COMMIT_RE.fullmatch(c)]
+    if base in commits:
+        args = ["diff", "--name-status", "-z", "-M", "-C", "--find-copies-harder", "--relative"]
+        args.append(base)
+        if end in commits:
             args.append(end)
         out = git(project.root, *args)
         tokens = [os.fsdecode(raw) for raw in (out or b"").split(b"\0")]
@@ -970,12 +980,50 @@ def secret_renames(project: Project, base: str | None, end: str | None = None) -
         if len(entry) >= 4 and entry[0] in "RC" and index < len(entries):
             new, old = entry[3:], entries[index]
             index += 1
-            if new.startswith(prefix) and old.startswith(prefix):
-                pairs.append((old[len(prefix) :], new[len(prefix) :]))
+            # A path outside the project folder keeps its repository path: it
+            # is never diffed, and its partner inside is still hidden.
+            inside = [p[len(prefix) :] if p.startswith(prefix) else p for p in (old, new)]
+            pairs.append((inside[0], inside[1]))
     found: set[str] = set()
     for old, new in pairs:
         if is_secret(PurePosixPath(old).name) or is_secret(PurePosixPath(new).name):
             found.update((old, new))
+    found |= _secret_copies(project, [*commits, "HEAD"], list(candidates), end)
+    return found
+
+
+def _secret_copies(
+    project: Project, trees: list[str], candidates: list[str], end: str | None
+) -> set[str]:
+    """Candidates whose content equals a secret file's stored content."""
+    blobs: set[str] = set()
+    for tree in trees:
+        out = git(project.root, "ls-tree", "-r", "-z", "--full-tree", tree)
+        for line in os.fsdecode(out or b"").split("\0"):
+            meta, _, path = line.partition("\t")
+            if path and is_secret(PurePosixPath(path).name) and meta.split()[1:2] == ["blob"]:
+                blobs.add(meta.split()[2])
+    staged = git(project.root, "ls-files", "-s", "-z")
+    for line in os.fsdecode(staged or b"").split("\0"):
+        meta, _, path = line.partition("\t")
+        if path and is_secret(PurePosixPath(path).name) and len(meta.split()) >= 2:
+            blobs.add(meta.split()[1])
+    if not blobs:
+        return set()
+    plain = [c for c in candidates if not is_secret(PurePosixPath(c).name)]
+    found: set[str] = set()
+    if end and COMMIT_RE.fullmatch(end):
+        for path in plain:
+            out = git(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}")
+            if out is not None and os.fsdecode(out).strip() in blobs:
+                found.add(path)
+        return found
+    on_disk = [c for c in plain if (project.root / c).is_file()]
+    for start in range(0, len(on_disk), 200):
+        chunk = on_disk[start : start + 200]
+        out = git(project.root, "hash-object", "--", *chunk)
+        ids = os.fsdecode(out or b"").split()
+        found.update(path for path, blob in zip(chunk, ids, strict=False) if blob in blobs)
     return found
 
 
