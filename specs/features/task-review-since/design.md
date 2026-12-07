@@ -26,7 +26,7 @@ move (not stored today).
 | plugin/cli/src/specone/workflow.py | `committed_tasks(since=...)` | TASK-REVIEW-SINCE-AC01, TASK-REVIEW-SINCE-AC02 |
 | plugin/cli/src/specone/findings.py | guard counts this build's task commits | TASK-REVIEW-SINCE-AC01, TASK-REVIEW-SINCE-AC02, TASK-REVIEW-SINCE-AC03 |
 | specs/features/cli-findings/spec.md | History line | TASK-REVIEW-SINCE-AC02 |
-| plugin/cli/tests/test_task_review_since.py | tests | all |
+| plugin/cli/tests/test_findings.py, plugin/cli/tests/test_no_behavior_change.py | tests | all |
 
 ## Stack check
 
