@@ -681,7 +681,10 @@ def apply_move(
             move = Move(project, spec, state, frm, to, via)
             for guard in list(_GUARDS):
                 refusals.extend(guard(move))
-            refusals = sorted((r for r in refusals if r.code not in waive), key=lambda r: r.code)
+            refusals = [r for r in refusals if r.code not in waive]
+            if no_behavior_change:
+                refusals.extend(_green_refusal(project, spec, state))
+            refusals.sort(key=lambda r: r.code)
             if any(not (force and r.forceable) for r in refusals):
                 return MoveResult(
                     False, frm, to, rework, False, refusals, allowed, state, no_behavior_change
@@ -886,27 +889,6 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
             False, state["state"], target, False, False, [hint], allowed_moves(state), state
         )
         return move_result(project, cast(str, spec.id), refused)
-    if args.no_behavior_change:
-        from specone.workflow import green_since_implementing  # workflow imports this module
-
-        if not green_since_implementing(project, spec, state):
-            missing = Refusal(
-                "green_missing",
-                f"record a passing green run first: `specone testrun {spec.id} --phase green`",
-                False,
-            )
-            refused = MoveResult(
-                False,
-                state["state"],
-                target,
-                False,
-                False,
-                [missing],
-                allowed_moves(state),
-                state,
-                True,
-            )
-            return move_result(project, cast(str, spec.id), refused)
     outcome = apply_move(
         project,
         spec,
@@ -919,6 +901,26 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
         no_behavior_change=args.no_behavior_change,
     )
     return move_result(project, cast(str, spec.id), outcome)
+
+
+def _green_refusal(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
+    """Refuses `--no-behavior-change` without a passing green run (NO-BEHAVIOR-CHANGE-AC03).
+
+    It runs on the state read under the move's lock, next to the guards, so
+    every other refusal is listed with it (AC02).
+    """
+    from specone.workflow import green_since_implementing  # workflow imports this module
+
+    if green_since_implementing(project, spec, state):
+        return []
+    return [
+        Refusal(
+            "green_missing",
+            "record a passing green run of the configured test command first, with every "
+            f"feature file committed: `specone testrun {spec.id} --phase green`",
+            False,
+        )
+    ]
 
 
 def _check_no_behavior_change(args: argparse.Namespace, state: StateData) -> None:
