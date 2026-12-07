@@ -300,7 +300,7 @@ class CommittedConfigAC05Test(ConfigCase):
 class ConfigMoreTest(ConfigCase):
     """PROOF-INPUTS-AC03 to AC05: the rest of each AC's Then."""
 
-    SECRET = "abcdefgh123456"
+    SECRET = "abcdefgh123456"  # noqa: S105 - a fake value the mask must hide
 
     def secret_config(self) -> str:
         return CONFIG + f'api_token = "{self.SECRET}"\n'
