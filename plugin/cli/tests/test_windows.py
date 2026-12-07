@@ -153,5 +153,17 @@ class RepositoryTest(unittest.TestCase):
         self.assertNotIn("continue-on-error", job)
 
 
+class LauncherTest(unittest.TestCase):
+    """The project launcher keeps the CLI's exit code on Windows (AC03)."""
+
+    def test_CLI_WINDOWS_AC03_launcher_keeps_exit_code_on_windows(self) -> None:
+        text = (REPO / "plugin/cli/src/specone/templates/launcher.tmpl").read_text(encoding="utf-8")
+        # os.execv on Windows starts a new process and exits 0 at once, so every
+        # start of the CLI goes through run(), which waits for it there.
+        self.assertEqual(text.count("os.execv("), 1)
+        self.assertIn('    if os.name == "nt":\n        sys.exit(subprocess.call(argv))\n', text)
+        self.assertEqual(text.count("run(["), 3)
+
+
 if __name__ == "__main__":
     unittest.main()

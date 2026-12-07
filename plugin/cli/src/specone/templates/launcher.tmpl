@@ -24,6 +24,7 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
 
 MODE = {{MODE}}
@@ -129,6 +130,18 @@ def missing(cli, args):
     sys.exit(2)
 
 
+def run(argv):
+    """Runs `argv` in place of this launcher and keeps its exit code.
+
+    POSIX replaces this process. On Windows, `os.execv` starts a new process
+    and this one exits with code 0 at once, so a failing command would look
+    like a success; there the command runs as a child (CLI-WINDOWS-AC03).
+    """
+    if os.name == "nt":
+        sys.exit(subprocess.call(argv))
+    os.execv(argv[0], argv)
+
+
 def installed_cli(here, args):
     """Runs an installed specone (uv, pipx or pip) in `module` mode.
 
@@ -147,9 +160,9 @@ def installed_cli(here, args):
             inside = found and os.path.dirname(os.path.abspath(found)) == os.path.abspath(folder)
             if inside and os.path.realpath(found) != me:
                 os.environ["SPECONE_LAUNCHER"] = "1"
-                os.execv(found, [found, *args])
+                run([found, *args])
     if importlib.util.find_spec("specone") is not None:
-        os.execv(sys.executable, [sys.executable, "-m", "specone", *args])
+        run([sys.executable, "-m", "specone", *args])
 
 
 def main():
@@ -169,7 +182,7 @@ def main():
         cli = plugin_cli()
     if not cli or not os.path.isfile(cli):
         missing(cli, args)
-    os.execv(sys.executable, [sys.executable, cli, *args])
+    run([sys.executable, cli, *args])
 
 
 main()
