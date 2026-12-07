@@ -26,7 +26,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "36408e34896db078e4fefb231410820e39fae968",
+      "dirty": false,
+      "duration_s": 3.879,
+      "started_at": "2026-12-07T16:47:35Z",
+      "output_tail": "~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.env.local' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '4b9ef37687f2d4ed44dbe24d410d86988e47309f', 'base': '0a199c6e997beb5c4476157da5155374ca7111d5', 'base_from': 'option', 'task': None, 'end': '4b9ef37687f2d4ed44dbe24d410d86988e47309f', 'changed_files': ['notes.txt', 'src/a.py'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC01_staged_rename (tests.test_hardening_batch.RenamesAC01Test.test_HARDENING_AC01_staged_rename)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 69, in test_HARDENING_AC01_staged_rename\n    self.check(payload, root)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 33, in check\n    self.assertIn(\".env.local\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.env.local' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '0a199c6e997beb5c4476157da5155374ca7111d5', 'base': '0a199c6e997beb5c4476157da5155374ca7111d5', 'base_from': 'merge_base:main', 'task': None, 'end': '0a199c6e997beb5c4476157da5155374ca7111d5', 'changed_files': ['notes.txt'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.full.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC01_task_scope (tests.test_hardening_batch.RenamesAC01Test.test_HARDENING_AC01_task_scope)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 59, in test_HARDENING_AC01_task_scope\n    self.check(payload, root)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 33, in check\n    self.assertIn(\".env.local\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.env.local' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '2aab8e0b492018c44e23041e1810203fada67b47', 'base': '0a199c6e997beb5c4476157da5155374ca7111d5', 'base_from': 'task:1.1', 'task': '1.1', 'end': '2aab8e0b492018c44e23041e1810203fada67b47', 'changed_files': ['notes.txt', 'src/a.py'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.task-1.1.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC03_history_edit_keeps_review (tests.test_hardening_batch.ReviewHashAC03Test.test_HARDENING_AC03_history_edit_keeps_review)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 137, in test_HARDENING_AC03_history_edit_keeps_review\n    self.assertIn(\"ac_sha256\", sarif[\"runs\"][0][\"properties\"][\"last_review\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'ac_sha256' not found in {'commit': '0535b3fb52d10dbe90542dca6eb0d2c17c6c0e6c', 'spec_sha256': '12a82c2cf82e705c8927cfb810fc6c771cd0ebaec772dda243faedff313635f9', 'at': '2026-12-07T16:47:37Z', 'lenses': {'security': '0535b3fb52d10dbe90542dca6eb0d2c17c6c0e6c'}, 'dirty_lenses': []}\n\n----------------------------------------------------------------------\nRan 52 tests in 3.762s\n\nFAILED (failures=7, errors=1)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

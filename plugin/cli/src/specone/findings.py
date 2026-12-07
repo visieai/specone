@@ -1668,7 +1668,12 @@ def _scope(
         changed = sorted(p for p in found if p != sarif_rel and not not_proof_file(p, specs))
         reuse_ok = False
         name = f"{spec_id}.task-{task}.review.diff"
-    secret = [p for p in changed if secrets.is_secret(PurePosixPath(p).name)]
+    from specone.context import secret_renames  # context imports this module
+
+    # HARDENING-AC01: a rename or copy touching a secret file hides both paths.
+    renamed = secret_renames(project, base, end if task is not None else None)
+    changed = sorted(set(changed) | renamed)
+    secret = [p for p in changed if p in renamed or secrets.is_secret(PurePosixPath(p).name)]
     shown = [p for p in changed if p not in secret]
     reuse = reuse_ok and last is not None and not changed and not spec_changed
     diff_path = local_file(project, name)

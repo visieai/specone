@@ -930,6 +930,55 @@ def changed_files(
     return sorted(p for p in found if p and not skip(p, specs))
 
 
+def secret_renames(project: Project, base: str | None, end: str | None = None) -> set[str]:
+    """Both paths of every rename or copy that touches a secret file (HARDENING-AC01).
+
+    Committed changes come from `git diff --name-status -M -C` since `base`
+    (to `end`, or the working tree); staged renames come from `git status`.
+
+    Args:
+        project: The project.
+        base: The commit the review starts from, or None.
+        end: The last commit of a task range, or None.
+
+    Returns:
+        Root-relative paths; empty outside git.
+    """
+    pairs: list[tuple[str, str]] = []
+    if base and COMMIT_RE.fullmatch(base):
+        args = ["diff", "--name-status", "-z", "-M", "-C", "--relative", base]
+        if end and COMMIT_RE.fullmatch(end):
+            args.append(end)
+        out = git(project.root, *args)
+        tokens = [os.fsdecode(raw) for raw in (out or b"").split(b"\0")]
+        index = 0
+        while index < len(tokens):
+            status = tokens[index]
+            if status[:1] in ("R", "C") and index + 2 < len(tokens):
+                pairs.append((tokens[index + 1], tokens[index + 2]))
+                index += 3
+            else:
+                index += 2
+    prefix_raw = git(project.root, "rev-parse", "--show-prefix")
+    prefix = os.fsdecode(prefix_raw).strip() if prefix_raw is not None else ""
+    status = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
+    entries = [os.fsdecode(raw) for raw in (status or b"").split(b"\0")]
+    index = 0
+    while index < len(entries):
+        entry = entries[index]
+        index += 1
+        if len(entry) >= 4 and entry[0] in "RC" and index < len(entries):
+            new, old = entry[3:], entries[index]
+            index += 1
+            if new.startswith(prefix) and old.startswith(prefix):
+                pairs.append((old[len(prefix) :], new[len(prefix) :]))
+    found: set[str] = set()
+    for old, new in pairs:
+        if is_secret(PurePosixPath(old).name) or is_secret(PurePosixPath(new).name):
+            found.update((old, new))
+    return found
+
+
 def uncommitted_files(project: Project) -> list[str] | None:
     """Lists the uncommitted, untracked and index-hidden feature files (CLI-WORKFLOW-AC03).
 
