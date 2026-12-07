@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "id": "SECRET-GUARD",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-05T14:43:54Z",
+    "at": "2026-12-07T16:14:59Z",
     "hash": "c79bf87bc99594d29fc0d98a940aa0b963a6add9a4262f6970ae25020d95b59a",
     "ac_hashes": {
       "SECRET-GUARD-AC01": "b9c5a5cb99b9a5a7f1cd1c87abe09d6fc406d0787625af8e7b4d97388e949601",
@@ -13,6 +13,11 @@
       "SECRET-GUARD-AC03": "ada8a4db20515b99f580338d17e4fe68cf8029b8f2c932e1b905fda72e7bd5c9",
       "SECRET-GUARD-AC04": "a2bbf805e50a70e977b3e2c3727390bfcc55eb7a427b6a03f5d2c94a4b0aa6a4",
       "SECRET-GUARD-AC05": "49ffd64ca3e9aba161d4f28672a3aad80e80c40d5ce0bd07bd7ba4b07fa00719"
+    },
+    "test_hash": "c2adcc45b8c573f13e0430df560b7885b039671d14f85cda16b4166f4d7412dc",
+    "test_field_hashes": {
+      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
     },
     "git": {
       "name": "akmamun",
@@ -281,6 +286,33 @@
       "note": "CI fix done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-07T16:14:51Z",
+      "by": "specone",
+      "note": "reopen: add the test command to the front matter (owner)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T16:14:59Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-07T16:15:04Z",
+      "by": "specone",
+      "note": "spec now names its test command",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -294,5 +326,12 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 10
+  },
+  "previous_ac_hashes": {
+    "SECRET-GUARD-AC01": "b9c5a5cb99b9a5a7f1cd1c87abe09d6fc406d0787625af8e7b4d97388e949601",
+    "SECRET-GUARD-AC02": "5a753b50bb1e1bc13f8bc16323cb93909459aa31260e0565e6300743488a42a7",
+    "SECRET-GUARD-AC03": "ada8a4db20515b99f580338d17e4fe68cf8029b8f2c932e1b905fda72e7bd5c9",
+    "SECRET-GUARD-AC04": "a2bbf805e50a70e977b3e2c3727390bfcc55eb7a427b6a03f5d2c94a4b0aa6a4",
+    "SECRET-GUARD-AC05": "49ffd64ca3e9aba161d4f28672a3aad80e80c40d5ce0bd07bd7ba4b07fa00719"
   }
 }
