@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-WINDOWS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -48,6 +48,21 @@
       "duration_s": 0.832,
       "started_at": "2026-12-06T20:12:16Z",
       "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.678s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_windows",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "71532ecb287418929acb5d92a68b8e8211041260",
+      "dirty": false,
+      "duration_s": 3.474,
+      "started_at": "2026-12-07T01:32:12Z",
+      "output_tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 3.315s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
     }
@@ -97,6 +112,15 @@
       "note": "tests written for tasks 1.1 and 2.1",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T01:35:11Z",
+      "by": "akmamun",
+      "note": "Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.",
+      "rework": false,
+      "forced": true
     }
   ]
 }

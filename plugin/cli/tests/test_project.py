@@ -22,7 +22,7 @@ from typing import Any
 from unittest import mock
 
 from tests.schema_check import check, load_schema
-from tests.support import make_project, run_cli
+from tests.support import POSIX_ONLY, make_project, run_cli
 
 SECRET_NAMES = (
     ".env",
@@ -385,7 +385,7 @@ class SecretsAC03Test(unittest.TestCase):
             rel = {path.relative_to(proj).as_posix() for path in walk_files(proj)}
             self.assertEqual(rel, {"tests/test_ok.py"})
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), "needs os.mkfifo")
+    @POSIX_ONLY  # needs os.mkfifo
     def test_CLI_PROJECT_AC03_walker_lists_only_regular_files(self) -> None:
         from specone.secrets import read_bounded, walk_files
 

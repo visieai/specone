@@ -43,6 +43,10 @@ fixed here because AC03 needs those tests to pass:
   resolves the current folder only (covered on Windows by the review
   Action's real-specone map tests).
 
+The eval runner (`evals/agent/runner.py`) quotes its setup commands for
+`cmd.exe` with its own `_quote`, the same rule as `shell_quote` in the test
+helpers: it is a standalone script that cannot import the test package.
+
 ## Files to change
 
 | File | Change | ACs |

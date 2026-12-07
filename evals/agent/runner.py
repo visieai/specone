@@ -455,7 +455,11 @@ def specone(root: Path, *args: str) -> tuple[int, str]:
 
 
 def _quote(word: str) -> str:
-    """Quotes one word for the shell that runs setup commands (cmd.exe on Windows)."""
+    """Quotes one word for the shell that runs setup commands (cmd.exe on Windows).
+
+    The same rule as `shell_quote` in plugin/cli/tests/support.py: the eval
+    runner is a standalone script that cannot import the CLI test package.
+    """
     return subprocess.list2cmdline([word]) if sys.platform == "win32" else shlex.quote(word)
 
 

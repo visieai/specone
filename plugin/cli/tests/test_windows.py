@@ -105,6 +105,10 @@ class GitRunnerTest(unittest.TestCase):
                     code, out, err = run_cli(["--root", str(root), *argv])
                     self.assertNotIn("internal error", out + err)
                     self.assertEqual(code, 0, out + err)
+                    payload = json.loads(out)
+                    self.assertTrue(payload["schema"].startswith("specone."), payload)
+                    self.assertNotEqual(payload["schema"], "specone.error/1", payload)
+                    self.assertIs(payload.get("ok"), True, payload)
         self.assertTrue((root / "specs/features/odd" / spec).is_file())
 
     def test_CLI_WINDOWS_AC04_git_missing_falls_back_to_the_folder_walk(self) -> None:
