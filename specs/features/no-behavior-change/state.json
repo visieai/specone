@@ -71,6 +71,36 @@
       "output_tail": "strun`\\n   JSON): `command`, `exit_code` and the last lines of `output_tail`. Never\\n   run a command again to get its output.\\n2. **Round count.** Read `verify_rounds` from `specone state get <ID>\\n   --json`; never count rounds yourself. The CLI counts the\\n   `verifying -> implementing` moves whose note starts `verify failed:`,\\n   after the last move into `approved` and after the latest verify question\\n   recorded with `specone metrics add ... --step verify` (the user\\'s last\\n   decision). Spec sync questions are not rounds, and other moves (review,\\n   forced fixes) do not reset the count.\\n3. **Move:** `specone state set <ID> implementing --by specone --note \"verify\\n   failed: <check>[, <check>]\" --json` (rework; `<check>` is `check`,\\n   `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed\\n   run is named `check` or `test`. This move is counted too.\\n4. **At 3** (3 failed rounds: `verify_rounds` read again after the move\\n   in step 3), **stop** and ask, recording the question with `specone metrics add\\n   <ID> --question - --step verify --json` (stdin: <text>) (this resets the count):\\n   \"Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel?\\n   Suggested: <one, with a reason>\".\\n   - keep fixing: go on with step 5;\\n   - change the AC: hand over to `/specone:spec <ID>` (back to `spec_review`);\\n   - cancel: `specone state set <ID> cancelled --by specone --json`.\\n5. **Fix** in the implement step\\'s \"Fix mode\", with the failed checks:\\n   - A fix that changes behavior (a failing test, a wrong result): first a\\n     test that fails without the fix, then the fix; red and green runs are\\n     recorded as usual, and the implement step makes its normal move.\\n   - A fix that changes no behavior (lint, typecheck): change the code, run\\n     `specone testrun <ID> --phase green --json` with no `--cmd` (the\\n     configured test; a green run counts only with the red run\\'s command or\\n     the configured test), then `specone state set <ID> <next> --by specone\\n     --no-behavior-change --note \"verify fix <check>, no behavior change\"\\n     --json`. `<next>` is `reviewing` in the full lane and `verifying` in the\\n     quick lane (the CLI allows no other move out of `implementing`).\\n     `<check>` is one word: `lint` or `typecheck`. Never use `--force`.\\n   - If that green run fails, the fix changed behavior: go the\\n     behavior-fix way.\\n6. **Again.** When the spec is back in `verifying`, run this step again from\\n   step 1. In the full lane it reaches `verifying` through the review step,\\n   which `/specone:spec` runs.\\n\\n## Blocked and handoff\\n\\nVerify runs one helper agent, the sync reviewer; a `blocked` or `handoff`\\nresult gets one fresh agent. Fixes go to the implement step, which handles\\nits own `blocked` and `handoff` results. If the user cannot answer now, run\\n`specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.\\n\\n## Without subagents or hooks\\n\\nRun the three checks one after the other, and do the spec sync yourself\\nby the sync mode of `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`\\n(in other tools, `references/reviewer-spec-compliance.md` in this skill\\'s\\nfolder). Everything else is the same.\\n\\n## Finish\\n\\nWhen `/specone:spec` runs this step, return to it only: `{\"step\": \"verify\",\\n\"status\": \"ok\" | \"failed\" | \"blocked\" | \"stopped\", \"summary\": \"<= 300\\nwords\", \"next\": \"done\" | \"implement\" | \"spec\"}`. `ok` with `done` when\\neverything passed; `failed` with `implement` after a failed round or a\\n\"change the code\" answer; `stopped` with `spec` after \"change the spec\" or\\n\"change the AC\" (the spec stays in `verifying`; `/specone:spec` reopens it); `stopped` when no test command is configured or\\nthe user cancelled.\\n\\nWhen run alone, run `specone next --json`, end with exactly that one next\\nstep, and offer to run it.\\n'\n\n----------------------------------------------------------------------\nRan 16 tests in 0.351s\n\nFAILED (failures=5)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_no_behavior_change",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fe564399ab5d387ef4580145cacdc60618e47ab7",
+      "dirty": false,
+      "duration_s": 0.467,
+      "started_at": "2026-12-07T10:44:09Z",
+      "output_tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.332s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_no_behavior_change",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fe564399ab5d387ef4580145cacdc60618e47ab7",
+      "dirty": true,
+      "duration_s": 0.451,
+      "started_at": "2026-12-07T10:52:53Z",
+      "output_tail": "FF.................\n======================================================================\nFAIL: test_NO_BEHAVIOR_CHANGE_AC05_commit_before_green (tests.test_no_behavior_change.CommitFirstAC05Test.test_NO_BEHAVIOR_CHANGE_AC05_commit_before_green) (skill='verify')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_no_behavior_change.py\", line 288, in test_NO_BEHAVIOR_CHANGE_AC05_commit_before_green\n    self.assertIn(\"commit\", step)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: 'commit' not found in 'with step 5; - change the AC: hand over to `/specone:spec <ID>` (back to `spec_review`); - cancel: `specone state set <ID> cancelled --by specone --json`. 5. **Fix** in the implement step\\'s \"Fix mode\", with the failed checks: - A fix that changes behavior (a failing test, a wrong result): first a test that fails without the fix, then the fix; red and green runs are recorded as usual, and the implement step makes its normal move. - A fix that changes no behavior (lint, typecheck): change the code, run `specone testrun <ID> --phase green --json` with no `--cmd` (the configured test; a green run counts only with the red run\\'s command or the configured test), then `specone state set <ID> <next> '\n\n======================================================================\nFAIL: test_NO_BEHAVIOR_CHANGE_AC05_commit_before_green (tests.test_no_behavior_change.CommitFirstAC05Test.test_NO_BEHAVIOR_CHANGE_AC05_commit_before_green) (skill='specone-verify')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_no_behavior_change.py\", line 288, in test_NO_BEHAVIOR_CHANGE_AC05_commit_before_green\n    self.assertIn(\"commit\", step)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: 'commit' not found in ' with step 5; - change the AC: hand over to `specone-spec <ID>` (back to `spec_review`); - cancel: `specone state set <ID> cancelled --by specone --json`. 5. **Fix** in the implement step\\'s \"Fix mode\", with the failed checks: - A fix that changes behavior (a failing test, a wrong result): first a test that fails without the fix, then the fix; red and green runs are recorded as usual, and the implement step makes its normal move. - A fix that changes no behavior (lint, typecheck): change the code, run `specone testrun <ID> --phase green --json` with no `--cmd` (the configured test; a green run counts only with the red run\\'s command or the configured test), then `specone state set <ID> <next> '\n\n----------------------------------------------------------------------\nRan 18 tests in 0.328s\n\nFAILED (failures=2)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -121,7 +151,7 @@
     }
   ],
   "last_review": {
-    "commit": "a5d60f5f476c7dc60501151da9557fa3a6890c90",
-    "at": "2026-12-07T10:35:27Z"
+    "commit": "fe564399ab5d387ef4580145cacdc60618e47ab7",
+    "at": "2026-12-07T10:52:39Z"
   }
 }

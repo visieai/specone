@@ -97,6 +97,9 @@ item 4).
   CLI-APPROVE constraint on the forced override (D0051 item 4): their
   no-behavior fix uses `--no-behavior-change --note`, not `--force`. Each
   amended spec gets a History line.
+- The passing green run must use the configured test command and be
+  recorded with every feature file committed (as for verify runs); with no
+  configured test command, no green run counts, so the flag cannot be used.
 - `--force` keeps its meaning for the owner; this spec only stops the fix
   steps from using it.
 - `no_behavior_change` is an optional history entry field in the state
