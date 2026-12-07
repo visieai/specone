@@ -96,6 +96,21 @@
       "output_tail": ".............\n----------------------------------------------------------------------\nRan 13 tests in 2.104s\n\nOK\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=plugin/cli/src:plugin/cli python3 -m unittest tests.test_guard",
+      "cwd": ".",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "54b3bded6a6bae25c60e9fc83e46ba652af7a00f",
+      "dirty": false,
+      "duration_s": 2.581,
+      "started_at": "2026-12-07T14:31:48Z",
+      "output_tail": "...F.........\n======================================================================\nFAIL: test_SECRET_GUARD_AC03_many_words_and_inner_quotes (tests.test_guard.LongCommandAC03Test.test_SECRET_GUARD_AC03_many_words_and_inner_quotes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 272, in test_SECRET_GUARD_AC03_many_words_and_inner_quotes\n    self.assertIn('\"deny\"', out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: '\"deny\"' not found in ''\n\n----------------------------------------------------------------------\nRan 13 tests in 2.493s\n\nFAILED (failures=1)\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
