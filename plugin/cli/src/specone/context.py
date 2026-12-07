@@ -955,7 +955,7 @@ def secret_renames(
     pairs: list[tuple[str, str]] = []
     commits = [c for c in (base, end) if c and COMMIT_RE.fullmatch(c)]
     if base in commits:
-        args = ["diff", "--raw", "--no-abbrev", "-z", "-M", "-C", "--find-copies-harder"]
+        args = ["diff", "--raw", "--no-abbrev", "-z", "-M", "-C", "--find-copies-harder", "-l0"]
         args.append("--relative")
         args.append(base)
         if end in commits:
@@ -1026,6 +1026,22 @@ def _secret_copies(
         meta, _, path = line.partition("\t")
         if path and is_secret(PurePosixPath(path).name) and len(meta.split()) >= 2:
             blobs.setdefault(meta.split()[1], _project_path(prefix, path))
+    # Untracked and ignored secret files on disk: git reads them and returns
+    # only their IDs, so the CLI still never opens a secret file.
+    loose = git(project.root, "ls-files", "-z", "--others", "--exclude-standard")
+    ignored = git(project.root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard")
+    on_disk = sorted(
+        {
+            os.fsdecode(raw)
+            for raw in ((loose or b"") + b"\0" + (ignored or b"")).split(b"\0")
+            if raw and is_secret(PurePosixPath(os.fsdecode(raw)).name)
+        }
+    )
+    for start in range(0, len(on_disk), 200):
+        chunk = on_disk[start : start + 200]
+        out = git(project.root, "hash-object", "--", *chunk)
+        for path, blob in zip(chunk, os.fsdecode(out or b"").split(), strict=False):
+            blobs.setdefault(blob, path)
     for empty in EMPTY_BLOBS:  # an empty secret file matches nothing
         blobs.pop(empty, None)
     if not blobs:

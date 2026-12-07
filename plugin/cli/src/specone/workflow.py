@@ -1734,7 +1734,58 @@ def ignored_loaders(project: Project) -> list[str]:
         "--directory",
     )
     names = [os.fsdecode(raw) for raw in (out or b"").split(b"\0") if raw]
-    return sorted(n for n in names if not n.endswith("/") and is_loader(n))
+    found = {n for n in names if not n.endswith("/") and is_loader(n)}
+    # An ignored folder is looked into, unless it is a virtual environment,
+    # node_modules, build output or a cache.
+    folders = [n for n in names if n.endswith("/") and not _heavy(n)][:50]
+    for folder in folders:
+        inner = secrets.git(
+            project.root,
+            "ls-files",
+            "-z",
+            "--others",
+            "--ignored",
+            "--exclude-standard",
+            "--",
+            folder,
+        )
+        found.update(
+            n
+            for n in (os.fsdecode(raw) for raw in (inner or b"").split(b"\0") if raw)
+            if is_loader(n) and not any(_heavy(part + "/") for part in n.split("/")[:-1])
+        )
+    return sorted(found)
+
+
+HEAVY_FOLDERS = frozenset(
+    {
+        "node_modules",
+        ".venv",
+        "venv",
+        "env",
+        ".env",
+        "dist",
+        "build",
+        "out",
+        ".next",
+        ".nuxt",
+        "coverage",
+        "__pycache__",
+        ".tox",
+        ".nox",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        "site-packages",
+        ".cache",
+        "target",
+    }
+)
+
+
+def _heavy(folder: str) -> bool:
+    """Tells whether an ignored folder is one the loader check never looks into."""
+    return folder.rstrip("/").rsplit("/", 1)[-1] in HEAVY_FOLDERS
 
 
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:
@@ -1805,7 +1856,8 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
     if loaders:
         text += (
-            f"\nwarning: git-ignored files a test runner loads: {', '.join(loaders)}; "
+            "\nwarning: git-ignored files a test runner loads: "
+            f"{', '.join(n.encode('unicode_escape').decode() for n in loaders)}; "
             "they can change this run without showing in git"
         )
     if not matched:

@@ -599,14 +599,23 @@ def load_last_review(spec: Spec) -> dict[str, Any] | None:
     return dict(record) if isinstance(record, dict) else None
 
 
+# The whole Acceptance criteria section, every line (HARDENING-AC03).
+AC_SECTION_RE = re.compile(r"^## Acceptance criteria\b.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+
+
 def spec_ac_sha256(spec: Spec) -> str:
     """Hashes the Acceptance criteria section and the test fields (HARDENING-AC03).
 
-    The done step's own edits (status, History) leave it unchanged.
+    Every line of the section counts (wrapped lines and code blocks too); only
+    white space is collapsed. The done step's own edits (status, History)
+    leave it unchanged.
     """
-    from specone.approve import spec_hash, test_hash  # approve imports state peers
+    from specone.approve import test_hash  # approve imports state peers
 
-    return hashlib.sha256(f"{spec_hash(spec)}:{test_hash(spec)}".encode()).hexdigest()
+    text = spec.path.read_text(encoding="utf-8", errors="replace")
+    match = AC_SECTION_RE.search(text)
+    section = " ".join(match.group(0).split()) if match else ""
+    return hashlib.sha256(f"{section}\0{test_hash(spec)}".encode()).hexdigest()
 
 
 def same_review_spec(last: dict[str, Any], spec: Spec) -> bool:

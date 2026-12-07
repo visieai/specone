@@ -25,8 +25,8 @@ branch. And the rule for which files count as tests is written exactly.
 
 - A branch renames `.env` to `notes.txt`. The review diff leaves it out and
   lists both names under `secret_files`.
-- A root `conftest.py` is git-ignored and edited. The verify run counts it
-  as an uncommitted change.
+- A root `conftest.py` is git-ignored and edited. Each test run lists it
+  and warns that it can change the run unseen.
 
 ## Requirements
 
@@ -104,8 +104,9 @@ branch. And the rule for which files count as tests is written exactly.
   it keeps the whole-file check.
 - Non-goal: other ignored files (build output, virtual environments);
   blocking a run on an ignored file (it cannot be committed).
-- Not covered: an untracked or ignored secret file copied to another
-  untracked file; git cannot see the copy.
+- An exact copy of an untracked or ignored secret file is matched by
+  content (git's blob IDs; specone never reads a secret file); an edited
+  copy of an untracked secret is not.
 - No new dependency.
 
 ## Glossary
@@ -128,3 +129,6 @@ branch. And the rule for which files count as tests is written exactly.
 - 2026-12-07: Spec review applied: rename and copy detection named (AC01);
   ignored loaders reported, never blocking (AC02); `ac_sha256` for done and
   scope (AC03); `lane --check` and branch rules (AC04); glossary.
+- 2026-12-07: End review: exact copies of untracked secrets are matched;
+  the review hash covers every AC line; loaders in ignored folders are
+  listed (Constraints and scenario wording; no AC change).

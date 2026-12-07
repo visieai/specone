@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FRONTEND-READY",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,98 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_frontend_ready",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e7138107ac9967b19b98f8bf9170568eecb0d25a",
+      "dirty": false,
+      "duration_s": 0.265,
+      "started_at": "2026-12-07T16:57:58Z",
+      "output_tail": "an obvious default is not a question: write the default into the draft, list it under Constraints and non-goals, and show it in the summary of step 7. An idea that names who, what and the visible result is clear. - End every question with `Suggested: <answer>`. - Ask independent questions together, at most 4 in one message, numbered. - Ask a question that depends on an earlier answer only in a later message, after that answer. - If the idea and the knowledge files answer everything, ask at most one question. - Keep a list of every question you ask, word for word, for step 4. 4. **Create the spec.** Choose an ID (uppercase words joined by hyphens, short, from the idea) and a short title. Run `specone new <ID> --title - --app <app> --json` (stdin: <title>). If it is refused (ID taken or invalid), show why and pick another ID. Right after it succeeds, record every question asked so far, in order, one call each: `specone metrics add <ID> --question - --json` (stdin: <text>). Record each later question the same way. 5. **Write `spec.md`** in the file `specone new` created. Replace every template line and keep the History line. - Plain words, sentences under 25 words, terms in `## Glossary`. - Purpose explains the feature to someone new to the project. - Each AC is `### <ID>-ACnn: <title>` with Given, When and Then lines. ACs describe what a user or caller can see, not how the code works. - One AC per behaviour. Differences between channels, variants or edge cases of the same behaviour go under that AC or into Constraints; a stated default in Constraints is better than a new AC. - Use the terms and facts from the knowledge files. - Each rejected brainstorm option goes under Constraints and non-goals as `Rejected option: <option> (<reason>)`. - Anything still unknown goes under Open questions as `- [ ] ...`. 6. **Validate.** Run `specone validate <ID> --json`. Fix every error it reports and run it again until `counts.errors` is 0. A new draft has no tests yet, so sum up its `untested_ac` warnings in one line: \"<n> ACs have no tests yet; that is expected until the build.\" Show every other warning. After 3 rounds that still have errors, show the remaining errors and go to **Finish**. 7. **Lane and size.** Show one short summary of the draft: the `spec.md` path, each AC ID and title, each default you chose and the open questions. Read `[quick]` and `[size]` from `.specone/config.toml` (never from memory). - Pick `quick` when the draft fits all four `[quick]` limits, else `full`. Name each limit with its value and the draft\\'s number, one line each: - `quick.max_acs` = <value>: the draft has <n> ACs. - `quick.max_apps` = <value>: <n> app(s). - `quick.max_files` = <value>: about <n> files (say it is your estimate). - `quick.allow_new_dependencies` = <value>: new dependency or not. Run `specone lane <ID> <lane> --json` with `--estimated-files <n>` (your own estimate of the code and test files to change). If it exits 1, show only the limits in its `exceeded` list (limit, max, actual), say the spec stays in the full lane, and run `specone lane <ID> full --json`. The user can change the lane at approval. - Size: the `specone lane` result lists `exceeded_size` (limit, max, actual) for `size.max_acs`, `size.max_apps` and `size.max_estimated_files`; never count them yourself. Write one line per row, such as \"`size.max_acs` = 7: the draft has 9 ACs\" (say a file count is an estimate), and suggest splitting it by hand into separate specs. This is a warning only: approval is still possible; never split or refuse on your own. 8. **Move to review.** Run `specone state get <ID> --json`. If its `state` is already `spec_review`, skip the move. Otherwise run `specone state set <ID> spec_review --by specone --note \"draft written\" --json`; if it is refused, show its `refusals` and go to **Finish**. Then continue with **Review and approval**.'\n\n----------------------------------------------------------------------\nRan 7 tests in 0.145s\n\nFAILED (failures=13)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_frontend_ready",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "04161f8d7ede4681c56df4a40a88dd22c4414559",
+      "dirty": false,
+      "duration_s": 0.258,
+      "started_at": "2026-12-07T16:59:25Z",
+      "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.139s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_frontend_ready",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1f4a281e0577f32e1666483d28aaba86b45d95b4",
+      "dirty": false,
+      "duration_s": 0.254,
+      "started_at": "2026-12-07T17:05:37Z",
+      "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.143s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_frontend_ready",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "5bb635cacb13405bcd15d05da3c754d8e2b18862",
+      "dirty": false,
+      "duration_s": 0.588,
+      "started_at": "2026-12-07T17:11:58Z",
+      "output_tail": "F..F......F\n======================================================================\nFAIL: test_FRONTEND_READY_AC04_header_needs_the_next_line (tests.test_frontend_ready.LoadErrorsAC04Test.test_FRONTEND_READY_AC04_header_needs_the_next_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_frontend_ready.py\", line 153, in test_FRONTEND_READY_AC04_header_needs_the_next_line\n    self.assertFalse(self.collected(spaced))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_FRONTEND_READY_AC01_order_and_groups (tests.test_frontend_ready.RunnerAC01Test.test_FRONTEND_READY_AC01_order_and_groups)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_frontend_ready.py\", line 58, in test_FRONTEND_READY_AC01_order_and_groups\n    self.assertIn(\"ui_test_runner_missing\", codes)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'ui_test_runner_missing' not found in ['runtime_missing', 'no_test_command']\n\n======================================================================\nFAIL: test_FRONTEND_READY_AC04_testrun_records_and_says_so (tests.test_frontend_ready.TestrunAC04Test.test_FRONTEND_READY_AC04_testrun_records_and_says_so) (phase='green')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_frontend_ready.py\", line 198, in test_FRONTEND_READY_AC04_testrun_records_and_says_so\n    self.assertIn(\"the tests did not run\", text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the tests did not run' not found in 'DEMO: green run exit 1, not matched\\nnote: no failing red run yet since entering implementing; this green run counts only after one\\nError: Failed to load url /src/x.ts\\n\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 0.521s\n\nFAILED (failures=3)\n",
+      "move_index": 5,
+      "collection_error": true
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_frontend_ready.RunnerAC01Test",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5bb635cacb13405bcd15d05da3c754d8e2b18862",
+      "dirty": false,
+      "duration_s": 0.26,
+      "started_at": "2026-12-07T17:12:08Z",
+      "output_tail": "F...\n======================================================================\nFAIL: test_FRONTEND_READY_AC01_order_and_groups (tests.test_frontend_ready.RunnerAC01Test.test_FRONTEND_READY_AC01_order_and_groups)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_frontend_ready.py\", line 58, in test_FRONTEND_READY_AC01_order_and_groups\n    self.assertIn(\"ui_test_runner_missing\", codes)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'ui_test_runner_missing' not found in ['runtime_missing', 'no_test_command']\n\n----------------------------------------------------------------------\nRan 4 tests in 0.156s\n\nFAILED (failures=1)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_frontend_ready",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a9ad618b9c3a221c31f42ed4d67288e6c9b0c4f7",
+      "dirty": false,
+      "duration_s": 0.594,
+      "started_at": "2026-12-07T17:12:52Z",
+      "output_tail": "...........\n----------------------------------------------------------------------\nRan 11 tests in 0.510s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -51,6 +142,24 @@
       "at": "2026-12-07T16:45:38Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-07T16:57:50Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T16:57:50Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
