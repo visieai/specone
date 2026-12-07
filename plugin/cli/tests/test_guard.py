@@ -270,3 +270,22 @@ class LongCommandAC03Test(unittest.TestCase):
         self.assertEqual(out, "")
         _elapsed, out = self.decide(pad + 'cat "C:\\proj\\.env"')
         self.assertIn('"deny"', out)
+
+    def test_SECRET_GUARD_AC03_only_candidate_words_checked(self) -> None:
+        # SECRET-GUARD-AC03 (CI, 2.0 s on a slow runner): in a long command only
+        # words that could name a secret file get the full check.
+        from unittest import mock
+
+        from specone import guard
+
+        calls: list[str] = []
+        real = guard.secret_name
+
+        def counted(value: str) -> str | None:
+            calls.append(value)
+            return real(value)
+
+        with mock.patch.object(guard, "secret_name", counted):
+            _elapsed, out = self.decide(" ".join(str(i) for i in range(70_000)) + " cat .env")
+        self.assertIn('"deny"', out)
+        self.assertLess(len(calls), 10)

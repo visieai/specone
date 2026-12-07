@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-GUARD",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -232,6 +232,15 @@
       "by": "specone",
       "note": "review fixes done",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-07T15:30:14Z",
+      "by": "specone",
+      "note": "CI fix: prefilter words before the secret check",
+      "rework": true,
       "forced": false
     }
   ],
