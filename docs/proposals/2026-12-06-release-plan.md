@@ -16,7 +16,7 @@ Only release blockers and the gates below are in scope; convenience features
 |---|---|---|---|
 | G1 | **Proof can't be bypassed** (D0051 and B1) | A2, A3, A6, A9, A10 done (CLI-TRACE, CLI-WORKFLOW) | A5, A1, A4, A7, A8, B1 (verify builds a secret-safe diff through the CLI), A11; decide A12-A15 |
 | G2 | **One real feature on an external project** | Self-builds only (SKILL-TICKET, VERIFY-CHECK) | A small feature on the **website pilot** (owner), after its Vitest commit |
-| G3 | **CI on the platforms claimed** | **Done (2026-12-07):** macOS and Windows jobs run both test suites on every pull request (CLI-WINDOWS, PR #40) | Owner: make the macOS and Windows jobs required checks in branch protection |
+| G3 | **CI on the platforms claimed** | **Done (2026-12-07):** macOS and Windows jobs run both test suites on every pull request (CLI-WINDOWS, PR #40) | None: the macOS and Windows jobs are required checks on `main` (2026-12-07) |
 | G4 | **Paid evals pass** | No valid result yet | A named **release set of about 20 scenarios, 2 runs each** (owner), one per critical gate: owner approval, dirty tree, red then green, missing test command, secret filtering, review blocker handling, successful completion; plus the corrected `done/03`. Results recorded in the release notes. "Full suite once" is dropped |
 | G5 | **A/B screen** | Not run | Only if the release changes review policy or claims a cost improvement: 3 runs per side per task, 2 tasks (D0050); mixed results are inconclusive |
 | G6 | **Review Action on a real PR** | Unclear: path-to-1.0 says done (#4), `review/README.md` says it has never run on a real PR, and the CI smoke job is off | Check #4; turn on and assert the smoke job (C3) |

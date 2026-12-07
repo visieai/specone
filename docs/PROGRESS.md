@@ -15,7 +15,7 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- **Next, in order:** (0) owner: make the macOS and Windows CI jobs required in branch protection; the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); first-run example in the README (project review D6); (1) record the evidence for the Codex and Copilot "verified" label (owner's results), and one fresh run of `done/03` (needs owner OK, paid); (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
+- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); first-run example in the README (project review D6); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
   accepted: missing UI test runner found early, UI ACs as checkable
   behaviour, clear JS load errors); (3) the proof work of 1.0 gate G1 (D0051: A5, A1, A4, A7, A8, B1, A11).
   SKILL-TICKET and VERIFY-CHECK were self-build proofs; the 1.0 real-feature
@@ -27,8 +27,8 @@ decision).
   exposed two stale checks in `done/03-knowledge-full-lane`; the command matcher
   now accepts `$S` aliases and the unsupported common-proposal check is removed.
   Rechecking captured results against the corrected criteria gives 4/5; one
-  run missed the required curator subagent. The corrected scenario still needs
-  a fresh run.
+  run missed the required curator subagent. The corrected scenario passed a
+  fresh run on 2026-12-07 (1/1, model sonnet).
 - **v0.9.0 (2026-12-06):**
   SKILL-TICKET done (the 1.0 proof: 2/2 ACs, no forced moves, 1 h 54 min,
   332k subagent tokens; record in

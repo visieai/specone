@@ -1,9 +1,12 @@
 # specone use cases
 
-specone does six specific jobs. If a request does not fit one of them, it is
-probably not specone's job (see "Not for" at the end). Each use case names
-the person, the trigger, the commands, what they get, and how they know it
-worked.
+specone does seven specific jobs. If a request does not fit one of them, it
+is probably not specone's job (see "Not for" at the end). Each use case
+names the person, the trigger, the commands, what they get, and how they
+know it worked.
+
+It works in Claude Code, OpenAI Codex and GitHub Copilot (verified) and in
+other AI tools that read skills (compatible), on Linux, macOS and Windows.
 
 > **What "verify is green" means:** `specone validate --require-tests`
 > passes, `specone testrun <ID> --phase verify` passes, and no review
@@ -24,15 +27,20 @@ worked.
 - **Example:** pilot backend → `backend-api`, Python 3.14 (Dockerfile),
   FastAPI 0.165.0 (`requirements.txt`).
 
-## 2. Add a small feature, safely
+## 2. Add a feature, safely
 
-- **Who:** a developer with a clear, small change (the quick lane).
+- **Who:** a developer with a feature, small or large.
 - **When:** "Users can filter notes by tag."
 - **Do:** `/specone:spec <idea>`; after you approve the ACs it goes on to
-  done by itself. `/specone:spec <ID>` resumes a stopped run.
+  done by itself. `/specone:spec <ID>` resumes a stopped run. Add
+  `ticket: PROJ-123` to the spec to link your tracker.
 - **Get:** a short spec with acceptance criteria you approve, tests that
   failed first and pass now, a review, and a PR description. specone asks only
-  what it cannot find in the project.
+  what it cannot find in the project. A small change takes the quick lane
+  (no plan, one reviewer); a larger one gets a plan and a spec review first.
+- **In a team:** another person can approve the spec in a normal pull
+  request, and an engineer builds it after
+  ([team workflow](guide.md#in-a-team-someone-else-approves-the-spec-engineers-build)).
 - **Done when:** verify is green (see the note at the top): every AC has
   a passing test that was seen failing first, the app's `check` (or lint
   and types) passes on committed code, no open blockers.
@@ -87,9 +95,25 @@ worked.
   `specone adopt`.
 - **Done when:** the CI check is green.
 
+## 7. Review each pull request against the specs
+
+- **Who:** a team that wants a reviewer that knows the ACs.
+- **When:** every pull request, in GitHub Actions.
+- **Do:** add the free specone review Action with your own LLM API key
+  ([setup](../review/README.md)).
+- **Get:** a review that says which ACs the change touches, which are
+  tested, and where code and spec disagree (likely bugs too, if you turn
+  that on). Checks that need no LLM run even without a key. It is free,
+  with no paid tier.
+- **Done when:** the review is posted on the pull request, and the check
+  passes at the severity you set (`fail-on`).
+
 ## Not for
 
 - Big multi-team planning with personas and sprints (use BMAD).
 - Splitting work into parallel worktrees (use Spec Kitty).
 - Replacing your spec tool: specone works alongside it.
+- Judging whether a test really checks its AC: the CLI checks that a test
+  names each AC and was seen failing, then passing; the review step and you
+  judge the rest.
 - Deploying, merging or pushing: specone never does these.

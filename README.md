@@ -211,7 +211,7 @@ when one is needed, is in the [changelog](CHANGELOG.md).
 - [Guide](docs/guide.md): spec-driven development with AI agents, one page
 - [Install details](docs/install.md): team submodule, Windows, each AI
   tool, CI, Spec Kit and Superpowers
-- [Use cases](docs/USE_CASES.md): the six jobs specone does
+- [Use cases](docs/USE_CASES.md): the seven jobs specone does
 - [Spec format](docs/spec-format.md): specone's open spec format, version 1
 - [Review Action](review/README.md)
 - [Troubleshooting](docs/troubleshooting.md): setup and upgrade problems

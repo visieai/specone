@@ -16,14 +16,13 @@ ships with an open blocker. It is built on the FeatureSpec method:
   Given/When/Then form;
 - every AC linked to at least one test.
 
-specone does six specific jobs, listed in [USE_CASES.md](USE_CASES.md)
-(D0032); anything else is "Not for". Teams that already use Spec Kit,
-OpenSpec, BMAD, Superpowers or Spec Kitty keep their tool: `specone adopt`
-reads their specs into specone's AC model without rewriting their files, and
-thin integrations run specone's checks inside those tools (today `specone adopt`,
-`specone validate --require-tests` and `specone trace`, through
-`/speckit.specone.verify` and the plugin's Superpowers hook; one `specone verify`
-command is the Phase 2 spec CLI-VERIFY).
+specone does seven specific jobs, listed in [USE_CASES.md](USE_CASES.md)
+(D0032); anything else is "Not for". Teams that already use Spec Kit or
+Superpowers keep their tool: `specone adopt` reads their specs and plans into
+specone's AC model without rewriting their files, and thin integrations run
+specone's checks inside those tools (`specone adopt`, `specone validate
+--require-tests` and `specone trace`, through `/speckit.specone.verify` and
+the plugin's Superpowers hook).
 The first host tools are Spec Kit and Superpowers (D0031).
 
 For teams with no spec tool there is a lite flow (D0006): `/specone:spec`
