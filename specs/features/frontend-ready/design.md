@@ -45,6 +45,6 @@ None.
 ## Tasks
 
 ### Phase 1: frontend
-- [ ] 1.1 Write failing tests for every AC (covers: FRONTEND-READY-AC01, FRONTEND-READY-AC02, FRONTEND-READY-AC03, FRONTEND-READY-AC04)
-- [ ] 1.2 The warning in stack detect and the load-error signatures (covers: FRONTEND-READY-AC01, FRONTEND-READY-AC04; reuse: `detect_app` (plugin/cli/src/specone/stack/detect.py:220), `collection_error` (plugin/cli/src/specone/workflow.py:1585))
-- [ ] 1.3 The init and spec skills; `make skills` (covers: FRONTEND-READY-AC02, FRONTEND-READY-AC03; reuse: the init "Confirm the stack" step (plugin/skills/init/SKILL.md:93))
+- [x] 1.1 Write failing tests for every AC (covers: FRONTEND-READY-AC01, FRONTEND-READY-AC02, FRONTEND-READY-AC03, FRONTEND-READY-AC04)
+- [x] 1.2 The warning in stack detect and the load-error signatures (covers: FRONTEND-READY-AC01, FRONTEND-READY-AC04; reuse: `detect_app` (plugin/cli/src/specone/stack/detect.py:220), `collection_error` (plugin/cli/src/specone/workflow.py:1585))
+- [x] 1.3 The init and spec skills; `make skills` (covers: FRONTEND-READY-AC02, FRONTEND-READY-AC03; reuse: the init "Confirm the stack" step (plugin/skills/init/SKILL.md:93))
