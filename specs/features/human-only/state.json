@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "id": "HUMAN-ONLY",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-07T12:23:08Z",
+    "hash": "b5f0e1f6ab1139481db9d8ae0eb40585ea5274b6fae9b5d6c41a4031d99f08b0",
+    "ac_hashes": {
+      "HUMAN-ONLY-AC01": "e0cdb917ae54dcdc83e0a2a30e9d3f47031130795bb695a76f870a3f2a9bdabb",
+      "HUMAN-ONLY-AC02": "037f1ae211e8f4cdd7c7277d2a4acac4a2a20500c66d482f61abd1e344309ac1",
+      "HUMAN-ONLY-AC03": "49a9bb2339dd16d5f17f1b660b76e603c4c08125fc87f49e98ebb66a7c9aa487",
+      "HUMAN-ONLY-AC04": "2309c896a0f12bf9a2ddace3fe3638ca2efee0d174605699bc023f73a61729e8",
+      "HUMAN-ONLY-AC05": "dc2dd9858c255aefec036174ec43e7f696ec1f9ce7ac4ff594717eb56ca3d8d2",
+      "HUMAN-ONLY-AC06": "cbb806e1f68da98045b91496a931fe39cd04946b93638f5db7eda2bbf4a67f73"
+    },
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d9d86054c407df5d7695d0f23c4e3f86f1fd6ea9",
+      "dirty": false,
+      "duration_s": 3.698,
+      "started_at": "2026-12-07T12:25:20Z",
+      "output_tail": "<ids...>\\n     --by specone --json`. Never accept a blocker (the CLI refuses it).\\n\\n   Ask the owner only about a finding that needs their choice: its fix\\n   would change an approved AC, or it needs a product decision. Ask \"<id>:\\n   fix it, change the spec, or waive it? Suggested: <one, with a reason>\".\\n   A waiver needs a reason the user typed in this session: run\\n   `specone findings waive <ID> <id> --by \"<git user.name>\" --reason -\\n   --json` (stdin: <the user\\'s words>). Never write, shorten or improve the reason\\n   yourself. No reason typed: the blocker stays open; the CLI blocks the\\n   move until it is fixed or waived. \"Change the spec\": return `stopped`\\n   with `next: \"spec\"`.\\n5. **Act.**\\n   - Fixes chosen: `specone state set <ID> implementing --by specone --note\\n     \"review fixes <ids>\" --json` (from `reviewing` in the full lane, from\\n     `verifying` in the quick lane; the CLI counts it as rework). Hand the\\n     finding ids to the implement step\\'s \"Fix mode\", which alone holds the\\n     test and move rules for fixes. After fix mode moves the spec back, run\\n     this step again from step 1: the scope then starts at the last review.\\n   - No fix chosen and no open blocker, also with no findings: full lane\\n     `specone state set <ID> verifying --by specone --note \"review clean\"\\n     --json`; quick lane, the spec is already in `verifying`, so no move. A\\n     refusal with `open_blockers` goes back to step 4.\\n   - Never use `--force` in this skill.\\n\\n## What to ask the user\\n\\nOnly: a finding that needs the owner\\'s choice (step 4), a reason for each\\nblocker the user does not want fixed, what to do outside git, and what to do after two rejected reviewer\\noutputs. Each question ends with\\na suggested answer, except the waiver reason, which only the user writes.\\n\\n## Blocked and handoff\\n\\n- A reviewer that returns `{\"status\": \"blocked\", \"question\": ...}`: ask the\\n  user, then run a fresh reviewer for that lens with the answer.\\n- `{\"status\": \"handoff\", \"notes\": ...}`: run `specone handoff <ID> --note - --json`\\n  (stdin: <its notes>), then a fresh reviewer for the same lens starts from\\n  `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.\\n- One lens per agent. Keep only its summary and findings.\\n\\n## Without subagents or hooks\\n\\nRun both lenses yourself, inline, spec-compliance first, then security, as\\nin step 2, as a stranger to the code. Do the second pass the same way.\\n\\n## Finish\\n\\nWhen `specone-spec` runs this step, return to it only: `{\"step\": \"review\",\\n\"status\": \"ok\" | \"fixes\" | \"blocked\" | \"stopped\", \"summary\": \"<= 300\\nwords\", \"next\": \"verify\" | \"implement\" | \"spec\"}`.\\n\\nWhen run alone, run `specone next --json`, end with exactly that one next\\nstep, and offer to run it.\\n'\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC04_waived_blocker_warns (tests.test_human_only.WaivedBlockerAC04Test.test_HUMAN_ONLY_AC04_waived_blocker_warns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 153, in test_HUMAN_ONLY_AC04_waived_blocker_warns\n    self.add(root, [finding(), finding(slug=\"other\", severity=\"minor\", line=2)])\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings_close.py\", line 58, in add\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.findings/1', 'ok': False, 'id': 'DEMO', 'file': 'specs/features/demo/review.sarif', 'errors': [{'index': 1, 'field': 'line', 'message': 'src/a.py has 1 lines, not 2'}], 'added': [], 'fixed': [], 'accepted': [], 'kept_open': [], 'findings': [], 'open_blockers': []}\n\n----------------------------------------------------------------------\nRan 18 tests in 3.542s\n\nFAILED (failures=49, errors=1)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e4fcc83f695fb7edea7d5335d1f6d536a442dc78",
+      "dirty": false,
+      "duration_s": 3.795,
+      "started_at": "2026-12-07T12:30:50Z",
+      "output_tail": "..................\n----------------------------------------------------------------------\nRan 18 tests in 3.620s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2d5d523cbd7e32b0c9118fa1438a2985ddc82211",
+      "dirty": false,
+      "duration_s": 6.792,
+      "started_at": "2026-12-07T12:45:37Z",
+      "output_tail": "........................\n----------------------------------------------------------------------\nRan 24 tests in 6.632s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b7c49796628c12385d694b7d9a6ceb9c10550c32",
+      "dirty": false,
+      "duration_s": 6.453,
+      "started_at": "2026-12-07T12:47:55Z",
+      "output_tail": "..........................\n----------------------------------------------------------------------\nRan 26 tests in 6.305s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e16415ac10387c0ce34a3e0c888ba162f94d8c91",
+      "dirty": false,
+      "duration_s": 36.215,
+      "started_at": "2026-12-07T12:50:58Z",
+      "output_tail": "E..........................\n======================================================================\nERROR: test_HUMAN_ONLY_AC01_huge_command_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_huge_command_checked_fast)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 113, in test_HUMAN_ONLY_AC01_huge_command_checked_fast\n    refused = denied(bash(command))[0]\n              ~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 29, in denied\n    code, out, err = guard(payload)\n                     ~~~~~^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_guard.py\", line 39, in guard\n    proc = subprocess.run(\n        [sys.executable, \"-m\", \"specone\", \"guard\"],\n    ...<6 lines>...\n        check=False,\n    )\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 557, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 1221, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 2154, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py\", line 1268, in _check_timeout\n    raise TimeoutExpired(\n    ...<2 lines>...\n            stderr=b''.join(stderr_seq) if stderr_seq else None)\nsubprocess.TimeoutExpired: Command '['/Users/mamun/dev/me/kothokai-backend/.venv/bin/python3', '-m', 'specone', 'guard']' timed out after 30 seconds\n\n----------------------------------------------------------------------\nRan 27 tests in 36.052s\n\nFAILED (errors=1)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "16ec184297900d81967a4b0951afb1e75ba0457c",
+      "dirty": false,
+      "duration_s": 9.613,
+      "started_at": "2026-12-07T12:59:34Z",
+      "output_tail": "...........................\n----------------------------------------------------------------------\nRan 27 tests in 9.480s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7a34d3aad5387ee0cf9c023944f5824a37476d28",
+      "dirty": false,
+      "duration_s": 12.336,
+      "started_at": "2026-12-07T13:02:05Z",
+      "output_tail": ".FF..........................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='-/python -/p')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 130, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1.5)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2.1197499169502407 not less than 1.5\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='python -X py')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 130, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1.5)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 1.8425308750011027 not less than 1.5\n\n----------------------------------------------------------------------\nRan 28 tests in 12.187s\n\nFAILED (failures=2)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "45c7d03b0e670267211bcde7fde4d91dbeaabf30",
+      "dirty": false,
+      "duration_s": 8.539,
+      "started_at": "2026-12-07T13:02:18Z",
+      "output_tail": "............................\n----------------------------------------------------------------------\nRan 28 tests in 8.439s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "6611cb4993c1e512cd5efdb7f5d10256dd15af2d",
+      "dirty": true,
+      "duration_s": 9.021,
+      "started_at": "2026-12-07T13:03:57Z",
+      "output_tail": "............................\n----------------------------------------------------------------------\nRan 28 tests in 8.869s\n\nOK\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6bc5351a828501322f32b889539f3f93d4d5e28e",
+      "dirty": true,
+      "duration_s": 13.364,
+      "started_at": "2026-12-07T13:04:47Z",
+      "output_tail": ".F..F.......................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler=\"'specone spe\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 138, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLess(time.monotonic() - started, 1)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4.5737258329754695 not less than 1\n\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_review_bypasses_refused (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_review_bypasses_refused) (command='python3 -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -mspecone approve A --by me')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_human_only.py\", line 107, in test_HUMAN_ONLY_AC01_review_bypasses_refused\n    self.assertTrue(denied(bash(command))[0], command)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : python3 -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -I -mspecone approve A --by me\n\n----------------------------------------------------------------------\nRan 28 tests in 13.236s\n\nFAILED (failures=2)\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7739b7eaba6d8960e283c0f70f3383830d9ea19a",
+      "dirty": false,
+      "duration_s": 9.016,
+      "started_at": "2026-12-07T13:05:31Z",
+      "output_tail": "............................\n----------------------------------------------------------------------\nRan 28 tests in 8.857s\n\nOK\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "542067b48825c77d985a4a83cb1b1ef4bb034aae",
+      "dirty": false,
+      "duration_s": 275.213,
+      "started_at": "2026-12-07T13:10:56Z",
+      "output_tail": "g up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 64.847s\n\nOK\ncd review && /Users/mamun/coding_agent/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  283     14     36      0    96%   532, 541-543, 558-563, 598-599, 613-614\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     139      5     20      4    94%   197->201, 214, 225, 287-288, 290\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4873    193   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 13,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-07T12:19:04Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-07T12:19:48Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T12:23:08Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-07T12:25:12Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T12:25:12Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T12:48:41Z",
+      "by": "specone",
+      "note": "tasks done, task reviews clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T12:50:58Z",
+      "by": "specone",
+      "note": "review fixes F23 F24 F25 F26 F27",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T12:59:44Z",
+      "by": "specone",
+      "note": "review fixes F23-F27 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T13:01:08Z",
+      "by": "specone",
+      "note": "review fix F23 (security)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:02:35Z",
+      "by": "specone",
+      "note": "review fix F23 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T13:03:42Z",
+      "by": "specone",
+      "note": "review fixes: python flag scan, raw regex",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:05:40Z",
+      "by": "specone",
+      "note": "review fixes F28 F29 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-07T13:10:52Z",
+      "by": "specone",
+      "note": "review clean; verify",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-07T13:16:32Z",
+      "by": "specone",
+      "note": "verify passed",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "542067b48825c77d985a4a83cb1b1ef4bb034aae",
+    "at": "2026-12-07T13:16:31Z"
+  },
+  "knowledge": {
+    "at": "2026-12-07T13:15:44Z",
+    "by": "specone",
+    "summary": "Hook refuses human-only commands and proof-file writes from agents; skills ask the owner; no shortened options; waived_blocker warning; findings list.",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 13
+  }
+}

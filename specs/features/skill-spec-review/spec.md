@@ -95,3 +95,4 @@ fix at any time. Writing the draft is in SKILL-SPEC.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC01 the spec-reviewer runs on the light model.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-06: Changed by owner decision (v0.8.0 eval review: "Build right away"): AC02 after self-approval the build starts right away, as SKILL-BUILD-AC01 says; the one-next-step ending stays for the developer route.
+- 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC02 self route: the owner runs `specone approve` (shown as `! specone approve ...`); the skill never runs it.

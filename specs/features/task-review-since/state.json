@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "id": "TASK-REVIEW-SINCE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-07T13:10:51Z",
+    "hash": "6bda3edffd7c8248759e1efadd2105faf76be0448fa9b5e5171a853079c72e73",
+    "ac_hashes": {
+      "TASK-REVIEW-SINCE-AC01": "b688f357d713277e189b1cb7ea824292cfd900f0e106092cedca59e4a4925cd5",
+      "TASK-REVIEW-SINCE-AC02": "dd0e1c793c959686156f41938837e7f4e23ba63fb8db331cb3842697fa892fb6",
+      "TASK-REVIEW-SINCE-AC03": "b347d7e8f603c31072f79d04e05cdae696248ca8c64b493515c1a3615061a898"
+    },
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "712dc9c97d5523f6edb599d58d740be10762f07a",
+      "dirty": false,
+      "duration_s": 3.078,
+      "started_at": "2026-12-07T13:18:44Z",
+      "output_tail": "......FFFF.\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC01_old_build_commits_do_not_count (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC01_old_build_commits_do_not_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1112, in test_TASK_REVIEW_SINCE_AC01_old_build_commits_do_not_count\n    self.assertIsNone(self.refused_tasks())\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no task review for task 1.1, 2.1, 3.1, 4.1, 5.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`' is not None\n\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count) (commits=[])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1100, in test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count\n    self.assertIsNone(self.refused_tasks())\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no task review for task 1.1, 2.1, 3.1, 4.1, 5.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`' is not None\n\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count) (commits=[('6.1', '2026-12-03T00:00:00Z')])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1100, in test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count\n    self.assertIsNone(self.refused_tasks())\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no task review for task 1.1, 2.1, 3.1, 4.1, 5.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`' is not None\n\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC02_this_build_needs_reviews (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC02_this_build_needs_reviews)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1129, in test_TASK_REVIEW_SINCE_AC02_this_build_needs_reviews\n    self.assertNotIn(\"1.1\", message)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: '1.1' unexpectedly found in 'no task review for task 1.1, 2.1, 3.1, 4.1, 5.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`'\n\n----------------------------------------------------------------------\nRan 10 tests in 2.986s\n\nFAILED (failures=4)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1cf832c8580bc1876167ca997f9362aad7487f04",
+      "dirty": false,
+      "duration_s": 2.865,
+      "started_at": "2026-12-07T13:22:58Z",
+      "output_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 2.777s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "84f974ca7457c9b38c38b145a7384f92b812a052",
+      "dirty": false,
+      "duration_s": 3.497,
+      "started_at": "2026-12-07T13:26:11Z",
+      "output_tail": "........F...\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1147, in test_TASK_REVIEW_SINCE_AC02_backdated_tip_and_bad_dates\n    self.assertIn(\"4.1\", message)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: '4.1' not found in ''\n\n----------------------------------------------------------------------\nRan 12 tests in 3.414s\n\nFAILED (failures=1)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
+      "dirty": false,
+      "duration_s": 3.893,
+      "started_at": "2026-12-07T13:26:21Z",
+      "output_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 3.808s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5c4feaa4d195771c400fc43fdbdfafa99b33580b",
+      "dirty": false,
+      "duration_s": 3.629,
+      "started_at": "2026-12-07T13:33:22Z",
+      "output_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 3.547s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b2682e163f32411b8f16c47a87f24f6259c482de",
+      "dirty": true,
+      "duration_s": 3.837,
+      "started_at": "2026-12-07T13:33:48Z",
+      "output_tail": ".........F...\n======================================================================\nFAIL: test_TASK_REVIEW_SINCE_AC02_offset_build_start_read (tests.test_findings.TaskReviewAC05Test.test_TASK_REVIEW_SINCE_AC02_offset_build_start_read)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_findings.py\", line 1185, in test_TASK_REVIEW_SINCE_AC02_offset_build_start_read\n    self.assertNotIn(\"1.1\", message)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: '1.1' unexpectedly found in 'no task review for task 1.1, 4.1; run `specone findings scope DEMO --task <n>` and record the reviewer with `specone findings add DEMO --lens <lens> --task <n>`'\n\n----------------------------------------------------------------------\nRan 13 tests in 3.744s\n\nFAILED (failures=1)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b2682e163f32411b8f16c47a87f24f6259c482de",
+      "dirty": false,
+      "duration_s": 3.996,
+      "started_at": "2026-12-07T13:33:53Z",
+      "output_tail": ".............\n----------------------------------------------------------------------\nRan 13 tests in 3.924s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+      "dirty": false,
+      "duration_s": 279.164,
+      "started_at": "2026-12-07T13:51:57Z",
+      "output_tail": "g up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 61.480s\n\nOK\ncd review && /Users/mamun/coding_agent/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  283     14     36      0    96%   532, 541-543, 558-563, 598-599, 613-614\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     139      5     20      4    94%   197->201, 214, 225, 287-288, 290\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4873    193   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 11,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-07T13:03:04Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-07T13:07:32Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T13:10:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-07T13:16:55Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T13:18:38Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:23:06Z",
+      "by": "specone",
+      "note": "task done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T13:26:11Z",
+      "by": "specone",
+      "note": "review fixes F1-F7 (dates per commit, docs, tests)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:26:32Z",
+      "by": "specone",
+      "note": "review fixes done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T13:32:43Z",
+      "by": "specone",
+      "note": "review fixes F8-F10 (docs, reuse)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:33:57Z",
+      "by": "specone",
+      "note": "review fixes F8-F10 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-07T13:34:39Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-07T14:11:23Z",
+      "by": "specone",
+      "note": "verify passed",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "bd891ff65a02d73ddbdfa6c4dc4dc7a8a43070b9",
+    "at": "2026-12-07T13:37:13Z"
+  },
+  "knowledge": {
+    "at": "2026-12-07T14:11:23Z",
+    "by": "specone",
+    "summary": "Recorded in .specone/knowledge/apps/cli/patterns.md",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
+  }
+}

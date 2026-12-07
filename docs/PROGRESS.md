@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.13.0 (2026-12-07): proof integrity part 4 (NO-BEHAVIOR-CHANGE, D0051 item 4: `--no-behavior-change` waives only red/green; fix steps never use `--force`).** v0.12.0 (2026-12-07): proof integrity part 3 (FINDINGS-CLOSE, D0051 item 2: a finding closes only when its code changed; `fixed_by` records the review).** v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40; gate G3 done), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
+**Current release: v0.14.0 (2026-12-07): proof integrity part 5 (HUMAN-ONLY, D0051 item 5: only the owner approves, waives, accepts or forces; FULL-DIFF, B1: verify reads a secret-safe whole-branch diff; TASK-REVIEW-SINCE, A11: only this build's tasks need task reviews). Gate G1 is done.** v0.13.0 (2026-12-07): proof integrity part 4 (NO-BEHAVIOR-CHANGE, D0051 item 4: `--no-behavior-change` waives only red/green; fix steps never use `--force`).** v0.12.0 (2026-12-07): proof integrity part 3 (FINDINGS-CLOSE, D0051 item 2: a finding closes only when its code changed; `fixed_by` records the review).** v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40; gate G3 done), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
@@ -39,10 +39,17 @@ decision).
   tokens); eval setup fixes. Released as v0.9.0 (PR #33).
 - **Group A (D0051):** CLI-TRACE (A3) and CLI-WORKFLOW (A2, A6, A9, A10)
   are done and released in v0.10.0 (PR #34); CLI-WORKFLOW's verify ran on a
-  clean tree. Next: A5, A1, A4, A7, A8, B1,
-  A11, each its own spec with owner AC approval.
+  clean tree. The rest of gate G1 is done: PROOF-INPUTS (A4, A5, v0.11.0),
+  FINDINGS-CLOSE (A1, v0.12.0), NO-BEHAVIOR-CHANGE (A7, v0.13.0),
+  HUMAN-ONLY (A8), FULL-DIFF (B1) and TASK-REVIEW-SINCE (A11), the last
+  three in one release, v0.14.0 (owner: one release per batch). Open
+  minor for later: a secret file renamed to a harmless name shows in
+  review diffs (FULL-DIFF F5, also in the plain scope). Very long commands
+  slowing the secret check (HUMAN-ONLY F30, a Windows CI failure) were fixed
+  through SECRET-GUARD (AC03, quick lane). Next: decide
+  A12-A15, then the lean-flow items below.
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
-  v0.13.0 (install the tag, or `dist` for the newest); `docs/contract.md`
+  v0.14.0 (install the tag, or `dist` for the newest); `docs/contract.md`
   lists the stable parts (all documented parts since D0054). No extra branch.
 - **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-plan.md`
   (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario

@@ -1,0 +1,92 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "HUMAN-ONLY",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: --force abbreviations (--forc) pass argparse allow_abbrev",
+      "step": null,
+      "at": "2026-12-07T12:21:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: global flags before the command word not named",
+      "step": null,
+      "at": "2026-12-07T12:21:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: python3 -m specone and subagents not named",
+      "step": null,
+      "at": "2026-12-07T12:21:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: unparseable Bash command behavior unstated",
+      "step": null,
+      "at": "2026-12-07T12:21:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: -h/--help on waive/accept not named",
+      "step": null,
+      "at": "2026-12-07T12:21:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: SKILL-REVIEW-AC05 runs findings waive, not amended",
+      "step": null,
+      "at": "2026-12-07T12:21:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: portable copies cannot use !",
+      "step": null,
+      "at": "2026-12-07T12:21:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC04 implies skills ask for forced moves",
+      "step": null,
+      "at": "2026-12-07T12:21:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: owner declines or command fails not covered",
+      "step": null,
+      "at": "2026-12-07T12:21:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: forbidding sentences not excepted",
+      "step": null,
+      "at": "2026-12-07T12:21:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: waived_blocker scope, missing sarif, exact hint",
+      "step": null,
+      "at": "2026-12-07T12:21:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary terms missing, Purpose tense",
+      "step": null,
+      "at": "2026-12-07T12:21:15Z"
+    },
+    {
+      "kind": "question",
+      "value": "Should the hook also refuse agent file edits of state.json and review.sarif?",
+      "step": null,
+      "at": "2026-12-07T12:21:47Z"
+    },
+    {
+      "kind": "question",
+      "value": "Close --force abbreviations in the CLI (allow_abbrev off) or in the hook matching?",
+      "step": null,
+      "at": "2026-12-07T12:21:47Z"
+    }
+  ],
+  "summary": null
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "FULL-DIFF",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: no-base error does not exist today",
+      "step": null,
+      "at": "2026-12-07T13:07:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: changed_files meaning changes",
+      "step": null,
+      "at": "2026-12-07T13:07:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: config.toml excluded",
+      "step": null,
+      "at": "2026-12-07T13:07:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: specs_dir dot trap",
+      "step": null,
+      "at": "2026-12-07T13:07:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: last_review not in Given",
+      "step": null,
+      "at": "2026-12-07T13:07:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: fallback base_from and off-branch",
+      "step": null,
+      "at": "2026-12-07T13:07:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: empty diff",
+      "step": null,
+      "at": "2026-12-07T13:07:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: working tree vs HEAD",
+      "step": null,
+      "at": "2026-12-07T13:07:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC01 Then too long",
+      "step": null,
+      "at": "2026-12-07T13:07:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary terms",
+      "step": null,
+      "at": "2026-12-07T13:07:30Z"
+    }
+  ],
+  "summary": null
+}

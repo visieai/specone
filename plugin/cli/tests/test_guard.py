@@ -227,3 +227,65 @@ class PluginHookAC05Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LongCommandAC03Test(unittest.TestCase):
+    """SECRET-GUARD-AC03: very long Bash commands are decided in under one second."""
+
+    def decide(self, command: str) -> tuple[float, str]:
+        import io
+
+        from specone.guard import hook_main
+
+        payload = json.dumps(call("Bash", command=command))
+        out = io.StringIO()
+        started = time.monotonic()
+        self.assertEqual(hook_main(io.StringIO(payload), out), 0)
+        return time.monotonic() - started, out.getvalue()
+
+    def test_SECRET_GUARD_AC03_long_token_is_fast(self) -> None:
+        # SECRET-GUARD-AC03: one 400 KB word is checked in under one second, and a
+        # secret file named after it is still refused.
+        elapsed, out = self.decide("echo " + "a" * 400_000 + " ; cat .env")
+        self.assertLess(elapsed, 1)
+        self.assertIn('"deny"', out)
+        elapsed, out = self.decide("echo " + "a" * 400_000)
+        self.assertLess(elapsed, 1)
+        self.assertEqual(out, "")
+
+    def test_SECRET_GUARD_AC03_many_words_and_inner_quotes(self) -> None:
+        # SECRET-GUARD-AC02, AC03 (review): a padded command still finds a secret
+        # name written with inner quotes or a backslash, and 200,000 short words
+        # are checked in under one second.
+        pad = "# " + "a" * 70_000 + "\n"
+        for word in ('x=".env"', './".env"', '.e""nv', ".e\\nv"):
+            with self.subTest(word=word):
+                _elapsed, out = self.decide(pad + "cat " + word)
+                self.assertIn('"deny"', out)
+        elapsed, out = self.decide("a " * 200_000)
+        self.assertLess(elapsed, 1)
+        self.assertEqual(out, "")
+        elapsed, out = self.decide(" ".join(str(i) for i in range(70_000)))
+        self.assertLess(elapsed, 1)
+        self.assertEqual(out, "")
+        _elapsed, out = self.decide(pad + 'cat "C:\\proj\\.env"')
+        self.assertIn('"deny"', out)
+
+    def test_SECRET_GUARD_AC03_only_candidate_words_checked(self) -> None:
+        # SECRET-GUARD-AC03 (CI, 2.0 s on a slow runner): in a long command only
+        # words that could name a secret file get the full check.
+        from unittest import mock
+
+        from specone import guard
+
+        calls: list[str] = []
+        real = guard.secret_name
+
+        def counted(value: str) -> str | None:
+            calls.append(value)
+            return real(value)
+
+        with mock.patch.object(guard, "secret_name", counted):
+            _elapsed, out = self.decide(" ".join(str(i) for i in range(70_000)) + " cat .env")
+        self.assertIn('"deny"', out)
+        self.assertLess(len(calls), 10)

@@ -19,7 +19,7 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 ## The Claude Code commands are missing or old after an update
 
 Claude Code loads a plugin when it starts, so restart Claude Code after any
-update. A tag install (such as `#v0.13.0`) does not move on `claude plugin
+update. A tag install (such as `#v0.14.0`) does not move on `claude plugin
 update`: reinstall with the new tag
 ([install.md](install.md#claude-code-plugin)), then restart. The commands
 are named `/specone:<name>` (with a colon); see "`/specone:fix`,
@@ -72,6 +72,17 @@ Since v0.10.0, done needs a configured test command. Set `test` in the
 spec's front matter, or `test` or `check` for the app in
 `.specone/config.toml`, then run verify again. `check` is the command your
 CI runs, for example `check = "make check"` (it runs from the app's folder).
+
+## "is a human-only command" or "written only by the specone CLI"
+
+In Claude Code, the specone plugin's hook stops an agent from running
+`specone approve`, `specone findings waive`, `specone findings accept` or
+any specone command with `--force`, and from editing a spec's `state.json`
+or `review.sarif` by hand. These are your decisions. Run the command the
+agent shows you yourself, at the prompt with `!` in front (for example
+`! specone approve CHECKOUT --by "Ann"`), or in a terminal. The hook is a
+safety net, not a sandbox: a script that calls the CLI itself is not
+caught.
 
 ## Something else
 

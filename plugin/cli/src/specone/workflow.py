@@ -47,6 +47,7 @@ from specone.state import (
     find_spec,
     load_state,
     now_iso,
+    parse_time,
     register_guard,
     state_path,
     update_state,
@@ -293,17 +294,23 @@ def load_design(spec: Spec) -> Design | None:
 TASK_TRAILER_RE = re.compile(r"^Task:\s*(\S+)\s*$")
 
 
-def committed_tasks(project: Project, spec: Spec) -> set[str]:
+def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> set[str]:
     """Lists the plan tasks that have a commit on the branch (recheck round 3).
 
     A task commit has a Conventional Commits subject with the scope `(<ID>)`
-    and a `Task: <n>` trailer (docs/spec-format.md). Only commits since the
-    merge base with `main` or `master` count, so an earlier build of the same
-    spec never marks a task of this one done.
+    and a `Task: <n>` trailer (docs/spec-format.md). Without `since`, only
+    commits since the merge base with `main` or `master` count, so an earlier
+    build of the same spec never marks a task of this one done. With `since`
+    (TASK-REVIEW-SINCE), every commit reachable from HEAD whose own committer
+    date is at or after it counts; a `since` that is not a past time
+    counts every task commit reachable from HEAD.
 
     Args:
         project: The project.
         spec: The spec.
+        since: The build start (an ISO time): only commits whose own committer
+            date is at or after it count (TASK-REVIEW-SINCE); None keeps the
+            merge-base range.
 
     Returns:
         The task numbers; empty outside git.
@@ -311,6 +318,8 @@ def committed_tasks(project: Project, spec: Spec) -> set[str]:
     head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not head:
         return set()
+    if since is not None:  # the build's start bounds the commits, on any branch
+        return _task_trailers(project, spec, ["HEAD"], _since_seconds(since))
     base = None
     for name in ("main", "master"):
         base = git(project.root, "merge-base", "HEAD", f"refs/heads/{name}")
@@ -319,10 +328,38 @@ def committed_tasks(project: Project, spec: Spec) -> set[str]:
     if base == head:
         return set()
     rev = f"{base}..HEAD" if base else "HEAD"
-    out = secrets.git(project.root, "log", "-n", "2000", "--format=%B%x1e", rev)
+    return _task_trailers(project, spec, [rev])
+
+
+def _since_seconds(since: str) -> int:
+    """The build start as Unix seconds (TASK-REVIEW-SINCE).
+
+    Returns 0, so every task commit counts, when the time cannot be read or
+    lies in the future: a broken history makes the guard stricter, never
+    weaker.
+    """
+    when = parse_time(since)
+    if when is None:
+        return 0
+    seconds = int(when.timestamp())
+    return seconds if seconds <= int(time.time()) else 0
+
+
+def _task_trailers(
+    project: Project, spec: Spec, rev: list[str], since: int | None = None
+) -> set[str]:
+    """The `Task: <n>` numbers of the spec's task commits in a `git log` range.
+
+    With `since`, each commit is judged by its own committer date (`%ct`), so
+    one back-dated commit never hides the commits under it.
+    """
+    out = secrets.git(project.root, "log", "-n", "2000", "--format=%ct%x00%B%x1e", *rev)
     subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
     found: set[str] = set()
-    for body in os.fsdecode(out or b"").split("\x1e"):
+    for record in os.fsdecode(out or b"").split("\x1e"):
+        stamp, _, body = record.strip("\n").partition("\0")
+        if since and (not stamp.strip().isdigit() or int(stamp) < since):
+            continue
         lines = [line.strip() for line in body.strip().splitlines()]
         if not lines or not subject_re.match(lines[0]):
             continue
@@ -1326,7 +1363,7 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
             break
     if not base:
         return None
-    return _outside_spec_folder(spec, changed_files(project, base))
+    return outside_spec_folder(spec, changed_files(project, base))
 
 
 # `dirty_feature_files` when git fails inside a repository (review F11).
@@ -1355,10 +1392,10 @@ def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
     """
     from specone.context import uncommitted_files  # context imports this module
 
-    return _outside_spec_folder(spec, uncommitted_files(project))
+    return outside_spec_folder(spec, uncommitted_files(project))
 
 
-def _outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:
+def outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:
     """Drops the paths inside the spec's own folder (None stays None)."""
     if found is None:
         return None

@@ -723,7 +723,7 @@ def apply_move(
     )
 
 
-def _when(value: object) -> datetime | None:
+def parse_time(value: object) -> datetime | None:
     """Parses an ISO 8601 time stamp, or returns None."""
     try:
         parsed = datetime.fromisoformat(str(value))
@@ -759,7 +759,7 @@ def verify_rounds(project: Project, state: StateData) -> int:
             if not isinstance(entry, dict):
                 continue
             if entry.get("kind") == "question" and entry.get("step") == "verify":
-                when = _when(entry.get("at"))
+                when = parse_time(entry.get("at"))
                 if when is not None and (asked is None or when > asked):
                     asked = when
     count = 0
@@ -768,7 +768,7 @@ def verify_rounds(project: Project, state: StateData) -> int:
             continue
         if not str(item.get("note") or "").startswith("verify failed:"):
             continue
-        when = _when(item.get("at"))
+        when = parse_time(item.get("at"))
         if asked is not None and (when is None or when <= asked):
             continue
         count += 1

@@ -673,9 +673,11 @@ _TEST_TASK_RE = re.compile(r"\b(?:failing tests?|tests? for|host tasks)\b", re.I
 def _task_review_guard(move: Move) -> list[Refusal]:
     """Refuses leaving `implementing` before each code task was reviewed (AC05).
 
-    With 2 or more code tasks in a full-lane plan without a host plan, every
-    finished code task but the last needs a task review (`findings add
-    --task`), and no task-lens blocker or major may be open (owner plan C.6).
+    With 2 or more code tasks of this build (a task commit since the spec
+    last entered `implementing`, TASK-REVIEW-SINCE) in a full-lane plan without
+    a host plan, each of them but the last needs a task review (`findings add
+    --task`), and no task-lens blocker or major of any build may be open
+    (owner plan C.6).
 
     Args:
         move: The requested move.
@@ -683,22 +685,33 @@ def _task_review_guard(move: Move) -> list[Refusal]:
     Returns:
         One forceable `task_review_missing` refusal, or nothing.
     """
-    from specone.workflow import load_design, with_committed_tasks  # workflow imports us
+    from specone.workflow import (  # workflow imports us
+        committed_tasks,
+        implementing_start,
+        load_design,
+    )
 
     if move.frm != "implementing" or move.to not in ("reviewing", "verifying"):
         return []
     if move.state.get("lane") != "full":
         return []
-    design = with_committed_tasks(move.project, move.spec, load_design(move.spec))
+    design = load_design(move.spec)
     if design is None or _host_plan(design.path):
         return []
-    code = [t for t in design.tasks if t.id and not _TEST_TASK_RE.search(t.text)]
+    # TASK-REVIEW-SINCE: only tasks with a task commit in this build count; the
+    # build starts when the spec last entered implementing (not from blocked).
+    start = implementing_start(move.state)
+    history = move.state.get("history") or []
+    entry = history[start - 1] if 0 < start <= len(history) else None
+    since = entry.get("at") if isinstance(entry, dict) else None
+    built = committed_tasks(move.project, move.spec, since if isinstance(since, str) else None)
+    code = [t for t in design.tasks if t.id in built and not _TEST_TASK_RE.search(t.text)]
     if len(code) < 2:
         return []
     last = load_last_review(move.spec) if sarif_path(move.spec).is_file() else None
     reviews = last.get("task_reviews") if last else None
     reviewed = set(reviews) if isinstance(reviews, dict) else set()
-    missing = [str(t.id) for t in code[:-1] if t.done and t.id not in reviewed]
+    missing = [str(t.id) for t in code[:-1] if t.id not in reviewed]
     open_ids = []
     if sarif_path(move.spec).is_file():
         open_ids = [
@@ -768,7 +781,7 @@ def _blocker_guard(move: Move) -> list[Refusal]:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone findings add|waive|accept|scope`.
+    """Registers `specone findings add|waive|accept|list|scope`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -811,6 +824,10 @@ def register(subparsers: Subparsers) -> None:
         "findings", nargs="+", metavar="finding", help="finding IDs, for example F2"
     )
     accept.add_argument("--by", required=True, help="who accepts them")
+    shown = actions.add_parser(
+        "list", parents=[global_flags()], help="print the stored findings and their status"
+    )
+    shown.add_argument("id", metavar="ID", help="spec ID or folder name")
     scope = actions.add_parser(
         "scope",
         parents=[global_flags()],
@@ -823,11 +840,20 @@ def register(subparsers: Subparsers) -> None:
         metavar="N",
         help="only plan task N: its commits (subject scope `(<ID>)`, trailer `Task: N`)",
     )
+    scope.add_argument(
+        "--full",
+        action="store_true",
+        help=(
+            "verify's spec sync: the whole branch since it left main or master (the last "
+            "review is ignored; with no merge base, or off the spec's branch, the first "
+            "matched red run), without secret files; with no base it exits 1"
+        ),
+    )
     parser.set_defaults(run=run)
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone findings add|waive|accept|scope`.
+    """Runs `specone findings add|waive|accept|list|scope`.
 
     Args:
         args: The parsed arguments.
@@ -867,11 +893,17 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             noted = {"commit": last.get("commit"), "at": last.get("at")}
             update_state(project, str(spec.id), lambda s: s.update(last_review=noted))
         return result
+    if action == "list":  # HUMAN-ONLY-AC05: the skills check a waiver the owner ran
+        spec = find_spec(project, args.id)
+        return _result(spec, load_findings(spec), counts=False)
     if action == "scope":
         task = _task_arg(args.task)
+        if args.full and (task is not None or args.base is not None):
+            other = "--task" if task is not None else "--base"
+            raise UsageError(f"--full and {other} cannot be used together")  # FULL-DIFF-AC03
         if task is not None and args.base is not None:
             raise UsageError("--task and --base cannot be used together")
-        return _scope(project, find_spec(project, args.id), args.base, task)
+        return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
     if not args.by.strip():
         raise UsageError("--by must not be empty")
     if action == "accept":
@@ -1569,7 +1601,14 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
-def _scope(project: Project, spec: Spec, option: str | None, task: str | None = None) -> Result:
+def _scope(
+    project: Project,
+    spec: Spec,
+    option: str | None,
+    task: str | None = None,
+    *,
+    full: bool = False,
+) -> Result:
     """Decides what a review covers and writes the diff file (SKILL-REVIEW-AC01).
 
     Args:
@@ -1577,6 +1616,8 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
         spec: The spec.
         option: The `--base` value, or None.
         task: The plan task of a per-task review (CLI-FINDINGS-AC05), or None.
+        full: The whole branch since it left main, for verify's spec sync
+            (FULL-DIFF-AC01, AC02).
 
     Returns:
         The `specone.findings-scope/1` result.
@@ -1595,7 +1636,23 @@ def _scope(project: Project, spec: Spec, option: str | None, task: str | None = 
     sarif_rel = _sarif_rel(spec)
     spec_changed = last is None or last.get("spec_sha256") != spec_sha256(spec)
     end = head
-    if task is None:
+    if full:
+        # FULL-DIFF-AC01: the merge base on the spec's branch, else the first
+        # matched red run; never the last review.
+        base, base_from = _base(project, spec, None, None)
+        if base is None:
+            raise SpeconeError(
+                "no base for a full diff: no merge base with main or master and no matched red run"
+            )
+        from specone.workflow import outside_spec_folder  # workflow imports this module
+
+        specs = relative(project.specs_dir, root)
+        branch = outside_spec_folder(spec, changed_files(project, base, include_config=True))
+        # FULL-DIFF-AC02: the spec's folder and .specone/ (but config) left out
+        changed = [p for p in branch or [] if not not_proof_file(p, specs)]
+        reuse_ok = False
+        name = f"{spec_id}.full.review.diff"
+    elif task is None:
         base, base_from = _base(project, spec, option, last)
         changed = [
             p for p in changed_files(project, base, include_config=True) or [] if p != sarif_rel

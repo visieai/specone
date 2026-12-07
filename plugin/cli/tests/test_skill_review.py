@@ -72,10 +72,8 @@ CODE_SEEDS = (
 )
 SCOPE_CALL = "`specone findings scope <ID> --json`"
 ADD_CALL = "`specone findings add <ID> --lens <lens> --input <file> --json`"
-WAIVE_CALL = (
-    '`specone findings waive <ID> <id> --by "<git user.name>"'
-    " --reason - --json` (stdin: <the user's words>)"
-)
+# HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC05: the owner runs the waiver.
+WAIVE_CALL = '`! specone findings waive <ID> <id> --by "<git user.name>" --reason "<their reason>"`'
 REWORK_CALL = (
     '`specone state set <ID> implementing --by specone --note "review fixes <ids>" --json`'
 )
@@ -872,8 +870,9 @@ class SkillTextAC04Test(unittest.TestCase):
             "blockers first",
             "`<id> <severity> <file>:<line> <summary>`",
             "fix every open blocker and major",
-            "`specone findings accept <ID> <ids...> --by specone --json`",
-            "Never accept a blocker",
+            # HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC04: the rest stays open.
+            "minor and nit findings stay open",
+            "Never run `specone findings accept`",
             "Ask the owner only about a finding that needs their choice",
         ):
             with self.subTest(needle=needle):

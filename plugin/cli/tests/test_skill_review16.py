@@ -255,7 +255,8 @@ class QuotingTest(unittest.TestCase):
         inline = re.compile(
             r'--(?:note|question|spec-finding|title|reason|summary)\s+"[^"]*?(<[^>]*>)', re.S
         )
-        allowed = {"<ids>", "<check>", "<AC ID or file:line>"}
+        # HUMAN-ONLY-AC05: `<their reason>` is in a command the owner types, never the agent.
+        allowed = {"<ids>", "<check>", "<AC ID or file:line>", "<their reason>"}
         plugin = Path(__file__).resolve().parents[2]
         files = [*plugin.glob("skills/*/SKILL.md"), *plugin.glob("agents/*.md")]
         self.assertTrue(files)
