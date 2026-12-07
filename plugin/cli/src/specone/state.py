@@ -17,7 +17,7 @@ import json
 import os
 import sys
 import time
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Collection, Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -168,6 +168,8 @@ class MoveResult:
         allowed: The table moves from the state the spec is in afterwards
             (`to` when moved, else `frm`).
         state: The state data after the move (unchanged when refused).
+        no_behavior_change: Whether `--no-behavior-change` asked for the move
+            (NO-BEHAVIOR-CHANGE-AC01).
     """
 
     moved: bool
@@ -178,6 +180,7 @@ class MoveResult:
     refusals: list[Refusal] = field(default_factory=list)
     allowed: list[str] = field(default_factory=list)
     state: StateData = field(default_factory=dict)
+    no_behavior_change: bool = False
 
 
 def now_iso() -> str:
@@ -632,6 +635,8 @@ def apply_move(
     via: str = "state",
     check_guards: bool = True,
     mutate: Callable[[StateData], None] | None = None,
+    waive: Collection[str] = (),
+    no_behavior_change: bool = False,
 ) -> MoveResult:
     """Moves a spec to another state: table check, guards, history, write.
 
@@ -646,6 +651,10 @@ def apply_move(
         via: The command asking: `state`, `approve` or `lane`.
         check_guards: Whether the registered guards run.
         mutate: Extra change applied to the state before it is written.
+        waive: Refusal codes dropped after the guards run (only
+            `red_green_missing`, for `--no-behavior-change`).
+        no_behavior_change: Recorded in the history entry and the result
+            (NO-BEHAVIOR-CHANGE-AC01).
 
     Returns:
         The outcome; nothing is written when the move is refused.
@@ -664,15 +673,22 @@ def apply_move(
                 f"{', '.join(allowed) or 'none'}",
                 False,
             )
-            return MoveResult(False, frm, to, rework, False, [refusal], allowed, state)
+            return MoveResult(
+                False, frm, to, rework, False, [refusal], allowed, state, no_behavior_change
+            )
         refusals: list[Refusal] = []
         if check_guards:
             move = Move(project, spec, state, frm, to, via)
             for guard in list(_GUARDS):
                 refusals.extend(guard(move))
+            refusals = [r for r in refusals if r.code not in waive]
+            if no_behavior_change:
+                refusals.extend(_green_refusal(project, spec, state))
             refusals.sort(key=lambda r: r.code)
             if any(not (force and r.forceable) for r in refusals):
-                return MoveResult(False, frm, to, rework, False, refusals, allowed, state)
+                return MoveResult(
+                    False, frm, to, rework, False, refusals, allowed, state, no_behavior_change
+                )
         forced = force and bool(refusals)
         state["history"].append(
             {
@@ -683,6 +699,7 @@ def apply_move(
                 "note": secrets.mask_secret_values(note),  # committed file (recheck round 3)
                 "rework": rework,
                 "forced": forced,
+                **({"no_behavior_change": True} if no_behavior_change else {}),
             }
         )
         state["state"] = to
@@ -701,7 +718,9 @@ def apply_move(
         if mutate is not None:
             mutate(state)
         write_json_atomic(path, state)
-    return MoveResult(True, frm, to, rework, forced, refusals, allowed_moves(state), state)
+    return MoveResult(
+        True, frm, to, rework, forced, refusals, allowed_moves(state), state, no_behavior_change
+    )
 
 
 def _when(value: object) -> datetime | None:
@@ -792,6 +811,12 @@ def register(subparsers: Subparsers) -> None:
         action="store_true",
         help="move even when refused, if every refusal is forceable (needs --note)",
     )
+    move.add_argument(
+        "--no-behavior-change",
+        action="store_true",
+        help="leave implementing after a fix that changes no behavior: waives only the "
+        "red/green guard, needs a passing green run and --note",
+    )
     parser.set_defaults(run=run)
 
 
@@ -850,6 +875,8 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
     if args.force and not args.note.strip():
         raise UsageError("--force needs --note to say why")
     state = load_state(project, cast(str, spec.id))
+    if args.no_behavior_change:
+        _check_no_behavior_change(args, state)
     if state["state"] == "blocked" and not args.note.strip():
         # CLI-STATE-AC02: the answer to the blocked question is kept in the history.
         raise UsageError("leaving blocked needs --note with the answer to the question")
@@ -870,8 +897,47 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
         note=args.note,
         force=args.force,
         question=args.question,
+        waive=("red_green_missing",) if args.no_behavior_change else (),
+        no_behavior_change=args.no_behavior_change,
     )
     return move_result(project, cast(str, spec.id), outcome)
+
+
+def _green_refusal(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
+    """Refuses `--no-behavior-change` without a passing green run (NO-BEHAVIOR-CHANGE-AC03).
+
+    It runs on the state read under the move's lock, next to the guards, so
+    every other refusal is listed with it (AC02).
+    """
+    from specone.workflow import green_since_implementing  # workflow imports this module
+
+    if green_since_implementing(project, spec, state):
+        return []
+    return [
+        Refusal(
+            "green_missing",
+            "record a passing green run of the configured test command first, with every "
+            f"feature file committed: `specone testrun {spec.id} --phase green`",
+            False,
+        )
+    ]
+
+
+def _check_no_behavior_change(args: argparse.Namespace, state: StateData) -> None:
+    """Checks `--no-behavior-change` before anything runs (NO-BEHAVIOR-CHANGE-AC04).
+
+    Raises:
+        UsageError: Without a note, with `--force`, or on any move other than
+            `implementing` to `reviewing` or `verifying`.
+    """
+    if not args.note.strip():
+        raise UsageError("--no-behavior-change needs --note to say what was fixed")
+    if args.force:
+        raise UsageError("--no-behavior-change cannot be used with --force")
+    if state["state"] != "implementing" or args.target not in ("reviewing", "verifying"):
+        raise UsageError(
+            "--no-behavior-change is only for the move from implementing to reviewing or verifying"
+        )
 
 
 def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
@@ -892,6 +958,7 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
         "moved": outcome.moved,
         "rework": outcome.rework,
         "forced": outcome.forced,
+        "no_behavior_change": outcome.no_behavior_change,
         "refusals": [r.to_dict() for r in outcome.refusals],
         "allowed": outcome.allowed,
         "state": state_payload(outcome.state),
@@ -910,6 +977,10 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
             lines.append(f"next: {launcher} state set {spec_id} {outcome.allowed[0]} --by <name>")
         if not any(r.code == "not_allowed" for r in outcome.refusals):
             lines.append(f"allowed by the transition table: {', '.join(outcome.allowed) or 'none'}")
-        if outcome.refusals and all(r.forceable for r in outcome.refusals):
+        if (
+            outcome.refusals
+            and all(r.forceable for r in outcome.refusals)
+            and not outcome.no_behavior_change  # no --force hint for a fix step (AC02)
+        ):
             lines.append("to override: add --force --note <why>")
     return Result("specone.move/1", data, 0 if outcome.moved else 1, "\n".join(lines))

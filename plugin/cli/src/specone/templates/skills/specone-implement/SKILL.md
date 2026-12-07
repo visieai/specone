@@ -270,8 +270,12 @@ count files yourself. The build moves the spec to the full lane.
 - A fix that changes behavior: a test that fails without it, red run, fix,
   green run, as above.
 - A fix that changes no behavior (lint, types, a nit, removing unneeded
-  code): green run, then leave with `specone state set <ID> <next> --by
-  specone --force --note - --json` (stdin: `<review|verify> fix <name>, no behavior change`). Never use `--force` anywhere else.
+  code): commit the fix (a green run with uncommitted files does not
+  count), then a green run, then leave with `specone state set <ID> <next>
+  --by specone --no-behavior-change --note - --json` (stdin: `<review|verify>
+  fix <name>, no behavior change`). It waives only the red/green check; a
+  missing task review or an open major still stops the move.
+  Never use `--force`.
 
 ## Without subagents or hooks
 
