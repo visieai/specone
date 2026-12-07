@@ -265,3 +265,8 @@ class LongCommandAC03Test(unittest.TestCase):
         elapsed, out = self.decide("a " * 200_000)
         self.assertLess(elapsed, 1)
         self.assertEqual(out, "")
+        elapsed, out = self.decide(" ".join(str(i) for i in range(70_000)))
+        self.assertLess(elapsed, 1)
+        self.assertEqual(out, "")
+        _elapsed, out = self.decide(pad + 'cat "C:\\proj\\.env"')
+        self.assertIn('"deny"', out)
