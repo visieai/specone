@@ -1168,6 +1168,22 @@ class TaskReviewAC05Test(FindingsCase):
             self.assertEqual(self.add_task("4.1", [])[0], 0)
             self.assertIn("F1", self.refused_tasks() or "")
 
+    def test_TASK_REVIEW_SINCE_AC02_offset_build_start_read(self) -> None:
+        # TASK-REVIEW-SINCE-AC02: a build start with a `+00:00` offset is read like
+        # `Z` (state.parse_time), so an older build's commit is still left out.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git_env
+
+        moves = [*self.BUILD[:-1], ("planned", "implementing", "2026-12-02T00:00:00+00:00")]
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            new = [(t, "2026-12-03T00:00:00Z") for t in ("4.1", "5.1")]
+            self.since_case([("1.1", "2026-10-01T00:00:00Z"), *new], moves)
+            message = self.refused_tasks() or ""
+            self.assertIn("4.1", message)
+            self.assertNotIn("1.1", message)
+
     def test_TASK_REVIEW_SINCE_AC03_blocked_return_keeps_the_build(self) -> None:
         # TASK-REVIEW-SINCE-AC03: implementing -> blocked -> implementing keeps the
         # build, so task 1.1 (committed before the block) still needs a review.

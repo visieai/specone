@@ -84,6 +84,21 @@
       "output_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 3.808s\n\nOK\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_findings.TaskReviewAC05Test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5c4feaa4d195771c400fc43fdbdfafa99b33580b",
+      "dirty": false,
+      "duration_s": 3.629,
+      "started_at": "2026-12-07T13:33:22Z",
+      "output_tail": "............\n----------------------------------------------------------------------\nRan 12 tests in 3.547s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
     }
   ],
   "history": [
