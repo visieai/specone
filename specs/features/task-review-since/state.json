@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TASK-REVIEW-SINCE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -212,10 +212,28 @@
       "note": "review fixes F8-F10 (docs, reuse)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:33:57Z",
+      "by": "specone",
+      "note": "review fixes F8-F10 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-07T13:34:39Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8766360b38fec765b0ef3702f3248b82f9937880",
-    "at": "2026-12-07T13:32:25Z"
+    "commit": "bec1df3ca8f47c644115ca386bd28402292e8156",
+    "at": "2026-12-07T13:34:39Z"
   }
 }

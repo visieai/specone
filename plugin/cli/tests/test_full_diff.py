@@ -137,7 +137,7 @@ class FallbackAC01Test(FullDiffCase):
 
     def test_FULL_DIFF_AC01_help_names_the_base_rules(self) -> None:
         # FULL-DIFF-AC01, AC03: the option's help states the base order and the error.
-        from tests.flow_support import run_cli
+        from tests.support import run_cli
 
         _code, out, _err = run_cli(["findings", "scope", "--help"])
         text = " ".join(out.split())

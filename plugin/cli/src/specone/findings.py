@@ -843,7 +843,11 @@ def register(subparsers: Subparsers) -> None:
     scope.add_argument(
         "--full",
         action="store_true",
-        help="the whole branch since it left main, without secret files (verify's spec sync)",
+        help=(
+            "verify's spec sync: the whole branch since it left main or master (the last "
+            "review is ignored; with no merge base, or off the spec's branch, the first "
+            "matched red run), without secret files; with no base it exits 1"
+        ),
     )
     parser.set_defaults(run=run)
 
@@ -1640,13 +1644,12 @@ def _scope(
             raise SpeconeError(
                 "no base for a full diff: no merge base with main or master and no matched red run"
             )
+        from specone.workflow import outside_spec_folder  # workflow imports this module
+
         specs = relative(project.specs_dir, root)
-        own = relative(spec.path.parent, root).rstrip("/") + "/"
-        changed = [  # FULL-DIFF-AC02: the spec's folder and .specone/ (but config) left out
-            p
-            for p in changed_files(project, base, include_config=True) or []
-            if not p.startswith(own) and not not_proof_file(p, specs)
-        ]
+        branch = outside_spec_folder(spec, changed_files(project, base, include_config=True))
+        # FULL-DIFF-AC02: the spec's folder and .specone/ (but config) left out
+        changed = [p for p in branch or [] if not not_proof_file(p, specs)]
         reuse_ok = False
         name = f"{spec_id}.full.review.diff"
     elif task is None:

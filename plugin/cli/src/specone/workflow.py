@@ -1363,7 +1363,7 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
             break
     if not base:
         return None
-    return _outside_spec_folder(spec, changed_files(project, base))
+    return outside_spec_folder(spec, changed_files(project, base))
 
 
 # `dirty_feature_files` when git fails inside a repository (review F11).
@@ -1392,10 +1392,10 @@ def dirty_feature_files(project: Project, spec: Spec) -> list[str] | None:
     """
     from specone.context import uncommitted_files  # context imports this module
 
-    return _outside_spec_folder(spec, uncommitted_files(project))
+    return outside_spec_folder(spec, uncommitted_files(project))
 
 
-def _outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:
+def outside_spec_folder(spec: Spec, found: list[str] | None) -> list[str] | None:
     """Drops the paths inside the spec's own folder (None stays None)."""
     if found is None:
         return None

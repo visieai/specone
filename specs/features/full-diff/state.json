@@ -70,6 +70,21 @@
       "output_tail": ".......\n----------------------------------------------------------------------\nRan 7 tests in 1.578s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_full_diff",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5ec377544e349024f17c3d330b9008519f44a097",
+      "dirty": false,
+      "duration_s": 1.992,
+      "started_at": "2026-12-07T13:35:43Z",
+      "output_tail": "....FFF....\n======================================================================\nFAIL: test_FULL_DIFF_AC01_help_names_the_base_rules (tests.test_full_diff.FallbackAC01Test.test_FULL_DIFF_AC01_help_names_the_base_rules) (needle='last review is ignored')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_full_diff.py\", line 146, in test_FULL_DIFF_AC01_help_names_the_base_rules\n    self.assertIn(needle, text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'last review is ignored' not found in \"usage: specone findings scope [-h] [--json] [--root PATH] [--base REF] [--task N] [--full] ID positional arguments: ID spec ID or folder name options: -h, --help show this help message and exit --json print machine-readable JSON --root PATH project root (default: nearest folder with .specone/config.toml) --base REF review from this commit or branch --task N only plan task N: its commits (subject scope `(<ID>)`, trailer `Task: N`) --full the whole branch since it left main, without secret files (verify's spec sync)\"\n\n======================================================================\nFAIL: test_FULL_DIFF_AC01_help_names_the_base_rules (tests.test_full_diff.FallbackAC01Test.test_FULL_DIFF_AC01_help_names_the_base_rules) (needle='first matched red run')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_full_diff.py\", line 146, in test_FULL_DIFF_AC01_help_names_the_base_rules\n    self.assertIn(needle, text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'first matched red run' not found in \"usage: specone findings scope [-h] [--json] [--root PATH] [--base REF] [--task N] [--full] ID positional arguments: ID spec ID or folder name options: -h, --help show this help message and exit --json print machine-readable JSON --root PATH project root (default: nearest folder with .specone/config.toml) --base REF review from this commit or branch --task N only plan task N: its commits (subject scope `(<ID>)`, trailer `Task: N`) --full the whole branch since it left main, without secret files (verify's spec sync)\"\n\n======================================================================\nFAIL: test_FULL_DIFF_AC01_help_names_the_base_rules (tests.test_full_diff.FallbackAC01Test.test_FULL_DIFF_AC01_help_names_the_base_rules) (needle='exits 1')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_full_diff.py\", line 146, in test_FULL_DIFF_AC01_help_names_the_base_rules\n    self.assertIn(needle, text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'exits 1' not found in \"usage: specone findings scope [-h] [--json] [--root PATH] [--base REF] [--task N] [--full] ID positional arguments: ID spec ID or folder name options: -h, --help show this help message and exit --json print machine-readable JSON --root PATH project root (default: nearest folder with .specone/config.toml) --base REF review from this commit or branch --task N only plan task N: its commits (subject scope `(<ID>)`, trailer `Task: N`) --full the whole branch since it left main, without secret files (verify's spec sync)\"\n\n----------------------------------------------------------------------\nRan 9 tests in 1.850s\n\nFAILED (failures=3)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -117,6 +132,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T13:34:02Z",
+      "by": "specone",
+      "note": "tasks done, task review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T13:35:27Z",
+      "by": "specone",
+      "note": "review fixes F6-F8",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "bec1df3ca8f47c644115ca386bd28402292e8156",
+    "at": "2026-12-07T13:35:27Z"
+  }
 }
