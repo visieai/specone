@@ -976,7 +976,10 @@ class TaskReviewAC05Test(FindingsCase):
         (self.root / spec_rel(SPEC, "design.md")).write_text(design, encoding="utf-8")
         with mock.patch.dict(os.environ, git_env(), clear=True):
             git(self.root, "init", "-q", "-b", "main")
-            head = self.commit("base", {"README.md": "x\n"})
+            self.commit("base", {"README.md": "x\n"})
+            # TASK-REVIEW-SINCE: only tasks with a task commit in this build count.
+            self.commit(f"feat({SPEC}): a\n\nTask: 1.2", {"src/a.py": "a = 1\n"})
+            head = self.commit(f"feat({SPEC}): b\n\nTask: 1.3", {"src/b.py": "b = 1\n"})
             history = [
                 {
                     "from": f,
@@ -1020,6 +1023,131 @@ class TaskReviewAC05Test(FindingsCase):
             self.add_task("1.2", [])
             code, payload = self.move("reviewing")
             self.assertEqual(code, 0, payload)
+
+    def since_case(
+        self,
+        commits: list[tuple[str, str]],
+        moves: list[tuple[str | None, str, str]],
+    ) -> None:
+        """A git project for TASK-REVIEW-SINCE: tasks 1.1 to 6.1, dated commits, history.
+
+        Args:
+            commits: (task, committer date) per task commit, oldest first.
+            moves: (from, to, at) history entries; the spec ends in `implementing`.
+        """
+        import os
+
+        from tests.git_support import git
+
+        tasks = "".join(
+            f"- [x] {n} Add part {n} (covers: {AC1}; new pattern: p{n})\n"
+            for n in ("1.1", "2.1", "3.1", "4.1", "5.1", "6.1")
+        )
+        design = (
+            f"# Design\n\n## Host plan\n\nNone.\n\n## Tasks\n\n"
+            f"- [x] 0.1 Write failing tests (covers: {AC1}, {AC2})\n{tasks}"
+        )
+        (self.root / spec_rel(SPEC, "design.md")).write_text(design, encoding="utf-8")
+        git(self.root, "init", "-q", "-b", "main")
+        os.environ["GIT_COMMITTER_DATE"] = "2026-10-01T00:00:00Z"
+        self.commit("base", {"README.md": "x\n"})
+        for index, (task, date) in enumerate(commits):
+            os.environ["GIT_COMMITTER_DATE"] = date
+            self.commit(f"feat({SPEC}): {task}\n\nTask: {task}", {f"src/t{index}.py": "x\n"})
+        os.environ.pop("GIT_COMMITTER_DATE", None)
+        history = [
+            {"from": f, "to": t, "at": at, "by": "s", "note": "", "rework": False, "forced": False}
+            for f, t, at in moves
+        ]
+        write_state(
+            self.root, SPEC, state="implementing", history=history, runs=green_runs(len(history))
+        )
+
+    def refused_tasks(self) -> str | None:
+        """The `task_review_missing` message of a move to reviewing, or None."""
+        _code, payload = self.move("reviewing")
+        found = [r for r in payload["refusals"] if r["code"] == "task_review_missing"]
+        return found[0]["message"] if found else None
+
+    BUILD = (
+        (None, "draft", "2026-09-01T00:00:00Z"),
+        ("draft", "spec_review", "2026-09-01T00:00:00Z"),
+        ("spec_review", "approved", "2026-09-01T00:00:00Z"),
+        ("approved", "planned", "2026-09-01T00:00:00Z"),
+        ("planned", "implementing", "2026-09-02T00:00:00Z"),
+        ("implementing", "reviewing", "2026-10-15T00:00:00Z"),
+        ("reviewing", "verifying", "2026-10-15T00:00:00Z"),
+        ("verifying", "done", "2026-10-15T00:00:00Z"),
+        ("done", "draft", "2026-12-01T00:00:00Z"),
+        ("draft", "spec_review", "2026-12-01T00:00:00Z"),
+        ("spec_review", "approved", "2026-12-01T00:00:00Z"),
+        ("approved", "planned", "2026-12-01T00:00:00Z"),
+        ("planned", "implementing", "2026-12-02T00:00:00Z"),
+    )
+
+    def test_TASK_REVIEW_SINCE_AC01_old_tasks_do_not_count(self) -> None:
+        # TASK-REVIEW-SINCE-AC01: ticked old tasks with no task commit in this
+        # build, alone or next to one new task 6.1, do not refuse the move.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git_env
+
+        for commits in ([], [("6.1", "2026-12-03T00:00:00Z")]):
+            with self.subTest(commits=commits), mock.patch.dict(os.environ, git_env(), clear=True):
+                self.setUp()  # a fresh project per case
+                self.since_case(commits, list(self.BUILD))
+                self.assertIsNone(self.refused_tasks())
+
+    def test_TASK_REVIEW_SINCE_AC01_old_build_commits_do_not_count(self) -> None:
+        # TASK-REVIEW-SINCE-AC01: task commits of an older build do not count.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            old = [(t, "2026-10-01T00:00:00Z") for t in ("1.1", "2.1", "3.1")]
+            self.since_case([*old, ("6.1", "2026-12-03T00:00:00Z")], list(self.BUILD))
+            self.assertIsNone(self.refused_tasks())
+
+    def test_TASK_REVIEW_SINCE_AC02_this_build_needs_reviews(self) -> None:
+        # TASK-REVIEW-SINCE-AC02: this build's tasks but the last need task reviews.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git_env
+
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            new = [(t, "2026-12-03T00:00:00Z") for t in ("4.1", "5.1", "6.1")]
+            self.since_case([("1.1", "2026-10-01T00:00:00Z"), *new], list(self.BUILD))
+            message = self.refused_tasks()
+            self.assertIsNotNone(message)
+            self.assertIn("4.1", message)
+            self.assertIn("5.1", message)
+            self.assertNotIn("6.1", message)
+            self.assertNotIn("1.1", message)
+
+    def test_TASK_REVIEW_SINCE_AC03_blocked_return_keeps_the_build(self) -> None:
+        # TASK-REVIEW-SINCE-AC03: implementing -> blocked -> implementing keeps the
+        # build, so task 1.1 (committed before the block) still needs a review.
+        import os
+        from unittest import mock
+
+        from tests.git_support import git_env
+
+        moves = [
+            *self.BUILD[:4],
+            ("planned", "implementing", "2026-12-02T00:00:00Z"),
+            ("implementing", "blocked", "2026-12-04T00:00:00Z"),
+            ("blocked", "implementing", "2026-12-05T00:00:00Z"),
+        ]
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            commits = [("1.1", "2026-12-03T00:00:00Z"), ("2.1", "2026-12-06T00:00:00Z")]
+            self.since_case(commits, moves)
+            message = self.refused_tasks()
+            self.assertIsNotNone(message)
+            self.assertIn("1.1", message)
 
     def test_CLI_FINDINGS_AC05_end_review_keeps_task_reviews(self) -> None:
         # CLI-FINDINGS-AC05 (SKILL-TICKET proof, 2026-12-06): recording an
