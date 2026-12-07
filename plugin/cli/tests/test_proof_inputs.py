@@ -93,6 +93,27 @@ class TestFieldsAC01Test(ApprovalCase):
         self.assertIsNone(self.stale_issue(root))
 
 
+class TestFieldsMoreAC01Test(ApprovalCase):
+    """PROOF-INPUTS-AC01: a single-string `tests` and an approval with only `test_hash`."""
+
+    def test_PROOF_INPUTS_AC01_single_string_tests_edit_is_stale(self) -> None:
+        root = self.approved(spec_with(tests="tests/a/"))
+        (root / spec_rel(SPEC)).write_text(spec_with(tests="tests/b/"), encoding="utf-8")
+        issue = self.stale_issue(root)
+        self.assertIsNotNone(issue)
+        assert issue is not None
+        self.assertIn("`tests`", issue["message"])
+
+    def test_PROOF_INPUTS_AC01_test_hash_alone_is_compared(self) -> None:
+        root = self.approved(spec_with(test="make test"))
+        state = read_state(root, SPEC)
+        state["approval"].pop("test_field_hashes")
+        state_file(root, SPEC).write_text(json.dumps(state), encoding="utf-8")
+        self.assertIsNone(self.stale_issue(root))
+        (root / spec_rel(SPEC)).write_text(spec_with(test='"true"'), encoding="utf-8")
+        self.assertIsNotNone(self.stale_issue(root))
+
+
 class OldApprovalAC02Test(ApprovalCase):
     """PROOF-INPUTS-AC02: an approval without `test_hash` uses a git baseline."""
 
@@ -135,6 +156,36 @@ class OldApprovalAC02Test(ApprovalCase):
         code, payload = self.cli(root, "approve", SPEC, "--by", "owner")
         self.assertEqual(code, 0, payload)
         self.assertIn("test_hash", read_state(root, SPEC)["approval"])
+
+
+class OldApprovalMoreAC02Test(OldApprovalAC02Test):
+    """PROOF-INPUTS-AC02: no commit before the approval; a refused move."""
+
+    def git_approved(self, commit_date: str) -> Path:
+        """DEMO committed at `commit_date`, approved now, approval made old."""
+        root = self.project(spec=spec_with(test="make test"), config=CONFIG)
+        git(root, "init", "-q", "-b", "main")
+        git(root, "add", "-A")
+        dated = {**git_env(), "GIT_COMMITTER_DATE": commit_date}
+        git(root, "commit", "-q", "-m", "spec", "--date", commit_date, env=dated)
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
+        code, payload = self.cli(root, "approve", SPEC, "--by", "owner")
+        self.assertEqual(code, 0, payload)
+        self.old_approval(root)
+        (root / spec_rel(SPEC)).write_text(spec_with(test='"true"'), encoding="utf-8")
+        return root
+
+    def test_PROOF_INPUTS_AC02_no_commit_before_approval_not_stale(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_approved("2099-01-01T00:00:00Z")
+            self.assertIsNone(self.stale_issue(root))
+
+    def test_PROOF_INPUTS_AC02_old_approval_change_refuses_moves(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.git_approved("2026-01-01T00:00:00Z")
+            code, payload = self.move(root, SPEC, "planned")
+            self.assertEqual(code, 1, payload)
+            self.assertIn("approval_stale", self.codes(payload["refusals"]))
 
 
 class ConfigCase(GuardHelpers):
@@ -244,6 +295,121 @@ class CommittedConfigAC05Test(ConfigCase):
             codes = self.codes(payload["refusals"])
             self.assertIn("done_verify_missing", codes)
             self.assertIn("done_review_missing", codes)
+
+
+class ConfigMoreTest(ConfigCase):
+    """PROOF-INPUTS-AC03 to AC05: the rest of each AC's Then."""
+
+    SECRET = "abcdefgh123456"
+
+    def secret_config(self) -> str:
+        return CONFIG + f'api_token = "{self.SECRET}"\n'
+
+    def test_PROOF_INPUTS_AC03_dirty_runs_still_refused_after_commit(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            state = read_state(root, SPEC)
+            state["runs"] = []
+            state_file(root, SPEC).write_text(json.dumps(state), encoding="utf-8")
+            (root / ".specone/config.toml").write_text(CONFIG + "# changed\n", encoding="utf-8")
+            code, payload = self.cli(root, "testrun", SPEC, "--phase", "verify", "--cmd", "true")
+            self.assertEqual(code, 0, payload)
+            source = self.tmp() / "review-input.json"
+            source.write_text("[]", encoding="utf-8")
+            for lens in ("spec-compliance", "security"):
+                code, payload = self.cli(
+                    root, "findings", "add", SPEC, "--lens", lens, "--input", str(source)
+                )
+                self.assertEqual(code, 0, payload)
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "config")
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            codes = self.codes(payload["refusals"])
+            self.assertIn("done_verify_missing", codes)
+            self.assertIn("done_review_missing", codes)
+
+    def test_PROOF_INPUTS_AC05_new_verify_and_review_allow_done(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            (root / ".specone/config.toml").write_text(CONFIG + "# changed\n", encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "config only")
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "--allow-empty", "-m", "state")
+            code, payload = self.cli(root, "testrun", SPEC, "--phase", "verify", "--cmd", "true")
+            self.assertEqual(code, 0, payload)
+            source = self.tmp() / "review-input.json"
+            source.write_text("[]", encoding="utf-8")
+            for lens in ("spec-compliance", "security"):
+                code, payload = self.cli(
+                    root, "findings", "add", SPEC, "--lens", lens, "--input", str(source)
+                )
+                self.assertEqual(code, 0, payload)
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 0, payload)
+
+    def scope_diff(self, root: Path, *extra: str) -> tuple[dict[str, Any], str]:
+        code, payload = self.cli(root, "findings", "scope", SPEC, *extra)
+        self.assertEqual(code, 0, payload)
+        return payload, (root / payload["diff_file"]).read_text(encoding="utf-8")
+
+    def test_PROOF_INPUTS_AC04_value_replaced_by_stars(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            (root / ".specone/config.toml").write_text(self.secret_config(), encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "config")
+            _payload, diff = self.scope_diff(root)
+            self.assertIn("api_token", diff)
+            self.assertIn("***", diff)
+            self.assertNotIn(self.SECRET, diff)
+
+    def test_PROOF_INPUTS_AC04_untracked_config_is_masked(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            git(root, "rm", "-q", "--cached", ".specone/config.toml")
+            git(root, "commit", "-q", "-m", "untrack config")
+            (root / ".specone/config.toml").write_text(self.secret_config(), encoding="utf-8")
+            payload, diff = self.scope_diff(root)
+            self.assertIn(".specone/config.toml", payload["changed_files"])
+            self.assertIn("api_token", diff)
+            self.assertNotIn(self.SECRET, diff)
+
+    def test_PROOF_INPUTS_AC04_masked_with_git_noprefix(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            git(root, "config", "diff.noprefix", "true")
+            (root / ".specone/config.toml").write_text(self.secret_config(), encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "config")
+            _payload, diff = self.scope_diff(root)
+            self.assertIn("api_token", diff)
+            self.assertNotIn(self.SECRET, diff)
+
+    def test_PROOF_INPUTS_AC04_task_scope_lists_and_masks_config(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            (root / ".specone/config.toml").write_text(self.secret_config(), encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", f"feat({SPEC}): config", "-m", "Task: 1.1")
+            payload, diff = self.scope_diff(root, "--task", "1.1")
+            self.assertIn(".specone/config.toml", payload["changed_files"])
+            self.assertNotIn(self.SECRET, diff)
+
+    def test_PROOF_INPUTS_AC04_map_fill_ignores_config(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            git(root, "switch", "-q", "-c", "feat/demo")
+            (root / ".specone/config.toml").write_text(CONFIG + "# x\n", encoding="utf-8")
+            (root / "extra.py").write_text("y = 1\n", encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "work")
+            code, payload = self.cli(root, "map", "--fill", SPEC)
+            self.assertEqual(code, 0, payload)
+            self.assertNotIn(".specone/config.toml", payload["fill"]["added"])
 
 
 __all__ = ["AC1", "AC2"]
