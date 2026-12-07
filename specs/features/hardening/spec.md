@@ -17,7 +17,7 @@ last_reviewed: 2026-12-07
 Five small gaps found by the project review (items A12 to A15) and the
 FULL-DIFF security review (F5) are closed in one spec. A renamed secret
 file no longer shows in review diffs. An ignored file that a test runner
-loads counts as a change. Finishing a spec no longer makes its last review
+loads is reported with each run. Finishing a spec no longer makes its last review
 look stale. The quick-lane file count sees the spec's branch from any
 branch. And the rule for which files count as tests is written exactly.
 

@@ -599,8 +599,30 @@ def load_last_review(spec: Spec) -> dict[str, Any] | None:
     return dict(record) if isinstance(record, dict) else None
 
 
-# The whole Acceptance criteria section, every line (HARDENING-AC03).
-AC_SECTION_RE = re.compile(r"^## Acceptance criteria\b.*?(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+# A level-2 heading, as the spec parser reads it (HARDENING-AC03).
+H2_RE = re.compile(r"^##\s+(.*?)\s*#*\s*$")
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+
+
+def ac_section_text(text: str) -> str:
+    """Every line of every Acceptance criteria section, white space collapsed.
+
+    Headings are found as the spec parser finds them (any case and spacing,
+    never inside a code fence); fenced lines inside a section count. With no
+    such section the whole file counts, so nothing is ever left unhashed.
+    """
+    kept: list[str] = []
+    inside = fenced = found = False
+    for line in text.splitlines():
+        if FENCE_RE.match(line):
+            fenced = not fenced
+        elif not fenced and (heading := H2_RE.match(line)):
+            inside = heading.group(1).strip().lower() == "acceptance criteria"
+            found = found or inside
+            continue
+        if inside:
+            kept.append(line)
+    return " ".join(" ".join(kept if found else text.splitlines()).split())
 
 
 def spec_ac_sha256(spec: Spec) -> str:
@@ -612,9 +634,7 @@ def spec_ac_sha256(spec: Spec) -> str:
     """
     from specone.approve import test_hash  # approve imports state peers
 
-    text = spec.path.read_text(encoding="utf-8", errors="replace")
-    match = AC_SECTION_RE.search(text)
-    section = " ".join(match.group(0).split()) if match else ""
+    section = ac_section_text(spec.path.read_text(encoding="utf-8", errors="replace"))
     return hashlib.sha256(f"{section}\0{test_hash(spec)}".encode()).hexdigest()
 
 

@@ -1715,8 +1715,9 @@ def is_loader(rel: str) -> bool:
 def ignored_loaders(project: Project) -> list[str]:
     """Lists the git-ignored files a test runner loads (HARDENING-AC02).
 
-    Ignored folders (`.venv`, `node_modules`, build output) come back from git
-    as one folder entry, so files inside them are never listed.
+    Ignored folders come back from git as one entry each; every one is looked
+    into (up to `MAX_IGNORED_FOLDERS`) unless it is a virtual environment,
+    `node_modules`, build output or a cache (`HEAVY_FOLDERS`).
 
     Args:
         project: The project.
@@ -1737,7 +1738,7 @@ def ignored_loaders(project: Project) -> list[str]:
     found = {n for n in names if not n.endswith("/") and is_loader(n)}
     # An ignored folder is looked into, unless it is a virtual environment,
     # node_modules, build output or a cache.
-    folders = [n for n in names if n.endswith("/") and not _heavy(n)][:50]
+    folders = [n for n in names if n.endswith("/") and not _heavy(n)][:MAX_IGNORED_FOLDERS]
     for folder in folders:
         inner = secrets.git(
             project.root,
@@ -1757,19 +1758,18 @@ def ignored_loaders(project: Project) -> list[str]:
     return sorted(found)
 
 
+# At most this many ignored folders are looked into per run (documented in
+# docs/cli-json.md), so a tree of many ignored folders stays fast.
+MAX_IGNORED_FOLDERS = 200
 HEAVY_FOLDERS = frozenset(
     {
         "node_modules",
         ".venv",
         "venv",
-        "env",
-        ".env",
         "dist",
         "build",
-        "out",
         ".next",
         ".nuxt",
-        "coverage",
         "__pycache__",
         ".tox",
         ".nox",
@@ -1778,7 +1778,6 @@ HEAVY_FOLDERS = frozenset(
         ".ruff_cache",
         "site-packages",
         ".cache",
-        "target",
     }
 )
 
