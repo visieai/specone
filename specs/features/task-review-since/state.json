@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TASK-REVIEW-SINCE",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -59,6 +59,15 @@
       "at": "2026-12-07T13:16:55Z",
       "by": "specone",
       "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T13:18:38Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
