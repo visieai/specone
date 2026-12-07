@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HARDENING",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -52,6 +52,24 @@
       "at": "2026-12-07T16:45:38Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-07T16:47:34Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T16:47:35Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

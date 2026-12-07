@@ -1122,6 +1122,27 @@ class NotTestsAC01Test(TraceCase):
             {(ac_id("ALPHA", 2), "tests/test_alpha.py", 1)},
         )
 
+    def test_HARDENING_AC05_which_files_count_as_tests(self) -> None:
+        # HARDENING-AC05: with specs_dir = "." only a spec's own folder is left
+        # out; with another specs_dir, every file under it is left out.
+        root = self.project(
+            {
+                ".specone/config.toml": 'specs_dir = "."\n',
+                "alpha/spec.md": spec_text("ALPHA", [(1, "One"), (2, "Two")], tests=["**/*.py"]),
+                "alpha/check.py": f"# {ac_id('ALPHA', 1)}\n",
+                "tests/test_alpha.py": f"# {ac_id('ALPHA', 2)}\n",
+            }
+        )
+        self.assertEqual(set(self.scan(root).files), {"tests/test_alpha.py"})
+        root = self.project(
+            {
+                spec_file("ALPHA"): spec_text("ALPHA", [(1, "One"), (2, "Two")], tests=["**/*.py"]),
+                "specs/features/other/helper.py": f"# {ac_id('ALPHA', 1)}\n",
+                "tests/test_alpha.py": f"# {ac_id('ALPHA', 2)}\n",
+            }
+        )
+        self.assertEqual(set(self.scan(root).files), {"tests/test_alpha.py"})
+
     def test_CLI_TRACE_AC01_markdown_any_case_not_scanned(self) -> None:
         # CLI-TRACE-AC01: the Markdown check ignores case (.MD, .Md, .mD).
         root = self.project(
