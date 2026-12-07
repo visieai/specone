@@ -2,15 +2,27 @@
 
 All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
-[Semantic Versioning](https://semver.org/). Public contracts (D0011) are the
-CLI `--json` schemas, the state file, the spec format and the review finding
-format. What is stable: [docs/contract.md](docs/contract.md).
+[Semantic Versioning](https://semver.org/). What the public contract covers,
+and what is stable: [docs/contract.md](docs/contract.md).
 The detailed log of how 0.1.0 was built is in
 [docs/history/changelog-before-0.1.0.md](docs/history/changelog-before-0.1.0.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- `specone <command> --help` lists the command's positional arguments
+  again (for example the spec ID).
+
 ### Docs
+
+- The user docs are consistent with each other and in plain English: one
+  stable-parts table in `docs/contract.md`, the same upgrade steps
+  everywhere, and the optional `ticket` field in the spec format page and
+  schema.
+- Clearer CLI help texts, hints and messages: full commands in hints,
+  dry-run wording in `specone branch`, one "unknown app" message, and a
+  `SPEC STATUS` column in `specone status`.
 
 - OpenAI Codex and GitHub Copilot are marked **verified**: the whole flow,
   from idea to done, was run in both. The README defines the two labels,

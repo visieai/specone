@@ -9,12 +9,15 @@ waived is not raised again for unchanged code.
 - **Free**, MIT licensed like the rest of specone. It runs in your own CI
   with your own LLM API key; you pay only your LLM provider. There is no
   paid tier. A paid review with our own hosted model may come later as a
-  separate option (D0038); nothing in this Action depends on it.
+  separate option; nothing in this Action depends on it.
 - It lives in the specone repo's `review/` folder and calls the specone
   CLI through its `--json` output, the same contract any user has.
 
-**Status:** all 11 specs are built and tested. Not run on a real pull
-request yet; its release tags follow specone's releases (`v0.10.0`).
+**Status:** stable since v0.10.0. Its inputs, outputs and publishing do not
+break without notice ([what is stable](../docs/contract.md)). Its release
+tags follow specone's releases (`v0.10.0`). The live smoke test on a real
+pull request runs only when the repository variable `SPECONE_REVIEW_SMOKE`
+is `"true"`.
 
 ## Quick start
 
@@ -109,7 +112,7 @@ Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
 
 | Input | Default | What it does |
 |---|---|---|
-| `api-key` | empty | LLM provider API key; empty: only the checks that need no LLM |
+| `api-key` | empty | LLM provider API key; empty: only the checks that need no LLM run |
 | `llm-provider` | `anthropic` | `anthropic` or `openai` (any OpenAI-compatible endpoint) |
 | `llm-base-url` | provider's public API | API base URL, https only |
 | `llm-model` | none | Model ID; required in `mode: publish`, and in `mode: both` when `api-key` is set |
@@ -136,7 +139,7 @@ Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
 | `blockers-count` | Counted findings of severity blocker |
 | `acs-touched` | IDs of the ACs the pull request touches, one per line |
 | `acs-untested` | Touched ACs no test mentions, one per line |
-| `cost-usd` | LLM cost of the run in US dollars, or `unknown` |
+| `cost-usd` | LLM cost of the run in US dollars; `0` with no LLM call, `unknown` for a model with no known price |
 | `reused` | `true` when an earlier review of the same inputs was reused |
 | `sarif-file` | Path of the SARIF file; empty with `sarif: false` |
 | `review-url` | Link to the posted or updated review, if any |
@@ -157,25 +160,24 @@ Copy both example workflows into `.github/workflows/`:
 - `examples/specone-review-publish.yml` (`on: workflow_run`): the `publish`
   job runs in this repository's trusted context after the analyze job. It
   uses the artifact only as a hint, rebuilds the data itself, runs the LLM
-  checks and posts the review (FORK-PUBLISH).
+  checks and posts the review.
 
 What to know:
 
 - **Gate limit:** on a fork pull request only the checks that need no LLM
   (`ac-tested`, and `spec-drift` for an approved AC changed without
   re-approval) can fail the check; LLM findings are posted by the publish
-  job and never fail a fork pull request in v1. The analyze job reads review
+  job and never fail a fork pull request. The analyze job reads review
   threads (`pull-requests: read`), so a finding waived in a thread does not
   fail it.
 - **Re-approval from a fork:** a fork controls its own
   `<spec folder>/state.json`, so a re-approval committed in a fork pull
   request does not count: a changed approved AC raises the `spec-drift`
-  blocker until the base branch holds the new AC hash (REVIEW-CHECKS-AC04).
-  Same-repository pull requests can re-approve; CODEOWNERS on
-  `specs/**/state.json` is still recommended.
+  blocker until the base branch holds the new AC hash. See "Approvals in
+  the pull request" below for same-repository pull requests.
 - **`mode: both` on a fork pull request** makes no LLM call, so fork
   content never reaches the model in a job that holds the API key; only the
-  checks that need no LLM gate it (FORK-SECURITY-AC08). Use the two files
+  checks that need no LLM gate it. Use the two files
   above.
 - **`pull_request_target` is refused:** the action exits with an error
   before reading any input, secret or pull request file. That event would
@@ -185,14 +187,16 @@ What to know:
   the gate. Review changes to workflow files; GitHub shows them in the
   pull request diff.
 - **Publish-side checks:** the publish job trusts nothing in the
-  artifact. It finds the pull request through the GitHub API, rebuilds the
-  diff (GitHub's compare) and the specone results from git objects of the
-  base checkout, and rejects the artifact when it is over 10 MiB, fails
-  the schema, does not match the triggering run's head commit and head
-  repository, or its diff, `omitted.files` or trace differ from the
-  rebuild. A rejection posts nothing, writes no findings store, makes no
-  LLM call, and fails the publish job with `artifact rejected: <check>
-  check failed on field <field>: ...`.
+  artifact. It finds the pull request through the GitHub API. It rebuilds
+  the diff (GitHub's compare) and the specone results from git objects of
+  the base checkout. It rejects the artifact when:
+  - it is over 10 MiB or fails the schema;
+  - it does not match the triggering run's head commit and head repository;
+  - its diff, `omitted.files` or trace differ from the rebuild.
+
+  A rejection posts nothing, writes no findings store and makes no LLM
+  call. The publish job fails with `artifact rejected: <check> check failed
+  on field <field>: ...`.
 - **Same limits in both files:** the artifact records the analyze job's
   `max-files` and `max-diff-lines`; the publish job rejects it when its own
   values differ. Set both inputs the same in the two workflow files (or
@@ -204,20 +208,18 @@ What to know:
   commit by SHA, so on a private repository set `persist-credentials: true`
   in its checkout; it checks out only the base branch and runs no pull
   request code.
-- **Approvals live in the pull request too:** on a pull request from a
-  branch of this repository, spec-drift counts an AC as re-approved when
-  the head `<spec folder>/state.json` holds its new hash, and that file is
-  part of the pull request (a fork's re-approval never counts, see above).
-  Protect `specs/**/state.json` with a CODEOWNERS entry and required reviews, so
-  an approval only lands with a maintainer's review. A pull request that
-  renames a spec's `id` never hides a changed approved AC: that is
+- **Approvals in the pull request:** on a pull request from a branch of
+  this repository, spec-drift counts an AC as re-approved when the head
+  `<spec folder>/state.json` holds its new hash. That file is part of the
+  pull request, so protect `specs/**/state.json` with a CODEOWNERS entry
+  and required reviews. Then an approval lands only with a maintainer's
+  review. Renaming a spec's `id` never hides a changed approved AC: it is
   reported as stale.
-- **Shared account:** with the job token the action posts as
-  `github-actions[bot]`, like every other workflow that uses
-  `GITHUB_TOKEN`. Markers are only read from the trailing marker lines of
-  that account's comments, but another workflow of this repository that
-  echoes pull request text in its own comments shares the identity. Use a
-  GitHub App token for specone-review if other workflows post comments.
+- **Shared account:** with the job token, the action posts as
+  `github-actions[bot]`, like every workflow that uses `GITHUB_TOKEN`.
+  Another workflow that copies pull request text into its comments posts
+  as the same account. If other workflows post comments, give
+  specone-review a GitHub App token.
 - **Self-hosted runners:** hardening them is your job; follow GitHub's
   [security hardening guide for self-hosted runners](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners).
 - The example files use `visieai/specone/review@RELEASE_SHA`: replace it
@@ -230,13 +232,11 @@ findings). The CLI never imports this folder.
 
 ## For maintainers (developers of this Action)
 
-Python 3.11+, standard library only at run time. From the repo root:
-`make setup` once, then `make check` (ruff, mypy --strict, and the tests
-of the CLI and of this folder, each with branch coverage of at least 90%;
-what CI runs). The contract tests run against the repo's own CLI (the
-root `specone` launcher); set `SPECONE_EXE` to check another build. The
-evaluation suite and its offline run are in [`evals/README.md`](evals/README.md) (run its
-commands from this folder).
+Python 3.11+, standard library only at run time. From the repo root, run
+`make setup` once, then `make check` (what CI runs). The contract tests use
+the repo's own CLI (the root `specone` launcher); set `SPECONE_EXE` to test
+another build. The evaluation suite is described in
+[`evals/README.md`](evals/README.md); run its commands from this folder.
 
 ### Read first
 
@@ -245,4 +245,4 @@ commands from this folder).
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): module map and interfaces
 - [`docs/decisions/review/`](../docs/decisions/review/): the Action's own decision record
 - `specs/features/` (repo root): its specs, app `action`
-- [`docs/research/review-product-research.md`](../docs/research/review-product-research.md): research behind v1
+- [`docs/research/review-product-research.md`](../docs/research/review-product-research.md): the research behind the Action

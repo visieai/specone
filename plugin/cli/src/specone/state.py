@@ -788,7 +788,9 @@ def register(subparsers: Subparsers) -> None:
         "--question", default=None, help="the open question (blocked only; `-` reads stdin)"
     )
     move.add_argument(
-        "--force", action="store_true", help="override forceable guards (needs --note)"
+        "--force",
+        action="store_true",
+        help="move even when refused, if every refusal is forceable (needs --note)",
     )
     parser.set_defaults(run=run)
 

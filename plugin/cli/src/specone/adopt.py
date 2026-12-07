@@ -1476,7 +1476,7 @@ def _check_app(app: str | None, names: Sequence[str]) -> None:
         return
     if app not in names or not _APP_NAME_RE.match(app):
         known = ", ".join(names) or "none (add [[apps]] to .specone/config.toml)"
-        raise SpeconeError(f"unknown app {app!r}; known apps: {known}")
+        raise SpeconeError(f"unknown app: {app}; known apps: {known}")
 
 
 def _set_app(

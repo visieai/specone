@@ -84,7 +84,7 @@ GITMODULES_PATH_RE = re.compile(r'^\s*path\s*=\s*("?)(.+?)\1\s*$', re.MULTILINE)
 SUBMODULE_CLI = ("plugin", "cli", "bin", "specone")
 
 CONFIG_HEAD = """\
-# specone configuration (brief section 10). Written by `specone init`.
+# specone configuration. Written by `specone init`; see docs/guide.md.
 autonomy = "balanced"
 specs_dir = "specs/features"
 """
@@ -105,6 +105,7 @@ max_acs = 7
 max_estimated_files = 15
 max_apps = 1
 
+# Not read by specone yet; kept for a later version.
 [dependencies]
 require_approval = true
 min_release_age_days = 14
@@ -118,7 +119,7 @@ file_token_budget = 1500
 [agents]
 max_context_tokens = 40000
 max_tool_calls = 60
-max_failed_attempts = 3
+max_failed_attempts = 3  # Not read by specone yet; kept for a later version.
 
 [models]
 # Claude Code model aliases (sonnet, opus, haiku, fable) or inherit (your
@@ -1024,7 +1025,7 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
         hints.append("/{skill} in Claude Code")
     if others:
         hints.append(f"skill {{skill}} in {', '.join(others)}")
-    hint = "; ".join(hints) if hints else "Claude Code plugin: /specone:{plugin}"
+    hint = "; ".join(hints) if hints else "/specone:{plugin} with the Claude Code plugin"
     # Only the specone skills: the tool folders may hold the user's own skills.
     folders = sorted(
         {f"{i.path.rsplit('/', 1)[0]}/specone-*" for i in plan.tools if i.method != "conflict"}

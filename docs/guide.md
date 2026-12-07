@@ -20,14 +20,18 @@ it:
 /specone:spec Users can reset their password by email
 ```
 
-You answer a few questions the code cannot answer (each comes with a
-recommended answer), then approve the ACs. That is your main job: the ACs
-are the contract. A spec has one AC per behaviour; variants and edge cases
-go under that AC or into Constraints, which keeps specs short. Bugs go to `/specone:fix <bug>`. When lost, run
-`/specone:status` (your specs and what waits for you) or `/specone:help`
-(the commands and the next step). In other AI tools the same commands are
-the skills `specone-<name>`; the `specone <command>` lines you may see are
-the terminal commands the agent runs for you ([where you type what](../README.md#where-you-type-what)).
+specone asks only the questions the code cannot answer. Each question comes
+with a recommended answer. Then you approve the ACs. That is your main job:
+the ACs are the contract.
+
+A spec has one AC per behaviour. Variants and edge cases go under that AC
+or into Constraints, so specs stay short. Bugs go to `/specone:fix <bug>`.
+
+When lost, run `/specone:status` (your specs and what waits for you) or
+`/specone:help` (the commands and the next step). In other AI tools the
+same commands are the skills `specone-<name>`. The `specone <command>`
+lines you may see are terminal commands the agent runs for you
+([where you type what](../README.md#where-you-type-what)).
 
 ## In a team: someone else approves the spec, engineers build
 
@@ -68,8 +72,9 @@ security, customer data).
    author runs it with `--note "approved by <name> in PR #<n>"`) and commit
    the changed `state.json`. Then the spec PR is merged.
 3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec
-   <ID>`. It builds on branch `feat/<id-lower>` (or `fix/<id-lower>` for a fix): plan, failing tests, code,
-   review, verify, knowledge, done. The engineer pushes and opens the pull
+   <ID>`. It builds on branch `feat/<id>` (`fix/<id>` for a fix), with the
+   spec ID in lower case: plan, failing tests, code, review, verify,
+   knowledge, done. The engineer pushes and opens the pull
    request with `pr.md` as its description.
 4. **Code review.** Engineers review the code. The review Action checks
    that every AC is tested and that no approved AC changed. An AC changed
@@ -101,14 +106,15 @@ The steps, each done by a **fresh agent** that starts only from
 | Plan | Tasks, each with "reuse: ..." (an existing helper) or "new pattern: <why>" |
 | Tests | Tests for each AC; `specone testrun --phase red` records them failing |
 | Code | One task at a time until green; a reviewer checks each finished task while the next one starts |
-| Review | Two lenses on the whole diff: spec compliance and security (in the quick lane, one reviewer checks both) |
+| Review | Two reviewers check the whole diff, one for spec compliance and one for security (in the quick lane, one reviewer checks both) |
 | Verify | The app's `check` command (or tests, lint and type check in parallel) on committed code; every AC traced to a passing test |
 | Knowledge | New facts and patterns, each citing a real `file:line` (or "nothing new" with a reason) |
 | Done | Change note and PR description; every commit is a Conventional Commit |
 
-The simple jobs (the spec review and the knowledge step) run on the
-faster model `[models] light` in `.specone/config.toml` (default `sonnet`;
-set it to `inherit` to use your main model everywhere). Reviewers get only
+In Claude Code, the simple jobs (the spec review and the knowledge step)
+run on the faster model `[models] light` in `.specone/config.toml`
+(default `sonnet`; set it to `inherit` to use your main model everywhere).
+Other AI tools ignore this setting. Reviewers get only
 the knowledge they need (`specone context --role review`).
 
 A step that grows long writes a handoff note (`specone handoff`) and a
@@ -145,9 +151,7 @@ specs/features/<id>/spec.md     # the spec: front matter, ACs, History
 specs/features/<id>/state.json  # state, approvals, red/green runs (commit it)
 ```
 
-The spec format is specone's open, versioned format, version 1. It is
-documented for any tool to use, but is not a ratified or broadly adopted
-industry standard: [spec-format.md](spec-format.md).
+The spec format (version 1) is described in [spec-format.md](spec-format.md).
 
 ### Optional settings
 
@@ -165,7 +169,7 @@ Verify then runs `check` once (plus the spec's own `test`, when set) and
 `specone validate --require-tests`, and a spec reaches done only when
 `check` passed at the current commit with no uncommitted feature files.
 Red and green runs still use the test command. Without `check`, verify runs
-the app's `test`, `lint` and `typecheck` as before.
+the app's `test`, `lint` and `typecheck` commands.
 
 **Ticket link.** Add an optional `ticket:` to a spec's front matter, an ID
 such as `PROJ-123` or a URL. The done step copies it, exactly and as plain

@@ -1115,7 +1115,7 @@ class StackMdTest(StackTestCase):
             self.assertIn("run with --write to update stack.md", out)
             code, _out, err = run_cli(["--root", str(root), "stack", "detect", "--app", "nope"])
             self.assertEqual(code, 2)
-            self.assertIn("known: proj", err)
+            self.assertIn("known apps: proj", err)
             self.assertEqual(
                 self.app(payload, "proj")["changed"],
                 [

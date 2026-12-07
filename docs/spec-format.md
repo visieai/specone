@@ -1,12 +1,11 @@
 # The specone spec format, version 1
 
 An open, plain-text format for feature specs that people and AI agents both
-read and check. Any tool may write or read it. This is specone's format,
-not a ratified or broadly adopted industry standard. `specone validate`
-checks it, and
+read and check. Any tool may read or write it; it is defined by specone,
+not by a standards body. `specone validate` checks it, and
 [`schemas/spec-format-1.schema.json`](schemas/spec-format-1.schema.json)
 describes the front matter as JSON Schema. A test keeps this page, the
-schema and the validator in agreement (CLI-VALIDATE-AC06).
+schema and the validator in agreement.
 
 Format version: **1**. A change that breaks a valid v1 spec needs version 2.
 
@@ -24,7 +23,7 @@ lines. Values are text; matching outer quotes are removed.
 
 | Field | Required | Value |
 |---|---|---|
-| `id` | yes | Upper-case words joined by `-`, 2 to 40 characters, with an optional `.<number>` suffix: `LOGIN`, `CLI-VALIDATE.2`. Never reused. |
+| `id` | yes | Words of upper-case letters and digits, each starting with a letter, joined by `-`; 2 to 40 characters, with an optional `.<number>` suffix: `LOGIN`, `OAUTH2-LOGIN`, `CLI-VALIDATE.2`. Never reused. |
 | `title` | yes | One line. |
 | `status` | yes | `draft`, `active` or `deprecated`. |
 | `owner` | yes | Who owns the spec. |
@@ -36,6 +35,7 @@ lines. Values are text; matching outer quotes are removed.
 | `test` | no | One test command for this spec, used before the app's `test` (for example when the full suite cannot run locally). Red, green and verify runs of it count. |
 | `generated` | no | `specone adopt` on a spec generated from Spec Kit or Superpowers. |
 | `source` | no | The file a generated spec was adopted from. |
+| `ticket` | no | A ticket ID such as `PROJ-123`, or a URL. The done step copies it as plain text into the change note and the PR text. |
 
 Other keys are allowed and kept.
 
@@ -67,10 +67,9 @@ Each AC is a `### ` heading under Acceptance criteria:
 ```
 
 - A spec that is not `deprecated` has at least one AC.
-- The AC ID is the spec ID without its `.<number>` suffix, `-AC`, and two
-  or three digits: `LOGIN-AC03` (also for `LOGIN.2`). It must start with
-  the spec's own ID. IDs are never reused or renumbered
-  once approved; a removed AC leaves a gap.
+- The AC ID is the spec ID without its `.<number>` suffix, then `-AC` and
+  two or three digits: `LOGIN-AC03` (also for spec `LOGIN.2`). AC IDs are
+  never reused or renumbered once approved; a removed AC leaves a gap.
 - Every AC has a Given, a When and a Then line (`And` and `But` lines may
   follow each).
 - An approved AC is frozen. A change goes through a new approval and gets a

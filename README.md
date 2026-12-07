@@ -49,9 +49,9 @@ Then, in your project:
 ```
 
 Or just describe what you want in your own words; specone starts by
-itself (use `/specone:spec` to be sure). The first run sets up the project
-and asks at most one question. Then specone asks only what the code cannot answer, writes the
-spec and waits for you to approve its ACs. After that it plans, writes
+itself (use `/specone:spec` to be sure). The first run sets up the project,
+with at most one setup question. Then specone asks only what the code
+cannot answer, writes the spec and waits for you to approve its ACs. After that it plans, writes
 tests that fail first, writes the code, reviews, verifies, updates the
 project's knowledge notes and finishes.
 
@@ -61,13 +61,13 @@ project's knowledge notes and finishes.
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
-  tag, and turn on plugin auto-update. The latest stable release is
-  v0.10.0 ([what is stable](#versions)).
+  tag, and turn on plugin auto-update.
 - **No AI tool?** `specone new <ID> --title "<title>"` writes the spec
   template; `specone validate <ID>` checks it.
-- **Upgrading?** Update the plugin (or reinstall the CLI with the new tag),
-  restart Claude Code, then run `/specone:init` (or `specone init`) once in
-  each project; `specone next` tells you when it is needed.
+- **Upgrading?** Install the new tag
+  ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then run
+  `/specone:init` (or `specone init`) once in each project. `specone next`
+  tells you when it is needed.
 
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read
@@ -75,21 +75,18 @@ the one-page [guide](docs/guide.md).
 
 ## Optional settings
 
-- **One check command:** set `check` for an app in `.specone/config.toml`
-  to the command your CI runs, for example `check = "make check"` under
-  `[[apps]]`. Verify then runs that command, and a spec reaches done only
-  when it passed at the current commit with every feature file committed.
-  Commands run from the app's folder.
-- **Ticket link:** add `ticket: PROJ-123` (an ID or a URL) to a spec's front
-  matter; the done step puts it in the change note and the PR text.
+- **One check command:** set `check = "make check"` (the command your CI
+  runs) for an app in `.specone/config.toml`, and verify runs that.
+- **Ticket link:** add `ticket: PROJ-123` to a spec's front matter, and the
+  done step copies it into the change note and the PR text.
 
-Details: [docs/guide.md](docs/guide.md) and [docs/cli-json.md](docs/cli-json.md).
+Details: [docs/guide.md](docs/guide.md#optional-settings).
 
 ## Commands
 
 ### Where you type what
 
-The same specone, three doors. Each tool names commands its own way, so the
+One specone, three ways to call it. Each tool names commands its own way, so the
 format differs but the word stays the same:
 
 | Where | How you call it | Example |
@@ -126,27 +123,27 @@ scripts, and using specone without an AI tool.
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
 | `specone approve <ID> --by <name>` | Approve a spec's ACs yourself, for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) |
 
-`specone --help` lists every command, the ones you use first (`init`,
-`next`, `validate` and more); the others are used by the skills.
+`specone --help` lists every command. The ones you use most (`init`,
+`status`, `next`, `validate`, `audit`) come first; the skills use the rest.
 
 ## Supported AI tools
 
 Every tool gets the same skills and rules. **Verified** means the whole
 flow, from idea to done, was run in that tool (Claude Code also in
 automated evals). **Compatible** means the skills install there, but the
-full flow has not been run there yet (D0052).
+full flow has not been run there yet.
 
 | Tool | Setup | How to start | Status |
 |---|---|---|---|
 | Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | verified |
 | OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | verified |
-| GitHub Copilot | `--tools copilot` | skill `specone-spec` | verified |
+| GitHub Copilot | `specone init --tools copilot` | skill `specone-spec` | verified |
 | Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible |
-| Gemini CLI, Antigravity | `--tools gemini` or `--tools antigravity` | skill `specone-spec` | compatible |
-| Windsurf | `--tools windsurf` | skill `specone-spec` | compatible |
-| Cline | `--tools cline` | skill `specone-spec` | compatible |
-| OpenCode | `--tools opencode` | skill `specone-spec` | compatible |
-| Zed | `--tools zed` | skill `specone-spec` | compatible |
+| Gemini CLI, Antigravity | `specone init --tools gemini` (or `antigravity`) | skill `specone-spec` | compatible |
+| Windsurf | `specone init --tools windsurf` | skill `specone-spec` | compatible |
+| Cline | `specone init --tools cline` | skill `specone-spec` | compatible |
+| OpenCode | `specone init --tools opencode` | skill `specone-spec` | compatible |
+| Zed | `specone init --tools zed` | skill `specone-spec` | compatible |
 | Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible |
 
 Several at once: `specone init --tools codex,cursor`. With the plugin,
@@ -160,7 +157,7 @@ AC seen red then green, and a done guard the agent cannot skip. Already on
 Spec Kit or Superpowers? specone works alongside them and checks their
 plans by code: [docs/install.md](docs/install.md).
 
-Its project layout follows theirs: specs live in `specs/features/<id>/`
+Its project layout follows theirs: specs live in `specs/features/<id in lower case>/`
 (each spec's `state.json` sits next to its `spec.md`), and project
 settings and knowledge live in `.specone/`. Its spec format is open and
 versioned, but specone-defined, not an industry standard:
