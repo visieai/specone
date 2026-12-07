@@ -13,8 +13,8 @@ stores `test_hash` plus `test_field_hashes` (one hash per field, so the
 message can name each changed field). For an approval without `test_hash`,
 the baseline is read from git: the last commit at or before `approval.at`
 (`git log -1 --before`), then `git show <commit>:./spec.md`, parsed with the
-front matter parser; no commit or no git means no baseline (not stale). The
-result is cached per spec path and approval time. `is_stale` is true when
+front matter parser; no commit or no git means no baseline (not stale). It
+is not cached: HEAD and git can change between calls. `is_stale` is true when
 the AC hash or a test field differs; `stale_text` names the changed ACs and
 fields. Every caller of `is_stale` keeps working unchanged.
 
@@ -48,7 +48,7 @@ and keeps secrets out of state); masking the whole diff (separate proposal).
 
 | Library or API | Version in use | How it was verified |
 |---|---|---|
-| Python stdlib (`hashlib`, `json`, `functools`) | 3.11+ | plugin/cli/pyproject.toml |
+| Python stdlib (`hashlib`, `json`) | 3.11+ | plugin/cli/pyproject.toml |
 
 ## New dependencies
 

@@ -114,8 +114,8 @@ class TestFieldsMoreAC01Test(ApprovalCase):
         self.assertIsNotNone(self.stale_issue(root))
 
 
-class OldApprovalAC02Test(ApprovalCase):
-    """PROOF-INPUTS-AC02: an approval without `test_hash` uses a git baseline."""
+class OldApprovalCase(ApprovalCase):
+    """Helpers for approvals made before `test_hash` existed."""
 
     def old_approval(self, root: Path) -> None:
         """Removes the new fields from DEMO's approval, as before this change."""
@@ -123,6 +123,10 @@ class OldApprovalAC02Test(ApprovalCase):
         for key in ("test_hash", "test_field_hashes"):
             state["approval"].pop(key, None)
         state_file(root, SPEC).write_text(json.dumps(state), encoding="utf-8")
+
+
+class OldApprovalAC02Test(OldApprovalCase):
+    """PROOF-INPUTS-AC02: an approval without `test_hash` uses a git baseline."""
 
     def test_PROOF_INPUTS_AC02_outside_git_not_stale(self) -> None:
         root = self.approved(spec_with(test="make test"))
@@ -158,7 +162,7 @@ class OldApprovalAC02Test(ApprovalCase):
         self.assertIn("test_hash", read_state(root, SPEC)["approval"])
 
 
-class OldApprovalMoreAC02Test(OldApprovalAC02Test):
+class OldApprovalMoreAC02Test(OldApprovalCase):
     """PROOF-INPUTS-AC02: no commit before the approval; a refused move."""
 
     def git_approved(self, commit_date: str) -> Path:
@@ -329,6 +333,39 @@ class ConfigMoreTest(ConfigCase):
             self.assertIn("done_verify_missing", codes)
             self.assertIn("done_review_missing", codes)
 
+    def test_PROOF_INPUTS_AC03_review_with_dirty_config_does_not_count(self) -> None:
+        # The config is changed, the review recorded, then the change undone:
+        # HEAD never moves, so only the review's dirty mark can refuse done.
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            config = root / ".specone/config.toml"
+            config.write_text(CONFIG + "# changed\n", encoding="utf-8")
+            source = self.tmp() / "review-input.json"
+            source.write_text("[]", encoding="utf-8")
+            for lens in ("spec-compliance", "security"):
+                code, payload = self.cli(
+                    root, "findings", "add", SPEC, "--lens", lens, "--input", str(source)
+                )
+                self.assertEqual(code, 0, payload)
+            config.write_text(CONFIG, encoding="utf-8")
+            code, payload = self.move(root, SPEC, "done")
+            self.assertEqual(code, 1, payload)
+            self.assertIn("done_review_missing", self.codes(payload["refusals"]))
+
+    def test_PROOF_INPUTS_AC04_multiline_private_key_is_masked(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            key = (
+                "-----BEGIN PRIVATE KEY-----\nMIIBVQIBADANBgkqhkiG9w0BAQ\n-----END PRIVATE KEY-----"
+            )
+            (root / ".specone/config.toml").write_text(
+                CONFIG + f'cert = """\n{key}\n"""\n', encoding="utf-8"
+            )
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "config")
+            _payload, diff = self.scope_diff(root)
+            self.assertNotIn("MIIBVQIBADANBgkqhkiG9w0BAQ", diff)
+
     def test_PROOF_INPUTS_AC05_new_verify_and_review_allow_done(self) -> None:
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.ready()
@@ -375,6 +412,19 @@ class ConfigMoreTest(ConfigCase):
             (root / ".specone/config.toml").write_text(self.secret_config(), encoding="utf-8")
             payload, diff = self.scope_diff(root)
             self.assertIn(".specone/config.toml", payload["changed_files"])
+            self.assertIn("api_token", diff)
+            self.assertNotIn(self.SECRET, diff)
+
+    def test_PROOF_INPUTS_AC04_config_added_in_a_commit_is_masked(self) -> None:
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.ready()
+            git(root, "rm", "-q", "--cached", ".specone/config.toml")
+            git(root, "commit", "-q", "-m", "untrack config")
+            (root / ".specone/config.toml").write_text(self.secret_config(), encoding="utf-8")
+            git(root, "add", "-A")
+            git(root, "commit", "-q", "-m", "add config")
+            _payload, diff = self.scope_diff(root, "--base", "HEAD~1")
+            self.assertIn("new file mode", diff)
             self.assertIn("api_token", diff)
             self.assertNotIn(self.SECRET, diff)
 
