@@ -304,7 +304,7 @@ def stale_text(spec: Spec, state: StateData) -> str:
     parts = []
     if changed or approval.get("hash") != spec_hash(spec):
         parts.append(f"the ACs ({', '.join(changed)})" if changed else "the ACs")
-    if fields and "test_field_hashes" not in approval:
+    if fields and "test_hash" in approval and "test_field_hashes" not in approval:
         parts.append("the front matter `test` or `tests`")  # only the combined hash
     elif fields:
         parts.append("the front matter " + " and ".join(f"`{name}`" for name in fields))
