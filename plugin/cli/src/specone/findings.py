@@ -768,7 +768,7 @@ def _blocker_guard(move: Move) -> list[Refusal]:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone findings add|waive|accept|scope`.
+    """Registers `specone findings add|waive|accept|list|scope`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -811,6 +811,10 @@ def register(subparsers: Subparsers) -> None:
         "findings", nargs="+", metavar="finding", help="finding IDs, for example F2"
     )
     accept.add_argument("--by", required=True, help="who accepts them")
+    shown = actions.add_parser(
+        "list", parents=[global_flags()], help="print the stored findings and their status"
+    )
+    shown.add_argument("id", metavar="ID", help="spec ID or folder name")
     scope = actions.add_parser(
         "scope",
         parents=[global_flags()],
@@ -827,7 +831,7 @@ def register(subparsers: Subparsers) -> None:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone findings add|waive|accept|scope`.
+    """Runs `specone findings add|waive|accept|list|scope`.
 
     Args:
         args: The parsed arguments.
@@ -867,6 +871,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             noted = {"commit": last.get("commit"), "at": last.get("at")}
             update_state(project, str(spec.id), lambda s: s.update(last_review=noted))
         return result
+    if action == "list":  # HUMAN-ONLY-AC05: the skills check a waiver the owner ran
+        spec = find_spec(project, args.id)
+        return _result(spec, load_findings(spec), counts=False)
     if action == "scope":
         task = _task_arg(args.task)
         if task is not None and args.base is not None:

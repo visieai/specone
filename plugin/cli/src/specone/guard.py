@@ -118,7 +118,17 @@ OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 RAW_HUMAN_ONLY = re.compile(r"\bspecone\b.*?(\b(approve|waive|accept)\b|--force(?![\w-]))")
-IN_PLACE = re.compile(r"^-[A-Za-z]*i|^--in-place")
+# sed and perl in-place flags (`-i`, `-i.bak`, `-pi`, `--in-place`), not `-MList` or `-Ilib`.
+IN_PLACE = re.compile(r"^-[nrsEplae0]*i|^--in-place")
+# Written redirects bash accepts that would split at `|` or `&`: `>|`, `>&file`, `&>`.
+CLOBBER = re.compile(r">\||>&(?![0-9-])|&>")
+PYTHON_VALUE_FLAGS = ("-X", "-W", "-Q")
+RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
+
+
+def _normal(command: str) -> str:
+    """Joins backslash line breaks and turns `>|`, `>&file` and `&>` into `>`."""
+    return CLOBBER.sub(">", command.replace("\\\n", " "))
 
 
 def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
@@ -137,7 +147,10 @@ def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
     pending: str | None = None
     for token in tokens:
         words, writes = segments[-1]
-        if pending is not None:
+        if pending is not None and token in ("(", ")", "`", "$("):
+            pending = None  # a substitution as the target: its words are its own command
+            segments.append(([], []))
+        elif pending is not None:
             if pending in WRITES:
                 writes.append(token)
             pending = None
@@ -160,13 +173,18 @@ def _cli_starts(words: list[str]) -> list[int]:
         if name == "specone":
             starts.append(index + 1)
         elif name.startswith("python"):
+            value = False
             for offset, flag in enumerate(words[index + 1 :], index + 1):
+                if value:
+                    value = False
+                    continue
                 if flag == "-mspecone":
                     starts.append(offset + 1)
                 elif flag == "-m" and words[offset + 1 : offset + 2] == ["specone"]:
                     starts.append(offset + 2)
                 if not flag.startswith("-") or flag.startswith("-m"):
                     break
+                value = flag in PYTHON_VALUE_FLAGS
     return starts
 
 
@@ -201,7 +219,7 @@ def human_only(command: str) -> str | None:
     be split into words is checked on its raw text, so a broken quote does not
     let a command through.
     """
-    for part in COMMAND_SPLIT.split(command):
+    for part in COMMAND_SPLIT.split(_normal(command)):
         segments = _segments(part)
         if segments is None:
             match = RAW_HUMAN_ONLY.search(part)
@@ -234,6 +252,31 @@ def _proof_file(value: str, cwd: str) -> str | None:
     return path if beside else None
 
 
+def _copy_targets(args: list[str]) -> list[str]:
+    """The files a `cp`, `mv` or `install` writes, folder targets included."""
+    folder: str | None = None
+    files: list[str] = []
+    skip = False
+    for index, word in enumerate(args):
+        if skip:
+            skip = False
+        elif word in ("-t", "--target-directory"):
+            folder = args[index + 1] if index + 1 < len(args) else None
+            skip = True
+        elif word.startswith("--target-directory="):
+            folder = word.split("=", 1)[1]
+        elif not word.startswith("-"):
+            files.append(word)
+    if folder is None:
+        if not files:
+            return []
+        *sources, last = files
+        if posixpath.basename(last.rstrip("/")) in PROOF_FILES and not last.endswith("/"):
+            return [last]
+        folder, files = last, sources
+    return [posixpath.join(folder, posixpath.basename(source)) for source in files]
+
+
 def _write_targets(words: list[str]) -> list[str]:
     """The files one simple command writes by its arguments (HUMAN-ONLY-AC06)."""
     while words and "=" in words[0] and not words[0].startswith("-"):
@@ -244,8 +287,8 @@ def _write_targets(words: list[str]) -> list[str]:
     args = [word for word in words[1:] if not word.startswith("-")]
     if tool in ("tee", "rm"):
         return args
-    if tool in ("cp", "mv", "install") and args:
-        return [args[-1]]
+    if tool in ("cp", "mv", "install"):
+        return _copy_targets(words[1:])
     if tool in ("sed", "perl") and any(IN_PLACE.match(word) for word in words[1:]):
         return args
     return []
@@ -253,10 +296,10 @@ def _write_targets(words: list[str]) -> list[str]:
 
 def _bash_writes(command: str, cwd: str) -> str | None:
     """The proof file a Bash command writes, following `cd` (HUMAN-ONLY-AC06)."""
-    for part in COMMAND_SPLIT.split(command):
+    for part in COMMAND_SPLIT.split(_normal(command)):
         segments = _segments(part)
-        if segments is None:
-            segments = [(part.split(), [])]
+        if segments is None:  # bash may accept what shlex cannot split: keep its redirects
+            segments = [([], RAW_REDIRECT.findall(part))]
         for words, writes in segments:
             if words[:1] == ["cd"] and len(words) > 1:
                 cwd = posixpath.join(cwd.replace("\\", "/"), words[1]) if cwd else words[1]

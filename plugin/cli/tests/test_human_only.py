@@ -91,6 +91,13 @@ class HookAC01Test(unittest.TestCase):
             "env -u specone specone approve A --by me",
             "python3 -I -m specone approve A --by me",
             "python3 -mspecone approve A --by me",
+            # verify review: line breaks, substitutions as redirect targets, value flags
+            "specone \\\napprove A --by me",
+            "specone state set A done \\\n--force --note x",
+            "specone approve A --by me > $(echo -h)",
+            "specone approve A --by me <<< `echo -h`",
+            "python3 -X utf8 -m specone approve A --by me",
+            "python3 -W ignore -m specone findings accept A F1 --by me",
         ]
         for command in commands:
             with self.subTest(command=command):
@@ -231,6 +238,17 @@ class WaivedBlockerAC04Test(CloseCase):
         (root / spec_rel(SPEC, "state.json")).write_text("{broken", encoding="utf-8")
         self.assertEqual(len(self.warnings(root)[1]), 1)
 
+    def test_HUMAN_ONLY_AC05_findings_list_shows_the_waiver(self) -> None:
+        # HUMAN-ONLY-AC05: `specone findings list` lets the skill check a waiver.
+        root = self.repo()
+        self.add(root, [finding()])
+        code, payload = self.cli(root, "findings", "list", SPEC)
+        self.assertEqual((code, payload["findings"][0]["status"]), (0, "open"), payload)
+        self.cli(root, "findings", "waive", SPEC, "F1", "--by", "Ann", "--reason", "r")
+        code, payload = self.cli(root, "findings", "list", SPEC)
+        self.assertEqual(payload["schema"], "specone.findings/1")
+        self.assertEqual(payload["findings"][0]["status"], "waived")
+
     def test_HUMAN_ONLY_AC04_no_waiver_no_warning(self) -> None:
         # HUMAN-ONLY-AC04
         root = self.repo()
@@ -291,6 +309,14 @@ class ProofFilesAC06Test(unittest.TestCase):
             {**bash("printf '{}' > state.json"), "cwd": "/repo/specs/features/x"},
             {**call("Write", file_path="/repo/specs/features/x/state.json"), "cwd": "/repo/specs"},
             {**call("Edit", file_path="state.json"), "cwd": "/repo/specs/features/x"},
+            # verify review: folder targets, clobber and & redirects, $'..' quoting
+            bash("cp /tmp/forged/state.json specs/features/x/"),
+            bash("mv /tmp/review.sarif specs/features/x"),
+            bash("cp -t specs/features/x /tmp/state.json"),
+            bash("echo {} >| specs/features/x/state.json"),
+            bash("echo {} >& specs/features/x/state.json"),
+            bash("echo {} &> specs/features/x/state.json"),
+            bash("echo $'it\\'s' > specs/features/x/state.json"),
         ]
         for payload in refused:
             with self.subTest(payload=payload["tool_input"]):
@@ -308,6 +334,10 @@ class ProofFilesAC06Test(unittest.TestCase):
             bash("git commit -m x"),
             bash("cp specs/features/demo/state.json /tmp/copy.json"),
             call("Edit", file_path="src/state.json"),
+            bash("perl -MList::Util=sum -ne 'print' specs/features/x/review.sarif"),
+            bash("perl -Ilib -ne 'print' specs/features/x/state.json"),
+            bash("cp specs/features/x/state.json /tmp/"),
+            bash("make check 2>&1 | tail -5"),
             call("Write", file_path="specs/features/demo/spec.md"),
         ]
         for payload in allowed:

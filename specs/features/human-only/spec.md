@@ -4,7 +4,7 @@ title: Only the owner approves, waives, accepts or forces
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/command.py, plugin/cli/src/specone/approve.py, plugin/skills/spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md]
+code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/command.py, plugin/cli/src/specone/approve.py, plugin/skills/spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 depends_on: [SECRET-GUARD, CLI-APPROVE, CLI-FINDINGS, SKILL-SPEC-REVIEW, SKILL-FIX, SKILL-REVIEW, NO-BEHAVIOR-CHANGE]
 last_reviewed: 2026-12-07
