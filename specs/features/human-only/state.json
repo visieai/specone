@@ -57,6 +57,21 @@
       "output_tail": "..................\n----------------------------------------------------------------------\nRan 18 tests in 3.620s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_human_only",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2d5d523cbd7e32b0c9118fa1438a2985ddc82211",
+      "dirty": false,
+      "duration_s": 6.792,
+      "started_at": "2026-12-07T12:45:37Z",
+      "output_tail": "........................\n----------------------------------------------------------------------\nRan 24 tests in 6.632s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [

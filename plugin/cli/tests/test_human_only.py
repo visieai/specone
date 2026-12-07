@@ -148,6 +148,25 @@ class HookAC02Test(unittest.TestCase):
         )
         self.assertTrue(silent(bash(command)))
 
+    def test_HUMAN_ONLY_AC02_multiline_text_allowed(self) -> None:
+        # HUMAN-ONLY-AC02 (verify review): heredoc bodies and quoted multi-line
+        # messages are data, not commands.
+        commands = [
+            "git commit -m \"$(cat <<'EOF'\nfix: hook\n\n- hook refuses specone approve now\nEOF\n)\"",
+            "specone findings add X --lens task --input - <<'EOF'\n"
+            '{"summary": "keeps -h in the CLI\'s words: specone approve A"}\nEOF',
+            'git commit -m "first line\n\nspecone findings waive is refused; --force too"',
+            "cat > /tmp/notes.md <<EOF\nrun specone approve X --by me yourself\nEOF",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertTrue(silent(bash(command)), command)
+
+    def test_HUMAN_ONLY_AC02_command_after_heredoc_checked(self) -> None:
+        # HUMAN-ONLY-AC02: a real command after the heredoc is still checked.
+        command = "cat > /tmp/x <<'EOF'\nhello\nEOF\nspecone approve A --by me"
+        self.assertTrue(denied(bash(command))[0])
+
     def test_HUMAN_ONLY_AC02_secret_guard_unchanged(self) -> None:
         # HUMAN-ONLY-AC02: SECRET-GUARD refusals still apply.
         refused, reason = denied(bash("cat .env"))

@@ -112,7 +112,6 @@ HUMAN_ONLY = {
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
 HELP_WORDS = ("-h", "--help")
 PROOF_FILES = ("state.json", "review.sarif")
-COMMAND_SPLIT = re.compile(r"&&|\|\||[;|&\n]")
 # Shell operators inside one command: subshells, substitutions and redirects.
 OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
@@ -126,9 +125,61 @@ PYTHON_VALUE_FLAGS = ("-X", "-W", "-Q")
 RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 
 
-def _normal(command: str) -> str:
-    """Joins backslash line breaks and turns `>|`, `>&file` and `&>` into `>`."""
-    return CLOBBER.sub(">", command.replace("\\\n", " "))
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
+
+
+def _drop_heredocs(command: str) -> str:
+    """Removes heredoc bodies: their lines are data, not commands."""
+    lines = command.split("\n")
+    kept: list[str] = []
+    ends: list[str] = []
+    for line in lines:
+        if ends:
+            if line.strip() == ends[0]:
+                ends.pop(0)
+            continue
+        kept.append(line)
+        ends.extend(match.group(2) for match in HEREDOC.finditer(line))
+    return "\n".join(kept)
+
+
+def _parts(command: str) -> list[str]:
+    """Splits a command at `;`, `&&`, `||`, `|`, `&` and newlines outside quotes.
+
+    Heredoc bodies are dropped first, backslash line breaks joined, and
+    `>|`, `>&file` and `&>` read as `>`. Text inside quotes stays in its part,
+    so a multi-line message is not read as commands.
+    """
+    text = CLOBBER.sub(">", _drop_heredocs(command).replace("\\\n", " "))
+    parts: list[str] = []
+    current: list[str] = []
+    quote = ""
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if quote:
+            if char == "\\" and quote == '"' and index + 1 < len(text):
+                current.append(text[index : index + 2])
+                index += 2
+                continue
+            if char == quote:
+                quote = ""
+            current.append(char)
+        elif char in "'\"":
+            quote = char
+            current.append(char)
+        elif char == "\\" and index + 1 < len(text):
+            current.append(text[index : index + 2])
+            index += 2
+            continue
+        elif char in ";|&\n":
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(char)
+        index += 1
+    parts.append("".join(current))
+    return parts
 
 
 def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
@@ -219,7 +270,7 @@ def human_only(command: str) -> str | None:
     be split into words is checked on its raw text, so a broken quote does not
     let a command through.
     """
-    for part in COMMAND_SPLIT.split(_normal(command)):
+    for part in _parts(command):
         segments = _segments(part)
         if segments is None:
             match = RAW_HUMAN_ONLY.search(part)
@@ -296,7 +347,7 @@ def _write_targets(words: list[str]) -> list[str]:
 
 def _bash_writes(command: str, cwd: str) -> str | None:
     """The proof file a Bash command writes, following `cd` (HUMAN-ONLY-AC06)."""
-    for part in COMMAND_SPLIT.split(_normal(command)):
+    for part in _parts(command):
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
