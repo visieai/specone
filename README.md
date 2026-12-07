@@ -26,8 +26,8 @@ Spec  →  Approve  →  Build  →  Ship
 |---|---|---|
 | **Spec** | The agent asks only what the code cannot answer and writes a short spec with acceptance criteria (ACs) | spec review |
 | **Approve** | You approve the ACs; from then on they are frozen | your approval |
-| **Build** | A plan (skipped for small changes), failing tests first, then code until they pass, then a review | plan, red, green, review |
-| **Ship** | Verify runs your checks, the project notes are updated, and the PR text is written | verify, done |
+| **Build** | A plan (skipped for small changes), failing tests first, then code until they pass | plan, red, green |
+| **Ship** | A review of the change and its fixes, then verify runs your checks, the project notes are updated, and the PR text is written | review, verify, done |
 
 The spec says **what** (the ACs you approve); the plan says **how** (the
 files and tasks that cover every AC).

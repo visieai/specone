@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "PROOF-INPUTS",
+  "state": "implementing",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-07T05:52:08Z",
+    "hash": "83308b172ef994b592335ceb7c036d1276ed327eaee4c7b418ad09038f9bf370",
+    "ac_hashes": {
+      "PROOF-INPUTS-AC01": "26faa29b1028e47d3822cbff9a51f1406d7b79c32adaa7ff23ed860a5099cad3",
+      "PROOF-INPUTS-AC02": "de2683bed1c426a32733f193daa00e5e811d969141e3ddc68082d87d016cdf32",
+      "PROOF-INPUTS-AC03": "79e1e6a4f5650fcb786b9373a629da279aeebcbc2c3c96da883f7a0a63f413bc",
+      "PROOF-INPUTS-AC04": "466ccb3bc771006226e226ab47d17f146a6a581b8fe3df4cf3d892f374510a23",
+      "PROOF-INPUTS-AC05": "7ae50a375b888511243b52fa02d422059e4d3af61f74a76c4f8e80991fdf829e"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_proof_inputs",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df95c1320c9fffa28e89cb05044a3a7bf92101ec",
+      "dirty": true,
+      "duration_s": 2.619,
+      "started_at": "2026-12-07T05:54:54Z",
+      "output_tail": "/cli/tests/test_proof_inputs.py\", line 77, in test_PROOF_INPUTS_AC01_added_and_removed_fields_are_named\n    assert issue is not None\n           ^^^^^^^^^^^^^^^^^\nAssertionError\n\n======================================================================\nFAIL: test_PROOF_INPUTS_AC01_changed_test_is_stale_and_named (tests.test_proof_inputs.TestFieldsAC01Test.test_PROOF_INPUTS_AC01_changed_test_is_stale_and_named)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_proof_inputs.py\", line 64, in test_PROOF_INPUTS_AC01_changed_test_is_stale_and_named\n    self.assertIsNotNone(issue)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^\nAssertionError: unexpectedly None\n\n======================================================================\nFAIL: test_PROOF_INPUTS_AC03_uncommitted_config_refuses_done (tests.test_proof_inputs.UncommittedConfigAC03Test.test_PROOF_INPUTS_AC03_uncommitted_config_refuses_done)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_proof_inputs.py\", line 180, in test_PROOF_INPUTS_AC03_uncommitted_config_refuses_done\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {'schema': 'specone.move/1', 'ok': True, 'id': 'DEMO', 'from': 'verifying', 'to': 'done', 'moved': True, 'rework': False, 'forced': False, 'refusals': [], 'allowed': ['draft'], 'state': {'id': 'DEMO', 'state': 'done', 'lane': 'full', 'approval': None, 'blocked_from': None, 'question': None, 'runs': [{'phase': 'verify', 'command': 'true', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '09096d7e5ccea53d51f4b8b6197a2eb087bc5c1f', 'dirty': False, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 7}], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'implementing', 'to': 'reviewing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'reviewing', 'to': 'verifying', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'verifying', 'to': 'done', 'at': '2026-12-07T05:54:56Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}], 'knowledge': {'at': '2026-12-01T11:00:00Z', 'by': 'specone', 'summary': None, 'nothing_new': True, 'reason': 'test', 'move_index': 7}, 'last_review': {'commit': '09096d7e5ccea53d51f4b8b6197a2eb087bc5c1f', 'at': '2026-12-07T05:54:56Z'}}}\n\n======================================================================\nFAIL: test_PROOF_INPUTS_AC03_verify_with_dirty_config_does_not_count (tests.test_proof_inputs.UncommittedConfigAC03Test.test_PROOF_INPUTS_AC03_verify_with_dirty_config_does_not_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_proof_inputs.py\", line 191, in test_PROOF_INPUTS_AC03_verify_with_dirty_config_does_not_count\n    self.assertIs(payload[\"run\"][\"dirty\"], True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n----------------------------------------------------------------------\nRan 13 tests in 2.484s\n\nFAILED (failures=8, errors=1)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-07T05:48:01Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-07T05:48:19Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T05:52:08Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-07T05:53:21Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T05:54:54Z",
+      "by": "specone",
+      "note": "tests written for tasks 1.1 and 2.1",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

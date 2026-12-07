@@ -93,3 +93,4 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-04: AC01 missing-`--by` errors include an example approval command (accepted follow-up item 6).
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-07: Amended by PROOF-INPUTS (D0051 item 3): the approval also records `test_hash` and `test_field_hashes`; a changed `test` or `tests` makes it stale.

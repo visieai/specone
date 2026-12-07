@@ -9,6 +9,25 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed (may need a step when you upgrade)
+
+- **The approval covers the spec's test commands.** Changing a spec's
+  `test` or `tests` front matter after approval makes the approval stale,
+  as a changed AC does; `specone validate` names the field. An older
+  approval is compared with `spec.md` at the approval commit. **Upgrade:**
+  if a spec's `test` changed after its approval, approve it again
+  (PROOF-INPUTS-AC01, AC02).
+- **`.specone/config.toml` counts as a feature file.** An uncommitted
+  config change blocks done, a committed one needs a new verify run and
+  review, and it shows in the review scope with secret values masked. It
+  still does not count toward the quick-lane file limit. **Upgrade:**
+  commit config changes before verify (PROOF-INPUTS-AC03 to AC05).
+
+### Docs
+
+- The four stages follow D0050: review and its fixes are part of Ship, not
+  Build.
+
 ## [0.10.0] - 2026-12-07
 
 The first stable release. Proof integrity, part 1 (D0051): five ways a spec

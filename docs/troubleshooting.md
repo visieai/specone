@@ -61,7 +61,8 @@ Since v0.10.0, a spec reaches done only with every feature file committed,
 and verify runs and reviews made with uncommitted changes do not count.
 Commit your work, then run verify (and, when the refusal names the review,
 the review step) again on the committed code: `/specone:spec <ID>` does
-both. The spec's own folder and `.specone/` never count. If the refusal says
+both. The spec's own folder and `.specone/` never count, except
+`.specone/config.toml`, whose commands drive the runs. If the refusal says
 the state is unknown, check that `git status` works in the project and that
 `GIT_DIR` and `GIT_WORK_TREE` are not set. Then retry.
 

@@ -1,0 +1,56 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "PROOF-INPUTS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 keeps old approvals valid with no baseline; D0051 says existing specs need re-approval when test changes",
+      "step": null,
+      "at": "2026-12-07T05:50:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: spec amends CLI-APPROVE-AC01, CLI-WORKFLOW-AC03/AC08, CLI-FINDINGS-AC05 without naming them",
+      "step": null,
+      "at": "2026-12-07T05:50:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 approval field and hash rule not named",
+      "step": null,
+      "at": "2026-12-07T05:50:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: no AC for a config change committed after verify and review",
+      "step": null,
+      "at": "2026-12-07T05:50:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 has no observable step for runs recorded while dirty",
+      "step": null,
+      "at": "2026-12-07T05:50:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: config diff masking is only a constraint; scope diff is unmasked today",
+      "step": null,
+      "at": "2026-12-07T05:50:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: config.toml written by specone init or upgrade on a build branch",
+      "step": null,
+      "at": "2026-12-07T05:50:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary feature-file definition wrong; internal labels in Purpose",
+      "step": null,
+      "at": "2026-12-07T05:50:27Z"
+    }
+  ],
+  "summary": null
+}
