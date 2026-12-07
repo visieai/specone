@@ -84,6 +84,7 @@ class CopiesAC01Test(RenamesAC01Test):
 
     def check_copy(self, payload: dict[str, Any], root: Path) -> None:
         self.assertIn("notes.txt", payload["secret_files"], payload)
+        self.assertIn(".env.local", payload["secret_files"], payload)
         if payload["diff_file"]:
             text = (root / payload["diff_file"]).read_text("utf-8")
             self.assertNotIn("sk-live-0123456789abcdef", text)
@@ -96,6 +97,22 @@ class CopiesAC01Test(RenamesAC01Test):
                 code, payload = self.cli(root, "findings", "scope", SPEC, *args)
                 self.assertEqual(code, 0, payload)
                 self.check_copy(payload, root)
+
+    def test_HARDENING_AC01_task_copy_and_empty_files(self) -> None:
+        # HARDENING-AC01: a copy in a task's commits; an empty secret file never
+        # makes an ordinary empty file look like a copy.
+        root = self.repo()
+        self.commit(root, {".env.local": SECRET_LINE + "\n", ".env.empty": ""}, "secrets")
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        self.commit(
+            root,
+            {"notes.txt": SECRET_LINE + "\n", "src/__init__.py": ""},
+            "feat(DEMO): copy\n\nTask: 1.1",
+        )
+        code, payload = self.cli(root, "findings", "scope", SPEC, "--task", "1.1")
+        self.assertEqual(code, 0, payload)
+        self.check_copy(payload, root)
+        self.assertNotIn("src/__init__.py", payload["secret_files"])
 
     def test_HARDENING_AC01_staged_copy_and_rename_normal_scope(self) -> None:
         # HARDENING-AC01: uncommitted changes in the normal scope.
