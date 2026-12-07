@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -106,8 +107,6 @@ class HookAC01Test(unittest.TestCase):
     def test_HUMAN_ONLY_AC01_huge_command_checked_fast(self) -> None:
         # HUMAN-ONLY-AC01 (security review F23): a huge, repetitive command is
         # decided well inside the hook timeout and does not fail open.
-        import time
-
         command = "specone " * 40000 + "approve A --by me"
         started = time.monotonic()
         refused = denied(bash(command))[0]
@@ -117,6 +116,19 @@ class HookAC01Test(unittest.TestCase):
         started = time.monotonic()
         denied(bash(command))
         self.assertLess(time.monotonic() - started, 5)
+
+    def test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast(self) -> None:
+        # HUMAN-ONLY-AC01 (security re-review F23): crafted commands just under the
+        # size cap (python-named flags, an unsplittable line full of `specone`) are
+        # decided fast, and a human-only command after them is still refused.
+        for filler in ("-/python " * 7000, "python -X " * 6000, "'specone x " * 5400):
+            command = filler + "; specone approve A --by me"
+            with self.subTest(filler=filler[:12]):
+                self.assertLess(len(command), 64_000)
+                started = time.monotonic()
+                refused = denied(bash(command))[0]
+                self.assertLess(time.monotonic() - started, 1.5)
+                self.assertTrue(refused)
 
     def test_HUMAN_ONLY_AC01_subagent_payload_refused(self) -> None:
         # HUMAN-ONLY-AC01: a subagent's call carries agent_id; it is refused the same way.
