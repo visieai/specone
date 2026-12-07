@@ -43,6 +43,12 @@ secret-safe diff; old tasks no longer block a fix.
   without secret files; verify's spec sync uses it instead of `git diff`
   (FULL-DIFF).
 
+### Fixed
+
+- The plugin hook checks a very long Bash command in well under a second
+  (it could take seconds on Windows) and still finds a secret file named in
+  it with quotes, escapes or a Windows path (SECRET-GUARD-AC03).
+
 ## [0.13.0] - 2026-12-07
 
 Proof integrity, part 4 (D0051 item 4): a fix with no behavior change no

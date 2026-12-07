@@ -43,9 +43,10 @@ decision).
   FINDINGS-CLOSE (A1, v0.12.0), NO-BEHAVIOR-CHANGE (A7, v0.13.0),
   HUMAN-ONLY (A8), FULL-DIFF (B1) and TASK-REVIEW-SINCE (A11), the last
   three in one release, v0.14.0 (owner: one release per batch). Open
-  minors for later: very long commands slow the secret check
-  (HUMAN-ONLY F30); a secret file renamed to a harmless name shows in
-  review diffs (FULL-DIFF F5, also in the plain scope). Next: decide
+  minor for later: a secret file renamed to a harmless name shows in
+  review diffs (FULL-DIFF F5, also in the plain scope). Very long commands
+  slowing the secret check (HUMAN-ONLY F30, a Windows CI failure) were fixed
+  through SECRET-GUARD (AC03, quick lane). Next: decide
   A12-A15, then the lean-flow items below.
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
   v0.14.0 (install the tag, or `dist` for the newest); `docs/contract.md`
