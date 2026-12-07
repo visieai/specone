@@ -126,6 +126,27 @@ class CopiesAC01Test(RenamesAC01Test):
         self.check(payload, root)
 
 
+class UntrackedCopyAC01Test(FullDiffCase):
+    """HARDENING-AC01: a copy of an ignored secret file."""
+
+    def test_HARDENING_AC01_ignored_secret_copied(self) -> None:
+        # HARDENING-AC01: the spec's own example, uncommitted.
+        root = self.branch()
+        (root / ".gitignore").write_text(".env\n", encoding="utf-8")
+        git(root, "add", ".gitignore")
+        git(root, "commit", "-q", "-m", "ignore")
+        (root / ".env").write_text(SECRET_LINE + "\n", encoding="utf-8")
+        (root / "notes.txt").write_text(SECRET_LINE + "\n", encoding="utf-8")
+        for args in ((), ("--full",)):
+            with self.subTest(args=args):
+                code, payload = self.cli(root, "findings", "scope", SPEC, *args)
+                self.assertEqual(code, 0, payload)
+                self.assertIn("notes.txt", payload["secret_files"], payload)
+                if payload["diff_file"]:
+                    text = (root / payload["diff_file"]).read_text("utf-8")
+                    self.assertNotIn("sk-live-0123456789abcdef", text)
+
+
 class LoadersAC02Test(FullDiffCase):
     """HARDENING-AC02: ignored files a test runner loads are reported."""
 
@@ -156,6 +177,21 @@ class LoadersAC02Test(FullDiffCase):
         )
         self.assertIn("conftest.py", out)
         self.assertIn("ignored", out)
+
+    def test_HARDENING_AC02_ignored_folder_loader(self) -> None:
+        # HARDENING-AC02: an ignored folder other than a virtual environment,
+        # node_modules or build output is looked into.
+        root = self.implementing()
+        (root / ".gitignore").write_text("local/\nnode_modules/\n", encoding="utf-8")
+        git(root, "add", ".gitignore")
+        git(root, "commit", "-q", "-m", "ignore folders")
+        (root / "local").mkdir()
+        (root / "local" / "conftest.py").write_text("x = 1\n", encoding="utf-8")
+        (root / "node_modules" / "pkg").mkdir(parents=True)
+        (root / "node_modules" / "pkg" / "jest.config.js").write_text("", encoding="utf-8")
+        code, payload = self.cli(root, "testrun", SPEC, "--phase", "green", "--cmd", "true")
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["run"]["ignored_loaders"], ["local/conftest.py"])
 
     def test_HARDENING_AC02_none_without_loaders(self) -> None:
         # HARDENING-AC02
@@ -212,6 +248,52 @@ class ReviewHashAC03Test(FullDiffCase):
         git(root, "commit", "-q", "-m", "ac edit")
         self.assertFalse(self.at_head(root))
         self.assertTrue(self.spec_changed(root))
+
+
+class ReviewHashMoreAC03Test(ReviewHashAC03Test):
+    """HARDENING-AC03: wrapped AC lines, test fields and older reviews."""
+
+    def edit(self, root: Path, old: str, new: str) -> None:
+        spec_path = root / spec_rel(SPEC)
+        text = spec_path.read_text("utf-8")
+        self.assertIn(old, text)
+        spec_path.write_text(text.replace(old, new, 1), encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "edit")
+
+    def test_HARDENING_AC03_test_field_edit_is_stale(self) -> None:
+        # HARDENING-AC03
+        root = self.reviewed()
+        self.edit(root, "owner: tester\n", "owner: tester\ntest: make check\n")
+        self.assertFalse(self.at_head(root))
+
+    def test_HARDENING_AC03_wrapped_line_edit_is_stale(self) -> None:
+        # HARDENING-AC03: a line inside an AC that does not start with a keyword.
+        root = self.reviewed()
+        spec_path = root / spec_rel(SPEC)
+        text = spec_path.read_text("utf-8")
+        marker = "- **Then**"
+        index = text.index(marker)
+        end = text.index("\n", index)
+        spec_path.write_text(text[:end] + "\n  plus a wrapped line" + text[end:], encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "wrap")
+        self.assertFalse(self.at_head(root))
+
+    def test_HARDENING_AC03_older_review_keeps_whole_file_check(self) -> None:
+        # HARDENING-AC03: a review without ac_sha256.
+        root = self.reviewed()
+        sarif_path = root / spec_rel(SPEC, "review.sarif")
+        sarif = json.loads(sarif_path.read_text("utf-8"))
+        sarif["runs"][0]["properties"]["last_review"].pop("ac_sha256")
+        sarif_path.write_text(json.dumps(sarif), encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "old review")
+        spec_path = root / spec_rel(SPEC)
+        spec_path.write_text(spec_path.read_text("utf-8") + "\n- note\n", encoding="utf-8")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "history")
+        self.assertFalse(self.at_head(root))
 
 
 class LaneBranchAC04Test(FullDiffCase):
