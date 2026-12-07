@@ -106,10 +106,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - For an app with the warning `ui_test_runner_missing` (a frontend app
      with no test runner), ask this one question instead of proposing a test
      command: "<app> has no UI test runner. Add Vitest with Testing Library
-     for components and Playwright for end-to-end tests? Suggested: yes"; install nothing
-     unless the owner says yes in this session; after a yes,
-     install them with the app's package manager and set the test command
-     as below.
+     for components and Playwright for end-to-end tests? Suggested: yes";
+     install nothing unless the owner says yes in this session; after a
+     yes, install them with the app's package manager and set the test
+     command as below.
 
    Only after a yes: set a confirmed test command with
    `specone stack detect --app <name> --test-command "<command>" --json`,
