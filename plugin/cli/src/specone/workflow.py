@@ -549,8 +549,8 @@ def unchanged_since(project: Project, spec: Spec, commit: object, head: str) -> 
     Returns:
         True when `commit` is HEAD, or every file changed since is not a feature file.
     """
-    if not isinstance(commit, str) or not commit:
-        return False
+    if not isinstance(commit, str) or not secrets.COMMIT_RE.fullmatch(commit):
+        return False  # never pass a state-file value to git as an option
     if commit == head:
         return True
     out = secrets.git(project.root, "diff", "--name-only", "-z", "--relative", commit, head)

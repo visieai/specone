@@ -75,7 +75,6 @@ INPUT_FIELDS = (
 )
 STATUSES = ("open", "fixed", "waived", "accepted")
 CLOSED = ("waived", "accepted")  # never marked fixed, never reopened (D0034)
-COMMIT_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")  # SHA-1 or SHA-256 object name
 
 
 @dataclass(frozen=True)
@@ -1194,7 +1193,7 @@ def _base(
         if commit is None:
             raise SpeconeError(f"--base {option!r} is not a commit or branch")
         return commit, "option"
-    if last is not None and COMMIT_RE.fullmatch(str(last.get("commit") or "")):
+    if last is not None and secrets.COMMIT_RE.fullmatch(str(last.get("commit") or "")):
         return str(last["commit"]), "last_review"
     # The merge base comes before the first red run, so a first review also
     # shows the tests written before that run (SKILL-REVIEW Constraints).
@@ -1211,7 +1210,7 @@ def _base(
         if run_record.get("matched") is not True or run_record.get("exit_code") == 127:
             continue  # a red run that could not start is never the base
         commit = str(run_record.get("commit") or "")
-        if COMMIT_RE.fullmatch(commit):
+        if secrets.COMMIT_RE.fullmatch(commit):
             return commit, "first_red_run"
     return None, None
 

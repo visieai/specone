@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from specone.command import SpeconeError, UsageError
+from specone.project import CONFIG_PATH
 from specone.secrets import git
 
 Method = Literal["link", "copy", "unchanged", "conflict"]
@@ -259,7 +260,7 @@ def not_feature_file(rel: str, specs_dir: str | None = None) -> bool:
     return is_init_file(rel) or is_tool_output(rel)
 
 
-CONFIG_FILE = ".specone/config.toml"
+CONFIG_FILE = CONFIG_PATH.as_posix()
 """The project config: its commands drive every proof run, so it is reviewed."""
 
 

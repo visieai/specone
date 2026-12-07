@@ -21,7 +21,14 @@ from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.knowledge import PATTERNS_FILE, matching_patterns
 from specone.project import Project, skill_ref
-from specone.secrets import git, is_regular_file, is_secret, read_bounded, walk_files
+from specone.secrets import (
+    COMMIT_RE,
+    git,
+    is_regular_file,
+    is_secret,
+    read_bounded,
+    walk_files,
+)
 from specone.spec import Spec, SpecLoadError, load_specs, relative
 from specone.state import (
     ACTIVE,
@@ -70,7 +77,6 @@ MODULES_DIR = "modules"
 # The knowledge a reviewer reads (CLI-CONTEXT-AC08): versions and written rules.
 REVIEW_KNOWLEDGE = ("stack.md", "conventions.md")
 MAX_FILE_BYTES = 1_000_000
-COMMIT_RE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")  # SHA-1 or SHA-256 object name
 IN_PROGRESS = ("planned", "implementing", "reviewing", "verifying")
 _SAFE_ARG_RE = re.compile(r"^[A-Za-z0-9_./-]+$")  # a path that is safe in a shell command
 _BACKTICK_RE = re.compile(r"`([^`\s]+)`")
