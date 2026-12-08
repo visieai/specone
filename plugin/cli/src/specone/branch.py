@@ -15,7 +15,7 @@ from typing import Any
 
 from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
-from specone.secrets import COMMIT_RE, git
+from specone.secrets import COMMIT_RE, git, git_text
 from specone.state import StateData, find_spec, load_state, update_state
 
 SCHEMA = "specone.branch/1"
@@ -48,11 +48,17 @@ def spec_branches(spec_id: str) -> list[str]:
     return [f"{prefix}/{spec_id.lower()}" for prefix in PREFIXES]
 
 
-def _git_line(project: Project, *args: str) -> str | None:
-    """Runs git and returns its first output line, or None on failure or no output."""
-    out = git(project.root, *args)
-    text = os.fsdecode(out or b"").strip()
-    return text or None
+def _first_red_commit(runs: Any) -> str | None:
+    """The commit of the first matched red run, or None (BRANCH-BASE Constraints)."""
+    for run_record in runs if isinstance(runs, list) else []:
+        if not isinstance(run_record, dict) or run_record.get("phase") != "red":
+            continue
+        if run_record.get("matched") is not True:
+            continue
+        commit = str(run_record.get("commit") or "")
+        if COMMIT_RE.fullmatch(commit):
+            return commit
+    return None
 
 
 def branch_start(project: Project, spec_id: str, tip: str = "HEAD") -> tuple[str, str] | None:
@@ -64,20 +70,24 @@ def branch_start(project: Project, spec_id: str, tip: str = "HEAD") -> tuple[str
         tip: The branch tip: the branch ref, or HEAD when it is checked out.
 
     Returns:
-        `(commit, "branch_base")` while the recorded `branch_base` is valid,
+        `(commit, "branch_base")` while the recorded `branch_base` is valid
+        (also an ancestor of, or equal to, the first matched red run's commit
+        once there is one),
         else the merge base with main, then master, as
         `(commit, "merge_base:<name>")`; None when there is neither.
     """
     merge_base: tuple[str, str] | None = None
     for name in ("main", "master"):
-        commit = _git_line(project, "merge-base", tip, f"refs/heads/{name}")
+        commit = git_text(project.root, "merge-base", tip, f"refs/heads/{name}")
         if commit is not None:
             merge_base = commit, f"merge_base:{name}"
             break
     try:
-        recorded = load_state(project, spec_id).get("branch_base")
+        state: StateData = load_state(project, spec_id)
     except SpeconeError:
-        recorded = None
+        state = {}
+    recorded = state.get("branch_base")
+    red = _first_red_commit(state.get("runs"))
     if (
         isinstance(recorded, str)
         and COMMIT_RE.fullmatch(recorded)
@@ -85,6 +95,10 @@ def branch_start(project: Project, spec_id: str, tip: str = "HEAD") -> tuple[str
         and (
             merge_base is None
             or git(project.root, "merge-base", "--is-ancestor", merge_base[0], recorded) is not None
+        )
+        and (
+            red is None
+            or git(project.root, "merge-base", "--is-ancestor", recorded, red) is not None
         )
     ):
         return recorded, "branch_base"
@@ -164,7 +178,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     dirty = _dirty_paths(project)
     spec_paths = [p for p in dirty if p.startswith(folder)]
     user_paths = [p for p in dirty if not p.startswith(folder)]
-    head = _git_line(project, "rev-parse", "--verify", "-q", "HEAD")
+    head = git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not args.dry_run and action != "stay":
         flag = {"create": "-c", "switch": None, "reset": "-C"}[action]
         argv = ["switch", *([flag] if flag else []), name]

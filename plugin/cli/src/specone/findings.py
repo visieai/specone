@@ -1258,7 +1258,7 @@ def _add(
         errors = check_locations(root, reported)
     if errors:
         return _result(spec, load_findings(spec), errors=errors)
-    head = _git_text(root, "rev-parse", "--verify", "-q", "HEAD") if root else None
+    head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD") if root else None
     last_review: dict[str, Any] | None = {
         "commit": head,
         "spec_sha256": spec_sha256(spec),
@@ -1428,22 +1428,6 @@ def _accept(spec: Spec, finding_ids: Sequence[str], by: str, lock: Path | None =
     )
 
 
-def _git_text(root: Path | None, *args: str) -> str | None:
-    """Runs git and returns its stripped text output.
-
-    Args:
-        root: The folder to run in (None: no git).
-        *args: The git arguments.
-
-    Returns:
-        The text, or None when git is missing or fails.
-    """
-    if root is None:
-        return None
-    out = secrets.git(root, *args)
-    return None if out is None else os.fsdecode(out).strip() or None
-
-
 def _base(
     project: Project, spec: Spec, option: str | None, last: dict[str, Any] | None
 ) -> tuple[str | None, str | None]:
@@ -1468,7 +1452,7 @@ def _base(
     if option is not None:
         if option.startswith("-"):
             raise SpeconeError(f"--base {option!r} is not a commit or branch")
-        commit = _git_text(root, "rev-parse", "--verify", "-q", f"{option}^{{commit}}")
+        commit = secrets.git_text(root, "rev-parse", "--verify", "-q", f"{option}^{{commit}}")
         if commit is None:
             raise SpeconeError(f"--base {option!r} is not a commit or branch")
         return commit, "option"
@@ -1508,7 +1492,7 @@ def _branch_merge_base(project: Project, spec: Spec) -> tuple[str, str] | None:
         `merge_base:<name>`; None when HEAD is not on one of the spec's
         branches or there is neither.
     """
-    branch = _git_text(project.root, "branch", "--show-current")
+    branch = secrets.git_text(project.root, "branch", "--show-current")
     if branch not in spec_branches(str(spec.id)):
         return None
     return branch_start(project, str(spec.id), "HEAD")
@@ -1719,7 +1703,7 @@ def _scope(
     if secrets.git(root, "rev-parse", "--is-inside-work-tree") is None:
         raise SpeconeError("specone findings scope needs a git repository; run `git init` first")
     spec_id = cast(str, spec.id)
-    head = _git_text(root, "rev-parse", "--verify", "-q", "HEAD")
+    head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD")
     last = load_last_review(spec)
     sarif_rel = _sarif_rel(spec)
     spec_changed = last is None or not same_review_spec(last, spec)
