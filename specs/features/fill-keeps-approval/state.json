@@ -22,7 +22,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d0d026171f395040fa75a505d26ac5c447d5130b",
+      "dirty": false,
+      "duration_s": 269.893,
+      "started_at": "2026-12-08T14:38:48Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py:1029: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  del self._target, self._args, self._kwargs\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n======================================================================\nFAIL: test_FILL_KEEPS_APPROVAL_AC01_approved_spec_keeps_tests (tests.test_fill_keeps_approval.FillKeepsApprovalAC01Test.test_FILL_KEEPS_APPROVAL_AC01_approved_spec_keeps_tests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_fill_keeps_approval.py\", line 50, in test_FILL_KEEPS_APPROVAL_AC01_approved_spec_keeps_tests\n    self.assertEqual(fill[\"tests\"], [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['tests/test_b.py'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'tests/test_b.py'\n\n- ['tests/test_b.py']\n+ []\n\n======================================================================\nFAIL: test_FILL_KEEPS_APPROVAL_AC01_unapproved_spec_fills_tests (tests.test_fill_keeps_approval.FillKeepsApprovalAC01Test.test_FILL_KEEPS_APPROVAL_AC01_unapproved_spec_fills_tests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_fill_keeps_approval.py\", line 65, in test_FILL_KEEPS_APPROVAL_AC01_unapproved_spec_fills_tests\n    self.assertEqual(payload[\"fill\"].get(\"tests_left_out\"), [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != []\n\n----------------------------------------------------------------------\nRan 1618 tests in 269.654s\n\nFAILED (failures=2, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
