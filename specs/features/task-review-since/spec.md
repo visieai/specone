@@ -105,7 +105,7 @@ since the build started.
 
 ## History
 
-- 2026-12-07: Created (owner: "do", gate G1, project review item A11).
+- 2026-12-07: Created (owner: "do", project review item A11).
 - 2026-12-07: Spec review findings applied: mixed old and new tasks
   (AC01), host plan (AC02), build defined and a blocked return kept
   (AC03), rebase note corrected, ticked tasks without commits named,

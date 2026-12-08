@@ -169,7 +169,7 @@ for forced moves (decision D0051, item 5).
 
 ## History
 
-- 2026-12-07: Created (owner: "do", gate G1, D0051 item 5).
+- 2026-12-07: Created (owner: "do", D0051 item 5).
 - 2026-12-07: Spec review findings applied: matching covers global flags,
   `python3 -m`, subagents and unsplittable commands; `-h` allowed; no
   shortened options (new AC03); waived_blocker scope and hint exact;

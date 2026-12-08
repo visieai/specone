@@ -1,6 +1,6 @@
 # Self-build friction from the SKILL-TICKET proof
 
-**Status: proposed 2026-12-06.** Source: the 1.0 proof
+**Status: proposed 2026-12-06.** Source: the self-build proof
 (`docs/research/proof-skill-ticket-2026-12-06.md`). Already fixed without
 an AC change: lost task reviews (`fix/task-reviews-kept`, CLI-FINDINGS-AC05)
 and the E501 lint miss. The items below change approved ACs or config, so

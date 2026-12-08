@@ -129,7 +129,7 @@ item 4).
 
 ## History
 
-- 2026-12-07: Created (owner: "do", gate G1, D0051 item 4).
+- 2026-12-07: Created (owner: "do", D0051 item 4).
 - 2026-12-07: Spec review findings applied: a passing green run is still
   needed (AC03); the flag only on the move out of `implementing` (AC04);
   the review skill and the amended specs named; no `--force` hint; schemas

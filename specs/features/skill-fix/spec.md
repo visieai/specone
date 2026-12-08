@@ -74,6 +74,6 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections B.2 and C1)): AC01 picks the new spec's ID and app without a question; AC04 finishes with the build of `/specone:spec`. `/specone:fix` sets specone up on first use (SKILL-INIT-AC05).
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS sections C.2), recheck round 3): the reproducing test is written by a fresh test-writer where the tool has subagents; one matching spec that says nothing about the behavior does not own the bug (AC01 "owns the behavior").
-- 2026-12-06: Changed by the accepted path-to-1.0 proposal (item 3.4, production-only bugs): AC03 names the evidence to collect after "bug not reproduced".
+- 2026-12-06: Changed by owner decision D0048 (production-only bugs): AC03 names the evidence to collect after "bug not reproduced".
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): AC02: the owner runs `specone approve`; the skill shows the command and never runs it.

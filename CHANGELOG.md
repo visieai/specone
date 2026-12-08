@@ -28,6 +28,9 @@ support for React, Vue, Next.js and other frontend apps.
   branch is checked out (HARDENING).
 - **Vitest and Jest test files that fail to load** count as collection
   errors, not failing tests (FRONTEND-READY).
+- **No 1.0 plan.** The 1.0 plan and its gates are removed from the docs;
+  specone ships 0.x stable releases. macOS and Windows CI and the
+  verified/compatible tool labels stay (D0055).
 
 ### Added
 
@@ -201,8 +204,7 @@ and CI tests every change on Linux, macOS and Windows.
 - Clearer CLI help texts, hints and messages: full commands in hints,
   dry-run wording in `specone branch`, one "unknown app" message, and a
   `SPEC STATUS` column in `specone status`.
-- The full project review, D0051 (proof integrity) and the release plan with
-  its gates (D0052).
+- The full project review and D0051 (proof integrity).
 
 ## [0.9.0] - 2026-12-06
 

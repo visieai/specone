@@ -538,7 +538,7 @@ class SkillTextAC03Test(unittest.TestCase):
                 self.assertIn(needle, repro)
 
     def test_SKILL_FIX_AC03_not_reproduced_names_the_evidence(self) -> None:
-        # SKILL-FIX-AC03 (path-to-1.0 item 3.4): after "Bug not reproduced" the
+        # SKILL-FIX-AC03 (production-only bugs): after "Bug not reproduced" the
         # skill names the evidence that would let a test reproduce it.
         repro = step(7)
         self.assertIn("name the evidence that would reproduce it", repro)

@@ -137,7 +137,7 @@ file, so a change to either needs a new approval, or a new review and verify
 
 ## History
 
-- 2026-12-07: Created (owner: "do", start gate G1 with D0051 item 3).
+- 2026-12-07: Created (owner: "do", start D0051 with item 3).
 - 2026-12-07: Spec review findings applied: AC01 names `test_hash` and the
   hash rule; AC02 takes a git baseline (D0051 consequence); AC03 made
   observable; AC04 masks secrets in the config diff; new AC05 for a

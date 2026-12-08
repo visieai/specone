@@ -5,7 +5,7 @@
   "entries": [
     {
       "kind": "question",
-      "value": "SKILL-TICKET (the 1.0 proof feature): what value should the optional `ticket:` front-matter field accept?",
+      "value": "SKILL-TICKET (the self-build proof feature): what value should the optional `ticket:` front-matter field accept?",
       "step": null,
       "at": "2026-12-06T07:46:43Z"
     },

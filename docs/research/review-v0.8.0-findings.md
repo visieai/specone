@@ -33,7 +33,7 @@ subagent. The five-run scenario was not repeated after these check corrections.
 **Next action:** Re-run the corrected scenario at the next eval checkpoint and
 triage the remaining curator-subagent miss if it recurs.
 
-### F2 — v1.0 proof gates remain incomplete
+### F2 — the self-build proof remains incomplete
 
 **Status: Feature implemented; proof remains incomplete.**
 
@@ -41,9 +41,8 @@ The owner-selected ticket-reference feature has an approved spec and local
 implementation on `feat/skill-ticket`; its focused tests pass. The feature is
 still in `reviewing`: a security finding about copying raw markup into the PR
 body needs an owner decision because changing it would alter the approved
-exact-copy behavior. The broader v1.0 gate also includes platform CI, paid eval
-pass rates, the mass feature A/B gate, and the review Action running on a real
-PR. The review smoke job is conditional on the
+exact-copy behavior. Platform CI, paid eval pass rates, the mass feature A/B
+run and the review Action on a real PR were also still open. The review smoke job is conditional on the
 `SPECONE_REVIEW_SMOKE` repository variable, and its workflow definition alone
 does not show that it has run.
 
@@ -97,4 +96,4 @@ platform gate is met, including the Windows launcher/runtime behavior.
 1. Resolve the ticket markup finding and complete the real-feature proof.
 2. Run the v0.8 CI/release checks and record the actual result.
 3. Complete the real-PR, platform, paid-eval, and mass-feature
-   gates before making the v1.0 proof claim.
+   checks before making a proof claim.

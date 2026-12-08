@@ -721,7 +721,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
         for job in ("check", "mass", "os-tests"):
             with self.subTest(job=job):
                 self.assertRegex(text, rf"(?m)^  {job}:$")
-        # D0052 ends the D0041 Windows waiver: the os-tests job runs the test
+        # CLI-WINDOWS ends the D0041 Windows waiver (D0055): the os-tests job runs the test
         # suites on macOS and Windows (not a required check until green).
         self.assertIn("os: [macos-latest, windows-latest]", text)
 

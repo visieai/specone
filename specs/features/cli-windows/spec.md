@@ -20,7 +20,7 @@ fail on Windows: the CLI reads the output of `git` in a way Windows does not
 support, so every command that asks git for the file list stops with an
 internal error. This spec makes the CLI work on Windows and adds macOS and
 Windows to CI, so a change that breaks either one fails its pull request.
-This is release gate G3 (D0052), which ends the Windows waiver (D0041).
+It ends the Windows waiver (D0041); D0055 keeps it.
 
 ## Users and scenarios
 
@@ -106,8 +106,6 @@ This is release gate G3 (D0052), which ends the Windows waiver (D0041).
 
 - **CI**: the automatic checks GitHub runs on every pull request and push
   to `main`.
-- **Release gate G3**: the D0052 condition that the CLI tests pass on macOS
-  and Windows in CI.
 - **Windows waiver**: D0041, which let v0.x skip Windows CI.
 - **POSIX**: Linux and macOS, systems with shell scripts, file modes and
   symlinks that Windows handles differently.

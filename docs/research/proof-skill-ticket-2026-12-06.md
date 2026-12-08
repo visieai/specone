@@ -1,4 +1,4 @@
-# 1.0 proof: SKILL-TICKET built with specone (2026-12-06)
+# Self-build proof: SKILL-TICKET built with specone (2026-12-06)
 
 A small real feature in specone itself, built with specone v0.8.0 from the
 repo (`plugin/cli/bin/specone`, `plugin/skills/*`), full lane, on branch

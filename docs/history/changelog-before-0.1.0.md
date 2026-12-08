@@ -103,7 +103,7 @@ is in [PROGRESS.md](../PROGRESS.md).
 - `/specone:status` in a project that is not set up points to `/specone:spec <idea>`; fix names the spec skill's **When to stop and ask** list; `specone --help` starts with `/specone:spec <idea>`.
 - The README Quick start's install line is the Claude Code plugin; uv is for a terminal or another AI tool.
 - `evals/agent/runner.py --jobs N` runs scenarios at once (each run in its own temp copy). `evals/ab/verify.py` checks that every setup spec's `app` is an app `specone init` records; the bookings fixtures now use `bookings`.
-- QA-MASS-AC06 follows plan G: 3 runs per side, side B `/specone:spec` only, and the v1.0.0 gate.
+- QA-MASS-AC06 follows plan G: 3 runs per side, side B `/specone:spec` only.
 - Brief knowledge rules and the guide follow plan C1/C4; the design template's code task shows `reuse:` or `new pattern:`.
 
 ### Fixed (final recheck, 2026-12-02)

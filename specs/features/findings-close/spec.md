@@ -139,7 +139,7 @@ D0051, item 2).
 
 ## History
 
-- 2026-12-07: Created (owner: "do", gate G1, D0051 item 2).
+- 2026-12-07: Created (owner: "do", D0051 item 2).
 - 2026-12-07: Spec review findings applied: content-hash baseline (covers
   uncommitted files); baseline reset on each report (new AC05); invalid
   baselines stay open; `kept_open` and `fixed_by` shapes; glossary.

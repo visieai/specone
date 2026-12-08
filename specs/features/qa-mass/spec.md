@@ -65,7 +65,7 @@ Unit tests check one case at a time. specone must also work on the many shapes r
 
 - **Given** the benchmark apps and tasks in `evals/ab/`, each task with hidden acceptance tests
 - **When** the A/B runner runs every task 3 times with a plain prompt (A) and with `/specone:spec` (B)
-- **Then** `docs/research/ab-results.md` reports per side the hidden-test pass rate, regressions, out-of-scope file changes, rework loops, questions, tokens and time; and the v1.0.0 gate requires B's hidden-test pass rate to be higher than A's with no more regressions or out-of-scope changes than A (D0030)
+- **Then** `docs/research/ab-results.md` reports per side the hidden-test pass rate, regressions, out-of-scope file changes, rework loops, questions, tokens and time; and the A/B gate requires B's hidden-test pass rate to be higher than A's with no more regressions or out-of-scope changes than A (D0030)
 
 ## Constraints and non-goals
 

@@ -23,7 +23,7 @@ one is given.
 2. **A model per agent.** `[models] light` (default `sonnet`) runs the
    simple jobs: the spec review and the knowledge step. `[models] default`
    (`inherit`) runs the rest. `light = "inherit"` keeps one model. The
-   unused `reviewer` key is removed (no compatibility layer before 1.0).
+   unused `reviewer` key is removed (no compatibility layer).
 3. **Smaller context for reviewers.** `specone context <ID> --role review`
    keeps only `stack.md`, `conventions.md` and the matching module notes.
    The security lens still gets `stack-deps.md` and `secret_files`. The
