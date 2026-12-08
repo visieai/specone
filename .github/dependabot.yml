@@ -1,9 +1,17 @@
-# Dependabot watches GitHub Actions only (owner plan 2026-12-02, PROGRESS F.3).
+# Dependabot watches GitHub Actions (owner plan 2026-12-02, PROGRESS F.3) and
+# the Python dev tools in requirements-dev.txt (DEPENDABOT-PIP).
 version: 2
 updates:
   - package-ecosystem: github-actions
     # / covers .github/workflows; /review is the review Action (D0038)
     directories: ["/", "/review"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14   # release-age rule (D0013)
+  - package-ecosystem: pip
+    # requirements-dev.txt: ruff, mypy and coverage, pinned with hashes
+    directory: "/"
     schedule:
       interval: weekly
     cooldown:
