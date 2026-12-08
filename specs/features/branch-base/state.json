@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "95fba721fe52e09803619db3bee55da2dce9a323",
+      "dirty": false,
+      "duration_s": 323.124,
+      "started_at": "2026-12-08T18:39:59Z",
+      "output_tail": "d0a0889729ad63799e'\n\n- ('51ab09969f2e7dfd53c64e3f5d1e32cff432c21b',\n-  'merge_base:main',\n-  ['setup/s1.py', 'setup/s2.py', 'setup/s3.py', 'src/n1.py', 'src/n2.py'])\n+ ('72a2f777833890882a7013d0a0889729ad63799e',\n+  'branch_base',\n+  ['src/n1.py', 'src/n2.py'])\n\n======================================================================\nFAIL: test_BRANCH_BASE_AC02_lane_counts_from_another_branch (tests.test_branch_base.StartAC02Test.test_BRANCH_BASE_AC02_lane_counts_from_another_branch)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_branch_base.py\", line 140, in test_BRANCH_BASE_AC02_lane_counts_from_another_branch\n    self.assertEqual(self.max_files(root), 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 2\n\n======================================================================\nFAIL: test_BRANCH_BASE_AC02_lane_counts_only_own_files (tests.test_branch_base.StartAC02Test.test_BRANCH_BASE_AC02_lane_counts_only_own_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_branch_base.py\", line 132, in test_BRANCH_BASE_AC02_lane_counts_only_own_files\n    self.assertEqual(self.max_files(root), 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 2\n\n======================================================================\nFAIL: test_BRANCH_BASE_AC02_map_fill_adds_only_own_files (tests.test_branch_base.StartAC02Test.test_BRANCH_BASE_AC02_map_fill_adds_only_own_files)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_branch_base.py\", line 165, in test_BRANCH_BASE_AC02_map_fill_adds_only_own_files\n    self.assertEqual(self.filled(root), sorted(OWN_FILES))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['setup/s1.py', 'setup/s2.py', 'setup/s3.py', 'src/n1.py', 'src/n2.py'] != ['src/n1.py', 'src/n2.py']\n\nFirst differing element 0:\n'setup/s1.py'\n'src/n1.py'\n\nFirst list contains 3 additional elements.\nFirst extra element 2:\n'setup/s3.py'\n\n- ['setup/s1.py', 'setup/s2.py', 'setup/s3.py', 'src/n1.py', 'src/n2.py']\n+ ['src/n1.py', 'src/n2.py']\n\n======================================================================\nFAIL: test_BRANCH_BASE_AC02_map_fill_without_local_main (tests.test_branch_base.StartAC02Test.test_BRANCH_BASE_AC02_map_fill_without_local_main)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_branch_base.py\", line 173, in test_BRANCH_BASE_AC02_map_fill_without_local_main\n    self.assertEqual(self.filled(root), sorted(OWN_FILES))\n                     ~~~~~~~~~~~^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_branch_base.py\", line 108, in filled\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'no merge base between feat/demo and main or master'}\n\n======================================================================\nFAIL: test_BRANCH_BASE_AC02_task_count_only_own_commits (tests.test_branch_base.StartAC02Test.test_BRANCH_BASE_AC02_task_count_only_own_commits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_branch_base.py\", line 159, in test_BRANCH_BASE_AC02_task_count_only_own_commits\n    self.assertEqual(self.tasks(root), {\"2\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the first set but not the second:\n'1'\n\n----------------------------------------------------------------------\nRan 1624 tests in 322.862s\n\nFAILED (failures=14, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
