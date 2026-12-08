@@ -238,5 +238,86 @@ class FallbackAC03Test(BranchBaseCase):
         self.assertEqual(self.measures(root), expected)
 
 
+TEST_FILES = {"tests/test_own.py": "# DEMO-AC01\n"}
+LATER_FILES = {"src/n3.py": "n = 3\n"}
+AFTER_FILES = {"src/n4.py": "n = 4\n"}
+
+
+def red_run(commit: str) -> dict[str, Any]:
+    """A matched red run recorded at `commit`."""
+    return {
+        "phase": "red",
+        "command": "true",
+        "cwd": ".",
+        "exit_code": 1,
+        "timed_out": False,
+        "matched": True,
+        "commit": commit,
+        "dirty": False,
+        "duration_s": 0.1,
+        "started_at": "2026-12-09T00:00:00Z",
+        "output_tail": "",
+        "move_index": 0,
+    }
+
+
+class RedRunValidityAC03Test(BranchBaseCase):
+    """BRANCH-BASE-AC03 (review F5): a start after the first red run is not valid."""
+
+    def test_BRANCH_BASE_AC03_branch_base_after_first_red_run_uses_merge_base(self) -> None:
+        # BRANCH-BASE-AC03, review F5 (security): a branch_base that is not an
+        # ancestor of (or equal to) the first matched red run's commit would
+        # hide the spec's own tests and code, so every measure falls back to
+        # the merge base with main; a start before the red run still wins.
+        root, main, start = self.setup_then_spec_branch()
+        red = self.commit(root, TEST_FILES, "tests")
+        later = self.commit(root, LATER_FILES, "later")
+        self.commit(root, AFTER_FILES, "after")
+        every = sorted({**SETUP_FILES, **OWN_FILES, **TEST_FILES, **LATER_FILES, **AFTER_FILES})
+
+        write_state(
+            root, SPEC, state="implementing", lane="quick", branch_base=later, runs=[red_run(red)]
+        )
+        self.assertEqual(self.scope_of(root), (main, "merge_base:main", every))
+        self.assertEqual(self.scope_of(root, "--full"), (main, "merge_base:main", every))
+        self.assertEqual(self.max_files(root), len(every))
+        self.assertEqual(self.tasks(root), {"1", "2"})
+        self.assertEqual(self.filled(root), every)
+
+        own = sorted({**OWN_FILES, **TEST_FILES, **LATER_FILES, **AFTER_FILES})
+        write_state(
+            root, SPEC, state="implementing", lane="quick", branch_base=start, runs=[red_run(red)]
+        )
+        self.assertEqual(self.scope_of(root), (start, "branch_base", own))
+
+
+class ReviewBaseAC02Test(BranchBaseCase):
+    """BRANCH-BASE-AC02 and Constraints (review F4): the REVIEW-BASE comparison uses branch_base."""
+
+    def test_BRANCH_BASE_AC02_last_review_older_than_branch_base_starts_at_branch_base(
+        self,
+    ) -> None:
+        # BRANCH-BASE-AC02, Constraints, review F4: a last review strictly
+        # older than a valid branch_base makes the review start at branch_base.
+        root = self.repo()
+        git(root, "checkout", "-q", "-b", "setup")
+        reviewed = self.commit(root, {"setup/s1.py": "s = 1\n"}, "setup one")
+        self.set_base(root, None)
+        self.add(root, [], lens="spec-compliance")
+        start = self.commit(root, {"setup/s2.py": "s = 2\n"}, "setup two")
+        git(root, "checkout", "-q", "-b", "feat/demo")
+        self.commit(root, OWN_FILES, task_message("2"))
+        state = read_state(root, SPEC)
+        state["branch_base"] = start
+        write_state(root, SPEC, **state)
+
+        code, payload = self.cli(root, "findings", "scope", SPEC)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["last_review"]["commit"], reviewed)
+        self.assertEqual((payload["base"], payload["base_from"]), (start, "branch_base"))
+        files = [f for f in payload["changed_files"] if not f.startswith(SPEC_FOLDER)]
+        self.assertEqual(sorted(files), sorted(OWN_FILES))
+
+
 if __name__ == "__main__":
     unittest.main()

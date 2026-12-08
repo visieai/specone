@@ -71,7 +71,9 @@ records where the spec's branch started and measures from there.
 
 - `branch_base` is valid when it has the CLI's commit format, is an ancestor
   of the spec's branch tip (the branch ref when it is not checked out, else
-  HEAD), and is not older than the branch's merge base with `main`. So when
+  HEAD), is not older than the branch's merge base with `main`, and, once
+  the spec has a matched red run, is an ancestor of (or equal to) that run's
+  commit, so a start recorded after the tests were written never counts. So when
   `main` is merged into the branch, the measure moves forward to the newer
   merge base and `main`'s merged work stays out, as today.
 - The review base order stays: `--base`, the last review, then the branch's
@@ -101,3 +103,4 @@ records where the spec's branch started and measures from there.
 
 - 2026-12-08: Created (pilot friction, `docs/research/pilot-website-2026-12-08.md`; owner chose "base recorded at branch time").
 - 2026-12-09: Spec review applied: the five measures named in AC02, AC01 made exact, the fallback split into AC03, merging `main` into the branch and the review base order covered in Constraints, glossary added.
+- 2026-12-09: Constraints (end review F5, security): a valid `branch_base` must also come before the spec's first matched red run.

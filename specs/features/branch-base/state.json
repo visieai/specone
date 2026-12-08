@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BRANCH-BASE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -109,6 +109,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-08T19:01:10Z",
+      "by": "specone",
+      "note": "review fix: shared git helper (major), branch_base before the first red run (minor, security), review-base test (minor), docstring (nit)",
+      "rework": true,
       "forced": false
     }
   ],
