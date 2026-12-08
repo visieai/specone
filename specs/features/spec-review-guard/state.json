@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "id": "SPEC-REVIEW-GUARD",
-  "state": "implementing",
+  "state": "approved",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-08T13:47:55Z",
+    "at": "2026-12-08T14:00:31Z",
     "hash": "357f6d9fe7a0530437bf03f0e4817f030e1c990a3c00b14d9cbd80565935a481",
     "ac_hashes": {
       "SPEC-REVIEW-GUARD-AC01": "357f6d9fe7a0530437bf03f0e4817f030e1c990a3c00b14d9cbd80565935a481"
@@ -22,7 +22,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "18e53805b12793631391ddba85d7065bfe0a3b63",
+      "dirty": false,
+      "duration_s": 275.832,
+      "started_at": "2026-12-08T13:48:34Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py:1029: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  del self._target, self._args, self._kwargs\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n======================================================================\nFAIL: test_SPEC_REVIEW_GUARD_AC01_force_does_not_override (tests.test_spec_review_guard.SpecReviewGuardAC01Test.test_SPEC_REVIEW_GUARD_AC01_force_does_not_override)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_spec_review_guard.py\", line 87, in test_SPEC_REVIEW_GUARD_AC01_force_does_not_override\n    self.assertNotEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 0 == 0 : {'schema': 'specone.move/1', 'ok': True, 'id': 'GUARDED', 'from': 'draft', 'to': 'spec_review', 'moved': True, 'rework': False, 'forced': False, 'no_behavior_change': False, 'refusals': [], 'allowed': ['draft', 'approved', 'blocked', 'cancelled'], 'state': {'id': 'GUARDED', 'state': 'spec_review', 'lane': 'full', 'approval': None, 'blocked_from': None, 'question': None, 'runs': [], 'history': [{'from': 'draft', 'to': 'spec_review', 'at': '2026-12-08T13:52:15Z', 'by': 'tester', 'note': 'try', 'rework': False, 'forced': False}]}}\n\n======================================================================\nFAIL: test_SPEC_REVIEW_GUARD_AC01_template_draft_is_refused (tests.test_spec_review_guard.SpecReviewGuardAC01Test.test_SPEC_REVIEW_GUARD_AC01_template_draft_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_spec_review_guard.py\", line 76, in test_SPEC_REVIEW_GUARD_AC01_template_draft_is_refused\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {'schema': 'specone.move/1', 'ok': True, 'id': 'GUARDED', 'from': 'draft', 'to': 'spec_review', 'moved': True, 'rework': False, 'forced': False, 'no_behavior_change': False, 'refusals': [], 'allowed': ['draft', 'approved', 'blocked', 'cancelled'], 'state': {'id': 'GUARDED', 'state': 'spec_review', 'lane': 'full', 'approval': None, 'blocked_from': None, 'question': None, 'runs': [], 'history': [{'from': 'draft', 'to': 'spec_review', 'at': '2026-12-08T13:52:15Z', 'by': 'tester', 'note': '', 'rework': False, 'forced': False}]}}\n\n----------------------------------------------------------------------\nRan 1609 tests in 275.566s\n\nFAILED (failures=2, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -68,6 +84,27 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-08T13:56:30Z",
+      "by": "specone",
+      "note": "reopened: AC01 excludes approval_stale, which the move to spec_review clears (owner approved the change)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-08T14:00:31Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "SPEC-REVIEW-GUARD-AC01": "357f6d9fe7a0530437bf03f0e4817f030e1c990a3c00b14d9cbd80565935a481"
+  }
 }

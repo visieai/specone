@@ -44,7 +44,8 @@ review time is never spent on an unfinished draft.
 - **When** `specone state set <ID> spec_review --by <name>` runs
 - **Then** it exits 1 with a refusal `validation_errors` that names each
   error's code and message, and the spec's state is unchanged; a spec with no
-  errors (warnings allowed) moves to `spec_review` as before
+  errors (warnings allowed) moves to `spec_review` as before, and so does a
+  spec whose only error is `approval_stale`, which this move clears
 
 ## Constraints and non-goals
 
@@ -67,3 +68,4 @@ review time is never spent on an unfinished draft.
 ## History
 
 - 2026-12-08: Created (pilot friction, `docs/research/pilot-backend-2026-12-08.md`).
+- 2026-12-08: Changed (owner approved): AC01 lets `approval_stale` through, because the move to `spec_review` is what clears it (the reopen path).
