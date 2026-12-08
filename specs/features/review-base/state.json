@@ -37,6 +37,21 @@
       "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n======================================================================\nFAIL: test_REVIEW_BASE_AC01_older_last_review_uses_the_merge_base (tests.test_review_base.ReviewBaseAC01Test.test_REVIEW_BASE_AC01_older_last_review_uses_the_merge_base)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_review_base.py\", line 44, in test_REVIEW_BASE_AC01_older_last_review_uses_the_merge_base\n    self.assertEqual((payload[\"base\"], payload[\"base_from\"]), (newer_main, \"merge_base:main\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('82c559ebcde22e4f7a800ba44ccfbe5fd0337d15', 'last_review') != ('3209ce06bef2085a76373e46725ac5040349b197', 'merge_base:main')\n\nFirst differing element 0:\n'82c559ebcde22e4f7a800ba44ccfbe5fd0337d15'\n'3209ce06bef2085a76373e46725ac5040349b197'\n\n- ('82c559ebcde22e4f7a800ba44ccfbe5fd0337d15', 'last_review')\n+ ('3209ce06bef2085a76373e46725ac5040349b197', 'merge_base:main')\n\n----------------------------------------------------------------------\nRan 1605 tests in 273.473s\n\nFAILED (failures=1, skipped=3)\nmake: *** [test] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3f0f76f6feb0b06f943949d959b891d364403bda",
+      "dirty": false,
+      "duration_s": 316.437,
+      "started_at": "2026-12-08T05:08:54Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n----------------------------------------------------------------------\nRan 1605 tests in 252.015s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\nspecone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: \"Error - Redirection to url 'file:///etc/passwd' is not allowed\">\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <_Response at 4397053008 whose fp = <tests.support.fork_case.CountingBytes object at 0x1077e6480>>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 63.954s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
