@@ -45,7 +45,7 @@ None.
 ### Phase 2: workflow (AC02)
 
 - [x] 2.1 Write failing tests for RELEASE-GUARD-AC02. Using `yaml_shape`, assert that `Tag is on main` is the first named step and comes before `Tag matches the version`, that `make mass` comes right after `make check` and before `make dist`, `Push the dist branch` and `Create the GitHub Release`, and that the text has `scripts/dist.py check-main --tag "$TAG"` and `make mass PY=python`. Update the exact step list in test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps to the new order (covers: RELEASE-GUARD-AC02; reuse: yaml_shape (plugin/cli/tests/test_dist.py:593), ReleaseWorkflowTest (plugin/cli/tests/test_dist.py:666))
-- [ ] 2.2 Add the two steps to .github/workflows/release.yml. The tag reaches the script through the existing `TAG` env, never `${{ }}` in `run:` (covers: RELEASE-GUARD-AC02; reuse: notes step env PYTHONPATH (.github/workflows/release.yml:47), ci.yml mass command (.github/workflows/ci.yml:96))
+- [x] 2.2 Add the two steps to .github/workflows/release.yml. The tag reaches the script through the existing `TAG` env, never `${{ }}` in `run:` (covers: RELEASE-GUARD-AC02; reuse: notes step env PYTHONPATH (.github/workflows/release.yml:47), ci.yml mass command (.github/workflows/ci.yml:96))
 
 ### Phase 3: release rules (AC03)
 
