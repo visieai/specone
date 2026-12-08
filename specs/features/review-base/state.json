@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-BASE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -99,6 +99,19 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-08T05:14:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "6515eec70692a35d551f08b2b13febf4571865cb",
+    "at": "2026-12-08T05:14:45Z"
+  }
 }
