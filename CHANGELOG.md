@@ -9,6 +9,38 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-08
+
+Release safety and small fixes: a release runs only from `main`, the dev
+tools get update pull requests, a ticket value with markup stays out of the
+PR text, and a reopened spec's review reads only its own branch.
+
+### Changed
+
+- **A release runs only from `main`.** The release workflow first checks
+  that the tag's commit is on `main` (`scripts/dist.py check-main`) and
+  refuses any other tag before it builds or publishes anything; it also
+  runs `make mass` before publishing. Tag the merge commit on `main`
+  (RELEASE-GUARD).
+- **A ticket value with `<`, `>` or `-->` is left out** of the change note
+  and the PR text, and the done step says why, so markup cannot hide the
+  Review and Waivers sections (SKILL-TICKET).
+
+### Fixed
+
+- **A reopened spec's review covers only its own branch.** When the last
+  review is older than the branch's merge base with `main`, `specone
+  findings scope` starts at the merge base, so the reviewers no longer get
+  everything merged into `main` since (REVIEW-BASE).
+
+### Added
+
+- Dependabot also proposes updates for the Python dev tools in
+  `requirements-dev.txt`, weekly with the 14-day cooldown (DEPENDABOT-PIP).
+- Docs: a consistency pass (dates, the settings table, the Spec Kit CI
+  lines, the security note on test commands) and proposals for a moving
+  `v0` tag and for native plugins in other AI tools.
+
 ## [0.15.0] - 2026-12-08
 
 Hardening and frontend apps: the last review findings closed, and better
