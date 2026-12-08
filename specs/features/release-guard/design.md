@@ -50,4 +50,4 @@ None.
 ### Phase 3: release rules (AC03)
 
 - [x] 3.1 Write a failing test for RELEASE-GUARD-AC03. It reads CONTRIBUTING.md "How changes are made" and asserts that it mentions tagging the merge commit on `main`, that the release workflow refuses a tag not on `main`, a `v*` tag rule and `dist` branch protection (covers: RELEASE-GUARD-AC03; reuse: REPO-relative read as in test_INSTALL_ANY_TOOL_AC04_repo_changelog_has_an_unreleased_or_version_section (plugin/cli/tests/test_dist.py:659))
-- [ ] 3.2 Add the release bullet to CONTRIBUTING.md next to the `v*` tag bullet (covers: RELEASE-GUARD-AC03; reuse: existing release bullets (CONTRIBUTING.md:116))
+- [x] 3.2 Add the release bullet to CONTRIBUTING.md next to the `v*` tag bullet (covers: RELEASE-GUARD-AC03; reuse: existing release bullets (CONTRIBUTING.md:116))
