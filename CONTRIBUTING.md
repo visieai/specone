@@ -99,7 +99,8 @@ The full index of docs is [docs/README.md](docs/README.md).
   `specone.__version__` (`plugin/cli/src/specone/__init__.py`),
   `review/pyproject.toml`, `specone_review.__version__` and the Spec Kit
   extension (`plugin/integrations/speckit/extension.yml`). Tests check
-  that the first three are equal and that the two review ones are equal;
+  that the CLI, plugin and Spec Kit versions are equal and that the two
+  review ones are equal;
   the release workflow checks that the tag matches `specone --version`. A
   plugin user keeps the cached copy until the plugin version changes.
 - Move the `## [Unreleased]` section of `CHANGELOG.md` to
@@ -115,6 +116,12 @@ The full index of docs is [docs/README.md](docs/README.md).
   evidence and the review findings.
 - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist`
   branch and a GitHub Release with that version's CHANGELOG section.
+- Release only from `main`. Merge the release pull request first, then tag
+  the merge commit on `main`. The release workflow refuses a tag that is
+  not on `main` (`scripts/dist.py check-main`). It runs `make check` and
+  `make mass` before it publishes anything. In the repository settings,
+  the owner can add a tag rule for `v*` tags and branch protection for
+  `dist`.
 
 ## Security
 

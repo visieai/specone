@@ -28,9 +28,6 @@ support for React, Vue, Next.js and other frontend apps.
   branch is checked out (HARDENING).
 - **Vitest and Jest test files that fail to load** count as collection
   errors, not failing tests (FRONTEND-READY).
-- **No 1.0 plan.** The 1.0 plan and its gates are removed from the docs;
-  specone ships 0.x stable releases. macOS and Windows CI and the
-  verified/compatible tool labels stay (D0055).
 
 ### Added
 

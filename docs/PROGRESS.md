@@ -15,8 +15,26 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone is done (FRONTEND-READY, v0.15.0) and the proof integrity work (D0051) is done (v0.14.0); (3) release v0.15.0: merge PR #48 and tag `v0.15.0`; then decide A12-A15 and the lean-flow items (D0050), in the owner's order.
-  There is no 1.0 plan (D0055): releases stay 0.x stable releases (D0053, D0054).
+- **v0.15.0 released (2026-12-08)** from merge commit `4abc152` (PR #48; HARDENING, FRONTEND-READY). A first tag on the unmerged branch was
+  pulled back before anything was published; RELEASE-GUARD now refuses such a tag.
+- **Batch for v0.15.1 (owner, 2026-12-08):** RELEASE-GUARD done and merged
+  (PR #50: the release workflow refuses a tag not on `main`, runs `make mass`
+  first); the docs consistency pass and the 1.0 cleanup merged (PR #49);
+  DEPENDABOT-PIP done (PR #51: Dependabot also watches `requirements-dev.txt`);
+  the ticket markup guard (SKILL-TICKET reopened, AC02 re-approved: a value
+  with `<`, `>` or `-->` is left out) in progress on `feat/skill-ticket`.
+  Release v0.15.1 once all of them are merged: tag the merge commit on `main`.
+- **Waiting on the owner:** repo settings (a tag rule for `v*` tags, branch
+  protection for `dist`, the variable `SPECONE_REVIEW_SMOKE` so the review
+  Action runs on a real pull request, C3); the Codex and Copilot "verified"
+  evidence.
+- **Proposals for the next checkpoint:** a moving `v0` tag for the review
+  Action (`2026-12-08-moving-major-tag.md`); native plugin packages for other
+  AI tools (`2026-12-08-native-plugins.md`: test the existing plugin in
+  Copilot and Codex first); a release smoke set of about 5 scenarios (C1);
+  CodeQL and signed release provenance; plus the older ones listed below.
+  Then A12 (CLI-TRACE-AC01 wording) and the lean-flow items (D0050).
+  Releases are 0.x stable releases (D0053, D0054).
 - Eval setup: the known gap is fixed: done/review scenarios remove the unavailable fixture
   lint and typecheck commands. The verify scenarios retain their working lint
   fixture because they exercise those checks. A five-run live sample also
@@ -47,9 +65,8 @@ decision).
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
   v0.15.0 (install the tag, or `dist` for the newest); `docs/contract.md`
   lists the stable parts (all documented parts since D0054). No extra branch.
-- **No 1.0 plan (D0055, 2026-12-08):** the 1.0 plan and its gates (former
-  D0052) are removed. What stays: macOS and Windows CI, and each non-Claude
-  tool labeled verified or compatible (Codex and Copilot verified 2026-12-07).
+- **Other AI tools:** each non-Claude tool is labeled verified or compatible
+  (Codex and Copilot verified 2026-12-07). macOS and Windows run in CI.
 - **Lean flow (D0050), after D0051:** item 7 (squash-merge docs, repo setting
   is the owner's), then item 4 (risk-based reviews; its reductions become
   the default only after the A/B gate: 3 runs per side per task), then items

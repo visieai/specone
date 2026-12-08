@@ -33,9 +33,9 @@ specone is at 0.x, and every documented part is stable
 
 ## What specone trusts
 
-- **Test commands run like a Makefile target.** `specone testrun` runs the
-  app's `test` command from `.specone/config.toml`, or a spec's own `test:`
-  front matter, in a shell. Review a pull request that changes either, as
+- **Test commands run like a Makefile target.** specone runs the app's
+  `test`, `check`, `lint` and `typecheck` commands from
+  `.specone/config.toml`, and a spec's own `test:` front matter, in a shell. Review a pull request that changes either, as
   you would a change to a Makefile or CI file.
 - **The secret-file guard is best effort.** In Claude Code a hook refuses
   tool calls that name a secret file. It also catches wildcards that match

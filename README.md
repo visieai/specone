@@ -43,7 +43,7 @@ files and tasks that cover every AC).
 - **Your decisions stay yours:** you run the approval yourself (the agent
   shows the command; in Claude Code type it with `!` in front). In Claude
   Code a hook stops agents from approving, waiving, accepting or forcing
-  on their own ([details](docs/troubleshooting.md)).
+  on their own ([details](docs/troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli)).
 - **Secrets stay out:** agents never open `.env`, keys or credentials
   files; in Claude Code a hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).

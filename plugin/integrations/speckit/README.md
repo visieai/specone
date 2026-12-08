@@ -40,8 +40,8 @@ specify extension add --dev tools/specone/plugin/integrations/speckit --force
 
 ## What it changes
 
-The extension is read-only (`effect: read-only`): the command never edits
-code, tests, specs or Spec Kit files and runs no tests. The only files
+The command never edits your code, tests or Spec Kit files and runs no
+tests (the manifest says `effect: read-only`). The only files
 written are specone's own: `.specone/adopted.json` and the generated specs in
 `specs/features/sk*/`.
 
@@ -61,8 +61,8 @@ runs `specone adopt <feature folder> --app <name>`. The app is kept in
 Commit `.specone/adopted.json` and the generated specs. In CI, run:
 
 ```sh
-.specone/bin/specone adopt --check
-.specone/bin/specone validate --require-tests
+tools/specone/specone adopt --check
+tools/specone/specone validate --require-tests --from-state implementing
 ```
 
 `specone adopt --check` writes nothing. It fails when the source changed
