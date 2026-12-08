@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "RELEASE-GUARD",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 bundles four outcomes; \"first check\" clashes with the existing version step; \"pushes nothing\" is workflow wiring, not script behaviour",
+      "step": null,
+      "at": "2026-12-08T01:15:55Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: release.yml already runs make check; only make mass is missing, and AC02 does not say where the step goes",
+      "step": null,
+      "at": "2026-12-08T01:15:55Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: unresolvable origin/main, annotated tags and tags that are not commits are unspecified; the check must fail closed",
+      "step": null,
+      "at": "2026-12-08T01:15:55Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: how workflow wiring is proven (step order test vs script test) is unstated",
+      "step": null,
+      "at": "2026-12-08T01:15:55Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 does not say which section changes or what text a test can find",
+      "step": null,
+      "at": "2026-12-08T01:15:55Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Purpose cites an incident and History cites \"C4\"/\"item 1\" without explanation; the script interface is not named",
+      "step": null,
+      "at": "2026-12-08T01:15:55Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: origin/main is not defined for the tag-triggered checkout",
+      "step": null,
+      "at": "2026-12-08T01:15:55Z"
+    }
+  ],
+  "summary": null
+}
