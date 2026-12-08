@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SKILL-UPGRADE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 'reports it as updated' is not a value of the closed method set (link, copy, unchanged, conflict)",
+      "step": null,
+      "at": "2026-12-08T19:10:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: narrows the accepted INSTALL-ANY-TOOL-AC03 (init never overwrites a file it did not create) without saying so",
+      "step": null,
+      "at": "2026-12-08T19:10:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: hash list location, format, and missing or invalid list behaviour unspecified; new skills with no entry",
+      "step": null,
+      "at": "2026-12-08T19:10:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: how the list is generated from release tags and kept out of the stale-skills check is unspecified",
+      "step": null,
+      "at": "2026-12-08T19:10:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: current-match wins, mixed releases, CRLF, links inside a copy, shared paths, half-written update",
+      "step": null,
+      "at": "2026-12-08T19:10:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: init without --tools (recorded-tools re-check) not covered",
+      "step": null,
+      "at": "2026-12-08T19:10:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary lacks untouched copy and release hash list",
+      "step": null,
+      "at": "2026-12-08T19:10:18Z"
+    }
+  ],
+  "summary": null
+}
