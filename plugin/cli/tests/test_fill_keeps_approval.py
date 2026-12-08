@@ -9,10 +9,10 @@ from pathlib import Path
 from typing import Any
 
 from tests.support import run_cli
-from tests.test_map import FillAC05Test, spec_file
+from tests.test_map import FillProject, spec_file
 
 
-class FillKeepsApprovalAC01Test(FillAC05Test):
+class FillKeepsApprovalAC01Test(FillProject):
     """FILL-KEEPS-APPROVAL-AC01: an approved spec's tests list is kept."""
 
     def cli(self, root: Path, *argv: str) -> tuple[int, dict[str, Any]]:

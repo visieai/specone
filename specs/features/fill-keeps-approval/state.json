@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FILL-KEEPS-APPROVAL",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -150,10 +150,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-08T14:55:38Z",
+      "by": "specone",
+      "note": "review fix: test fixture shared through a mixin (minor F1), no behavior change",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "4c46591f0373622b6450f161cff4fc618eedc55a",
-    "at": "2026-12-08T14:55:38Z"
+    "commit": "2c7ce378def6b6d6b587092dc01a3d4b81a95ab9",
+    "at": "2026-12-08T14:55:48Z"
   }
 }
