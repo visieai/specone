@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LANE-KEEPS-PROOF",
-  "state": "verifying",
+  "state": "done",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -186,10 +186,27 @@
       "note": "green after the review fix",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T18:31:33Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "0e7395d4777ff62adc954816b86ace68a1670300",
     "at": "2026-12-08T17:40:23Z"
+  },
+  "knowledge": {
+    "at": "2026-12-08T18:31:22Z",
+    "by": "specone",
+    "summary": "patterns.md: how a lane switch keeps the implementing round, and why the marker cannot be faked",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 8
   }
 }

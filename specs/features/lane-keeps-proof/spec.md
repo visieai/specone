@@ -1,7 +1,7 @@
 ---
 id: LANE-KEEPS-PROOF
 title: A lane switch keeps the red and green runs
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/workflow.py]
@@ -64,3 +64,4 @@ and green again. This change keeps those runs when the spec re-enters
 ## History
 
 - 2026-12-08: Created (pilot friction, `docs/research/pilot-website-2026-12-08.md`).
+- 2026-12-09: Done (quick lane); change note changes/2026-12-09-lane-keeps-proof.md.
