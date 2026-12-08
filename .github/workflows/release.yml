@@ -1,5 +1,6 @@
-# Release on a `v*` tag (owner plan 2026-12-02, PROGRESS F.3): run the checks,
-# build and push the slim `dist` branch (D0029), then create the GitHub
+# Release on a `v*` tag (owner plan 2026-12-02, PROGRESS F.3): refuse a tag
+# whose commit is not on `main` (RELEASE-GUARD), run the checks and `make
+# mass`, build and push the slim `dist` branch (D0029), then create the GitHub
 # Release with the CHANGELOG section of that version as its notes.
 name: release
 
@@ -31,6 +32,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
+      # fetch-depth: 0 above fetches origin/main, so the tag can be checked against it.
+      - name: Tag is on main
+        env:
+          PYTHONPATH: plugin/cli/src
+        run: python scripts/dist.py check-main --tag "$TAG"
       # Node 26: the Node test seeds run `node --test <folder>` (eval Dockerfile).
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -43,6 +49,8 @@ jobs:
         run: python -m pip install --require-hashes -r requirements-dev.txt
       - name: make check
         run: make check BIN=
+      - name: make mass
+        run: make mass PY=python
       - name: Release notes from CHANGELOG.md
         env:
           PYTHONPATH: plugin/cli/src
