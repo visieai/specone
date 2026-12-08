@@ -22,7 +22,38 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "151ade93256927b7daa11fc5fac12a679a4ff233",
+      "dirty": false,
+      "duration_s": 251.184,
+      "started_at": "2026-12-08T02:04:38Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n======================================================================\nFAIL: test_DEPENDABOT_PIP_AC01_dependabot_watches_actions_and_pip_dev_tools (tests.test_dist.ReleaseWorkflowTest.test_DEPENDABOT_PIP_AC01_dependabot_watches_actions_and_pip_dev_tools)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_dist.py\", line 739, in test_DEPENDABOT_PIP_AC01_dependabot_watches_actions_and_pip_dev_tools\n    self.assertEqual(sorted(by_ecosystem), [\"github-actions\", \"pip\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['github-actions'] != ['github-actions', 'pip']\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'pip'\n\n- ['github-actions']\n+ ['github-actions', 'pip']\n?                  +++++++\n\n\n----------------------------------------------------------------------\nRan 1594 tests in 250.947s\n\nFAILED (failures=1, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "be77db5f559bfce8ec2dd835e47a3be0af6f25cb",
+      "dirty": false,
+      "duration_s": 307.461,
+      "started_at": "2026-12-08T02:09:06Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n----------------------------------------------------------------------\nRan 1594 tests in 242.098s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\nspecone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: \"Error - Redirection to url 'file:///etc/passwd' is not allowed\">\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <_Response at 4457395280 whose fp = <tests.support.fork_case.CountingBytes object at 0x10b172890>>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 64.941s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
