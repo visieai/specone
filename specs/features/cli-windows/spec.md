@@ -20,7 +20,7 @@ fail on Windows: the CLI reads the output of `git` in a way Windows does not
 support, so every command that asks git for the file list stops with an
 internal error. This spec makes the CLI work on Windows and adds macOS and
 Windows to CI, so a change that breaks either one fails its pull request.
-It ends the Windows waiver (D0041); D0055 keeps it.
+It ends the Windows waiver (D0041).
 
 ## Users and scenarios
 

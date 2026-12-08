@@ -1,6 +1,6 @@
 # 0053: Stable releases and maturity levels
 
-- Status: accepted (item 3 changed by D0054; item 5 removed by D0055)
+- Status: accepted (item 3 changed by D0054)
 - Date: 2026-12-07
 - Decided by: product owner ("want to stable release not actually mean
   separate version"; then "do those as stable, can do with v0.10")
