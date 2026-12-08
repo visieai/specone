@@ -8,7 +8,7 @@ code: [plugin/skills/done/, plugin/templates/change-note.md, plugin/cli/src/spec
 tests: [plugin/cli/tests/test_skill_done.py, evals/done/]
 test: make test
 depends_on: [SKILL-DONE]
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-08
 ---
 
 # Optional ticket reference in change note and PR text
@@ -55,10 +55,11 @@ implementation and the work request without guessing or manually copying it.
 ### SKILL-TICKET-AC02: Omit the entry when there is no ticket reference
 
 - **Given** a spec with no `ticket:` key, or with a blank, multi-line or list
-  value
+  value, or a value that contains `<`, `>` or `-->`
 - **When** the done step writes the change note and `pr.md`
 - **Then** neither output contains the text `Ticket:`, and for a multi-line or
-  list value the done step tells the user why it left the entry out
+  list value, or one with `<`, `>` or `-->`, the done step tells the user why
+  it left the entry out
 
 ## Constraints and non-goals
 
@@ -70,7 +71,9 @@ implementation and the work request without guessing or manually copying it.
   branch name.
 - The portable copy is regenerated with `make skills`, never edited by hand.
 - A value with Markdown characters is written as is, not escaped (owner chose
-  plain text).
+  plain text). A value with `<`, `>` or `-->` is left out instead, so it cannot
+  hide parts of the PR text (review finding F3; a real ticket ID or URL never
+  needs these characters).
 - The value may be a ticket identifier (for example `PROJ-123`) or a URL; it
   is shown as plain text, `Ticket: <value>`, never rewritten as a Markdown
   link (GitHub already makes bare URLs clickable).
@@ -99,3 +102,7 @@ implementation and the work request without guessing or manually copying it.
 - 2026-12-06: Spec review applied: AC01 split into AC01 (present) and AC02
   (absent); edge cases, glossary and non-goals added.
 - 2026-12-06: Done (full lane); change note changes/2026-12-06-skill-ticket.md.
+- 2026-12-08: Reopened (owner approved the ticket markup guard,
+  `docs/proposals/2026-12-06-ticket-markup-guard.md`): AC02 also leaves out a
+  value with `<`, `>` or `-->`.
+- 2026-12-08: Done (quick lane); change note changes/2026-12-08-skill-ticket.md.
