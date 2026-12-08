@@ -22,7 +22,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1436269f1708e27c9e5a92187f6c0e7ffed8463f",
+      "dirty": false,
+      "duration_s": 273.732,
+      "started_at": "2026-12-08T05:03:27Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n======================================================================\nFAIL: test_REVIEW_BASE_AC01_older_last_review_uses_the_merge_base (tests.test_review_base.ReviewBaseAC01Test.test_REVIEW_BASE_AC01_older_last_review_uses_the_merge_base)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_review_base.py\", line 44, in test_REVIEW_BASE_AC01_older_last_review_uses_the_merge_base\n    self.assertEqual((payload[\"base\"], payload[\"base_from\"]), (newer_main, \"merge_base:main\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('82c559ebcde22e4f7a800ba44ccfbe5fd0337d15', 'last_review') != ('3209ce06bef2085a76373e46725ac5040349b197', 'merge_base:main')\n\nFirst differing element 0:\n'82c559ebcde22e4f7a800ba44ccfbe5fd0337d15'\n'3209ce06bef2085a76373e46725ac5040349b197'\n\n- ('82c559ebcde22e4f7a800ba44ccfbe5fd0337d15', 'last_review')\n+ ('3209ce06bef2085a76373e46725ac5040349b197', 'merge_base:main')\n\n----------------------------------------------------------------------\nRan 1605 tests in 273.473s\n\nFAILED (failures=1, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
