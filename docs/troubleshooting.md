@@ -19,7 +19,7 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 ## The Claude Code commands are missing or old after an update
 
 Claude Code loads a plugin when it starts, so restart Claude Code after any
-update. A tag install (such as `#v0.14.0`) does not move on `claude plugin
+update. A tag install (such as `#v0.15.0`) does not move on `claude plugin
 update`: reinstall with the new tag
 ([install.md](install.md#claude-code-plugin)), then restart. The commands
 are named `/specone:<name>` (with a colon); see "`/specone:fix`,
@@ -83,6 +83,15 @@ agent shows you yourself, at the prompt with `!` in front (for example
 `! specone approve CHECKOUT --by "Ann"`), or in a terminal. The hook is a
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
+
+## Is my email stored?
+
+When you approve a spec, specone records the name you pass with `--by` and
+the `user.name` and `user.email` from your git config, in the spec's
+`state.json`, which you commit. Every git commit already carries the same
+email, so this shows nothing new. To keep your email private, use GitHub's
+noreply address in git (`git config user.email
+<id>+<user>@users.noreply.github.com`); specone then stores that one.
 
 ## Something else
 

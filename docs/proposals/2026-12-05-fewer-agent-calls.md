@@ -78,7 +78,7 @@ where they add nothing. In order, lowest risk first:
    `[models] default` and `reviewer` today, but nothing reads them, and
    every agent file says `model: inherit`. Either wire `[models]` into the
    skills that start agents, or set `model:` per agent file; remove the
-   unused setting if neither is done before 1.0.
+   unused setting if neither is done.
 6. **Parallel independent tasks (last).** Plan tasks that touch no common
    file run at the same time, each in its own fresh agent. Today tasks
    run one after another (Phase 1); review next to the build only overlaps

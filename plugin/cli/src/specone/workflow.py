@@ -52,7 +52,7 @@ from specone.state import (
     state_path,
     update_state,
 )
-from specone.tools import not_proof_file
+from specone.tools import not_feature_file, not_proof_file
 from specone.trace import find_ac_refs
 from specone.validate import validate
 
@@ -570,7 +570,9 @@ def entered_at(state: StateData, target: str) -> int:
     return start
 
 
-def unchanged_since(project: Project, spec: Spec, commit: object, head: str) -> bool:
+def unchanged_since(
+    project: Project, spec: Spec, commit: object, head: str, *, spec_file: bool = False
+) -> bool:
     """Tells whether only runtime files changed between a commit and HEAD (AC03).
 
     A commit that touches only specone's own files, caches or `review.sarif`
@@ -582,6 +584,9 @@ def unchanged_since(project: Project, spec: Spec, commit: object, head: str) -> 
         spec: The spec.
         commit: The recorded commit.
         head: The current HEAD commit.
+        spec_file: Whether a change to the spec's own `spec.md` is allowed (the
+            caller checked that its ACs and test fields are unchanged,
+            HARDENING-AC03).
 
     Returns:
         True when `commit` is HEAD, or every file changed since is not a feature file.
@@ -597,7 +602,8 @@ def unchanged_since(project: Project, spec: Spec, commit: object, head: str) -> 
     names = [os.fsdecode(raw) for raw in out.split(b"\0") if raw]
     specs = relative(project.specs_dir, project.root)
     # A config commit counts: its commands drive the runs (PROOF-INPUTS-AC05).
-    return all(name == sarif or not_proof_file(name, specs) for name in names)
+    own = spec.rel_path if spec_file else None
+    return all(name in (sarif, own) or not_proof_file(name, specs) for name in names)
 
 
 def _verify_commands(project: Project, spec: Spec) -> list[str]:
@@ -764,17 +770,21 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
     last = load_last_review(spec)
     if last is None or "commit" not in last:  # task reviews alone are not the end review
         return False, "no review recorded in review.sarif; run the review step"
-    from specone.findings import spec_sha256
+    from specone.findings import same_review_spec
 
     head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
     # A commit of runtime files only (state, review.sarif, knowledge) keeps the
     # review current, as `findings scope` reuses it (recheck round 3).
-    same_spec = last.get("spec_sha256") == spec_sha256(spec)
+    same_spec = same_review_spec(last, spec)
 
     def current(commit: object) -> bool:
         if commit == head:
             return True
-        return head is not None and same_spec and unchanged_since(project, spec, commit, head)
+        return (
+            head is not None
+            and same_spec
+            and unchanged_since(project, spec, commit, head, spec_file=True)
+        )
 
     if head and not current(last.get("commit")):
         return False, "the last review is not at the current HEAD commit; run the review again"
@@ -1356,14 +1366,33 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
     """
     from specone.context import changed_files  # context imports this module
 
+    current = git(project.root, "branch", "--show-current")
+    names = spec_branches(str(spec.id))
+    other = None
+    if current not in names:  # HARDENING-AC04: the spec's branch by its ref
+        other = next(
+            (
+                f"refs/heads/{n}"
+                for n in names
+                if git(project.root, "rev-parse", "--verify", "-q", f"refs/heads/{n}")
+            ),
+            None,
+        )
+    tip = other or "HEAD"
     base = None
     for name in ("main", "master"):
-        base = git(project.root, "merge-base", "HEAD", f"refs/heads/{name}")
+        base = git(project.root, "merge-base", tip, f"refs/heads/{name}")
         if base:
             break
     if not base:
         return None
-    return outside_spec_folder(spec, changed_files(project, base))
+    if other is None:
+        return outside_spec_folder(spec, changed_files(project, base))
+    out = secrets.git(project.root, "diff", "--name-only", "-z", "--relative", base, other)
+    found = [os.fsdecode(raw) for raw in (out or b"").split(b"\0") if raw]
+    specs = relative(project.specs_dir, project.root)
+    kept = [p for p in found if not not_feature_file(p, specs)]
+    return outside_spec_folder(spec, sorted(kept))
 
 
 # `dirty_feature_files` when git fails inside a repository (review F11).
@@ -1571,13 +1600,20 @@ COLLECTION_SIGNATURES = (
     "Cannot find module",
     "ERR_MODULE_NOT_FOUND",
     "Test suite failed to run",
+    # FRONTEND-READY-AC04: Vitest and Jest files that could not load.
+    "Failed to load url",
+    "Failed to parse source for import analysis",
+    "Transform failed",
+    "No test suite found in file",
 )
 # A test file that does not compile (recheck round 2 B2): unittest loading a
 # module by name, or node loading a CommonJS or ES module. A SyntaxError thrown
 # inside a test (JSON.parse) has neither frame, so it still counts as red.
 LOAD_ERROR_RE = re.compile(
     r'unittest[\\/]loader\.py", line \d+, in loadTestsFromNames?\b'
-    r"|^\s*at (?:wrapSafe|compileSourceTextModule) \(node:internal/",
+    r"|^\s*at (?:wrapSafe|compileSourceTextModule) \(node:internal/"
+    # A SyntaxError right after a Vitest file-level header (FRONTEND-READY-AC04).
+    r"|^[ \t]*FAIL[ \t]+(\S+)[ \t]+\[[ \t]*\1[ \t]*\][ \t]*\r?\n[ \t]*SyntaxError\b",
     re.MULTILINE,
 )
 
@@ -1630,7 +1666,7 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
             "Install the runner, set `test` in the spec's front matter or under [[apps]] "
             "in .specone/config.toml, or pass --cmd"
         )
-    elif record.get("collection_error") and phase == "red":
+    elif record.get("collection_error"):  # any phase (FRONTEND-READY-AC04)
         notes.append(
             "the tests did not run: a collection or import error, not a failing test; "
             "fix the test file or its imports, then run red again"
@@ -1659,6 +1695,96 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
             f"the green command differs from the red run's command `{reds[-1].get('command')}`"
         )
     return notes
+
+
+# Files a test runner loads by itself (HARDENING-AC02).
+LOADER_NAMES = ("conftest.py", "pytest.ini", "setup.cfg", "tox.ini")
+LOADER_PREFIXES = ("vitest.setup.", "jest.setup.", "vitest.config.", "jest.config.")
+TEST_FOLDERS = ("test", "tests", "__tests__")
+
+
+def is_loader(rel: str) -> bool:
+    """Tells whether a path is a file a test runner loads (HARDENING-AC02)."""
+    parts = rel.split("/")
+    name = parts[-1]
+    if name in LOADER_NAMES or name.startswith(LOADER_PREFIXES):
+        return True
+    return name == "__init__.py" and len(parts) > 1 and parts[-2] in TEST_FOLDERS
+
+
+def ignored_loaders(project: Project) -> list[str]:
+    """Lists the git-ignored files a test runner loads (HARDENING-AC02).
+
+    Ignored folders come back from git as one entry each; every one is looked
+    into (up to `MAX_IGNORED_FOLDERS`) unless it is a virtual environment,
+    `node_modules`, build output or a cache (`HEAVY_FOLDERS`).
+
+    Args:
+        project: The project.
+
+    Returns:
+        Sorted root-relative paths; empty outside git.
+    """
+    out = secrets.git(
+        project.root,
+        "ls-files",
+        "-z",
+        "--others",
+        "--ignored",
+        "--exclude-standard",
+        "--directory",
+    )
+    names = [os.fsdecode(raw) for raw in (out or b"").split(b"\0") if raw]
+    found = {n for n in names if not n.endswith("/") and is_loader(n)}
+    # An ignored folder is looked into, unless it is a virtual environment,
+    # node_modules, build output or a cache.
+    folders = [n for n in names if n.endswith("/") and not _heavy(n)][:MAX_IGNORED_FOLDERS]
+    for folder in folders:
+        inner = secrets.git(
+            project.root,
+            "ls-files",
+            "-z",
+            "--others",
+            "--ignored",
+            "--exclude-standard",
+            "--",
+            folder,
+        )
+        found.update(
+            n
+            for n in (os.fsdecode(raw) for raw in (inner or b"").split(b"\0") if raw)
+            if is_loader(n) and not any(_heavy(part + "/") for part in n.split("/")[:-1])
+        )
+    return sorted(found)
+
+
+# At most this many ignored folders are looked into per run (documented in
+# docs/cli-json.md), so a tree of many ignored folders stays fast.
+MAX_IGNORED_FOLDERS = 200
+HEAVY_FOLDERS = frozenset(
+    {
+        "node_modules",
+        ".venv",
+        "venv",
+        "dist",
+        "build",
+        ".next",
+        ".nuxt",
+        "__pycache__",
+        ".tox",
+        ".nox",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        "site-packages",
+        ".cache",
+    }
+)
+
+
+def _heavy(folder: str) -> bool:
+    """Tells whether an ignored folder is one the loader check never looks into."""
+    return folder.rstrip("/").rsplit("/", 1)[-1] in HEAVY_FOLDERS
 
 
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:
@@ -1720,10 +1846,19 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         "move_index": move_index,
         "collection_error": collected,
     }
+    loaders = ignored_loaders(project)
+    if loaders:
+        record["ignored_loaders"] = loaders  # HARDENING-AC02
     update_state(project, spec_id, lambda s: s["runs"].append(record))
     result = "timed out" if timed_out else f"exit {exit_code}"
     text = f"{spec_id}: {phase} run {result}, {'matched' if matched else 'not matched'}"
     text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
+    if loaders:
+        text += (
+            "\nwarning: git-ignored files a test runner loads: "
+            f"{', '.join(n.encode('unicode_escape').decode() for n in loaders)}; "
+            "they can change this run without showing in git"
+        )
     if not matched:
         text += "\n" + tail
     return Result("specone.testrun/1", {"id": spec_id, "run": record}, 0 if matched else 1, text)

@@ -93,7 +93,7 @@ implementation and the work request without guessing or manually copying it.
 
 ## History
 
-- 2026-12-06: Created from the owner-selected v1.0 proof feature.
+- 2026-12-06: Created from the owner-selected self-build proof feature.
 - 2026-12-06: Owner answered the open questions (identifier or URL; plain
   text) and approved AC01.
 - 2026-12-06: Spec review applied: AC01 split into AC01 (present) and AC02

@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "HARDENING",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 no baseline for ignored files; venv matches",
+      "step": null,
+      "at": "2026-12-07T16:42:48Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 rename/copy detection unnamed",
+      "step": null,
+      "at": "2026-12-07T16:42:48Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC04 wrong command, cases open",
+      "step": null,
+      "at": "2026-12-07T16:42:48Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 scope reuse disagrees",
+      "step": null,
+      "at": "2026-12-07T16:42:48Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: glossary terms",
+      "step": null,
+      "at": "2026-12-07T16:42:48Z"
+    }
+  ],
+  "summary": null
+}

@@ -442,7 +442,10 @@ class ScopeAC01Test(ReviewCase):
         self.assertIn("nothing changed since the last review", out)
 
         spec_path = self.root / spec_rel(SPEC)
-        spec_path.write_text(read(spec_path) + "\n<!-- edited -->\n", encoding="utf-8")
+        # HARDENING-AC03: only an AC (or test field) edit changes the spec for reuse.
+        spec_path.write_text(
+            read(spec_path).replace("- **Then**", "- **Then** edited", 1), encoding="utf-8"
+        )
         _, payload = self.scope()
         self.assertTrue(payload["spec_changed"])
         self.assertFalse(payload["reuse"])

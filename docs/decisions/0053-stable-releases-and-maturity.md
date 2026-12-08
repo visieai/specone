@@ -1,16 +1,15 @@
-# 0053: Stable releases and maturity levels before 1.0
+# 0053: Stable releases and maturity levels
 
-- Status: accepted (item 3 changed by D0054)
+- Status: accepted (item 3 changed by D0054; item 5 removed by D0055)
 - Date: 2026-12-07
 - Decided by: product owner ("want to stable release not actually mean
   separate version"; then "do those as stable, can do with v0.10")
 - Changes: `docs/contract.md` (adds maturity levels and which version to install);
-  extends D0048 (incremental releases) and D0052 (1.0 gates)
+  extends D0048 (incremental releases)
 
 ## Problem
 Users want to know which build to trust and which parts will not change,
-but 1.0 is still some gates away (D0052). The version number alone says only
-"0.x, may change".
+and the version number alone says only "0.x, may change".
 
 ## Decision
 1. **No extra channel (owner: "make simple").** Installs use a tag (one
@@ -28,7 +27,6 @@ but 1.0 is still some gates away (D0052). The version number alone says only
    are beta.
 4. Stricter proof guards (D0051) are not a break of a stable part; they are
    listed under **Changed** with the step to take.
-5. 1.0 stays a separate milestone (D0052): the whole product stable.
 
 ## Consequences
 - Each release updates one line: the latest stable release in the

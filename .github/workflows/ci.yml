@@ -38,7 +38,7 @@ jobs:
 
   os-tests:
     # The CLI and review test suites on macOS and Windows (CLI-WINDOWS-AC03,
-    # D0052), on the oldest supported Python. Lint, types, coverage and
+    # D0055), on the oldest supported Python. Lint, types, coverage and
     # Python 3.15 stay on the Linux job. No make on Windows runners, so the
     # suites run with Python directly (bash is available on every runner).
     runs-on: ${{ matrix.os }}

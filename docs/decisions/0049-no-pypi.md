@@ -5,7 +5,7 @@
 - Decided by: product owner ("for now avoid pypi"; then "avoid pypi also
   future release not goes to pypi this is not package")
 - Changes: D0001 (npm replaced by PyPI later), D0007 and D0039 item 5
-  (PyPI later), the path-to-1.0 proposal's PyPI items (D0048), the ROADMAP
+  (PyPI later), the PyPI items of a removed release-order proposal, the ROADMAP
   Phase 3 PyPI item
 
 ## Problem

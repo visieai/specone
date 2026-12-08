@@ -148,6 +148,7 @@
               "manifest_invalid",
               "no_apps",
               "no_test_command",
+              "ui_test_runner_missing",
               "no_modules",
               "modules_capped",
               "test_command_not_found",

@@ -94,5 +94,5 @@ adds the same deny rules to the project's Claude Code settings.
 ## History
 
 - 2026-12-05: Created.
-- 2026-12-06: Changed after the v0.7 security review (accepted path-to-1.0 gate "no high finding open"): Constraints: "names a secret file" covers wildcards only a secret name matches, `NAME=value` words and links to secret files (no AC text change).
+- 2026-12-06: Changed after the v0.7 security review (no high finding stays open): Constraints: "names a secret file" covers wildcards only a secret name matches, `NAME=value` words and links to secret files (no AC text change).
 - 2026-12-07: Owner: the front matter names the test command (`make check`) and the tests folder, so the build can reach done (no AC change).

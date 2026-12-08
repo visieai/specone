@@ -82,6 +82,10 @@
         "spec_sha256": {
           "type": "string"
         },
+        "ac_sha256": {
+          "description": "Hash of the Acceptance criteria and test fields (HARDENING-AC03).",
+          "type": "string"
+        },
         "at": {
           "type": "string"
         },

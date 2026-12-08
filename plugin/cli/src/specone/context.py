@@ -930,6 +930,147 @@ def changed_files(
     return sorted(p for p in found if p and not skip(p, specs))
 
 
+def secret_renames(
+    project: Project, base: str | None, end: str | None = None, candidates: Iterable[str] = ()
+) -> set[str]:
+    """Paths that are a rename or copy of a secret file, or its source (HARDENING-AC01).
+
+    Committed changes come from `git diff --raw --no-abbrev -M -C
+    --find-copies-harder` since `base` (to `end`, or the working tree), so a
+    copy of an unchanged file is found too; staged renames come from `git
+    status`. A candidate whose content is exactly that of a secret file git
+    tracks (at `base`, `end`, HEAD or in the index) counts as a copy, so a
+    copy git does not report is still hidden. Secret files themselves are
+    never read: git's stored blob IDs are compared.
+
+    Args:
+        project: The project.
+        base: The commit the review starts from, or None.
+        end: The last commit of a task range, or None.
+        candidates: Changed paths to check by content.
+
+    Returns:
+        Root-relative paths; empty outside git.
+    """
+    pairs: list[tuple[str, str]] = []
+    commits = [c for c in (base, end) if c and COMMIT_RE.fullmatch(c)]
+    if base in commits:
+        args = ["diff", "--raw", "--no-abbrev", "-z", "-M", "-C", "--find-copies-harder", "-l0"]
+        args.append("--relative")
+        args.append(base)
+        if end in commits:
+            args.append(end)
+        out = git(project.root, *args)
+        tokens = [os.fsdecode(raw) for raw in (out or b"").split(b"\0")]
+        index = 0
+        while index < len(tokens):
+            meta = tokens[index].split()  # :mode mode src-blob dst-blob status
+            status = meta[4] if len(meta) >= 5 else ""
+            if status[:1] in ("R", "C") and index + 2 < len(tokens):
+                # An empty file "copied" from an empty secret file is no copy.
+                if not (status[:1] == "C" and meta[3] in EMPTY_BLOBS):
+                    pairs.append((tokens[index + 1], tokens[index + 2]))
+                index += 3
+            else:
+                index += 2
+    prefix_raw = git(project.root, "rev-parse", "--show-prefix")
+    prefix = os.fsdecode(prefix_raw).strip() if prefix_raw is not None else ""
+    listing = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
+    entries = [os.fsdecode(raw) for raw in (listing or b"").split(b"\0")]
+    index = 0
+    while index < len(entries):
+        entry = entries[index]
+        index += 1
+        if len(entry) >= 4 and entry[0] in "RC" and index < len(entries):
+            new, old = entry[3:], entries[index]
+            index += 1
+            # A path outside the project folder keeps its repository path: it
+            # is never diffed, and its partner inside is still hidden.
+            inside = [p[len(prefix) :] if p.startswith(prefix) else p for p in (old, new)]
+            pairs.append((inside[0], inside[1]))
+    found: set[str] = set()
+    for old, new in pairs:
+        if is_secret(PurePosixPath(old).name) or is_secret(PurePosixPath(new).name):
+            found.update((old, new))
+    found |= _secret_copies(project, [*commits, "HEAD"], list(candidates), end)
+    return found
+
+
+# The empty blob in SHA-1 and SHA-256 repositories.
+EMPTY_BLOBS = (
+    "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "473a0f4c3be8a93681a267e3b1e9a7dcda1185436fe141f7749120a303721813",
+)
+
+
+def _project_path(prefix: str, path: str) -> str:
+    """A repository path relative to the project folder when it is inside."""
+    return path[len(prefix) :] if prefix and path.startswith(prefix) else path
+
+
+def _secret_copies(
+    project: Project, trees: list[str], candidates: list[str], end: str | None
+) -> set[str]:
+    """Candidates whose content equals a secret file's stored content, with that file."""
+    prefix_raw = git(project.root, "rev-parse", "--show-prefix")
+    prefix = os.fsdecode(prefix_raw).strip() if prefix_raw is not None else ""
+    blobs: dict[str, str] = {}  # blob ID -> a secret path with that content
+    for tree in trees:
+        out = git(project.root, "ls-tree", "-r", "-z", "--full-tree", tree)
+        for line in os.fsdecode(out or b"").split("\0"):
+            meta, _, path = line.partition("\t")
+            if path and is_secret(PurePosixPath(path).name) and meta.split()[1:2] == ["blob"]:
+                blobs.setdefault(meta.split()[2], _project_path(prefix, path))
+    staged = git(project.root, "ls-files", "-s", "-z")
+    for line in os.fsdecode(staged or b"").split("\0"):
+        meta, _, path = line.partition("\t")
+        if path and is_secret(PurePosixPath(path).name) and len(meta.split()) >= 2:
+            blobs.setdefault(meta.split()[1], _project_path(prefix, path))
+    # Untracked and ignored secret files on disk: git reads them and returns
+    # only their IDs, so the CLI still never opens a secret file.
+    loose = git(project.root, "ls-files", "-z", "--others", "--exclude-standard")
+    ignored = git(project.root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard")
+    on_disk = sorted(
+        {
+            os.fsdecode(raw)
+            for raw in ((loose or b"") + b"\0" + (ignored or b"")).split(b"\0")
+            if raw and is_secret(PurePosixPath(os.fsdecode(raw)).name)
+        }
+    )
+    for start in range(0, len(on_disk), 200):
+        chunk = on_disk[start : start + 200]
+        out = git(project.root, "hash-object", "--", *chunk)
+        if out is None:  # one unreadable file fails the batch: hash each alone
+            each = [(path, git(project.root, "hash-object", "--", path)) for path in chunk]
+            ids = [(path, os.fsdecode(o).strip()) for path, o in each if o is not None]
+        else:
+            ids = list(zip(chunk, os.fsdecode(out).split(), strict=False))
+        for path, blob in ids:
+            blobs.setdefault(blob, path)
+    for empty in EMPTY_BLOBS:  # an empty secret file matches nothing
+        blobs.pop(empty, None)
+    if not blobs:
+        return set()
+    plain = [c for c in candidates if not is_secret(PurePosixPath(c).name)]
+    found: set[str] = set()
+    if end and COMMIT_RE.fullmatch(end):
+        for path in plain:
+            out = git(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}")
+            blob = os.fsdecode(out).strip() if out is not None else ""
+            if blob in blobs:
+                found.update((path, blobs[blob]))
+        return found
+    on_disk = [c for c in plain if (project.root / c).is_file()]
+    for start in range(0, len(on_disk), 200):
+        chunk = on_disk[start : start + 200]
+        out = git(project.root, "hash-object", "--", *chunk)
+        candidate_ids = os.fsdecode(out or b"").split()
+        for path, blob in zip(chunk, candidate_ids, strict=False):
+            if blob in blobs:
+                found.update((path, blobs[blob]))
+    return found
+
+
 def uncommitted_files(project: Project) -> list[str] | None:
     """Lists the uncommitted, untracked and index-hidden feature files (CLI-WORKFLOW-AC03).
 

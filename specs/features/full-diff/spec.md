@@ -118,7 +118,7 @@ without secret files, and the verify skill uses it instead of `git diff`
 
 ## History
 
-- 2026-12-07: Created (owner: "do", gate G1, project review item B1).
+- 2026-12-07: Created (owner: "do", project review item B1).
 - 2026-12-07: Spec review findings applied: AC01 split (base; diff), last
   review ignored, red-run fallback named, no-base error as its own case,
   `changed_files` keeps its meaning, `.specone/config.toml` kept masked,

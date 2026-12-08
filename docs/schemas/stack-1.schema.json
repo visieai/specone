@@ -392,7 +392,8 @@
               "runtime_conflict",
               "manifest_invalid",
               "no_apps",
-              "no_test_command"
+              "no_test_command",
+              "ui_test_runner_missing"
             ]
           },
           "app": {

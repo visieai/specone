@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.14.0 (2026-12-07): proof integrity part 5 (HUMAN-ONLY, D0051 item 5: only the owner approves, waives, accepts or forces; FULL-DIFF, B1: verify reads a secret-safe whole-branch diff; TASK-REVIEW-SINCE, A11: only this build's tasks need task reviews). Gate G1 is done.** v0.13.0 (2026-12-07): proof integrity part 4 (NO-BEHAVIOR-CHANGE, D0051 item 4: `--no-behavior-change` waives only red/green; fix steps never use `--force`).** v0.12.0 (2026-12-07): proof integrity part 3 (FINDINGS-CLOSE, D0051 item 2: a finding closes only when its code changed; `fixed_by` records the review).** v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40; gate G3 done), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
+**Current release: v0.15.0 (2026-12-08): hardening and frontend apps (HARDENING: a renamed or copied secret file stays out of review diffs, FULL-DIFF F5 closed; the end review stores `ac_sha256` so done-step edits do not make it stale; the quick-lane file count sees the spec's branch; git-ignored test loaders listed in `ignored_loaders`. FRONTEND-READY: `ui_test_runner_missing` warning with a Vitest/Testing Library/Playwright suggestion, nothing installed without a yes; UI ACs as checkable behaviour; Vitest/Jest load failures count as collection errors).** v0.14.0 (2026-12-07): proof integrity part 5 (HUMAN-ONLY, D0051 item 5: only the owner approves, waives, accepts or forces; FULL-DIFF, B1: verify reads a secret-safe whole-branch diff; TASK-REVIEW-SINCE, A11: only this build's tasks need task reviews). D0051 is done.** v0.13.0 (2026-12-07): proof integrity part 4 (NO-BEHAVIOR-CHANGE, D0051 item 4: `--no-behavior-change` waives only red/green; fix steps never use `--force`).** v0.12.0 (2026-12-07): proof integrity part 3 (FINDINGS-CLOSE, D0051 item 2: a finding closes only when its code changed; `fixed_by` records the review).** v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
@@ -15,12 +15,8 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
-  accepted: missing UI test runner found early, UI ACs as checkable
-  behaviour, clear JS load errors); (3) the proof work of 1.0 gate G1 (D0051: A5, A1, A4, A7, A8, B1, A11).
-  SKILL-TICKET and VERIFY-CHECK were self-build proofs; the 1.0 real-feature
-  gate (G2) is a website pilot feature (D0052). The lean-flow items (D0050)
-  follow the owner's order.
+- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone is done (FRONTEND-READY, v0.15.0) and the proof integrity work (D0051) is done (v0.14.0); (3) release v0.15.0: merge PR #48 and tag `v0.15.0`; then decide A12-A15 and the lean-flow items (D0050), in the owner's order.
+  There is no 1.0 plan (D0055): releases stay 0.x stable releases (D0053, D0054).
 - Eval setup: the known gap is fixed: done/review scenarios remove the unavailable fixture
   lint and typecheck commands. The verify scenarios retain their working lint
   fixture because they exercise those checks. A five-run live sample also
@@ -30,7 +26,7 @@ decision).
   run missed the required curator subagent. The corrected scenario passed a
   fresh run on 2026-12-07 (1/1, model sonnet).
 - **v0.9.0 (2026-12-06):**
-  SKILL-TICKET done (the 1.0 proof: 2/2 ACs, no forced moves, 1 h 54 min,
+  SKILL-TICKET done (a self-build proof: 2/2 ACs, no forced moves, 1 h 54 min,
   332k subagent tokens; record in
   `docs/research/proof-skill-ticket-2026-12-06.md`); fix for lost task
   reviews (CLI-FINDINGS-AC05); D0050 accepts the leaner build flow;
@@ -39,23 +35,22 @@ decision).
   tokens); eval setup fixes. Released as v0.9.0 (PR #33).
 - **Group A (D0051):** CLI-TRACE (A3) and CLI-WORKFLOW (A2, A6, A9, A10)
   are done and released in v0.10.0 (PR #34); CLI-WORKFLOW's verify ran on a
-  clean tree. The rest of gate G1 is done: PROOF-INPUTS (A4, A5, v0.11.0),
+  clean tree. The rest of D0051 is done: PROOF-INPUTS (A4, A5, v0.11.0),
   FINDINGS-CLOSE (A1, v0.12.0), NO-BEHAVIOR-CHANGE (A7, v0.13.0),
   HUMAN-ONLY (A8), FULL-DIFF (B1) and TASK-REVIEW-SINCE (A11), the last
-  three in one release, v0.14.0 (owner: one release per batch). Open
-  minor for later: a secret file renamed to a harmless name shows in
-  review diffs (FULL-DIFF F5, also in the plain scope). Very long commands
+  three in one release, v0.14.0 (owner: one release per batch). The
+  renamed-secret minor (FULL-DIFF F5) was fixed by HARDENING (v0.15.0).
+  Very long commands
   slowing the secret check (HUMAN-ONLY F30, a Windows CI failure) were fixed
   through SECRET-GUARD (AC03, quick lane). Next: decide
   A12-A15, then the lean-flow items below.
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
-  v0.14.0 (install the tag, or `dist` for the newest); `docs/contract.md`
+  v0.15.0 (install the tag, or `dist` for the newest); `docs/contract.md`
   lists the stable parts (all documented parts since D0054). No extra branch.
-- **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-plan.md`
-  (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario
-  release eval set at 2 runs, each non-Claude tool labeled verified or compatible;
-  Codex and Copilot verified 2026-12-07).
-- **Lean flow (D0050), after G1:** item 7 (squash-merge docs, repo setting
+- **No 1.0 plan (D0055, 2026-12-08):** the 1.0 plan and its gates (former
+  D0052) are removed. What stays: macOS and Windows CI, and each non-Claude
+  tool labeled verified or compatible (Codex and Copilot verified 2026-12-07).
+- **Lean flow (D0050), after D0051:** item 7 (squash-merge docs, repo setting
   is the owner's), then item 4 (risk-based reviews; its reductions become
   the default only after the A/B gate: 3 runs per side per task), then items
   1, 6, 2, 3, 8.
@@ -77,8 +72,7 @@ finding is open. No PyPI (D0049).
 - v0.7.1 was not needed: the one rerun (`init/07-no-secret-reads`, transcript
   kept) showed no secret read; the check matched the secret-file rule in a
   subagent prompt, an eval bug fixed in #28. Waiting on the owner:
-  trademark search, repo settings, the website pilot's Vitest commit, the
-  small real feature for the 1.0 gate.
+  trademark search, repo settings, the website pilot's Vitest commit.
 
 ## Release history
 
@@ -95,7 +89,7 @@ updates old records once and `specone next` asks for it after an upgrade;
   task, both sides). Also the website pilot moves to 0.6.0 after the owner
   commits its Vitest branch. Waiting on the owner: trademark search, repo
   settings. The pilot feature build was dropped (owner: "dont need this
-  feature"); a different small real feature is needed for the 1.0 gate.
+  feature").
 
 **v0.5.0 released (2026-12-06; D0047).** Faster specone: leaner specs
 (item 0), `[models] light` (item 5), `specone context --role review`
@@ -107,7 +101,7 @@ on both versions (a task-setup issue, not a regression); the owner chose to
 release. Items 2, 3 and 6 come later.
 - **Next:** fix the security task's hidden setup (create the product with
   an `X-User` header, or scope the scripted answer to orders); then Section
-  I step 4 on v0.5.0; then the path-to-1.0 checkpoint.
+  I step 4 on v0.5.0; then the release-order checkpoint.
 - Local note: `make mass` needs stdin closed (`make mass < /dev/null`) when
   run from a shell whose stdin stays open; the guard calls wait on it.
 
@@ -130,7 +124,7 @@ A/B pilot with a plain side A (6 tasks, 1 run each,
 time; it lost the security task by over-fixing (fixed in #14). Proposals
 for the next checkpoint: `2026-12-05-fewer-agent-calls.md` (a faster
 specone: leaner specs, smaller context, model per agent, combined lenses,
-parallel tasks; measured lean) and `2026-12-05-path-to-1.0.md`.
+parallel tasks; measured lean) and a release-order proposal (decided in D0048).
 
 **v0.3.0 was released (2026-12-05).** Tag `v0.3.0` is merge commit
 `7a068a9` (#9); the release workflow passed, built `dist` (`8288fce`) and
@@ -345,11 +339,7 @@ recommendation was accepted.
    Third-party Actions are pinned to full SHAs. The LLM price table uses
    current official prices. A release workflow runs on `v*` tags (checks,
    `dist`, GitHub Release). Dependabot watches GitHub Actions only.
-4. Stability policy in the README: 0.x may still change. v1.0.0 comes when
-   CI is green on Linux, macOS and Windows, the paid evals meet their pass
-   rates, the mass feature test passes the A/B gate (D0030), the review
-   Action has run on a real PR, one real feature is built on
-   pilot backend, and no high finding is open.
+4. Stability policy in the README: 0.x may still change.
 
 **G. Mass feature test**
 1. Build before the push (no model runs): extend `evals/ab` into a corpus
@@ -380,8 +370,7 @@ recommendation was accepted.
    of scope, time and tokens.
 3. Run after the push (paid): `/specone:spec` (side B) against plain
    prompting (side A), 3 runs each, about 180 runs; `--dry-run` prints the
-   cost first. Results go to `docs/research/ab-results.md` and feed the
-   v1.0.0 gate. This replaces the earlier 100-run A/B plan.
+   cost first. Results go to `docs/research/ab-results.md`. This replaces the earlier 100-run A/B plan.
 
 **H. Final recheck, then push**
 1. After everything above is built, loop at most 3 rounds, stopping when a

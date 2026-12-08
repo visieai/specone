@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "id": "HARDENING",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-07T16:45:38Z",
+    "hash": "a602b58d9ee02090de19002a5df0d65f2d62c837cb92e19e01e6f1527d2377d8",
+    "ac_hashes": {
+      "HARDENING-AC01": "f268ce275bfd1c08168ed79aebe91218cf487014b470866cd9a54fa2983b5abb",
+      "HARDENING-AC02": "fa787a466ec32ffb15897cc616bb0dcc9ff01ac1feb87758889b567caa0e1437",
+      "HARDENING-AC03": "ec9e0e19ea83a236eeb1865d16f3d7e8daba4da2b166565c77552a6fc446c1fd",
+      "HARDENING-AC04": "de6f3f6436db317db283e69fb5b9ce2fea2b12cc75918b32cd48a5f3857056de",
+      "HARDENING-AC05": "84232a414ae62afcb1bc948bf1f435d3862125651e23ab49845c703868b53911"
+    },
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "36408e34896db078e4fefb231410820e39fae968",
+      "dirty": false,
+      "duration_s": 3.879,
+      "started_at": "2026-12-07T16:47:35Z",
+      "output_tail": "~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.env.local' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '4b9ef37687f2d4ed44dbe24d410d86988e47309f', 'base': '0a199c6e997beb5c4476157da5155374ca7111d5', 'base_from': 'option', 'task': None, 'end': '4b9ef37687f2d4ed44dbe24d410d86988e47309f', 'changed_files': ['notes.txt', 'src/a.py'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC01_staged_rename (tests.test_hardening_batch.RenamesAC01Test.test_HARDENING_AC01_staged_rename)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 69, in test_HARDENING_AC01_staged_rename\n    self.check(payload, root)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 33, in check\n    self.assertIn(\".env.local\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.env.local' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '0a199c6e997beb5c4476157da5155374ca7111d5', 'base': '0a199c6e997beb5c4476157da5155374ca7111d5', 'base_from': 'merge_base:main', 'task': None, 'end': '0a199c6e997beb5c4476157da5155374ca7111d5', 'changed_files': ['notes.txt'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.full.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC01_task_scope (tests.test_hardening_batch.RenamesAC01Test.test_HARDENING_AC01_task_scope)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 59, in test_HARDENING_AC01_task_scope\n    self.check(payload, root)\n    ~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 33, in check\n    self.assertIn(\".env.local\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.env.local' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '2aab8e0b492018c44e23041e1810203fada67b47', 'base': '0a199c6e997beb5c4476157da5155374ca7111d5', 'base_from': 'task:1.1', 'task': '1.1', 'end': '2aab8e0b492018c44e23041e1810203fada67b47', 'changed_files': ['notes.txt', 'src/a.py'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.task-1.1.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC03_history_edit_keeps_review (tests.test_hardening_batch.ReviewHashAC03Test.test_HARDENING_AC03_history_edit_keeps_review)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 137, in test_HARDENING_AC03_history_edit_keeps_review\n    self.assertIn(\"ac_sha256\", sarif[\"runs\"][0][\"properties\"][\"last_review\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'ac_sha256' not found in {'commit': '0535b3fb52d10dbe90542dca6eb0d2c17c6c0e6c', 'spec_sha256': '12a82c2cf82e705c8927cfb810fc6c771cd0ebaec772dda243faedff313635f9', 'at': '2026-12-07T16:47:37Z', 'lenses': {'security': '0535b3fb52d10dbe90542dca6eb0d2c17c6c0e6c'}, 'dirty_lenses': []}\n\n----------------------------------------------------------------------\nRan 52 tests in 3.762s\n\nFAILED (failures=7, errors=1)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0be011e355dc90b791cdde7285e175b4922329d3",
+      "dirty": false,
+      "duration_s": 4.472,
+      "started_at": "2026-12-07T16:50:21Z",
+      "output_tail": "....................................................\n----------------------------------------------------------------------\nRan 52 tests in 4.327s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b0fbf2f0b02b9a23018f65969ab7b4646850117e",
+      "dirty": true,
+      "duration_s": 6.251,
+      "started_at": "2026-12-07T16:56:31Z",
+      "output_tail": "FF.F......................................................\n======================================================================\nFAIL: test_HARDENING_AC01_committed_copy (tests.test_hardening_batch.CopiesAC01Test.test_HARDENING_AC01_committed_copy) (args=())\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 98, in test_HARDENING_AC01_committed_copy\n    self.check_copy(payload, root)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 86, in check_copy\n    self.assertIn(\"notes.txt\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'notes.txt' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '883dc5070deb9651d3a0b59ffea1f7e43ed83fb1', 'base': '4ca409adccab0598b69211e1d5e2f3883e57c9f7', 'base_from': 'merge_base:main', 'task': None, 'end': '883dc5070deb9651d3a0b59ffea1f7e43ed83fb1', 'changed_files': ['notes.txt'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC01_committed_copy (tests.test_hardening_batch.CopiesAC01Test.test_HARDENING_AC01_committed_copy) (args=('--full',))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 98, in test_HARDENING_AC01_committed_copy\n    self.check_copy(payload, root)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 86, in check_copy\n    self.assertIn(\"notes.txt\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'notes.txt' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '883dc5070deb9651d3a0b59ffea1f7e43ed83fb1', 'base': '4ca409adccab0598b69211e1d5e2f3883e57c9f7', 'base_from': 'merge_base:main', 'task': None, 'end': '883dc5070deb9651d3a0b59ffea1f7e43ed83fb1', 'changed_files': ['notes.txt'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.full.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC01_staged_copy_and_rename_normal_scope (tests.test_hardening_batch.CopiesAC01Test.test_HARDENING_AC01_staged_copy_and_rename_normal_scope)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 105, in test_HARDENING_AC01_staged_copy_and_rename_normal_scope\n    self.check_copy(payload, root)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 86, in check_copy\n    self.assertIn(\"notes.txt\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'notes.txt' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': 'f5de0e667e335e9a5385861dcce7a467e6f9ef6b', 'base': 'f5de0e667e335e9a5385861dcce7a467e6f9ef6b', 'base_from': 'merge_base:main', 'task': None, 'end': 'f5de0e667e335e9a5385861dcce7a467e6f9ef6b', 'changed_files': ['notes.txt'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n----------------------------------------------------------------------\nRan 57 tests in 6.158s\n\nFAILED (failures=3)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "98aaad9d4ca51bf8abe0ff79166d112a7c6415a8",
+      "dirty": true,
+      "duration_s": 7.333,
+      "started_at": "2026-12-07T16:57:29Z",
+      "output_tail": ".........................................................\n----------------------------------------------------------------------\nRan 57 tests in 7.232s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e7138107ac9967b19b98f8bf9170568eecb0d25a",
+      "dirty": false,
+      "duration_s": 7.351,
+      "started_at": "2026-12-07T16:57:50Z",
+      "output_tail": ".........................................................\n----------------------------------------------------------------------\nRan 57 tests in 7.240s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e372093c13dc2fd61e18fdc0491edb02f843c4e5",
+      "dirty": false,
+      "duration_s": 7.843,
+      "started_at": "2026-12-07T17:01:17Z",
+      "output_tail": "..........................................................\n----------------------------------------------------------------------\nRan 58 tests in 7.731s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7a16bc2a6a215ef16fdcc6adafe5a11e8d649586",
+      "dirty": false,
+      "duration_s": 7.923,
+      "started_at": "2026-12-07T17:10:59Z",
+      "output_tail": "..........................................................\n----------------------------------------------------------------------\nRan 58 tests in 7.778s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e582900b134997804a320f27aefd762cea0cc5c2",
+      "dirty": false,
+      "duration_s": 11.017,
+      "started_at": "2026-12-07T17:14:11Z",
+      "output_tail": ".......E...........FFF............................................\n======================================================================\nERROR: test_HARDENING_AC02_ignored_folder_loader (tests.test_hardening_batch.LoadersAC02Test.test_HARDENING_AC02_ignored_folder_loader)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 194, in test_HARDENING_AC02_ignored_folder_loader\n    self.assertEqual(payload[\"run\"][\"ignored_loaders\"], [\"local/conftest.py\"])\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nKeyError: '***'\n\n======================================================================\nFAIL: test_HARDENING_AC03_wrapped_line_edit_is_stale (tests.test_hardening_batch.ReviewHashMoreAC03Test.test_HARDENING_AC03_wrapped_line_edit_is_stale)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 281, in test_HARDENING_AC03_wrapped_line_edit_is_stale\n    self.assertFalse(self.at_head(root))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_HARDENING_AC01_ignored_secret_copied (tests.test_hardening_batch.UntrackedCopyAC01Test.test_HARDENING_AC01_ignored_secret_copied) (args=())\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 144, in test_HARDENING_AC01_ignored_secret_copied\n    self.assertIn(\"notes.txt\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'notes.txt' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '07e88194a174acf79abd01bcc31ba579b659b052', 'base': 'e2b2c0bcfe5babaa6fb7350c10b83d1efd09ff47', 'base_from': 'merge_base:main', 'task': None, 'end': '07e88194a174acf79abd01bcc31ba579b659b052', 'changed_files': ['.gitignore', 'notes.txt'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n======================================================================\nFAIL: test_HARDENING_AC01_ignored_secret_copied (tests.test_hardening_batch.UntrackedCopyAC01Test.test_HARDENING_AC01_ignored_secret_copied) (args=('--full',))\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 144, in test_HARDENING_AC01_ignored_secret_copied\n    self.assertIn(\"notes.txt\", payload[\"secret_files\"], payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'notes.txt' not found in [] : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '07e88194a174acf79abd01bcc31ba579b659b052', 'base': 'e2b2c0bcfe5babaa6fb7350c10b83d1efd09ff47', 'base_from': 'merge_base:main', 'task': None, 'end': '07e88194a174acf79abd01bcc31ba579b659b052', 'changed_files': ['.gitignore', 'notes.txt'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.full.review.diff', 'spec_changed': True, 'reuse': False, 'last_review': None, 'open_findings': []}\n\n----------------------------------------------------------------------\nRan 65 tests in 10.915s\n\nFAILED (failures=3, errors=1)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c2148bace93288b89d248942a12930f5559c6ed9",
+      "dirty": false,
+      "duration_s": 11.699,
+      "started_at": "2026-12-07T17:15:48Z",
+      "output_tail": ".................................................................\n----------------------------------------------------------------------\nRan 65 tests in 11.541s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "64ef4a841555bd96b8502ed46538e4fdad5baaaf",
+      "dirty": false,
+      "duration_s": 12.129,
+      "started_at": "2026-12-07T17:18:36Z",
+      "output_tail": ".......F........F.................................................\n======================================================================\nFAIL: test_HARDENING_AC02_ignored_folder_loader (tests.test_hardening_batch.LoadersAC02Test.test_HARDENING_AC02_ignored_folder_loader)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 201, in test_HARDENING_AC02_ignored_folder_loader\n    self.assertIn(\"out/conftest.py\", payload[\"run\"][\"ignored_loaders\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'out/conftest.py' not found in ['local/conftest.py']\n\n======================================================================\nFAIL: test_HARDENING_AC03_heading_case_and_fenced_heading (tests.test_hardening_batch.ReviewHashMoreAC03Test.test_HARDENING_AC03_heading_case_and_fenced_heading)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_hardening_batch.py\", line 294, in test_HARDENING_AC03_heading_case_and_fenced_heading\n    self.assertTrue(self.at_head(root))  # a heading case change is not an AC change\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 66 tests in 12.020s\n\nFAILED (failures=2)\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_hardening_batch tests.test_trace",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bf8908555e34922449465d12846143a4cda570f2",
+      "dirty": false,
+      "duration_s": 12.313,
+      "started_at": "2026-12-07T17:20:59Z",
+      "output_tail": "..................................................................\n----------------------------------------------------------------------\nRan 66 tests in 12.191s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df0ea600c4814fca093a0a42bdbb02c05ad5f512",
+      "dirty": false,
+      "duration_s": 298.392,
+      "started_at": "2026-12-07T17:28:25Z",
+      "output_tail": "g up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 65.106s\n\nOK\ncd review && /Users/mamun/coding_agent/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  283     14     36      0    96%   532, 541-543, 558-563, 598-599, 613-614\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     139      5     20      4    94%   197->201, 214, 225, 287-288, 290\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4873    193   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 11,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-07T16:40:55Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-07T16:41:45Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-07T16:45:38Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-07T16:47:34Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-07T16:47:35Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T17:11:07Z",
+      "by": "specone",
+      "note": "tasks done, task review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T17:13:27Z",
+      "by": "specone",
+      "note": "end review fixes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T17:16:14Z",
+      "by": "specone",
+      "note": "end review fixes done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-07T17:17:39Z",
+      "by": "specone",
+      "note": "security re-review fixes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-07T17:21:53Z",
+      "by": "specone",
+      "note": "review fixes done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-07T17:28:25Z",
+      "by": "specone",
+      "note": "reviews clean of blockers and majors",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-07T17:46:07Z",
+      "by": "specone",
+      "note": "verify passed",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "df0ea600c4814fca093a0a42bdbb02c05ad5f512",
+    "at": "2026-12-07T17:28:20Z"
+  },
+  "knowledge": {
+    "at": "2026-12-07T17:46:06Z",
+    "by": "specone",
+    "summary": "Recorded in .specone/knowledge/apps/cli/patterns.md",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
+  }
+}
