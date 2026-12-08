@@ -24,7 +24,7 @@ other AI tools that read skills (compatible), on Linux, macOS and Windows.
   knowledge notes drafted from the real code with sources. Nothing invented.
 - **Done when:** you confirm the stack in one step, and agents stop using
   APIs that do not exist in your versions.
-- **Example:** pilot backend → `backend-api`, Python 3.14 (Dockerfile),
+- **Example:** a FastAPI service → `backend-api`, Python 3.14 (Dockerfile),
   FastAPI 0.165.0 (`requirements.txt`).
 
 ## 2. Add a feature, safely
@@ -50,14 +50,13 @@ other AI tools that read skills (compatible), on Linux, macOS and Windows.
 - **Who:** teams already using Spec Kit or Superpowers (`specone adopt`
   reads only these two).
 - **When:** after the AI says "done".
-- **Do:** `.specone/bin/specone adopt`, then `.specone/bin/specone validate
+- **Do:** `specone adopt`, then `specone validate
   --require-tests <ID>` (or the integration runs it for you:
   `/speckit.specone.verify` after `/speckit.implement`; with Superpowers,
   the plugin's hook adopts each plan as it is written, and untested plan
   tasks show in `/specone:status` and in CI)
-- **Get:** a checked-by-code answer to "is every acceptance criterion really
-  tested, did the tests fail before the code, does the code match the
-  spec, and is anything blocking?"
+- **Get:** a checked-by-code answer to "is every acceptance criterion named
+  by a test, and is anything blocking?"
 - **Done when:** `specone validate --require-tests` passes, or it lists
   exactly which AC is untested or which blocker is open.
 

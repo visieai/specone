@@ -213,6 +213,9 @@ defaults. The CLI reads the first three groups; the skills read the rest.
 | `[quick]` `allow_new_dependencies` | `false` | The agent keeps a change that needs a new package out of the quick lane |
 | `[reviewers]` `spec` | `"self"` | Who approves a spec: `self` or `developer` |
 | `[models]` `light` | `"sonnet"` | Claude Code only: the model for the simple jobs (`inherit` uses your main model) |
+| `specs_dir` | `"specs/features"` | Where spec folders live |
+| `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
+| `[agents]` `max_context_tokens`, `max_tool_calls` | 40000, 60 | The context budget per task and the tool-call limit per agent |
 
 Other keys in the file (`autonomy`, `[reviewers] code`, `[dependencies]`, some
 `[agents]` limits) are not read yet and are marked so in the file.

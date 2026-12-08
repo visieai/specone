@@ -23,6 +23,10 @@ are stale. The render comes from `specone.tools`, so run it with the CLI's
 `CHANGELOG.md` without its heading: the release workflow uses it as the
 GitHub Release notes. A missing or empty section exits 1.
 
+`dist.py check-main --tag vX.Y.Z` exits 0 only when `origin/main` contains
+the tag's commit (RELEASE-GUARD-AC01): the release workflow runs it first,
+so a tag on a commit that never reached `main` publishes nothing.
+
 Exit codes: 0 done, 1 refused or a git step failed, 2 setup error (not a
 git repository, git missing).
 """
@@ -691,18 +695,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "action",
         nargs="?",
-        choices=("build", "skills", "notes"),
+        choices=("build", "skills", "notes", "check-main"),
         default="build",
-        help="build the dist branch (default), write the portable skills, or print release notes",
+        help=(
+            "build the dist branch (default), write the portable skills, print release "
+            "notes, or check that a tag is on origin/main"
+        ),
     )
     parser.add_argument("--check", action="store_true", help="skills: only report stale ones")
     parser.add_argument("--version", default="", help="notes: the version, with or without v")
+    parser.add_argument("--tag", default="", help="check-main: the release tag")
     parser.add_argument("--repo", default=".", help="a folder inside the specone repository")
     args = parser.parse_args(argv)
     if args.action == "skills":
         return skills_main(Path(args.repo), check=args.check)
     if args.action == "notes":
         return notes_main(Path(args.repo), args.version)
+    if args.action == "check-main":
+        return check_main_main(Path(args.repo), args.tag)
     try:
         repo = repo_root(Path(args.repo))
         result, commit, count = build(repo)
@@ -810,6 +820,63 @@ def notes_main(path: Path, version: str) -> int:
         print(f"dist.py notes: {exc}", file=sys.stderr)
         return exc.exit_code
     return 0
+
+
+def check_main_main(path: Path, tag: str) -> int:
+    """Runs `dist.py check-main`: refuses a tag that is not on `origin/main`.
+
+    Args:
+        path: A folder inside the repository.
+        tag: The tag name, for example `v1.2.3`.
+
+    Returns:
+        0 the tag's commit is on `origin/main`, 1 it is not or cannot be
+        resolved, 2 not a git repository or git missing.
+    """
+    try:
+        repo = repo_root(path)
+        if not tag:
+            raise DistError("no --tag given; release only a tag on main")
+        commit = _resolve_commit(repo, f"refs/tags/{tag}", f"tag {tag}", tag)
+        main_commit = _resolve_commit(repo, "refs/remotes/origin/main", "origin/main", tag)
+        try:
+            git(repo, "merge-base", "--is-ancestor", commit, main_commit)
+        except DistError as exc:
+            if exc.exit_code == 2:
+                raise
+            raise DistError(
+                f"tag {tag} ({commit[:12]}) is not on main; tag the merge commit on main"
+            ) from exc
+    except DistError as exc:
+        print(f"dist.py check-main: {exc}", file=sys.stderr)
+        return exc.exit_code
+    print(f"dist.py check-main: tag {tag} ({commit[:12]}) is on main")
+    return 0
+
+
+def _resolve_commit(repo: Path, ref: str, name: str, tag: str) -> str:
+    """Resolves a ref to a commit sha.
+
+    Args:
+        repo: The repository.
+        ref: The full ref name.
+        name: The ref as shown in the error.
+        tag: The tag being checked, named in the error.
+
+    Returns:
+        The commit sha.
+
+    Raises:
+        DistError: When the ref is missing or does not point to a commit.
+    """
+    try:
+        return text(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    except DistError as exc:
+        if exc.exit_code == 2:
+            raise
+        raise DistError(
+            f"{name} does not resolve to a commit, so tag {tag} cannot be checked against main"
+        ) from exc
 
 
 if __name__ == "__main__":

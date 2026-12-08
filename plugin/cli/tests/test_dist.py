@@ -672,10 +672,13 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertEqual(shape["keys"], ["name", "on", "permissions", "concurrency", "jobs"])
         self.assertRegex(text, r"(?m)^  push:\n    tags: \[\"v\*\"\]$")
         self.assertRegex(text, r"(?m)^permissions:\n  contents: read$")
+        # RELEASE-GUARD-AC02: `Tag is on main` first, `make mass` right after `make check`.
         want = [
+            "Tag is on main",
             "Tag matches the version",
             "Install dev tools",
             "make check",
+            "make mass",
             "Release notes from CHANGELOG.md",
             "make dist",
             "Push the dist branch",
@@ -721,7 +724,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
         for job in ("check", "mass", "os-tests"):
             with self.subTest(job=job):
                 self.assertRegex(text, rf"(?m)^  {job}:$")
-        # CLI-WINDOWS ends the D0041 Windows waiver (D0055): the os-tests job runs the test
+        # CLI-WINDOWS ends the D0041 Windows waiver: the os-tests job runs the test
         # suites on macOS and Windows (not a required check until green).
         self.assertIn("os: [macos-latest, windows-latest]", text)
 
@@ -743,6 +746,168 @@ class ReleaseWorkflowTest(unittest.TestCase):
         for entry in by_ecosystem.values():
             self.assertRegex(entry, r"(?m)^      interval: weekly\s*$")
             self.assertRegex(entry, r"(?m)^      default-days: 14\b")
+
+
+def section(text: str, heading: str, end: str) -> str:
+    """Returns the text from one `## ` heading up to another, whitespace folded.
+
+    Args:
+        text: The Markdown file.
+        heading: The first heading line.
+        end: The heading line that ends the part.
+
+    Returns:
+        The part, with runs of whitespace folded to one space.
+    """
+    start = text.index(heading)
+    return " ".join(text[start : text.index(end, start)].split())
+
+
+class ReleaseGuardTest(DistTestCase):
+    """RELEASE-GUARD-AC01..AC03: release only a tag on `main`, after the full checks."""
+
+    def guard_repo(self, *, origin_main: bool = True) -> tuple[Path, list[str]]:
+        """Builds a repo with two `main` commits and, optionally, `origin/main`.
+
+        `origin/main` is set with `git update-ref`, so no remote is needed and
+        the test runs the same on Linux, macOS and Windows.
+
+        Args:
+            origin_main: Whether to create `refs/remotes/origin/main` at the tip.
+
+        Returns:
+            The repository and its commit shas, oldest first.
+        """
+        repo = self.tmp() / "repo"
+        repo.mkdir()
+        git(repo, "init", "-q")
+        shas: list[str] = []
+        for n in ("one", "two"):
+            (repo / "a.txt").write_text(f"{n}\n", encoding="utf-8")
+            shas.append(commit_all(repo, n))
+        if origin_main:
+            git(repo, "update-ref", "refs/remotes/origin/main", shas[-1])
+        return repo, shas
+
+    def check_main(self, repo: Path, tag: str) -> tuple[int, str]:
+        """Runs `dist.py check-main --tag <tag> --repo <repo>` in-process.
+
+        Args:
+            repo: The repository.
+            tag: The tag name.
+
+        Returns:
+            The exit code and stdout + stderr.
+        """
+        try:
+            return run_dist_args("check-main", "--tag", tag, "--repo", str(repo))
+        except SystemExit as exc:  # argparse rejects an unknown action or option
+            self.fail(f"dist.py has no check-main action with --tag (exit {exc.code})")
+
+    def test_RELEASE_GUARD_AC01_tag_on_main_tip_passes(self) -> None:
+        # RELEASE-GUARD-AC01: a tag on the origin/main tip exits 0.
+        repo, shas = self.guard_repo()
+        git(repo, "tag", "v1.0.0", shas[-1])
+        code, out = self.check_main(repo, "v1.0.0")
+        self.assertEqual(code, 0, out)
+
+    def test_RELEASE_GUARD_AC01_tag_on_older_main_commit_passes(self) -> None:
+        # RELEASE-GUARD-AC01: lightweight and annotated tags on an older main commit exit 0.
+        repo, shas = self.guard_repo()
+        git(repo, "tag", "v0.9.0", shas[0])
+        git(repo, "tag", "-a", "-m", "release", "v0.9.1", shas[0])
+        for tag in ("v0.9.0", "v0.9.1"):
+            with self.subTest(tag=tag):
+                code, out = self.check_main(repo, tag)
+                self.assertEqual(code, 0, out)
+
+    def test_RELEASE_GUARD_AC01_tag_not_on_main_fails_and_names_tag_and_main(self) -> None:
+        # RELEASE-GUARD-AC01: a tag on a commit origin/main does not contain exits 1
+        # and the error names the tag and `main`.
+        repo, shas = self.guard_repo()
+        side = git(repo, "commit-tree", f"{shas[-1]}^{{tree}}", "-p", shas[-1], "-m", "side")
+        git(repo, "tag", "v2.0.0", side)
+        git(repo, "tag", "-a", "-m", "release", "v2.0.1", side)
+        for tag in ("v2.0.0", "v2.0.1"):
+            with self.subTest(tag=tag):
+                code, out = self.check_main(repo, tag)
+                self.assertEqual(code, 1, out)
+                self.assertIn(tag, out)
+                self.assertIn("main", out)
+
+    def test_RELEASE_GUARD_AC01_missing_origin_main_fails(self) -> None:
+        # RELEASE-GUARD-AC01: fail closed when origin/main cannot be resolved, even
+        # though the tag is on the local `main` branch.
+        repo, shas = self.guard_repo(origin_main=False)
+        git(repo, "tag", "v1.0.0", shas[-1])
+        code, out = self.check_main(repo, "v1.0.0")
+        self.assertEqual(code, 1, out)
+        self.assertIn("v1.0.0", out)
+        self.assertIn("main", out)
+
+    def test_RELEASE_GUARD_AC01_missing_or_empty_tag_fails(self) -> None:
+        # RELEASE-GUARD-AC01: a tag that does not exist (only a branch of that name)
+        # or an empty --tag exits 1 and names `main`.
+        repo, shas = self.guard_repo()
+        git(repo, "branch", "v3.0.0", shas[-1])
+        code, out = self.check_main(repo, "v3.0.0")
+        self.assertEqual(code, 1, out)
+        self.assertIn("v3.0.0", out)
+        self.assertIn("main", out)
+        code, out = self.check_main(repo, "")
+        self.assertEqual(code, 1, out)
+        self.assertIn("main", out)
+
+    def test_RELEASE_GUARD_AC01_tag_on_a_tree_fails(self) -> None:
+        # RELEASE-GUARD-AC01: a tag that does not resolve to a commit exits 1.
+        repo, shas = self.guard_repo()
+        git(repo, "tag", "vtree", f"{shas[-1]}^{{tree}}")
+        code, out = self.check_main(repo, "vtree")
+        self.assertEqual(code, 1, out)
+        self.assertIn("vtree", out)
+        self.assertIn("main", out)
+
+    def test_RELEASE_GUARD_AC02_workflow_checks_main_first_and_runs_make_mass(self) -> None:
+        # RELEASE-GUARD-AC02: `Tag is on main` right after checkout and setup-python,
+        # before the version check and every build, push and release step; `make mass`
+        # after `make check` and before `make dist`, the dist push and the Release.
+        text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        steps = yaml_shape(text)["steps"]
+        self.assertIn("Tag is on main", steps)
+        self.assertEqual(steps[0], "Tag is on main")
+        self.assertIn('scripts/dist.py check-main --tag "$TAG"', text)
+        guard = text.index("scripts/dist.py check-main")
+        self.assertLess(text.index("actions/checkout@"), guard)
+        self.assertLess(text.index("actions/setup-python@"), guard)
+        self.assertLess(guard, text.index("actions/setup-node@"))
+        self.assertLess(steps.index("Tag is on main"), steps.index("Tag matches the version"))
+        self.assertIn("make mass", steps)
+        self.assertIn("make mass PY=python", text)
+        self.assertEqual(steps.index("make mass"), steps.index("make check") + 1)
+        for later in ("make dist", "Push the dist branch", "Create the GitHub Release"):
+            with self.subTest(step=later):
+                self.assertLess(steps.index("make mass"), steps.index(later))
+        self.assertLess(text.index("make check BIN="), text.index("make mass PY=python"))
+        self.assertLess(text.index("make mass PY=python"), text.index("make dist PY=python"))
+        self.assertIn("fetch-depth: 0", text)
+
+    def test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main(self) -> None:
+        # RELEASE-GUARD-AC03: the release rules (from "How changes are made" through the
+        # release bullets) say to tag the merge commit on main, that the workflow refuses
+        # other tags, and that the owner can add a `v*` tag rule and `dist` protection.
+        text = (REPO / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        rules = section(text, "## How changes are made", "## Security")
+        checks = {
+            "tag the merge commit on main": r"(?i)merge commit on `?main`?",
+            "workflow refuses a tag not on main": r"(?i)refuses[^.]*tag[^.]*not on `?main`?",
+            "v* tag rule": r"(?i)tag rule[^.]*`v\*`|`v\*`[^.]*tag rule",
+            "dist branch protection": (
+                r"(?i)branch protection[^.]*`dist`|`dist`[^.]*branch protection"
+            ),
+        }
+        for what, pattern in checks.items():
+            with self.subTest(rule=what):
+                self.assertIsNotNone(re.search(pattern, rules), f"CONTRIBUTING.md: {what}")
 
 
 if __name__ == "__main__":

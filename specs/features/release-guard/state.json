@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "id": "RELEASE-GUARD",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-08T01:39:50Z",
+    "hash": "ca1ca1e1be76748137cd92abd2076d971dd4f2ed9689814ab5f5b1d147691a37",
+    "ac_hashes": {
+      "RELEASE-GUARD-AC01": "7a7618e14fd3c772d581061c083bdb68b8ec06a01b7da8dd7bae7aa76da72a18",
+      "RELEASE-GUARD-AC02": "b49a344e545ee9ba7d2e6e42cd0ba162fabcdb72f27e9be430d854edfcd3d967",
+      "RELEASE-GUARD-AC03": "23bcfa9b4f482703743571a5c35cc196ec3e5217979396a4f624833610f16707"
+    },
+    "test_hash": "844753abe89649b35cfaad901410eb57d2edd3fc86e35cb8fe9885b27296f50e",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "a4ba80e0f5114be4dc1a6fefc42aafdc2a7776c2b98d8a78dd09e29242df5fb7"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make check",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f1bbc85790d9562befd3e59581a744a1eb44e86",
+      "dirty": false,
+      "duration_s": 0.039,
+      "started_at": "2026-12-08T01:33:23Z",
+      "output_tail": "make: *** No rule to make target `check'.  Stop.\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "69deacd75ac93e971b7be982552eb859b98c230c",
+      "dirty": false,
+      "duration_s": 273.47,
+      "started_at": "2026-12-08T01:39:57Z",
+      "output_tail": "-------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_dist.py\", line 897, in test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main\n    self.assertIsNotNone(re.search(pattern, rules), f\"CONTRIBUTING.md: {what}\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : CONTRIBUTING.md: tag the merge commit on main\n\n======================================================================\nFAIL: test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main (tests.test_dist.ReleaseGuardTest.test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main) (rule='workflow refuses a tag not on main')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_dist.py\", line 897, in test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main\n    self.assertIsNotNone(re.search(pattern, rules), f\"CONTRIBUTING.md: {what}\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : CONTRIBUTING.md: workflow refuses a tag not on main\n\n======================================================================\nFAIL: test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main (tests.test_dist.ReleaseGuardTest.test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main) (rule='v* tag rule')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_dist.py\", line 897, in test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main\n    self.assertIsNotNone(re.search(pattern, rules), f\"CONTRIBUTING.md: {what}\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : CONTRIBUTING.md: v* tag rule\n\n======================================================================\nFAIL: test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main (tests.test_dist.ReleaseGuardTest.test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main) (rule='dist branch protection')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_dist.py\", line 897, in test_RELEASE_GUARD_AC03_release_rules_say_to_tag_main\n    self.assertIsNotNone(re.search(pattern, rules), f\"CONTRIBUTING.md: {what}\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : CONTRIBUTING.md: dist branch protection\n\n======================================================================\nFAIL: test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps (tests.test_dist.ReleaseWorkflowTest.test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_dist.py\", line 687, in test_INSTALL_ANY_TOOL_AC04_release_workflow_parses_and_names_its_steps\n    self.assertEqual(shape[\"steps\"], want)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['Tag matches the version', 'Install dev tools'[111 chars]ase'] != ['Tag is on main', 'Tag matches the version', '[142 chars]ase']\n\nFirst differing element 0:\n'Tag matches the version'\n'Tag is on main'\n\nSecond list contains 2 additional elements.\nFirst extra element 7:\n'Push the dist branch'\n\n+ ['Tag is on main',\n- ['Tag matches the version',\n? ^\n\n+  'Tag matches the version',\n? ^\n\n   'Install dev tools',\n   'make check',\n+  'make mass',\n   'Release notes from CHANGELOG.md',\n   'make dist',\n   'Push the dist branch',\n   'Create the GitHub Release']\n\n----------------------------------------------------------------------\nRan 1602 tests in 273.258s\n\nFAILED (failures=14, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "40610e0166894ca2583c2fa1c74579998ba9aa10",
+      "dirty": false,
+      "duration_s": 320.271,
+      "started_at": "2026-12-08T01:50:07Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py:1029: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  del self._target, self._args, self._kwargs\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n----------------------------------------------------------------------\nRan 1602 tests in 248.831s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\nspecone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: \"Error - Redirection to url 'file:///etc/passwd' is not allowed\">\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <_Response at 4391169616 whose fp = <tests.support.fork_case.CountingBytes object at 0x1073718a0>>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 70.850s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0dbbc71810dc952a98509c1c4e4f3e28105afac2",
+      "dirty": false,
+      "duration_s": 316.884,
+      "started_at": "2026-12-08T01:57:03Z",
+      "output_tail": "g up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 68.503s\n\nOK\ncd review && /Users/mamun/coding_agent/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  283     14     36      0    96%   532, 541-543, 558-563, 598-599, 613-614\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     139      5     20      4    94%   197->201, 214, 225, 287-288, 290\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4873    193   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0dbbc71810dc952a98509c1c4e4f3e28105afac2",
+      "dirty": false,
+      "duration_s": 336.013,
+      "started_at": "2026-12-08T01:57:03Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py:1029: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  del self._target, self._args, self._kwargs\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n----------------------------------------------------------------------\nRan 1602 tests in 268.194s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\nspecone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 302: \"Error - Redirection to url 'file:///etc/passwd' is not allowed\">\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <_Response at 4396840016 whose fp = <tests.support.fork_case.CountingBytes object at 0x1078316c0>>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 307: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 308: 'Error'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>\n  _warnings.warn(self.warn_message, ResourceWarning)\n----------------------------------------------------------------------\nRan 981 tests in 67.339s\n\nOK\n",
+      "move_index": 11,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-08T01:14:37Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-08T01:15:06Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-08T01:23:53Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-08T01:25:35Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-08T01:25:47Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-08T01:33:36Z",
+      "by": "specone",
+      "note": "reopened: the test field `make check` runs from plugin/cli, which has no Makefile; change it to `make -C ../.. test`",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-08T01:39:50Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-08T01:39:57Z",
+      "by": "specone",
+      "note": "plan written (unchanged after the reopen)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-08T01:39:57Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-08T01:55:35Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-08T01:56:53Z",
+      "by": "specone",
+      "note": "reviewed: 0 blockers, 0 majors, 2 nits",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T02:03:31Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "RELEASE-GUARD-AC01": "7a7618e14fd3c772d581061c083bdb68b8ec06a01b7da8dd7bae7aa76da72a18",
+    "RELEASE-GUARD-AC02": "b49a344e545ee9ba7d2e6e42cd0ba162fabcdb72f27e9be430d854edfcd3d967",
+    "RELEASE-GUARD-AC03": "982fc6b44c5b2dc7bdee3a58ced2b3c5b43e547c2fd4273caa97e0e96c3049a3"
+  },
+  "last_review": {
+    "commit": "252a8f377441dd48f2ce62c15e3e951ee8397164",
+    "at": "2026-12-08T01:56:48Z"
+  },
+  "knowledge": {
+    "at": "2026-12-08T02:03:19Z",
+    "by": "specone",
+    "summary": "patterns.md: release workflow checks the tag is on main first (scripts/dist.py check-main) and runs make mass before publishing",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
+  }
+}
