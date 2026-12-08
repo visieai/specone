@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LANE-KEEPS-PROOF",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -147,10 +147,19 @@
       "note": "fix: the lane-switch marker must be a move to approved (only specone lane makes it); also from verifying",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-08T17:39:58Z",
+      "by": "specone",
+      "note": "green after the review fix",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "08c1afe85988069ec7c0baa75aa3bef0ce63e460",
-    "at": "2026-12-08T17:28:28Z"
+    "commit": "0e7395d4777ff62adc954816b86ace68a1670300",
+    "at": "2026-12-08T17:40:23Z"
   }
 }
