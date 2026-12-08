@@ -1,6 +1,6 @@
 # specone: Project Brief
 
-Version 0.4 · 2026-12-02 · Source of truth for what specone is.
+Updated 2026-12-08 (specone v0.15.0) · Source of truth for what specone is.
 Decisions referenced as (D0001) are in `docs/decisions/`.
 
 ## 1. What specone is
@@ -216,8 +216,8 @@ names the ACs it serves (D0016). Gates (Phase 2, except where noted):
 1. **Version gate** (basic check in Phase 1): the plan must fit the exact
    versions in `stack.md`. No deprecated or nonexistent APIs. When unsure,
    the agent reads the documentation for that exact version.
-2. **Dependency gate:** every new package goes through `specone deps check`
-   and needs user approval.
+2. **Dependency gate:** every new package needs user approval (an
+   automatic `specone deps check` is planned, Phase 2).
 3. **Conflict gate:** `specone conflicts` plus agent checks. Every conflict is
    explained, with options and a recommendation. Never resolved silently.
 

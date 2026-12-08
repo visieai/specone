@@ -18,16 +18,21 @@ product owner.
 
 ## Phase 1: MVP (one idea to verified code, single app, sequential)
 
-**Status (2026-12-07):** Steps 1.1 to 1.8 are done. Released: v0.1.0 (the
-paid eval re-run was skipped, D0043); v0.2.0 (per-spec files in the spec
-folder, D0045); v0.3.0 (agents follow conventions.md; spec-reviewer rename,
-D0046); v0.4.0 (secret files enforced in Claude Code; portable command
-names); v0.5.0 (faster specone, D0047); v0.6.0 (`po_review` renamed
-`spec_review`; contract and troubleshooting pages, D0048); v0.7.0 (security
-and standards review fixes); v0.8.0 (feat/ and fix/ branches; smaller spec
-skill; contract tests); v0.9.0 (ticket reference; one `check` command,
-D0050); v0.10.0 (proof integrity part 1, D0051; the first stable release,
-D0053 and D0054; Windows and macOS CI); v0.11.0 (proof integrity part 2: test commands and config covered, D0051); v0.12.0 (part 3: an empty review cannot close findings, D0051); v0.13.0 (part 4: `--no-behavior-change` replaces `--force` in fix steps, D0051); v0.14.0 (part 5: only the owner approves, waives, accepts or forces; a secret-safe verify diff; only this build's tasks need task reviews; D0051 done); v0.15.0 (hardening: the last review findings closed, a renamed secret stays out of review diffs; frontend-ready: a missing UI test runner found early, UI ACs as checkable behaviour, clear JS load errors). Stable releases are in D0053, and D0054 makes every documented part stable. The table keeps each step as it was
+**Status (2026-12-08):** Steps 1.1 to 1.8 are done. Releases:
+
+- v0.1.0: the first release (the paid eval re-run was skipped, D0043).
+- v0.2.0 to v0.9.0: per-spec files (D0045), agents follow conventions.md
+  (D0046), secret files enforced in Claude Code, a faster specone (D0047),
+  `spec_review` (D0048), security fixes, feat/ and fix/ branches, the ticket
+  reference and one `check` command (D0050).
+- v0.10.0: the first stable release (D0053; every documented part stable,
+  D0054) with Windows and macOS CI.
+- v0.10.0 to v0.14.0: proof integrity (D0051).
+- v0.15.0: hardening and support for frontend apps.
+
+The details of each release are in [CHANGELOG.md](../CHANGELOG.md).
+
+The table keeps each step as it was
 planned: commands it names that were later removed or renamed
 (`/specone:validate`, `/specone:build`, `/specone:secure`) are history;
 the current user commands are in
@@ -109,8 +114,7 @@ Common knowledge workflow (approved updates written to the project's own `.speco
 resume on approval; all autonomy levels; metrics and
 `/specone:status --metrics`; monorepo multi-app support; `specone revert <id> [--task n]` using commit trailers (D0016); docs and a
 10-minute tutorial. `specone mcp` (MCP over stdio, stdlib only, D0015) and
-a "proven" badge with a per-PR report are planned earlier, for v0.2 (owner
-plan 2026-12-02, E.4).
+a "proven" badge with a per-PR report (owner plan 2026-12-02, E.4).
 
 **Exit:** ready for pilot teams.
 
