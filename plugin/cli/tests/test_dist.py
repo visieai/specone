@@ -728,11 +728,24 @@ class ReleaseWorkflowTest(unittest.TestCase):
         # suites on macOS and Windows (not a required check until green).
         self.assertIn("os: [macos-latest, windows-latest]", text)
 
-    def test_INSTALL_ANY_TOOL_AC04_dependabot_watches_github_actions_only(self) -> None:
+    def test_DEPENDABOT_PIP_AC01_dependabot_watches_actions_and_pip_dev_tools(self) -> None:
+        # DEPENDABOT-PIP-AC01: a pip entry for the root (requirements-dev.txt), weekly with a
+        # 14-day cooldown, next to the unchanged github-actions entry for / and /review.
         text = (REPO / ".github" / "dependabot.yml").read_text(encoding="utf-8")
         yaml_shape(text)
-        self.assertEqual(re.findall(r"package-ecosystem:\s*(\S+)", text), ["github-actions"])
-        self.assertIn('directories: ["/", "/review"]', text)
+        self.assertTrue((REPO / "requirements-dev.txt").is_file())
+        entries = re.split(r"(?m)^  - ", text)[1:]
+        by_ecosystem = {
+            re.match(r"package-ecosystem:\s*(\S+)", entry).group(1): entry  # type: ignore[union-attr]
+            for entry in entries
+        }
+        self.assertEqual(sorted(by_ecosystem), ["github-actions", "pip"])
+        self.assertIn('directories: ["/", "/review"]', by_ecosystem["github-actions"])
+        pip = by_ecosystem["pip"]
+        self.assertRegex(pip, r'(?m)^    directory: "/"\s*$')
+        for entry in by_ecosystem.values():
+            self.assertRegex(entry, r"(?m)^      interval: weekly\s*$")
+            self.assertRegex(entry, r"(?m)^      default-days: 14\b")
 
 
 def section(text: str, heading: str, end: str) -> str:

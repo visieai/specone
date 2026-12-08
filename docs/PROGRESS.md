@@ -16,14 +16,24 @@ checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
 - **v0.15.0 released (2026-12-08)** from merge commit `4abc152` (PR #48; HARDENING, FRONTEND-READY). A first tag on the unmerged branch was
-  pulled back before anything was published; that is item 1 below.
-- **Next, in order (owner, 2026-12-08):** (1) RELEASE-GUARD (project review C4, in progress, full lane):
-  the release workflow refuses a tag not on `main` and runs `make mass` first; the owner adds a `v*` tag rule and
-  protects `dist` (repo settings). (2) Owner decision on the ticket markup guard
-  (`docs/proposals/2026-12-06-ticket-markup-guard.md`, SKILL-TICKET F3). (3) The owner sets the repo variable
-  `SPECONE_REVIEW_SMOKE` so the review Action runs on a real pull request (C3). Then: record the Codex and Copilot
-  "verified" evidence (owner's results), A12 (CLI-TRACE-AC01 wording; A13-A15 were done by HARDENING), and the
-  lean-flow items (D0050), in the owner's order.
+  pulled back before anything was published; RELEASE-GUARD now refuses such a tag.
+- **Batch for v0.15.1 (owner, 2026-12-08):** RELEASE-GUARD done and merged
+  (PR #50: the release workflow refuses a tag not on `main`, runs `make mass`
+  first); the docs consistency pass and the 1.0 cleanup merged (PR #49);
+  DEPENDABOT-PIP done (PR #51: Dependabot also watches `requirements-dev.txt`);
+  the ticket markup guard (SKILL-TICKET reopened, AC02 re-approved: a value
+  with `<`, `>` or `-->` is left out) in progress on `feat/skill-ticket`.
+  Release v0.15.1 once all of them are merged: tag the merge commit on `main`.
+- **Waiting on the owner:** repo settings (a tag rule for `v*` tags, branch
+  protection for `dist`, the variable `SPECONE_REVIEW_SMOKE` so the review
+  Action runs on a real pull request, C3); the Codex and Copilot "verified"
+  evidence.
+- **Proposals for the next checkpoint:** a moving `v0` tag for the review
+  Action (`2026-12-08-moving-major-tag.md`); native plugin packages for other
+  AI tools (`2026-12-08-native-plugins.md`: test the existing plugin in
+  Copilot and Codex first); a release smoke set of about 5 scenarios (C1);
+  CodeQL and signed release provenance; plus the older ones listed below.
+  Then A12 (CLI-TRACE-AC01 wording) and the lean-flow items (D0050).
   Releases are 0.x stable releases (D0053, D0054).
 - Eval setup: the known gap is fixed: done/review scenarios remove the unavailable fixture
   lint and typecheck commands. The verify scenarios retain their working lint

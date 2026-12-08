@@ -143,7 +143,7 @@
     }
   ],
   "summary": {
-    "recorded_at": "2026-12-06T10:04:55Z",
+    "recorded_at": "2026-12-08T05:02:00Z",
     "questions": 3,
     "spec_findings": 6,
     "tokens": 332108,
@@ -160,15 +160,17 @@
         "security": 1
       }
     },
-    "rework_loops": 1,
+    "rework_loops": 2,
     "forced_moves": 0,
     "seconds_per_state": {
-      "draft": 12778.0,
-      "spec_review": 1501.0,
-      "approved": 64.0,
+      "draft": 12782.0,
+      "spec_review": 1549.0,
+      "approved": 83.0,
       "planned": 32.0,
-      "implementing": 1171.0,
-      "reviewing": 4838.0
+      "implementing": 1808.0,
+      "reviewing": 4838.0,
+      "verifying": 681.0,
+      "done": 153517.0
     },
     "acs": 2,
     "tested_acs": 2,

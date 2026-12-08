@@ -873,6 +873,23 @@ class TicketAC02Test(unittest.TestCase):
             "portable copy does not omit non-scalar values",
         )
 
+    def test_SKILL_TICKET_AC02_markup_value_omitted_and_user_told(self) -> None:
+        # SKILL-TICKET-AC02: a value with `<`, `>` or `-->` (markup that could hide
+        # parts of the PR text, finding F3) is left out and the user is told why,
+        # in step 2 and in the portable copy.
+        note = ticket_rule("**Change note.**", "**Knowledge (required).**")
+        self.assertTrue(note, "change-note step names no ticket rule")
+        copy = normalize(read(PORTABLE / "SKILL.md"))
+        for name, text in (("step 2", note), ("portable copy", copy)):
+            with self.subTest(copy=name):
+                for needle in ("`<`", "`>`", "`-->`"):
+                    self.assertIn(needle, text, f"{name} does not name {needle}")
+                self.assertRegex(
+                    text.lower(),
+                    r"`-->`[^.]*(omit|leave[^.]*out)[^.]*tell the user",
+                    f"{name} does not omit a markup value and tell the user",
+                )
+
     def test_SKILL_TICKET_AC02_template_has_no_ticket_line(self) -> None:
         # SKILL-TICKET-AC02: the change-note template (and its portable copy)
         # never carries a `Ticket:` line or placeholder, so a spec without a
