@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-TICKET",
-  "state": "verifying",
+  "state": "done",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -319,6 +319,15 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T05:02:24Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -326,12 +335,12 @@
     "at": "2026-12-08T04:55:56Z"
   },
   "knowledge": {
-    "at": "2026-12-06T10:04:09Z",
+    "at": "2026-12-08T05:02:00Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "No app knowledge: the change is skill text only and adds no reusable pattern; app plugin has no knowledge folder. One common lesson was proposed for the owner (not written).",
-    "move_index": 9
+    "reason": "One sentence added to the done skill's ticket rule; no new code pattern, helper or domain fact.",
+    "move_index": 16
   },
   "previous_ac_hashes": {
     "SKILL-TICKET-AC01": "b525a6ecdbfb1d72fb645c91fb188c5438c587b2276725ed3e43903ca4e8ddb6",

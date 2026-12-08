@@ -8,7 +8,7 @@ code: [plugin/skills/done/, plugin/templates/change-note.md, plugin/cli/src/spec
 tests: [plugin/cli/tests/test_skill_done.py, evals/done/]
 test: make test
 depends_on: [SKILL-DONE]
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-08
 ---
 
 # Optional ticket reference in change note and PR text
@@ -105,3 +105,4 @@ implementation and the work request without guessing or manually copying it.
 - 2026-12-08: Reopened (owner approved the ticket markup guard,
   `docs/proposals/2026-12-06-ticket-markup-guard.md`): AC02 also leaves out a
   value with `<`, `>` or `-->`.
+- 2026-12-08: Done (quick lane); change note changes/2026-12-08-skill-ticket.md.
