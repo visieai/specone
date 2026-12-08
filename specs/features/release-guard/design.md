@@ -40,7 +40,7 @@ None.
 ### Phase 1: release script check (AC01)
 
 - [x] 1.1 Write failing tests for RELEASE-GUARD-AC01 in `ReleaseGuardTest` (test_dist.py). Each test builds a temp repo (`git init`, `commit_all`), sets `refs/remotes/origin/main` with `git update-ref`, so there is no remote and it works on Windows and macOS. Cases: a tag on the main tip gives 0; a lightweight tag and an annotated tag on an older main commit give 0; a tag on a side commit not on main gives 1 and the output names the tag and `main`; a missing origin/main, a missing tag, an empty `--tag` and a tag pointing to a tree each give 1. Run through `run_dist_args("check-main", "--tag", t, "--repo", repo)` (covers: RELEASE-GUARD-AC01; reuse: run_dist_args (plugin/cli/tests/test_dist.py:400), DistTestCase.tmp (plugin/cli/tests/test_dist.py:128), commit_all (plugin/cli/tests/git_support.py:142))
-- [ ] 1.2 Add the `check-main` action, `--tag` and `check_main_main` to scripts/dist.py (covers: RELEASE-GUARD-AC01; reuse: git/text (scripts/dist.py:148, scripts/dist.py:186), repo_root (scripts/dist.py:199), notes_main pattern (scripts/dist.py:792), argparse in main (scripts/dist.py:681))
+- [x] 1.2 Add the `check-main` action, `--tag` and `check_main_main` to scripts/dist.py (covers: RELEASE-GUARD-AC01; reuse: git/text (scripts/dist.py:148, scripts/dist.py:186), repo_root (scripts/dist.py:199), notes_main pattern (scripts/dist.py:792), argparse in main (scripts/dist.py:681))
 
 ### Phase 2: workflow (AC02)
 
