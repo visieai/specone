@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SPEC-REVIEW-GUARD",
-  "state": "approved",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -157,6 +157,15 @@
       "at": "2026-12-08T14:16:43Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-08T14:16:51Z",
+      "by": "specone",
+      "note": "start (after the second re-approval)",
       "rework": false,
       "forced": false
     }

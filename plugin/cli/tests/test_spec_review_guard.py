@@ -114,6 +114,18 @@ class SpecReviewGuardAC01Test(unittest.TestCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(self.state_of(root), "spec_review")
 
+    def test_SPEC_REVIEW_GUARD_AC01_reopen_from_reviewing_with_untested_acs(self) -> None:
+        # SPEC-REVIEW-GUARD-AC01: judged as in spec_review, `untested_ac` (an error
+        # only because `reviewing` requires tests) does not block reopening.
+        root = self.project(spec_md(SPEC, acs=1))
+        write_state(root, SPEC, state="reviewing")
+        _vcode, report = json_out(["validate", SPEC, "--root", str(root)])
+        errors = {i["code"] for i in report["issues"] if i["severity"] == "error"}
+        self.assertIn("untested_ac", errors, report)
+        code, payload = self.move(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(self.state_of(root), "spec_review")
+
 
 if __name__ == "__main__":
     unittest.main()
