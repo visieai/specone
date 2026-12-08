@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "APPROVE-BY-DEFAULT",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: changes CLI-APPROVE-AC01 (missing --by exits 2) without saying so",
+      "step": null,
+      "at": "2026-12-08T19:10:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: explicit blank --by not covered",
+      "step": null,
+      "at": "2026-12-08T19:10:44Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: git missing, not a repo, or failing git config; refusal 'as today' is vague",
+      "step": null,
+      "at": "2026-12-08T19:10:44Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: 'skills and docs show the short form' is untestable; files and hint strings not listed; other --by commands not excluded",
+      "step": null,
+      "at": "2026-12-08T19:10:44Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 Then bundles three behaviours; 'exactly as with --by' does not name the fields",
+      "step": null,
+      "at": "2026-12-08T19:10:44Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: no glossary for HUMAN-ONLY and spec_review",
+      "step": null,
+      "at": "2026-12-08T19:10:44Z"
+    }
+  ],
+  "summary": null
+}
