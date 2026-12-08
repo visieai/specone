@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEPENDABOT-PIP",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -99,6 +99,19 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-08T04:00:48Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "2cd89f3d57d49aa67e0d3227e86d441d5a1510b6",
+    "at": "2026-12-08T04:31:03Z"
+  }
 }
