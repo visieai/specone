@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "FILL-KEEPS-APPROVAL",
-  "state": "implementing",
-  "lane": "quick",
+  "state": "planned",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-08T14:38:11Z",
@@ -82,6 +82,24 @@
       "at": "2026-12-08T14:38:16Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "approved",
+      "at": "2026-12-08T14:44:28Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-08T14:44:29Z",
+      "by": "specone",
+      "note": "plan written (quick lane outgrown: 5 files)",
       "rework": false,
       "forced": false
     }
