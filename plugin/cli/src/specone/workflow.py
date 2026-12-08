@@ -25,7 +25,7 @@ from typing import IO, Any, cast
 
 from specone import secrets
 from specone.approve import ac_hash
-from specone.branch import spec_branches
+from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
 from specone.secrets import read_text_bounded
@@ -299,7 +299,8 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
 
     A task commit has a Conventional Commits subject with the scope `(<ID>)`
     and a `Task: <n>` trailer (docs/spec-format.md). Without `since`, only
-    commits since the merge base with `main` or `master` count, so an earlier
+    commits since the branch's start (`branch_start`: the recorded
+    `branch_base`, else the merge base with `main` or `master`) count, so an earlier
     build of the same spec never marks a task of this one done. With `since`
     (TASK-REVIEW-SINCE), every commit reachable from HEAD whose own committer
     date is at or after it counts; a `since` that is not a past time
@@ -320,11 +321,8 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
         return set()
     if since is not None:  # the build's start bounds the commits, on any branch
         return _task_trailers(project, spec, ["HEAD"], _since_seconds(since))
-    base = None
-    for name in ("main", "master"):
-        base = git(project.root, "merge-base", "HEAD", f"refs/heads/{name}")
-        if base:
-            break
+    start = branch_start(project, str(spec.id), "HEAD")  # BRANCH-BASE-AC02, AC03
+    base = start[0] if start else None
     if base == head:
         return set()
     rev = f"{base}..HEAD" if base else "HEAD"
@@ -1352,7 +1350,7 @@ def _set_lane(state: dict[str, Any], lane: str, by: str) -> None:
 
 
 def branch_files(project: Project, spec: Spec) -> list[str] | None:
-    """Lists the files changed on the branch since its merge base with main (AC08).
+    """Lists the files changed on the branch since its start (AC08, BRANCH-BASE-AC02).
 
     Committed, staged, unstaged and untracked changes count; `.specone/**` and
     the spec's own folder do not.
@@ -1362,7 +1360,7 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
         spec: The spec.
 
     Returns:
-        The root-relative paths, or None outside git or with no merge base.
+        The root-relative paths, or None outside git or with no start.
     """
     from specone.context import changed_files  # context imports this module
 
@@ -1378,14 +1376,10 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
             ),
             None,
         )
-    tip = other or "HEAD"
-    base = None
-    for name in ("main", "master"):
-        base = git(project.root, "merge-base", tip, f"refs/heads/{name}")
-        if base:
-            break
-    if not base:
+    start = branch_start(project, str(spec.id), other or "HEAD")  # BRANCH-BASE-AC02, AC03
+    if start is None:
         return None
+    base = start[0]
     if other is None:
         return outside_spec_folder(spec, changed_files(project, base))
     out = secrets.git(project.root, "diff", "--name-only", "-z", "--relative", base, other)
