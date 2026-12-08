@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
   "id": "RELEASE-GUARD",
-  "state": "implementing",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-08T01:23:53Z",
-    "hash": "4f003036e307cf08aefedb27a32bca547b0b295e7dbf797a695649b36f97b18c",
+    "at": "2026-12-08T01:39:50Z",
+    "hash": "ca1ca1e1be76748137cd92abd2076d971dd4f2ed9689814ab5f5b1d147691a37",
     "ac_hashes": {
       "RELEASE-GUARD-AC01": "7a7618e14fd3c772d581061c083bdb68b8ec06a01b7da8dd7bae7aa76da72a18",
       "RELEASE-GUARD-AC02": "b49a344e545ee9ba7d2e6e42cd0ba162fabcdb72f27e9be430d854edfcd3d967",
-      "RELEASE-GUARD-AC03": "982fc6b44c5b2dc7bdee3a58ced2b3c5b43e547c2fd4273caa97e0e96c3049a3"
+      "RELEASE-GUARD-AC03": "23bcfa9b4f482703743571a5c35cc196ec3e5217979396a4f624833610f16707"
     },
-    "test_hash": "f7a2e43e35ae68de77e91243f47b7dc0de1d6cef0c917c46b87edbd00db67e49",
+    "test_hash": "844753abe89649b35cfaad901410eb57d2edd3fc86e35cb8fe9885b27296f50e",
     "test_field_hashes": {
-      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
       "tests": "a4ba80e0f5114be4dc1a6fefc42aafdc2a7776c2b98d8a78dd09e29242df5fb7"
     },
     "git": {
@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make check",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f1bbc85790d9562befd3e59581a744a1eb44e86",
+      "dirty": false,
+      "duration_s": 0.039,
+      "started_at": "2026-12-08T01:33:23Z",
+      "output_tail": "make: *** No rule to make target `check'.  Stop.\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -70,6 +86,38 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-08T01:33:36Z",
+      "by": "specone",
+      "note": "reopened: the test field `make check` runs from plugin/cli, which has no Makefile; change it to `make -C ../.. test`",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-08T01:39:50Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-08T01:39:57Z",
+      "by": "specone",
+      "note": "plan written (unchanged after the reopen)",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "previous_ac_hashes": {
+    "RELEASE-GUARD-AC01": "7a7618e14fd3c772d581061c083bdb68b8ec06a01b7da8dd7bae7aa76da72a18",
+    "RELEASE-GUARD-AC02": "b49a344e545ee9ba7d2e6e42cd0ba162fabcdb72f27e9be430d854edfcd3d967",
+    "RELEASE-GUARD-AC03": "982fc6b44c5b2dc7bdee3a58ced2b3c5b43e547c2fd4273caa97e0e96c3049a3"
+  }
 }

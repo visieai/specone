@@ -5,7 +5,7 @@ status: draft
 owner: akmamun
 app: cli
 code: [.github/workflows/release.yml, scripts/dist.py, CONTRIBUTING.md]
-test: make check
+test: make -C ../.. test
 tests: [plugin/cli/tests/test_dist.py]
 depends_on: []
 last_reviewed: 2026-12-08
@@ -62,7 +62,7 @@ and run `make mass` before anything is built or published.
 
 ### RELEASE-GUARD-AC03: The release rules say to tag main
 
-- **Given** the release rules in `CONTRIBUTING.md` ("How changes are made")
+- **Given** the release rules in `CONTRIBUTING.md`
 - **When** a maintainer looks up how to cut a release
 - **Then** the rules say to tag the merge commit on `main` after the pull
   request is merged, that the release workflow refuses a tag not on
@@ -104,3 +104,6 @@ and run `make mass` before anything is built or published.
 
 - 2026-12-08: Created (owner: "do item 1 first"; project review item C4:
   a release can run from any tag).
+- 2026-12-08: Changed: the test command is `make -C ../.. test` (the app
+  folder has no Makefile; the first red run could not start); AC03 no
+  longer names a section, since the release rules are under another one.
