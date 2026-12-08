@@ -29,6 +29,8 @@ product owner.
   D0054) with Windows and macOS CI.
 - v0.10.0 to v0.14.0: proof integrity (D0051).
 - v0.15.0: hardening and support for frontend apps.
+- v0.15.1: release only from `main`, Dependabot for the dev tools, the
+  ticket markup guard and a review scope fix.
 
 The details of each release are in [CHANGELOG.md](../CHANGELOG.md).
 
