@@ -128,6 +128,7 @@ OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
 OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
 PHASES = ("red", "green", "verify")
 QUICK_STATES = ("draft", "spec_review", "approved", "planned")
+LANE_SWITCH_NOTE = "lane switch"  # the history note of `specone lane <ID> full`
 TASK_RE = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(?:(\d+(?:\.\d+)*)\s+)?(.*\S)\s*$")
 _HEADING_RE = re.compile(r"^##(?!#)\s+(.*?)\s*$")
 _SEPARATOR_RE = re.compile(r"^[\s|:-]+$")
@@ -825,10 +826,46 @@ def _plan_guard(move: Move) -> list[Refusal]:
     return []
 
 
+# Validation errors that come from a spec's state, not its text (SPEC-REVIEW-GUARD).
+_STATE_ERRORS = frozenset({"approval_stale", "untested_ac"})
+
+
+def _review_ready_guard(move: Move) -> list[Refusal]:
+    """Refuses a move into spec_review while the spec has validation errors.
+
+    SPEC-REVIEW-GUARD-AC01: a template-only or broken draft never reaches spec
+    review. Not forceable, like the same refusal in `specone approve`.
+    The spec is judged as it will be in spec_review: errors that come from its
+    current state never refuse, so reopening works from any state
+    (`approval_stale`, which this move clears, and `untested_ac`, which only
+    later states require).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        One `validation_errors` refusal per error, or nothing.
+    """
+    if move.to != "spec_review":
+        return []
+    issues, _count = validate(move.project, [cast(str, move.spec.id)])
+    return [
+        Refusal("validation_errors", f"{issue.code}: {issue.message}", False)
+        for issue in issues
+        if issue.severity == "error"
+        and issue.code not in _STATE_ERRORS
+        and (issue.file == move.spec.rel_path or issue.spec_id == move.spec.id)
+    ]
+
+
 def implementing_start(state: StateData) -> int:
     """Returns the history index right after the spec last entered implementing.
 
-    A return from `blocked` does not count as entering it again.
+    A return from `blocked` does not count as entering it again, and neither
+    does the return after a lane switch (`specone lane <ID> full`: a move from
+    implementing or verifying to approved with the note `lane switch`, which
+    `state set` cannot make): the round that began before the switch goes on,
+    so its red and green runs still count (LANE-KEEPS-PROOF-AC01).
 
     Args:
         state: The spec's state data.
@@ -837,13 +874,20 @@ def implementing_start(state: StateData) -> int:
         The index; runs with `move_index` at or above it belong to this round.
     """
     start = 0
+    switched = False
     for index, item in enumerate(state.get("history", [])):
+        if not isinstance(item, dict):
+            continue
         if (
-            isinstance(item, dict)
-            and item.get("to") == "implementing"
-            and item.get("from") != "blocked"
+            item.get("from") in ("implementing", "verifying")
+            and item.get("to") == "approved"
+            and item.get("note") == LANE_SWITCH_NOTE
         ):
-            start = index + 1
+            switched = True  # only `specone lane` makes this move; `state set` refuses it
+        elif item.get("to") == "implementing" and item.get("from") != "blocked":
+            if not switched:
+                start = index + 1
+            switched = False
     return start
 
 
@@ -990,6 +1034,7 @@ def _done_guard(move: Move) -> list[Refusal]:
 
 
 register_guard(_plan_guard)
+register_guard(_review_ready_guard)
 register_guard(_red_green_guard)
 register_guard(_done_guard)
 
@@ -1290,7 +1335,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             spec,
             "approved",
             by=args.by,
-            note="lane switch",
+            note=LANE_SWITCH_NOTE,
             via="lane",
             check_guards=False,
             mutate=lambda s: s.update(lane="full"),
