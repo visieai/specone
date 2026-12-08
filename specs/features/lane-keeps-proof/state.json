@@ -22,7 +22,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "eda0aa6098e15c47b86502e68ecfdf3ea43da9d9",
+      "dirty": false,
+      "duration_s": 261.889,
+      "started_at": "2026-12-08T17:14:05Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -m unittest discover -s tests -t . -q\n/opt/homebrew/Cellar/python@3.14/3.14.10/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py:1029: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  del self._target, self._args, self._kwargs\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n======================================================================\nFAIL: test_LANE_KEEPS_PROOF_AC01_runs_before_a_lane_switch_count (tests.test_lane_keeps_proof.LaneKeepsProofAC01Test.test_LANE_KEEPS_PROOF_AC01_runs_before_a_lane_switch_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/plugin/cli/tests/test_lane_keeps_proof.py\", line 63, in test_LANE_KEEPS_PROOF_AC01_runs_before_a_lane_switch_count\n    self.assertNotIn(\"red_green_missing\", self.refusal_codes(payload), payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'red_green_missing' unexpectedly found in {'red_green_missing'} : {'schema': 'specone.move/1', 'ok': False, 'id': 'DEMO', 'from': 'implementing', 'to': 'reviewing', 'moved': False, 'rework': False, 'forced': False, 'no_behavior_change': False, 'refusals': [{'code': 'red_green_missing', 'message': 'record a failing red run (`specone testrun DEMO --phase red`), then a passing green run (`specone testrun DEMO --phase green`), since entering implementing', 'forceable': True}], 'allowed': ['spec_review', 'planned', 'reviewing', 'blocked', 'cancelled'], 'state': {'id': 'DEMO', 'state': 'implementing', 'lane': 'full', 'approval': None, 'blocked_from': None, 'question': None, 'runs': [{'phase': 'red', 'command': 'python -m unittest', 'cwd': '.', 'exit_code': 1, 'timed_out': False, 'matched': True, 'commit': None, 'dirty': None, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5}, {'phase': 'green', 'command': 'python -m unittest', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': None, 'dirty': None, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5}], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'implementing', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': 'lane switch', 'rework': True, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}]}}\n\n----------------------------------------------------------------------\nRan 1608 tests in 261.668s\n\nFAILED (failures=1, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

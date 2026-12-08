@@ -128,6 +128,7 @@ OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
 OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
 PHASES = ("red", "green", "verify")
 QUICK_STATES = ("draft", "spec_review", "approved", "planned")
+LANE_SWITCH_NOTE = "lane switch"  # the history note of `specone lane <ID> full`
 TASK_RE = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(?:(\d+(?:\.\d+)*)\s+)?(.*\S)\s*$")
 _HEADING_RE = re.compile(r"^##(?!#)\s+(.*?)\s*$")
 _SEPARATOR_RE = re.compile(r"^[\s|:-]+$")
@@ -830,7 +831,10 @@ def _plan_guard(move: Move) -> list[Refusal]:
 def implementing_start(state: StateData) -> int:
     """Returns the history index right after the spec last entered implementing.
 
-    A return from `blocked` does not count as entering it again.
+    A return from `blocked` does not count as entering it again, and neither
+    does the return after a lane switch (`specone lane <ID> full`, note
+    `lane switch`): the round that began before the switch goes on, so its red
+    and green runs still count (LANE-KEEPS-PROOF-AC01).
 
     Args:
         state: The spec's state data.
@@ -839,13 +843,16 @@ def implementing_start(state: StateData) -> int:
         The index; runs with `move_index` at or above it belong to this round.
     """
     start = 0
+    switched = False
     for index, item in enumerate(state.get("history", [])):
-        if (
-            isinstance(item, dict)
-            and item.get("to") == "implementing"
-            and item.get("from") != "blocked"
-        ):
-            start = index + 1
+        if not isinstance(item, dict):
+            continue
+        if item.get("from") == "implementing" and item.get("note") == LANE_SWITCH_NOTE:
+            switched = True
+        elif item.get("to") == "implementing" and item.get("from") != "blocked":
+            if not switched:
+                start = index + 1
+            switched = False
     return start
 
 
@@ -1292,7 +1299,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             spec,
             "approved",
             by=args.by,
-            note="lane switch",
+            note=LANE_SWITCH_NOTE,
             via="lane",
             check_guards=False,
             mutate=lambda s: s.update(lane="full"),
