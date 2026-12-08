@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-BASE",
-  "state": "verifying",
+  "state": "done",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -138,10 +138,27 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T05:20:31Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "6515eec70692a35d551f08b2b13febf4571865cb",
     "at": "2026-12-08T05:14:45Z"
+  },
+  "knowledge": {
+    "at": "2026-12-08T05:20:24Z",
+    "by": "specone",
+    "summary": "patterns.md: the review base rule, including the merge base for a reopened spec whose last review is older",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 6
   }
 }

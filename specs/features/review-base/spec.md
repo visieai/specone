@@ -1,7 +1,7 @@
 ---
 id: REVIEW-BASE
 title: A reopened spec's review covers only its own branch
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py]
@@ -69,3 +69,4 @@ so a review reads only the spec's own change.
 
 - 2026-12-08: Created (owner: "fix it"; found when the SKILL-TICKET review
   scope held 200+ files of `main` for a 3-file change).
+- 2026-12-08: Done (quick lane); change note changes/2026-12-08-review-base.md.
