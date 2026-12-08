@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FILL-KEEPS-APPROVAL",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -141,6 +141,19 @@
       "note": "start (full lane)",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-08T14:54:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "4c46591f0373622b6450f161cff4fc618eedc55a",
+    "at": "2026-12-08T14:55:38Z"
+  }
 }
