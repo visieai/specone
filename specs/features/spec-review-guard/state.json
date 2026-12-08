@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SPEC-REVIEW-GUARD",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -198,9 +198,22 @@
       "note": "start (after the second re-approval)",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-08T14:28:05Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "SPEC-REVIEW-GUARD-AC01": "357f6d9fe7a0530437bf03f0e4817f030e1c990a3c00b14d9cbd80565935a481"
+  },
+  "last_review": {
+    "commit": "8f88ae110093b706e085a4c5fac26f0c24ea2f77",
+    "at": "2026-12-08T14:28:45Z"
   }
 }
