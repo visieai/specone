@@ -1,7 +1,7 @@
 ---
 id: DEPENDABOT-PIP
 title: Dependabot also watches the Python dev tools
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [.github/dependabot.yml]
@@ -64,3 +64,4 @@ GitHub Actions (D0013).
 ## History
 
 - 2026-12-08: Created (owner: "yes add gap 4 to the batch").
+- 2026-12-08: Done (quick lane); change note changes/2026-12-08-dependabot-pip.md.

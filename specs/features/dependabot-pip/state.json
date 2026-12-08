@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEPENDABOT-PIP",
-  "state": "verifying",
+  "state": "done",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -138,10 +138,27 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T04:43:14Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "2cd89f3d57d49aa67e0d3227e86d441d5a1510b6",
     "at": "2026-12-08T04:31:03Z"
+  },
+  "knowledge": {
+    "at": "2026-12-08T04:43:05Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Config-only change to .github/dependabot.yml; no new code pattern, helper or domain fact for the knowledge files.",
+    "move_index": 6
   }
 }
