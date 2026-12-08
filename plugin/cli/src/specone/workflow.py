@@ -827,6 +827,38 @@ def _plan_guard(move: Move) -> list[Refusal]:
     return []
 
 
+# Validation errors that come from a spec's state, not its text (SPEC-REVIEW-GUARD).
+_STATE_ERRORS = frozenset({"approval_stale", "untested_ac"})
+
+
+def _review_ready_guard(move: Move) -> list[Refusal]:
+    """Refuses a move into spec_review while the spec has validation errors.
+
+    SPEC-REVIEW-GUARD-AC01: a template-only or broken draft never reaches spec
+    review. Not forceable, like the same refusal in `specone approve`.
+    The spec is judged as it will be in spec_review: errors that come from its
+    current state never refuse, so reopening works from any state
+    (`approval_stale`, which this move clears, and `untested_ac`, which only
+    later states require).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        One `validation_errors` refusal per error, or nothing.
+    """
+    if move.to != "spec_review":
+        return []
+    issues, _count = validate(move.project, [cast(str, move.spec.id)])
+    return [
+        Refusal("validation_errors", f"{issue.code}: {issue.message}", False)
+        for issue in issues
+        if issue.severity == "error"
+        and issue.code not in _STATE_ERRORS
+        and (issue.file == move.spec.rel_path or issue.spec_id == move.spec.id)
+    ]
+
+
 def implementing_start(state: StateData) -> int:
     """Returns the history index right after the spec last entered implementing.
 
@@ -992,6 +1024,7 @@ def _done_guard(move: Move) -> list[Refusal]:
 
 
 register_guard(_plan_guard)
+register_guard(_review_ready_guard)
 register_guard(_red_green_guard)
 register_guard(_done_guard)
 
