@@ -169,7 +169,7 @@ class TestrunAC04Test(unittest.TestCase):
 
     def run_output(self, phase: str, output: str) -> tuple[int, dict[str, Any], str]:
         from tests.flow_support import spec_md, write_state
-        from tests.support import run_cli
+        from tests.support import PY, run_cli
         from tests.test_workflow import SPEC
 
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -182,7 +182,8 @@ class TestrunAC04Test(unittest.TestCase):
             },
         )
         write_state(root, SPEC, state="implementing")
-        script = "cat out.txt; exit 1"
+        # Python, not `cat`: Windows runs test commands with cmd.exe.
+        script = f"{PY} -c \"import sys; sys.stdout.write(open('out.txt').read()); sys.exit(1)\""
         code, payload = json_out(
             ["testrun", SPEC, "--phase", phase, "--cmd", script, "--root", str(root)]
         )
