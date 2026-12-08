@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-GUARD",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -152,11 +152,24 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-08T01:55:35Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "RELEASE-GUARD-AC01": "7a7618e14fd3c772d581061c083bdb68b8ec06a01b7da8dd7bae7aa76da72a18",
     "RELEASE-GUARD-AC02": "b49a344e545ee9ba7d2e6e42cd0ba162fabcdb72f27e9be430d854edfcd3d967",
     "RELEASE-GUARD-AC03": "982fc6b44c5b2dc7bdee3a58ced2b3c5b43e547c2fd4273caa97e0e96c3049a3"
+  },
+  "last_review": {
+    "commit": "252a8f377441dd48f2ce62c15e3e951ee8397164",
+    "at": "2026-12-08T01:56:48Z"
   }
 }
