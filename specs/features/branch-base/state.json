@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BRANCH-BASE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -101,6 +101,19 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-08T18:59:48Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "925befcbeb984b7f43617435a2a86055aca618a5",
+    "at": "2026-12-08T19:01:09Z"
+  }
 }
