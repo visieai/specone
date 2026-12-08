@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.15.0 (2026-12-08): hardening and frontend apps (HARDENING: a renamed or copied secret file stays out of review diffs, FULL-DIFF F5 closed; the end review stores `ac_sha256` so done-step edits do not make it stale; the quick-lane file count sees the spec's branch; git-ignored test loaders listed in `ignored_loaders`. FRONTEND-READY: `ui_test_runner_missing` warning with a Vitest/Testing Library/Playwright suggestion, nothing installed without a yes; UI ACs as checkable behaviour; Vitest/Jest load failures count as collection errors).** v0.14.0 (2026-12-07): proof integrity part 5 (HUMAN-ONLY, D0051 item 5: only the owner approves, waives, accepts or forces; FULL-DIFF, B1: verify reads a secret-safe whole-branch diff; TASK-REVIEW-SINCE, A11: only this build's tasks need task reviews). D0051 is done.** v0.13.0 (2026-12-07): proof integrity part 4 (NO-BEHAVIOR-CHANGE, D0051 item 4: `--no-behavior-change` waives only red/green; fix steps never use `--force`).** v0.12.0 (2026-12-07): proof integrity part 3 (FINDINGS-CLOSE, D0051 item 2: a finding closes only when its code changed; `fixed_by` records the review).** v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
+**Current release: v0.15.1 (2026-12-08): release only from `main` (RELEASE-GUARD), Dependabot for the pip dev tools (DEPENDABOT-PIP), the ticket markup guard (SKILL-TICKET AC02) and a reopened spec's review covers only its branch (REVIEW-BASE).** v0.15.0 (2026-12-08): hardening and frontend apps (HARDENING: a renamed or copied secret file stays out of review diffs, FULL-DIFF F5 closed; the end review stores `ac_sha256` so done-step edits do not make it stale; the quick-lane file count sees the spec's branch; git-ignored test loaders listed in `ignored_loaders`. FRONTEND-READY: `ui_test_runner_missing` warning with a Vitest/Testing Library/Playwright suggestion, nothing installed without a yes; UI ACs as checkable behaviour; Vitest/Jest load failures count as collection errors).** v0.14.0 (2026-12-07): proof integrity part 5 (HUMAN-ONLY, D0051 item 5: only the owner approves, waives, accepts or forces; FULL-DIFF, B1: verify reads a secret-safe whole-branch diff; TASK-REVIEW-SINCE, A11: only this build's tasks need task reviews). D0051 is done.** v0.13.0 (2026-12-07): proof integrity part 4 (NO-BEHAVIOR-CHANGE, D0051 item 4: `--no-behavior-change` waives only red/green; fix steps never use `--force`).** v0.12.0 (2026-12-07): proof integrity part 3 (FINDINGS-CLOSE, D0051 item 2: a finding closes only when its code changed; `fixed_by` records the review).** v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
@@ -17,13 +17,17 @@ self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
 - **v0.15.0 released (2026-12-08)** from merge commit `4abc152` (PR #48; HARDENING, FRONTEND-READY). A first tag on the unmerged branch was
   pulled back before anything was published; RELEASE-GUARD now refuses such a tag.
-- **Batch for v0.15.1 (owner, 2026-12-08):** RELEASE-GUARD done and merged
-  (PR #50: the release workflow refuses a tag not on `main`, runs `make mass`
-  first); the docs consistency pass and the 1.0 cleanup merged (PR #49);
-  DEPENDABOT-PIP done (PR #51: Dependabot also watches `requirements-dev.txt`);
-  the ticket markup guard (SKILL-TICKET reopened, AC02 re-approved: a value
-  with `<`, `>` or `-->` is left out) in progress on `feat/skill-ticket`.
-  Release v0.15.1 once all of them are merged: tag the merge commit on `main`.
+- **v0.15.1 (2026-12-08):** RELEASE-GUARD (#50), the docs pass (#49, #52),
+  DEPENDABOT-PIP (#51), the ticket markup guard (#53) and REVIEW-BASE (#54)
+  are merged; release commit on `release/v0.15.1`. After it merges, tag the
+  merge commit on `main` (`v0.15.1`); RELEASE-GUARD checks the tag.
+- **Next (owner, 2026-12-08): one real feature per pilot, after v0.15.1.**
+  Pilot backend: upgrade to v0.15.1, remove its two cancelled draft specs,
+  then B1 (ticket tags collapse inner spaces like lead tags; 3 ACs). Pilot
+  website: the owner commits the Vitest setup first, then W1 (the onboarding
+  file dropzone rejects empty files and announces errors with
+  `role="alert"`; 3 ACs). New branch in each, no push, owner approves the
+  ACs; record time, tokens, AC coverage and friction in `docs/research/`.
 - **Waiting on the owner:** repo settings (a tag rule for `v*` tags, branch
   protection for `dist`, the variable `SPECONE_REVIEW_SMOKE` so the review
   Action runs on a real pull request, C3); the Codex and Copilot "verified"
@@ -63,7 +67,7 @@ decision).
   through SECRET-GUARD (AC03, quick lane). Next: decide
   A12-A15, then the lean-flow items below.
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
-  v0.15.0 (install the tag, or `dist` for the newest); `docs/contract.md`
+  v0.15.1 (install the tag, or `dist` for the newest); `docs/contract.md`
   lists the stable parts (all documented parts since D0054). No extra branch.
 - **Other AI tools:** each non-Claude tool is labeled verified or compatible
   (Codex and Copilot verified 2026-12-07). macOS and Windows run in CI.
