@@ -1,15 +1,20 @@
 {
   "schema_version": 1,
   "id": "SKILL-TICKET",
-  "state": "done",
-  "lane": "full",
+  "state": "implementing",
+  "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-06T08:11:50Z",
+    "at": "2026-12-08T04:44:25Z",
     "hash": "bf7f8f903da5be9bbff689f0eeaaca7e8c8c7c1443c04c628ac08f5785bcdbda",
     "ac_hashes": {
       "SKILL-TICKET-AC01": "b525a6ecdbfb1d72fb645c91fb188c5438c587b2276725ed3e43903ca4e8ddb6",
       "SKILL-TICKET-AC02": "d934769933753385ecb423890c42cb8f37d141d99b0884adb58d59d9c126c30f"
+    },
+    "test_hash": "e6f55654e5ed679bcbe1fd65cd97c592267e5542b86e44c22b56bd7699d5d5b7",
+    "test_field_hashes": {
+      "test": "0a29e258bc50e87f47ba1d168e047f53d6a0cce3b00f4e6acde1155224a94ba0",
+      "tests": "102367c77e3b09db0e27b4eb7a5521c4b0433b4bcd2910d1868a006da6ccb2cf"
     },
     "git": {
       "name": "akmamun",
@@ -200,6 +205,51 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-08T04:43:33Z",
+      "by": "specone",
+      "note": "reopened: ticket markup guard (finding F3, owner approved the change 2026-12-08)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-08T04:43:33Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-08T04:43:37Z",
+      "by": "specone",
+      "note": "AC02 changed: ticket markup guard",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-08T04:44:25Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-08T04:44:44Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -213,5 +263,9 @@
     "nothing_new": true,
     "reason": "No app knowledge: the change is skill text only and adds no reusable pattern; app plugin has no knowledge folder. One common lesson was proposed for the owner (not written).",
     "move_index": 9
+  },
+  "previous_ac_hashes": {
+    "SKILL-TICKET-AC01": "b525a6ecdbfb1d72fb645c91fb188c5438c587b2276725ed3e43903ca4e8ddb6",
+    "SKILL-TICKET-AC02": "d934769933753385ecb423890c42cb8f37d141d99b0884adb58d59d9c126c30f"
   }
 }
