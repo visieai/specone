@@ -242,6 +242,23 @@ def git(root: Path, *args: str) -> bytes | None:
     return result[1]
 
 
+def git_text(root: Path | None, *args: str) -> str | None:
+    """Runs git and returns its whole output, decoded and stripped.
+
+    Args:
+        root: The folder to run in (None: no git).
+        *args: The git arguments.
+
+    Returns:
+        The text, or None when `root` is None, git is missing, fails or
+        times out, or the output is empty.
+    """
+    if root is None:
+        return None
+    out = git(root, *args)
+    return None if out is None else os.fsdecode(out).strip() or None
+
+
 def _drain(fd: int, chunks: list[bytes] | None) -> None:
     """Reads a raw pipe until it closes, keeping the data when `chunks` is a list."""
     while data := os.read(fd, 1 << 16):

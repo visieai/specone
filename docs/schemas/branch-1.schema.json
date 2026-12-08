@@ -9,6 +9,7 @@
     "ok",
     "id",
     "branch",
+    "branch_base",
     "action",
     "dry_run",
     "spec_paths",
@@ -28,6 +29,13 @@
     "branch": {
       "type": "string",
       "description": "feat/<id-lower> or fix/<id-lower>; an existing branch of that kind is reused, else an older specone/<id-lower> branch"
+    },
+    "branch_base": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "commit the spec branch started from; null when not recorded"
     },
     "action": {
       "type": "string",

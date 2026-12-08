@@ -18,12 +18,12 @@ from pathlib import PurePath
 from typing import Any
 
 from specone import trace
-from specone.branch import spec_branches
+from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
 from specone.secrets import git, is_secret
 from specone.spec import Spec, load_specs
-from specone.state import find_spec, write_text_atomic
+from specone.state import find_spec, load_state, write_text_atomic
 from specone.tools import not_feature_file
 
 SCHEMA = "specone.map/1"
@@ -143,15 +143,16 @@ def register(subparsers: Subparsers) -> None:
     parser.set_defaults(run=run)
 
 
-MAIN_BRANCHES = ("main", "master")
 _UNSAFE_ENTRY = frozenset(",[]\"'#")
 
 
-def _branch_files(project: Project, branch: str) -> list[str]:
-    """Lists the files changed on a branch since its merge base with main.
+def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
+    """Lists the files changed on a branch since its start (BRANCH-BASE-AC02, AC03).
 
     Args:
         project: The project.
+        spec_id: The spec ID, whose recorded `branch_base` is the start
+            while it is valid; else the merge base with main or master.
         branch: The spec branch (`feat/`, `fix/` or `specone/<id-lower>`).
 
     Returns:
@@ -159,26 +160,18 @@ def _branch_files(project: Project, branch: str) -> list[str]:
         out), sorted; working-tree changes count when the branch is checked out.
 
     Raises:
-        SpeconeError: Outside git, without the branch or without a merge base
-            with `main`/`master` (exit 1).
+        SpeconeError: Outside git, without the branch, or without a valid
+            `branch_base` or a merge base with `main`/`master` (exit 1).
     """
     root = project.root
     if git(root, "rev-parse", "--is-inside-work-tree") is None:
         raise SpeconeError("specone map --fill needs a git repository")
     if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}") is None:
         raise SpeconeError(f"no branch {branch}")
-    main = next(
-        (
-            name
-            for name in MAIN_BRANCHES
-            if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}") is not None
-        ),
-        None,
-    )
-    base_raw = git(root, "merge-base", main, branch) if main else None
-    base = os.fsdecode(base_raw or b"").strip()
-    if not base:
+    start = branch_start(project, spec_id, f"refs/heads/{branch}")
+    if start is None:
         raise SpeconeError(f"no merge base between {branch} and main or master")
+    base = start[0]
     current = os.fsdecode(git(root, "branch", "--show-current") or b"").strip()
     target = [] if current == branch else [branch]
     diff = git(
@@ -270,7 +263,9 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         spec_arg: The spec ID or folder name.
 
     Returns:
-        `{"id", "branch", "added", "code", "tests"}`.
+        `{"id", "branch", "added", "code", "tests", "tests_left_out"}`. An
+        approved spec's `tests` is never changed (the approval covers it,
+        FILL-KEEPS-APPROVAL-AC01): its new test files go to `tests_left_out`.
 
     Raises:
         SpeconeError: Outside git, without the branch or merge base (exit 1);
@@ -287,7 +282,7 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         ),
         names[0],
     )
-    changed = _branch_files(project, branch)
+    changed = _branch_files(project, spec_id, branch)
     specs, _failures = load_specs(project)
     test_globs = trace._test_globs(specs)
     own = [
@@ -303,6 +298,9 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         if entry is None or entry in code or entry in tests:
             continue
         (tests if trace.is_test_file(rel, test_globs) else code).append(entry)
+    left_out: list[str] = []
+    if load_state(project, spec_id).get("approval"):
+        left_out, tests = tests, []
     if code or tests:
         path = project.root / spec.rel_path
         text = path.read_text(encoding="utf-8")
@@ -315,6 +313,7 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         "added": sorted(code + tests),
         "code": code,
         "tests": tests,
+        "tests_left_out": left_out,
     }
 
 

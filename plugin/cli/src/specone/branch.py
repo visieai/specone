@@ -15,8 +15,8 @@ from typing import Any
 
 from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
-from specone.secrets import git
-from specone.state import find_spec, load_state
+from specone.secrets import COMMIT_RE, git, git_text
+from specone.state import StateData, find_spec, load_state, update_state
 
 SCHEMA = "specone.branch/1"
 PREFIXES = ("feat", "fix", "specone")  # `specone/` is the name before v0.8.0
@@ -46,6 +46,63 @@ def spec_branches(spec_id: str) -> list[str]:
         `feat/<id-lower>`, `fix/<id-lower>` and `specone/<id-lower>`.
     """
     return [f"{prefix}/{spec_id.lower()}" for prefix in PREFIXES]
+
+
+def _first_red_commit(runs: Any) -> str | None:
+    """The commit of the first matched red run, or None (BRANCH-BASE Constraints)."""
+    for run_record in runs if isinstance(runs, list) else []:
+        if not isinstance(run_record, dict) or run_record.get("phase") != "red":
+            continue
+        if run_record.get("matched") is not True:
+            continue
+        commit = str(run_record.get("commit") or "")
+        if COMMIT_RE.fullmatch(commit):
+            return commit
+    return None
+
+
+def branch_start(project: Project, spec_id: str, tip: str = "HEAD") -> tuple[str, str] | None:
+    """Finds the commit a spec's branch is measured from (BRANCH-BASE-AC02, AC03).
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+        tip: The branch tip: the branch ref, or HEAD when it is checked out.
+
+    Returns:
+        `(commit, "branch_base")` while the recorded `branch_base` is valid
+        (also an ancestor of, or equal to, the first matched red run's commit
+        once there is one),
+        else the merge base with main, then master, as
+        `(commit, "merge_base:<name>")`; None when there is neither.
+    """
+    merge_base: tuple[str, str] | None = None
+    for name in ("main", "master"):
+        commit = git_text(project.root, "merge-base", tip, f"refs/heads/{name}")
+        if commit is not None:
+            merge_base = commit, f"merge_base:{name}"
+            break
+    try:
+        state: StateData = load_state(project, spec_id)
+    except SpeconeError:
+        state = {}
+    recorded = state.get("branch_base")
+    red = _first_red_commit(state.get("runs"))
+    if (
+        isinstance(recorded, str)
+        and COMMIT_RE.fullmatch(recorded)
+        and git(project.root, "merge-base", "--is-ancestor", recorded, tip) is not None
+        and (
+            merge_base is None
+            or git(project.root, "merge-base", "--is-ancestor", merge_base[0], recorded) is not None
+        )
+        and (
+            red is None
+            or git(project.root, "merge-base", "--is-ancestor", recorded, red) is not None
+        )
+    ):
+        return recorded, "branch_base"
+    return merge_base
 
 
 def _is_fix(history: list[Any]) -> bool:
@@ -121,6 +178,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     dirty = _dirty_paths(project)
     spec_paths = [p for p in dirty if p.startswith(folder)]
     user_paths = [p for p in dirty if not p.startswith(folder)]
+    head = git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not args.dry_run and action != "stay":
         flag = {"create": "-c", "switch": None, "reset": "-C"}[action]
         argv = ["switch", *([flag] if flag else []), name]
@@ -129,6 +187,13 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 f"git could not switch to {name}; commit or stash the conflicting changes, "
                 f"then run `specone branch {spec_id}` again"
             )
+        if action in {"create", "reset"} and head is not None:
+
+            def record(state: StateData) -> None:
+                state["branch_base"] = head
+
+            update_state(project, spec_id, record)
+    stored = load_state(project, spec_id).get("branch_base")
     data = {
         "id": spec_id,
         "branch": name,
@@ -136,6 +201,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "dry_run": bool(args.dry_run),
         "spec_paths": spec_paths,
         "user_paths": user_paths,
+        "branch_base": stored if isinstance(stored, str) else None,
     }
     if args.dry_run:
         verb = {
