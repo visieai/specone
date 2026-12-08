@@ -9,6 +9,38 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-08
+
+Hardening and frontend apps: the last review findings closed, and better
+support for React, Vue, Next.js and other frontend apps.
+
+### Changed
+
+- **A renamed or copied secret file stays out of review diffs.** When a
+  file is renamed or copied from or to a secret name (found by git, or by
+  matching stored content without ever reading the secret), both paths are
+  listed in `secret_files` and neither is diffed (HARDENING).
+- **Finishing a spec keeps its review current.** The end review stores a
+  hash of the Acceptance criteria and test fields (`ac_sha256`), so the
+  done step's own edits (status, History) no longer make it look stale
+  (HARDENING).
+- **The quick-lane file count sees the spec's branch** even when another
+  branch is checked out (HARDENING).
+- **Vitest and Jest test files that fail to load** count as collection
+  errors, not failing tests (FRONTEND-READY).
+
+### Added
+
+- Test runs list git-ignored files a test runner loads (`conftest.py`,
+  vitest/jest setup and config) in `ignored_loaders`, with a warning
+  (HARDENING).
+- `specone stack detect` warns `ui_test_runner_missing` for a frontend app
+  with no test runner; init and the spec skill suggest Vitest with Testing
+  Library and Playwright and install nothing without your yes. UI ACs are
+  written as checkable behaviour (FRONTEND-READY).
+- Troubleshooting: which email an approval stores, and how to keep it
+  private.
+
 ## [0.14.0] - 2026-12-07
 
 Proof integrity, part 5 (D0051 item 5 and project review items B1 and A11):

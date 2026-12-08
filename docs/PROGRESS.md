@@ -7,7 +7,7 @@ A new session must be able to continue from this file alone. Read
 
 ## Current phase
 
-**Current release: v0.14.0 (2026-12-07): proof integrity part 5 (HUMAN-ONLY, D0051 item 5: only the owner approves, waives, accepts or forces; FULL-DIFF, B1: verify reads a secret-safe whole-branch diff; TASK-REVIEW-SINCE, A11: only this build's tasks need task reviews). Gate G1 is done.** v0.13.0 (2026-12-07): proof integrity part 4 (NO-BEHAVIOR-CHANGE, D0051 item 4: `--no-behavior-change` waives only red/green; fix steps never use `--force`).** v0.12.0 (2026-12-07): proof integrity part 3 (FINDINGS-CLOSE, D0051 item 2: a finding closes only when its code changed; `fixed_by` records the review).** v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40; gate G3 done), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
+**Current release: v0.15.0 (2026-12-08): hardening and frontend apps (HARDENING: a renamed or copied secret file stays out of review diffs, FULL-DIFF F5 closed; the end review stores `ac_sha256` so done-step edits do not make it stale; the quick-lane file count sees the spec's branch; git-ignored test loaders listed in `ignored_loaders`. FRONTEND-READY: `ui_test_runner_missing` warning with a Vitest/Testing Library/Playwright suggestion, nothing installed without a yes; UI ACs as checkable behaviour; Vitest/Jest load failures count as collection errors).** v0.14.0 (2026-12-07): proof integrity part 5 (HUMAN-ONLY, D0051 item 5: only the owner approves, waives, accepts or forces; FULL-DIFF, B1: verify reads a secret-safe whole-branch diff; TASK-REVIEW-SINCE, A11: only this build's tasks need task reviews). Gate G1 is done.** v0.13.0 (2026-12-07): proof integrity part 4 (NO-BEHAVIOR-CHANGE, D0051 item 4: `--no-behavior-change` waives only red/green; fix steps never use `--force`).** v0.12.0 (2026-12-07): proof integrity part 3 (FINDINGS-CLOSE, D0051 item 2: a finding closes only when its code changed; `fixed_by` records the review).** v0.11.0 (2026-12-07): proof integrity part 2 (PROOF-INPUTS, D0051 item 3: the approval covers `test`/`tests`; `.specone/config.toml` is a feature file).** v0.10.0 (2026-12-07): proof integrity part 1 (D0051 A2, A3, A6, A9, A10; PR #34), the first stable release (D0053); re-tagged on 2026-12-07 (owner decision: nobody had pinned it yet), last at the merge of PR #40, so it also carries: every documented part stable (D0054), Codex and Copilot verified, the docs consistency and plain-English pass (PR #39), Windows support with macOS and Windows CI (CLI-WINDOWS, PR #40; gate G3 done), and a final review pass (four stages in the README, a settings table, diagrams; PR #41).** v0.9.0 (2026-12-06): ticket reference, one `check` command. v0.8.0: `feat/<id-lower>` and
 `fix/<id-lower>` build branches chosen by `specone branch` (CLI-WORKFLOW-AC09);
 the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 12 KB); free skill-CLI contract tests in CI; leaner evals (`--changed`,
@@ -15,9 +15,7 @@ the spec skill loads its new-spec, review and reopen parts on demand (23 KB to
 checks updated; agents ground their claims (SKILL-BUILD-AC06); after
 self-approval the build starts right away (SKILL-SPEC-REVIEW-AC02, owner
 decision).
-- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone (`docs/proposals/2026-12-06-frontend-ready.md`,
-  accepted: missing UI test runner found early, UI ACs as checkable
-  behaviour, clear JS load errors); (3) the proof work of 1.0 gate G1 (D0051: A5, A1, A4, A7, A8, B1, A11).
+- **Next, in order:** (0) the review Action has not yet run on a real pull request (set `SPECONE_REVIEW_SMOKE`); (1) record the evidence for the Codex and Copilot "verified" label (owner's results); (2) frontend-ready specone is done (FRONTEND-READY, v0.15.0) and gate G1 is done (v0.14.0); (3) release v0.15.0: the owner commits the prepared release changes on `feat/hardening`, merges the PR and tags `v0.15.0`; then decide A12-A15 and the lean-flow items.
   SKILL-TICKET and VERIFY-CHECK were self-build proofs; the 1.0 real-feature
   gate (G2) is a website pilot feature (D0052). The lean-flow items (D0050)
   follow the owner's order.
@@ -42,14 +40,14 @@ decision).
   clean tree. The rest of gate G1 is done: PROOF-INPUTS (A4, A5, v0.11.0),
   FINDINGS-CLOSE (A1, v0.12.0), NO-BEHAVIOR-CHANGE (A7, v0.13.0),
   HUMAN-ONLY (A8), FULL-DIFF (B1) and TASK-REVIEW-SINCE (A11), the last
-  three in one release, v0.14.0 (owner: one release per batch). Open
-  minor for later: a secret file renamed to a harmless name shows in
-  review diffs (FULL-DIFF F5, also in the plain scope). Very long commands
+  three in one release, v0.14.0 (owner: one release per batch). The
+  renamed-secret minor (FULL-DIFF F5) was fixed by HARDENING (v0.15.0).
+  Very long commands
   slowing the secret check (HUMAN-ONLY F30, a Windows CI failure) were fixed
   through SECRET-GUARD (AC03, quick lane). Next: decide
   A12-A15, then the lean-flow items below.
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
-  v0.14.0 (install the tag, or `dist` for the newest); `docs/contract.md`
+  v0.15.0 (install the tag, or `dist` for the newest); `docs/contract.md`
   lists the stable parts (all documented parts since D0054). No extra branch.
 - **1.0 plan accepted (D0052):** `docs/proposals/2026-12-06-release-plan.md`
   (gates G1-G10: website pilot feature, macOS and Windows CI, a 20-scenario
