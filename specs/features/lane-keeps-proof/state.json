@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LANE-KEEPS-PROOF",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -99,6 +99,19 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-08T17:27:07Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "08c1afe85988069ec7c0baa75aa3bef0ce63e460",
+    "at": "2026-12-08T17:28:28Z"
+  }
 }
