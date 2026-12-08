@@ -1,10 +1,10 @@
 ---
 id: BRANCH-BASE
 title: Measure a spec's branch from where it started
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/branch.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/map.py]
+code: [plugin/cli/src/specone/branch.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/map.py, docs/cli-json.md, docs/schemas/branch-1.schema.json, docs/schemas/move-1.schema.json, docs/schemas/state-1.schema.json, docs/schemas/state-list-1.schema.json, plugin/cli/src/specone/secrets.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: []
@@ -104,3 +104,4 @@ records where the spec's branch started and measures from there.
 - 2026-12-08: Created (pilot friction, `docs/research/pilot-website-2026-12-08.md`; owner chose "base recorded at branch time").
 - 2026-12-09: Spec review applied: the five measures named in AC02, AC01 made exact, the fallback split into AC03, merging `main` into the branch and the review base order covered in Constraints, glossary added.
 - 2026-12-09: Constraints (end review F5, security): a valid `branch_base` must also come before the spec's first matched red run.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-branch-base.md.
