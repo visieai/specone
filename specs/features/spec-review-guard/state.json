@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "id": "SPEC-REVIEW-GUARD",
-  "state": "implementing",
+  "state": "approved",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-08T14:00:31Z",
-    "hash": "357f6d9fe7a0530437bf03f0e4817f030e1c990a3c00b14d9cbd80565935a481",
+    "at": "2026-12-08T14:16:43Z",
+    "hash": "1df034c7bcb72e1852aa82c5f0773f397f3c1fe91247de8ee330ba6907629283",
     "ac_hashes": {
-      "SPEC-REVIEW-GUARD-AC01": "357f6d9fe7a0530437bf03f0e4817f030e1c990a3c00b14d9cbd80565935a481"
+      "SPEC-REVIEW-GUARD-AC01": "1df034c7bcb72e1852aa82c5f0773f397f3c1fe91247de8ee330ba6907629283"
     },
     "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
     "test_field_hashes": {
@@ -139,6 +139,24 @@
       "at": "2026-12-08T14:00:46Z",
       "by": "specone",
       "note": "start (after re-approval)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "spec_review",
+      "at": "2026-12-08T14:15:06Z",
+      "by": "specone",
+      "note": "reopened: judge the spec as in spec_review (text errors only; approval_stale and tests required by later states do not count), owner approved",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-08T14:16:43Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
