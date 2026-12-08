@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BRANCH-BASE",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -59,6 +59,15 @@
       "at": "2026-12-08T18:36:41Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-08T18:36:42Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
