@@ -1471,16 +1471,18 @@ def _base(
         if commit is None:
             raise SpeconeError(f"--base {option!r} is not a commit or branch")
         return commit, "option"
+    merge_base = _branch_merge_base(root, spec)
     if last is not None and secrets.COMMIT_RE.fullmatch(str(last.get("commit") or "")):
-        return str(last["commit"]), "last_review"
+        reviewed = str(last["commit"])
+        # A reopened spec's last review can predate its new branch; then the
+        # merge base keeps main's later work out of the review (REVIEW-BASE-AC01).
+        if merge_base is not None and _strictly_older(root, reviewed, merge_base[0]):
+            return merge_base
+        return reviewed, "last_review"
     # The merge base comes before the first red run, so a first review also
     # shows the tests written before that run (SKILL-REVIEW Constraints).
-    branch = _git_text(root, "branch", "--show-current")
-    if branch in spec_branches(str(spec.id)):
-        for name in ("main", "master"):
-            commit = _git_text(root, "merge-base", "HEAD", f"refs/heads/{name}")
-            if commit is not None:
-                return commit, f"merge_base:{name}"
+    if merge_base is not None:
+        return merge_base
     runs = load_state(project, cast(str, spec.id)).get("runs") or []
     for run_record in runs:
         if not isinstance(run_record, dict) or run_record.get("phase") != "red":
@@ -1491,6 +1493,43 @@ def _base(
         if secrets.COMMIT_RE.fullmatch(commit):
             return commit, "first_red_run"
     return None, None
+
+
+def _branch_merge_base(root: Path, spec: Spec) -> tuple[str, str] | None:
+    """Finds where the spec's branch left the main branch.
+
+    Args:
+        root: The project root.
+        spec: The spec.
+
+    Returns:
+        The merge base commit and `merge_base:<name>`, or None when HEAD is
+        not on one of the spec's branches or has no main or master.
+    """
+    branch = _git_text(root, "branch", "--show-current")
+    if branch not in spec_branches(str(spec.id)):
+        return None
+    for name in ("main", "master"):
+        commit = _git_text(root, "merge-base", "HEAD", f"refs/heads/{name}")
+        if commit is not None:
+            return commit, f"merge_base:{name}"
+    return None
+
+
+def _strictly_older(root: Path, older: str, newer: str) -> bool:
+    """Tells whether `older` is an ancestor of `newer` and not the same commit.
+
+    Args:
+        root: The project root.
+        older: A commit.
+        newer: Another commit.
+
+    Returns:
+        True only when git confirms the ancestry; False on any git error.
+    """
+    if older == newer:
+        return False
+    return secrets.git(root, "merge-base", "--is-ancestor", older, newer) is not None
 
 
 def _untracked(root: Path) -> set[str]:
