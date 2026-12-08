@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-GUARD",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -200,6 +200,15 @@
       "note": "reviewed: 0 blockers, 0 majors, 2 nits",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T02:03:31Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -210,5 +219,13 @@
   "last_review": {
     "commit": "252a8f377441dd48f2ce62c15e3e951ee8397164",
     "at": "2026-12-08T01:56:48Z"
+  },
+  "knowledge": {
+    "at": "2026-12-08T02:03:19Z",
+    "by": "specone",
+    "summary": "patterns.md: release workflow checks the tag is on main first (scripts/dist.py check-main) and runs make mass before publishing",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
   }
 }

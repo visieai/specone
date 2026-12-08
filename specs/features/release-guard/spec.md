@@ -1,7 +1,7 @@
 ---
 id: RELEASE-GUARD
 title: Release only from main, after the full checks
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [.github/workflows/release.yml, scripts/dist.py, CONTRIBUTING.md]
@@ -107,3 +107,4 @@ and run `make mass` before anything is built or published.
 - 2026-12-08: Changed: the test command is `make -C ../.. test` (the app
   folder has no Makefile; the first red run could not start); AC03 no
   longer names a section, since the release rules are under another one.
+- 2026-12-08: Done (full lane); change note changes/2026-12-08-release-guard.md.
