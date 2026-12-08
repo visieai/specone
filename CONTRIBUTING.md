@@ -99,7 +99,8 @@ The full index of docs is [docs/README.md](docs/README.md).
   `specone.__version__` (`plugin/cli/src/specone/__init__.py`),
   `review/pyproject.toml`, `specone_review.__version__` and the Spec Kit
   extension (`plugin/integrations/speckit/extension.yml`). Tests check
-  that the first three are equal and that the two review ones are equal;
+  that the CLI, plugin and Spec Kit versions are equal and that the two
+  review ones are equal;
   the release workflow checks that the tag matches `specone --version`. A
   plugin user keeps the cached copy until the plugin version changes.
 - Move the `## [Unreleased]` section of `CHANGELOG.md` to

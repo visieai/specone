@@ -1,6 +1,6 @@
 # 0048: Incremental releases
 
-- Status: accepted (the release-order proposal it changed was removed by D0055)
+- Status: accepted
 - Date: 2026-12-06
 - Decided by: product owner, at the release-order checkpoint ("not need to
   direct 1 also can be incremental and stable release if all ok do it

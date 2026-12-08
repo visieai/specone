@@ -209,7 +209,8 @@ For a spec-aware review of each pull request, see the free
 specone can check the output of these tools without changing their files.
 
 - `specone adopt` gives Spec Kit acceptance scenarios and Superpowers plan
-  tasks stable IDs in `.specone/adopted.json` (commit it). Then
+  tasks stable IDs in `.specone/adopted.json` and writes a spec for each in
+  `specs/features/` (commit both). Then
   `specone validate --require-tests` shows what has no test.
 - `specone adopt --check` writes nothing and exits 1 when a source file
   changed since the last `specone adopt`. Run `specone adopt` and commit
