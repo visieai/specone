@@ -1,10 +1,10 @@
 ---
 id: FILL-KEEPS-APPROVAL
 title: map --fill never makes an approval stale
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/map.py]
+code: [plugin/cli/src/specone/map.py, docs/schemas/map-1.schema.json, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/skills/done/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: []
@@ -58,3 +58,4 @@ This change keeps an approved spec's `tests` list as it was approved.
 ## History
 
 - 2026-12-08: Created (pilot friction, `docs/research/pilot-website-2026-12-08.md`).
+- 2026-12-08: Moved to the full lane (5 files); done (full lane); change note changes/2026-12-08-fill-keeps-approval.md.

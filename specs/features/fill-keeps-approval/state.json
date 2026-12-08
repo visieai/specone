@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FILL-KEEPS-APPROVAL",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -223,10 +223,27 @@
       "note": "reviewed: 0 open blockers or majors; F1 fixed",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T16:52:11Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "69919333c83053292c39a02efab83abfda1002e8",
     "at": "2026-12-08T15:02:05Z"
+  },
+  "knowledge": {
+    "at": "2026-12-08T16:52:00Z",
+    "by": "specone",
+    "summary": "patterns.md: map --fill keeps an approved spec's tests list",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
   }
 }
