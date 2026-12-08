@@ -20,6 +20,16 @@ brainstorm pick included). Ask every question yourself, in this session.
    - when `[knowledge] mode = "apps"`, the files in
      `.specone/knowledge/apps/<app>/modules/` whose name matches the idea.
 
+   For a `frontend-web` app (its `stack.md` kind), run
+   `specone stack detect --app <app> --json`. When it reports
+   `ui_test_runner_missing`, ask one question in the next batch, instead of
+   proposing a test command: "<app> has no UI test runner. Add Vitest with
+   Testing Library for components and Playwright for end-to-end tests?
+   Suggested: yes"; install nothing unless the owner says yes in this
+   session. After a yes, install them with the app's package manager and
+   set the test command with `specone stack detect --app <app>
+   --test-command "<command>" --json`; never edit the config by hand.
+
    Use their terms in questions and in the draft. If the idea contradicts
    a fact in one of these files, ask about it as its own question that
    names the file, for example: "`domain.md` says todos have no due dates;
@@ -59,6 +69,10 @@ brainstorm pick included). Ask every question yourself, in this session.
    - Purpose explains the feature to someone new to the project.
    - Each AC is `### <ID>-ACnn: <title>` with Given, When and Then lines.
      ACs describe what a user or caller can see, not how the code works.
+   - For a UI feature, each AC states what a test can check: a click, a
+     text shown, a state reached ("clicking Save shows 'Saved'"). Purely
+     visual details (colour, spacing, fonts) go under Constraints and
+     non-goals for human review, never into an AC.
    - One AC per behaviour. Differences between channels, variants or edge
      cases of the same behaviour go under that AC or into Constraints;
      a stated default in Constraints is better than a new AC.

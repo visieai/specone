@@ -599,6 +599,56 @@ def load_last_review(spec: Spec) -> dict[str, Any] | None:
     return dict(record) if isinstance(record, dict) else None
 
 
+# A level-2 heading, as the spec parser reads it (HARDENING-AC03).
+H2_RE = re.compile(r"^##\s+(.*?)\s*#*\s*$")
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+
+
+def ac_section_text(text: str) -> str:
+    """Every line of every Acceptance criteria section, white space collapsed.
+
+    Headings are found as the spec parser finds them (any case and spacing,
+    never inside a code fence); fenced lines inside a section count. With no
+    such section the whole file counts, so nothing is ever left unhashed.
+    """
+    kept: list[str] = []
+    inside = fenced = found = False
+    for line in text.splitlines():
+        if FENCE_RE.match(line):
+            fenced = not fenced
+        elif not fenced and (heading := H2_RE.match(line)):
+            inside = heading.group(1).strip().lower() == "acceptance criteria"
+            found = found or inside
+            continue
+        if inside:
+            kept.append(line)
+    return " ".join(" ".join(kept if found else text.splitlines()).split())
+
+
+def spec_ac_sha256(spec: Spec) -> str:
+    """Hashes the Acceptance criteria section and the test fields (HARDENING-AC03).
+
+    Every line of the section counts (wrapped lines and code blocks too); only
+    white space is collapsed. The done step's own edits (status, History)
+    leave it unchanged.
+    """
+    from specone.approve import test_hash  # approve imports state peers
+
+    section = ac_section_text(spec.path.read_text(encoding="utf-8", errors="replace"))
+    return hashlib.sha256(f"{section}\0{test_hash(spec)}".encode()).hexdigest()
+
+
+def same_review_spec(last: dict[str, Any], spec: Spec) -> bool:
+    """Tells whether the spec still matches the recorded review (HARDENING-AC03).
+
+    A review that stored `ac_sha256` compares it; an older one compares the
+    whole file (`spec_sha256`).
+    """
+    if isinstance(last.get("ac_sha256"), str):
+        return bool(last["ac_sha256"] == spec_ac_sha256(spec))
+    return bool(last.get("spec_sha256") == spec_sha256(spec))
+
+
 def spec_sha256(spec: Spec) -> str:
     """Returns the SHA-256 of the whole `spec.md` file.
 
@@ -1212,6 +1262,7 @@ def _add(
     last_review: dict[str, Any] | None = {
         "commit": head,
         "spec_sha256": spec_sha256(spec),
+        "ac_sha256": spec_ac_sha256(spec),
         "at": now_iso(),
     }
     with locked(lock or sarif_path(spec)):
@@ -1634,7 +1685,7 @@ def _scope(
     head = _git_text(root, "rev-parse", "--verify", "-q", "HEAD")
     last = load_last_review(spec)
     sarif_rel = _sarif_rel(spec)
-    spec_changed = last is None or last.get("spec_sha256") != spec_sha256(spec)
+    spec_changed = last is None or not same_review_spec(last, spec)
     end = head
     if full:
         # FULL-DIFF-AC01: the merge base on the spec's branch, else the first
@@ -1668,7 +1719,12 @@ def _scope(
         changed = sorted(p for p in found if p != sarif_rel and not not_proof_file(p, specs))
         reuse_ok = False
         name = f"{spec_id}.task-{task}.review.diff"
-    secret = [p for p in changed if secrets.is_secret(PurePosixPath(p).name)]
+    from specone.context import secret_renames  # context imports this module
+
+    # HARDENING-AC01: a rename or copy touching a secret file hides both paths.
+    renamed = secret_renames(project, base, end if task is not None else None, changed)
+    changed = sorted(set(changed) | renamed)
+    secret = [p for p in changed if p in renamed or secrets.is_secret(PurePosixPath(p).name)]
     shown = [p for p in changed if p not in secret]
     reuse = reuse_ok and last is not None and not changed and not spec_changed
     diff_path = local_file(project, name)
