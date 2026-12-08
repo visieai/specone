@@ -1,7 +1,7 @@
 ---
 id: SPEC-REVIEW-GUARD
 title: A spec with validation errors cannot enter spec review
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/workflow.py]
@@ -72,3 +72,4 @@ review time is never spent on an unfinished draft.
 - 2026-12-08: Created (pilot friction, `docs/research/pilot-backend-2026-12-08.md`).
 - 2026-12-08: Changed (owner approved): AC01 lets `approval_stale` through, because the move to `spec_review` is what clears it (the reopen path).
 - 2026-12-08: Changed (owner approved): AC01 judges the spec as in `spec_review`, so `untested_ac` required by `reviewing` or `verifying` does not block reopening.
+- 2026-12-08: Done (quick lane); change note changes/2026-12-08-spec-review-guard.md.

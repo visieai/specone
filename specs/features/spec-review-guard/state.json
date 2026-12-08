@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SPEC-REVIEW-GUARD",
-  "state": "verifying",
+  "state": "done",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -237,6 +237,15 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-08T14:37:18Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -245,5 +254,13 @@
   "last_review": {
     "commit": "8f88ae110093b706e085a4c5fac26f0c24ea2f77",
     "at": "2026-12-08T14:28:45Z"
+  },
+  "knowledge": {
+    "at": "2026-12-08T14:37:10Z",
+    "by": "specone",
+    "summary": "patterns.md: the spec review guard and the state-derived errors it ignores",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
   }
 }
