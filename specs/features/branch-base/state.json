@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BRANCH-BASE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -149,10 +149,19 @@
       "note": "review fix: shared git helper (major), branch_base before the first red run (minor, security), review-base test (minor), docstring (nit)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-08T19:15:42Z",
+      "by": "specone",
+      "note": "green after the review fixes",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "925befcbeb984b7f43617435a2a86055aca618a5",
-    "at": "2026-12-08T19:01:09Z"
+    "commit": "03e5994381c7b0686656403e818332c3e2360ce2",
+    "at": "2026-12-08T19:16:26Z"
   }
 }
