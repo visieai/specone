@@ -95,6 +95,25 @@ class SpecReviewGuardAC01Test(unittest.TestCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(self.state_of(root), "spec_review")
 
+    def test_SPEC_REVIEW_GUARD_AC01_stale_approval_may_reopen(self) -> None:
+        # SPEC-REVIEW-GUARD-AC01: `approval_stale` alone does not block the move;
+        # moving to spec_review is what clears it (the reopen path).
+        root = self.project(spec_md(SPEC, acs=1))
+        self.assertEqual(self.move(root)[0], 0)
+        code, payload = json_out(["approve", SPEC, "--by", "owner", "--root", str(root)])
+        self.assertEqual(code, 0, payload)
+        spec = root / "specs" / "features" / SPEC.lower() / "spec.md"
+        spec.write_text(
+            spec.read_text(encoding="utf-8").replace("Behaviour 1", "Behaviour one"),
+            encoding="utf-8",
+            newline="\n",
+        )
+        _vcode, report = json_out(["validate", SPEC, "--root", str(root)])
+        self.assertIn("approval_stale", {i["code"] for i in report["issues"]}, report)
+        code, payload = self.move(root)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(self.state_of(root), "spec_review")
+
 
 if __name__ == "__main__":
     unittest.main()
