@@ -832,9 +832,10 @@ def implementing_start(state: StateData) -> int:
     """Returns the history index right after the spec last entered implementing.
 
     A return from `blocked` does not count as entering it again, and neither
-    does the return after a lane switch (`specone lane <ID> full`, note
-    `lane switch`): the round that began before the switch goes on, so its red
-    and green runs still count (LANE-KEEPS-PROOF-AC01).
+    does the return after a lane switch (`specone lane <ID> full`: a move from
+    implementing or verifying to approved with the note `lane switch`, which
+    `state set` cannot make): the round that began before the switch goes on,
+    so its red and green runs still count (LANE-KEEPS-PROOF-AC01).
 
     Args:
         state: The spec's state data.
@@ -847,8 +848,12 @@ def implementing_start(state: StateData) -> int:
     for index, item in enumerate(state.get("history", [])):
         if not isinstance(item, dict):
             continue
-        if item.get("from") == "implementing" and item.get("note") == LANE_SWITCH_NOTE:
-            switched = True
+        if (
+            item.get("from") in ("implementing", "verifying")
+            and item.get("to") == "approved"
+            and item.get("note") == LANE_SWITCH_NOTE
+        ):
+            switched = True  # only `specone lane` makes this move; `state set` refuses it
         elif item.get("to") == "implementing" and item.get("from") != "blocked":
             if not switched:
                 start = index + 1
