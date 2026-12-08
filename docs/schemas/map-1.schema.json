@@ -104,13 +104,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "tests_left_out": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Test files left out of an approved spec's tests (FILL-KEEPS-APPROVAL-AC01)."
         }
       },
       "required": [
@@ -118,8 +111,7 @@
         "branch",
         "added",
         "code",
-        "tests",
-        "tests_left_out"
+        "tests"
       ],
       "additionalProperties": false
     }

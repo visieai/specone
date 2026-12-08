@@ -23,7 +23,7 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.project import Project
 from specone.secrets import git, is_secret
 from specone.spec import Spec, load_specs
-from specone.state import find_spec, load_state, write_text_atomic
+from specone.state import find_spec, write_text_atomic
 from specone.tools import not_feature_file
 
 SCHEMA = "specone.map/1"
@@ -270,9 +270,7 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         spec_arg: The spec ID or folder name.
 
     Returns:
-        `{"id", "branch", "added", "code", "tests", "tests_left_out"}`. An
-        approved spec's `tests` is never changed (the approval covers it,
-        FILL-KEEPS-APPROVAL-AC01): its new test files go to `tests_left_out`.
+        `{"id", "branch", "added", "code", "tests"}`.
 
     Raises:
         SpeconeError: Outside git, without the branch or merge base (exit 1);
@@ -305,9 +303,6 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         if entry is None or entry in code or entry in tests:
             continue
         (tests if trace.is_test_file(rel, test_globs) else code).append(entry)
-    left_out: list[str] = []
-    if load_state(project, spec_id).get("approval"):
-        left_out, tests = tests, []
     if code or tests:
         path = project.root / spec.rel_path
         text = path.read_text(encoding="utf-8")
@@ -320,7 +315,6 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         "added": sorted(code + tests),
         "code": code,
         "tests": tests,
-        "tests_left_out": left_out,
     }
 
 
