@@ -19,6 +19,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests import test_approve as approve_tests
+from tests.flow_support import spec_rel, write_state
+
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 SOURCE = CLI_DIR / "src" / "specone"
@@ -242,6 +245,109 @@ class ShownApproveCommandAC01Test(unittest.TestCase):
             in_prose = prose_commands(markdown_prose(page))
         self.assertEqual(in_prose, ["specone approve F with", "specone approve G"])
         self.assertFalse(any(requires_by(command) for command in in_prose))
+
+
+class CliOtherNameAC01Test(approve_tests.ApproveCase):
+    """APPROVE-BY-DEFAULT-AC01 (review F5): CLI hints name `--by` for another name.
+
+    Each CLI hint, refusal and next-step reason that shows the approve command
+    also names `--by` as the option to approve under another name, while the
+    runnable `command` and `cli_command` stay `specone approve <ID>`.
+    """
+
+    def spec_review_project(self, request: bool = False) -> Path:
+        """A project with `DEMO` in `spec_review`, with or without a review request."""
+        root = self.project()
+        write_state(
+            root,
+            approve_tests.SPEC,
+            state="spec_review",
+            history=approve_tests.path_to("spec_review"),
+        )
+        if request:
+            (root / spec_rel(approve_tests.SPEC, "review-request.md")).write_text(
+                "Please review.\n", encoding="utf-8"
+            )
+        return root
+
+    def assert_names_other_name(self, text: str) -> None:
+        """The short approve command is shown, then `--by` named for another name."""
+        short = f"`specone approve {approve_tests.SPEC}`"
+        self.assertIn(short, text)
+        self.assertRegex(
+            text[text.index(short) :],
+            OTHER_NAME,
+            f"no `--by` for another name after the approve command: {text!r}",
+        )
+
+    def test_APPROVE_BY_DEFAULT_AC01_reapprove_hint_names_by_for_another_name(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01 (review F5): approve.py reapprove_hint, every state
+        # whose hint shows the approve command.
+        try:
+            from specone.approve import reapprove_hint
+        except ImportError:
+            self.fail("specone.approve.reapprove_hint missing")
+        states: list[dict[str, str] | None] = [
+            None,
+            {"state": "planned"},
+            {"state": "implementing"},
+            {"state": "done"},
+            {"state": "blocked"},
+        ]
+        for state in states:
+            with self.subTest(state=state):
+                hint = reapprove_hint(approve_tests.SPEC, state)  # type: ignore[arg-type]
+                self.assert_names_other_name(hint)
+
+    def test_APPROVE_BY_DEFAULT_AC01_use_approve_guard_names_by_for_another_name(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01 (review F5): the use_approve refusal of approve.py's guard.
+        try:
+            from specone.approve import _use_approve_guard
+            from specone.project import load_project
+            from specone.spec import parse_spec
+            from specone.state import Move
+        except ImportError:
+            self.fail("specone.approve guard or its imports missing")
+        root = self.project()
+        path = write_state(root, approve_tests.SPEC, state="blocked", blocked_from="spec_review")
+        spec_path = root / spec_rel(approve_tests.SPEC)
+        spec = parse_spec(spec_path.read_text(encoding="utf-8"), spec_path, root)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        move = Move(load_project(str(root)), spec, data, "blocked", "approved", "state")
+        refused = _use_approve_guard(move)
+        self.assertEqual([refusal.code for refusal in refused], ["use_approve"])
+        self.assert_names_other_name(refused[0].message)
+
+    def test_APPROVE_BY_DEFAULT_AC01_state_set_approved_names_by_for_another_name(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01 (review F5): state.py's use_approve refusal of
+        # `specone state set <ID> approved`.
+        root = self.spec_review_project()
+        code, payload = self.cli(root, "state", "set", approve_tests.SPEC, "approved", "--by", "x")
+        self.assertEqual(code, 1, payload)
+        refusal = [r for r in payload["refusals"] if r["code"] == "use_approve"]
+        self.assertEqual(len(refusal), 1, payload)
+        self.assert_names_other_name(refusal[0]["message"])
+
+    def test_APPROVE_BY_DEFAULT_AC01_approve_step_names_by_for_another_name(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01 (review F5): context.py `approve` next step.
+        root = self.spec_review_project()
+        code, payload = self.cli(root, "next", approve_tests.SPEC)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["action"], "approve")
+        self.assertEqual(payload["cli_command"], f"specone approve {approve_tests.SPEC}")
+        self.assertRegex(payload["reason"], OTHER_NAME)
+
+    def test_APPROVE_BY_DEFAULT_AC01_developer_review_step_names_by_for_another_name(
+        self,
+    ) -> None:
+        # APPROVE-BY-DEFAULT-AC01 (review F5): context.py `developer review` next step.
+        root = self.spec_review_project(request=True)
+        code, payload = self.cli(root, "next", approve_tests.SPEC)
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(payload["action"], "developer review")
+        self.assertEqual(payload["command"], f"specone approve {approve_tests.SPEC}")
+        self.assertEqual(payload["cli_command"], f"specone approve {approve_tests.SPEC}")
+        self.assertRegex(payload["reason"], OTHER_NAME)
 
 
 if __name__ == "__main__":
