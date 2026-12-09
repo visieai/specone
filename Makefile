@@ -13,9 +13,10 @@ setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
 	$(VENV)/bin/pip install --quiet --require-hashes -r requirements-dev.txt
 
+# Both suites run through scripts/strict_tests.py: a leaked resource fails its test (TEST-HYGIENE-AC04).
 test:             ## Run the CLI and review unit tests (stdlib unittest)
-	cd $(CLI) && PYTHONPATH=src $(PY) -m unittest discover -s tests -t . -q
-	cd $(REVIEW) && PYTHONPATH=src $(PY) -m unittest discover -s tests -t . -q
+	cd $(CLI) && PYTHONPATH=src $(PY) -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q
+	cd $(REVIEW) && PYTHONPATH=src $(PY) -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q
 
 # scripts/ (dev tooling, not shipped) uses the CLI's ruff settings.
 RUFF_SCRIPTS := --config $(CLI)/pyproject.toml scripts
@@ -37,9 +38,9 @@ typecheck:        ## Strict type check
 	cd $(REVIEW) && $(BIN)mypy
 
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
-	cd $(CLI) && PYTHONPATH=src $(BIN)coverage run -m unittest discover -s tests -t . -q
+	cd $(CLI) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../../scripts/strict_tests.py discover -s tests -t . -q
 	cd $(CLI) && $(BIN)coverage report
-	cd $(REVIEW) && PYTHONPATH=src $(BIN)coverage run -m unittest discover -s tests -t . -q
+	cd $(REVIEW) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../scripts/strict_tests.py discover -s tests -t . -q
 	cd $(REVIEW) && $(BIN)coverage report
 
 check: lint typecheck coverage   ## Everything CI runs

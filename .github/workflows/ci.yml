@@ -85,6 +85,7 @@ jobs:
     # the eval tools' own tests and the speed benchmark (AC05, slow medians
     # only warn). No network clones and no model runs here.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

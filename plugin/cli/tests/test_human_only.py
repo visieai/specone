@@ -24,6 +24,13 @@ REPO = Path(__file__).resolve().parents[3]
 SKILLS = REPO / "plugin" / "skills"
 PORTABLE = REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "skills"
 
+# TEST-HYGIENE-AC02: the speed tests compare each long command with the short one
+# on the same machine; the only fixed limit is a 10 s floor.
+MAX_SECONDS = 10
+MAX_RATIO = 20
+SHORT_RUNS = 20
+SHORT_COMMAND = "specone approve A --by me"
+
 
 def denied(payload: dict[str, Any]) -> tuple[bool, str]:
     """Runs the hook and says whether it denied the call, with the reason."""
@@ -44,6 +51,20 @@ def silent(payload: dict[str, Any]) -> bool:
 
 def bash(command: str) -> dict[str, Any]:
     return call("Bash", command=command)
+
+
+def short_command_seconds() -> float:
+    """Times the short command `specone approve A --by me` through the hook.
+
+    TEST-HYGIENE-AC02: runs it SHORT_RUNS times with `time.perf_counter` and
+    divides, so the time is not near zero; each run spawns the hook as the long
+    commands do, so the ratio compares like with like.
+    """
+    denied(bash(SHORT_COMMAND))  # warm-up: file caches, imports
+    started = time.perf_counter()
+    for _ in range(SHORT_RUNS):
+        assert denied(bash(SHORT_COMMAND))[0], SHORT_COMMAND
+    return (time.perf_counter() - started) / SHORT_RUNS
 
 
 class HookAC01Test(unittest.TestCase):
@@ -109,15 +130,21 @@ class HookAC01Test(unittest.TestCase):
     def test_HUMAN_ONLY_AC01_huge_command_checked_fast(self) -> None:
         # HUMAN-ONLY-AC01 (security review F23): a huge, repetitive command is
         # decided well inside the hook timeout and does not fail open.
+        # TEST-HYGIENE-AC02: a 10 s floor and at most 20x the short command.
+        short = short_command_seconds()
         command = "specone " * 40000 + "approve A --by me"
-        started = time.monotonic()
+        started = time.perf_counter()
         refused = denied(bash(command))[0]
-        self.assertLess(time.monotonic() - started, 5)
+        elapsed = time.perf_counter() - started
+        self.assertLess(elapsed, MAX_SECONDS)
+        self.assertLessEqual(elapsed, MAX_RATIO * short, f"short command: {short:.3f} s")
         self.assertTrue(refused)
         command = "echo 'unbalanced " + "specone x " * 40000
-        started = time.monotonic()
+        started = time.perf_counter()
         denied(bash(command))
-        self.assertLess(time.monotonic() - started, 5)
+        elapsed = time.perf_counter() - started
+        self.assertLess(elapsed, MAX_SECONDS)
+        self.assertLessEqual(elapsed, MAX_RATIO * short, f"short command: {short:.3f} s")
 
     def test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast(self) -> None:
         # HUMAN-ONLY-AC01 (security re-review F23): crafted commands just under the
@@ -129,13 +156,17 @@ class HookAC01Test(unittest.TestCase):
             "'specone x " * 5400,
             "'" + "specone " * 7990,  # an unclosed quote: the raw check runs
         )
+        # TEST-HYGIENE-AC02: a 10 s floor and at most 20x the short command.
+        short = short_command_seconds()
         for filler in fillers:
             command = filler + "\nspecone approve A --by me"
             with self.subTest(filler=filler[:12]):
                 self.assertLess(len(command), 64_000)
-                started = time.monotonic()
+                started = time.perf_counter()
                 refused = denied(bash(command))[0]
-                self.assertLess(time.monotonic() - started, 1)
+                elapsed = time.perf_counter() - started
+                self.assertLess(elapsed, MAX_SECONDS)
+                self.assertLessEqual(elapsed, MAX_RATIO * short, f"short command: {short:.3f} s")
                 self.assertTrue(refused)
 
     def test_HUMAN_ONLY_AC01_subagent_payload_refused(self) -> None:
