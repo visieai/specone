@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-UPGRADE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -113,6 +113,15 @@
       "at": "2026-12-08T23:53:26Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T03:33:47Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
