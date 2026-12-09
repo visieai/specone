@@ -34,5 +34,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for AC01 and AC02 (InitDefaultQuietTests, UnreadSettingsTests, test_runner re-run test) (covers: INIT-DEFAULT-QUIET-AC01, INIT-DEFAULT-QUIET-AC02)
+- [x] 1.1 Write failing tests for AC01 and AC02 (InitDefaultQuietTests, UnreadSettingsTests, test_runner re-run test) (covers: INIT-DEFAULT-QUIET-AC01, INIT-DEFAULT-QUIET-AC02)
 - [ ] 1.2 Add the default constant, build CONFIG_TAIL from it, skip only an exact str match in `_unread_settings`, empty RERUN_WARNINGS, update the cli-json.md row (covers: INIT-DEFAULT-QUIET-AC01, INIT-DEFAULT-QUIET-AC02; reuse: _UNREAD_SETTINGS loop (plugin/cli/src/specone/init.py:474), CONFIG_TAIL (plugin/cli/src/specone/init.py:91))

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-DEFAULT-QUIET",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -37,6 +37,21 @@
       "started_at": "2026-12-09T16:02:34Z",
       "output_tail": "created .specone/knowledge/apps/proj/stack.md\ncreated .specone/knowledge/apps/proj/architecture.md\ncreated .specone/knowledge/apps/proj/domain.md\ncreated .specone/knowledge/apps/proj/integrations.md\ncreated .specone/knowledge/apps/proj/lessons.md\ncreated .specone/knowledge/apps/proj/stack-deps.md\ncreated .specone/knowledge/common/README.md\ncreated .specone/knowledge/common/conventions.md\ncreated .specone/knowledge/common/security.md\ncreated .specone/knowledge/common/dependency-policy.md\ncreated .specone/knowledge/common/review-checklist.md\ncreated .specone/knowledge/common/lessons.md\ncreated .specone/knowledge/common/patterns.md\ncreated .specone/state/\ncreated .specone/reports/\ncreated specs/features/\ncreated AGENTS.md\ncreated .specone/.gitignore\ncreated .specone/bin/specone\ncreated .specone/bin/specone.cmd\n\napps:\n  proj (.): python other; no commands found\nknowledge mode: common\nwarning: runtime_missing: no python version found for proj; pin it in .python-version\nwarning: no_test_command: no test command found for proj (set `test = \"...\"` under [[apps]] in .specone/config.toml, or add a test script)\nwarning: launcher_absolute: the launcher runs specone from /Users/mamun/specone-init-default-quiet/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git\nwarning: unread_setting: autonomy in .specone/config.toml has no effect yet: specone does not read it (you can remove it)\nwarning: unread_setting: [reviewers] code in .specone/config.toml has no effect yet: specone does not read it (you can remove it)\nwarning: unread_setting: the [dependencies] table in .specone/config.toml has no effect yet: specone does not read it (you can remove it)\nwarning: unread_setting: [agents] max_failed_attempts in .specone/config.toml has no effect yet: specone does not read it (you can remove it)\n\nnext:\n  1. write the first spec: /specone:spec <idea> with the Claude Code plugin (or .specone/bin/specone new <ID> --title \"<title>\"); .specone/bin/specone next shows the next step\n  2. check the detected stack: review .specone/knowledge/apps/proj/stack.md; confirm it with .specone/bin/specone stack detect --write --confirmed\n  3. fill the TODO notes in .specone/knowledge/ (/specone:init with the Claude Code plugin)\n  4. commit: git add .specone ':(exclude).specone/bin/specone' AGENTS.md\n\n\n======================================================================\nFAIL: test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json (tests.test_init.UnreadSettingsTests.test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-init-default-quiet/plugin/cli/tests/test_init.py\", line 2274, in test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json\n    self.assertEqual(len(found), 3, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4 != 3 : [{'code': 'unread_setting', 'app': None, 'files': ['.specone/config.toml'], 'message': 'autonomy in .specone/config.toml has no effect yet: specone does not read it (you can remove it)'}, {'code': 'unread_setting', 'app': None, 'files': ['.specone/config.toml'], 'message': '[reviewers] code in .specone/config.toml has no effect yet: specone does not read it (you can remove it)'}, {'code': 'unread_setting', 'app': None, 'files': ['.specone/config.toml'], 'message': 'the [dependencies] table in .specone/config.toml has no effect yet: specone does not read it (you can remove it)'}, {'code': 'unread_setting', 'app': None, 'files': ['.specone/config.toml'], 'message': '[agents] max_failed_attempts in .specone/config.toml has no effect yet: specone does not read it (you can remove it)'}]\n\n----------------------------------------------------------------------\nRan 1768 tests in 350.686s\n\nFAILED (failures=9, skipped=4)\nmake: *** [test] Error 1\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9810a191b8efd21728ea8afd8cba953de1b24d38",
+      "dirty": false,
+      "duration_s": 370.424,
+      "started_at": "2026-12-09T16:09:38Z",
+      "output_tail": "created .specone/knowledge/apps/proj/stack.md\ncreated .specone/knowledge/apps/proj/architecture.md\ncreated .specone/knowledge/apps/proj/domain.md\ncreated .specone/knowledge/apps/proj/integrations.md\ncreated .specone/knowledge/apps/proj/lessons.md\ncreated .specone/knowledge/apps/proj/stack-deps.md\ncreated .specone/knowledge/common/README.md\ncreated .specone/knowledge/common/conventions.md\ncreated .specone/knowledge/common/security.md\ncreated .specone/knowledge/common/dependency-policy.md\ncreated .specone/knowledge/common/review-checklist.md\ncreated .specone/knowledge/common/lessons.md\ncreated .specone/knowledge/common/patterns.md\ncreated .specone/state/\ncreated .specone/reports/\ncreated specs/features/\ncreated AGENTS.md\ncreated .specone/.gitignore\ncreated .specone/bin/specone\ncreated .specone/bin/specone.cmd\n\napps:\n  proj (.): python other; no commands found\nknowledge mode: common\nwarning: runtime_missing: no python version found for proj; pin it in .python-version\nwarning: no_test_command: no test command found for proj (set `test = \"...\"` under [[apps]] in .specone/config.toml, or add a test script)\nwarning: launcher_absolute: the launcher runs specone from /Users/mamun/specone-init-default-quiet/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git\nwarning: unread_setting: autonomy in .specone/config.toml has no effect yet: specone does not read it (you can remove it)\nwarning: unread_setting: [reviewers] code in .specone/config.toml has no effect yet: specone does not read it (you can remove it)\nwarning: unread_setting: the [dependencies] table in .specone/config.toml has no effect yet: specone does not read it (you can remove it)\nwarning: unread_setting: [agents] max_failed_attempts in .specone/config.toml has no effect yet: specone does not read it (you can remove it)\n\nnext:\n  1. write the first spec: /specone:spec <idea> with the Claude Code plugin (or .specone/bin/specone new <ID> --title \"<title>\"); .specone/bin/specone next shows the next step\n  2. check the detected stack: review .specone/knowledge/apps/proj/stack.md; confirm it with .specone/bin/specone stack detect --write --confirmed\n  3. fill the TODO notes in .specone/knowledge/ (/specone:init with the Claude Code plugin)\n  4. commit: git add .specone ':(exclude).specone/bin/specone' AGENTS.md\n\n\n======================================================================\nFAIL: test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json (tests.test_init.UnreadSettingsTests.test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-init-default-quiet/plugin/cli/tests/test_init.py\", line 2274, in test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json\n    self.assertEqual(len(found), 3, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4 != 3 : [{'code': 'unread_setting', 'app': None, 'files': ['.specone/config.toml'], 'message': 'autonomy in .specone/config.toml has no effect yet: specone does not read it (you can remove it)'}, {'code': 'unread_setting', 'app': None, 'files': ['.specone/config.toml'], 'message': '[reviewers] code in .specone/config.toml has no effect yet: specone does not read it (you can remove it)'}, {'code': 'unread_setting', 'app': None, 'files': ['.specone/config.toml'], 'message': 'the [dependencies] table in .specone/config.toml has no effect yet: specone does not read it (you can remove it)'}, {'code': 'unread_setting', 'app': None, 'files': ['.specone/config.toml'], 'message': '[agents] max_failed_attempts in .specone/config.toml has no effect yet: specone does not read it (you can remove it)'}]\n\n----------------------------------------------------------------------\nRan 1768 tests in 370.008s\n\nFAILED (failures=9, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 8,
       "collection_error": false
     }
   ],
@@ -101,6 +116,15 @@
       "at": "2026-12-09T16:09:30Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-09T16:09:35Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
