@@ -1,10 +1,10 @@
 ---
 id: SKILL-UPGRADE
 title: specone init updates skill copies nobody edited
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/tools.py, scripts/dist.py]
+code: [plugin/cli/src/specone/tools.py, scripts/dist.py, CONTRIBUTING.md, Makefile, docs/cli-json.md, docs/schemas/init-1.schema.json, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/templates/skill-releases.json]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [INSTALL-ANY-TOOL]
@@ -109,3 +109,4 @@ specone release and update it, while edited copies are still left alone.
 - 2026-12-09: Created (pilot friction, `docs/research/pilot-backend-2026-12-08.md`; owner chose "hashes of past releases").
 - 2026-12-09: Spec review applied: method `update`, the INSTALL-ANY-TOOL-AC03 change named for the owner's decision, the hash list's file, format and failure cases, comparison edge cases, plain `specone init` included, glossary.
 - 2026-12-09: Constraints (owner, after verify's spec sync): the re-check before replacing, a kept old copy when its removal fails, `make dist` refusing a stale list, and what counts as an earlier release.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-skill-upgrade.md.
