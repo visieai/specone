@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "id": "SKILL-UPGRADE",
-  "state": "blocked",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-08T19:13:31Z",
+    "at": "2026-12-09T04:48:59Z",
     "hash": "fa3e4ef59cd6af1475039ae75d48f641d74fdf33437fd939dcc8c9a1d3d77da0",
     "ac_hashes": {
       "SKILL-UPGRADE-AC01": "58d2c0b2d01e2680b6ab47edd78c1c7b14e655ccd1cf35d728395e9194acde58",
@@ -21,8 +21,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": "verifying",
-  "question": "Spec sync for SKILL-UPGRADE found behavior the spec does not describe (both ACs are met; checks pass). For each: change the code or change the spec?\n1. tools.py:716 - just before the swap, init re-checks the copy; if it changed since planning, init exits 1 (\"cannot update <path>: it changed since planning\") and leaves it as it is (security fix F10).\n2. tools.py:~735 (open finding F12) - if removing the old copy fails after a successful swap, the new skill stays, the old copy is kept in a named hidden folder, and init exits 1.\n3. Makefile:48 + scripts/dist.py:877 - `make dist` runs `releases --check` and refuses a stale or missing committed hash list (exit 1, names `make skill-releases`).\n4. scripts/dist.py:677-707 - \"earlier release tag\" means a `v*` tag merged into HEAD and not at HEAD; a skill holding a link or non-file entry at a tag is left out of that tag's list.\nSuggested: change the spec - keep the code and add these as four short Constraints lines (no AC text changes), then re-approve; they are failure paths and build details the design already chose, and each is safe.",
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -235,10 +235,32 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-09T04:48:45Z",
+      "by": "specone",
+      "note": "owner: keep the code, add the four behaviours to the spec's Constraints (no AC change), then re-approve",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-09T04:49:00Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "e4f0cb4fd755703a76e3b46428a21a1dc8c95e4a",
     "at": "2026-12-09T03:55:15Z"
+  },
+  "previous_ac_hashes": {
+    "SKILL-UPGRADE-AC01": "58d2c0b2d01e2680b6ab47edd78c1c7b14e655ccd1cf35d728395e9194acde58",
+    "SKILL-UPGRADE-AC02": "f4e22f0217050264d739c82e8ee66920bd9d97bb27086efca2ec63f6eb77f1c7"
   }
 }

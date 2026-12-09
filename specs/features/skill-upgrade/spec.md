@@ -83,6 +83,14 @@ specone release and update it, while edited copies are still left alone.
 - A path shared by two tools is planned and updated once. An update writes
   the new folder fully before the old one is removed, so a failure leaves the
   old copy in place.
+- Just before replacing a copy, init checks it again; if it changed since
+  planning, init leaves it alone and exits 1.
+- If removing the old copy fails after the swap, the new skill stays, the old
+  copy is kept in a named hidden folder next to it, and init exits 1 naming it.
+- `make dist` refuses to build when the committed hash list is missing or
+  stale (`scripts/dist.py releases --check`).
+- An earlier release is a `v*` tag merged into HEAD and not pointing at HEAD;
+  a skill that holds a link at a tag is left out of that tag's entries.
 - Only folders named `specone-*` in a tool's skills folder are touched;
   linked skill folders (submodule installs) are unchanged by this spec.
 - No new dependency.
@@ -100,3 +108,4 @@ specone release and update it, while edited copies are still left alone.
 
 - 2026-12-09: Created (pilot friction, `docs/research/pilot-backend-2026-12-08.md`; owner chose "hashes of past releases").
 - 2026-12-09: Spec review applied: method `update`, the INSTALL-ANY-TOOL-AC03 change named for the owner's decision, the hash list's file, format and failure cases, comparison edge cases, plain `specone init` included, glossary.
+- 2026-12-09: Constraints (owner, after verify's spec sync): the re-check before replacing, a kept old copy when its removal fails, `make dist` refusing a stale list, and what counts as an earlier release.
