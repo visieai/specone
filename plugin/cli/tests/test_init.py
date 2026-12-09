@@ -2227,20 +2227,24 @@ def flat_keys(config: Mapping[str, Any]) -> set[str]:
     return keys
 
 
-class UnreadSettingsTests(InitTestCase):
-    """INIT-UNREAD-SETTINGS-AC01, AC02: no unread settings written; old ones warned."""
+class UnreadWarningsMixin:
+    """Shared helpers for the unread-setting warning tests (not a TestCase)."""
 
-    def project(self, tmp: Path, config: str | None = None) -> Path:
+    def project(self, tmp: Path, config: str | None = None, name: str = "proj") -> Path:
         files = {"pyproject.toml": '[project]\nname = "proj"\n'}
         if config is not None:
             files[CONFIG] = config
-        return write_files(tmp / "proj", files)
+        return write_files(tmp / name, files)
 
     def unread(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
         return [w for w in payload["warnings"] if w["code"] == "unread_setting"]
 
     def matching(self, warnings: list[str], key: str) -> list[str]:
         return [m for m in warnings if re.search(UNREAD_KEY_PATTERNS[key], m)]
+
+
+class UnreadSettingsTests(UnreadWarningsMixin, InitTestCase):
+    """INIT-UNREAD-SETTINGS-AC01, AC02: no unread settings written; old ones warned."""
 
     def test_INIT_UNREAD_SETTINGS_AC01_new_config_holds_only_read_keys(self) -> None:
         # INIT-UNREAD-SETTINGS-AC01: a new config has no autonomy, no
@@ -2259,8 +2263,11 @@ class UnreadSettingsTests(InitTestCase):
                 self.assertIn("reviewers.code", written)
 
     def test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json(self) -> None:
-        # INIT-UNREAD-SETTINGS-AC02: plain init on an old config leaves the
-        # file byte-identical and gives one unread_setting warning per key.
+        # INIT-UNREAD-SETTINGS-AC02 as amended by INIT-DEFAULT-QUIET-AC01 and
+        # INIT-DEFAULT-QUIET-AC02: plain init on an old config leaves the file
+        # byte-identical and gives one unread_setting warning per key that has
+        # no default (autonomy, [dependencies], [agents] max_failed_attempts);
+        # OLD_CONFIG's `[reviewers] code = "self"` is init's own value: no warning.
         with temp_dir() as tmp:
             root = self.project(tmp, OLD_CONFIG)
             before = (root / CONFIG).read_bytes()
@@ -2268,18 +2275,21 @@ class UnreadSettingsTests(InitTestCase):
             self.assertEqual((root / CONFIG).read_bytes(), before)
             self.assertIn(CONFIG, payload["skipped"])
             found = self.unread(payload)
-            self.assertEqual(len(found), 4, found)
+            self.assertEqual(len(found), 3, found)
             for warning in found:
                 self.assertIsNone(warning["app"])
                 self.assertEqual(warning["files"], [CONFIG])
                 self.assertIn("no effect", warning["message"].lower())
             messages = [w["message"] for w in found]
             for key in UNREAD_KEY_PATTERNS:
+                want = 0 if key == "reviewers.code" else 1
                 with self.subTest(key=key):
-                    self.assertEqual(len(self.matching(messages, key)), 1, messages)
+                    self.assertEqual(len(self.matching(messages, key)), want, messages)
 
     def test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_in_text_output(self) -> None:
-        # INIT-UNREAD-SETTINGS-AC02: the text output names each key too.
+        # INIT-UNREAD-SETTINGS-AC02 as amended by INIT-DEFAULT-QUIET-AC01 and
+        # INIT-DEFAULT-QUIET-AC02: the text output names each warned key too,
+        # and not the default `[reviewers] code = "self"`.
         with temp_dir() as tmp:
             root = self.project(tmp, OLD_CONFIG)
             before = (root / CONFIG).read_bytes()
@@ -2287,10 +2297,11 @@ class UnreadSettingsTests(InitTestCase):
             self.assertEqual(code, 0, out)
             self.assertEqual((root / CONFIG).read_bytes(), before)
             lines = [ln for ln in out.splitlines() if "warning: unread_setting:" in ln]
-            self.assertEqual(len(lines), 4, out)
+            self.assertEqual(len(lines), 3, out)
             for key in UNREAD_KEY_PATTERNS:
+                want = 0 if key == "reviewers.code" else 1
                 with self.subTest(key=key):
-                    self.assertEqual(len(self.matching(lines, key)), 1, lines)
+                    self.assertEqual(len(self.matching(lines, key)), want, lines)
 
     def test_INIT_UNREAD_SETTINGS_AC02_only_present_keys_warned(self) -> None:
         # INIT-UNREAD-SETTINGS-AC02: only the unread keys the file has are named.
@@ -2326,6 +2337,186 @@ class UnreadSettingsTests(InitTestCase):
             self.assertIs(payload["ok"], False)
             self.assertIn("invalid TOML", payload["error"])
             self.assertEqual((root / CONFIG).read_text(encoding="utf-8"), "autonomy = [\n")
+
+
+# INIT-DEFAULT-QUIET-AC02: `[reviewers] code` values that differ from init's
+# own value in any way, as TOML literals (built from the default where the
+# difference is letter case or type).
+def changed_code_values(default: str) -> dict[str, str]:
+    """Builds TOML values for `[reviewers] code` that are not init's own value.
+
+    Args:
+        default: The value init writes for `[reviewers] code`.
+
+    Returns:
+        A label for each case and the TOML literal to write.
+    """
+    upper = default.upper() if default.upper() != default else default.lower()
+    title = default[:1].swapcase() + default[1:]
+    return {
+        "another string": json.dumps("agent" if default != "agent" else "human"),
+        "other case (upper)": json.dumps(upper),
+        "other case (first letter)": json.dumps(title),
+        "integer": "1",
+        "boolean": "true",
+        "list holding the default": f"[{json.dumps(default)}]",
+        "table": f"{{ name = {json.dumps(default)} }}",
+    }
+
+
+# INIT-DEFAULT-QUIET-AC02: the other unread keys, each as a config snippet
+# (top-level lines, then tables) that init never writes.
+OTHER_UNREAD = {
+    "autonomy": ('autonomy = "balanced"\n', ""),
+    "dependencies": ("", "\n[dependencies]\nrequire_approval = true\n"),
+    "agents.max_failed_attempts": ("", "\n[agents]\nmax_failed_attempts = 3\n"),
+}
+
+
+class InitDefaultQuietTests(UnreadWarningsMixin, InitTestCase):
+    """INIT-DEFAULT-QUIET-AC01, AC02: init's own `[reviewers] code` is not warned about."""
+
+    def init_default(self, tmp: Path) -> str:
+        """Reads the `[reviewers] code` value init itself writes on a new project.
+
+        Args:
+            tmp: A temporary folder.
+
+        Returns:
+            The value from the config init wrote (so the tests cannot drift).
+        """
+        root = self.project(tmp, name="fresh")
+        self.init_ok(root)
+        value = self.config(root).get("reviewers", {}).get("code")
+        self.assertIsInstance(value, str, "init no longer writes [reviewers] code")
+        return str(value)
+
+    def config_text(self, code_literal: str | None, *others: str) -> str:
+        """Builds a config with the given `[reviewers] code` and other unread keys.
+
+        Args:
+            code_literal: The TOML value for `[reviewers] code`, or None to leave it out.
+            *others: Keys of OTHER_UNREAD to add.
+
+        Returns:
+            The config text.
+        """
+        top = "".join(OTHER_UNREAD[k][0] for k in others)
+        text = top + 'specs_dir = "specs/features"\n\n[reviewers]\nspec = "self"\n'
+        if code_literal is not None:
+            text += f"code = {code_literal}\n"
+        return text + "".join(OTHER_UNREAD[k][1] for k in others)
+
+    def test_INIT_DEFAULT_QUIET_AC01_init_value_not_warned_json(self) -> None:
+        # INIT-DEFAULT-QUIET-AC01: a config holding init's own [reviewers] code
+        # (read from what init writes) gives no unread_setting in --json; the
+        # file stays byte-identical.
+        with temp_dir() as tmp:
+            default = self.init_default(tmp)
+            root = self.project(tmp, self.config_text(json.dumps(default)))
+            before = (root / CONFIG).read_bytes()
+            payload = self.init_ok(root)
+            self.assertEqual((root / CONFIG).read_bytes(), before)
+            self.assertEqual(self.unread(payload), [], payload["warnings"])
+
+    def test_INIT_DEFAULT_QUIET_AC01_init_value_not_warned_text(self) -> None:
+        # INIT-DEFAULT-QUIET-AC01: the text output has no unread_setting line
+        # for init's own [reviewers] code.
+        with temp_dir() as tmp:
+            default = self.init_default(tmp)
+            root = self.project(tmp, self.config_text(json.dumps(default)))
+            before = (root / CONFIG).read_bytes()
+            code, out, _err = run_cli(["--root", str(root), "init"])
+            self.assertEqual(code, 0, out)
+            self.assertEqual((root / CONFIG).read_bytes(), before)
+            lines = [ln for ln in out.splitlines() if "warning: unread_setting:" in ln]
+            self.assertEqual(lines, [], out)
+
+    def test_INIT_DEFAULT_QUIET_AC01_rerun_on_own_config_is_quiet(self) -> None:
+        # INIT-DEFAULT-QUIET-AC01: init run again on the config it wrote gives
+        # no unread_setting warning, in --json and in text.
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            self.init_ok(root)
+            before = (root / CONFIG).read_bytes()
+            payload = self.init_ok(root)
+            self.assertEqual(self.unread(payload), [], payload["warnings"])
+            code, out, _err = run_cli(["--root", str(root), "init"])
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("warning: unread_setting:", out)
+            self.assertEqual((root / CONFIG).read_bytes(), before)
+
+    def test_INIT_DEFAULT_QUIET_AC02_changed_code_warned_once(self) -> None:
+        # INIT-DEFAULT-QUIET-AC02: a [reviewers] code that differs in any way
+        # (another string, other letter case, not a string) warns once, in
+        # --json and in text; the file is never changed.
+        with temp_dir() as tmp:
+            default = self.init_default(tmp)
+            for index, (label, literal) in enumerate(changed_code_values(default).items()):
+                with self.subTest(case=label, value=literal):
+                    root = self.project(tmp, self.config_text(literal), name=f"p{index}")
+                    before = (root / CONFIG).read_bytes()
+                    found = self.unread(self.init_ok(root))
+                    self.assertEqual(len(found), 1, found)
+                    self.assertEqual(found[0]["files"], [CONFIG])
+                    self.assertIsNone(found[0]["app"])
+                    messages = [w["message"] for w in found]
+                    self.assertEqual(len(self.matching(messages, "reviewers.code")), 1, messages)
+                    code, out, _err = run_cli(["--root", str(root), "init"])
+                    self.assertEqual(code, 0, out)
+                    lines = [ln for ln in out.splitlines() if "warning: unread_setting:" in ln]
+                    self.assertEqual(len(lines), 1, out)
+                    self.assertEqual(len(self.matching(lines, "reviewers.code")), 1, lines)
+                    self.assertEqual((root / CONFIG).read_bytes(), before)
+
+    def test_INIT_DEFAULT_QUIET_AC02_default_code_plus_one_key_one_warning(self) -> None:
+        # INIT-DEFAULT-QUIET-AC02: the default code plus one other unread key
+        # (autonomy, [dependencies] or [agents] max_failed_attempts) gives
+        # exactly one warning, for that key, in --json and in text.
+        with temp_dir() as tmp:
+            default = self.init_default(tmp)
+            for index, key in enumerate(OTHER_UNREAD):
+                with self.subTest(key=key):
+                    text = self.config_text(json.dumps(default), key)
+                    root = self.project(tmp, text, name=f"k{index}")
+                    before = (root / CONFIG).read_bytes()
+                    messages = [w["message"] for w in self.unread(self.init_ok(root))]
+                    self.assertEqual(len(messages), 1, messages)
+                    self.assertEqual(len(self.matching(messages, key)), 1, messages)
+                    self.assertEqual(self.matching(messages, "reviewers.code"), [], messages)
+                    code, out, _err = run_cli(["--root", str(root), "init"])
+                    self.assertEqual(code, 0, out)
+                    lines = [ln for ln in out.splitlines() if "warning: unread_setting:" in ln]
+                    self.assertEqual(len(lines), 1, out)
+                    self.assertEqual(len(self.matching(lines, key)), 1, lines)
+                    self.assertEqual((root / CONFIG).read_bytes(), before)
+
+    def test_INIT_DEFAULT_QUIET_AC02_changed_code_and_other_keys_all_warned(self) -> None:
+        # INIT-DEFAULT-QUIET-AC02: a changed code plus the three other keys
+        # warns once for each of the four keys, exactly as before.
+        with temp_dir() as tmp:
+            root = self.project(tmp, self.config_text('"agent"', *OTHER_UNREAD))
+            before = (root / CONFIG).read_bytes()
+            messages = [w["message"] for w in self.unread(self.init_ok(root))]
+            self.assertEqual(len(messages), 4, messages)
+            for key in UNREAD_KEY_PATTERNS:
+                with self.subTest(key=key):
+                    self.assertEqual(len(self.matching(messages, key)), 1, messages)
+            self.assertEqual((root / CONFIG).read_bytes(), before)
+
+    def test_INIT_DEFAULT_QUIET_AC01_cli_json_doc_says_default_skipped(self) -> None:
+        # INIT-DEFAULT-QUIET-AC01: docs/cli-json.md, in the specone.init/1 row,
+        # says the unread_setting warning skips init's own default.
+        doc = (REPO / "docs" / "cli-json.md").read_text(encoding="utf-8")
+        rows = [ln for ln in doc.splitlines() if ln.startswith("| `specone.init/1`")]
+        self.assertEqual(len(rows), 1, "no specone.init/1 row in docs/cli-json.md")
+        after = rows[0].split("unread_setting", 1)
+        self.assertEqual(len(after), 2, "the specone.init/1 row does not name unread_setting")
+        self.assertRegex(
+            after[1],
+            r"(?i)init's own default",
+            "docs/cli-json.md: the unread_setting text must say it skips init's own default",
+        )
 
 
 if __name__ == "__main__":
