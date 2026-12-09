@@ -36,4 +36,4 @@ None.
 
 - [x] 1.1 Write failing tests in test_init.py: compare the new config's keys with a fixed READ_KEYS list; an old config with the four keys gives one `unread_setting` per key in JSON and text, and the file stays byte-identical (covers: INIT-UNREAD-SETTINGS-AC01, INIT-UNREAD-SETTINGS-AC02)
 - [x] 2.1 Trim CONFIG_HEAD/CONFIG_TAIL; add `_unread_settings` and append its warnings in `run` (covers: INIT-UNREAD-SETTINGS-AC01, INIT-UNREAD-SETTINGS-AC02; reuse: `_invalid_mode` (plugin/cli/src/specone/init.py:436) and the bad_mode append (plugin/cli/src/specone/init.py:1205))
-- [ ] 3.1 Docs: schema enum, cli-json init row, guide.md, PROJECT_BRIEF.md, CHANGELOG Changed (covers: INIT-UNREAD-SETTINGS-AC01, INIT-UNREAD-SETTINGS-AC02; reuse: existing warning-code lists, e.g. docs/schemas/init-1.schema.json:158)
+- [x] 3.1 Docs: schema enum, cli-json init row, guide.md, PROJECT_BRIEF.md, CHANGELOG Changed (covers: INIT-UNREAD-SETTINGS-AC01, INIT-UNREAD-SETTINGS-AC02; reuse: existing warning-code lists, e.g. docs/schemas/init-1.schema.json:158)
