@@ -91,7 +91,10 @@ class Issue:
 
 @dataclass
 class ReadCache:
-    """What one `validate` call has read, so each file is read once (FAST-STATUS-AC01).
+    """What one check-context has read, so each file is read once (FAST-STATUS-AC01).
+
+    One check-context is one `validate` call or one guard (knowledge's plan
+    guard also builds a CheckContext).
 
     A cache lives in one CheckContext, so it never outlives the call.
 

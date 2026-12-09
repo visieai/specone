@@ -186,7 +186,7 @@ class Design:
     tasks: list[Task]
     tasks_text: str
     files: list[tuple[str, list[str]]]
-    text: str = field(default="", repr=False, compare=False)
+    text: str = field(repr=False, compare=False)
 
     @property
     def done(self) -> int:
