@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "specone.init/1",
-  "description": "Output of `specone init [--app NAME=PATH]... [--knowledge common|apps] [--tools LIST] [--dry-run] --json` (CLI-INIT-AC01 to AC06, INSTALL-ANY-TOOL-AC02, AC03). `tools` lists one item per tool and specone skill placed by `--tools` (empty without it). Paths are relative to the project root; created folders end with `/`. `knowledge_templates` lists the knowledge files still identical to their init template. The config records `--tools` in a top-level `tools` line; init without `--tools` re-checks those tools.",
+  "description": "Output of `specone init [--app NAME=PATH]... [--knowledge common|apps] [--tools LIST] [--dry-run] --json` (CLI-INIT-AC01 to AC06, INSTALL-ANY-TOOL-AC02, AC03, SKILL-UPGRADE-AC01, AC02). `tools` lists one item per tool and specone skill placed by `--tools` (empty without it); method `update` replaces a copy equal to an earlier release's skill (\"would update\" with `--dry-run`, which writes nothing). Paths are relative to the project root; created folders end with `/`. `knowledge_templates` lists the knowledge files still identical to their init template. The config records `--tools` in a top-level `tools` line; init without `--tools` re-checks those tools.",
   "type": "object",
   "properties": {
     "schema": {
@@ -245,6 +245,7 @@
               "link",
               "copy",
               "unchanged",
+              "update",
               "conflict"
             ]
           }

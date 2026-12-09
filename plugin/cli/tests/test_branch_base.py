@@ -238,7 +238,8 @@ class FallbackAC03Test(BranchBaseCase):
         self.assertEqual(self.measures(root), expected)
 
 
-TEST_FILES = {"tests/test_own.py": "# DEMO-AC01\n"}
+DEMO_AC = "DEMO" + "-AC" + "01"  # built from parts: not a real AC (TEST-HYGIENE-AC03)
+TEST_FILES = {"tests/test_own.py": f"# {DEMO_AC}\n"}
 LATER_FILES = {"src/n3.py": "n = 3\n"}
 AFTER_FILES = {"src/n4.py": "n = 4\n"}
 

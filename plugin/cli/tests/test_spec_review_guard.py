@@ -11,7 +11,10 @@ from tests.flow_support import json_out, spec_md, write_state
 from tests.support import make_project
 
 SPEC = "GUARDED"
-TEMPLATE_AC = "### GUARDED-AC01: <short title>\n\n- **Given** ...\n- **When** ...\n- **Then** ...\n"
+GUARDED_AC = SPEC + "-AC" + "01"  # built from parts: not a real AC (TEST-HYGIENE-AC03)
+TEMPLATE_AC = (
+    f"### {GUARDED_AC}: <short title>\n\n- **Given** ...\n- **When** ...\n- **Then** ...\n"
+)
 
 
 class SpecReviewGuardAC01Test(unittest.TestCase):
@@ -65,7 +68,7 @@ class SpecReviewGuardAC01Test(unittest.TestCase):
             The project root.
         """
         valid = spec_md(SPEC, acs=1)
-        head, _sep, _rest = valid.partition("### GUARDED-AC01")
+        head, _sep, _rest = valid.partition(f"### {GUARDED_AC}")
         return self.project(head + TEMPLATE_AC)
 
     def test_SPEC_REVIEW_GUARD_AC01_template_draft_is_refused(self) -> None:

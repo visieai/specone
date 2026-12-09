@@ -1594,9 +1594,10 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
     tail = bytearray()
 
     def pump() -> None:
-        for chunk in iter(lambda: stdout.read1(1 << 16), b""):  # type: ignore[attr-defined]
-            tail.extend(chunk)
-            del tail[:-OUTPUT_BUFFER_BYTES]
+        with stdout:  # closed once the output ends, even after the grace (TEST-HYGIENE-AC04)
+            for chunk in iter(lambda: stdout.read1(1 << 16), b""):  # type: ignore[attr-defined]
+                tail.extend(chunk)
+                del tail[:-OUTPUT_BUFFER_BYTES]
 
     reader = threading.Thread(target=pump, daemon=True)
     reader.start()
