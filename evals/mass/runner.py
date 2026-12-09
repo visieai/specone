@@ -333,10 +333,9 @@ def subset(expected: Any, actual: Any) -> bool:
 # which tools are on PATH), not on the fixture; never compared.
 MACHINE_WARNINGS = frozenset({"launcher_absolute", "test_command_not_found"})
 
-# A second init reads the config the first one wrote, which keeps
-# `[reviewers] code` (stable contract): one `unread_setting` warning
-# (INIT-UNREAD-SETTINGS-AC02).
-RERUN_WARNINGS = ({"code": "unread_setting", "app": None},)
+# A second init reads the config the first one wrote, whose `[reviewers] code`
+# holds init's own value: no `unread_setting` warning (INIT-DEFAULT-QUIET-AC01).
+RERUN_WARNINGS: tuple[dict[str, Any], ...] = ()
 
 
 def _warning_reasons(exp: list[dict[str, Any]], act: list[dict[str, Any]]) -> list[str]:
