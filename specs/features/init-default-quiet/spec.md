@@ -1,10 +1,10 @@
 ---
 id: INIT-DEFAULT-QUIET
 title: Re-running init does not warn about its own default settings
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/init.py]
+code: [plugin/cli/src/specone/init.py, docs/cli-json.md, evals/mass/runner.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [INIT-UNREAD-SETTINGS]
@@ -55,3 +55,4 @@ This change warns only about values that differ from what init writes.
 
 - 2026-12-09: Created (owner: "draft all" follow-ups after v0.17.0).
 - 2026-12-09: Spec review applied: amends INIT-UNREAD-SETTINGS-AC02 (owner approval), one source for the default, type and case rule, only `code` has a default.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-init-default-quiet.md.
