@@ -85,7 +85,7 @@ Phase 2: record path
 - [x] 2.1 Extract `record()` from approve.run, behavior unchanged (covers: SPEC-PR-SYNC-AC01; reuse: approve.run (plugin/cli/src/specone/approve.py:653))
 
 Phase 3: command
-- [ ] 3.1 approval.py: register `approval import`, state and approve refusals first, gh runner and shape checks, review pick and permission check, head AC hash compare and record (covers: SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC02; reuse: nested subparsers (plugin/cli/src/specone/findings.py:840), find_program (plugin/cli/src/specone/secrets.py:171), run_quietly (plugin/cli/src/specone/secrets.py:269), parse_spec (plugin/cli/src/specone/spec.py:229), spec_hash (plugin/cli/src/specone/approve.py:109), _refusals (plugin/cli/src/specone/approve.py:562))
+- [x] 3.1 approval.py: register `approval import`, state and approve refusals first, gh runner and shape checks, review pick and permission check, head AC hash compare and record (covers: SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC02; reuse: nested subparsers (plugin/cli/src/specone/findings.py:840), find_program (plugin/cli/src/specone/secrets.py:171), run_quietly (plugin/cli/src/specone/secrets.py:269), parse_spec (plugin/cli/src/specone/spec.py:229), spec_hash (plugin/cli/src/specone/approve.py:109), _refusals (plugin/cli/src/specone/approve.py:562))
 
 Phase 4: guard and docs
 - [x] 4.1 guard.py HUMAN_ONLY, RAW_KEYWORD, docstring, reason text (covers: SPEC-PR-SYNC-AC03; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:138))
