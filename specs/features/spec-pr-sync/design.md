@@ -77,9 +77,9 @@ None.
 ## Tasks
 
 Phase 1: tests first
-- [ ] 1.1 Write failing tests for SPEC-PR-SYNC-AC01: fake gh (Python script plus `gh.cmd` on Windows), approval with by=login, note has the review URL (covers: SPEC-PR-SYNC-AC01; new pattern: no fake gh exists yet)
-- [ ] 1.2 Write failing tests for SPEC-PR-SYNC-AC02: each reason code, exit 2, state.json unchanged (no gh, not logged in, no review on head, author only, read-only reviewer, later changes requested, head differs, not spec_review, bad sha/login/URL) (covers: SPEC-PR-SYNC-AC02; reuse: the fake gh of task 1.1)
-- [ ] 1.3 Write failing tests for SPEC-PR-SYNC-AC03: guard denies `specone approval import X --pr 1` in split, raw and `--root` forms; `-h` allowed; AGENTS templates and skills name it (covers: SPEC-PR-SYNC-AC03; reuse: guard tests (plugin/cli/tests/test_human_only.py:462))
+- [x] 1.1 Write failing tests for SPEC-PR-SYNC-AC01: fake gh (Python script plus `gh.cmd` on Windows), approval with by=login, note has the review URL (covers: SPEC-PR-SYNC-AC01; new pattern: no fake gh exists yet)
+- [x] 1.2 Write failing tests for SPEC-PR-SYNC-AC02: each reason code, exit 2, state.json unchanged (no gh, not logged in, no review on head, author only, read-only reviewer, later changes requested, head differs, not spec_review, bad sha/login/URL) (covers: SPEC-PR-SYNC-AC02; reuse: the fake gh of task 1.1)
+- [x] 1.3 Write failing tests for SPEC-PR-SYNC-AC03: guard denies `specone approval import X --pr 1` in split, raw and `--root` forms; `-h` allowed; AGENTS templates and skills name it (covers: SPEC-PR-SYNC-AC03; reuse: guard tests (plugin/cli/tests/test_human_only.py:462))
 
 Phase 2: record path
 - [ ] 2.1 Extract `record()` from approve.run, behavior unchanged (covers: SPEC-PR-SYNC-AC01; reuse: approve.run (plugin/cli/src/specone/approve.py:653))

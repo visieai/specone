@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7b822f692f54e6da5b29e6e787196b0a9dc911b2",
+      "dirty": false,
+      "duration_s": 378.363,
+      "started_at": "2026-12-09T16:08:43Z",
+      "output_tail": "spec_has_other_ac_text (tests.test_spec_pr_sync.ImportAC02SpecTest.test_SPEC_PR_SYNC_AC02_head_spec_has_other_ac_text) (acs=3, changed=False)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-spec-pr-sync/plugin/cli/tests/test_spec_pr_sync.py\", line 596, in test_SPEC_PR_SYNC_AC02_head_spec_has_other_ac_text\n    self.assert_refused(\"head_differs\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-spec-pr-sync/plugin/cli/tests/test_spec_pr_sync.py\", line 500, in assert_refused\n    self.assertIn(reason, codes, f\"error does not start with a reason code {codes}: {message}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'argument <command>' not found in ('head_differs',) : error does not start with a reason code ('head_differs',): argument <command>: invalid choice: 'approval' (choose from 'adopt', 'approve', 'audit', 'branch', 'context', 'next', 'handoff', 'findings', 'guard', 'init', 'knowledge', 'map', 'metrics', 'stack', 'state', 'status', 'superpowers', 'trace', 'validate', 'new', 'lane', 'testrun'); see `specone --help`\n\n======================================================================\nFAIL: test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review (tests.test_spec_pr_sync.ImportAC02SpecTest.test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review) (state='draft')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-spec-pr-sync/plugin/cli/tests/test_spec_pr_sync.py\", line 603, in test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review\n    self.assert_refused(\"not_in_spec_review\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-spec-pr-sync/plugin/cli/tests/test_spec_pr_sync.py\", line 500, in assert_refused\n    self.assertIn(reason, codes, f\"error does not start with a reason code {codes}: {message}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'argument <command>' not found in ('not_in_spec_review',) : error does not start with a reason code ('not_in_spec_review',): argument <command>: invalid choice: 'approval' (choose from 'adopt', 'approve', 'audit', 'branch', 'context', 'next', 'handoff', 'findings', 'guard', 'init', 'knowledge', 'map', 'metrics', 'stack', 'state', 'status', 'superpowers', 'trace', 'validate', 'new', 'lane', 'testrun'); see `specone --help`\n\n======================================================================\nFAIL: test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review (tests.test_spec_pr_sync.ImportAC02SpecTest.test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review) (state='approved')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-spec-pr-sync/plugin/cli/tests/test_spec_pr_sync.py\", line 603, in test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review\n    self.assert_refused(\"not_in_spec_review\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-spec-pr-sync/plugin/cli/tests/test_spec_pr_sync.py\", line 500, in assert_refused\n    self.assertIn(reason, codes, f\"error does not start with a reason code {codes}: {message}\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'argument <command>' not found in ('not_in_spec_review',) : error does not start with a reason code ('not_in_spec_review',): argument <command>: invalid choice: 'approval' (choose from 'adopt', 'approve', 'audit', 'branch', 'context', 'next', 'handoff', 'findings', 'guard', 'init', 'knowledge', 'map', 'metrics', 'stack', 'state', 'status', 'superpowers', 'trace', 'validate', 'new', 'lane', 'testrun'); see `specone --help`\n\n----------------------------------------------------------------------\nRan 1793 tests in 377.625s\n\nFAILED (failures=70, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
