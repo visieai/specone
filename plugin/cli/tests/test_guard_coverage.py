@@ -12,7 +12,12 @@ coverage stays as it is.
 
 from __future__ import annotations
 
+import importlib.util
+import os
 import re
+import subprocess
+import sys
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
@@ -28,6 +33,22 @@ REVIEW_COVERAGE_LINES = [
     "cd $(REVIEW) && $(BIN)coverage report",
 ]
 CLI_DATA_FILE_DEFAULT = "$(CURDIR)/$(CLI)/.coverage"
+CLI_DIR = REPO / "plugin/cli"
+HAS_COVERAGE = importlib.util.find_spec("coverage") is not None
+CHILD_SCRIPT = """\
+import subprocess
+import sys
+
+subprocess.run(
+    [sys.executable, "-m", "specone", "guard"],
+    input="{}",
+    text=True,
+    capture_output=True,
+    cwd=sys.argv[1],
+    check=False,
+    timeout=60,
+)
+"""
 
 
 def coverage_run_config(path: Path) -> dict[str, object]:
@@ -188,6 +209,50 @@ class ChildProcessesCountTest(unittest.TestCase):
         # GUARD-COVERAGE-AC01: the review Action's coverage is unchanged.
         self.assertEqual(review_lines(), REVIEW_COVERAGE_LINES)
         self.assertNotIn("patch", coverage_run_config(REVIEW_PYPROJECT))
+
+
+@unittest.skipUnless(HAS_COVERAGE, "coverage is not installed for this interpreter")
+class ChildProcessMeasuredTest(unittest.TestCase):
+    """GUARD-COVERAGE-AC01: at run time, a child `specone` process is measured."""
+
+    def test_GUARD_COVERAGE_AC01_child_guard_counted_after_combine(self) -> None:
+        # GUARD-COVERAGE-AC01: code in a child `specone guard` process is counted after
+        # `coverage combine`, and combine leaves no stray `.coverage.*` files.
+        import coverage
+
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as work:
+            tmp_path = Path(tmp)
+            script = tmp_path / "run_guard.py"
+            script.write_text(CHILD_SCRIPT, encoding="utf-8")
+            data_file = tmp_path / ".coverage"
+            env = {k: v for k, v in os.environ.items() if not k.startswith("COVERAGE_")}
+            env["COVERAGE_RCFILE"] = str(CLI_PYPROJECT.resolve())
+            env["COVERAGE_FILE"] = str(data_file)
+            env["PYTHONPATH"] = str((CLI_DIR / "src").resolve())
+            for args in (["run", str(script), work], ["combine", "-q"]):
+                result = subprocess.run(
+                    [sys.executable, "-m", "coverage", *args],
+                    cwd=CLI_DIR,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                    timeout=120,
+                )
+                output = (result.stdout + result.stderr).strip()
+                # Without `patch = ["subprocess"]` no parallel file is written, and
+                # `coverage combine` fails with "No data to combine".
+                self.assertEqual(result.returncode, 0, f"coverage {args[0]}: {output}")
+            stray = sorted(p.name for p in tmp_path.glob(".coverage.*"))
+            self.assertEqual(stray, [], "coverage combine left parallel data files")
+            self.assertTrue(data_file.is_file(), "no combined coverage data file")
+            data = coverage.CoverageData(basename=str(data_file))
+            data.read()
+            guard = [
+                f for f in data.measured_files() if Path(f).as_posix().endswith("specone/guard.py")
+            ]
+            self.assertTrue(guard, "the child `specone guard` process was not measured")
+            self.assertTrue(data.lines(guard[0]), "no guard.py lines counted from the child")
 
 
 class GuardFloorTest(unittest.TestCase):
