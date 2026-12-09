@@ -443,6 +443,8 @@ def _waived_blockers(spec: Spec) -> list[Issue]:
     Returns:
         The warnings; none when `review.sarif` is missing or cannot be read.
     """
+    if not (spec.path.parent / "review.sarif").is_file():
+        return []  # no findings file: leave findings (and branch) unloaded (FAST-START-AC01)
     from specone.findings import load_findings  # lazy: findings imports this module's peers
 
     try:

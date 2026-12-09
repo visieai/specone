@@ -31,6 +31,7 @@ from specone.command import (
     UsageError,
     add_command,
     global_flags,
+    import_command_modules,
 )
 from specone.project import Project
 from specone.secrets import is_regular_file, read_bounded
@@ -703,6 +704,9 @@ def apply_move(
             )
         refusals: list[Refusal] = []
         if check_guards:
+            # The CLI loads only the running command's module (FAST-START-AC01);
+            # load them all, in the CLI's order, so every guard runs as before.
+            import_command_modules()
             move = Move(project, spec, state, frm, to, via)
             for guard in list(_GUARDS):
                 refusals.extend(guard(move))

@@ -54,4 +54,4 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for FAST-START-AC01, FAST-START-AC02 (covers: FAST-START-AC01, FAST-START-AC02)
-- [ ] 1.2 Load only the running command's module; keep every check and guard (covers: FAST-START-AC01, FAST-START-AC02; reuse: `register_check` (plugin/cli/src/specone/validate.py:175), `register_guard` (plugin/cli/src/specone/state.py:144))
+- [x] 1.2 Load only the running command's module; keep every check and guard (covers: FAST-START-AC01, FAST-START-AC02; reuse: `register_check` (plugin/cli/src/specone/validate.py:175), `register_guard` (plugin/cli/src/specone/state.py:144))
