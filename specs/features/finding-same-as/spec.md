@@ -1,10 +1,10 @@
 ---
 id: FINDING-SAME-AS
 title: A review can re-report a known finding under its ID
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/findings.py, plugin/skills/review/SKILL.md, docs/schemas/]
+code: [plugin/cli/src/specone/findings.py, plugin/skills/review/SKILL.md, docs/schemas/, docs/cli-json.md, plugin/agents/reviewer-security.md, plugin/agents/reviewer-spec-compliance.md, plugin/cli/src/specone/templates/skills/specone-review/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-security.md, plugin/cli/src/specone/templates/skills/specone-review/references/reviewer-spec-compliance.md, plugin/cli/src/specone/templates/skills/specone-security/references/reviewer-security.md, plugin/cli/src/specone/templates/skills/specone-verify/references/reviewer-spec-compliance.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, FINDINGS-CLOSE]
@@ -65,3 +65,4 @@ stored finding it is re-reporting.
 
 - 2026-12-09: Created (owner: "draft all" follow-ups after v0.17.0).
 - 2026-12-09: Spec review applied: counts as reported for the close step, task scope, collision and duplicate refused, all checks before writing, error shape, ID source and portable copies.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-finding-same-as.md.

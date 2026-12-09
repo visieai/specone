@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINDING-SAME-AS",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -197,10 +197,27 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-09T17:38:53Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "d029055ba8e72023a82078cccce03eeac6552527",
     "at": "2026-12-09T17:14:25Z"
+  },
+  "knowledge": {
+    "at": "2026-12-09T17:38:48Z",
+    "by": "specone",
+    "summary": "patterns/finding-same-as.md: How we carry an input-only field through findings add without storing it\npatterns/finding-same-as.md: How we carry an error code in specone.error/1\npatterns/finding-same-as.md: How we test a text rule in every skill copy",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }
