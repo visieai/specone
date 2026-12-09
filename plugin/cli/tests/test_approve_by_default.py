@@ -296,7 +296,7 @@ class CliOtherNameAC01Test(approve_tests.ApproveCase):
         ]
         for state in states:
             with self.subTest(state=state):
-                hint = reapprove_hint(approve_tests.SPEC, state)  # type: ignore[arg-type]
+                hint = reapprove_hint(approve_tests.SPEC, state)
                 self.assert_names_other_name(hint)
 
     def test_APPROVE_BY_DEFAULT_AC01_use_approve_guard_names_by_for_another_name(self) -> None:
