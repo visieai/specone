@@ -37,28 +37,13 @@ def load_script() -> ModuleType:
 TOOL_CHECK = load_script()
 
 
-def supported_tools() -> tuple[str, ...]:
-    """The tools `specone init --tools` supports (TOOL-CHECK-ALL-AC01)."""
-    from specone.tools import TOOL_NAMES
-
-    return tuple(TOOL_NAMES)
-
-
-def run_main_all(args: list[str]) -> tuple[int, str]:
-    """Runs the script's main; returns (exit code, stdout + stderr)."""
+def run_main(args: list[str], stderr: bool = False) -> tuple[int, str]:
+    """Runs the script's main; returns (exit code, stdout, plus stderr if asked)."""
     out = io.StringIO()
     err = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = TOOL_CHECK.main(args)
-    return code, out.getvalue() + err.getvalue()
-
-
-def run_main(args: list[str]) -> tuple[int, str]:
-    """Runs the script's main; returns (exit code, stdout)."""
-    out = io.StringIO()
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-        code = TOOL_CHECK.main(args)
-    return code, out.getvalue()
+    return code, out.getvalue() + (err.getvalue() if stderr else "")
 
 
 class ToolCheckTest(TestCase):
@@ -70,8 +55,9 @@ class ToolCheckTest(TestCase):
         self.assertEqual(check(report, load_schema("tool-check-1")), [])
         self.assertEqual(code, 0, out)
         names = [t["tool"] for t in report["tools"]]
-        # TOOL-CHECK-ALL-AC01: every supported tool, in the CLI's order.
-        self.assertEqual(names, list(supported_tools()))
+        # TOOL-CHECK-ALL-AC01: the default run checks every supported tool,
+        # in the CLI's order.
+        self.assertEqual(names, list(TOOL_CHECK.supported_tools()))
         skills = len(list((REPO / "plugin" / "skills").glob("*/SKILL.md")))
         for item in report["tools"]:
             with self.subTest(tool=item["tool"]):
@@ -117,7 +103,7 @@ class ToolCheckAllTest(TestCase):
     """TOOL-CHECK-ALL-AC01: the check covers every tool in `TOOL_NAMES`."""
 
     def test_TOOL_CHECK_ALL_AC01_documented_covers_every_supported_tool(self) -> None:
-        missing = [t for t in supported_tools() if t not in TOOL_CHECK.DOCUMENTED]
+        missing = [t for t in TOOL_CHECK.supported_tools() if t not in TOOL_CHECK.DOCUMENTED]
         self.assertEqual(missing, [], "tools with no DOCUMENTED entry")
 
     def test_TOOL_CHECK_ALL_AC01_documented_entries_cite_https_docs(self) -> None:
@@ -126,17 +112,19 @@ class ToolCheckAllTest(TestCase):
                 self.assertTrue(folders, "no documented folder")
                 self.assertTrue(source.startswith("https://"), source)
 
-    def test_TOOL_CHECK_ALL_AC01_default_run_checks_every_supported_tool(self) -> None:
-        code, out = run_main(["--json"])
-        self.assertEqual(code, 0, out)
-        report: dict[str, Any] = json.loads(out)
-        self.assertEqual([t["tool"] for t in report["tools"]], list(supported_tools()))
-
     def test_TOOL_CHECK_ALL_AC01_supported_tool_missing_from_table_exits_1(self) -> None:
-        tools = supported_tools()
+        tools = TOOL_CHECK.supported_tools()
         dropped = tools[-1]
         table = {t: v for t, v in TOOL_CHECK.DOCUMENTED.items() if t != dropped}
         with mock.patch.object(TOOL_CHECK, "DOCUMENTED", table):
-            code, out = run_main_all([])
+            code, out = run_main([], stderr=True)
         self.assertEqual(code, 1, out)
         self.assertIn(dropped, out)
+
+    def test_TOOL_CHECK_ALL_AC01_name_outside_supported_tools_exits_2(self) -> None:
+        # TOOL-CHECK-ALL-AC01: only `TOOL_NAMES` names are valid; a DOCUMENTED
+        # entry alone does not make a tool known.
+        table = {**TOOL_CHECK.DOCUMENTED, "vim": ((".vim/skills",), "https://example.invalid")}
+        with mock.patch.object(TOOL_CHECK, "DOCUMENTED", table):
+            code, out = run_main(["--tools", "vim"], stderr=True)
+        self.assertEqual(code, 2, out)

@@ -65,6 +65,11 @@ class CiToolCheckTest(TestCase):
     ) -> None:
         block = job_block(CI.read_text(encoding="utf-8"), "mass")
         self.assertTrue(block, "no mass job in ci.yml")
+        runs_on = [line.strip() for line in block if line.strip().startswith("runs-on:")]
+        self.assertTrue(
+            any("ubuntu" in line for line in runs_on),
+            f"the mass job does not run on Linux (ubuntu): {runs_on}",
+        )
         found = [
             s
             for s in steps(block)
