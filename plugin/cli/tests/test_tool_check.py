@@ -37,6 +37,22 @@ def load_script() -> ModuleType:
 TOOL_CHECK = load_script()
 
 
+def supported_tools() -> tuple[str, ...]:
+    """The tools `specone init --tools` supports (TOOL-CHECK-ALL-AC01)."""
+    from specone.tools import TOOL_NAMES
+
+    return tuple(TOOL_NAMES)
+
+
+def run_main_all(args: list[str]) -> tuple[int, str]:
+    """Runs the script's main; returns (exit code, stdout + stderr)."""
+    out = io.StringIO()
+    err = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = TOOL_CHECK.main(args)
+    return code, out.getvalue() + err.getvalue()
+
+
 def run_main(args: list[str]) -> tuple[int, str]:
     """Runs the script's main; returns (exit code, stdout)."""
     out = io.StringIO()
@@ -54,7 +70,8 @@ class ToolCheckTest(TestCase):
         self.assertEqual(check(report, load_schema("tool-check-1")), [])
         self.assertEqual(code, 0, out)
         names = [t["tool"] for t in report["tools"]]
-        self.assertEqual(names, ["claude", "codex", "cursor", "gemini", "copilot", "antigravity"])
+        # TOOL-CHECK-ALL-AC01: every supported tool, in the CLI's order.
+        self.assertEqual(names, list(supported_tools()))
         skills = len(list((REPO / "plugin" / "skills").glob("*/SKILL.md")))
         for item in report["tools"]:
             with self.subTest(tool=item["tool"]):
@@ -94,3 +111,32 @@ class ToolCheckTest(TestCase):
         skills = len(list((REPO / "plugin" / "skills").glob("*/SKILL.md")))
         self.assertIn(f"ok   claude: {skills} skills in .claude/skills", out)
         self.assertIn("tool check: 2 tools, 0 failed", out)
+
+
+class ToolCheckAllTest(TestCase):
+    """TOOL-CHECK-ALL-AC01: the check covers every tool in `TOOL_NAMES`."""
+
+    def test_TOOL_CHECK_ALL_AC01_documented_covers_every_supported_tool(self) -> None:
+        missing = [t for t in supported_tools() if t not in TOOL_CHECK.DOCUMENTED]
+        self.assertEqual(missing, [], "tools with no DOCUMENTED entry")
+
+    def test_TOOL_CHECK_ALL_AC01_documented_entries_cite_https_docs(self) -> None:
+        for tool, (folders, source) in TOOL_CHECK.DOCUMENTED.items():
+            with self.subTest(tool=tool):
+                self.assertTrue(folders, "no documented folder")
+                self.assertTrue(source.startswith("https://"), source)
+
+    def test_TOOL_CHECK_ALL_AC01_default_run_checks_every_supported_tool(self) -> None:
+        code, out = run_main(["--json"])
+        self.assertEqual(code, 0, out)
+        report: dict[str, Any] = json.loads(out)
+        self.assertEqual([t["tool"] for t in report["tools"]], list(supported_tools()))
+
+    def test_TOOL_CHECK_ALL_AC01_supported_tool_missing_from_table_exits_1(self) -> None:
+        tools = supported_tools()
+        dropped = tools[-1]
+        table = {t: v for t, v in TOOL_CHECK.DOCUMENTED.items() if t != dropped}
+        with mock.patch.object(TOOL_CHECK, "DOCUMENTED", table):
+            code, out = run_main_all([])
+        self.assertEqual(code, 1, out)
+        self.assertIn(dropped, out)
