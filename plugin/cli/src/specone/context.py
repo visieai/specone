@@ -700,7 +700,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     current = state["state"]
     spec_command = f"{skill_ref(project, 'spec')} {spec_id}"
     build = spec_command  # owner plan 2026-12-02 (B.3): spec resumes
-    approve = f"specone approve {spec_id} --by <name>"
+    approve = f"specone approve {spec_id}"
     to_review = f"specone state set {spec_id} spec_review --by <name>"
     if current == "blocked":
         question = state.get("question") or "no question recorded"

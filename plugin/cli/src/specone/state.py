@@ -882,9 +882,7 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
         raise UsageError("leaving blocked needs --note with the answer to the question")
     if target == "approved" and state["state"] != "blocked":
         # CLI-APPROVE-AC01: the hint holds even where the table forbids the move.
-        hint = Refusal(
-            "use_approve", f"use `specone approve {spec.id} --by <name>` to approve", False
-        )
+        hint = Refusal("use_approve", f"use `specone approve {spec.id}` to approve", False)
         refused = MoveResult(
             False, state["state"], target, False, False, [hint], allowed_moves(state), state
         )

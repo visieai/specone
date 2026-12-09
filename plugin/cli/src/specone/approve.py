@@ -327,7 +327,7 @@ def reapprove_hint(spec_id: str | None, state: StateData | None = None) -> str:
     Returns:
         The hint, starting with a lowercase verb.
     """
-    approve = f"`specone approve {spec_id} --by <name>`"
+    approve = f"`specone approve {spec_id}`"
     to_review = f"`specone state set {spec_id} spec_review --by <name>`"
     current = state["state"] if state is not None else None
     if current == "done":
@@ -367,11 +367,7 @@ def _use_approve_guard(move: Move) -> list[Refusal]:
         return []
     if move.frm == "blocked" and isinstance(move.state.get("approval"), dict):
         return []
-    return [
-        Refusal(
-            "use_approve", f"use `specone approve {move.spec.id} --by <name>` to approve", False
-        )
-    ]
+    return [Refusal("use_approve", f"use `specone approve {move.spec.id}` to approve", False)]
 
 
 def _stale_allows(move: Move) -> bool:
