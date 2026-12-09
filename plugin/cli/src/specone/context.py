@@ -11,7 +11,7 @@ import os
 import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path, PurePosixPath
-from typing import Any, cast
+from typing import Any, TypeGuard, cast
 
 from specone.adopt import PLANS_DIR, SPECIFY_DIR, generated_tool
 from specone.adopt import adopt as run_adopt
@@ -19,7 +19,7 @@ from specone.approve import changed_acs, is_stale, open_questions, reapprove_hin
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
-from specone.knowledge import PATTERNS_FILE, matching_patterns
+from specone.knowledge import is_patterns_file, matching_patterns
 from specone.project import Project, skill_ref
 from specone.secrets import (
     COMMIT_RE,
@@ -263,6 +263,30 @@ def matching_modules(
     return rows, warnings
 
 
+def _common_path(project: Project) -> str:
+    """Returns the common knowledge folder from `[knowledge] common_path`, else the default."""
+    table = project.config.get("knowledge")
+    common = table.get("common_path") if isinstance(table, dict) else None
+    return common if isinstance(common, str) else DEFAULT_COMMON_PATH
+
+
+def _valid_app(app: str | None) -> TypeGuard[str]:
+    """Tells if an app name can name a knowledge folder (no path parts)."""
+    return bool(app) and "/" not in str(app) and "\\" not in str(app) and app not in (".", "..")
+
+
+def knowledge_folders(app: str | None) -> list[str]:
+    """Lists the knowledge folders whose `patterns/` files hold patterns (PATTERNS-PER-SPEC-AC01).
+
+    Args:
+        app: The app name, or None.
+
+    Returns:
+        The app's knowledge folder, root-relative POSIX; none without a valid app.
+    """
+    return [(APPS_KNOWLEDGE_PATH / app).as_posix()] if _valid_app(app) else []
+
+
 def knowledge_files(
     project: Project, app: str | None, spec: Spec | None = None
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -280,10 +304,7 @@ def knowledge_files(
         overlap the spec's `code` or `tests` are returned.
     """
     table = project.config.get("knowledge")
-    common = table.get("common_path") if isinstance(table, dict) else None
-    rows = _md_files(
-        project, project.root / (common if isinstance(common, str) else DEFAULT_COMMON_PATH)
-    )
+    rows = _md_files(project, project.root / _common_path(project))
     warnings: list[dict[str, Any]] = []
     mode = table.get("mode") if isinstance(table, dict) else None
     if mode is not None and mode not in ("common", "apps"):
@@ -294,7 +315,7 @@ def knowledge_files(
         warnings.append(
             {"code": "knowledge_mode_invalid", "file": ".specone/config.toml", "message": message}
         )
-    if app and "/" not in app and "\\" not in app and app not in (".", ".."):
+    if _valid_app(app):
         rows += _md_files(project, project.root / APPS_KNOWLEDGE_PATH / app, skip=MODULES_DIR)
         if spec is not None and knowledge_mode(project) == "apps":
             modules, module_warnings = module_files(project, app, spec)
@@ -512,10 +533,14 @@ def build_context(
             if e
         ]
     # CLI-KNOWLEDGE-AC04: only the matching pattern entries, never the whole file.
+    folders = knowledge_folders(app_name)
     patterns = matching_patterns(
-        project, [str(row["path"]) for row in knowledge], [compile_glob(t) for t in targets]
+        project,
+        [str(row["path"]) for row in knowledge],
+        [compile_glob(t) for t in targets],
+        folders,
     )
-    knowledge = [row for row in knowledge if PurePosixPath(str(row["path"])).name != PATTERNS_FILE]
+    knowledge = [row for row in knowledge if not is_patterns_file(str(row["path"]), folders)]
     if role == "review":  # CLI-CONTEXT-AC08: stack, conventions and matching modules only
         knowledge = [
             row
@@ -534,7 +559,7 @@ def build_context(
             *(task["files"] if task else []),
         ]
     )
-    files = [row for row in files if PurePosixPath(str(row["path"])).name != PATTERNS_FILE]
+    files = [row for row in files if not is_patterns_file(str(row["path"]), folders)]
     estimated = sum(int(row["tokens"]) for row in files)
     estimated += sum(tokens(p.text) for p in patterns)
     budget = config_int(project, "agents", "max_context_tokens", DEFAULT_MAX_CONTEXT_TOKENS)
