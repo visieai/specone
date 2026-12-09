@@ -72,14 +72,13 @@ def python_strings(path: Path) -> list[str]:
     return found
 
 
-def markdown_spans(path: Path) -> list[str]:
-    """Every code block line and inline code span in a Markdown file.
+def split_markdown(path: Path) -> tuple[list[str], str]:
+    """A Markdown file split into its code block lines and its flat prose.
 
     Fenced code blocks are read line by line; outside them, wrapped lines
-    are joined and a span runs from a run of backticks to the next run of
-    the same length.
+    are joined into one line with single spaces (review F7: one splitter).
     """
-    found: list[str] = []
+    blocks: list[str] = []
     prose: list[str] = []
     fence: str | None = None
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -89,37 +88,47 @@ def markdown_spans(path: Path) -> list[str]:
         elif fence is not None and line.strip().startswith(fence):
             fence = None
         elif fence is not None:
-            found.append(line)
+            blocks.append(line)
         else:
             prose.append(line)
-    flat = " ".join(" ".join(prose).split())
-    found.extend(match.group(2) for match in CODE_SPAN.finditer(flat))
-    return found
+    return blocks, " ".join(" ".join(prose).split())
+
+
+def markdown_spans(path: Path) -> list[str]:
+    """Every code block line and inline code span in a Markdown file.
+
+    A span runs from a run of backticks to the next run of the same length.
+    """
+    blocks, flat = split_markdown(path)
+    return blocks + [match.group(2) for match in CODE_SPAN.finditer(flat)]
+
+
+def cut_span(match: re.Match[str]) -> str:
+    """A code span cut to a backtick; one that starts with `--by` stays as `--by`."""
+    return "`--by`" if match.group(2).strip().startswith("--by") else "`"
 
 
 def markdown_prose(path: Path) -> str:
-    """The plain prose of a Markdown file: no code blocks, code spans cut to a backtick."""
-    prose: list[str] = []
-    fence: str | None = None
-    for line in path.read_text(encoding="utf-8").splitlines():
-        marker = FENCE.match(line)
-        if fence is None and marker:
-            fence = marker.group(1)
-        elif fence is not None and line.strip().startswith(fence):
-            fence = None
-        elif fence is None:
-            prose.append(line)
-    flat = " ".join(" ".join(prose).split())
-    return CODE_SPAN.sub("`", flat)
+    """The plain prose of a Markdown file: no code blocks, code spans cut by `cut_span`."""
+    return CODE_SPAN.sub(cut_span, split_markdown(path)[1])
 
 
 def prose_commands(text: str) -> list[str]:
-    """The approve commands written in plain prose, up to a code span or sentence end."""
-    return [
-        match.group(0).strip()
-        for match in PROSE_APPROVE.finditer(text)
-        if match.group("rest").strip()
-    ]
+    """The approve commands written in plain prose, up to a code span or sentence end.
+
+    Review F8: `specone approve <ID>` followed, with only whitespace between,
+    by a code span that starts with `--by` is read as `specone approve <ID> --by`.
+    """
+    commands = []
+    for match in PROSE_APPROVE.finditer(text):
+        rest = match.group("rest").split()
+        if not rest:
+            continue
+        if len(rest) == 1 and text.startswith("`--by`", match.end()):
+            commands.append(f"specone approve {rest[0]} --by")
+        else:
+            commands.append(match.group(0).strip())
+    return commands
 
 
 def approve_commands(texts: list[str]) -> list[str]:
@@ -216,6 +225,23 @@ class ShownApproveCommandAC01Test(unittest.TestCase):
             commands,
             ["specone approve B --by y", "specone approve A --by x", "specone approve C"],
         )
+        # review F8: a required `--by` written in the code span right after the command
+        spanned = 'Run specone approve DEMO `--by "Me"` now. Or specone approve E\n`--by x`.'
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "page.md"
+            page.write_text(spanned, encoding="utf-8")
+            in_prose = prose_commands(markdown_prose(page))
+        self.assertEqual(in_prose, ["specone approve DEMO --by", "specone approve E --by"])
+        self.assertTrue(all(requires_by(command) for command in in_prose))
+        # the short form named with `--by` as the option for another name is not flagged
+        short = "Run `specone approve <ID>` with `--by` for another name, or specone approve F "
+        short += "with `--by` too. Then specone approve G `--note`."
+        with tempfile.TemporaryDirectory() as tmp:
+            page = Path(tmp) / "page.md"
+            page.write_text(short, encoding="utf-8")
+            in_prose = prose_commands(markdown_prose(page))
+        self.assertEqual(in_prose, ["specone approve F with", "specone approve G"])
+        self.assertFalse(any(requires_by(command) for command in in_prose))
 
 
 if __name__ == "__main__":
