@@ -10,15 +10,21 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import pkgutil
 import sys
 from collections.abc import Callable, Sequence
 from importlib import import_module
 from typing import Any, NoReturn, cast
 
-import specone
 from specone import __version__
-from specone.command import Result, Subparsers, UsageError, global_flags
+from specone.command import (
+    Result,
+    Subparsers,
+    UsageError,
+    command_module_names,
+    global_flags,
+    import_command_modules,
+    registered_commands,
+)
 from specone.command import SpeconeError as SpeconeError
 from specone.command import error_payload as error_payload
 from specone.project import load_project
@@ -35,14 +41,64 @@ def _commands() -> tuple[Callable[[Subparsers], None], ...]:
         The register functions, in module-name order.
     """
     found: list[Callable[[Subparsers], None]] = []
-    for info in sorted(pkgutil.iter_modules(specone.__path__), key=lambda m: m.name):
-        if info.name.startswith("_") or info.name == "cli":
-            continue
-        module = import_module(f"specone.{info.name}")
+    for module in import_command_modules():
         register = getattr(module, "register", None)
         if callable(register):
             found.append(register)
     return tuple(found)
+
+
+def command_module(name: str) -> str | None:
+    """Finds the module that registers a command, without importing any command module.
+
+    Discovery stays by module (D0028): the module named like the command is
+    tried first, then every module's source is searched for its `add_command`.
+
+    Args:
+        name: The command name, for example `next`.
+
+    Returns:
+        The module's short name, for example `context`, or None when no
+        module registers the command.
+    """
+    if not name:
+        return None
+    modules = command_module_names()
+    if name in modules and name in registered_commands(name):
+        return name
+    return next((m for m in modules if name in registered_commands(m)), None)
+
+
+def _only_command(argv: Sequence[str]) -> Callable[[Subparsers], None] | None:
+    """Finds the one register function argv needs, so other commands stay unloaded.
+
+    Args:
+        argv: Arguments without the program name.
+
+    Returns:
+        The register function of the command argv names, or None when every
+        command must be registered: help, no command, an unknown command or
+        an option other than `--json` and `--root` before it.
+    """
+    before_dash = _before_dash(argv)
+    if "-h" in before_dash or "--help" in before_dash:
+        return None
+    index = 0
+    while index < len(before_dash):
+        arg = before_dash[index]
+        if arg == "--root":
+            index += 2
+        elif arg == "--json" or arg.startswith("--root="):
+            index += 1
+        elif arg.startswith("-"):
+            return None
+        else:
+            module = command_module(arg)
+            if module is None:
+                return None
+            register = getattr(import_module(f"specone.{module}"), "register", None)
+            return register if callable(register) else None
+    return None
 
 
 # Filled on first use, so the guard hook (run before every tool call) does not
@@ -108,8 +164,13 @@ class _TopParser(_Parser):
         return formatter.format_help()
 
 
-def _build() -> tuple[argparse.ArgumentParser, Subparsers]:
-    """Builds the parser and registers every command in `COMMANDS`.
+def _build(
+    only: Callable[[Subparsers], None] | None = None,
+) -> tuple[argparse.ArgumentParser, Subparsers]:
+    """Builds the parser: `COMMANDS` when set, else `only`, else every command module.
+
+    Args:
+        only: When given and `COMMANDS` is unset, the one register function to use.
 
     Returns:
         The top-level parser and its subparsers object.
@@ -131,7 +192,13 @@ def _build() -> tuple[argparse.ArgumentParser, Subparsers]:
         Subparsers,
         parser.add_subparsers(dest="command", metavar="<command>", parser_class=_Parser),
     )
-    for register in COMMANDS if COMMANDS is not None else _commands():
+    if COMMANDS is not None:
+        registers = COMMANDS
+    elif only is not None:
+        registers = (only,)
+    else:
+        registers = _commands()
+    for register in registers:
         register(subparsers)
     return parser, subparsers
 
@@ -163,10 +230,20 @@ def _wants_json(argv: Sequence[str]) -> bool:
     Returns:
         True when JSON output was asked for.
     """
-    before_dash = list(argv)
-    if "--" in before_dash:
-        before_dash = before_dash[: before_dash.index("--")]
-    return "--json" in before_dash
+    return "--json" in _before_dash(argv)
+
+
+def _before_dash(argv: Sequence[str]) -> list[str]:
+    """Returns the arguments before the first `--`, or all of them.
+
+    Args:
+        argv: Arguments without the program name.
+
+    Returns:
+        The arguments before `--`.
+    """
+    args = list(argv)
+    return args[: args.index("--")] if "--" in args else args
 
 
 def _report_error(message: str, want_json: bool) -> None:
@@ -230,7 +307,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return hook_main(sys.stdin, sys.stdout)
     want_json = _wants_json(raw)
     try:
-        parser = build_parser()
+        parser = _build(None if COMMANDS is not None else _only_command(raw))[0]
         args = parser.parse_args(raw)
         want_json = bool(getattr(args, "json", False))
         if getattr(args, "command", None) is None:

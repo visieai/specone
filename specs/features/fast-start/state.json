@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "id": "FAST-START",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-09T15:58:45Z",
+    "hash": "8c04fd4e89f352b79d59ef2062f7e6e6658518ebcc1164fea0e0e1cea8a21bfa",
+    "ac_hashes": {
+      "FAST-START-AC01": "c0337828cb4e2c731edfba14d3e027aa31e96a5e28d683404693f338b4e9f7a1",
+      "FAST-START-AC02": "8054b9c2e13b7bddcf29033d8f549bf0557f4a061ca223f38a814fcec18eaadf"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9b24704ccb21d30fde84210d0591793152add48f",
+      "dirty": false,
+      "duration_s": 369.046,
+      "started_at": "2026-12-09T16:05:00Z",
+      "output_tail": "its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 242, in test_FAST_START_AC01_context_loads_only_its_module\n    self.check_command(\"context\", [\"--root\", str(self.root), \"context\", SPEC_ID, \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 230, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.audit', 'specone.guard', 'specon[97 chars]ers'] != []\n\nFirst list contains 8 additional elements.\nFirst extra element 0:\n'specone.audit'\n\n+ []\n- ['specone.audit',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.status',\n-  'specone.superpowers'] : `context` imported other command modules\n\n======================================================================\nFAIL: test_FAST_START_AC01_status_loads_only_its_module (tests.test_fast_start.FastStartAC01Test.test_FAST_START_AC01_status_loads_only_its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 239, in test_FAST_START_AC01_status_loads_only_its_module\n    self.check_command(\"status\", [\"--root\", str(self.root), \"status\", \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 230, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.audit', 'specone.context', 'spec[117 chars]ers'] != []\n\nFirst list contains 9 additional elements.\nFirst extra element 0:\n'specone.audit'\n\n+ []\n- ['specone.audit',\n-  'specone.context',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.metrics',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.superpowers'] : `status` imported other command modules\n\n======================================================================\nFAIL: test_FAST_START_AC01_validate_loads_only_its_module (tests.test_fast_start.FastStartAC01Test.test_FAST_START_AC01_validate_loads_only_its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 236, in test_FAST_START_AC01_validate_loads_only_its_module\n    self.check_command(\"validate\", [\"--root\", str(self.root), \"validate\", \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 230, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.adopt', 'specone.audit', 'specon[210 chars]low'] != []\n\nFirst list contains 14 additional elements.\nFirst extra element 0:\n'specone.adopt'\n\n+ []\n- ['specone.adopt',\n-  'specone.audit',\n-  'specone.branch',\n-  'specone.context',\n-  'specone.findings',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.metrics',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.status',\n-  'specone.superpowers',\n-  'specone.workflow'] : `validate` imported other command modules\n\n----------------------------------------------------------------------\nRan 1774 tests in 368.298s\n\nFAILED (failures=6, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "99a62cac3e7a2dbcb876bac11f204ac3225d9e9b",
+      "dirty": false,
+      "duration_s": 365.861,
+      "started_at": "2026-12-09T16:30:08Z",
+      "output_tail": "its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 244, in test_FAST_START_AC01_context_loads_only_its_module\n    self.check_command(\"context\", [\"--root\", str(self.root), \"context\", SPEC_ID, \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 232, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.audit', 'specone.guard', 'specon[97 chars]ers'] != []\n\nFirst list contains 8 additional elements.\nFirst extra element 0:\n'specone.audit'\n\n+ []\n- ['specone.audit',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.status',\n-  'specone.superpowers'] : `context` imported other command modules\n\n======================================================================\nFAIL: test_FAST_START_AC01_status_loads_only_its_module (tests.test_fast_start.FastStartAC01Test.test_FAST_START_AC01_status_loads_only_its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 241, in test_FAST_START_AC01_status_loads_only_its_module\n    self.check_command(\"status\", [\"--root\", str(self.root), \"status\", \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 232, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.audit', 'specone.context', 'spec[117 chars]ers'] != []\n\nFirst list contains 9 additional elements.\nFirst extra element 0:\n'specone.audit'\n\n+ []\n- ['specone.audit',\n-  'specone.context',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.metrics',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.superpowers'] : `status` imported other command modules\n\n======================================================================\nFAIL: test_FAST_START_AC01_validate_loads_only_its_module (tests.test_fast_start.FastStartAC01Test.test_FAST_START_AC01_validate_loads_only_its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 238, in test_FAST_START_AC01_validate_loads_only_its_module\n    self.check_command(\"validate\", [\"--root\", str(self.root), \"validate\", \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 232, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.adopt', 'specone.audit', 'specon[210 chars]low'] != []\n\nFirst list contains 14 additional elements.\nFirst extra element 0:\n'specone.adopt'\n\n+ []\n- ['specone.adopt',\n-  'specone.audit',\n-  'specone.branch',\n-  'specone.context',\n-  'specone.findings',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.metrics',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.status',\n-  'specone.superpowers',\n-  'specone.workflow'] : `validate` imported other command modules\n\n----------------------------------------------------------------------\nRan 1775 tests in 365.562s\n\nFAILED (failures=6, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "78881a90b3c64e0096d423cd85d4cbe89998b2e0",
+      "dirty": false,
+      "duration_s": 416.26,
+      "started_at": "2026-12-09T16:36:23Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n.............................................................................................................................................................................................................................................................................................................................................................................................................................................................................s.................................................................s..........................................................................................................................................................................................................................................................ss...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1775 tests in 332.681s\n\nOK (skipped=4)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 82.811s\n\nOK\n",
+      "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7aca21c4924afe1f8180abd66702a7b3731debaf",
+      "dirty": false,
+      "duration_s": 332.688,
+      "started_at": "2026-12-09T17:05:55Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n................................................................................................................................................................................................................................................................................................................................F.............................................................................................................................................s.................................................................s..........................................................................................................................................................................................................................................................ss...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n======================================================================\nFAIL: test_FAST_START_AC01_checks_kept_without_sources (tests.test_fast_start.FastStartAC01ChecksKeptTest.test_FAST_START_AC01_checks_kept_without_sources)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 270, in test_FAST_START_AC01_checks_kept_without_sources\n    self.assertEqual(json.loads(result.stdout), check_providers())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['specone.approve', 'specone.knowledge', 'specone.trace']\n\nSecond list contains 3 additional elements.\nFirst extra element 0:\n'specone.approve'\n\n- []\n+ ['specone.approve', 'specone.knowledge', 'specone.trace']\n\n----------------------------------------------------------------------\nRan 1776 tests in 332.377s\n\nFAILED (failures=1, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "92ae34131f4499d086446f8de9af7e84dbc522e9",
+      "dirty": false,
+      "duration_s": 469.575,
+      "started_at": "2026-12-09T17:12:18Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................s.................................................................s..........................................................................................................................................................................................................................................................ss...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1776 tests in 389.289s\n\nOK (skipped=4)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 79.705s\n\nOK\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "92ae34131f4499d086446f8de9af7e84dbc522e9",
+      "dirty": false,
+      "duration_s": 491.284,
+      "started_at": "2026-12-09T17:33:36Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................s.................................................................s..........................................................................................................................................................................................................................................................ss...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1776 tests in 400.252s\n\nOK (skipped=4)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 90.422s\n\nOK\n",
+      "move_index": 12,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "92ae34131f4499d086446f8de9af7e84dbc522e9",
+      "dirty": false,
+      "duration_s": 517.779,
+      "started_at": "2026-12-09T17:33:36Z",
+      "output_tail": "....................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 90.299s\n\nOK\ncd review && /Users/mamun/specone-fast-start/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  290     15     36      0    95%   534, 547-549, 564-570, 605-606, 620-621\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     141      5     20      4    94%   199->203, 216, 227, 289-290, 292\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4882    194   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 12,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-09T13:09:56Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-09T15:43:05Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-09T15:43:06Z",
+      "by": "specone",
+      "note": "draft reviewed",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-09T15:58:45Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-09T16:00:28Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "approved",
+      "at": "2026-12-09T16:29:21Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-09T16:29:39Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-09T16:30:07Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T16:48:01Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-09T17:05:37Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T17:32:54Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-09T17:33:28Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-09T17:44:18Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "92ae34131f4499d086446f8de9af7e84dbc522e9",
+    "at": "2026-12-09T17:33:28Z"
+  },
+  "knowledge": {
+    "at": "2026-12-09T17:44:13Z",
+    "by": "specone",
+    "summary": "architecture.md: lazy command loading (one command's module from argv; full parser for help and errors)\narchitecture.md: import-time registries (checks, guards) loaded where used; findings left unloaded without review.sarif\npatterns/fast-start.md: how we make sure import-time registrations are loaded\npatterns/fast-start.md: how we prove a command loads only its own modules",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 12
+  }
+}

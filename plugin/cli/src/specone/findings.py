@@ -35,7 +35,7 @@ from specone.command import (
 )
 from specone.project import Project
 from specone.secrets import read_text_bounded
-from specone.spec import Spec, relative
+from specone.spec import SARIF_NAME, Spec, relative
 from specone.state import (
     Move,
     Refusal,
@@ -53,7 +53,6 @@ from specone.tools import CONFIG_FILE, not_proof_file
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
 LEVELS: dict[str, str] = {"blocker": "error", "major": "error", "minor": "warning", "nit": "note"}
-SARIF_NAME = "review.sarif"
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SLUG_MAX = 64
