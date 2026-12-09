@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4ff8fa688005795cbb948ac9a60b3aa579175203",
+      "dirty": false,
+      "duration_s": 353.626,
+      "started_at": "2026-12-09T16:02:18Z",
+      "output_tail": "-swap-rollback-fail/plugin/cli/tests/test_tools.py\", line 1733, in test_SWAP_ROLLBACK_FAIL_AC02_empty_folder_is_not_filled\n    self.check_rerun(empty_folder=True)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-swap-rollback-fail/plugin/cli/tests/test_tools.py\", line 1716, in check_rerun\n    self.assertTrue(named, f\"no warning names the leftover {staging_rel}\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : no warning names the leftover .agents/skills/.specone-beta-k3x9q2\n\n======================================================================\nFAIL: test_SWAP_ROLLBACK_FAIL_AC02_missing_folder_is_not_recreated (tests.test_tools.SwapRollbackFailAC02Test.test_SWAP_ROLLBACK_FAIL_AC02_missing_folder_is_not_recreated)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-swap-rollback-fail/plugin/cli/tests/test_tools.py\", line 1728, in test_SWAP_ROLLBACK_FAIL_AC02_missing_folder_is_not_recreated\n    self.check_rerun(empty_folder=False)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-swap-rollback-fail/plugin/cli/tests/test_tools.py\", line 1703, in check_rerun\n    self.assertEqual(methods[BETA], \"conflict\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'copy' != 'conflict'\n- copy\n+ conflict\n\n\n======================================================================\nFAIL: test_SWAP_ROLLBACK_FAIL_AC02_text_report_names_restore_step (tests.test_tools.SwapRollbackFailAC02Test.test_SWAP_ROLLBACK_FAIL_AC02_text_report_names_restore_step)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-swap-rollback-fail/plugin/cli/tests/test_tools.py\", line 1740, in test_SWAP_ROLLBACK_FAIL_AC02_text_report_names_restore_step\n    self.assert_names_restore(text, f\"{AGENTS_DIR}/{self.STAGING}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-swap-rollback-fail/plugin/cli/tests/test_tools.py\", line 1584, in assert_names_restore\n    self.assertIn(staging_rel, text)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: '.agents/skills/.specone-beta-k3x9q2' not found in 'created .specone/config.toml\\ncreated .specone/knowledge/common/README.md\\ncreated .specone/knowledge/common/conventions.md\\ncreated .specone/knowledge/common/security.md\\ncreated .specone/knowledge/common/dependency-policy.md\\ncreated .specone/knowledge/common/review-checklist.md\\ncreated .specone/knowledge/common/lessons.md\\ncreated .specone/knowledge/common/patterns.md\\ncreated .specone/state/\\ncreated .specone/reports/\\ncreated specs/features/\\ncreated AGENTS.md\\ncreated .specone/.gitignore\\ncreated .specone/bin/specone\\ncreated .specone/bin/specone.cmd\\n\\nskills:\\n  updated .agents/skills/specone-alpha (codex)\\n  copied .agents/skills/specone-beta (codex)\\n\\napps: none found\\nknowledge mode: common\\nwarning: no_apps: no Python or Node app found\\nwarning: launcher_absolute: the launcher runs specone from /Users/mamun/specone-swap-rollback-fail/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git\\n\\nnext:\\n  1. write the first spec: skill specone-spec in codex (or .specone/bin/specone new <ID> --title \"<title>\"); .specone/bin/specone next shows the next step\\n  2. check the detected stack: add [[apps]] to .specone/config.toml; confirm it with .specone/bin/specone stack detect --write --confirmed\\n  3. fill the TODO notes in .specone/knowledge/ (skill specone-init in codex)\\n  4. commit: git add .specone \\':(exclude).specone/bin/specone\\' AGENTS.md .agents/skills/specone-*\\n'\n\n----------------------------------------------------------------------\nRan 1766 tests in 352.946s\n\nFAILED (failures=5, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
