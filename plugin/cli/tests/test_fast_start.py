@@ -29,6 +29,8 @@ from pathlib import Path
 from typing import Any
 
 from tests.support import make_project
+from tests.test_findings_close import CloseCase, finding
+from tests.test_workflow import SPEC as CLOSE_SPEC
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 
@@ -419,6 +421,27 @@ class FastStartAC02Test(unittest.TestCase):
         self.assertIn("invalid choice", result.stderr)
         for name in cli.command_names():
             self.assertIn(repr(name), result.stderr, name)
+
+
+class FastStartAC01WaivedBlockerTest(CloseCase):
+    """FAST-START-AC01: validate still reports a waived blocker as before."""
+
+    def test_FAST_START_AC01_waived_blocker_warning_unchanged(self) -> None:
+        root = self.repo()
+        self.add(root, [finding()])
+        code, out = self.cli(
+            root, "findings", "waive", CLOSE_SPEC, "F1", "--by", "Ann", "--reason", "r"
+        )
+        self.assertEqual(code, 0, out)
+        argv = ["--root", str(root), "validate", CLOSE_SPEC, "--json"]
+        lazy = run_child(argv, eager=False)
+        eager = run_child(argv, eager=True)
+        self.assertEqual(
+            (lazy.returncode, lazy.stdout, lazy.stderr),
+            (eager.returncode, eager.stdout, eager.stderr),
+        )
+        codes = [issue["code"] for issue in json.loads(lazy.stdout)["issues"]]
+        self.assertIn("waived_blocker", codes)
 
 
 if __name__ == "__main__":
