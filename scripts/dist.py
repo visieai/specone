@@ -19,6 +19,11 @@ in `build/dist/` is written and the run is refused with the command to run.
 are stale. The render comes from `specone.tools`, so run it with the CLI's
 `src` folder on `PYTHONPATH` (the Makefile does).
 
+`make skill-releases` (`dist.py releases [--check]`) writes
+`plugin/cli/src/specone/templates/skill-releases.json`: for each portable skill,
+the SHA-256 of each file at every earlier release tag (SKILL-UPGRADE-AC01), so
+`specone init` can update a copy nobody edited. `make dist` refuses a stale list.
+
 `dist.py notes --version X.Y.Z` prints the `## [X.Y.Z]` section of
 `CHANGELOG.md` without its heading: the release workflow uses it as the
 GitHub Release notes. A missing or empty section exits 1.
@@ -34,7 +39,9 @@ git repository, git missing).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
+import json
 import os
 import posixpath
 import re
@@ -73,6 +80,7 @@ DROP_SUFFIXES = (".pyc",)
 FIRST_COMMIT = 'git add -A && git commit -m "chore: first commit"'
 SKILLS_DIR = "plugin/skills"
 PORTABLE_DIR = "plugin/cli/src/specone/templates/skills"
+RELEASES_FILE = "plugin/cli/src/specone/templates/skill-releases.json"
 # The portable skills ship the agent and template files they name (`references/`).
 RENDER_DIRS = (SKILLS_DIR, "plugin/agents", "plugin/templates")
 # README files on dist: links to files that do not ship are dropped, and
@@ -652,6 +660,70 @@ def _stale_message(names: Sequence[str]) -> str:
     )
 
 
+def release_tags(repo: Path) -> list[str]:
+    """Lists the earlier release tags: `v*` tags merged into `HEAD`, minus those at `HEAD`.
+
+    Args:
+        repo: The repository.
+
+    Returns:
+        Tag names in version order.
+    """
+    merged = text(repo, "tag", "--merged", "HEAD", "--list", "v*", "--sort=v:refname")
+    at_head = set(text(repo, "tag", "--points-at", "HEAD").splitlines())
+    return [tag for tag in merged.splitlines() if tag and tag not in at_head]
+
+
+def _tag_skills(repo: Path, tag: str) -> dict[str, dict[str, str]]:
+    """Hashes each portable skill's committed files at one tag.
+
+    Args:
+        repo: The repository.
+        tag: The release tag.
+
+    Returns:
+        Skill folder name to {path inside the skill: SHA-256 of its bytes}; a
+        skill holding a link or anything but a file is left out.
+    """
+    out = git(repo, "ls-tree", "-r", "-z", "--full-tree", tag, "--", f"{PORTABLE_DIR}/")
+    entries: list[Entry] = []
+    linked: set[str] = set()
+    for record in out.decode("utf-8").split("\0"):
+        if not record:
+            continue
+        meta, path = record.split("\t", 1)
+        mode, kind, sha = meta.split()
+        skill = path[len(PORTABLE_DIR) + 1 :].split("/", 1)[0]
+        if kind != "blob" or mode == SYMLINK_MODE:
+            linked.add(skill)
+        else:
+            entries.append(Entry(mode, path, sha))
+    skills: dict[str, dict[str, str]] = {}
+    for path, data in blob_files(repo, entries, [PORTABLE_DIR]).items():
+        skill, _, rel = path[len(PORTABLE_DIR) + 1 :].partition("/")
+        if rel and skill not in linked:
+            skills.setdefault(skill, {})[rel] = hashlib.sha256(data).hexdigest()
+    return skills
+
+
+def release_hashes(repo: Path) -> dict[str, list[dict[str, str]]]:
+    """Builds the release hash list of the portable skills.
+
+    Args:
+        repo: The repository.
+
+    Returns:
+        Skill folder name to its distinct file-hash maps, in tag order.
+    """
+    releases: dict[str, list[dict[str, str]]] = {}
+    for tag in release_tags(repo):
+        for skill, hashes in _tag_skills(repo, tag).items():
+            maps = releases.setdefault(skill, [])
+            if hashes not in maps:
+                maps.append(hashes)
+    return releases
+
+
 def build(repo: Path) -> tuple[DistResult | None, str | None, int]:
     """Builds `build/dist/` and, with a commit, the `dist` branch.
 
@@ -695,20 +767,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "action",
         nargs="?",
-        choices=("build", "skills", "notes", "check-main"),
+        choices=("build", "skills", "releases", "notes", "check-main"),
         default="build",
         help=(
-            "build the dist branch (default), write the portable skills, print release "
-            "notes, or check that a tag is on origin/main"
+            "build the dist branch (default), write the portable skills, write the skill "
+            "release hashes, print release notes, or check that a tag is on origin/main"
         ),
     )
-    parser.add_argument("--check", action="store_true", help="skills: only report stale ones")
+    parser.add_argument(
+        "--check", action="store_true", help="skills, releases: only report a stale result"
+    )
     parser.add_argument("--version", default="", help="notes: the version, with or without v")
     parser.add_argument("--tag", default="", help="check-main: the release tag")
     parser.add_argument("--repo", default=".", help="a folder inside the specone repository")
     args = parser.parse_args(argv)
     if args.action == "skills":
         return skills_main(Path(args.repo), check=args.check)
+    if args.action == "releases":
+        return releases_main(Path(args.repo), check=args.check)
     if args.action == "notes":
         return notes_main(Path(args.repo), args.version)
     if args.action == "check-main":
@@ -765,6 +841,45 @@ def skills_main(path: Path, *, check: bool) -> int:
         print(f"make skills: {exc}", file=sys.stderr)
         return exc.exit_code
     print(f"make skills: wrote {count} portable skills to {PORTABLE_DIR}/")
+    return 0
+
+
+def releases_main(path: Path, *, check: bool) -> int:
+    """Runs `make skill-releases` or its `--check` form.
+
+    Args:
+        path: A folder inside the specone repository.
+        check: Only report a stale or missing list; write nothing.
+
+    Returns:
+        0 written or up to date, 1 stale (check only) or a git step failed,
+        2 not a git repository or git missing.
+    """
+    try:
+        repo = repo_root(path)
+        releases = release_hashes(repo)
+    except DistError as exc:
+        print(f"make skill-releases: {exc}", file=sys.stderr)
+        return exc.exit_code
+    want = (json.dumps(releases, sort_keys=True, indent=2) + "\n").encode("utf-8")
+    target = repo / RELEASES_FILE
+    if check:
+        try:
+            have = target.read_bytes()
+        except OSError:
+            have = None
+        if have != want:
+            print(
+                f"make skill-releases: {RELEASES_FILE} is stale or missing. "
+                "Run make skill-releases, commit, then run make dist again",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"make skill-releases: {RELEASES_FILE} is up to date")
+        return 0
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(want)
+    print(f"make skill-releases: wrote {len(releases)} skills to {RELEASES_FILE}")
     return 0
 
 

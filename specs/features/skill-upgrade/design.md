@@ -47,5 +47,5 @@ None.
 ### Phase 2: code
 
 - [x] 2.1 tools.py: `update` method, `load_releases`, `_release_hashes`, releases in `_plan_one` and `plan_tools`, the `_update` swap in `apply_tools`, report words (covers: SKILL-UPGRADE-AC01, SKILL-UPGRADE-AC02; reuse: `_skip` and `_same_copy` (plugin/cli/src/specone/tools.py:316), `_write` (plugin/cli/src/specone/tools.py:539))
-- [ ] 2.2 scripts/dist.py `releases` action, Makefile `skill-releases` and the `dist:` check, then run `make skill-releases` and commit the generated file (covers: SKILL-UPGRADE-AC01; reuse: `git` and `blob_files` (scripts/dist.py:152), `skills:` target (Makefile:50))
+- [x] 2.2 scripts/dist.py `releases` action, Makefile `skill-releases` and the `dist:` check, then run `make skill-releases` and commit the generated file (covers: SKILL-UPGRADE-AC01; reuse: `git` and `blob_files` (scripts/dist.py:152), `skills:` target (Makefile:50))
 - [ ] 2.3 docs: init-1 schema and cli-json method `update`; ARCHITECTURE tools section; CONTRIBUTING release step (the RELEASE-GUARD-AC03 wording must still match) (covers: SKILL-UPGRADE-AC01; reuse: schema style (docs/schemas/init-1.schema.json:1))
