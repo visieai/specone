@@ -226,7 +226,7 @@ class OlderAC06Test(CloseCase):
 
 
 class ReviewFixesTest(CloseCase):
-    """FINDINGS-CLOSE AC02-AC06: cases the reviews found."""
+    """FINDINGS-CLOSE-AC02 to FINDINGS-CLOSE-AC06: cases the reviews found."""
 
     def test_FINDINGS_CLOSE_AC03_other_specs_review_file_counts(self) -> None:
         # Only this spec's own review.sarif is left out of the feature state.

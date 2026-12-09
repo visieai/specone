@@ -182,7 +182,7 @@ class SkillsAC05Test(GuardHelpers):
 
 
 class ReviewFixesTest(FlagCase):
-    """NO-BEHAVIOR-CHANGE AC01-AC05: cases the reviews found."""
+    """NO-BEHAVIOR-CHANGE-AC01 to NO-BEHAVIOR-CHANGE-AC05: cases the reviews found."""
 
     def test_NO_BEHAVIOR_CHANGE_AC02_green_missing_lists_other_refusals(self) -> None:
         root = self.implementing(runs=[])
