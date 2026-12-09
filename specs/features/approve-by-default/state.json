@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "APPROVE-BY-DEFAULT",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -171,10 +171,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-09T08:46:02Z",
+      "by": "specone",
+      "note": "review fixes F10",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8b0733a28891047af2750ed988306db406454d2a",
-    "at": "2026-12-09T07:56:39Z"
+    "commit": "88eed2e8d97328c44fbca3121bc0ebca64a28b6d",
+    "at": "2026-12-09T08:46:01Z"
   }
 }

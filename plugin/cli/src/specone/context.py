@@ -35,6 +35,7 @@ from specone.state import (
     STATE_DIR,
     StateData,
     allowed_moves,
+    approve_hint,
     find_spec,
     load_state,
     locked,
@@ -746,15 +747,14 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 spec_id,
                 "developer review",
                 "the spec waits for a developer to review and approve it with "
-                f'`specone approve {spec_id}` (`--by "<name>"` for another name)',
+                + approve_hint(spec_id),
                 approve,
             )
         # The spec review and open questions come before approval.
         return _step(
             spec_id,
             "approve",
-            "the spec waits for review and approval with "
-            f'`specone approve {spec_id}` (`--by "<name>"` for another name)',
+            "the spec waits for review and approval with " + approve_hint(spec_id),
             spec_command,
             approve,
         )

@@ -28,6 +28,7 @@ from specone.state import (
     Refusal,
     StateData,
     apply_move,
+    approve_hint,
     find_spec,
     load_state,
     now_iso,
@@ -327,7 +328,7 @@ def reapprove_hint(spec_id: str | None, state: StateData | None = None) -> str:
     Returns:
         The hint, starting with a lowercase verb.
     """
-    approve = f'`specone approve {spec_id}` (`--by "<name>"` for another name)'
+    approve = approve_hint(cast(str, spec_id))
     to_review = f"`specone state set {spec_id} spec_review --by <name>`"
     current = state["state"] if state is not None else None
     if current == "done":
@@ -367,7 +368,7 @@ def _use_approve_guard(move: Move) -> list[Refusal]:
         return []
     if move.frm == "blocked" and isinstance(move.state.get("approval"), dict):
         return []
-    message = f'use `specone approve {move.spec.id}` to approve (`--by "<name>"` for another name)'
+    message = f"use {approve_hint(cast(str, move.spec.id), ' to approve')}"
     return [Refusal("use_approve", message, False)]
 
 
