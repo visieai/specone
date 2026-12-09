@@ -100,6 +100,21 @@ class HookAC01Test(unittest.TestCase):
                 names = ("approve", "findings waive", "findings accept", "--force")
                 self.assertTrue(any(f"`{name}`" in reason for name in names), reason)
 
+    def test_APPROVE_BY_DEFAULT_AC01_short_form_approve_refused(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01 (review F2): the guard still refuses `specone approve`
+        # without `--by`, the short form that takes the name from git.
+        commands = [
+            "specone approve DEMO",
+            "/home/u/.claude/plugins/specone/0.13.0/cli/bin/specone approve DEMO",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                refused, reason = denied(bash(command))
+                self.assertTrue(refused, command)
+                self.assertIn(f"! {command}", reason)
+                self.assertIn("owner", reason)
+                self.assertIn("`approve`", reason)
+
     def test_HUMAN_ONLY_AC01_review_bypasses_refused(self) -> None:
         # HUMAN-ONLY-AC01 (task 1.2 review F8, F9, F10): help words the shell does not
         # pass, subshells and substitutions, a second CLI word, python flags before -m.
@@ -482,7 +497,7 @@ class SkillsAC05Test(unittest.TestCase):
         ):
             with self.subTest(path=path.name, parent=path.parent.name):
                 text = self.text(path)
-                self.assertIn('`! specone approve <ID> --by "<name>"`', text)
+                self.assertIn("`! specone approve <ID>`", text)
                 self.assertIn("without `! `", text)
                 self.assertIn("specone state get", text)
 

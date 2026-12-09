@@ -80,14 +80,15 @@ In Claude Code, the specone plugin's hook stops an agent from running
 any specone command with `--force`, and from editing a spec's `state.json`
 or `review.sarif` by hand. These are your decisions. Run the command the
 agent shows you yourself, at the prompt with `!` in front (for example
-`! specone approve CHECKOUT --by "Ann"`), or in a terminal. The hook is a
+`! specone approve CHECKOUT`), or in a terminal. The hook is a
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
 
 ## Is my email stored?
 
-When you approve a spec, specone records the name you pass with `--by` and
-the `user.name` and `user.email` from your git config, in the spec's
+When you approve a spec, specone records the approver name (your git
+`user.name`, or the name you pass with `--by` to approve under another
+name) and the `user.name` and `user.email` from your git config, in the spec's
 `state.json`, which you commit. Every git commit already carries the same
 email, so this shows nothing new. To keep your email private, use GitHub's
 noreply address in git (`git config user.email

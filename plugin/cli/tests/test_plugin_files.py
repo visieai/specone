@@ -557,7 +557,8 @@ class FixSkillOrderTest(unittest.TestCase):
         # since the last approval, so after a new approval it would always pass.
         text = " ".join((SKILLS / "fix" / "SKILL.md").read_text(encoding="utf-8").split())
         lane = text.index("specone lane <ID> quick --estimated-files <n> --json")
-        self.assertLess(lane, text.index('specone approve <ID> --by "<name>"'))
+        self.assertIn("`! specone approve <ID>`", text)  # APPROVE-BY-DEFAULT-AC01
+        self.assertLess(lane, text.index("`! specone approve <ID>`"))
         self.assertLess(
             lane,
             text.index(

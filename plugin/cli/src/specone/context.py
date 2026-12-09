@@ -35,6 +35,7 @@ from specone.state import (
     STATE_DIR,
     StateData,
     allowed_moves,
+    approve_hint,
     find_spec,
     load_state,
     locked,
@@ -725,7 +726,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     current = state["state"]
     spec_command = f"{skill_ref(project, 'spec')} {spec_id}"
     build = spec_command  # owner plan 2026-12-02 (B.3): spec resumes
-    approve = f"specone approve {spec_id} --by <name>"
+    approve = f"specone approve {spec_id}"
     to_review = f"specone state set {spec_id} spec_review --by <name>"
     if current == "blocked":
         question = state.get("question") or "no question recorded"
@@ -770,14 +771,15 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             return _step(
                 spec_id,
                 "developer review",
-                "the spec waits for a developer to review and approve it",
+                "the spec waits for a developer to review and approve it with "
+                + approve_hint(spec_id),
                 approve,
             )
         # The spec review and open questions come before approval.
         return _step(
             spec_id,
             "approve",
-            "the spec waits for review and approval",
+            "the spec waits for review and approval with " + approve_hint(spec_id),
             spec_command,
             approve,
         )

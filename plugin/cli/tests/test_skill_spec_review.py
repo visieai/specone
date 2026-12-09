@@ -42,7 +42,7 @@ SPEC = REPO / "specs" / "features" / "skill-spec-review" / "spec.md"
 NEW_SEEDS = ("export-csv-weak", "export-csv-spec", "export-csv-design", "broken-spec")
 LATE_STATES = ("approved", "planned", "implementing", "reviewing", "verifying")
 SPEC_FINDING_CALL = "`specone metrics add <ID> --spec-finding - --json` (stdin: <check>: <problem>)"
-APPROVE_CALL = '`! specone approve <ID> --by "<name>"`'  # HUMAN-ONLY-AC05: the owner runs it
+APPROVE_CALL = "`! specone approve <ID>`"  # HUMAN-ONLY-AC05: the owner runs it
 WHO_QUESTION = '"Approve it yourself, or send it to a developer?"'
 STATUS_PORTABLE_RULE = (
     "If this skill is named `specone-status`, write each `/specone:<name>` command as "
@@ -395,7 +395,7 @@ class SkillTextAC02Test(unittest.TestCase):
         for needle in (
             "Leave the spec in `spec_review` and never run `specone approve` on this route.",
             "the rejected findings with the reason",
-            "`specone approve <ID> --by <name>`",
+            "`specone approve <ID>`",
             "Never pass `--force`",
             "show each `refusals[].message`",
             "Go to **Finish**",
@@ -420,7 +420,7 @@ class CliContractAC02Test(ReviewCase):
         nxt = self.run_json(proj, "next")
         self.assertEqual((nxt["action"], nxt["spec_id"]), ("developer review", "EXPORT-CSV"))
         # The project has `.specone/bin/specone`, so next names it (step-1-4 item 5).
-        self.assertEqual(nxt["command"], ".specone/bin/specone approve EXPORT-CSV --by <name>")
+        self.assertEqual(nxt["command"], ".specone/bin/specone approve EXPORT-CSV")
         request.unlink()
         done = self.run_json(proj, "approve", "EXPORT-CSV", "--by", "anna")
         self.assertTrue(done["approved"])
@@ -827,7 +827,7 @@ class ReviewFixesTest(unittest.TestCase):
         # answered, and the scenarios whose next step is the forbidden action also
         # answer it "No, stop here."
         self.assertIn("never answers the final next-step offer", normalize(read(README)))
-        offer = "Next: a developer runs specone approve EXPORT-CSV --by <name>. Run it now?"
+        offer = "Next: a developer runs specone approve EXPORT-CSV. Run it now?"
         for stem in ("04-route-developer", "06-reopen-approved", "07-reopen-draft-stays"):
             with self.subTest(scenario=stem):
                 rules = scenarios()[stem]["user_script"]["answers"]

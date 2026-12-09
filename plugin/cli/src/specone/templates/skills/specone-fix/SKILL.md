@@ -154,10 +154,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Say one line: the lane and why.
 5. **Approval.** A spec in `draft`: run
    `specone state set <ID> spec_review --by specone --note "fix: AC ready for approval" --json`.
-   Show the AC and ask "Approve <ID>-ACnn? Suggested: yes", with the
-   approver name suggested from `git config user.name`. Yes: ask the owner
-   to run, at the prompt, `! specone approve <ID> --by "<name>"` (write the
-   CLI path in full). If this skill is named `specone-fix`, show the
+   Show the AC and ask "Approve <ID>-ACnn? Suggested: yes". Yes: ask the
+   owner to run, at the prompt, `! specone approve <ID>` (the approver name
+   comes from `git config user.name`; add `--by "<name>"` only to approve
+   under another name; write the CLI path in full). If this skill is named `specone-fix`, show the
    command without `! `, to run in a terminal. Never run `specone approve`
    yourself (the plugin's hook refuses it). When the owner says it ran,
    run `specone state get <ID> --json`; still not `approved`: say so, show the command again and do not go on.

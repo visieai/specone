@@ -57,7 +57,7 @@ SUPPORTED_SETUP = {"init", "seeds", "states", "commands"}
 RUNNER_KINDS = runner_kinds()  # the runner's one list (QA-MASS-AC04)
 LANE_QUICK = "`specone lane <ID> quick --estimated-files <n> --json`"
 LANE_FULL = "`specone lane <ID> full --json`"
-APPROVE = '`! specone approve <ID> --by "<name>"`'  # HUMAN-ONLY-AC05: the owner runs it
+APPROVE = "`! specone approve <ID>`"  # HUMAN-ONLY-AC05: the owner runs it
 RED = "`specone testrun <ID> --phase red --json`"
 BLOCKED_QUESTION = "Bug not reproduced: exact steps or input?"
 FIX_AC_TEST = '''"""A used reset token is rejected (covers: {ac})."""
@@ -505,6 +505,7 @@ class SkillTextAC03Test(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, repro)
         text = flat()
+        self.assertIn(APPROVE, text)  # APPROVE-BY-DEFAULT-AC01: short form
         self.assertLess(text.index(APPROVE), text.index(RED))
         self.assertLess(text.index("Get to `implementing`"), text.index(RED))
 
@@ -636,6 +637,7 @@ class SkillTextAC04Test(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, lane)
         text = flat()
+        self.assertIn(APPROVE, text)  # APPROVE-BY-DEFAULT-AC01: short form
         self.assertLess(text.index(LANE_QUICK), text.index(APPROVE))
 
     def test_SKILL_FIX_AC04_build_handover_type_fix_and_next(self) -> None:

@@ -31,6 +31,7 @@ from tests.flow_support import (
 )
 from tests.schema_check import check, load_schema
 from tests.support import make_project, run_cli
+from tests.test_approve_by_default import OTHER_NAME
 
 SPEC = "DEMO"
 AC1, AC2 = ac_ids(SPEC, 2)
@@ -610,7 +611,7 @@ class NextForSpecTest(ContextCase):
                 {},
                 {"review-request.md": "Please review.\n"},
                 "developer review",
-                "specone approve {id} --by",
+                "specone approve {id}",
             ),
             ("approved", {}, {}, "start build", "/specone:spec {id}"),
             ("planned", {}, {}, "build", "/specone:spec {id}"),
@@ -941,14 +942,17 @@ class AcceptedNextTest(ContextCase):
         self.assert_schema(payload, "next-1")
         self.assertEqual(payload["action"], "approve")
         self.assertEqual(payload["command"], f"/specone:spec {SPEC}")
-        self.assertEqual(payload["cli_command"], f"specone approve {SPEC} --by <name>")
+        self.assertEqual(payload["cli_command"], f"specone approve {SPEC}")
         root = self.spec_project("spec_review", {spec_rel(SPEC, "review-request.md"): "x\n"})
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(payload["action"], "developer review")
-        self.assertEqual(
-            payload["reason"], "the spec waits for a developer to review and approve it"
+        # APPROVE-BY-DEFAULT-AC01 (review F5): the reason names `--by` for another name.
+        self.assertTrue(
+            payload["reason"].startswith("the spec waits for a developer to review and approve it"),
+            payload["reason"],
         )
-        self.assertEqual(payload["command"], f"specone approve {SPEC} --by <name>")
+        self.assertRegex(payload["reason"], OTHER_NAME)
+        self.assertEqual(payload["command"], f"specone approve {SPEC}")
 
     def test_CLI_CONTEXT_AC02_commands_name_the_project_launcher(self) -> None:
         # CLI-CONTEXT Constraints (step-1-4 item 5): `.specone/bin/specone` when it exists.
@@ -963,7 +967,7 @@ class AcceptedNextTest(ContextCase):
             "spec_review", {**launcher, spec_rel(SPEC, "review-request.md"): "x"}
         )
         code, payload = self.cli(root, "next", SPEC)
-        self.assertEqual(payload["command"], f".specone/bin/specone approve {SPEC} --by <name>")
+        self.assertEqual(payload["command"], f".specone/bin/specone approve {SPEC}")
         self.assertEqual(payload["cli_command"], payload["command"])
         stack = {**launcher, ".specone/knowledge/apps/web/stack.md": "status: unconfirmed\n"}
         root = make_project(self.tmp(), stack)

@@ -46,7 +46,8 @@ specone asks only the questions the code cannot answer. Each question comes
 with a recommended answer. Then you approve the ACs. That is your main job:
 the ACs are the contract. You run the approval yourself: the agent shows
 the command and you type it at the prompt with `!` in front (for example
-`! specone approve CHECKOUT --by "Ann"`), or run it in a terminal. In
+`! specone approve CHECKOUT`; the approver name comes from git
+`user.name`, and `--by "<name>"` approves under another name), or run it in a terminal. In
 Claude Code, a hook stops the agent from approving, waiving or accepting a
 finding, or forcing a move, on its own.
 
@@ -94,7 +95,7 @@ security, customer data).
    as `spec/<id>` and open a pull request.
 2. **Spec review.** A teammate who is not the author reviews the ACs in
    the pull request, like any code review, and comments until they are
-   right. To approve, they run `specone approve <ID> --by "<name>"` (or the
+   right. To approve, they run `specone approve <ID>` (or the
    author runs it with `--note "approved by <name> in PR #<n>"`) and commit
    the changed `state.json`. Then the spec PR is merged.
 3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec

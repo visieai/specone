@@ -26,6 +26,7 @@ from tests.flow_support import portable_skill_text
 from tests.git_support import commit_all, git, path_env
 from tests.git_support import run as run_cmd
 from tests.support import POSIX_ONLY, script_argv
+from tests.test_approve_by_default import OTHER_NAME
 from tests.test_dist import DistTestCase, run_dist
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 
@@ -364,10 +365,10 @@ class CliContractAC01Test(TempMixin):
         # 2026-12-01 the spec review comes first, step-1-5 item 12).
         proj = self.seeded("node-npm-next", "spec_review")
         line = first_line(self.next_json(proj))
-        self.assertEqual(
-            line,
-            "Next: the spec waits for review and approval. Run: /specone:spec TODO-IMPORTANT",
-        )
+        self.assertTrue(line.startswith("Next: the spec waits for review and approval"), line)
+        self.assertTrue(line.endswith(" Run: /specone:spec TODO-IMPORTANT"), line)
+        # APPROVE-BY-DEFAULT-AC01 (review F5): the reason names `--by` for another name.
+        self.assertRegex(line, OTHER_NAME)
 
     def test_SKILL_HELP_AC01_returning_user_continues_build(self) -> None:
         # SKILL-HELP-AC01: a spec left in implementing: line 1 continues the build.
