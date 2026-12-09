@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5fd234104e04d5e8e424fc20dc6832358c0ca5e4",
+      "dirty": false,
+      "duration_s": 359.186,
+      "started_at": "2026-12-09T11:14:47Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'specs/features/alpha/design.md': 2} != {}\n- {'specs/features/alpha/design.md': 2}\n+ {} : context ALPHA: files opened more than once\n\n======================================================================\nFAIL: test_FAST_STATUS_AC01_context_reads_each_file_once (tests.test_fast_status.ReadOnceAC01Test.test_FAST_STATUS_AC01_context_reads_each_file_once) (spec_id='BETA')\nFAST-STATUS-AC01: `specone context <ID>` for the late and the planned spec.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-status/plugin/cli/tests/test_fast_status.py\", line 258, in test_FAST_STATUS_AC01_context_reads_each_file_once\n    self.assert_read_once([\"context\", spec_id])\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-status/plugin/cli/tests/test_fast_status.py\", line 227, in assert_read_once\n    self.assertEqual(twice, {}, f\"{' '.join(argv)}: files opened more than once\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'specs/features/beta/design.md': 2} != {}\n- {'specs/features/beta/design.md': 2}\n+ {} : context BETA: files opened more than once\n\n======================================================================\nFAIL: test_FAST_STATUS_AC01_validate_reads_each_file_once (tests.test_fast_status.ReadOnceAC01Test.test_FAST_STATUS_AC01_validate_reads_each_file_once)\nFAST-STATUS-AC01: `specone validate` with a spec in a late state.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-status/plugin/cli/tests/test_fast_status.py\", line 248, in test_FAST_STATUS_AC01_validate_reads_each_file_once\n    self.assert_read_once([\"validate\"])\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-status/plugin/cli/tests/test_fast_status.py\", line 227, in assert_read_once\n    self.assertEqual(twice, {}, f\"{' '.join(argv)}: files opened more than once\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'specs/features/alpha/state.json': 2, 'sp[169 chars]': 2} != {}\n+ {}\n- {'specs/features/alpha/state.json': 2,\n-  'specs/features/beta/state.json': 2,\n-  'specs/features/gamma/state.json': 2,\n-  'tests/test_alpha.py': 2,\n-  'tests/test_beta.py': 2,\n-  'tests/test_delta.py': 2,\n-  'tests/test_gamma.py': 2} : validate: files opened more than once\n\n======================================================================\nFAIL: test_FAST_STATUS_AC01_validate_require_tests_reads_each_file_once (tests.test_fast_status.ReadOnceAC01Test.test_FAST_STATUS_AC01_validate_require_tests_reads_each_file_once)\nFAST-STATUS-AC01: `specone validate --require-tests --from-state approved`.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-status/plugin/cli/tests/test_fast_status.py\", line 252, in test_FAST_STATUS_AC01_validate_require_tests_reads_each_file_once\n    self.assert_read_once([\"validate\", \"--require-tests\", \"--from-state\", \"approved\"])\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-status/plugin/cli/tests/test_fast_status.py\", line 227, in assert_read_once\n    self.assertEqual(twice, {}, f\"{' '.join(argv)}: files opened more than once\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'specs/features/alpha/state.json': 3, 'sp[66 chars]': 3} != {}\n+ {}\n- {'specs/features/alpha/state.json': 3,\n-  'specs/features/beta/state.json': 3,\n-  'specs/features/gamma/state.json': 3} : validate --require-tests --from-state approved: files opened more than once\n\n----------------------------------------------------------------------\nRan 1728 tests in 358.501s\n\nFAILED (failures=4, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

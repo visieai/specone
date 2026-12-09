@@ -44,8 +44,8 @@ None.
 
 ### Phase 1: tests
 
-- [ ] 1.1 Write failing tests for FAST-STATUS-AC01: fixture with several specs (incl. a late state), design.md and test files; via run_cli, count opens of each state.json, design.md and test file (wrap os.open and io.open) and walk_files calls on the root (specone.trace, specone.context) for status, validate (incl. --require-tests --from-state) and context; each at most 1 (covers: FAST-STATUS-AC01)
-- [ ] 1.2 Write tests for FAST-STATUS-AC02: capture goldens (exit code, --json, text; root path and times masked) from the unchanged code into fixtures/fast_status/, also after `state set` in the same process; compare (covers: FAST-STATUS-AC02)
+- [x] 1.1 Write failing tests for FAST-STATUS-AC01: fixture with several specs (incl. a late state), design.md and test files; via run_cli, count opens of each state.json, design.md and test file (wrap os.open and io.open) and walk_files calls on the root (specone.trace, specone.context) for status, validate (incl. --require-tests --from-state) and context; each at most 1 (covers: FAST-STATUS-AC01)
+- [x] 1.2 Write tests for FAST-STATUS-AC02: capture goldens (exit code, --json, text; root path and times masked) from the unchanged code into fixtures/fast_status/, also after `state set` in the same process; compare (covers: FAST-STATUS-AC02)
 
 ### Phase 2: code
 
