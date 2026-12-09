@@ -155,15 +155,15 @@ class ToolItem:
         method: `link`, `copy`, `update`, `unchanged` or `conflict`; before
             `apply_tools` `link`, `copy` and `update` are what would be written.
         source: The portable skill folder the target links to or copies.
-        releases: The skill's released copies; `update` re-checks the target
-            against them just before the swap (end-review F10).
+        planned: For `update`, the copy's file hashes at planning; the target
+            must still match them just before the swap (end-review F10).
     """
 
     tool: str
     path: str
     method: Method
     source: Path
-    releases: tuple[ReleaseMap, ...] = field(default=(), compare=False, repr=False)
+    planned: ReleaseMap | None = field(default=None, compare=False, repr=False)
 
     def to_dict(self) -> dict[str, str]:
         """Returns the JSON form `{tool, path, method}`."""
@@ -607,6 +607,11 @@ def _plan_one(
     return "update" if _release_hashes(target, strict=True) in releases else "conflict"
 
 
+def _planned_hashes(root: Path, rel: str, method: Method) -> ReleaseMap | None:
+    """Returns the hashes an `update` target had at planning, else None."""
+    return _release_hashes(root / rel, strict=True) if method == "update" else None
+
+
 def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[ToolItem, ...]:
     """Plans one item per tool and portable skill, without writing (AC02, AC03).
 
@@ -628,6 +633,7 @@ def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[Tool
     releases = load_releases(source_dir.parent / RELEASES_FILE)
     table = {t.name: t for t in TOOLS}
     planned: dict[str, Method] = {}
+    hashes: dict[str, ReleaseMap | None] = {}
     items: list[ToolItem] = []
     for name in names:
         for skill in skills:
@@ -636,7 +642,8 @@ def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[Tool
             known = tuple(releases.get(skill, ()))
             if rel not in planned:
                 planned[rel] = _plan_one(base, rel, source, inside, known)
-            items.append(ToolItem(name, rel, planned[rel], source, known))
+                hashes[rel] = _planned_hashes(base, rel, planned[rel])
+            items.append(ToolItem(name, rel, planned[rel], source, hashes[rel]))
     return tuple(items)
 
 
@@ -695,11 +702,12 @@ def _update(root: Path, item: ToolItem) -> Method:
     old one removed. On a failure the old copy is put back and no hidden
     folder is left. When only the removal fails, the new skill stays in
     place and the error names the hidden folder left behind. Just before the
-    swap the target is checked again against the skill's releases; a copy
-    edited since planning is left as it is (end-review F10).
+    swap the target is checked again against its hashes at planning; a copy
+    changed since planning, even to another release, is left as it is
+    (end-review F10).
 
     Raises:
-        SpeconeError: When the target is no longer a released copy, or the
+        SpeconeError: When the target changed since planning, or the
             copy, the swap or the removal fails (exit 1).
     """
     real_parent = _inside_parent(root, item)
@@ -711,7 +719,8 @@ def _update(root: Path, item: ToolItem) -> Method:
     new, old = staging / "new", staging / "old"
     try:
         _copy_skill(item.source, new)
-        if _release_hashes(target, strict=True) not in item.releases:
+        current = _release_hashes(target, strict=True)
+        if item.planned is None or current != item.planned:
             shutil.rmtree(staging, ignore_errors=True)
             raise SpeconeError(f"cannot update {item.path}: it changed since planning")
         os.replace(target, old)
