@@ -260,16 +260,18 @@ def check_id(spec_id: str) -> str:
     return spec_id
 
 
-def spec_folder(project: Project, spec_id: str) -> Path:
+def spec_folder(project: Project, spec_id: str, *, spec: Spec | None = None) -> Path:
     """Returns the folder of a spec, where its per-spec files live (D0045).
 
     The lower-cased ID is tried first (the folder `specone new` makes); else
     the spec whose front matter has the ID; else the lower-cased ID, for a
-    spec that does not exist yet.
+    spec that does not exist yet. A loaded `spec` saves reading `spec.md`
+    again only when it is that first folder's spec, so the choice is the same.
 
     Args:
         project: The project.
         spec_id: The spec ID.
+        spec: The already loaded spec with this ID, if the caller has it.
 
     Returns:
         `<specs_dir>/<folder>`.
@@ -280,7 +282,13 @@ def spec_folder(project: Project, spec_id: str) -> Path:
     """
     guess = project.specs_dir / check_id(spec_id).lower()
     folder = guess
-    if _folder_id(project, guess) != spec_id:
+    known = (
+        spec is not None
+        and spec.id == spec_id
+        and not guess.is_symlink()
+        and spec.path == guess / "spec.md"
+    )
+    if not known and _folder_id(project, guess) != spec_id:
         specs, _failures = load_specs(project)
         folder = next((s.path.parent for s in specs if s.id == spec_id), guess)
     if not folder.resolve().is_relative_to(project.root.resolve()):
@@ -301,12 +309,13 @@ def _folder_id(project: Project, folder: Path) -> str | None:
         return None
 
 
-def state_path(project: Project, spec_id: str) -> Path:
+def state_path(project: Project, spec_id: str, *, spec: Spec | None = None) -> Path:
     """Returns the state file path of a spec.
 
     Args:
         project: The project.
         spec_id: The spec ID.
+        spec: The already loaded spec with this ID, if the caller has it.
 
     Returns:
         `<spec folder>/state.json` (D0045).
@@ -314,10 +323,10 @@ def state_path(project: Project, spec_id: str) -> Path:
     Raises:
         SpeconeError: When the ID is not a valid spec ID.
     """
-    return record_file(project, spec_id, STATE_FILE)
+    return record_file(project, spec_id, STATE_FILE, spec=spec)
 
 
-def record_file(project: Project, spec_id: str, name: str) -> Path:
+def record_file(project: Project, spec_id: str, name: str, *, spec: Spec | None = None) -> Path:
     """Returns a per-spec file in the spec folder, refusing a symlink (D0045).
 
     The file is committed, so a cloned repository could ship it as a link to
@@ -327,6 +336,7 @@ def record_file(project: Project, spec_id: str, name: str) -> Path:
         project: The project.
         spec_id: The spec ID.
         name: `state.json` or `metrics.json`.
+        spec: The already loaded spec with this ID, if the caller has it.
 
     Returns:
         `<spec folder>/<name>`.
@@ -334,7 +344,7 @@ def record_file(project: Project, spec_id: str, name: str) -> Path:
     Raises:
         SpeconeError: When the ID is not valid, or the file is a symlink.
     """
-    path = spec_folder(project, spec_id) / name
+    path = spec_folder(project, spec_id, spec=spec) / name
     if path.is_symlink():
         raise SpeconeError(f"{relative(path, project.root)} is a symlink; remove it")
     return path
@@ -400,12 +410,13 @@ def default_state(spec_id: str) -> StateData:
     }
 
 
-def load_state(project: Project, spec_id: str) -> StateData:
+def load_state(project: Project, spec_id: str, *, spec: Spec | None = None) -> StateData:
     """Reads a spec's state file without taking the lock.
 
     Args:
         project: The project.
         spec_id: The spec ID.
+        spec: The already loaded spec with this ID, if the caller has it.
 
     Returns:
         The state data; the default state when the file does not exist.
@@ -415,7 +426,7 @@ def load_state(project: Project, spec_id: str) -> StateData:
             `schema_version` other than 1, or an unknown state or lane. The
             file is never changed.
     """
-    path = state_path(project, spec_id)
+    path = state_path(project, spec_id, spec=spec)
     rel = relative(path, project.root)
     try:
         text = path.read_text(encoding="utf-8")
