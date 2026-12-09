@@ -170,16 +170,26 @@ scripts, and using specone without an AI tool.
 
 ## Supported AI tools
 
-Every tool gets the same skills and rules. **Verified** means the whole
-flow, from idea to done, was run in that tool (Claude Code also in
-automated evals). **Compatible** means the skills install there, but the
-full flow has not been run there yet.
+Every tool gets the same skills and rules. The status says how far each
+tool was checked:
+
+- **Verified**: the whole flow, from idea to done, was run in that tool and
+  recorded (Claude Code, also in automated evals).
+- **Integration files verified**: the skills and `AGENTS.md` were checked
+  against the tool's own docs. A full run there is not recorded yet.
+- **Compatible**: the skills install there, but neither check was done.
+
+Claude Code gets the native plugin: helper agents, and hooks that enforce
+the secret-file and human-only rules. Every other tool gets the skills and
+`AGENTS.md` only, so there those rules are instructions, not enforced.
+Native plugins for other tools are a proposal
+([docs/proposals/2026-12-08-native-plugins.md](docs/proposals/2026-12-08-native-plugins.md)).
 
 | Tool | Setup | How to start | Status |
 |---|---|---|---|
 | Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | verified |
-| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | verified |
-| GitHub Copilot | `specone init --tools copilot` | skill `specone-spec` | verified |
+| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | integration files verified |
+| GitHub Copilot | `specone init --tools copilot` | skill `specone-spec` | integration files verified |
 | Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible |
 | Gemini CLI, Antigravity | `specone init --tools gemini` (or `antigravity`) | skill `specone-spec` | compatible |
 | Windsurf | `specone init --tools windsurf` | skill `specone-spec` | compatible |

@@ -5,8 +5,9 @@ is probably not specone's job (see "Not for" at the end). Each use case
 names the person, the trigger, the commands, what they get, and how they
 know it worked.
 
-It works in Claude Code, OpenAI Codex and GitHub Copilot (verified) and in
-other AI tools that read skills (compatible), on Linux, macOS and Windows.
+It works in Claude Code (verified), in OpenAI Codex and GitHub Copilot
+(integration files verified) and in other AI tools that read skills
+(compatible), on Linux, macOS and Windows.
 
 > **What "verify is green" means:** `specone validate --require-tests`
 > passes, `specone testrun <ID> --phase verify` passes, and no review

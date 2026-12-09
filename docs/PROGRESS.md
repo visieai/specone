@@ -30,8 +30,7 @@ decision).
   ACs; record time, tokens, AC coverage and friction in `docs/research/`.
 - **Waiting on the owner:** repo settings (a tag rule for `v*` tags, branch
   protection for `dist`, the variable `SPECONE_REVIEW_SMOKE` so the review
-  Action runs on a real pull request, C3); the Codex and Copilot "verified"
-  evidence.
+  Action runs on a real pull request, C3).
 - **Proposals for the next checkpoint:** a moving `v0` tag for the review
   Action (`2026-12-08-moving-major-tag.md`); native plugin packages for other
   AI tools (`2026-12-08-native-plugins.md`: test the existing plugin in
@@ -69,8 +68,11 @@ decision).
 - **Stable releases (D0053, 2026-12-07):** the latest stable release is
   v0.15.1 (install the tag, or `dist` for the newest); `docs/contract.md`
   lists the stable parts (all documented parts since D0054). No extra branch.
-- **Other AI tools:** each non-Claude tool is labeled verified or compatible
-  (Codex and Copilot verified 2026-12-07). macOS and Windows run in CI.
+- **Other AI tools:** three labels (owner decision 2026-12-09): verified
+  (full run recorded: Claude Code), integration files verified (Codex and
+  Copilot: skills and `AGENTS.md` checked against each tool's docs on
+  2026-12-07; full-run evidence not recorded) and compatible (the rest).
+  macOS and Windows run in CI.
 - **Lean flow (D0050), after D0051:** item 7 (squash-merge docs, repo setting
   is the owner's), then item 4 (risk-based reviews; its reductions become
   the default only after the A/B gate: 3 runs per side per task), then items
