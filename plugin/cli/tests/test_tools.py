@@ -1284,6 +1284,34 @@ class SkillUpgradeAC01Test(SkillUpgradeTestCase):
         self.assertEqual(folder_files(self.root / ALPHA), ALPHA_V1)
         self.assertEqual(self.hidden_entries(), [])
 
+    def test_SKILL_UPGRADE_AC01_old_copy_left_over_fails_and_names_folder(self) -> None:
+        # SKILL-UPGRADE-AC01 (Constraints): when the old copy cannot be removed after
+        # the swap, the new skill stays in place but init exits 1 and names the
+        # hidden folder left behind, so it is never silently left there.
+        self.place(ALPHA, ALPHA_V1)
+        self.place(BETA, BETA_NOW)
+        agents = self.root / AGENTS_DIR
+        real_rmtree = shutil.rmtree
+
+        def failing(path: Any, *args: Any, **kwargs: Any) -> Any:
+            # Removing a hidden folder in .agents/skills fails like a locked file:
+            # ignore_errors=True leaves it in place silently, otherwise it raises.
+            where = Path(path)
+            if where.parent == agents and where.name.startswith("."):
+                if kwargs.get("ignore_errors") or (args and args[0]):
+                    return None
+                raise OSError("cannot remove")
+            return real_rmtree(path, *args, **kwargs)
+
+        with mock.patch("specone.tools.shutil.rmtree", side_effect=failing):
+            code, out, err = run_cli(["--root", str(self.root), "init", "--tools", "codex"])
+        self.assertEqual(code, 1, out + err)
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+        left = self.hidden_entries()
+        self.assertTrue(left, "the hidden folder holding the old copy was not left in place")
+        for name in left:
+            self.assertIn(name, out + err)
+
 
 class SkillUpgradeAC02Test(SkillUpgradeTestCase):
     """SKILL-UPGRADE-AC02: edited copies are still left alone."""
@@ -1371,6 +1399,57 @@ class SkillUpgradeAC02Test(SkillUpgradeTestCase):
         self.assertEqual(methods[BETA], "update")
         self.assertTrue(stat.S_ISFIFO(os.lstat(pipe).st_mode))
         self.assertEqual(folder_files(self.root / ALPHA), ALPHA_V1)
+
+    def lock_folder(self, folder: Path) -> None:
+        """Makes a folder unlistable (mode 0) and restores it in cleanup.
+
+        Skips when the folder can still be listed (root ignores modes).
+        """
+        folder.chmod(0)
+
+        def restore() -> None:
+            # An update may have moved the folder; the temporary folder cleanup
+            # then handles it.
+            with contextlib.suppress(FileNotFoundError):
+                folder.chmod(stat.S_IRWXU)
+
+        self.addCleanup(restore)
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("root can list any folder")
+        try:
+            os.listdir(folder)
+        except OSError:
+            return
+        self.skipTest("folder modes do not stop listing here")
+
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC02_unlistable_subfolder_is_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): a copy equal to an older release plus an
+        # added subfolder that cannot be listed cannot be proven untouched: it is a
+        # `conflict`, named in skills_conflict, and no file changes.
+        self.place(ALPHA, ALPHA_V1)
+        locked = self.root / ALPHA / "locked"
+        write_bytes(locked, {"ours.md": b"ours\n"})
+        before = snapshot(self.root / ALPHA)
+        self.lock_folder(locked)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        methods = self.methods(payload)
+        self.assertEqual(methods[ALPHA], "conflict")
+        self.assertEqual(methods[BETA], "update")
+        self.assertEqual(self.conflicts(payload), [ALPHA])
+        locked.chmod(stat.S_IRWXU)
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC02_release_hashes_none_for_unlistable_subfolder(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): hashing a folder that holds a subfolder
+        # which cannot be listed gives no map (None), never a partial one.
+        tools = tools_module()
+        self.place(ALPHA, ALPHA_V1)
+        locked = self.root / ALPHA / "locked"
+        write_bytes(locked, {"ours.md": b"ours\n"})
+        self.lock_folder(locked)
+        self.assertIsNone(tools._release_hashes(self.root / ALPHA))
 
     def test_SKILL_UPGRADE_AC02_bad_release_list_means_conflict(self) -> None:
         # SKILL-UPGRADE-AC02 (Constraints): a missing, unreadable, invalid or

@@ -560,6 +560,31 @@ class SkillReleasesTest(DistTestCase):
         self.assertIsInstance(data, dict)
         return data
 
+    def past_head_tag(self, repo: Path) -> None:
+        """Adds an empty commit so no tag sits at HEAD.
+
+        `--check` compares HEAD's committed list (review F4), and committing the
+        list moves HEAD; with no tag at HEAD that commit leaves the tag set alone.
+
+        Args:
+            repo: The repository.
+        """
+        git(repo, "commit", "-q", "--allow-empty", "-m", "after the last tag")
+
+    def commit_list(self, repo: Path) -> bytes:
+        """Writes the list with `releases` and commits it.
+
+        Args:
+            repo: The repository; no tag may sit at HEAD (see `past_head_tag`).
+
+        Returns:
+            The committed bytes.
+        """
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        commit_all(repo, "skill releases")
+        return (repo / RELEASES).read_bytes()
+
     def test_SKILL_UPGRADE_AC01_releases_lists_each_earlier_release_per_skill(self) -> None:
         # SKILL-UPGRADE-AC01: two earlier tags with a changed skill give two maps in
         # tag order; an unchanged skill gives one map (duplicates dropped); each map is
@@ -595,7 +620,10 @@ class SkillReleasesTest(DistTestCase):
     ) -> None:
         # SKILL-UPGRADE-AC01: a rerun writes the same bytes (sorted keys, indent 2,
         # final newline) and `releases --check` then exits 0 without writing.
+        # `--check` reads HEAD's committed list (review F4), so the list is committed
+        # first.
         repo = self.tagged_repo()
+        self.past_head_tag(repo)
         code, out = self.releases(repo)
         self.assertEqual(code, 0, out)
         path = repo / RELEASES
@@ -607,6 +635,7 @@ class SkillReleasesTest(DistTestCase):
         code, out = self.releases(repo)
         self.assertEqual(code, 0, out)
         self.assertEqual(path.read_bytes(), before)
+        commit_all(repo, "skill releases")
         code, out = self.releases(repo, "--check")
         self.assertEqual(code, 0, out)
         self.assertEqual(path.read_bytes(), before)
@@ -617,13 +646,16 @@ class SkillReleasesTest(DistTestCase):
         repo = self.tagged_repo()
         path = repo / RELEASES
         # The scratch repo copies the real plugin/ folder, which commits the list;
-        # remove it so the "missing" case is real (`--check` reads the work tree).
+        # remove and commit the removal so the "missing" case is real (`--check`
+        # reads HEAD's committed list, review F4).
         path.unlink(missing_ok=True)
+        commit_all(repo, "drop the list")
         code, out = self.releases(repo, "--check")
         self.assertEqual(code, 1, out)
         self.assertIn("make skill-releases", out)
         self.assertFalse(path.exists())
         path.write_bytes(b"{}\n")
+        commit_all(repo, "stale list")
         code, out = self.releases(repo, "--check")
         self.assertEqual(code, 1, out)
         self.assertIn("make skill-releases", out)
@@ -633,16 +665,83 @@ class SkillReleasesTest(DistTestCase):
         # SKILL-UPGRADE-AC01: the list sits outside the portable skills folder, so
         # `skills` leaves it alone and `skills --check` does not call it stale.
         repo = self.tagged_repo()
-        code, out = self.releases(repo)
-        self.assertEqual(code, 0, out)
+        self.past_head_tag(repo)
+        before = self.commit_list(repo)
         path = repo / RELEASES
-        self.assertTrue(path.is_file(), f"{RELEASES} was not written")
-        before = path.read_bytes()
         self.assertEqual(run_dist_args("skills", "--repo", str(repo))[0], 0)
         self.assertEqual(path.read_bytes(), before)
         code, out = run_dist_args("skills", "--check", "--repo", str(repo))
         self.assertEqual(code, 0, out)
         self.assertEqual(self.releases(repo, "--check")[0], 0)
+
+    def test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list(self) -> None:
+        # SKILL-UPGRADE-AC01 (review F4): `make dist` ships HEAD's blob, so
+        # `--check` compares HEAD's committed list. A list regenerated in the work
+        # tree but not committed still fails: exit 1, names `make skill-releases`,
+        # writes nothing. Once committed, `--check` passes.
+        repo = self.tagged_repo()
+        path = repo / RELEASES
+        path.unlink(missing_ok=True)
+        commit_all(repo, "drop the list")
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        self.assertTrue(path.is_file(), f"{RELEASES} was not written")
+        fresh = path.read_bytes()
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 1, "--check passed on a list that is not committed")
+        self.assertIn("make skill-releases", out)
+        self.assertEqual(path.read_bytes(), fresh)
+        self.assertIn(RELEASES, git(repo, "status", "--porcelain", "--untracked-files=all"))
+        commit_all(repo, "skill releases")
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(path.read_bytes(), fresh)
+
+    def test_SKILL_UPGRADE_AC01_releases_check_fails_on_stale_committed_list(self) -> None:
+        # SKILL-UPGRADE-AC01 (review F4): a committed list that is stale fails
+        # `--check` even when the work tree holds the right bytes.
+        repo = self.tagged_repo()
+        self.past_head_tag(repo)
+        path = repo / RELEASES
+        path.write_bytes(b"{}\n")
+        commit_all(repo, "stale list")
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        fresh = path.read_bytes()
+        self.assertNotEqual(fresh, b"{}\n")
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 1, "--check read the work tree, not HEAD")
+        self.assertIn("make skill-releases", out)
+        self.assertEqual(path.read_bytes(), fresh)
+
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC01_releases_skips_a_skill_with_a_symlink_at_a_tag(
+        self,
+    ) -> None:
+        # SKILL-UPGRADE-AC01 (review F6): a tag whose portable skill folder holds a
+        # symlink leaves that skill out of that release; the tag's other skills are
+        # still listed.
+        repo = self.specone_repo(commit=True)
+        link = repo / PORTABLE / "specone-help" / "link.md"
+        link.symlink_to("SKILL.md")
+        commit_all(repo, "linked skill")
+        git(repo, "tag", "v0.1.0")
+        link.unlink()
+        self.edit_skill(repo, "help", "second release")
+        commit_all(repo, "second")
+        git(repo, "tag", "v0.2.0")
+        self.past_head_tag(repo)
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        data = self.load(repo)
+        linked = release_map(repo, "v0.1.0", "specone-help")
+        self.assertIn("link.md", linked)
+        help_maps = data.get("specone-help", [])
+        self.assertEqual(help_maps, [release_map(repo, "v0.2.0", "specone-help")])
+        self.assertTrue(all("link.md" not in m for m in help_maps))
+        status = release_map(repo, "v0.1.0", "specone-status")
+        self.assertIn("SKILL.md", status)
+        self.assertEqual(data.get("specone-status"), [status])
 
 
 class DistReviewFixesTest(DistTestCase):
