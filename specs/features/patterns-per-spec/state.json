@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a1b09667b8efa8731a8c224cabe423939e91a479",
+      "dirty": false,
+      "duration_s": 312.478,
+      "started_at": "2026-12-09T08:03:35Z",
+      "output_tail": " The same write and record rules apply. ## Finish List the files this step wrote and committed. Then say one line: \"Branch `<branch>` is ready (the spec\\'s branch, such as `feat/<id-lower>`): push it and open a PR with `specs/features/<id-lower>/pr.md` as the description.\" When `specone-spec` runs this step, return to it only: `{\"step\": \"done\", \"status\": \"ok\" | \"refused\" | \"stopped\", \"summary\": \"<= 300 words\", \"next\": \"<from specone next>\"}` (`stopped`: the user stopped at a question or the state was not `verifying`). When run alone, run `specone next --json`, end with exactly that one next step, and offer to run it.'\n\n======================================================================\nFAIL: test_PATTERNS_PER_SPEC_AC01_both_files_listed_with_file_and_line (tests.test_patterns_per_spec.PerSpecFileAC01Test.test_PATTERNS_PER_SPEC_AC01_both_files_listed_with_file_and_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-pps/plugin/cli/tests/test_patterns_per_spec.py\", line 71, in test_PATTERNS_PER_SPEC_AC01_both_files_listed_with_file_and_line\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        found,\n        ^^^^^^\n        [(\"Common way\", common_new, 1), (\"New way\", new, 3), (\"Old way\", old, 3)],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [('Old way', '.specone/knowledge/apps/api/patterns.md', 3)] != [('Common way', '.specone/knowledge/common/p[151 chars], 3)]\n\nFirst differing element 0:\n('Old way', '.specone/knowledge/apps/api/patterns.md', 3)\n('Common way', '.specone/knowledge/common/patterns/first-spec.md', 1)\n\nSecond list contains 2 additional elements.\nFirst extra element 1:\n('New way', '.specone/knowledge/apps/api/patterns/other-spec.md', 3)\n\n+ [('Common way', '.specone/knowledge/common/patterns/first-spec.md', 1),\n- [('Old way', '.specone/knowledge/apps/api/patterns.md', 3)]\n? ^  ^^^                                                    ^\n\n+  ('New way', '.specone/knowledge/apps/api/patterns/other-spec.md', 3),\n? ^  ^^^                                            +++++++++++        ^\n\n+  ('Old way', '.specone/knowledge/apps/api/patterns.md', 3)]\n\n======================================================================\nFAIL: test_PATTERNS_PER_SPEC_AC01_other_md_files_not_read_as_patterns (tests.test_patterns_per_spec.PerSpecFileAC01Test.test_PATTERNS_PER_SPEC_AC01_other_md_files_not_read_as_patterns)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-pps/plugin/cli/tests/test_patterns_per_spec.py\", line 87, in test_PATTERNS_PER_SPEC_AC01_other_md_files_not_read_as_patterns\n    self.assertEqual([p[\"title\"] for p in payload[\"patterns\"]], [\"Own\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['Own']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'Own'\n\n- []\n+ ['Own']\n\n======================================================================\nFAIL: test_PATTERNS_PER_SPEC_AC01_per_spec_file_not_sent_whole (tests.test_patterns_per_spec.PerSpecFileAC01Test.test_PATTERNS_PER_SPEC_AC01_per_spec_file_not_sent_whole)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-pps/plugin/cli/tests/test_patterns_per_spec.py\", line 96, in test_PATTERNS_PER_SPEC_AC01_per_spec_file_not_sent_whole\n    self.assertNotIn(new, paths)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: '.specone/knowledge/apps/api/patterns/other-spec.md' unexpectedly found in ['specs/features/demo/spec.md', '.specone/knowledge/apps/api/patterns/other-spec.md', '.specone/knowledge/apps/api/patterns/other-spec.md']\n\n----------------------------------------------------------------------\nRan 1641 tests in 311.911s\n\nFAILED (failures=5, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
