@@ -53,5 +53,5 @@ None.
 - [x] 2.2 Test change (test-writer): 10 s floor and 20x check against the repeated short command in both speed tests (covers: TEST-HYGIENE-AC02; reuse: denied/bash (plugin/cli/tests/test_human_only.py:28))
 - [x] 3.2 Test change (test-writer): fake IDs built from parts, docstrings name real AC IDs; same asserts (covers: TEST-HYGIENE-AC03; reuse: SAMPLE_AC (plugin/cli/tests/test_audit.py:45))
 - [x] 1.2 Add timeout-minutes: 30 to `mass` (covers: TEST-HYGIENE-AC01; reuse: timeout-minutes (.github/workflows/ci.yml:17))
-- [ ] 4.2 Add scripts/strict_tests.py and point the Makefile `test` and `coverage` targets at it (covers: TEST-HYGIENE-AC04; reuse: load_script (plugin/cli/tests/test_tool_check.py:27); new pattern: no per-test runner hook exists yet)
+- [x] 4.2 Add scripts/strict_tests.py and point the Makefile `test` and `coverage` targets at it (covers: TEST-HYGIENE-AC04; reuse: load_script (plugin/cli/tests/test_tool_check.py:27); new pattern: no per-test runner hook exists yet)
 - [ ] 4.3 Close the leaks the strict run reports: `err.close()` in the review handlers (implementer); the review test fakes (test-writer) (covers: TEST-HYGIENE-AC04; reuse: with-closed response (review/src/specone_review/github.py:263))
