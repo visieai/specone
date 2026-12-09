@@ -44,8 +44,9 @@ recorded as `--spec-finding`).
    send it to a developer?" Suggested: yourself (on the same line).
    - Self: name the lane, show the AC list (ID and title), get an explicit
      yes (Suggested: yes), then ask the owner to approve by running, at the
-     prompt, `! specone approve <ID> --by "<name>"` (name from `git config
-     user.name`, or ask; write the CLI path in full). If this skill is
+     prompt, `! specone approve <ID>` (the approver name comes from `git
+     config user.name`; add `--by "<name>"` only to approve under another
+     name; write the CLI path in full). If this skill is
      named `specone-spec`, show the command without `! `, to run in a
      terminal. The approval is the owner's act: never run `specone approve`
      yourself (the plugin's hook refuses it). When the owner says it ran,
@@ -58,7 +59,7 @@ recorded as `--spec-finding`).
    - Developer: write `review-request.md` next to `spec.md` (D0004) with:
      the AC list to review, the open points, the rejected findings with
      the reason, and the command the developer runs to approve
-     (in a terminal: `specone approve <ID> --by <name>`). Leave the spec in `spec_review` and
+     (in a terminal: `specone approve <ID>`). Leave the spec in `spec_review` and
      never run `specone approve` on this route. The developer's `specone
      approve` renames the file to `review-request.done.md`. Go to
      **Finish**.
