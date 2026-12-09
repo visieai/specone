@@ -1,8 +1,8 @@
 # Narrow "verified" for Codex and Copilot in D0054
 
-**Status: proposed 2026-12-09 (release v0.16.0).** Owner decision at the
-next checkpoint (D0034). D0054 is accepted and frozen; this proposal does
-not edit it.
+**Status: accepted 2026-12-09 (D0055).** The owner accepted it; D0055
+records the decision. D0054 is accepted and frozen; this proposal does not
+edit it.
 
 ## Problem
 
