@@ -1,114 +1,85 @@
-"""Import an approving GitHub review as a spec's approval (spec: SPEC-PR-SYNC).
+"""A GitHub review of the spec pull request as the approval (specs: SPEC-PR-SYNC, APPROVE-PR).
 
-Adds `specone approval import <ID> --pr <n>`. The command reads the pull
-request through `gh` and records the approval through `approve.record`, the
-same path as `specone approve`. Everything `gh` prints is untrusted data: it
-is parsed as JSON, shape-checked and never run. Each refusal is a
-`SpeconeError("<code>: <why>", exit_code=2)` raised before any write
-(`specone.error/1` has no `code` field, so the reason code leads the message).
+`specone approve <ID> --pr <n>` (approve.py) calls `pr_approver`, which reads
+the pull request through `gh` and returns the approver and the review URL.
+Everything `gh` prints is untrusted data: it is parsed as JSON,
+shape-checked and never run. Each refusal raises `PrRefusedError` before any
+write; `approve` reports its `Refusal` in `refusals` with exit 1
+(APPROVE-PR-AC02). This module adds no command.
 """
 
 from __future__ import annotations
 
-import argparse
 import base64
 import binascii
 import json
 import re
-from typing import Any, cast
+from typing import Any
 from urllib.parse import quote
 
 from specone import approve, secrets
-from specone.command import Result, SpeconeError, Subparsers, add_command, global_flags
+from specone.command import SpeconeError
 from specone.project import Project
 from specone.spec import Spec, parse_spec
-from specone.state import find_spec, load_state
+from specone.state import Refusal
 
 REPO = "repos/{owner}/{repo}"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 LOGIN_RE = re.compile(r"^[A-Za-z0-9-]{1,39}$")
-SCHEMA = "specone.approval/1"
 WRITE_ROLES = frozenset({"admin", "maintain", "write"})
 
 
-def register(subparsers: Subparsers) -> None:
-    """Registers `specone approval import <ID> --pr <n>` (SPEC-PR-SYNC-AC01).
+class PrRefusedError(SpeconeError):
+    """A refusal of `approve --pr` (APPROVE-PR-AC02).
 
-    Args:
-        subparsers: The top-level subparsers object.
+    Attributes:
+        refusal: The refusal to report, never forceable.
     """
-    parser = add_command(subparsers, "approval", "import a spec approval from GitHub")
-    actions = parser.add_subparsers(dest="approval_action", metavar="<action>", required=True)
-    imported = actions.add_parser(
-        "import",
-        parents=[global_flags()],
-        help="approve a spec from an approving GitHub review of its pull request (needs gh)",
-    )
-    imported.add_argument("id", metavar="ID", help="spec ID or folder name")
-    imported.add_argument(
-        "--pr", required=True, type=_positive_int, metavar="N", help="pull request number"
-    )
-    parser.set_defaults(run=run)
+
+    def __init__(self, code: str, why: str) -> None:
+        """Builds the refusal.
+
+        Args:
+            code: The reason code.
+            why: A short explanation.
+        """
+        super().__init__(f"{code}: {why}", exit_code=1)
+        self.refusal = Refusal(code, why, False)
 
 
-def _positive_int(text: str) -> int:
-    """Parses a pull request number.
-
-    Args:
-        text: The argument text.
-
-    Returns:
-        The number.
-
-    Raises:
-        ArgumentTypeError: When it is not a positive whole number.
-    """
-    if not text.isdigit() or int(text) < 1:
-        raise argparse.ArgumentTypeError(f"not a positive number: {text!r}")
-    return int(text)
-
-
-def _refuse(code: str, why: str) -> SpeconeError:
-    """Builds a refusal (SPEC-PR-SYNC-AC02).
+def _refuse(code: str, why: str) -> PrRefusedError:
+    """Builds a refusal (SPEC-PR-SYNC-AC02, APPROVE-PR-AC02).
 
     Args:
         code: The reason code.
         why: A short explanation.
 
     Returns:
-        The error to raise: exit 2, message `<code>: <why>`.
+        The refusal to raise.
     """
-    return SpeconeError(f"{code}: {why}", exit_code=2)
+    return PrRefusedError(code, why)
 
 
-def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone approval import` (SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC02).
+def pr_approver(project: Project, spec: Spec, pr: int) -> tuple[str, str]:
+    """Checks the pull request and finds its approver (SPEC-PR-SYNC-AC01, APPROVE-PR-AC05).
 
     Args:
-        args: The parsed arguments.
         project: The project.
+        spec: The spec to approve.
+        pr: The pull request number.
 
     Returns:
-        The `specone.approve/1` result.
+        The approver's login and the review URL.
 
     Raises:
-        SpeconeError: With exit code 2 and a reason code for every refusal.
+        PrRefusedError: For every refusal, before anything is written.
     """
-    spec = find_spec(project, args.id)
-    state = load_state(project, cast(str, spec.id))
-    refusals = approve._refusals(project, spec, state)
-    if refusals:
-        raise _refuse(refusals[0].code, refusals[0].message)
     gh = _Gh(project)
-    pr: int = args.pr
     head, author = _pull(gh, pr)
+    _check_spec_folder(gh, spec, pr)
     login, url = _approver(gh, pr, head, author)
     _check_head_spec(gh, project, spec, head)
-    result = approve.record(project, spec, by=login, note=f"approved in GitHub review {url}")
-    refused = result.data.get("refusals") or []
-    if result.exit_code != 0 and refused:
-        raise _refuse(str(refused[0]["code"]), str(refused[0]["message"]))
-    return Result(SCHEMA, result.data, result.exit_code, result.text)
+    return login, url
 
 
 class _Gh:
@@ -121,7 +92,7 @@ class _Gh:
             project: The project; `gh` runs in its root.
 
         Raises:
-            SpeconeError: `gh_missing` or `gh_not_logged_in`.
+            PrRefusedError: `gh_missing` or `gh_not_logged_in`.
         """
         program = secrets.find_program("gh")
         if program is None:
@@ -146,7 +117,7 @@ class _Gh:
             The JSON values printed, at least one.
 
         Raises:
-            SpeconeError: `gh_bad_output` when the call fails or prints no JSON.
+            PrRefusedError: `gh_bad_output` when the call fails or prints no JSON.
         """
         argv = [self.program, "api", *(["--paginate"] if paginate else []), endpoint]
         result = secrets.run_quietly(argv, self.root)
@@ -195,7 +166,7 @@ def _pull(gh: _Gh, pr: int) -> tuple[str, str]:
         The head sha and the author login.
 
     Raises:
-        SpeconeError: `gh_bad_output` for a bad shape, sha or login.
+        PrRefusedError: `gh_bad_output` for a bad shape, sha or login.
     """
     values = gh.api(f"{REPO}/pulls/{pr}")
     data = values[0] if len(values) == 1 else None
@@ -221,7 +192,7 @@ def _reviews(gh: _Gh, pr: int) -> list[dict[str, Any]]:
         The review objects.
 
     Raises:
-        SpeconeError: `gh_bad_output` when a page is not a list.
+        PrRefusedError: `gh_bad_output` when a page is not a list.
     """
     reviews: list[dict[str, Any]] = []
     for page in gh.api(f"{REPO}/pulls/{pr}/reviews", paginate=True):
@@ -294,7 +265,7 @@ def _approver(gh: _Gh, pr: int, head: str, author: str) -> tuple[str, str]:
         The approver's login and the review URL.
 
     Raises:
-        SpeconeError: `no_approving_review` or `reviewer_not_allowed`.
+        PrRefusedError: `no_approving_review` or `reviewer_not_allowed`.
     """
     approvals = [
         (login, url)
@@ -326,7 +297,7 @@ def _can_write(gh: _Gh, login: str) -> bool:
     """
     try:
         values = gh.api(f"{REPO}/collaborators/{login}/permission")
-    except SpeconeError:
+    except PrRefusedError:
         return False
     data = values[0] if len(values) == 1 else None
     if not isinstance(data, dict):
@@ -345,7 +316,7 @@ def _check_head_spec(gh: _Gh, project: Project, spec: Spec, head: str) -> None:
         head: The head commit sha.
 
     Raises:
-        SpeconeError: `gh_bad_output` for unreadable content, `head_differs`
+        PrRefusedError: `gh_bad_output` for unreadable content, `head_differs`
             when the AC hash differs.
     """
     values = gh.api(f"{REPO}/contents/{quote(spec.rel_path, safe='/')}?ref={head}")
@@ -362,4 +333,36 @@ def _check_head_spec(gh: _Gh, project: Project, spec: Spec, head: str) -> None:
         raise _refuse(
             "head_differs",
             f"the acceptance criteria in {spec.rel_path} at the head commit differ from yours",
+        )
+
+
+def _check_spec_folder(gh: _Gh, spec: Spec, pr: int) -> None:
+    """Checks that the pull request changes a file in the spec's folder (APPROVE-PR-AC05).
+
+    A renamed file counts by its old name too.
+
+    Args:
+        gh: The runner.
+        spec: The spec.
+        pr: The pull request number.
+
+    Raises:
+        PrRefusedError: `gh_bad_output` for a page that is not a list of files,
+            `pr_not_for_spec` when no file is in the folder.
+    """
+    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
+    found = False
+    for page in gh.api(f"{REPO}/pulls/{pr}/files", paginate=True):
+        if not isinstance(page, list):
+            raise _refuse("gh_bad_output", f"the files of pull request {pr} are not a list")
+        for item in page:
+            name = item.get("filename") if isinstance(item, dict) else None
+            if not isinstance(name, str):
+                raise _refuse("gh_bad_output", f"pull request {pr} lists a file without a name")
+            old = item.get("previous_filename")
+            renamed = isinstance(old, str) and old.startswith(folder)
+            found = found or name.startswith(folder) or renamed
+    if not found:
+        raise _refuse(
+            "pr_not_for_spec", f"pull request {pr} changes no file in {folder.rstrip('/')}"
         )

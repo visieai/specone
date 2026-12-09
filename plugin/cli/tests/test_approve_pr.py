@@ -205,12 +205,12 @@ GH_APPROVES = [
     "gh api repos/acme/widgets/pulls/7/reviews -f event=APPROVE",
     "gh api -X POST repos/acme/widgets/pulls/7/reviews -F event=APPROVE -f body=ok",
     "gh api repos/{owner}/{repo}/pulls/7/reviews --field 'event=APPROVE'",
-    "gh api repos/{owner}/{repo}/pulls/7/reviews --raw-field \"event\"=\"APPROVE\"",
+    'gh api repos/{owner}/{repo}/pulls/7/reviews --raw-field "event"="APPROVE"',
     "gh api repos/acme/widgets/pulls/7/reviews/9/events -f event=APPROVE",
     "gh api repos/acme/widgets/pulls/7/reviews -f event=approve",
     "gh api --method POST repos/acme/widgets/pulls/7/reviews --input - <<'EOF'\n"
     '{"event": "APPROVE", "body": "ok"}\nEOF',
-    "echo '{\"event\":\"APPROVE\"}' | gh api repos/acme/widgets/pulls/7/reviews --input -",
+    'echo \'{"event":"APPROVE"}\' | gh api repos/acme/widgets/pulls/7/reviews --input -',
     "gh api graphql -f query='mutation { addPullRequestReview(input: "
     '{pullRequestId: "X", event: APPROVE}) { clientMutationId } }\'',
     "gh api graphql -f query='mutation { submitPullRequestReview(input: "

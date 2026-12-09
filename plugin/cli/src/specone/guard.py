@@ -3,8 +3,9 @@
 Claude Code sends each tool call's JSON on stdin. A `deny` decision, with a
 reason Claude sees, goes to a call that names a secret file (the CLI's own
 list, `secrets.DENYLIST`; SECRET-GUARD AC01, AC02), a Bash call that runs a
-human-only command (`specone approve`, `approval import`, `findings waive`,
-`findings accept`, `--force`; HUMAN-ONLY-AC01, SPEC-PR-SYNC-AC03), or a call
+human-only command (`specone approve`, also with `--pr`, `findings waive`,
+`findings accept`, `--force`; HUMAN-ONLY-AC01, APPROVE-PR-AC03) or approves a
+pull request with `gh` (APPROVE-PR-AC06), or a call
 that writes a spec's `state.json` or `review.sarif` (HUMAN-ONLY-AC06).
 Everything else, and any input this module does not understand, is let
 through without output (SECRET-GUARD-AC03): a hook that crashed or exited 2
@@ -138,7 +139,6 @@ def named_secret(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | 
 # HUMAN-ONLY: the commands only the owner runs, and the files only the CLI writes.
 HUMAN_ONLY = {
     ("approve",): "approve",
-    ("approval", "import"): "approval import",
     ("findings", "waive"): "findings waive",
     ("findings", "accept"): "findings accept",
 }
@@ -151,11 +151,21 @@ REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b")
 RAW_KEYWORD = re.compile(r"\b(approve|waive|accept)\b|--force(?![\w-])")
-# `approval import` (SPEC-PR-SYNC-AC03): on a raw line the word `approval` and a
-# later word `import`, with anything between (quotes, global flags); two linear searches.
-RAW_APPROVAL = re.compile(r"\bapproval\b")
-RAW_IMPORT = re.compile(r"\bimport\b")
 RAW_QUOTES = re.compile(r"[\\\"']")
+# APPROVE-PR-AC06: an agent never approves a pull request on GitHub, since
+# `specone approve --pr` would record that review as the owner's approval.
+GH_REVIEW = "gh pr review --approve"
+GH_API = "gh api review event APPROVE"
+GH_VALUE_FLAGS = ("-R", "--repo", "-b", "--body", "-F", "--body-file", "--hostname")
+GH_VALUE_LETTERS = "bFR"  # `gh pr review` short flags that take a value
+# Raw text checks, each a linear search: the `gh` word, then a later word.
+RAW_GH = re.compile(r"(?<![\w.-])gh(?![\w.-])")
+RAW_PR = re.compile(r"\bpr\b")
+RAW_REVIEW = re.compile(r"\breview\b")
+RAW_APPROVE_FLAG = re.compile(r"(?<!\S)-(?:-approve\b|[A-Za-z]*a)")
+RAW_API = re.compile(r"\bapi\b")
+# The review event in a field (`event=APPROVE`), JSON or GraphQL (`event: APPROVE`).
+EVENT_APPROVE = re.compile(r"\bevent\s*[:=]\s*approve\b", re.IGNORECASE)
 
 
 def _raw_human_only(part: str) -> str | None:
@@ -173,10 +183,84 @@ def _raw_human_only(part: str) -> str | None:
         found = RAW_KEYWORD.search(line, first.end())
         if found:
             return found.group(0)
-        approval = RAW_APPROVAL.search(line, first.end())
-        if approval and RAW_IMPORT.search(line, approval.end()):
-            return "approval import"
     return None
+
+
+def _raw_gh_review(part: str) -> bool:
+    """Tells whether a line that cannot be split runs `gh pr review` with an approve flag."""
+    for raw in part.split("\n"):
+        line = RAW_QUOTES.sub("", raw)
+        gh = RAW_GH.search(line)
+        pr = RAW_PR.search(line, gh.end()) if gh else None
+        review = RAW_REVIEW.search(line, pr.end()) if pr else None
+        if review and RAW_APPROVE_FLAG.search(line, review.end()):
+            return True
+    return False
+
+
+def _gh_api_approves(command: str) -> bool:
+    """Tells whether a command runs `gh api` with the review event APPROVE (APPROVE-PR-AC06).
+
+    The whole raw text counts, heredoc bodies and piped input included, with
+    quotes and backslashes removed; the event may stand before `gh`
+    (`echo '{"event": "APPROVE"}' | gh api ... --input -`).
+    """
+    text = RAW_QUOTES.sub("", command)
+    gh = RAW_GH.search(text)
+    if gh is None or RAW_API.search(text, gh.end()) is None:
+        return False
+    return EVENT_APPROVE.search(text) is not None
+
+
+def _approve_flag(flag: str) -> bool:
+    """Tells whether a `gh pr review` flag approves: `--approve`, `-a` or a group like `-ab`."""
+    if flag == "--approve" or flag.startswith("--approve="):
+        return True
+    if flag.startswith("--"):
+        return False
+    for letter in flag[1:].split("=", 1)[0]:
+        if letter == "a":
+            return True
+        if letter in GH_VALUE_LETTERS:
+            return False  # the rest of the group is that flag's value
+    return False
+
+
+def _gh_alias_approves(expansion: str) -> bool:
+    """Tells whether a `gh alias set` expansion approves a pull request."""
+    if human_only(expansion.removeprefix("!")) is not None:
+        return True  # a shell alias (`!gh pr review --approve`, `--shell`)
+    try:
+        return _gh_review_approves(["gh", *shlex.split(expansion)])
+    except ValueError:
+        return _raw_gh_review("gh " + expansion)
+
+
+def _gh_review_approves(words: list[str]) -> bool:
+    """Tells whether a simple command approves a pull request with `gh` (APPROVE-PR-AC06).
+
+    `gh pr review` with `--approve` or `-a` counts, and so does `gh alias set`
+    whose expansion does that.
+    """
+    for index, word in enumerate(words):
+        if word.replace("\\", "/").rsplit("/", 1)[-1] != "gh":
+            continue
+        names: list[str] = []
+        flags: list[str] = []
+        skip = False
+        for rest in words[index + 1 :]:
+            if skip:
+                skip = False
+            elif rest.startswith("-"):
+                flags.append(rest)
+                skip = rest in GH_VALUE_FLAGS
+            else:
+                names.append(rest)
+        if names[:2] == ["pr", "review"] and any(_approve_flag(flag) for flag in flags):
+            return True
+        if names[:2] == ["alias", "set"] and len(names) >= 4 and _gh_alias_approves(names[3]):
+            return True
+    return False
 
 
 # sed and perl in-place flags (`-i`, `-i.bak`, `-pi`, `--in-place`), not `-MList` or `-Ilib`.
@@ -330,17 +414,20 @@ def human_only(command: str) -> str | None:
     be split into words is checked on its raw text, so a broken quote does not
     let a command through.
     """
+    if _gh_api_approves(command):
+        return GH_API
     if len(command) > MAX_COMMAND:
-        return "a command too long to check" if "specone" in command else None
+        gh_review = RAW_GH.search(command) is not None and "review" in command
+        return "a command too long to check" if "specone" in command or gh_review else None
     for part in _parts(command):
         segments = _segments(part)
         if segments is None:
-            raw = _raw_human_only(part)
+            raw = _raw_human_only(part) or (GH_REVIEW if _raw_gh_review(part) else None)
             if raw:
                 return raw
             continue
         for words, _writes in segments:
-            found = _human_only_words(words)
+            found = _human_only_words(words) or (GH_REVIEW if _gh_review_approves(words) else None)
             if found:
                 return found
     return None
@@ -458,8 +545,8 @@ def human_only_reason(name: str, command: str) -> str:
     shown = command.strip()
     shown = shown if len(shown) <= 500 else shown[:500] + " ..."
     return (
-        f"specone: `{name}` is a human-only command (approve, approval import, "
-        "findings waive, findings accept, --force); an agent never runs it. Ask the owner "
+        f"specone: `{name}` is a human-only command (approve, findings waive, findings "
+        "accept, --force, approving a pull request with gh); an agent never runs it. Ask the owner "
         f"to run it themselves at the prompt: `! {shown}`, then check the result."
     )
 

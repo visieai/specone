@@ -159,7 +159,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    comes from `git config user.name`; add `--by "<name>"` only to approve
    under another name; write the CLI path in full). If this skill is named `specone-fix`, show the
    command without `! `, to run in a terminal. Never run `specone approve`
-   or `specone approval import` yourself (the plugin's hook refuses it). When the owner says it ran,
+   yourself, with or without `--pr` (the plugin's hook refuses it). When the owner says it ran,
    run `specone state get <ID> --json`; still not `approved`: say so, show the command again and do not go on.
    No: change the AC with the user and ask again. "Stop": end the run; the
    spec stays in `spec_review` (Finish). Write no test before the state is

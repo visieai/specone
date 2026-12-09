@@ -76,8 +76,9 @@ CI runs, for example `check = "make check"` (it runs from the app's folder).
 ## "is a human-only command" or "written only by the specone CLI"
 
 In Claude Code, the specone plugin's hook stops an agent from running
-`specone approve`, `specone approval import`, `specone findings waive`,
-`specone findings accept` or any specone command with `--force`, and from editing a spec's `state.json`
+`specone approve` (also with `--pr`), `specone findings waive`,
+`specone findings accept` or any specone command with `--force`, from
+approving a pull request with `gh pr review --approve` or `gh api`, and from editing a spec's `state.json`
 or `review.sarif` by hand. These are your decisions. Run the command the
 agent shows you yourself, at the prompt with `!` in front (for example
 `! specone approve CHECKOUT`), or in a terminal. The hook is a

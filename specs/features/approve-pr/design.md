@@ -92,12 +92,12 @@ None.
 ## Tasks
 
 Phase 1: tests first
-- [ ] 1.1 Update SPEC-PR-SYNC tests to `approve --pr` and exit-1 refusals; write failing tests for APPROVE-PR-AC01, APPROVE-PR-AC02 and APPROVE-PR-AC05 (covers: APPROVE-PR-AC01, APPROVE-PR-AC02, APPROVE-PR-AC05; reuse: FakeGh (plugin/cli/tests/test_spec_pr_sync.py:94))
-- [ ] 1.2 Write failing tests for APPROVE-PR-AC03 (no `approval` command, schema, doc mentions; guard refuses `approve --pr`) and APPROVE-PR-AC04 (exit 1) (covers: APPROVE-PR-AC03, APPROVE-PR-AC04; reuse: guard tests (plugin/cli/tests/test_human_only.py:564))
-- [ ] 1.3 Write failing tests for APPROVE-PR-AC06: gh approve forms refused, comment and request-changes allowed (covers: APPROVE-PR-AC06; reuse: denied/silent helpers (plugin/cli/tests/test_human_only.py:35))
+- [x] 1.1 Update SPEC-PR-SYNC tests to `approve --pr` and exit-1 refusals; write failing tests for APPROVE-PR-AC01, APPROVE-PR-AC02 and APPROVE-PR-AC05 (covers: APPROVE-PR-AC01, APPROVE-PR-AC02, APPROVE-PR-AC05; reuse: FakeGh (plugin/cli/tests/test_spec_pr_sync.py:94))
+- [x] 1.2 Write failing tests for APPROVE-PR-AC03 (no `approval` command, schema, doc mentions; guard refuses `approve --pr`) and APPROVE-PR-AC04 (exit 1) (covers: APPROVE-PR-AC03, APPROVE-PR-AC04; reuse: guard tests (plugin/cli/tests/test_human_only.py:564))
+- [x] 1.3 Write failing tests for APPROVE-PR-AC06: gh approve forms refused, comment and request-changes allowed (covers: APPROVE-PR-AC06; reuse: denied/silent helpers (plugin/cli/tests/test_human_only.py:35))
 
 Phase 2: code
-- [ ] 2.1 approve.py `--pr`, approval.py helper and files check (covers: APPROVE-PR-AC01, APPROVE-PR-AC02, APPROVE-PR-AC05; reuse: approve.run (plugin/cli/src/specone/approve.py:653))
-- [ ] 2.2 findings.py exit 1 (covers: APPROVE-PR-AC04; reuse: bad_same_as (plugin/cli/src/specone/findings.py:535))
-- [ ] 2.3 guard.py: drop approval import, gh approve rules (covers: APPROVE-PR-AC03, APPROVE-PR-AC06; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:138))
-- [ ] 2.4 Docs, schema removal, skills (then `make skills`), AGENTS templates (covers: APPROVE-PR-AC03, APPROVE-PR-AC04; new pattern: docs only)
+- [x] 2.1 approve.py `--pr`, approval.py helper and files check (covers: APPROVE-PR-AC01, APPROVE-PR-AC02, APPROVE-PR-AC05; reuse: approve.run (plugin/cli/src/specone/approve.py:653))
+- [x] 2.2 findings.py exit 1 (covers: APPROVE-PR-AC04; reuse: bad_same_as (plugin/cli/src/specone/findings.py:535))
+- [x] 2.3 guard.py: drop approval import, gh approve rules (covers: APPROVE-PR-AC03, APPROVE-PR-AC06; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:138))
+- [x] 2.4 Docs, schema removal, skills (then `make skills`), AGENTS templates (covers: APPROVE-PR-AC03, APPROVE-PR-AC04; new pattern: docs only)

@@ -73,7 +73,6 @@ anywhere: not in messages, prompts, findings, tests or the report.
 
 This skill never runs `specone new`, `specone state`, `specone approve`,
 `specone findings`, `specone testrun` or `specone handoff`: they need a spec.
-It never runs `specone approval` either.
 
 ## Set up on first use
 

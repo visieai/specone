@@ -27,7 +27,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "679f8279a1bf915696fa697cb56e26baa103aba4",
+      "dirty": false,
+      "duration_s": 327.245,
+      "started_at": "2026-12-09T18:58:37Z",
+      "output_tail": "nt call last):\n  File \"/Users/mamun/specone-combined/plugin/cli/tests/test_spec_pr_sync.py\", line 656, in test_SPEC_PR_SYNC_AC02_head_spec_has_other_ac_text\n    self.assert_refused(\"head_differs\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-combined/plugin/cli/tests/test_spec_pr_sync.py\", line 523, in assert_refused\n    self.assertEqual(payload.get(\"schema\"), \"specone.approve/1\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone.error/1' != 'specone.approve/1'\n- specone.error/1\n?         ^^  ^\n+ specone.approve/1\n?         ^^^  ^^\n : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --pr 7'}\n\n======================================================================\nFAIL: test_SPEC_PR_SYNC_AC02_head_spec_has_other_ac_text (tests.test_spec_pr_sync.ImportAC02SpecTest.test_SPEC_PR_SYNC_AC02_head_spec_has_other_ac_text) (acs=3, changed=False)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-combined/plugin/cli/tests/test_spec_pr_sync.py\", line 656, in test_SPEC_PR_SYNC_AC02_head_spec_has_other_ac_text\n    self.assert_refused(\"head_differs\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-combined/plugin/cli/tests/test_spec_pr_sync.py\", line 523, in assert_refused\n    self.assertEqual(payload.get(\"schema\"), \"specone.approve/1\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone.error/1' != 'specone.approve/1'\n- specone.error/1\n?         ^^  ^\n+ specone.approve/1\n?         ^^^  ^^\n : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --pr 7'}\n\n======================================================================\nFAIL: test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review (tests.test_spec_pr_sync.ImportAC02SpecTest.test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review) (state='draft')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-combined/plugin/cli/tests/test_spec_pr_sync.py\", line 663, in test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review\n    self.assert_refused(\"not_in_spec_review\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-combined/plugin/cli/tests/test_spec_pr_sync.py\", line 523, in assert_refused\n    self.assertEqual(payload.get(\"schema\"), \"specone.approve/1\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone.error/1' != 'specone.approve/1'\n- specone.error/1\n?         ^^  ^\n+ specone.approve/1\n?         ^^^  ^^\n : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --pr 7'}\n\n======================================================================\nFAIL: test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review (tests.test_spec_pr_sync.ImportAC02SpecTest.test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review) (state='approved')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-combined/plugin/cli/tests/test_spec_pr_sync.py\", line 663, in test_SPEC_PR_SYNC_AC02_spec_not_in_spec_review\n    self.assert_refused(\"not_in_spec_review\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-combined/plugin/cli/tests/test_spec_pr_sync.py\", line 523, in assert_refused\n    self.assertEqual(payload.get(\"schema\"), \"specone.approve/1\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone.error/1' != 'specone.approve/1'\n- specone.error/1\n?         ^^  ^\n+ specone.approve/1\n?         ^^^  ^^\n : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --pr 7'}\n\n----------------------------------------------------------------------\nRan 1872 tests in 326.542s\n\nFAILED (failures=122, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

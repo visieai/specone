@@ -558,7 +558,30 @@ def register(subparsers: Subparsers) -> None:
     parser.add_argument(
         "--note", default="", help="history note (default: approved; `-` reads stdin)"
     )
+    parser.add_argument(
+        "--pr",
+        type=_positive_int,
+        metavar="N",
+        help="approve from an approving review of this spec pull request (needs gh; no --by)",
+    )
     parser.set_defaults(run=run)
+
+
+def _positive_int(text: str) -> int:
+    """Parses a pull request number (APPROVE-PR-AC01).
+
+    Args:
+        text: The argument text.
+
+    Returns:
+        The number.
+
+    Raises:
+        ArgumentTypeError: When it is not a positive whole number.
+    """
+    if not text.isascii() or not text.isdigit() or int(text) < 1:
+        raise argparse.ArgumentTypeError(f"not a positive number: {text!r}")
+    return int(text)
 
 
 def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
@@ -626,9 +649,10 @@ def _result(spec_id: str, refusals: list[Refusal], state: StateData) -> Result:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone approve` (CLI-APPROVE-AC01, APPROVE-BY-DEFAULT-AC01).
+    """Runs `specone approve` (CLI-APPROVE-AC01, APPROVE-BY-DEFAULT-AC01, APPROVE-PR-AC01).
 
-    The approver is `--by` when it is not blank, else the git `user.name`.
+    The approver is `--by` when it is not blank, else the git `user.name`;
+    with `--pr` it is the pull request's approving reviewer.
 
     Args:
         args: The parsed arguments.
@@ -638,8 +662,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.approve/1` result.
 
     Raises:
-        UsageError: When `--by` is blank and there is no usable git name.
+        UsageError: When `--by` is blank and there is no usable git name, or
+            when `--pr` comes with `--by`.
     """
+    if args.pr is not None:
+        return _run_pr(args, project)
     identity = git_identity(project)
     by = (args.by or "").strip() or (identity["name"] or "").strip()
     if not by:
@@ -653,6 +680,41 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if refusals:
         return _result(spec_id, refusals, state)
     return record(project, spec, by=by, note=args.note or "approved", identity=identity)
+
+
+def _run_pr(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone approve <ID> --pr <n>` (APPROVE-PR-AC01, AC02, AC05).
+
+    Every refusal, the gh checks included, is a `refusals` entry with exit 1.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.approve/1` result.
+
+    Raises:
+        UsageError: When `--by` is given too.
+    """
+    from specone import approval  # lazy: only `--pr` needs gh
+
+    if args.by is not None:
+        raise UsageError("--pr takes the approver from the pull request review; drop --by")
+    spec = find_spec(project, args.id)
+    spec_id = cast(str, spec.id)
+    state = load_state(project, spec_id)
+    refusals = _refusals(project, spec, state)
+    if refusals:
+        return _result(spec_id, refusals, state)
+    try:
+        login, url = approval.pr_approver(project, spec, args.pr)
+    except approval.PrRefusedError as refused:
+        return _result(spec_id, [refused.refusal], state)
+    note = f"approved in GitHub review {url}"
+    if args.note:
+        note = f"{args.note} ({note})"
+    return record(project, spec, by=login, note=note)
 
 
 def record(

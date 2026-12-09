@@ -2,7 +2,8 @@
 
 A reviewer item may carry `"same_as": "F<n>"`: the stored finding keeps its ID
 and takes the new slug and fields. A wrong `same_as` is refused with exit 1
-(APPROVE-PR-AC04 amends FINDING-SAME-AS-AC02) before anything is written. `same_as` is input only and never stored.
+(APPROVE-PR-AC04 amends FINDING-SAME-AS-AC02) before anything is written.
+`same_as` is input only and never stored.
 """
 
 from __future__ import annotations

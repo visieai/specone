@@ -63,7 +63,7 @@ recorded as `--spec-finding`).
      never run `specone approve` on this route. The developer's `specone
      approve` renames the file to `review-request.done.md`. When the team
      reviews on GitHub, the owner can instead run, in a terminal, `specone
-     approval import <ID> --pr <number>` after a reviewer with write access approved the
-     spec pull request. Never run `specone approve` or `specone approval
-     import` yourself (the plugin's hook refuses both). Go to
-     **Finish**.
+     approve <ID> --pr <number>` after a reviewer with write access approved the
+     spec pull request. Never run `specone approve` yourself, with or
+     without `--pr`, and never approve a pull request with `gh` (the
+     plugin's hook refuses both). Go to **Finish**.
