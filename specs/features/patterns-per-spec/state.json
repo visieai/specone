@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "id": "PATTERNS-PER-SPEC",
-  "state": "blocked",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-09T08:00:57Z",
+    "at": "2026-12-09T09:02:58Z",
     "hash": "cbe997089ed2223761913bb9fe13df2948b6bcfe8bc0f8313b4ae546f9462e92",
     "ac_hashes": {
       "PATTERNS-PER-SPEC-AC01": "37eea0debe9445f15945ce3d33dd345201cfb52d6332488f9075793e7354d98b",
@@ -21,8 +21,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": "verifying",
-  "question": "Spec sync (verify) found one behavior no PATTERNS-PER-SPEC AC describes: specone context leaves the per-spec pattern files (patterns/<spec-id-lower>.md in the app knowledge folder) out of `knowledge` and `files` (plugin/cli/src/specone/context.py:542 and :561), so agents get only the matching entries, never the whole file, the same rule CLI-KNOWLEDGE-AC04 sets for patterns.md. Change the code (send the per-spec files whole too) or change the spec (add to AC01 Then: \"the per-spec files themselves are not in `knowledge` or `files`, like `patterns.md`\", then re-approve)? Suggested: change the spec; sending the files whole would duplicate the matched entries and waste context tokens.",
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -238,10 +238,32 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "spec_review",
+      "at": "2026-12-09T09:02:22Z",
+      "by": "specone",
+      "note": "owner: keep the code; add to AC01 that per-spec pattern files, like patterns.md, are sent only as matching entries, never whole; then re-approve",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-09T09:02:58Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "c8517ec753fbf79ad57e1329813b2544511c2099",
     "at": "2026-12-09T08:50:33Z"
+  },
+  "previous_ac_hashes": {
+    "PATTERNS-PER-SPEC-AC01": "37eea0debe9445f15945ce3d33dd345201cfb52d6332488f9075793e7354d98b",
+    "PATTERNS-PER-SPEC-AC02": "eea91bb7681a21a65be6ca0ae9e273bc8874b10497a3324cae3f72bf928938aa"
   }
 }

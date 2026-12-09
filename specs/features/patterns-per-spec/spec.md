@@ -31,7 +31,8 @@ in its own file, so two specs never edit the same file. Existing
 - **When** `specone context` lists the patterns that apply to some files
 - **Then** entries from both files are listed, each with its own file and
   line; a `.md` file elsewhere in the knowledge folder is still not read as
-  patterns
+  patterns; like `patterns.md`, a per-spec file is never sent whole in
+  `knowledge` or `files`, only as its matching entries
 
 ### PATTERNS-PER-SPEC-AC02: The done step writes a per-spec file
 
@@ -52,3 +53,4 @@ in its own file, so two specs never edit the same file. Existing
 ## History
 
 - 2026-12-09: Created (owner: "do all 3"; stops the patterns.md merge conflicts between parallel specs).
+- 2026-12-09: AC01 clause (owner, after verify's spec sync): per-spec pattern files are sent only as matching entries, as `patterns.md` is (CLI-KNOWLEDGE-AC04).
