@@ -44,6 +44,11 @@
       "SKILL.md": "7607981f17a3d0c8eca7c9afd649315f6046f53a2bb9203d1af9130a1642f5f1",
       "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
       "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
+    },
+    {
+      "SKILL.md": "adf1aff62bc24046d69d1bc7e33fbfbba44bfe55beb62acb9361ec179af91856",
+      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
+      "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
     }
   ],
   "specone-fix": [
@@ -61,6 +66,9 @@
     },
     {
       "SKILL.md": "ecef5569b69bb3de6fb38d9aa003e7e73d9a489719d01ce956f3cdd35795ebc3"
+    },
+    {
+      "SKILL.md": "a91c378198024c2f81d28dba024e4fcbe507f75b788e64a08a2374e72e2bd419"
     }
   ],
   "specone-help": [
@@ -289,6 +297,13 @@
       "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
       "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
       "review-and-approval.md": "384b06b03f59a53a7e8bb4ae8618fc18468df6c6aecd37ca7d17409fdcd0809f"
+    },
+    {
+      "SKILL.md": "032c8c89ffa6a9e445fc1de0ee406bf0d542daa9778e3408c75a84d9d7d99722",
+      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
+      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
+      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
+      "review-and-approval.md": "5de29c67a8bd7de8aeac6e487555b8c5af9850fffe167b66c16d0342fe99a1b9"
     }
   ],
   "specone-status": [
