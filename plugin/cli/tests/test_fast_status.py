@@ -201,7 +201,7 @@ class ReadCounter:
     def _note(self, file: Any) -> None:
         key = _key(file)
         if key is not None and key in self.tracked:
-            self.opens[os.path.relpath(key, self.root)] += 1
+            self.opens[Path(os.path.relpath(key, self.root)).as_posix()] += 1
 
     def _wrap_open(self, real: Callable[..., Any]) -> Callable[..., Any]:
         def spy(file: Any, *args: Any, **kwargs: Any) -> Any:
