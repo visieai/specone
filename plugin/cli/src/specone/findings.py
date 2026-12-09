@@ -497,6 +497,91 @@ KeepOpen = Callable[[dict[str, Any]], str | None]
 """Returns why an unreported finding stays open, or None to close it."""
 
 
+def _check_same_as(
+    stored: Sequence[dict[str, Any]],
+    reported: Sequence[dict[str, Any]],
+    same_as: Sequence[object],
+    lens: str,
+    task: str | None,
+) -> list[str | None]:
+    """Checks every `same_as` of a run before anything changes (FINDING-SAME-AS-AC02).
+
+    Args:
+        stored: The stored findings.
+        reported: The normalized findings of this run.
+        same_as: The `same_as` value of each reported finding (None when
+            absent or null), aligned with `reported`.
+        lens: The lens of this run.
+        task: The plan task of a per-task review, or None.
+
+    Returns:
+        The checked finding ID of each reported finding, or None.
+
+    Raises:
+        SpeconeError: With exit code 2 and a message starting `bad_same_as:`
+            for the first wrong value.
+    """
+    by_id = {f["id"]: f for f in stored}
+    used: set[str] = set()
+    checked: list[str | None] = []
+    for index, (item, value) in enumerate(zip(reported, same_as, strict=True)):
+        if value is None:
+            checked.append(None)
+            continue
+        reason = _same_as_problem(by_id, item, value, lens, task, used)
+        if reason is not None:
+            shown = json.dumps(value)
+            raise SpeconeError(
+                f"bad_same_as: finding {index + 1} (same_as {shown}): {reason}", exit_code=2
+            )
+        used.add(cast(str, value))
+        checked.append(cast(str, value))
+    return checked
+
+
+def _same_as_problem(
+    by_id: dict[str, dict[str, Any]],
+    item: dict[str, Any],
+    value: object,
+    lens: str,
+    task: str | None,
+    used: Collection[str],
+) -> str | None:
+    """Says what is wrong with one `same_as` value (FINDING-SAME-AS-AC02).
+
+    Args:
+        by_id: The stored findings by ID.
+        item: The normalized reported finding.
+        value: Its `same_as` value (not None).
+        lens: The lens of this run.
+        task: The plan task of a per-task review, or None.
+        used: The IDs already named by earlier `same_as` values of this run.
+
+    Returns:
+        The reason, or None when the value is right.
+    """
+    if not isinstance(value, str) or not FINDING_ID_RE.match(value):
+        return "must be a string F<number>"
+    target = by_id.get(value)
+    if target is None:
+        return f"no stored finding {value}"
+    if target["lens"] != lens:
+        return f"{value} has lens {target['lens']}, not {lens}"
+    if (target.get("file") or None) != (item.get("file") or None):
+        return f"{value} is in file {target.get('file')}, not {item.get('file')}"
+    if target.get("task") != task:
+        return f"{value} is from task {target.get('task')}, not {task}"
+    if target["status"] in CLOSED:
+        return f"{value} is {target['status']}"
+    if value in used:
+        return f"{value} is used twice in this run"
+    key = _key(item)
+    other = next((f for f in by_id.values() if f is not target and _key(f) == key), None)
+    if other is not None:
+        return f"the new key is the key of {other['id']}"
+    return None
+
+
 def merge(
     stored: list[dict[str, Any]],
     reported: Sequence[dict[str, Any]],
@@ -507,6 +592,7 @@ def merge(
     keep_open: KeepOpen,
     closer: dict[str, Any],
     kept: list[dict[str, str]],
+    same_as: Sequence[str | None] = (),
 ) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     """Merges one review run of a lens into the stored findings.
 
@@ -522,16 +608,27 @@ def merge(
             (FINDINGS-CLOSE-AC01 to AC03, AC06).
         closer: The `fixed_by` record of this run (FINDINGS-CLOSE-AC04).
         kept: Receives `{id, reason}` for each finding kept open.
+        same_as: The checked `same_as` ID of each reported finding, or None,
+            aligned with `reported` (FINDING-SAME-AS-AC01). That finding
+            takes the reported key and fields.
 
     Returns:
         The stored findings, the IDs added and the IDs marked fixed.
     """
     now = now_iso()
     by_key = {_key(f): f for f in stored}
+    by_id = {f["id"]: f for f in stored}
     waived = {_key(f)[:3]: f for f in stored if f["status"] in CLOSED}
     next_number = max((_number(f["id"]) for f in stored), default=0) + 1
     added: list[str] = []
     seen: set[tuple[str, str, str, str]] = set()
+    for item, target in zip(reported, same_as, strict=False):
+        if target is not None:  # re-key first; the loop below then matches it
+            moved = by_id[target]
+            del by_key[_key(moved)]
+            moved["slug"] = item["slug"]
+            moved["ac"] = item["ac"]
+            by_key[_key(moved)] = moved
     for item in reported:
         key = _key(item)
         seen.add(key)
@@ -1249,9 +1346,11 @@ def _add(
         The result; nothing is written when a field is invalid.
     """
     items = parse_input(text)
+    same_as: list[object] = []  # input only, never stored (FINDING-SAME-AS)
     for item in items:  # `lens` defaults to --lens
         if isinstance(item, dict) and "lens" not in item:
             item["lens"] = lens
+        same_as.append(item.pop("same_as", None) if isinstance(item, dict) else None)
     ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
     reported, errors = check_findings(items, lens=lens, ac_ids=ac_ids)
     if not errors and root is not None:
@@ -1291,8 +1390,10 @@ def _add(
                 last_review["task_reviews"] = dict(tasks)
         kept_open: list[dict[str, str]] = []
         baseline_of = _baseline(project, _feature_state(project, spec, head))
+        stored = load_findings(spec)
+        same_ids = _check_same_as(stored, reported, same_as, lens, task)
         stored, added, fixed = merge(
-            load_findings(spec),
+            stored,
             reported,
             lens,
             task,
@@ -1300,6 +1401,7 @@ def _add(
             keep_open=_keep_open(project, spec, baseline_of),
             closer={"lens": lens, "task": task, "commit": head},
             kept=kept_open,
+            same_as=same_ids,
         )
         _write(spec, stored, last_review)
     return _result(spec, stored, added=added, fixed=fixed, kept_open=kept_open)

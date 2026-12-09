@@ -147,6 +147,13 @@
               "null"
             ]
           },
+          "same_as": {
+            "description": "Input only, never stored: the ID (F<number>) of the stored finding this one reports again, so it keeps that ID (FINDING-SAME-AS); null counts as absent.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "status": {
             "enum": [
               "open",

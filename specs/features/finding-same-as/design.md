@@ -63,10 +63,10 @@ None.
 
 ### Phase 1: CLI
 
-- [ ] 1.1 Write failing tests for FINDING-SAME-AS-AC01 and FINDING-SAME-AS-AC02: an open or fixed F8 re-reported with `same_as` takes the new slug, line, ac and fields, is reopened, is not closed in that run, no new ID, a later run matches the new key, input without `same_as` (and `same_as: null`) works as before and validates against the schema; each refusal case exits 2 with `bad_same_as`, names the finding and the reason, and leaves review.sarif unchanged (covers: FINDING-SAME-AS-AC01, FINDING-SAME-AS-AC02)
-- [ ] 1.2 Take `same_as` out in `_add`, add `_check_same_as`, re-key in `merge`, add `same_as` to the schema and document it in docs/cli-json.md (covers: FINDING-SAME-AS-AC01, FINDING-SAME-AS-AC02; reuse: FINDING_ID_RE (plugin/cli/src/specone/findings.py:62), _key (plugin/cli/src/specone/findings.py:482), CLOSED (plugin/cli/src/specone/findings.py:77), merge (plugin/cli/src/specone/findings.py:500))
+- [x] 1.1 Write failing tests for FINDING-SAME-AS-AC01 and FINDING-SAME-AS-AC02: an open or fixed F8 re-reported with `same_as` takes the new slug, line, ac and fields, is reopened, is not closed in that run, no new ID, a later run matches the new key, input without `same_as` (and `same_as: null`) works as before and validates against the schema; each refusal case exits 2 with `bad_same_as`, names the finding and the reason, and leaves review.sarif unchanged (covers: FINDING-SAME-AS-AC01, FINDING-SAME-AS-AC02)
+- [x] 1.2 Take `same_as` out in `_add`, add `_check_same_as`, re-key in `merge`, add `same_as` to the schema and document it in docs/cli-json.md (covers: FINDING-SAME-AS-AC01, FINDING-SAME-AS-AC02; reuse: FINDING_ID_RE (plugin/cli/src/specone/findings.py:62), _key (plugin/cli/src/specone/findings.py:482), CLOSED (plugin/cli/src/specone/findings.py:77), merge (plugin/cli/src/specone/findings.py:500))
 
 ### Phase 2: Skill
 
-- [ ] 2.1 Write failing tests: the review SKILL.md, its portable copy and every reviewer agent file and reference copy say to pass the open findings' `id` from `findings scope` (or `findings list`) and to set `same_as` when re-reporting one (covers: FINDING-SAME-AS-AC03)
+- [x] 2.1 Write failing tests: the review SKILL.md, its portable copy and every reviewer agent file and reference copy say to pass the open findings' `id` from `findings scope` (or `findings list`) and to set `same_as` when re-reporting one (covers: FINDING-SAME-AS-AC03)
 - [ ] 2.2 Edit the review SKILL.md step 2 and both reviewer agents' Return sections, then run `make skills` (covers: FINDING-SAME-AS-AC03; reuse: `open_findings` of `_scope` already carries `id` (plugin/cli/src/specone/findings.py:1769))
