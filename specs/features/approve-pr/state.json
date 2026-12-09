@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "APPROVE-PR",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -62,6 +62,15 @@
       "at": "2026-12-09T18:56:09Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-09T18:58:29Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

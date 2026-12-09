@@ -1,6 +1,8 @@
-"""Tests for importing a GitHub review as a spec approval (spec: SPEC-PR-SYNC).
+"""Tests for a GitHub review of the spec pull request as its approval (spec: SPEC-PR-SYNC).
 
-`specone approval import <ID> --pr <n>` reads the pull request through `gh`.
+`specone approve <ID> --pr <n>` reads the pull request through `gh`
+(APPROVE-PR amends SPEC-PR-SYNC-AC01 to AC03: one approve command, and a
+refusal exits 1 with its code in `refusals`).
 These tests never touch the network: `FakeGh` writes a fake `gh` into a
 temporary bin folder placed first on `PATH` (a POSIX `sh` wrapper, or a
 `gh.cmd` wrapper on Windows, both running one Python script). The script maps
@@ -273,10 +275,21 @@ class ImportCase(unittest.TestCase):
             f"api {REPO_PREFIX}pulls/{PR}",
             {"number": PR, "state": "open", "head": {"sha": HEAD_SHA}, "user": {"login": AUTHOR}},
         )
+        self.set_files([spec_rel(SPEC)])
         self.set_reviews([review(101, REVIEWER)])
         self.set_permission(REVIEWER, "write")
         self.set_permission(AUTHOR, "admin")
         self.set_head_spec(spec_md(SPEC))
+
+    def set_files(self, *pages: list[str]) -> None:
+        """Routes the pull request's changed files (APPROVE-PR-AC05), one list per page.
+
+        Args:
+            *pages: The file names of each page, as `gh api --paginate` prints them.
+        """
+        key = f"api {REPO_PREFIX}pulls/{PR}/files"
+        bodies = [[{"filename": name, "status": "modified"} for name in page] for page in pages]
+        self.gh.route(key, raw="".join(json.dumps(body) for body in bodies))
 
     def set_reviews(self, reviews: list[dict[str, Any]]) -> None:
         """Routes the reviews list.
@@ -314,18 +327,18 @@ class ImportCase(unittest.TestCase):
         )
 
     def run_import(self) -> tuple[int, dict[str, Any]]:
-        """Runs `specone approval import DEMO --pr <PR> --root <root> --json`.
+        """Runs `specone approve DEMO --pr <PR> --root <root> --json` (APPROVE-PR-AC01).
 
         Returns:
             The exit code and the JSON payload (asserted to be a JSON object).
         """
         code, out, _err = run_cli(
-            ["approval", "import", SPEC, "--pr", str(PR), "--root", str(self.root), "--json"]
+            ["approve", SPEC, "--pr", str(PR), "--root", str(self.root), "--json"]
         )
         try:
             payload = json.loads(out)
         except json.JSONDecodeError:
-            self.fail(f"`specone approval import` gave no JSON result (exit {code})")
+            self.fail(f"`specone approve --pr` gave no JSON result (exit {code})")
         self.assertIsInstance(payload, dict)
         return code, payload
 
@@ -340,10 +353,10 @@ class ImportCase(unittest.TestCase):
             The state file after the run.
         """
         code, payload = self.run_import()
-        self.assertEqual(code, 0, f"`specone approval import` exited {code}: {payload}")
-        # CLI-CORE-AC03: each command prints its own schema (end review F5).
-        self.assertEqual(payload.get("schema"), "specone.approval/1", payload)
-        self.assertEqual(check(payload, load_schema("approval-1")), [], payload)
+        self.assertEqual(code, 0, f"`specone approve --pr` exited {code}: {payload}")
+        # APPROVE-PR-AC01: the output is specone.approve/1.
+        self.assertEqual(payload.get("schema"), "specone.approve/1", payload)
+        self.assertEqual(check(payload, load_schema("approve-1")), [], payload)
         self.assertTrue(payload["approved"], payload)
         self.assertEqual(payload["state"], "approved", payload)
         data = read_state(self.root, SPEC)
@@ -467,6 +480,8 @@ REASON_CODES = (
     "no_approving_review",
     "reviewer_not_allowed",
     "head_differs",
+    "pr_not_for_spec",
+    "state_changed",
     "not_in_spec_review",
     "validation_errors",
     "open_questions",
@@ -487,32 +502,33 @@ def path_without_gh() -> str:
 
 
 class RefusalCase(ImportCase):
-    """Base class for AC02: every refusal exits 2 with a reason code and records nothing."""
+    """Base class for AC02: every refusal exits 1 with its code in `refusals` (APPROVE-PR-AC02)."""
 
     def assert_refused(self, *codes: str) -> dict[str, Any]:
-        """Runs the import and checks it is refused with one of the reason codes.
+        """Runs `approve --pr` and checks it is refused with one of the reason codes.
 
-        `specone.error/1` has no `code` field (frozen schema), so the reason
-        code leads the `error` message: `<code>: <why>`.
+        APPROVE-PR-AC02: exit 1 and `specone.approve/1` with the code in
+        `refusals`, as `specone approve` refuses.
 
         Args:
             *codes: The reason codes that are acceptable.
 
         Returns:
-            The error payload.
+            The approve payload.
         """
         state = self.root / spec_rel(SPEC, "state.json")
         before = state.read_bytes()
         code, payload = self.run_import()
         self.assertEqual(state.read_bytes(), before, "state.json changed on a refusal")
-        self.assertEqual(payload.get("schema"), "specone.error/1", payload)
-        self.assertEqual(check(payload, load_schema("error-1")), [], payload)
-        self.assertIs(payload.get("ok"), False, payload)
-        message = str(payload.get("error", ""))
-        reason = message.split(":", 1)[0].strip()
-        self.assertIn(reason, codes, f"error does not start with a reason code {codes}: {message}")
-        self.assertIn(reason, REASON_CODES, message)
-        self.assertEqual(code, 2, f"`specone approval import` exited {code}: {payload}")
+        self.assertEqual(payload.get("schema"), "specone.approve/1", payload)
+        self.assertEqual(check(payload, load_schema("approve-1")), [], payload)
+        self.assertIs(payload.get("approved"), False, payload)
+        refusals = payload.get("refusals") or []
+        self.assertTrue(refusals, payload)
+        reason = refusals[0]["code"]
+        self.assertIn(reason, codes, f"refusal code not one of {codes}: {refusals}")
+        self.assertIn(reason, REASON_CODES, refusals)
+        self.assertEqual(code, 1, f"`specone approve --pr` exited {code}: {payload}")
         return payload
 
     def reset_state(self) -> None:
@@ -524,7 +540,7 @@ class ImportAC02GhTest(RefusalCase):
     """SPEC-PR-SYNC-AC02: `gh` missing or not logged in is refused (design task 1.2)."""
 
     def test_SPEC_PR_SYNC_AC02_gh_missing_from_path(self) -> None:
-        # SPEC-PR-SYNC-AC02: no `gh` on PATH -> exit 2, gh_missing, nothing recorded.
+        # SPEC-PR-SYNC-AC02: no `gh` on PATH -> exit 1, gh_missing, nothing recorded.
         self.enterContext(mock.patch.dict(os.environ, {"PATH": path_without_gh()}))
         self.assert_refused("gh_missing")
         self.assertEqual(self.gh.calls(), [])
@@ -582,9 +598,9 @@ class ImportAC02ReviewTest(RefusalCase):
         self.set_reviews([review(101, REVIEWER), later])
         self.assert_refused("no_approving_review")
 
-    def test_SPEC_PR_SYNC_AC02_move_refused_after_checks_exits_2(self) -> None:
-        # SPEC-PR-SYNC-AC02: when the move to approved is refused after the pre-checks, the
-        # command exits 2 with specone.error/1 whose message starts with the refusal code.
+    def test_SPEC_PR_SYNC_AC02_move_refused_after_checks_exits_1(self) -> None:
+        # SPEC-PR-SYNC-AC02, APPROVE-PR-AC02: when the move to approved is refused after the
+        # pre-checks, the command exits 1 with the refusal code in `refusals`.
         from specone.state import Refusal, load_state
 
         refusal = Refusal(code="state_changed", message="moved meanwhile", forceable=False)
@@ -596,11 +612,7 @@ class ImportAC02ReviewTest(RefusalCase):
         state_file = self.root / spec_rel(SPEC, "state.json")
         before = state_file.read_bytes()
         with mock.patch("specone.approve.apply_move", side_effect=refuse):
-            code, payload = self.run_import()
-        self.assertEqual(code, 2, payload)
-        self.assertEqual(payload.get("schema"), "specone.error/1", payload)
-        self.assertEqual(check(payload, load_schema("error-1")), [], payload)
-        self.assertTrue(str(payload.get("error", "")).startswith("state_changed:"), payload)
+            self.assert_refused("state_changed")
         self.assertEqual(state_file.read_bytes(), before)
 
     def test_SPEC_PR_SYNC_AC02_only_author_approved(self) -> None:
