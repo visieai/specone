@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-UNREAD-SETTINGS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -118,6 +118,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T11:31:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-09T11:32:56Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "f6e39edbfd5e53ee42f7062a6549b71ffe353f80",
+    "at": "2026-12-09T11:32:55Z"
+  }
 }
