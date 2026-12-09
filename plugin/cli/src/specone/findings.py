@@ -565,7 +565,7 @@ def _same_as_problem(
     Returns:
         The reason, or None when the value is right.
     """
-    if not isinstance(value, str) or not FINDING_ID_RE.match(value):
+    if not isinstance(value, str) or not FINDING_ID_RE.fullmatch(value):
         return "must be a string F<number>"
     target = by_id.get(value)
     if target is None:
