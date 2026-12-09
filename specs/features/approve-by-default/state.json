@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "APPROVE-BY-DEFAULT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -302,6 +302,16 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T09:14:29Z",
+      "by": "specone",
+      "note": "verify fix typecheck, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
