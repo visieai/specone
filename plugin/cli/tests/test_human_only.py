@@ -594,6 +594,10 @@ class ApprovalImportAC03Test(unittest.TestCase):
             'specone approval import "X --pr 1',
             "specone --root /p approval import X --pr 'one",
             "cd x && specone approval import X --pr 1 'tail",
+            # Quotes around either word, as the same quoting on `approve` (task 4.1 review F1).
+            "specone \"approval\" import X --pr $'a\\'b'",
+            "specone approval 'import' X --pr $'a\\'b'",
+            "specone 'approval' \"import\" X --pr $'a\\'b'",
         ]
         for command in commands:
             with self.subTest(command=command):

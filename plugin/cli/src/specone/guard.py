@@ -151,7 +151,9 @@ REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b")
 # `approval import` (SPEC-PR-SYNC-AC03): one literal word, spaces, another; stays linear.
-RAW_KEYWORD = re.compile(r"\b(approve|waive|accept)\b|\bapproval[ \t]+import\b|--force(?![\w-])")
+RAW_KEYWORD = re.compile(
+    r"\b(approve|waive|accept)\b|\bapproval[\"'\\]*[ \t]+[\"'\\]*import\b|--force(?![\w-])"
+)
 
 
 def _raw_human_only(part: str) -> str | None:
