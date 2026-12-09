@@ -746,7 +746,7 @@ class CliContractAC06Test(PlanCase):
 
     def test_SKILL_PLAN_AC06_task_count_from_context(self) -> None:
         # SKILL-PLAN-AC06: after the move, context gives tasks_total equal to the
-        # checkbox lines, and the config autonomy is balanced.
+        # checkbox lines, and the config was written by init.
         proj = self.seeded("export-csv-spec")
         self.to_state(proj, "approved")
         self.write_design(proj, sample_design(tasks=FULL_TASKS))
@@ -754,7 +754,8 @@ class CliContractAC06Test(PlanCase):
         data = self.run_json(proj, "context", "EXPORT-CSV")
         self.assertEqual(data["state"]["state"], "planned")
         self.assertEqual(data["design"]["tasks_total"], 2)
-        self.assertIn('autonomy = "balanced"', read(proj / ".specone" / "config.toml"))
+        # INIT-UNREAD-SETTINGS-AC01: init no longer writes autonomy; check a read key.
+        self.assertIn('specs_dir = "specs/features"', read(proj / ".specone" / "config.toml"))
 
 
 # --- scenarios and seeds ----------------------------------------------------
