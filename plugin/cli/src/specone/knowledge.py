@@ -2,7 +2,8 @@
 
 Registers a `validate` check (`knowledge_source_missing`, AC01) and a state
 guard (`knowledge_missing`, AC03), adds `specone knowledge record` (AC02), and
-parses `patterns.md` entries for `specone context` (AC04).
+parses pattern entries (`patterns.md` and the per-spec `patterns/<spec-id-lower>.md`
+files, PATTERNS-PER-SPEC) for `specone context` (AC04).
 """
 
 from __future__ import annotations
@@ -502,7 +503,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
 
 @dataclass(frozen=True)
 class Pattern:
-    """One `## ` entry of a `patterns.md` file.
+    """One `## ` entry of a pattern file (`patterns.md` or `patterns/<name>.md`).
 
     Attributes:
         title: The heading text.
@@ -592,7 +593,7 @@ def matching_patterns(
     project: Project,
     files: Sequence[str],
     wanted: Sequence[Glob],
-    folders: Iterable[str] = (),
+    folders: Iterable[str],
 ) -> list[Pattern]:
     """Lists the pattern entries that apply to some files (AC04).
 
