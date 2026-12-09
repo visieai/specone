@@ -44,6 +44,12 @@
       "value": "readability: glossary lacks untouched copy and release hash list",
       "step": null,
       "at": "2026-12-08T19:10:18Z"
+    },
+    {
+      "kind": "question",
+      "value": "Spec sync for SKILL-UPGRADE found behavior the spec does not describe (both ACs are met; checks pass). For each: change the code or change the spec?\n1. tools.py:716 - just before the swap, init re-checks the copy; if it changed since planning, init exits 1 (\"cannot update <path>: it changed since planning\") and leaves it as it is (security fix F10).\n2. tools.py:~735 (open finding F12) - if removing the old copy fails after a successful swap, the new skill stays, the old copy is kept in a named hidden folder, and init exits 1.\n3. Makefile:48 + scripts/dist.py:877 - `make dist` runs `releases --check` and refuses a stale or missing committed hash list (exit 1, names `make skill-releases`).\n4. scripts/dist.py:677-707 - \"earlier release tag\" means a `v*` tag merged into HEAD and not at HEAD; a skill holding a link or non-file entry at a tag is left out of that tag's list.\nSuggested: change the spec - keep the code and add these as four short Constraints lines (no AC text changes), then re-approve; they are failure paths and build details the design already chose, and each is safe.",
+      "step": "verify",
+      "at": "2026-12-09T04:07:44Z"
     }
   ],
   "summary": null
