@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SWAP-ROLLBACK-FAIL",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -148,10 +148,19 @@
       "note": "review fixes F1 F2 F3 F4",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-09T17:09:01Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "33761f2783c49e9fdc95c4db6a2965c21b03e2c1",
-    "at": "2026-12-09T16:28:29Z"
+    "commit": "9530e25dafa5e5c936254c7775844f1cf3e93095",
+    "at": "2026-12-09T17:09:39Z"
   }
 }
