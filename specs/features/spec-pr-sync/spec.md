@@ -1,14 +1,14 @@
 ---
 id: SPEC-PR-SYNC
 title: A GitHub review of a spec pull request approves the spec
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/guard.py]
+code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/guard.py, docs/cli-json.md, docs/proposals/2026-12-09-spec-pr-approval.md, docs/proposals/2026-12-09-spec-pr-sync-follow-ups.md, docs/schemas/approval-1.schema.json, docs/troubleshooting.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/approval.py, plugin/cli/src/specone/templates/AGENTS.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/security/SKILL.md, plugin/skills/spec/review-and-approval.md, plugin/templates/AGENTS.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-APPROVE, HUMAN-ONLY]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 ---
 
 # A GitHub review of a spec pull request approves the spec
@@ -63,3 +63,4 @@ the review it records). This replaces the sync design in
 
 - 2026-12-09: Created (owner: "draft all" follow-ups after v0.17.0).
 - 2026-12-09: Owner chose the CLI-import design (no workflow, no bot commit); spec review applied: reviewer access check, author excluded, head-commit AC hash, human-only, fake gh in tests.
+- 2026-12-10: Done (full lane); change note changes/2026-12-10-spec-pr-sync.md.
