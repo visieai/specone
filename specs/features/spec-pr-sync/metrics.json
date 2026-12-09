@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SPEC-PR-SYNC",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "spec review applied",
+      "step": null,
+      "at": "2026-12-09T15:43:06Z"
+    }
+  ],
+  "summary": null
+}
