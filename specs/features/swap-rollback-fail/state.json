@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SWAP-ROLLBACK-FAIL",
-  "state": "approved",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,15 @@
       "at": "2026-12-09T15:58:45Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-09T15:59:55Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

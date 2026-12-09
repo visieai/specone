@@ -1564,3 +1564,179 @@ class SkillUpgradeAC02Test(SkillUpgradeTestCase):
         self.assertEqual(snapshot(self.root / ALPHA), before)
         self.assertEqual(folder_files(self.root / ALPHA), ALPHA_V2)
         self.assertEqual(self.hidden_entries(), [])
+
+
+class SwapRollbackFailTestCase(SkillUpgradeTestCase):
+    """SWAP-ROLLBACK-FAIL: the swap of a skill copy and its undo both fail."""
+
+    def staging_folders(self) -> list[str]:
+        """Lists beta's hidden staging folders in `.agents/skills`."""
+        return [n for n in self.hidden_entries() if n.startswith(".specone-beta-")]
+
+    def assert_names_restore(self, message: str, staging_rel: str) -> None:
+        """Asserts a message names the staging folder, the old copy and the restore move.
+
+        The restore move is a line naming `<staging>/old` and then the skill
+        path it goes back to. Paths are compared in POSIX form.
+        """
+        text = message.replace("\\", "/")
+        old_rel = f"{staging_rel}/old"
+        self.assertIn(staging_rel, text)
+        self.assertIn(old_rel, text)
+        moves = [
+            line
+            for line in text.splitlines()
+            if old_rel in line and BETA in line[line.index(old_rel) + len(old_rel) :]
+        ]
+        self.assertTrue(moves, f"no restore move from {old_rel} to {BETA} in: {message}")
+
+
+class SwapRollbackFailAC01Test(SwapRollbackFailTestCase):
+    """SWAP-ROLLBACK-FAIL-AC01: a double failure says how to restore."""
+
+    def run_double_failure(self, *extra: str) -> tuple[int, str, str, list[str]]:
+        """Runs init with every move into beta's folder failing.
+
+        Alpha (first in skill order) is updated as usual; for beta both the
+        swap (new -> target) and the undo (old -> target) fail.
+
+        Returns:
+            The exit code, stdout, stderr and the sources of the failed moves.
+        """
+        self.place(ALPHA, ALPHA_V1)
+        self.place(BETA, BETA_V1)
+        target = str(self.root / BETA)
+        real_rename, real_replace = os.rename, os.replace
+        failed: list[str] = []
+
+        def guard(real: Any) -> Any:
+            def move(src: Any, dst: Any, *args: Any, **kwargs: Any) -> Any:
+                if os.fspath(dst) == target:
+                    failed.append(os.fspath(src))
+                    raise OSError("rename failed")
+                return real(src, dst, *args, **kwargs)
+
+            return move
+
+        with (
+            mock.patch("os.rename", side_effect=guard(real_rename)),
+            mock.patch("os.replace", side_effect=guard(real_replace)),
+        ):
+            code, out, err = run_cli(["--root", str(self.root), "init", "--tools", "codex", *extra])
+        return code, out, err, failed
+
+    def assert_state_kept(self, failed: list[str]) -> str:
+        """Asserts both moves were tried, alpha is updated and beta's staging is kept.
+
+        Returns:
+            The staging folder relative to the project, in POSIX form.
+        """
+        self.assertGreaterEqual(len(failed), 2, f"swap and undo were not both tried: {failed}")
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+        staging = self.staging_folders()
+        self.assertEqual(len(staging), 1, f"beta's staging folder was not kept: {staging}")
+        folder = self.root / AGENTS_DIR / staging[0]
+        self.assertEqual(folder_files(folder / "old"), BETA_V1)
+        self.assertEqual(folder_files(folder / "new"), BETA_NOW)
+        return f"{AGENTS_DIR}/{staging[0]}"
+
+    def assert_error(self, message: str, staging_rel: str) -> None:
+        """Asserts the error says how to restore the skill.
+
+        It names the skill, uses paths relative to the project, names the
+        restore move and the skill already updated in this run.
+        """
+        self.assertIn(BETA, message.replace("\\", "/"))
+        self.assertNotIn(str(self.root), message, "paths must be relative to the project")
+        self.assert_names_restore(message, staging_rel)
+        self.assertIn(ALPHA, message.replace("\\", "/"), "the skill updated earlier is not named")
+
+    def test_SWAP_ROLLBACK_FAIL_AC01_text_error_says_how_to_restore(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC01: text output; exit 1, staging folder kept with old
+        # and new, the error names the skill, the staging folder (relative), the old
+        # copy's folder, the restore move and the skill updated earlier (alpha).
+        code, out, err, failed = self.run_double_failure()
+        self.assertEqual(code, 1, out + err)
+        staging_rel = self.assert_state_kept(failed)
+        self.assert_error(err, staging_rel)
+
+    def test_SWAP_ROLLBACK_FAIL_AC01_json_error_says_how_to_restore(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC01: --json output; exit 1, one specone.error/1
+        # document whose error carries the same facts as the text.
+        code, out, err, failed = self.run_double_failure("--json")
+        self.assertEqual(code, 1, out + err)
+        payload = json.loads(out)
+        self.assertEqual(payload["schema"], "specone.error/1")
+        self.assertFalse(payload["ok"])
+        staging_rel = self.assert_state_kept(failed)
+        self.assert_error(payload["error"], staging_rel)
+
+
+class SwapRollbackFailAC02Test(SwapRollbackFailTestCase):
+    """SWAP-ROLLBACK-FAIL-AC02: the broken skill is never silently recreated."""
+
+    STAGING = ".specone-beta-k3x9q2"
+
+    def leave_double_failure(self, *, empty_folder: bool) -> Path:
+        """Builds the state a double failure leaves for beta.
+
+        Alpha is an untouched old copy (to be updated as usual); beta's folder
+        is missing or empty and its staging folder holds `old` and `new`.
+
+        Returns:
+            The staging folder.
+        """
+        self.place(ALPHA, ALPHA_V1)
+        staging = self.root / AGENTS_DIR / self.STAGING
+        write_bytes(staging / "old", BETA_V1)
+        write_bytes(staging / "new", BETA_NOW)
+        if empty_folder:
+            (self.root / BETA).mkdir(parents=True)
+        return staging
+
+    def check_rerun(self, *, empty_folder: bool) -> None:
+        """Reruns init and asserts beta is a conflict naming the restore step."""
+        staging = self.leave_double_failure(empty_folder=empty_folder)
+        staging_before = snapshot(staging)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        methods = self.methods(payload)
+        self.assertEqual(methods[BETA], "conflict")
+        self.assertIn(BETA, self.conflicts(payload))
+        if empty_folder:
+            self.assertEqual(os.listdir(self.root / BETA), [], "beta was written")
+        else:
+            self.assertFalse(os.path.lexists(self.root / BETA), "beta was recreated")
+        self.assertEqual(snapshot(staging), staging_before)
+        staging_rel = f"{AGENTS_DIR}/{self.STAGING}"
+        named = [
+            w
+            for w in payload["warnings"]
+            if staging_rel in (w["message"] + " ".join(w["files"])).replace("\\", "/")
+        ]
+        self.assertTrue(named, f"no warning names the leftover {staging_rel}")
+        self.assert_names_restore(
+            "\n".join(w["message"] + " " + " ".join(w["files"]) for w in named), staging_rel
+        )
+        # Other skills are handled as usual.
+        self.assertEqual(methods[ALPHA], "update")
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+
+    def test_SWAP_ROLLBACK_FAIL_AC02_missing_folder_is_not_recreated(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC02: beta's folder is missing and its staging folder is
+        # left; rerunning init does not write beta, reports a conflict naming the
+        # staging folder and the restore step, and alpha is updated as usual.
+        self.check_rerun(empty_folder=False)
+
+    def test_SWAP_ROLLBACK_FAIL_AC02_empty_folder_is_not_filled(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC02: beta's folder is empty and its staging folder is
+        # left; same as the missing case.
+        self.check_rerun(empty_folder=True)
+
+    def test_SWAP_ROLLBACK_FAIL_AC02_text_report_names_restore_step(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC02: the text report also names the leftover staging
+        # folder and the restore step, and beta is still not written.
+        self.leave_double_failure(empty_folder=False)
+        text = self.init_text(self.root, "--tools", "codex")
+        self.assert_names_restore(text, f"{AGENTS_DIR}/{self.STAGING}")
+        self.assertFalse(os.path.lexists(self.root / BETA), "beta was recreated")
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
