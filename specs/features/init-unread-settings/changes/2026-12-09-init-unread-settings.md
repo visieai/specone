@@ -32,6 +32,10 @@ in `docs/cli-json.md` and the init-1 schema; `docs/guide.md`,
 - The spec moved from the quick lane to the full lane before the build: the
   change touches 8 files, over `quick.max_files` (3).
 - No review findings; none waived or accepted. No forced moves.
+- After done, CI's `mass` job showed that a second `init` on every fixture
+  now warns `unread_setting` (for the `[reviewers] code` the first init
+  wrote). The matrix runner (`evals/mass/runner.py`) now expects that one
+  warning on a re-run, with a test naming INIT-UNREAD-SETTINGS-AC02.
 - `plugin/cli/ARCHITECTURE.md` was left alone: the spec limits doc changes to
   the guide and the brief, and its warning list is not complete anyway.
 

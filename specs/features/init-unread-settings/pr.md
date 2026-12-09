@@ -10,7 +10,9 @@ contract). On an existing config that holds any of those keys, or
 `unread_setting` once per key, in the text output and in the `--json`
 `warnings` list. A config that does not parse fails as before. Docs:
 `docs/cli-json.md`, the init-1 schema, `docs/guide.md`,
-`docs/PROJECT_BRIEF.md` and `CHANGELOG.md` (Unreleased, Changed).
+`docs/PROJECT_BRIEF.md` and `CHANGELOG.md` (Unreleased, Changed). The
+fixture matrix (`evals/mass/runner.py`) expects the one `unread_setting`
+warning a second `init` now gives.
 
 ## Acceptance criteria
 
