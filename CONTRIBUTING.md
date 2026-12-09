@@ -103,6 +103,9 @@ The full index of docs is [docs/README.md](docs/README.md).
   review ones are equal;
   the release workflow checks that the tag matches `specone --version`. A
   plugin user keeps the cached copy until the plugin version changes.
+- Run `make skill-releases` before the release commit and commit
+  `plugin/cli/src/specone/templates/skill-releases.json` with it; `make
+  dist` refuses a stale list.
 - Move the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow
   uses that section as the release notes.
