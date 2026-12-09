@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "status"
+  ],
+  "json": {
+    "exit": 1,
+    "stdout": {
+      "schema": "specone.error/1",
+      "ok": false,
+      "error": "state file specs/features/zeta/state.json: not valid JSON: Expecting value: line 1 column 29 (char 28)"
+    },
+    "stderr": ""
+  },
+  "text": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "specone: error: state file specs/features/zeta/state.json: not valid JSON: Expecting value: line 1 column 29 (char 28)\n"
+  }
+}

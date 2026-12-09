@@ -1,0 +1,121 @@
+{
+  "argv": [
+    "context",
+    "EPSILON"
+  ],
+  "json": {
+    "exit": 0,
+    "stdout": {
+      "schema": "specone.context/1",
+      "ok": true,
+      "id": "EPSILON",
+      "role": null,
+      "spec": {
+        "file": "specs/features/epsilon-feature/spec.md",
+        "frontmatter": {
+          "id": "EPSILON",
+          "title": "A test spec",
+          "status": "draft",
+          "owner": "tester"
+        },
+        "acs": [
+          {
+            "id": "EPSILON-\u0041C01",
+            "title": "Thing 1",
+            "line": 16
+          },
+          {
+            "id": "EPSILON-\u0041C02",
+            "title": "Thing 2",
+            "line": 22
+          }
+        ],
+        "open_questions": []
+      },
+      "state": {
+        "state": "verifying",
+        "lane": "full",
+        "approval": null,
+        "blocked_from": null,
+        "question": null,
+        "last_run": null
+      },
+      "allowed_next": [
+        "spec_review",
+        "implementing",
+        "done",
+        "blocked",
+        "cancelled"
+      ],
+      "trace": [
+        {
+          "id": "EPSILON-\u0041C01",
+          "title": "Thing 1",
+          "tests": [
+            {
+              "file": "tests/test_epsilon.py",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "id": "EPSILON-\u0041C02",
+          "title": "Thing 2",
+          "tests": []
+        }
+      ],
+      "app": null,
+      "knowledge": [],
+      "design": {
+        "file": "specs/features/epsilon-feature/design.md",
+        "tasks_done": 0,
+        "tasks_total": 1,
+        "tasks": [
+          {
+            "id": "1.1",
+            "text": "Write tests (covers: EPSILON-\u0041C01)",
+            "done": false,
+            "line": 17,
+            "covers": [
+              "EPSILON-\u0041C01"
+            ]
+          }
+        ],
+        "missing_acs": [
+          "EPSILON-\u0041C02"
+        ],
+        "files": [
+          {
+            "path": "src/app.py",
+            "acs": [
+              "EPSILON-\u0041C01"
+            ]
+          }
+        ]
+      },
+      "task": null,
+      "patterns": [],
+      "handoff": null,
+      "files": [
+        {
+          "path": "specs/features/epsilon-feature/spec.md",
+          "tokens": 99
+        },
+        {
+          "path": "specs/features/epsilon-feature/design.md",
+          "tokens": 59
+        }
+      ],
+      "estimated_tokens": 158,
+      "max_context_tokens": 40000,
+      "over_budget": false,
+      "warnings": []
+    },
+    "stderr": ""
+  },
+  "text": {
+    "exit": 0,
+    "stdout": "EPSILON: verifying (full)\n  specs/features/epsilon-feature/spec.md  99 tokens\n  specs/features/epsilon-feature/design.md  59 tokens\nestimated tokens: 158 of 40000\n",
+    "stderr": ""
+  }
+}

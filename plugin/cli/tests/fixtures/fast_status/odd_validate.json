@@ -1,0 +1,106 @@
+{
+  "argv": [
+    "validate"
+  ],
+  "json": {
+    "exit": 1,
+    "stdout": {
+      "schema": "specone.validate/1",
+      "ok": false,
+      "issues": [
+        {
+          "severity": "error",
+          "code": "untested_ac",
+          "spec_id": "ALPHA",
+          "file": "specs/features/alpha/spec.md",
+          "line": 22,
+          "message": "ALPHA-\u0041C02 has no test that mentions it (required in verifying)",
+          "hint": "Add a test whose name or comment contains ALPHA-\u0041C02."
+        },
+        {
+          "severity": "warning",
+          "code": "plan_reuse_missing",
+          "spec_id": "BETA",
+          "file": "specs/features/beta/design.md",
+          "line": 17,
+          "message": "the task says neither `reuse:` nor `new pattern:`",
+          "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+        },
+        {
+          "severity": "warning",
+          "code": "untested_ac",
+          "spec_id": "BETA",
+          "file": "specs/features/beta/spec.md",
+          "line": 22,
+          "message": "BETA-\u0041C02 has no test that mentions it",
+          "hint": "Add a test whose name or comment contains BETA-\u0041C02."
+        },
+        {
+          "severity": "warning",
+          "code": "untested_ac",
+          "spec_id": "DELTA",
+          "file": "specs/features/delta/spec.md",
+          "line": 22,
+          "message": "DELTA-\u0041C02 has no test that mentions it",
+          "hint": "Add a test whose name or comment contains DELTA-\u0041C02."
+        },
+        {
+          "severity": "error",
+          "code": "folder_name",
+          "spec_id": "EPSILON",
+          "file": "specs/features/epsilon-feature/spec.md",
+          "line": 2,
+          "message": "folder `epsilon-feature` does not match id EPSILON",
+          "hint": "Rename the folder to `epsilon`."
+        },
+        {
+          "severity": "error",
+          "code": "untested_ac",
+          "spec_id": "EPSILON",
+          "file": "specs/features/epsilon-feature/spec.md",
+          "line": 22,
+          "message": "EPSILON-\u0041C02 has no test that mentions it (required in verifying)",
+          "hint": "Add a test whose name or comment contains EPSILON-\u0041C02."
+        },
+        {
+          "severity": "warning",
+          "code": "plan_reuse_missing",
+          "spec_id": "GAMMA",
+          "file": "specs/features/gamma/design.md",
+          "line": 17,
+          "message": "the task says neither `reuse:` nor `new pattern:`",
+          "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+        },
+        {
+          "severity": "warning",
+          "code": "untested_ac",
+          "spec_id": "GAMMA",
+          "file": "specs/features/gamma/spec.md",
+          "line": 22,
+          "message": "GAMMA-\u0041C02 has no test that mentions it",
+          "hint": "Add a test whose name or comment contains GAMMA-\u0041C02."
+        },
+        {
+          "severity": "warning",
+          "code": "untested_ac",
+          "spec_id": "ZETA",
+          "file": "specs/features/zeta/spec.md",
+          "line": 22,
+          "message": "ZETA-\u0041C02 has no test that mentions it",
+          "hint": "Add a test whose name or comment contains ZETA-\u0041C02."
+        }
+      ],
+      "counts": {
+        "errors": 3,
+        "warnings": 6,
+        "specs": 6
+      }
+    },
+    "stderr": ""
+  },
+  "text": {
+    "exit": 1,
+    "stdout": "specs/features/alpha/spec.md:22: error untested_ac: ALPHA-\u0041C02 has no test that mentions it (required in verifying)\n  hint: Add a test whose name or comment contains ALPHA-\u0041C02.\nspecs/features/beta/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/beta/spec.md:22: warning untested_ac: BETA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains BETA-\u0041C02.\nspecs/features/delta/spec.md:22: warning untested_ac: DELTA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains DELTA-\u0041C02.\nspecs/features/epsilon-feature/spec.md:2: error folder_name: folder `epsilon-feature` does not match id EPSILON\n  hint: Rename the folder to `epsilon`.\nspecs/features/epsilon-feature/spec.md:22: error untested_ac: EPSILON-\u0041C02 has no test that mentions it (required in verifying)\n  hint: Add a test whose name or comment contains EPSILON-\u0041C02.\nspecs/features/gamma/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/gamma/spec.md:22: warning untested_ac: GAMMA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains GAMMA-\u0041C02.\nspecs/features/zeta/spec.md:22: warning untested_ac: ZETA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains ZETA-\u0041C02.\n3 error(s), 6 warning(s) in 6 spec(s)\n",
+    "stderr": ""
+  }
+}

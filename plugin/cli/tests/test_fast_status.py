@@ -135,6 +135,52 @@ def fixture_files() -> dict[str, str]:
     return files
 
 
+ODD_ID = "EPSILON"
+"""A spec in a late state whose folder is not its lower-cased ID."""
+
+ODD_DIR = f"{SPECS}/epsilon-feature"
+
+BROKEN_ID = "ZETA"
+"""A spec with a design.md and a state.json that is not valid JSON."""
+
+BROKEN_STATE = '{"schema_version": 1, "id": '
+"""Cut off JSON, so every read of this state fails the same way."""
+
+
+def odd_folder_files() -> dict[str, str]:
+    """Returns the fixture project plus a late spec whose folder is not its ID.
+
+    The odd folder makes `spec_folder` fall back to finding the folder by the
+    spec ID.
+    """
+    files = fixture_files()
+    files[f"{ODD_DIR}/spec.md"] = spec_text(ODD_ID, 2)
+    files[f"{ODD_DIR}/state.json"] = state_text(ODD_ID, "verifying")
+    files[f"{ODD_DIR}/design.md"] = design_text(ODD_ID)
+    mention = ac_id(ODD_ID, 1).replace("-", "_")
+    files[f"tests/test_{ODD_ID.lower()}.py"] = (
+        f"def test_{mention}_works() -> None:\n    assert True\n"
+    )
+    return files
+
+
+def odd_fixture_files() -> dict[str, str]:
+    """Returns `odd_folder_files` plus a spec with a broken state.json.
+
+    The broken state.json makes the cached state-load error reach every
+    validate check that reads state (`status` stops on it).
+    """
+    files = odd_folder_files()
+    files[f"{spec_dir(BROKEN_ID)}/spec.md"] = spec_text(BROKEN_ID, 2)
+    files[f"{spec_dir(BROKEN_ID)}/state.json"] = BROKEN_STATE
+    files[f"{spec_dir(BROKEN_ID)}/design.md"] = design_text(BROKEN_ID)
+    mention = ac_id(BROKEN_ID, 1).replace("-", "_")
+    files[f"tests/test_{BROKEN_ID.lower()}.py"] = (
+        f"def test_{mention}_works() -> None:\n    assert True\n"
+    )
+    return files
+
+
 def _key(file: Any) -> str | None:
     """Returns the real path of an open() argument, or None for a descriptor."""
     if isinstance(file, (str, bytes, os.PathLike)):
@@ -201,13 +247,17 @@ class ReadOnceAC01Test(unittest.TestCase):
         except ImportError:
             self.fail("specone.trace or specone.context missing")
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        files = fixture_files()
+        files = self.fixture()
         self.root = make_project(tmp, files)
         self.tracked = [
             self.root / rel
             for rel in files
             if rel.endswith(("/state.json", "/design.md")) or rel.startswith("tests/")
         ]
+
+    def fixture(self) -> dict[str, str]:
+        """Returns the fixture project files."""
+        return fixture_files()
 
     def count(self, argv: Sequence[str]) -> ReadCounter:
         """Runs one command with `--root` and `--json` and counts its reads."""
@@ -258,6 +308,19 @@ class ReadOnceAC01Test(unittest.TestCase):
                 self.assert_read_once(["context", spec_id])
 
 
+class ReadOnceOddFolderAC01Test(ReadOnceAC01Test):
+    """FAST-STATUS-AC01: read once also with an odd spec folder and a broken state."""
+
+    def fixture(self) -> dict[str, str]:
+        return odd_fixture_files()
+
+    def test_FAST_STATUS_AC01_context_odd_folder_reads_each_file_once(self) -> None:
+        """FAST-STATUS-AC01: `specone context` for the odd-folder and broken-state specs."""
+        for spec_id in (ODD_ID, BROKEN_ID):
+            with self.subTest(spec_id=spec_id):
+                self.assert_read_once(["context", spec_id])
+
+
 ROOT_MARK = "<ROOT>"
 TIME_MARK = "<TIME>"
 TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})")
@@ -277,6 +340,18 @@ GOLDEN_CASES: dict[str, list[str]] = {
     "context_without_design": ["context", "DELTA"],
 }
 """Golden file stem -> command, each run with `--json` and as text."""
+
+ODD_GOLDEN_CASES: dict[str, tuple[list[str], Callable[[], dict[str, str]]]] = {
+    "odd_status": (["status"], odd_fixture_files),
+    "odd_folder_status": (["status"], odd_folder_files),
+    "odd_validate": (["validate"], odd_fixture_files),
+    "odd_validate_require_tests_from_approved": (
+        ["validate", "--require-tests", "--from-state", "approved"],
+        odd_fixture_files,
+    ),
+    "odd_context": (["context", ODD_ID], odd_fixture_files),
+}
+"""Golden file stem -> command and fixture with an odd spec folder (and a broken state)."""
 
 SEQUENCE_READS: list[list[str]] = [
     ["status"],
@@ -365,10 +440,10 @@ class GoldenOutputAC02Test(unittest.TestCase):
         except ImportError:
             self.fail("specone.trace or specone.context missing")
 
-    def project(self) -> Path:
+    def project(self, files: Callable[[], dict[str, str]] = fixture_files) -> Path:
         """Builds a fresh fixture project in a temporary folder."""
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
-        return make_project(tmp, fixture_files())
+        return make_project(tmp, files())
 
     def golden(self, stem: str) -> dict[str, Any]:
         data = load_golden(stem)
@@ -382,7 +457,7 @@ class GoldenOutputAC02Test(unittest.TestCase):
 
     def test_FAST_STATUS_AC02_goldens_hold_no_volatile_fields(self) -> None:
         """FAST-STATUS-AC02: goldens hold no absolute path, backslash path or time."""
-        stems = [*GOLDEN_CASES, "sequence"]
+        stems = [*GOLDEN_CASES, *ODD_GOLDEN_CASES, "sequence"]
         for stem in stems:
             with self.subTest(stem=stem):
                 self.golden(stem)
@@ -402,6 +477,11 @@ class GoldenOutputAC02Test(unittest.TestCase):
         self.assert_same(
             capture_sequence(self.project()), capture_sequence(self.project()), "sequence"
         )
+        for stem, (argv, files) in ODD_GOLDEN_CASES.items():
+            with self.subTest(stem=stem):
+                first = capture_case(self.project(files), argv)
+                second = capture_case(self.project(files), argv)
+                self.assert_same(second, first, stem)
 
     def test_FAST_STATUS_AC02_status_matches_golden(self) -> None:
         """FAST-STATUS-AC02: `specone status`, --json and text."""
@@ -442,6 +522,19 @@ class GoldenOutputAC02Test(unittest.TestCase):
         for index, (got, want) in enumerate(zip(actual["steps"], expected["steps"], strict=True)):
             with self.subTest(step=index, argv=want.get("argv")):
                 self.assert_same(got, want, f"step {index}")
+
+    def test_FAST_STATUS_AC02_odd_folder_and_broken_state_match_golden(self) -> None:
+        """FAST-STATUS-AC02: status, validate and context with an odd spec folder.
+
+        The fixture adds a spec whose folder is not its lower-cased ID (the
+        folder is found by the ID) and, in all cases but `odd_folder_status`, a
+        spec whose state.json is not valid JSON, so the same state-load error
+        reaches several validate checks.
+        """
+        for stem, (argv, files) in ODD_GOLDEN_CASES.items():
+            with self.subTest(stem=stem):
+                actual = capture_case(self.project(files), argv)
+                self.assert_same(actual, self.golden(stem), stem)
 
 
 if __name__ == "__main__":
