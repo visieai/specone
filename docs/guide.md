@@ -227,9 +227,10 @@ defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
 
 New configs no longer get `autonomy`, the `[dependencies]` table or
 `[agents] max_failed_attempts`, since specone does not read them yet.
-`[reviewers] code` is still written but not read yet. If an existing config
-has any of these keys, `specone init` warns `unread_setting` once per key.
-The file is not changed and keeps working.
+`[reviewers] code` is still written (`"self"`) but not read yet. If an
+existing config has any of these keys, `specone init` warns
+`unread_setting` once per key, except for `[reviewers] code` when it still
+holds init's own `"self"`. The file is not changed and keeps working.
 
 ## In CI
 
