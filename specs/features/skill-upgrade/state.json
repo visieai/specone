@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-UPGRADE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -286,6 +286,16 @@
       "note": "spec-only constraint update after owner re-approval; design.md unchanged",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T06:14:25Z",
+      "by": "specone",
+      "note": "spec-only constraint update after owner re-approval, no behaviour change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
