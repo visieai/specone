@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SPEC-PR-SYNC",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -193,6 +193,15 @@
       "by": "specone",
       "note": "review fixes F5 F8 F9 F12",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T17:57:09Z",
+      "by": "specone",
+      "note": "review fixes green",
+      "rework": false,
       "forced": false
     }
   ],
