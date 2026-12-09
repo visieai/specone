@@ -6,7 +6,8 @@ relative symlink to the portable skill when specone sits inside the project
 (a git submodule), so a specone update reaches every tool; it is a copy when
 specone is outside the project or a symlink cannot be made. A target that
 already exists is reported `unchanged` when it is exactly what specone would
-write, else `conflict`, and is never changed (AC03). Only `specone-*` entries
+write, else `conflict`, and is never changed (AC03), except an untouched copy
+of an earlier release, which is `update`d (SKILL-UPGRADE). Only `specone-*` entries
 are looked at, so the skills of Spec Kit (`speckit-*`), Superpowers or a
 team stay untouched.
 
@@ -15,11 +16,15 @@ This module defines no `register`: it is not a command; `init` uses it.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import re
 import shutil
+import stat
+import tempfile
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal
 
@@ -27,7 +32,7 @@ from specone.command import SpeconeError, UsageError
 from specone.project import CONFIG_PATH
 from specone.secrets import git
 
-Method = Literal["link", "copy", "unchanged", "conflict"]
+Method = Literal["link", "copy", "update", "unchanged", "conflict"]
 PREFIX = "specone-"
 SKIP_NAMES = frozenset({"__pycache__", ".DS_Store"})
 SKIP_SUFFIXES = (".pyc",)
@@ -147,15 +152,18 @@ class ToolItem:
     Attributes:
         tool: The tool name.
         path: The target, root-relative POSIX (`.agents/skills/specone-spec`).
-        method: `link`, `copy`, `unchanged` or `conflict`; before `apply_tools`
-            `link` and `copy` are what would be written.
+        method: `link`, `copy`, `update`, `unchanged` or `conflict`; before
+            `apply_tools` `link`, `copy` and `update` are what would be written.
         source: The portable skill folder the target links to or copies.
+        planned: For `update`, the copy's file hashes at planning; the target
+            must still match them just before the swap (end-review F10).
     """
 
     tool: str
     path: str
     method: Method
     source: Path
+    planned: ReleaseMap | None = field(default=None, compare=False, repr=False)
 
     def to_dict(self) -> dict[str, str]:
         """Returns the JSON form `{tool, path, method}`."""
@@ -437,14 +445,109 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
     return dict(sorted(files.items()))
 
 
+RELEASES_FILE = "skill-releases.json"
+ReleaseMap = dict[str, str]
+
+
+def load_releases(path: Path) -> dict[str, list[ReleaseMap]]:
+    """Reads the release hash list shipped with the CLI (SKILL-UPGRADE).
+
+    Args:
+        path: The `skill-releases.json` file.
+
+    Returns:
+        Skill name to its per-release maps of relative POSIX path to SHA-256;
+        `{}` when the file is missing, unreadable, not JSON or the wrong shape,
+        so no copy counts as untouched (SKILL-UPGRADE-AC02).
+    """
+    try:
+        data = json.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    for maps in data.values():
+        if not isinstance(maps, list):
+            return {}
+        for release in maps:
+            if not isinstance(release, dict) or not all(
+                isinstance(v, str) for v in release.values()
+            ):
+                return {}
+    return data
+
+
+def _raise(exc: OSError) -> None:
+    """Raises a listing error `os.walk` would otherwise skip silently."""
+    raise exc
+
+
+def _release_hashes(
+    folder: Path, strict: bool = False, *, skip_unlistable: bool = False
+) -> ReleaseMap | None:
+    """Hashes the exact bytes of each file in a real folder, never following links.
+
+    Cache files (`_skip`) are left out. Only regular files are opened, so a
+    FIFO is never read (it would block).
+
+    Args:
+        folder: The folder.
+        strict: When True, a cache file makes the folder not a release copy
+            (SKILL-UPGRADE-AC02: an added file is a conflict).
+        skip_unlistable: When True, a subfolder that cannot be listed is
+            skipped instead of giving None (the `unchanged` check).
+
+    Returns:
+        Relative POSIX path to SHA-256 hex digest, or None when the folder is
+        not a real folder, holds a link or a non-regular file, cannot be read,
+        or (strict) holds a cache file.
+    """
+    if folder.is_symlink() or not folder.is_dir():
+        return None
+    hashes: ReleaseMap = {}
+    try:
+        for current, dirs, names in os.walk(
+            folder, onerror=None if skip_unlistable else _raise, followlinks=False
+        ):
+            base = Path(current)
+            kept = [d for d in dirs if not _skip((base / d).relative_to(folder))]
+            if strict and len(kept) != len(dirs):
+                return None
+            dirs[:] = kept
+            for name in dirs:
+                if (base / name).is_symlink():
+                    return None
+            for name in names:
+                path = base / name
+                rel = path.relative_to(folder)
+                if _skip(rel):
+                    if strict:
+                        return None
+                    continue
+                if not stat.S_ISREG(os.lstat(path).st_mode):
+                    return None
+                hashes[rel.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+    return hashes
+
+
 def _same_copy(target: Path, source: Path) -> bool:
-    """Tells whether a real folder holds exactly the files of the source."""
-    if target.is_symlink() or not target.is_dir():
+    """Tells whether a real folder holds exactly the files of the source.
+
+    A target holding a link or a non-regular file (a FIFO) is never equal,
+    and such a file is never opened.
+    """
+    found = _release_hashes(target, skip_unlistable=True)
+    if found is None:
         return False
     try:
-        return folder_files(target) == folder_files(source)
+        wanted = {
+            rel: hashlib.sha256(data).hexdigest() for rel, data in folder_files(source).items()
+        }
     except OSError:
         return False
+    return found == wanted
 
 
 # A link git wrote as a plain file is one short line; larger files are never read.
@@ -479,13 +582,16 @@ def _is_link_file(target: Path, source: Path, real_parent: Path) -> bool:
     return text.replace("\\", "/") == link.replace("\\", "/")
 
 
-def _plan_one(root: Path, rel: str, source: Path, inside: bool) -> Method:
+def _plan_one(
+    root: Path, rel: str, source: Path, inside: bool, releases: Sequence[ReleaseMap] = ()
+) -> Method:
     """Plans one target path: what would be written, or what is already there.
 
     The target's folder is resolved first: when a symlinked tool folder (for
     example `.agents -> ../elsewhere`) leads outside the project, the item is
     a `conflict` and nothing is written there. A link that does not resolve
-    is a `conflict` too.
+    is a `conflict` too. A copy that differs from the current skill but equals
+    one of `releases` is `update` (SKILL-UPGRADE-AC01).
     """
     target = root / rel
     real_parent = target.parent.resolve()
@@ -502,7 +608,14 @@ def _plan_one(root: Path, rel: str, source: Path, inside: bool) -> Method:
         return "unchanged" if same else "conflict"
     if _is_link_file(target, source, real_parent):
         return "copy"
-    return "unchanged" if _same_copy(target, source) else "conflict"
+    if _same_copy(target, source):
+        return "unchanged"
+    return "update" if _release_hashes(target, strict=True) in releases else "conflict"
+
+
+def _planned_hashes(root: Path, rel: str, method: Method) -> ReleaseMap | None:
+    """Returns the hashes an `update` target had at planning, else None."""
+    return _release_hashes(root / rel, strict=True) if method == "update" else None
 
 
 def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[ToolItem, ...]:
@@ -523,25 +636,46 @@ def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[Tool
     skills = sorted(
         p.name for p in source_dir.iterdir() if p.name.startswith(PREFIX) and p.is_dir()
     )
+    releases = load_releases(source_dir.parent / RELEASES_FILE)
     table = {t.name: t for t in TOOLS}
     planned: dict[str, Method] = {}
+    hashes: dict[str, ReleaseMap | None] = {}
     items: list[ToolItem] = []
     for name in names:
         for skill in skills:
             rel = f"{table[name].folder}/{skill}"
             source = source_dir / skill
+            known = tuple(releases.get(skill, ()))
             if rel not in planned:
-                planned[rel] = _plan_one(base, rel, source, inside)
-            items.append(ToolItem(name, rel, planned[rel], source))
+                planned[rel] = _plan_one(base, rel, source, inside, known)
+                hashes[rel] = _planned_hashes(base, rel, planned[rel])
+            items.append(ToolItem(name, rel, planned[rel], source, hashes[rel]))
     return tuple(items)
+
+
+def _inside_parent(root: Path, item: ToolItem) -> Path:
+    """Returns the resolved folder of an item's target.
+
+    Raises:
+        SpeconeError: When that folder resolves outside the project.
+    """
+    real_parent = (root / item.path).parent.resolve()
+    if not real_parent.is_relative_to(root):
+        raise SpeconeError(f"{Path(item.path).parent.as_posix()} resolves outside the project")
+    return real_parent
+
+
+def _copy_skill(source: Path, dest: Path) -> None:
+    """Copies a skill folder, keeping links and leaving cache files out."""
+    shutil.copytree(
+        source, dest, symlinks=True, ignore=shutil.ignore_patterns(*SKIP_NAMES, "*.pyc")
+    )
 
 
 def _write(root: Path, item: ToolItem, symlink: Callable[..., None]) -> Method:
     """Writes one target: a relative link, or a copy when linking fails."""
     target = root / item.path
-    real_parent = target.parent.resolve()
-    if not real_parent.is_relative_to(root):
-        raise SpeconeError(f"{Path(item.path).parent.as_posix()} resolves outside the project")
+    real_parent = _inside_parent(root, item)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
@@ -560,21 +694,69 @@ def _write(root: Path, item: ToolItem, symlink: Callable[..., None]) -> Method:
         except (OSError, ValueError):
             pass
     try:
-        shutil.copytree(
-            item.source,
-            target,
-            symlinks=True,
-            ignore=shutil.ignore_patterns(*SKIP_NAMES, "*.pyc"),
-        )
+        _copy_skill(item.source, target)
     except OSError as exc:
         raise SpeconeError(f"cannot copy {item.path}: {exc}") from exc
     return "copy"
 
 
+def _update(root: Path, item: ToolItem) -> Method:
+    """Replaces an untouched old copy with the current skill (SKILL-UPGRADE-AC01).
+
+    The new copy is written into a hidden folder next to the target first;
+    then the old copy is moved aside, the new one moved into place and the
+    old one removed. On a failure the old copy is put back and no hidden
+    folder is left. When only the removal fails, the new skill stays in
+    place and the error names the hidden folder left behind. Just before the
+    swap the target is checked again against its hashes at planning; a copy
+    changed since planning, even to another release, is left as it is
+    (end-review F10).
+
+    Raises:
+        SpeconeError: When the target changed since planning, or the
+            copy, the swap or the removal fails (exit 1).
+    """
+    real_parent = _inside_parent(root, item)
+    target = real_parent / Path(item.path).name
+    try:
+        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=real_parent))
+    except OSError as exc:
+        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
+    new, old = staging / "new", staging / "old"
+    try:
+        _copy_skill(item.source, new)
+        current = _release_hashes(target, strict=True)
+        if item.planned is None or current != item.planned:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise SpeconeError(f"cannot update {item.path}: it changed since planning")
+        os.replace(target, old)
+    except OSError as exc:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
+    try:
+        os.replace(new, target)
+    except OSError as exc:
+        try:
+            os.replace(old, target)
+        except OSError:
+            raise SpeconeError(
+                f"cannot update {item.path}: {exc}; the old copy is in {staging}"
+            ) from exc
+        shutil.rmtree(staging, ignore_errors=True)
+        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
+    try:
+        shutil.rmtree(staging)
+    except OSError as exc:
+        raise SpeconeError(
+            f"updated {item.path} but cannot remove the old copy in {staging}: {exc}"
+        ) from exc
+    return "update"
+
+
 def apply_tools(
     root: Path, items: Sequence[ToolItem], symlink: Callable[..., None] = os.symlink
 ) -> tuple[ToolItem, ...]:
-    """Writes the planned `link` and `copy` items, each path once (AC02).
+    """Writes the planned `link`, `copy` and `update` items, each path once (AC02).
 
     Args:
         root: The project root.
@@ -586,13 +768,15 @@ def apply_tools(
         `conflict` items are returned as they are and nothing is touched.
 
     Raises:
-        SpeconeError: When a folder cannot be created or copied (exit 1).
+        SpeconeError: When a folder cannot be created, copied or updated (exit 1).
     """
     base = root.resolve()
     done: dict[str, Method] = {}
     result: list[ToolItem] = []
     for item in items:
-        if item.method in ("link", "copy") and item.path not in done:
+        if item.method == "update" and item.path not in done:
+            done[item.path] = _update(base, item)
+        elif item.method in ("link", "copy") and item.path not in done:
             done[item.path] = _write(base, item, symlink)
         method = done.get(item.path, item.method)
         result.append(replace(item, method=method))
@@ -734,6 +918,7 @@ def report_lines(items: Sequence[ToolItem], dry_run: bool) -> list[str]:
     words: dict[str, str] = {
         "link": "would link" if dry_run else "linked",
         "copy": "would copy" if dry_run else "copied",
+        "update": "would update" if dry_run else "updated",
         "unchanged": "unchanged",
         "conflict": "conflict",
     }

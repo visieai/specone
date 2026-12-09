@@ -12,12 +12,14 @@ path, so a missing script fails only these tests.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
 import os
 import re
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -462,6 +464,284 @@ class PortableSkillsSyncTest(DistTestCase):
         files = ls_tree(repo, "dist")
         self.assertIn(f"{PORTABLE}/specone-spec/SKILL.md", files)
         self.assertIn("plugin/skills/spec/SKILL.md", files)
+
+
+RELEASES = "plugin/cli/src/specone/templates/skill-releases.json"
+
+
+def release_map(repo: Path, tag: str, skill: str) -> dict[str, str]:
+    """Hashes one portable skill's committed files at a tag.
+
+    Args:
+        repo: The repository.
+        tag: The release tag.
+        skill: The skill folder name, for example `specone-help`.
+
+    Returns:
+        Path relative to the skill folder to the SHA-256 of its exact blob bytes.
+    """
+    prefix = f"{PORTABLE}/{skill}/"
+    hashes: dict[str, str] = {}
+    for path in ls_tree(repo, tag):
+        if not path.startswith(prefix):
+            continue
+        data = subprocess.run(
+            ["git", "cat-file", "blob", f"{tag}:{path}"],
+            cwd=repo,
+            env=git_env(),
+            capture_output=True,
+            check=True,
+        ).stdout
+        hashes[path[len(prefix) :]] = hashlib.sha256(data).hexdigest()
+    return hashes
+
+
+class SkillReleasesTest(DistTestCase):
+    """SKILL-UPGRADE-AC01: `dist.py releases [--check]` builds the release hash list."""
+
+    def releases(self, repo: Path, *flags: str) -> tuple[int, str]:
+        """Runs `dist.py releases [flags] --repo <repo>` in-process.
+
+        Args:
+            repo: The repository.
+            *flags: Extra options, for example `--check`.
+
+        Returns:
+            The exit code and stdout + stderr; argparse's exit 2 for an unknown
+            action comes back as the code so the test fails on an assertion.
+        """
+        try:
+            return run_dist_args("releases", *flags, "--repo", str(repo))
+        except SystemExit as exc:  # argparse rejects an unknown action
+            return (exc.code if isinstance(exc.code, int) else 2), "no releases action"
+
+    def edit_skill(self, repo: Path, skill: str, line: str) -> None:
+        """Appends a line to a source skill and regenerates the portable skills.
+
+        Args:
+            repo: The repository.
+            skill: The source skill name under plugin/skills, for example `help`.
+            line: The text to append.
+        """
+        path = repo / "plugin" / "skills" / skill / "SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8") + f"\n{line}\n", encoding="utf-8")
+        self.assertEqual(run_dist_args("skills", "--repo", str(repo))[0], 0)
+
+    def tagged_repo(self) -> Path:
+        """Builds a repo with three tags; specone-help changes at each one.
+
+        v0.1.0 and v0.2.0 are earlier releases; v0.3.0 is at HEAD.
+
+        Returns:
+            The repository root.
+        """
+        repo = self.specone_repo(commit=True)
+        git(repo, "tag", "v0.1.0")
+        self.edit_skill(repo, "help", "second release")
+        commit_all(repo, "second")
+        git(repo, "tag", "v0.2.0")
+        self.edit_skill(repo, "help", "head release")
+        commit_all(repo, "head")
+        git(repo, "tag", "v0.3.0")
+        return repo
+
+    def load(self, repo: Path) -> dict[str, Any]:
+        """Reads the generated hash list.
+
+        Args:
+            repo: The repository.
+
+        Returns:
+            The parsed JSON.
+        """
+        path = repo / RELEASES
+        self.assertTrue(path.is_file(), f"{RELEASES} was not written")
+        data: dict[str, Any] = json.loads(path.read_bytes().decode("utf-8"))
+        self.assertIsInstance(data, dict)
+        return data
+
+    def past_head_tag(self, repo: Path) -> None:
+        """Adds an empty commit so no tag sits at HEAD.
+
+        `--check` compares HEAD's committed list (review F4), and committing the
+        list moves HEAD; with no tag at HEAD that commit leaves the tag set alone.
+
+        Args:
+            repo: The repository.
+        """
+        git(repo, "commit", "-q", "--allow-empty", "-m", "after the last tag")
+
+    def commit_list(self, repo: Path) -> bytes:
+        """Writes the list with `releases` and commits it.
+
+        Args:
+            repo: The repository; no tag may sit at HEAD (see `past_head_tag`).
+
+        Returns:
+            The committed bytes.
+        """
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        commit_all(repo, "skill releases")
+        return (repo / RELEASES).read_bytes()
+
+    def test_SKILL_UPGRADE_AC01_releases_lists_each_earlier_release_per_skill(self) -> None:
+        # SKILL-UPGRADE-AC01: two earlier tags with a changed skill give two maps in
+        # tag order; an unchanged skill gives one map (duplicates dropped); each map is
+        # rel path -> SHA-256 of the exact committed bytes.
+        repo = self.tagged_repo()
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        data = self.load(repo)
+        first = release_map(repo, "v0.1.0", "specone-help")
+        second = release_map(repo, "v0.2.0", "specone-help")
+        self.assertIn("SKILL.md", first)
+        self.assertNotEqual(first, second)
+        self.assertEqual(data.get("specone-help"), [first, second])
+        status = release_map(repo, "v0.1.0", "specone-status")
+        self.assertEqual(status, release_map(repo, "v0.2.0", "specone-status"))
+        self.assertEqual(data.get("specone-status"), [status])
+        skills = {p.name for p in (repo / PORTABLE).iterdir() if p.is_dir()}
+        self.assertEqual(set(data), skills)
+
+    def test_SKILL_UPGRADE_AC01_releases_leaves_out_a_tag_at_head(self) -> None:
+        # SKILL-UPGRADE-AC01: the tag at HEAD is the current release, not an earlier
+        # one, so its files are not in the list.
+        repo = self.tagged_repo()
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        data = self.load(repo)
+        head = release_map(repo, "v0.3.0", "specone-help")
+        self.assertNotIn(head, data.get("specone-help", []))
+        self.assertEqual(len(data.get("specone-help", [])), 2)
+
+    def test_SKILL_UPGRADE_AC01_releases_rerun_is_byte_identical_and_check_passes(
+        self,
+    ) -> None:
+        # SKILL-UPGRADE-AC01: a rerun writes the same bytes (sorted keys, indent 2,
+        # final newline) and `releases --check` then exits 0 without writing.
+        # `--check` reads HEAD's committed list (review F4), so the list is committed
+        # first.
+        repo = self.tagged_repo()
+        self.past_head_tag(repo)
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        path = repo / RELEASES
+        self.assertTrue(path.is_file(), f"{RELEASES} was not written")
+        before = path.read_bytes()
+        self.assertEqual(
+            before, (json.dumps(self.load(repo), sort_keys=True, indent=2) + "\n").encode("utf-8")
+        )
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(path.read_bytes(), before)
+        commit_all(repo, "skill releases")
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_SKILL_UPGRADE_AC01_releases_check_fails_on_stale_list(self) -> None:
+        # SKILL-UPGRADE-AC01: a stale or missing list makes `--check` exit 1, name
+        # `make skill-releases`, and leave the file as it is.
+        repo = self.tagged_repo()
+        path = repo / RELEASES
+        # The scratch repo copies the real plugin/ folder, which commits the list;
+        # remove and commit the removal so the "missing" case is real (`--check`
+        # reads HEAD's committed list, review F4).
+        path.unlink(missing_ok=True)
+        commit_all(repo, "drop the list")
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 1, out)
+        self.assertIn("make skill-releases", out)
+        self.assertFalse(path.exists())
+        path.write_bytes(b"{}\n")
+        commit_all(repo, "stale list")
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 1, out)
+        self.assertIn("make skill-releases", out)
+        self.assertEqual(path.read_bytes(), b"{}\n")
+
+    def test_SKILL_UPGRADE_AC01_make_skills_keeps_the_releases_file(self) -> None:
+        # SKILL-UPGRADE-AC01: the list sits outside the portable skills folder, so
+        # `skills` leaves it alone and `skills --check` does not call it stale.
+        repo = self.tagged_repo()
+        self.past_head_tag(repo)
+        before = self.commit_list(repo)
+        path = repo / RELEASES
+        self.assertEqual(run_dist_args("skills", "--repo", str(repo))[0], 0)
+        self.assertEqual(path.read_bytes(), before)
+        code, out = run_dist_args("skills", "--check", "--repo", str(repo))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.releases(repo, "--check")[0], 0)
+
+    def test_SKILL_UPGRADE_AC01_releases_check_reads_the_committed_list(self) -> None:
+        # SKILL-UPGRADE-AC01 (review F4): `make dist` ships HEAD's blob, so
+        # `--check` compares HEAD's committed list. A list regenerated in the work
+        # tree but not committed still fails: exit 1, names `make skill-releases`,
+        # writes nothing. Once committed, `--check` passes.
+        repo = self.tagged_repo()
+        path = repo / RELEASES
+        path.unlink(missing_ok=True)
+        commit_all(repo, "drop the list")
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        self.assertTrue(path.is_file(), f"{RELEASES} was not written")
+        fresh = path.read_bytes()
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 1, "--check passed on a list that is not committed")
+        self.assertIn("make skill-releases", out)
+        self.assertEqual(path.read_bytes(), fresh)
+        self.assertIn(RELEASES, git(repo, "status", "--porcelain", "--untracked-files=all"))
+        commit_all(repo, "skill releases")
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(path.read_bytes(), fresh)
+
+    def test_SKILL_UPGRADE_AC01_releases_check_fails_on_stale_committed_list(self) -> None:
+        # SKILL-UPGRADE-AC01 (review F4): a committed list that is stale fails
+        # `--check` even when the work tree holds the right bytes.
+        repo = self.tagged_repo()
+        self.past_head_tag(repo)
+        path = repo / RELEASES
+        path.write_bytes(b"{}\n")
+        commit_all(repo, "stale list")
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        fresh = path.read_bytes()
+        self.assertNotEqual(fresh, b"{}\n")
+        code, out = self.releases(repo, "--check")
+        self.assertEqual(code, 1, "--check read the work tree, not HEAD")
+        self.assertIn("make skill-releases", out)
+        self.assertEqual(path.read_bytes(), fresh)
+
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC01_releases_skips_a_skill_with_a_symlink_at_a_tag(
+        self,
+    ) -> None:
+        # SKILL-UPGRADE-AC01 (review F6): a tag whose portable skill folder holds a
+        # symlink leaves that skill out of that release; the tag's other skills are
+        # still listed.
+        repo = self.specone_repo(commit=True)
+        link = repo / PORTABLE / "specone-help" / "link.md"
+        link.symlink_to("SKILL.md")
+        commit_all(repo, "linked skill")
+        git(repo, "tag", "v0.1.0")
+        link.unlink()
+        self.edit_skill(repo, "help", "second release")
+        commit_all(repo, "second")
+        git(repo, "tag", "v0.2.0")
+        self.past_head_tag(repo)
+        code, out = self.releases(repo)
+        self.assertEqual(code, 0, out)
+        data = self.load(repo)
+        linked = release_map(repo, "v0.1.0", "specone-help")
+        self.assertIn("link.md", linked)
+        help_maps = data.get("specone-help", [])
+        self.assertEqual(help_maps, [release_map(repo, "v0.2.0", "specone-help")])
+        self.assertTrue(all("link.md" not in m for m in help_maps))
+        status = release_map(repo, "v0.1.0", "specone-status")
+        self.assertIn("SKILL.md", status)
+        self.assertEqual(data.get("specone-status"), [status])
 
 
 class DistReviewFixesTest(DistTestCase):

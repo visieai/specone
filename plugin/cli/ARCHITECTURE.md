@@ -49,7 +49,7 @@ flowchart TD
 | `findings.py` | `specone findings add|waive|accept|list|scope`, `review.sarif` (with the `last_review` run property), `open_blockers` guard; `scope` picks the review base, lists changed and secret files and writes `.specone/state/<ID>.review.diff` without secret files (imports `context.changed_files` inside the function: `context` imports `findings`) | CLI-FINDINGS, SKILL-REVIEW |
 | `knowledge.py` | `specone knowledge record` (the knowledge step), the `knowledge_missing` done guard, the `knowledge_source_missing` validate check (a cited path or `file:line` that does not exist) and `patterns.md` entries matched to a task's files for `context` | CLI-KNOWLEDGE |
 | `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state` | CLI-STATE |
-| `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`conflict` (no `register`) | INSTALL-ANY-TOOL |
+| `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
 | `modules.py` | Module detection for app-based knowledge: framework layouts on the walker's file list, no file opened (D0036) | CLI-INIT |
 | `stack/` | `specone stack detect` (package; inside: cmd > stackmd > detect > python, node > locks > apps > files > model) | CLI-STACK |
 | `trace.py` | Test discovery, AC mentions, `specone trace`, trace checks for validate; `compile_glob` and `globs_overlap` | CLI-TRACE |
@@ -427,6 +427,15 @@ contract) and each spec's design. The shared rules:
   `${CLAUDE_PLUGIN_ROOT}/agents|templates/<f>` the skill names as
   `references/<f>`. `claude` placed with `cursor` or `copilot` gives
   `skills_duplicated` (both also read `.claude/skills/`).
+- Skill updates (SKILL-UPGRADE): `templates/skill-releases.json` lists, per
+  skill, the `{rel path: sha256}` file maps of that skill at each earlier
+  release tag. `make skill-releases` (`scripts/dist.py releases`) writes
+  it from the git tags; it is committed, never edited by hand, and `make
+  dist` runs `releases --check` to refuse a stale list. A copy equal to
+  the current skill is `unchanged`; a copy whose files equal one release
+  map exactly (no links, no other files) is `update` and is swapped in
+  through hidden sibling folders, the old copy restored on failure (exit
+  1); anything else, or a missing or bad list, is `conflict`.
 - Knowledge mode (D0036, CLI-INIT-AC06, CLI-CONTEXT-AC01): `[knowledge]
   mode = "common" | "apps"`. In `apps` mode `init.py` calls
   `modules.scan_modules` and plans one create-only module file per module;

@@ -139,7 +139,9 @@ def post_json(url: str, headers: Mapping[str, str], body: Mapping[str, Any]) -> 
                 raise _malformed()
             return json.loads(response.read() or b"null")
     except urllib.error.HTTPError as err:
-        raise LlmError(err.code, _seconds(err.headers.get("retry-after"))) from None
+        retry_after = err.headers.get("retry-after")
+        err.close()
+        raise LlmError(err.code, _seconds(retry_after)) from None
     except (OSError, ValueError, http.client.HTTPException):
         # URLError and TimeoutError are OSErrors; a reset or closed connection
         # during `read()` is one too, or an `IncompleteRead`/`BadStatusLine`

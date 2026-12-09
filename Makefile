@@ -7,15 +7,16 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test lint format typecheck coverage check dist skills plugin-check mass bench tool-check
+.PHONY: setup test lint format typecheck coverage check dist skills skill-releases plugin-check mass bench tool-check
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
 	$(VENV)/bin/pip install --quiet --require-hashes -r requirements-dev.txt
 
+# Both suites run through scripts/strict_tests.py: a leaked resource fails its test (TEST-HYGIENE-AC04).
 test:             ## Run the CLI and review unit tests (stdlib unittest)
-	cd $(CLI) && PYTHONPATH=src $(PY) -m unittest discover -s tests -t . -q
-	cd $(REVIEW) && PYTHONPATH=src $(PY) -m unittest discover -s tests -t . -q
+	cd $(CLI) && PYTHONPATH=src $(PY) -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q
+	cd $(REVIEW) && PYTHONPATH=src $(PY) -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q
 
 # scripts/ (dev tooling, not shipped) uses the CLI's ruff settings.
 RUFF_SCRIPTS := --config $(CLI)/pyproject.toml scripts
@@ -37,18 +38,22 @@ typecheck:        ## Strict type check
 	cd $(REVIEW) && $(BIN)mypy
 
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
-	cd $(CLI) && PYTHONPATH=src $(BIN)coverage run -m unittest discover -s tests -t . -q
+	cd $(CLI) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../../scripts/strict_tests.py discover -s tests -t . -q
 	cd $(CLI) && $(BIN)coverage report
-	cd $(REVIEW) && PYTHONPATH=src $(BIN)coverage run -m unittest discover -s tests -t . -q
+	cd $(REVIEW) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../scripts/strict_tests.py discover -s tests -t . -q
 	cd $(REVIEW) && $(BIN)coverage report
 
 check: lint typecheck coverage   ## Everything CI runs
 
 dist:             ## Build build/dist/ and the slim dist branch from HEAD (D0029; never pushes)
+	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --check --repo .
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py build --repo .
 
 skills:           ## Regenerate the portable specone-* skills from plugin/skills (INSTALL-ANY-TOOL)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py skills --repo .
+
+skill-releases:   ## Write the skill release hashes from the earlier v* tags (SKILL-UPGRADE)
+	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --repo .
 
 plugin-check:     ## Claude Code's own plugin validation (needs `claude`; not in CI)
 	claude plugin validate ./plugin --strict
