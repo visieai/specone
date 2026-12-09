@@ -9,14 +9,34 @@ from __future__ import annotations
 
 import json
 import re
+import time
 
-from tests.flow_support import spec_rel
+from tests.flow_support import read_state, spec_rel
 from tests.schema_check import check, load_schema
 from tests.support import run_cli
 from tests.test_finding_same_as import SameAsCase
 from tests.test_findings import finding
-from tests.test_human_only import AGENTS_TEMPLATES, PORTABLE, REPO, SKILLS, bash, denied, silent
-from tests.test_spec_pr_sync import PR, REVIEWER, SPEC, ImportCase, RefusalCase, review
+from tests.test_human_only import (
+    AGENTS_TEMPLATES,
+    MAX_RATIO,
+    MAX_SECONDS,
+    PORTABLE,
+    REPO,
+    SKILLS,
+    bash,
+    denied,
+    short_command_seconds,
+    silent,
+)
+from tests.test_spec_pr_sync import (
+    PR,
+    REVIEWER,
+    SPEC,
+    ImportCase,
+    RefusalCase,
+    review,
+    review_url,
+)
 
 DOCS = REPO / "docs"
 
@@ -38,6 +58,16 @@ class ApproveAC01Test(ImportCase):
         self.assertEqual(json.loads(out).get("schema"), "specone.error/1", out)
         self.assertEqual(state.read_bytes(), before)
         self.assertEqual(self.gh.calls(), [])
+
+    def test_APPROVE_PR_AC01_note_kept_with_review_url(self) -> None:
+        # APPROVE-PR-AC01 (review F1): an owner's --note is kept, and the note still names
+        # the review URL.
+        argv = ["approve", SPEC, "--pr", str(PR), "--note", "team ok", "--root", str(self.root)]
+        code, out, _err = run_cli([*argv, "--json"])
+        self.assertEqual(code, 0, out)
+        last = read_state(self.root, SPEC)["history"][-1]
+        self.assertIn("team ok", last["note"])
+        self.assertIn(review_url(101), last["note"])
 
     def test_APPROVE_PR_AC01_pr_must_be_a_positive_number(self) -> None:
         # APPROVE-PR-AC01: a pull request number that is not a positive number is a usage error.
@@ -213,6 +243,18 @@ GH_APPROVES = [
     'echo \'{"event":"APPROVE"}\' | gh api repos/acme/widgets/pulls/7/reviews --input -',
     "gh api graphql -f query='mutation { addPullRequestReview(input: "
     '{pullRequestId: "X", event: APPROVE}) { clientMutationId } }\'',
+    # Review F7: the event from a GraphQL variable, a file or a JSON escape.
+    "gh api graphql -f query='mutation($e: PullRequestReviewEvent!) { addPullRequestReview("
+    'input: {pullRequestId: "X", event: $e}) { clientMutationId } }\' -F e=APPROVE',
+    "gh api repos/acme/widgets/pulls/7/reviews -F event=@event.txt",
+    "gh api -X POST repos/acme/widgets/pulls/7/reviews --input body.json",
+    "gh api repos/acme/widgets/pulls/7/reviews --input - <<'EOF'\n"
+    '{"\\u0065vent": "APPROVE"}\nEOF',
+    # Review F8: gh under another spelling or found by a substitution.
+    "gh.exe pr review 7 --approve",
+    "GH pr review 7 -a",
+    "$(command -v gh) pr review 7 --approve",
+    "`which gh` pr review 7 -a",
     "gh api graphql -f query='mutation { submitPullRequestReview(input: "
     '{pullRequestReviewId: "X", event:APPROVE}) { clientMutationId } }\'',
 ]
@@ -251,6 +293,24 @@ class GhApproveAC06Test(ImportCase):
         for command in GH_ALLOWED:
             with self.subTest(command=command):
                 self.assertTrue(silent(bash(command)), command)
+
+    def test_APPROVE_PR_AC06_many_gh_words_checked_fast(self) -> None:
+        # APPROVE-PR-AC06 (review F6, CWE-407): many `gh` words are decided well inside
+        # the hook timeout, and an approval after them is still refused.
+        short = short_command_seconds()
+        command = "echo " + "gh " * 20000 + "; gh pr review 7 --approve"
+        self.assertLess(len(command), 64_000)
+        started = time.perf_counter()
+        refused = denied(bash(command))[0]
+        elapsed = time.perf_counter() - started
+        self.assertLess(elapsed, MAX_SECONDS)
+        self.assertLessEqual(elapsed, MAX_RATIO * short, f"short command: {short:.3f} s")
+        self.assertTrue(refused)
+
+    def test_APPROVE_PR_AC06_long_comment_review_allowed(self) -> None:
+        # APPROVE-PR-AC06 (review F3): a comment review too long to parse is not refused.
+        command = "gh pr review 7 --comment -b '" + "x" * 65_000 + "'"
+        self.assertTrue(silent(bash(command)))
 
     def test_APPROVE_PR_AC06_guard_function_names_it(self) -> None:
         # APPROVE-PR-AC06: guard.human_only names the gh approval.
