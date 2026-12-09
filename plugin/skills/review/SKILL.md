@@ -110,8 +110,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      - for spec-compliance: the `patterns` from the same call (each
        `title`, `file`, `line`), to flag a duplicated helper;
      - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
-       `summary`), so a finding still present is reported with the same
-       `slug`;
+       `summary`, from `specone findings scope` or `specone findings
+       list`), so a finding still present is reported with the same
+       `slug`; tell it to set `same_as` to a finding's `id` when it reports
+       that finding again, even under another slug;
      - for security only: `secret_files` (never opened; a tracked one is
        reported by path only) and
        `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`

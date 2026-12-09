@@ -130,6 +130,10 @@ example:
     "verified": false}]}
 ```
 
+`same_as` is optional: the `id` (`F<n>`) of an open finding this one
+reports again, in the same file. Omit it or set `null` otherwise, and keep
+it in verify mode.
+
 `file` and `line` may be left out only when the finding names an AC. With
 no problems, return an empty `findings` list.
 

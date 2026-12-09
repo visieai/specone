@@ -69,4 +69,4 @@ None.
 ### Phase 2: Skill
 
 - [x] 2.1 Write failing tests: the review SKILL.md, its portable copy and every reviewer agent file and reference copy say to pass the open findings' `id` from `findings scope` (or `findings list`) and to set `same_as` when re-reporting one (covers: FINDING-SAME-AS-AC03)
-- [ ] 2.2 Edit the review SKILL.md step 2 and both reviewer agents' Return sections, then run `make skills` (covers: FINDING-SAME-AS-AC03; reuse: `open_findings` of `_scope` already carries `id` (plugin/cli/src/specone/findings.py:1769))
+- [x] 2.2 Edit the review SKILL.md step 2 and both reviewer agents' Return sections, then run `make skills` (covers: FINDING-SAME-AS-AC03; reuse: `open_findings` of `_scope` already carries `id` (plugin/cli/src/specone/findings.py:1769))

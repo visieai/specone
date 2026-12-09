@@ -111,6 +111,10 @@ example:
     "verified": false}]}
 ```
 
+`same_as` is optional: the `id` (`F<n>`) of an open finding this one
+reports again, in the same file. Omit it or set `null` otherwise, and keep
+it in verify mode.
+
 With no problems, return an empty `findings` list.
 
 - `"blocked"`: add `"reason"` and `"question"`.
