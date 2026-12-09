@@ -9,13 +9,13 @@ None.
 - knowledge.py gets `PATTERNS_DIR = "patterns"` and one rule,
   `is_patterns_file(rel, folders)`: true for a file named `patterns.md`
   (unchanged), or for a `.md` file directly inside `<folder>/patterns/`, where
-  `<folder>` is one of the knowledge folders (the common path and
-  `.specone/knowledge/apps/<app>`). `matching_patterns` takes those folders
+  `<folder>` is the app's knowledge folder `.specone/knowledge/apps/<app>`
+  (review F3: the common folder is not read). `matching_patterns` takes those folders
   and uses the rule, so entries of `patterns/<spec-id-lower>.md` are listed
   with their own file and line. Any other `.md` (for example `lessons.md`,
   `modules/x.md`, `patterns/sub/x.md`) is never read as patterns.
-- context.py builds the folder list (`knowledge_folders`) from the same
-  config it already reads, passes it to `matching_patterns`, and drops
+- context.py builds the folder list (`knowledge_folders`: the app folder),
+  passes it to `matching_patterns`, and drops
   per-spec pattern files from `knowledge` and `files` the way it drops
   `patterns.md`, so agents get only the matching entries (CLI-KNOWLEDGE-AC04).
 - The done skill writes a new pattern item to
@@ -53,6 +53,6 @@ None.
 
 ## Tasks
 
-- [x] 1.1 Write failing tests for PATTERNS-PER-SPEC-AC01 and PATTERNS-PER-SPEC-AC02 in a new test_patterns_per_spec.py: context lists entries of `patterns.md` and `patterns/<id>.md` with file and line, in common and app folders; other `.md` files (`lessons.md`, `modules/`, nested `patterns/sub/x.md`) are not read as patterns; per-spec files are not in `knowledge` or `files`; the done skill and its portable copy say `patterns/<spec-id-lower>.md` and never edit `patterns.md` (covers: PATTERNS-PER-SPEC-AC01, PATTERNS-PER-SPEC-AC02; reuse: KnowledgeCase (plugin/cli/tests/test_knowledge.py:59))
+- [x] 1.1 Write failing tests for PATTERNS-PER-SPEC-AC01 and PATTERNS-PER-SPEC-AC02 in a new test_patterns_per_spec.py: context lists entries of `patterns.md` and `patterns/<id>.md` with file and line, in the app folder (the common folder's `patterns/` is not read); other `.md` files (`lessons.md`, `modules/`, nested `patterns/sub/x.md`) are not read as patterns; per-spec files are not in `knowledge` or `files`; the done skill and its portable copy say `patterns/<spec-id-lower>.md` and never edit `patterns.md` (covers: PATTERNS-PER-SPEC-AC01, PATTERNS-PER-SPEC-AC02; reuse: KnowledgeCase (plugin/cli/tests/test_knowledge.py:59))
 - [x] 1.2 knowledge.py `is_patterns_file` and `matching_patterns(folders)`; context.py `knowledge_folders`, pass them and filter per-spec files; docs rows (covers: PATTERNS-PER-SPEC-AC01; reuse: matching_patterns (plugin/cli/src/specone/knowledge.py:569))
 - [x] 1.3 Done skill text, `make skills`, guide.md (covers: PATTERNS-PER-SPEC-AC02; reuse: render_portable via `make skills` (scripts/dist.py:554))

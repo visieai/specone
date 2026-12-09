@@ -573,8 +573,8 @@ def is_patterns_file(rel: str, folders: Iterable[str]) -> bool:
 
     Args:
         rel: The file path, root-relative POSIX.
-        folders: The knowledge folders, root-relative POSIX (the common
-            folder and the app's folder).
+        folders: The knowledge folders, root-relative POSIX (the app's
+            folder).
 
     Returns:
         True for a `patterns.md` file, or for a `.md` file directly inside

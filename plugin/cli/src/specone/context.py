@@ -11,7 +11,7 @@ import os
 import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path, PurePosixPath
-from typing import Any, cast
+from typing import Any, TypeGuard, cast
 
 from specone.adopt import PLANS_DIR, SPECIFY_DIR, generated_tool
 from specone.adopt import adopt as run_adopt
@@ -269,25 +269,21 @@ def _common_path(project: Project) -> str:
     return common if isinstance(common, str) else DEFAULT_COMMON_PATH
 
 
-def _valid_app(app: str | None) -> bool:
+def _valid_app(app: str | None) -> TypeGuard[str]:
     """Tells if an app name can name a knowledge folder (no path parts)."""
     return bool(app) and "/" not in str(app) and "\\" not in str(app) and app not in (".", "..")
 
 
-def knowledge_folders(project: Project, app: str | None) -> list[str]:
+def knowledge_folders(app: str | None) -> list[str]:
     """Lists the knowledge folders whose `patterns/` files hold patterns (PATTERNS-PER-SPEC-AC01).
 
     Args:
-        project: The project.
-        app: The app name, or None for the common folder only.
+        app: The app name, or None.
 
     Returns:
-        The common folder and the app's folder, root-relative POSIX.
+        The app's knowledge folder, root-relative POSIX; none without a valid app.
     """
-    folders = [_common_path(project)]
-    if _valid_app(app):
-        folders.append((APPS_KNOWLEDGE_PATH / str(app)).as_posix())
-    return folders
+    return [(APPS_KNOWLEDGE_PATH / app).as_posix()] if _valid_app(app) else []
 
 
 def knowledge_files(
@@ -318,7 +314,7 @@ def knowledge_files(
         warnings.append(
             {"code": "knowledge_mode_invalid", "file": ".specone/config.toml", "message": message}
         )
-    if app and _valid_app(app):
+    if _valid_app(app):
         rows += _md_files(project, project.root / APPS_KNOWLEDGE_PATH / app, skip=MODULES_DIR)
         if spec is not None and knowledge_mode(project) == "apps":
             modules, module_warnings = module_files(project, app, spec)
@@ -536,7 +532,7 @@ def build_context(
             if e
         ]
     # CLI-KNOWLEDGE-AC04: only the matching pattern entries, never the whole file.
-    folders = knowledge_folders(project, app_name)
+    folders = knowledge_folders(app_name)
     patterns = matching_patterns(
         project,
         [str(row["path"]) for row in knowledge],

@@ -140,9 +140,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      mode a module file may be the target), each entry with its line
      `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
      goes into `patterns/<spec-id-lower>.md` in that folder (make the
-     folder and file when needed, same `## ` entry format; a re-run
-     rewrites the file); never edit the app's `patterns.md`, so two specs
-     built at the same time never change the same file.
+     folder and file when needed, same `## ` entry format); never edit
+     the app's `patterns.md`, so two specs built at the same time never
+     change the same file.
    - Show `common` items as a proposal only, for the project owner to copy
      by hand, under the line "Common knowledge proposal (not written):".
      Write nothing in `.specone/knowledge/common`.
