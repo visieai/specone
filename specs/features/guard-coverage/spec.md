@@ -1,7 +1,7 @@
 ---
 id: GUARD-COVERAGE
 title: Coverage counts the guard hook run as a separate process
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [Makefile, plugin/cli/pyproject.toml]
@@ -55,3 +55,4 @@ uncovered.
 
 - 2026-12-09: Created (owner: "also other fixes do"; follow-ups from the 2026-12-09 audits).
 - 2026-12-09: Spec review applied: a stated guard.py minimum and a per-file floor in make check, combine step, no stray files, version check.
+- 2026-12-09: Done (quick lane); change note changes/2026-12-09-guard-coverage.md.
