@@ -10,7 +10,7 @@ None.
 - validate.CheckContext gets a per-call `cache` (ReadCache: states, scans; compare=False, default empty). Errors are cached and raised again. trace.context_scan(ctx, check_syntax) fills `scans`. approve, trace and knowledge checks read through it, so state.json is read once and the tree walked once per validate call.
 - state.load_state/state_path/record_file/spec_folder take an optional `spec=`. spec_folder uses it only when spec.id == ID, the guess folder is not a symlink and spec.path == guess/spec.md; otherwise the old lookup. status and the validate cache pass it.
 - Caches live in one call; validate, status and context write no files.
-- context: `build_context` reads design.md twice (load_design, then file_tokens for the token count); it counts the tokens of the design text already read (same estimate).
+- context: `build_context` reads design.md twice (load_design, then file_tokens for the token count); it counts the tokens of the design text already read (same estimate): `Design` keeps the text `load_design` read (a `text` field, not compared or shown).
 - Rejected: lru_cache or module-wide maps (spec forbids them); passing state through the Check signature (breaks register_check users).
 - Risk: `context --task` with a root app walks the tree again (context.py:406); out of scope.
 
@@ -24,6 +24,7 @@ None.
 | plugin/cli/src/specone/approve.py | _approval_check uses cache | FAST-STATUS-AC01 |
 | plugin/cli/src/specone/knowledge.py | _plan_check uses cache | FAST-STATUS-AC01 |
 | plugin/cli/src/specone/status.py | spec_status passes spec= | FAST-STATUS-AC01 |
+| plugin/cli/src/specone/workflow.py | Design keeps the text load_design read | FAST-STATUS-AC01 |
 | plugin/cli/src/specone/context.py | design.md tokens from the text already read | FAST-STATUS-AC01, FAST-STATUS-AC02 |
 | CHANGELOG.md | bench before/after, extra files | FAST-STATUS-AC01 |
 | plugin/cli/tests/test_fast_status.py | New: read-count and golden tests | FAST-STATUS-AC01, FAST-STATUS-AC02 |
