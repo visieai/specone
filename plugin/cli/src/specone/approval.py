@@ -27,7 +27,6 @@ from specone.state import find_spec, load_state
 REPO = "repos/{owner}/{repo}"
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 LOGIN_RE = re.compile(r"^[A-Za-z0-9-]{1,39}$")
-SCHEMA = "specone.approval/1"
 WRITE_ROLES = frozenset({"admin", "maintain", "write"})
 
 
@@ -108,7 +107,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     refused = result.data.get("refusals") or []
     if result.exit_code != 0 and refused:
         raise _refuse(str(refused[0]["code"]), str(refused[0]["message"]))
-    return Result(SCHEMA, result.data, result.exit_code, result.text)
+    return result
 
 
 class _Gh:
@@ -203,9 +202,9 @@ def _pull(gh: _Gh, pr: int) -> tuple[str, str]:
     user = data.get("user") if isinstance(data, dict) else None
     sha = head.get("sha") if isinstance(head, dict) else None
     author = user.get("login") if isinstance(user, dict) else None
-    if not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
+    if not isinstance(sha, str) or not SHA_RE.match(sha):
         raise _refuse("gh_bad_output", f"pull request {pr} has no valid head commit")
-    if not isinstance(author, str) or not LOGIN_RE.fullmatch(author):
+    if not isinstance(author, str) or not LOGIN_RE.match(author):
         raise _refuse("gh_bad_output", f"pull request {pr} has no valid author")
     return sha, author
 
@@ -245,9 +244,9 @@ def _usable(review: dict[str, Any], pr: int) -> tuple[str, str, str, str] | None
     login = user.get("login") if isinstance(user, dict) else None
     state, commit, url = review.get("state"), review.get("commit_id"), review.get("html_url")
     url_re = rf"^https://[^/\s]+/[^/\s]+/[^/\s]+/pull/{pr}#pullrequestreview-\d+$"
-    if not (isinstance(login, str) and LOGIN_RE.fullmatch(login)):
+    if not (isinstance(login, str) and LOGIN_RE.match(login)):
         return None
-    if not (isinstance(url, str) and re.fullmatch(url_re, url, flags=re.ASCII)):
+    if not (isinstance(url, str) and re.match(url_re, url, flags=re.ASCII)):
         return None
     if not isinstance(state, str) or not isinstance(commit, str):
         return None

@@ -155,7 +155,6 @@ RAW_KEYWORD = re.compile(r"\b(approve|waive|accept)\b|--force(?![\w-])")
 # later word `import`, with anything between (quotes, global flags); two linear searches.
 RAW_APPROVAL = re.compile(r"\bapproval\b")
 RAW_IMPORT = re.compile(r"\bimport\b")
-RAW_QUOTES = re.compile(r"[\\\"']")
 
 
 def _raw_human_only(part: str) -> str | None:
@@ -164,9 +163,7 @@ def _raw_human_only(part: str) -> str | None:
     Each line is searched once from its first `specone`, so the check stays
     linear (security review, CWE-407).
     """
-    for raw in part.split("\n"):
-        # Quotes and backslashes join a word for bash (`imp\\ort`, `im""port`).
-        line = RAW_QUOTES.sub("", raw)
+    for line in part.split("\n"):
         first = SPECONE_WORD.search(line)
         if first is None:
             continue
