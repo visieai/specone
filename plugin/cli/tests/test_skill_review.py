@@ -1255,3 +1255,61 @@ class TextAC06Test(unittest.TestCase):
             with self.subTest(skill=skill):
                 copy = PORTABLE.parent / skill / "references" / COMPLIANCE.name
                 self.assertIn("**Written conventions.**", read(copy))
+
+
+SKILL_COPIES = (SKILL, PORTABLE / "SKILL.md")
+REVIEWER_COPIES = (
+    COMPLIANCE,
+    SECURITY,
+    PORTABLE / "references" / COMPLIANCE.name,
+    PORTABLE / "references" / SECURITY.name,
+    PORTABLE.parent / "specone-verify" / "references" / COMPLIANCE.name,
+    PORTABLE.parent / "specone-security" / "references" / SECURITY.name,
+)
+
+
+def review_step(path: Path) -> str:
+    """Returns step 2 (**Review.**) of a review skill copy, whitespace collapsed.
+
+    Args:
+        path: The skill file.
+
+    Returns:
+        The normalized step text, up to step 3.
+    """
+    text = normalize(section(read(path), "Steps"))
+    start = text.find("2. **Review.**")
+    if start < 0:
+        raise AssertionError(f"{path}: no step 2 Review")
+    end = text.find("3. **", start)
+    return text[start : end if end >= 0 else len(text)]
+
+
+class SameAsTextAC03Test(unittest.TestCase):
+    """FINDING-SAME-AS-AC03: the review step passes known IDs and asks for `same_as`."""
+
+    def test_FINDING_SAME_AS_AC03_skill_copies_pass_ids_and_ask_for_same_as(self) -> None:
+        # FINDING-SAME-AS-AC03: every review skill copy gives each reviewer the
+        # open findings' `id` from `findings scope` (or `findings list`) and says
+        # to set `same_as` when one of them is reported again.
+        for path in SKILL_COPIES:
+            with self.subTest(copy=str(path.relative_to(REPO))):
+                self.assertTrue(path.is_file(), f"{path} missing")
+                steps_text = normalize(section(read(path), "Steps"))
+                step = review_step(path)
+                self.assertTrue(
+                    "findings scope" in steps_text or "findings list" in steps_text,
+                    "the steps never name `findings scope` or `findings list`",
+                )
+                self.assertIn("open_findings", step)
+                self.assertIn("`id`", step, "step 2 does not pass the open findings' `id`")
+                self.assertIn("same_as", step, "step 2 does not say to set `same_as`")
+
+    def test_FINDING_SAME_AS_AC03_reviewer_copies_return_same_as(self) -> None:
+        # FINDING-SAME-AS-AC03: every reviewer agent file and reference copy
+        # names `same_as` in its Return format.
+        for path in REVIEWER_COPIES:
+            with self.subTest(copy=str(path.relative_to(REPO))):
+                self.assertTrue(path.is_file(), f"{path} missing")
+                ret = normalize(section(read(path), "Return"))
+                self.assertIn("same_as", ret, "the Return section does not mention `same_as`")
