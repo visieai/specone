@@ -136,10 +136,13 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    file paths (`knowledge[].path` from `specone context <ID> --json`). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
-   - Write each `app` item into `.specone/knowledge/apps/<app>/` (a
-     `patterns.md` item into the app's `patterns.md`; in `apps` mode a
-     module file may be the target), each entry with its line
-     `<!-- source: <source>, updated: <today> -->`.
+   - Write each `app` item into `.specone/knowledge/apps/<app>/` (in `apps`
+     mode a module file may be the target), each entry with its line
+     `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
+     goes into `patterns/<spec-id-lower>.md` in that folder (make the
+     folder and file when needed, same `## ` entry format); never edit
+     the app's `patterns.md`, so two specs built at the same time never
+     change the same file.
    - Show `common` items as a proposal only, for the project owner to copy
      by hand, under the line "Common knowledge proposal (not written):".
      Write nothing in `.specone/knowledge/common`.

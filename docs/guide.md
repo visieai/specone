@@ -159,9 +159,10 @@ new agent continues, so no agent works from a full, stale context.
   (`.specone/knowledge/apps/<app>/stack.md`). Every knowledge line cites
   a real source, and `specone validate` reports one that does not exist.
 - **Same problem, same solution.** `.specone/knowledge/common/patterns.md`
-  (created by `specone init`; the knowledge step may add an app-level
-  `patterns.md` in `.specone/knowledge/apps/<app>/`) says "how we do X
-  here", with one canonical `file:line`. The agent gets the patterns that
+  (created by `specone init`; the knowledge step writes each finished
+  spec's new patterns to `patterns/<spec-id-lower>.md` in
+  `.specone/knowledge/apps/<app>/`, so parallel specs never edit the same
+  file) says "how we do X here", with one canonical `file:line`. The agent gets the patterns that
   match its files, and review flags a duplicated helper or a second way of
   doing a known thing.
 - **The CLI decides, the prompt reasons.** State, traces, test results
