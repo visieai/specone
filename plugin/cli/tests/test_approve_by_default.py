@@ -335,7 +335,7 @@ class CliOtherNameAC01Test(approve_tests.ApproveCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["action"], "approve")
         self.assertEqual(payload["cli_command"], f"specone approve {approve_tests.SPEC}")
-        self.assertRegex(payload["reason"], OTHER_NAME)
+        self.assert_names_other_name(payload["reason"])
 
     def test_APPROVE_BY_DEFAULT_AC01_developer_review_step_names_by_for_another_name(
         self,
@@ -347,7 +347,7 @@ class CliOtherNameAC01Test(approve_tests.ApproveCase):
         self.assertEqual(payload["action"], "developer review")
         self.assertEqual(payload["command"], f"specone approve {approve_tests.SPEC}")
         self.assertEqual(payload["cli_command"], f"specone approve {approve_tests.SPEC}")
-        self.assertRegex(payload["reason"], OTHER_NAME)
+        self.assert_names_other_name(payload["reason"])
 
 
 if __name__ == "__main__":
