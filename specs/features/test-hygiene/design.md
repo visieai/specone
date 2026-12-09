@@ -46,10 +46,10 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests: every job in ci.yml sets timeout-minutes, `mass` 30 (covers: TEST-HYGIENE-AC01)
-- [ ] 2.1 Write failing tests: the two HUMAN-ONLY speed tests keep no absolute limit under 10 s, read with ast (covers: TEST-HYGIENE-AC02)
-- [ ] 3.1 Write failing tests: `validate --json` on this repo reports no `unknown_ac` from a test file (covers: TEST-HYGIENE-AC03)
-- [ ] 4.1 Write failing tests: the Makefile `test` and `coverage` targets run both suites through scripts/strict_tests.py with `-X dev -W error::ResourceWarning`; the runner fails a scratch test that leaks one open file and passes a clean one (covers: TEST-HYGIENE-AC04)
+- [x] 1.1 Write failing tests: every job in ci.yml sets timeout-minutes, `mass` 30 (covers: TEST-HYGIENE-AC01)
+- [x] 2.1 Write failing tests: the two HUMAN-ONLY speed tests keep no absolute limit under 10 s, read with ast (covers: TEST-HYGIENE-AC02)
+- [x] 3.1 Write failing tests: `validate --json` on this repo reports no `unknown_ac` from a test file (covers: TEST-HYGIENE-AC03)
+- [x] 4.1 Write failing tests: the Makefile `test` and `coverage` targets run both suites through scripts/strict_tests.py with `-X dev -W error::ResourceWarning`; the runner fails a scratch test that leaks one open file and passes a clean one (covers: TEST-HYGIENE-AC04)
 - [ ] 2.2 Test change (test-writer): 10 s floor and 20x check against the repeated short command in both speed tests (covers: TEST-HYGIENE-AC02; reuse: denied/bash (plugin/cli/tests/test_human_only.py:28))
 - [ ] 3.2 Test change (test-writer): fake IDs built from parts, docstrings name real AC IDs; same asserts (covers: TEST-HYGIENE-AC03; reuse: SAMPLE_AC (plugin/cli/tests/test_audit.py:45))
 - [ ] 1.2 Add timeout-minutes: 30 to `mass` (covers: TEST-HYGIENE-AC01; reuse: timeout-minutes (.github/workflows/ci.yml:17))

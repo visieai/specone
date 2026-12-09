@@ -25,7 +25,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fa5d398978d525c9cfdb8a000c3ccaa60b7f6db3",
+      "dirty": false,
+      "duration_s": 275.335,
+      "started_at": "2026-12-09T07:37:50Z",
+      "output_tail": "trictly (tests.test_test_hygiene.StrictTestRunTest.test_TEST_HYGIENE_AC04_make_test_runs_both_suites_strictly) (line='cd $(REVIEW) && PYTHONPATH=src $(PY) -m unittest discover -s tests -t . -q')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 393, in assert_target_is_strict\n    self.assertIn(\"strict_tests.py\", line, bypass)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'strict_tests.py' not found in 'cd $(REVIEW) && PYTHONPATH=src $(PY) -m unittest discover -s tests -t . -q' : `make test` bypasses the strict runner\n\n======================================================================\nFAIL: test_TEST_HYGIENE_AC04_runner_fails_a_test_dropping_an_open_file (tests.test_test_hygiene.StrictTestRunTest.test_TEST_HYGIENE_AC04_runner_fails_a_test_dropping_an_open_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 372, in test_TEST_HYGIENE_AC04_runner_fails_a_test_dropping_an_open_file\n    self.assert_leak_reported(SCRATCH_DROPPED_LEAK)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 403, in assert_leak_reported\n    code, out = self.run_scratch(source, \"-v\")\n                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 414, in run_scratch\n    self.assertTrue(STRICT_RUNNER.is_file(), \"scripts/strict_tests.py missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : scripts/strict_tests.py missing\n\n======================================================================\nFAIL: test_TEST_HYGIENE_AC04_runner_fails_a_test_leaking_a_file_in_a_cycle (tests.test_test_hygiene.StrictTestRunTest.test_TEST_HYGIENE_AC04_runner_fails_a_test_leaking_a_file_in_a_cycle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 368, in test_TEST_HYGIENE_AC04_runner_fails_a_test_leaking_a_file_in_a_cycle\n    self.assert_leak_reported(SCRATCH_CYCLE_LEAK)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 403, in assert_leak_reported\n    code, out = self.run_scratch(source, \"-v\")\n                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 414, in run_scratch\n    self.assertTrue(STRICT_RUNNER.is_file(), \"scripts/strict_tests.py missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : scripts/strict_tests.py missing\n\n======================================================================\nFAIL: test_TEST_HYGIENE_AC04_runner_passes_a_clean_test (tests.test_test_hygiene.StrictTestRunTest.test_TEST_HYGIENE_AC04_runner_passes_a_clean_test)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 376, in test_TEST_HYGIENE_AC04_runner_passes_a_clean_test\n    code, out = self.run_scratch(SCRATCH_CLEAN)\n                ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-th/plugin/cli/tests/test_test_hygiene.py\", line 414, in run_scratch\n    self.assertTrue(STRICT_RUNNER.is_file(), \"scripts/strict_tests.py missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : scripts/strict_tests.py missing\n\n----------------------------------------------------------------------\nRan 1652 tests in 275.037s\n\nFAILED (failures=12, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
