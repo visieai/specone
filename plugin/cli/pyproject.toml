@@ -56,6 +56,7 @@ mypy_path = "src"
 branch = true
 source = ["src/specone", "../../scripts"]
 omit = ["src/specone/__main__.py"]   # 3-line `python -m specone` entry point
+patch = ["subprocess"]   # child `specone` processes count too (GUARD-COVERAGE)
 
 [tool.coverage.report]
 fail_under = 90   # D0025
