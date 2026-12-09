@@ -2,7 +2,8 @@
 
 Registers a `validate` check (`knowledge_source_missing`, AC01) and a state
 guard (`knowledge_missing`, AC03), adds `specone knowledge record` (AC02), and
-parses `patterns.md` entries for `specone context` (AC04).
+parses pattern entries (`patterns.md` and the per-spec `patterns/<spec-id-lower>.md`
+files, PATTERNS-PER-SPEC) for `specone context` (AC04).
 """
 
 from __future__ import annotations
@@ -48,6 +49,7 @@ SCHEMA = "specone.knowledge/1"
 KNOWLEDGE_DIR = Path(".specone") / "knowledge"
 APPS_DIR = KNOWLEDGE_DIR / "apps"
 PATTERNS_FILE = "patterns.md"
+PATTERNS_DIR = "patterns"  # one file per finished spec (PATTERNS-PER-SPEC)
 MAX_BYTES = 1_000_000
 _SOURCE_RE = re.compile(r"<!--\s*source:\s*(.*?)\s*(?:,\s*updated:[^>]*?)?-->")
 _CITED_RE = re.compile(r"`([A-Za-z0-9_][A-Za-z0-9_./-]*):(\d+)`")
@@ -501,7 +503,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
 
 @dataclass(frozen=True)
 class Pattern:
-    """One `## ` entry of a `patterns.md` file.
+    """One `## ` entry of a pattern file (`patterns.md` or `patterns/<name>.md`).
 
     Attributes:
         title: The heading text.
@@ -566,24 +568,51 @@ def parse_patterns(text: str, rel: str) -> list[Pattern]:
     return entries
 
 
+def is_patterns_file(rel: str, folders: Iterable[str]) -> bool:
+    """Tells if a knowledge file holds pattern entries (PATTERNS-PER-SPEC-AC01).
+
+    Args:
+        rel: The file path, root-relative POSIX.
+        folders: The knowledge folders, root-relative POSIX (the app's
+            folder).
+
+    Returns:
+        True for a `patterns.md` file, or for a `.md` file directly inside
+        the `patterns/` folder of one of `folders`.
+    """
+    path = PurePosixPath(rel)
+    if path.name == PATTERNS_FILE:
+        return True
+    if path.suffix != ".md" or path.parent.name != PATTERNS_DIR:
+        return False
+    roots = {PurePosixPath(folder).as_posix() for folder in folders}
+    return path.parent.parent.as_posix() in roots
+
+
 def matching_patterns(
-    project: Project, files: Sequence[str], wanted: Sequence[Glob]
+    project: Project,
+    files: Sequence[str],
+    wanted: Sequence[Glob],
+    folders: Iterable[str],
 ) -> list[Pattern]:
     """Lists the pattern entries that apply to some files (AC04).
 
     Args:
         project: The project.
-        files: The knowledge file paths, root-relative; only `patterns.md`
-            files are read.
+        files: The knowledge file paths, root-relative; only pattern files
+            (`is_patterns_file`) are read.
         wanted: The globs of the work (task files, or the spec's code and tests).
+        folders: The knowledge folders whose `patterns/` files are read
+            (PATTERNS-PER-SPEC-AC01).
 
     Returns:
         The entries whose globs overlap one of `wanted`; every entry when
         `wanted` is empty.
     """
+    roots = list(folders)
     found: list[Pattern] = []
     for rel in files:
-        if PurePosixPath(rel).name != PATTERNS_FILE:
+        if not is_patterns_file(rel, roots):
             continue
         text = _read(project.root / rel)
         if text is None:

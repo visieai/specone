@@ -25,7 +25,7 @@ from typing import IO, Any, cast
 
 from specone import secrets
 from specone.approve import ac_hash
-from specone.branch import spec_branches
+from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
 from specone.secrets import read_text_bounded
@@ -128,6 +128,7 @@ OUTPUT_BUFFER_BYTES = 64 * 1024  # enough bytes for the 4,000-character tail
 OUTPUT_GRACE_S = 5  # wait for the output pipe after the command ends
 PHASES = ("red", "green", "verify")
 QUICK_STATES = ("draft", "spec_review", "approved", "planned")
+LANE_SWITCH_NOTE = "lane switch"  # the history note of `specone lane <ID> full`
 TASK_RE = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(?:(\d+(?:\.\d+)*)\s+)?(.*\S)\s*$")
 _HEADING_RE = re.compile(r"^##(?!#)\s+(.*?)\s*$")
 _SEPARATOR_RE = re.compile(r"^[\s|:-]+$")
@@ -299,7 +300,8 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
 
     A task commit has a Conventional Commits subject with the scope `(<ID>)`
     and a `Task: <n>` trailer (docs/spec-format.md). Without `since`, only
-    commits since the merge base with `main` or `master` count, so an earlier
+    commits since the branch's start (`branch_start`: the recorded
+    `branch_base`, else the merge base with `main` or `master`) count, so an earlier
     build of the same spec never marks a task of this one done. With `since`
     (TASK-REVIEW-SINCE), every commit reachable from HEAD whose own committer
     date is at or after it counts; a `since` that is not a past time
@@ -320,11 +322,8 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
         return set()
     if since is not None:  # the build's start bounds the commits, on any branch
         return _task_trailers(project, spec, ["HEAD"], _since_seconds(since))
-    base = None
-    for name in ("main", "master"):
-        base = git(project.root, "merge-base", "HEAD", f"refs/heads/{name}")
-        if base:
-            break
+    start = branch_start(project, str(spec.id), "HEAD")  # BRANCH-BASE-AC02, AC03
+    base = start[0] if start else None
     if base == head:
         return set()
     rev = f"{base}..HEAD" if base else "HEAD"
@@ -827,10 +826,46 @@ def _plan_guard(move: Move) -> list[Refusal]:
     return []
 
 
+# Validation errors that come from a spec's state, not its text (SPEC-REVIEW-GUARD).
+_STATE_ERRORS = frozenset({"approval_stale", "untested_ac"})
+
+
+def _review_ready_guard(move: Move) -> list[Refusal]:
+    """Refuses a move into spec_review while the spec has validation errors.
+
+    SPEC-REVIEW-GUARD-AC01: a template-only or broken draft never reaches spec
+    review. Not forceable, like the same refusal in `specone approve`.
+    The spec is judged as it will be in spec_review: errors that come from its
+    current state never refuse, so reopening works from any state
+    (`approval_stale`, which this move clears, and `untested_ac`, which only
+    later states require).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        One `validation_errors` refusal per error, or nothing.
+    """
+    if move.to != "spec_review":
+        return []
+    issues, _count = validate(move.project, [cast(str, move.spec.id)])
+    return [
+        Refusal("validation_errors", f"{issue.code}: {issue.message}", False)
+        for issue in issues
+        if issue.severity == "error"
+        and issue.code not in _STATE_ERRORS
+        and (issue.file == move.spec.rel_path or issue.spec_id == move.spec.id)
+    ]
+
+
 def implementing_start(state: StateData) -> int:
     """Returns the history index right after the spec last entered implementing.
 
-    A return from `blocked` does not count as entering it again.
+    A return from `blocked` does not count as entering it again, and neither
+    does the return after a lane switch (`specone lane <ID> full`: a move from
+    implementing or verifying to approved with the note `lane switch`, which
+    `state set` cannot make): the round that began before the switch goes on,
+    so its red and green runs still count (LANE-KEEPS-PROOF-AC01).
 
     Args:
         state: The spec's state data.
@@ -839,13 +874,20 @@ def implementing_start(state: StateData) -> int:
         The index; runs with `move_index` at or above it belong to this round.
     """
     start = 0
+    switched = False
     for index, item in enumerate(state.get("history", [])):
+        if not isinstance(item, dict):
+            continue
         if (
-            isinstance(item, dict)
-            and item.get("to") == "implementing"
-            and item.get("from") != "blocked"
+            item.get("from") in ("implementing", "verifying")
+            and item.get("to") == "approved"
+            and item.get("note") == LANE_SWITCH_NOTE
         ):
-            start = index + 1
+            switched = True  # only `specone lane` makes this move; `state set` refuses it
+        elif item.get("to") == "implementing" and item.get("from") != "blocked":
+            if not switched:
+                start = index + 1
+            switched = False
     return start
 
 
@@ -992,6 +1034,7 @@ def _done_guard(move: Move) -> list[Refusal]:
 
 
 register_guard(_plan_guard)
+register_guard(_review_ready_guard)
 register_guard(_red_green_guard)
 register_guard(_done_guard)
 
@@ -1292,7 +1335,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
             spec,
             "approved",
             by=args.by,
-            note="lane switch",
+            note=LANE_SWITCH_NOTE,
             via="lane",
             check_guards=False,
             mutate=lambda s: s.update(lane="full"),
@@ -1352,7 +1395,7 @@ def _set_lane(state: dict[str, Any], lane: str, by: str) -> None:
 
 
 def branch_files(project: Project, spec: Spec) -> list[str] | None:
-    """Lists the files changed on the branch since its merge base with main (AC08).
+    """Lists the files changed on the branch since its start (AC08, BRANCH-BASE-AC02).
 
     Committed, staged, unstaged and untracked changes count; `.specone/**` and
     the spec's own folder do not.
@@ -1362,7 +1405,7 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
         spec: The spec.
 
     Returns:
-        The root-relative paths, or None outside git or with no merge base.
+        The root-relative paths, or None outside git or with no start.
     """
     from specone.context import changed_files  # context imports this module
 
@@ -1378,14 +1421,10 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
             ),
             None,
         )
-    tip = other or "HEAD"
-    base = None
-    for name in ("main", "master"):
-        base = git(project.root, "merge-base", tip, f"refs/heads/{name}")
-        if base:
-            break
-    if not base:
+    start = branch_start(project, str(spec.id), other or "HEAD")  # BRANCH-BASE-AC02, AC03
+    if start is None:
         return None
+    base = start[0]
     if other is None:
         return outside_spec_folder(spec, changed_files(project, base))
     out = secrets.git(project.root, "diff", "--name-only", "-z", "--relative", base, other)
@@ -1555,9 +1594,10 @@ def _execute(command: str, cwd: Path, timeout: int) -> tuple[int | None, bool, s
     tail = bytearray()
 
     def pump() -> None:
-        for chunk in iter(lambda: stdout.read1(1 << 16), b""):  # type: ignore[attr-defined]
-            tail.extend(chunk)
-            del tail[:-OUTPUT_BUFFER_BYTES]
+        with stdout:  # closed once the output ends, even after the grace (TEST-HYGIENE-AC04)
+            for chunk in iter(lambda: stdout.read1(1 << 16), b""):  # type: ignore[attr-defined]
+                tail.extend(chunk)
+                del tail[:-OUTPUT_BUFFER_BYTES]
 
     reader = threading.Thread(target=pump, daemon=True)
     reader.start()

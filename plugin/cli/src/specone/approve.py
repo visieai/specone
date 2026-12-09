@@ -28,6 +28,7 @@ from specone.state import (
     Refusal,
     StateData,
     apply_move,
+    approve_hint,
     find_spec,
     load_state,
     now_iso,
@@ -327,7 +328,7 @@ def reapprove_hint(spec_id: str | None, state: StateData | None = None) -> str:
     Returns:
         The hint, starting with a lowercase verb.
     """
-    approve = f"`specone approve {spec_id} --by <name>`"
+    approve = approve_hint(cast(str, spec_id))
     to_review = f"`specone state set {spec_id} spec_review --by <name>`"
     current = state["state"] if state is not None else None
     if current == "done":
@@ -367,11 +368,8 @@ def _use_approve_guard(move: Move) -> list[Refusal]:
         return []
     if move.frm == "blocked" and isinstance(move.state.get("approval"), dict):
         return []
-    return [
-        Refusal(
-            "use_approve", f"use `specone approve {move.spec.id} --by <name>` to approve", False
-        )
-    ]
+    message = f"use {approve_hint(cast(str, move.spec.id), ' to approve')}"
+    return [Refusal("use_approve", message, False)]
 
 
 def _stale_allows(move: Move) -> bool:
@@ -545,14 +543,16 @@ register_check(_approval_check)
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone approve <id> --by NAME [--note TEXT]`.
+    """Registers `specone approve <id> [--by NAME] [--note TEXT]`.
 
     Args:
         subparsers: The top-level subparsers object.
     """
     parser = add_command(subparsers, "approve", "approve a spec's acceptance criteria")
     parser.add_argument("id", metavar="ID", help="spec ID or folder name")
-    parser.add_argument("--by", help='who approves (example: --by "Your Name")')
+    parser.add_argument(
+        "--by", help='who approves (default: git user.name; example: --by "Your Name")'
+    )
     parser.add_argument(
         "--note", default="", help="history note (default: approved; `-` reads stdin)"
     )
@@ -624,7 +624,9 @@ def _result(spec_id: str, refusals: list[Refusal], state: StateData) -> Result:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone approve` (CLI-APPROVE-AC01).
+    """Runs `specone approve` (CLI-APPROVE-AC01, APPROVE-BY-DEFAULT-AC01).
+
+    The approver is `--by` when it is not blank, else the git `user.name`.
 
     Args:
         args: The parsed arguments.
@@ -634,9 +636,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.approve/1` result.
 
     Raises:
-        UsageError: When `--by` is empty.
+        UsageError: When `--by` is blank and there is no usable git name.
     """
-    by = (args.by or "").strip()
+    identity = git_identity(project)
+    by = (args.by or "").strip() or (identity["name"] or "").strip()
     if not by:
         raise UsageError(
             f'--by needs a name; for example: specone approve {args.id} --by "Your Name"'
@@ -654,7 +657,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "ac_hashes": ac_hashes(spec),
         "test_hash": test_hash(spec),
         "test_field_hashes": test_field_hashes(spec),
-        "git": git_identity(project),
+        "git": identity,
     }
 
     def set_approval(data: StateData) -> None:

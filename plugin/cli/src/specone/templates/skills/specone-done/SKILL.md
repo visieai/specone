@@ -88,7 +88,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Then run `specone map --fill <ID> --json`. It adds each file the spec's
    branch changed to the front matter `code:` or `tests:` (CLI-MAP-AC05);
    never edit those two lists by hand. Show its `fill.added` list (or "no
-   new files"). If it exits 1 (outside git, or no merge base with the main
+   new files"). An approved spec's `tests:` is never changed (the approval
+   covers it): show each path in `fill.tests_left_out` and say it can be
+   added only with a new approval. If it exits 1 (outside git, or no merge base with the main
    branch), say its message and go on.
 2. **Change note.** Write `changes/<YYYY-MM-DD>-<slug>.md` next to
    `spec.md` (slug = the spec folder name) from the change-note template
@@ -134,10 +136,13 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    file paths (`knowledge[].path` from `specone context <ID> --json`). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
-   - Write each `app` item into `.specone/knowledge/apps/<app>/` (a
-     `patterns.md` item into the app's `patterns.md`; in `apps` mode a
-     module file may be the target), each entry with its line
-     `<!-- source: <source>, updated: <today> -->`.
+   - Write each `app` item into `.specone/knowledge/apps/<app>/` (in `apps`
+     mode a module file may be the target), each entry with its line
+     `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
+     goes into `patterns/<spec-id-lower>.md` in that folder (make the
+     folder and file when needed, same `## ` entry format); never edit
+     the app's `patterns.md`, so two specs built at the same time never
+     change the same file.
    - Show `common` items as a proposal only, for the project owner to copy
      by hand, under the line "Common knowledge proposal (not written):".
      Write nothing in `.specone/knowledge/common`.

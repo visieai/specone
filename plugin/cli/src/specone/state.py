@@ -192,6 +192,20 @@ def now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def approve_hint(spec_id: str, purpose: str = "") -> str:
+    """Names the approve command for a spec (APPROVE-BY-DEFAULT-AC01).
+
+    Args:
+        spec_id: The spec ID.
+        purpose: Text put between the command and the `--by` note, such as
+            " to approve".
+
+    Returns:
+        The command, with the `--by` flag for approving under another name.
+    """
+    return f'`specone approve {spec_id}`{purpose} (`--by "<name>"` for another name)'
+
+
 def find_spec(
     project: Project,
     arg: str,
@@ -882,9 +896,8 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
         raise UsageError("leaving blocked needs --note with the answer to the question")
     if target == "approved" and state["state"] != "blocked":
         # CLI-APPROVE-AC01: the hint holds even where the table forbids the move.
-        hint = Refusal(
-            "use_approve", f"use `specone approve {spec.id} --by <name>` to approve", False
-        )
+        message = f"use {approve_hint(cast(str, spec.id), ' to approve')}"
+        hint = Refusal("use_approve", message, False)
         refused = MoveResult(
             False, state["state"], target, False, False, [hint], allowed_moves(state), state
         )
