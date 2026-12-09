@@ -55,7 +55,7 @@ None.
 - [x] 2.3 validate: ReadCache on CheckContext, state lookup per ID (covers: FAST-STATUS-AC01; reuse: load_state (plugin/cli/src/specone/state.py:403))
 - [x] 2.4 trace: context_scan; _trace_check and _from_state_reached use the cache (covers: FAST-STATUS-AC01; reuse: scan_tests (plugin/cli/src/specone/trace.py:551))
 - [x] 2.5 approve._approval_check and knowledge._plan_check use the cache (covers: FAST-STATUS-AC01; reuse: CheckContext (plugin/cli/src/specone/validate.py:92))
-- [ ] 2.6 status.spec_status passes spec= (covers: FAST-STATUS-AC01; reuse: load_state (plugin/cli/src/specone/state.py:403))
+- [x] 2.6 status.spec_status passes spec= (covers: FAST-STATUS-AC01; reuse: load_state (plugin/cli/src/specone/state.py:403))
 - [ ] 2.7 context: design.md read once in build_context (covers: FAST-STATUS-AC01, FAST-STATUS-AC02; reuse: file_tokens (plugin/cli/src/specone/context.py:120))
 
 ### Phase 3: wrap-up
