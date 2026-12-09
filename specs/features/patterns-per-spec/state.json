@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PATTERNS-PER-SPEC",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -254,6 +254,24 @@
       "at": "2026-12-09T09:02:58Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-09T09:03:12Z",
+      "by": "specone",
+      "note": "plan unchanged after AC01 clause",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-09T09:03:12Z",
+      "by": "specone",
+      "note": "AC01 clause added after owner re-approval",
       "rework": false,
       "forced": false
     }
