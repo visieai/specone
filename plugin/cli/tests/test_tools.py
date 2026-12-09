@@ -11,14 +11,17 @@ specone repository itself is never touched.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import importlib
 import importlib.util
 import io
 import json
 import os
 import shutil
+import stat
 import sys
 import tempfile
+import threading
 import unittest
 from collections.abc import Iterator, Mapping
 from pathlib import Path
@@ -1032,3 +1035,532 @@ class ReviewFixesAC02Test(ToolsTestCase):
             )
             with self.assertRaises(tools.SpeconeError):
                 tools.render_portable(skill)
+
+
+# SKILL-UPGRADE: three releases of two made-up skills. `alpha` changed in both
+# files between V1 and V2; the current skill (CURRENT) is a third version.
+ALPHA_V1 = {"SKILL.md": b"---\nname: specone-alpha\n---\nalpha one\n", "references/r.md": b"r1\n"}
+ALPHA_V2 = {"SKILL.md": b"---\nname: specone-alpha\n---\nalpha two\n", "references/r.md": b"r2\n"}
+ALPHA_NOW = {"SKILL.md": b"---\nname: specone-alpha\n---\nalpha now\n", "references/r.md": b"r3\n"}
+BETA_V1 = {"SKILL.md": b"---\nname: specone-beta\n---\nbeta one\n"}
+BETA_NOW = {"SKILL.md": b"---\nname: specone-beta\n---\nbeta now\n"}
+ALPHA = f"{AGENTS_DIR}/specone-alpha"
+BETA = f"{AGENTS_DIR}/specone-beta"
+
+
+def write_bytes(folder: Path, files: Mapping[str, bytes]) -> Path:
+    """Writes files with exact bytes below a folder (no newline translation).
+
+    Args:
+        folder: The folder; created when missing.
+        files: POSIX paths relative to `folder` mapped to their bytes.
+
+    Returns:
+        `folder`.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    for rel, data in files.items():
+        path = folder / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    return folder
+
+
+def release_map(files: Mapping[str, bytes]) -> dict[str, str]:
+    """Hashes one release of a skill the way the release hash list does.
+
+    Args:
+        files: Relative POSIX path to bytes.
+
+    Returns:
+        Relative path to the SHA-256 hex digest of its exact bytes.
+    """
+    return {rel: hashlib.sha256(data).hexdigest() for rel, data in files.items()}
+
+
+RELEASES = {
+    "specone-alpha": [release_map(ALPHA_V1), release_map(ALPHA_V2)],
+    "specone-beta": [release_map(BETA_V1)],
+}
+
+
+def try_symlink(link: Path, target: Path) -> bool:
+    """Makes a symlink, or tells that this platform or account cannot.
+
+    Args:
+        link: The link to create.
+        target: What it points to.
+
+    Returns:
+        True when the link was made.
+    """
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError):
+        return False
+    return True
+
+
+class SkillUpgradeTestCase(ToolsTestCase):
+    """SKILL-UPGRADE: init against a temporary skills folder and release list."""
+
+    def setUp(self) -> None:
+        """Builds a project and a temporary specone skills folder outside it.
+
+        `specone.tools.portable_skills_dir` is patched to return the temporary
+        folder, so the tests never depend on the real generated list.
+        """
+        self._tmp = tempfile.TemporaryDirectory()
+        tmp = Path(self._tmp.name).resolve()
+        self.addCleanup(self._tmp.cleanup)
+        self.skills = tmp / "specone" / "templates" / "skills"
+        write_bytes(self.skills / "specone-alpha", ALPHA_NOW)
+        write_bytes(self.skills / "specone-beta", BETA_NOW)
+        self.releases = self.skills.parent / "skill-releases.json"
+        self.write_releases(RELEASES)
+        self.root = write_files(tmp / "proj", {"app.py": "print(1)\n"})
+        patcher = mock.patch("specone.tools.portable_skills_dir", return_value=self.skills)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def write_releases(self, data: object) -> None:
+        """Writes the release hash list next to the skills folder."""
+        self.releases.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n", "utf-8")
+
+    def place(self, rel: str, files: Mapping[str, bytes]) -> Path:
+        """Places a skill copy at a root-relative path, replacing what is there."""
+        target = self.root / rel
+        if target.exists():
+            shutil.rmtree(target)
+        return write_bytes(target, files)
+
+    def methods(self, payload: Mapping[str, Any]) -> dict[str, str]:
+        """Maps each path in the payload to its method."""
+        return {i["path"]: i["method"] for i in payload["tools"]}
+
+    def conflicts(self, payload: Mapping[str, Any]) -> list[str]:
+        """Lists the paths the `skills_conflict` warning names."""
+        found = [w for w in payload["warnings"] if w["code"] == "skills_conflict"]
+        return found[0]["files"] if found else []
+
+    def hidden_entries(self) -> list[str]:
+        """Lists hidden entries left in the project's `.agents/skills` folder."""
+        return sorted(p.name for p in (self.root / AGENTS_DIR).iterdir() if p.name.startswith("."))
+
+    def assert_conflict_untouched(self, *extra: str) -> None:
+        """Runs `init --tools codex` and asserts alpha is a conflict left as it is."""
+        before = snapshot(self.root / ALPHA)
+        payload = self.init_ok(self.root, "--tools", "codex", *extra)
+        self.assertEqual(self.methods(payload)[ALPHA], "conflict")
+        self.assertIn(ALPHA, self.conflicts(payload))
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+
+
+class SkillUpgradeAC01Test(SkillUpgradeTestCase):
+    """SKILL-UPGRADE-AC01: untouched old copies are updated."""
+
+    def test_SKILL_UPGRADE_AC01_old_release_copy_is_updated(self) -> None:
+        # SKILL-UPGRADE-AC01: a copy equal to an earlier release (not the current one)
+        # gets method `update`, then equals the current skill, is not in
+        # skills_conflict, exit 0, the payload matches init-1; a current copy stays
+        # `unchanged` and is not rewritten.
+        self.place(ALPHA, ALPHA_V1)
+        self.place(BETA, BETA_NOW)
+        beta_before = snapshot(self.root / BETA)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        methods = self.methods(payload)
+        self.assertEqual(methods[ALPHA], "update")
+        self.assertEqual(methods[BETA], "unchanged")
+        self.assertNotIn(ALPHA, self.conflicts(payload))
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+        self.assertEqual(snapshot(self.root / BETA), beta_before)
+        self.assertEqual(self.hidden_entries(), [])
+        again = self.init_ok(self.root, "--tools", "codex")
+        self.assertEqual(set(self.methods(again).values()), {"unchanged"})
+
+    def test_SKILL_UPGRADE_AC01_second_older_release_and_text_report(self) -> None:
+        # SKILL-UPGRADE-AC01: a copy of any earlier release (here the later one) is
+        # updated, and the text report says "updated".
+        self.place(ALPHA, ALPHA_V2)
+        self.place(BETA, BETA_V1)
+        text = self.init_text(self.root, "--tools", "codex")
+        self.assertIn(f"updated {ALPHA} (codex)", text)
+        self.assertIn(f"updated {BETA} (codex)", text)
+        self.assertNotIn("conflict", text)
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+        self.assertEqual(folder_files(self.root / BETA), BETA_NOW)
+
+    def test_SKILL_UPGRADE_AC01_plain_init_rechecks_and_updates(self) -> None:
+        # SKILL-UPGRADE-AC01: a plain `specone init` re-checks the recorded tools and
+        # updates an untouched old copy too.
+        self.init_ok(self.root, "--tools", "codex")
+        self.place(ALPHA, ALPHA_V1)
+        code, payload, err = self.init(self.root)
+        self.assertEqual(code, 0, (payload, err))
+        self.assertEqual(check(payload, load_schema("init-1")), [])
+        self.assertEqual(self.methods(payload)[ALPHA], "update")
+        self.assertNotIn(ALPHA, self.conflicts(payload))
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+
+    def test_SKILL_UPGRADE_AC01_dry_run_says_would_update_and_writes_nothing(self) -> None:
+        # SKILL-UPGRADE-AC01: with --dry-run the item is `update`, the text says
+        # "would update", and nothing is written.
+        self.place(ALPHA, ALPHA_V1)
+        self.place(BETA, BETA_NOW)
+        before = snapshot(self.root)
+        payload = self.init_ok(self.root, "--tools", "codex", "--dry-run")
+        self.assertEqual(self.methods(payload)[ALPHA], "update")
+        self.assertNotIn(ALPHA, self.conflicts(payload))
+        self.assertEqual(snapshot(self.root), before)
+        text = self.init_text(self.root, "--tools", "codex", "--dry-run")
+        self.assertIn(f"would update {ALPHA} (codex)", text)
+        self.assertEqual(snapshot(self.root), before)
+
+    def test_SKILL_UPGRADE_AC01_shared_path_updated_once(self) -> None:
+        # SKILL-UPGRADE-AC01 (Constraints): codex and cursor share .agents/skills; the
+        # path is planned and updated once, and each tool gets an `update` item.
+        self.place(ALPHA, ALPHA_V1)
+        self.place(BETA, BETA_NOW)
+        real_copytree = shutil.copytree
+        sources: list[str] = []
+
+        def counting(src: Any, dst: Any, *args: Any, **kwargs: Any) -> Any:
+            sources.append(Path(src).name)
+            return real_copytree(src, dst, *args, **kwargs)
+
+        with mock.patch("specone.tools.shutil.copytree", side_effect=counting):
+            payload = self.init_ok(self.root, "--tools", "codex,cursor")
+        alpha = [i for i in payload["tools"] if i["path"] == ALPHA]
+        self.assertEqual(
+            [(i["tool"], i["method"]) for i in alpha], [("codex", "update"), ("cursor", "update")]
+        )
+        self.assertLessEqual(sources.count("specone-alpha"), 1)
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+        self.assertEqual(self.hidden_entries(), [])
+
+    def test_SKILL_UPGRADE_AC01_copy_failure_keeps_old_copy(self) -> None:
+        # SKILL-UPGRADE-AC01 (Constraints): when copying the new skill fails, the old
+        # copy stays as it was, no hidden folder is left and init exits 1.
+        self.place(ALPHA, ALPHA_V1)
+        self.place(BETA, BETA_NOW)
+        before = snapshot(self.root / ALPHA)
+
+        def failing(*_args: Any, **_kwargs: Any) -> Any:
+            raise OSError("disk full")
+
+        with mock.patch("specone.tools.shutil.copytree", side_effect=failing):
+            code, out, err = run_cli(["--root", str(self.root), "init", "--tools", "codex"])
+        self.assertEqual(code, 1, out + err)
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+        self.assertEqual(self.hidden_entries(), [])
+
+    def test_SKILL_UPGRADE_AC01_swap_failure_keeps_old_copy(self) -> None:
+        # SKILL-UPGRADE-AC01 (Constraints): when moving the new folder into place
+        # fails, the old copy is put back, no hidden folder is left, init exits 1.
+        self.place(ALPHA, ALPHA_V1)
+        self.place(BETA, BETA_NOW)
+        target = str(self.root / ALPHA)
+        real_rename, real_replace = os.rename, os.replace
+        failed: list[str] = []
+
+        def guard(real: Any) -> Any:
+            # The first move into the target (the new folder) fails; the move
+            # that puts the old copy back is allowed.
+            def move(src: Any, dst: Any, *args: Any, **kwargs: Any) -> Any:
+                if os.fspath(dst) == target and not failed:
+                    failed.append(os.fspath(src))
+                    raise OSError("rename failed")
+                return real(src, dst, *args, **kwargs)
+
+            return move
+
+        with (
+            mock.patch("os.rename", side_effect=guard(real_rename)),
+            mock.patch("os.replace", side_effect=guard(real_replace)),
+        ):
+            code, out, err = run_cli(["--root", str(self.root), "init", "--tools", "codex"])
+        self.assertEqual(code, 1, out + err)
+        self.assertTrue(failed, "the new folder was never moved into place")
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_V1)
+        self.assertEqual(self.hidden_entries(), [])
+
+    def test_SKILL_UPGRADE_AC01_old_copy_left_over_fails_and_names_folder(self) -> None:
+        # SKILL-UPGRADE-AC01 (Constraints): when the old copy cannot be removed after
+        # the swap, the new skill stays in place but init exits 1 and names the
+        # hidden folder left behind, so it is never silently left there.
+        self.place(ALPHA, ALPHA_V1)
+        self.place(BETA, BETA_NOW)
+        agents = self.root / AGENTS_DIR
+        real_rmtree = shutil.rmtree
+
+        def failing(path: Any, *args: Any, **kwargs: Any) -> Any:
+            # Removing a hidden folder in .agents/skills fails like a locked file:
+            # ignore_errors=True leaves it in place silently, otherwise it raises.
+            where = Path(path)
+            if where.parent == agents and where.name.startswith("."):
+                if kwargs.get("ignore_errors") or (args and args[0]):
+                    return None
+                raise OSError("cannot remove")
+            return real_rmtree(path, *args, **kwargs)
+
+        with mock.patch("specone.tools.shutil.rmtree", side_effect=failing):
+            code, out, err = run_cli(["--root", str(self.root), "init", "--tools", "codex"])
+        self.assertEqual(code, 1, out + err)
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+        left = self.hidden_entries()
+        self.assertTrue(left, "the hidden folder holding the old copy was not left in place")
+        for name in left:
+            self.assertIn(name, out + err)
+
+
+class SkillUpgradeAC02Test(SkillUpgradeTestCase):
+    """SKILL-UPGRADE-AC02: edited copies are still left alone."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.place(BETA, BETA_V1)  # an untouched old copy next to each edited one
+
+    def assert_beta_updated_alpha_conflict(self, *extra: str) -> None:
+        """Asserts alpha is a conflict left as it is while beta is updated."""
+        before = snapshot(self.root / ALPHA)
+        payload = self.init_ok(self.root, "--tools", "codex", *extra)
+        methods = self.methods(payload)
+        self.assertEqual(methods[BETA], "update")
+        self.assertEqual(methods[ALPHA], "conflict")
+        self.assertEqual(self.conflicts(payload), [ALPHA])
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+
+    def test_SKILL_UPGRADE_AC02_changed_added_removed_and_mixed_are_conflicts(self) -> None:
+        # SKILL-UPGRADE-AC02: a changed file, an added file, a removed file and files
+        # mixed from two releases are `conflict`, named in skills_conflict, unchanged.
+        cases = {
+            "changed": {**ALPHA_V1, "SKILL.md": ALPHA_V1["SKILL.md"] + b"team edit\n"},
+            "added": {**ALPHA_V1, "notes.md": b"ours\n"},
+            "removed": {"SKILL.md": ALPHA_V1["SKILL.md"]},
+            "mixed": {
+                "SKILL.md": ALPHA_V1["SKILL.md"],
+                "references/r.md": ALPHA_V2["references/r.md"],
+            },
+        }
+        for name, files in cases.items():
+            with self.subTest(case=name):
+                self.place(ALPHA, files)
+                self.place(BETA, BETA_V1)
+                self.assert_beta_updated_alpha_conflict()
+
+    def test_SKILL_UPGRADE_AC02_crlf_only_change_is_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): exact bytes, no newline normalisation; a
+        # copy that differs from a release only in CRLF line ends is a conflict.
+        crlf = {rel: data.replace(b"\n", b"\r\n") for rel, data in ALPHA_V1.items()}
+        self.place(ALPHA, crlf)
+        self.assert_beta_updated_alpha_conflict()
+
+    def test_SKILL_UPGRADE_AC02_symlink_in_copy_is_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): a copy holding a link, even to a file with
+        # the release's exact bytes, is a conflict and the link is kept.
+        self.place(ALPHA, ALPHA_V1)
+        outside = write_bytes(self.root.parent / "elsewhere", {"r.md": ALPHA_V1["references/r.md"]})
+        ref = self.root / ALPHA / "references" / "r.md"
+        ref.unlink()
+        if not try_symlink(ref, outside / "r.md"):
+            self.skipTest("symlinks not supported here")
+        self.assert_beta_updated_alpha_conflict()
+        self.assertTrue(ref.is_symlink())
+
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC02_fifo_in_copy_is_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): a copy holding a non-regular file (a FIFO)
+        # next to the release's files is a conflict and is never read.
+        # Opening a FIFO for reading blocks, so the plan runs in a thread with a
+        # timeout: a hang fails as an assertion instead of stalling the run.
+        if not hasattr(os, "mkfifo"):
+            self.skipTest("no FIFOs here")
+        tools = tools_module()
+        self.place(ALPHA, ALPHA_V1)
+        pipe = self.root / ALPHA / "pipe"
+        os.mkfifo(pipe)
+        result: list[Any] = []
+
+        def plan() -> None:
+            result.append(tools.plan_tools(self.root, ["codex"], self.skills))
+
+        worker = threading.Thread(target=plan, daemon=True)
+        worker.start()
+        worker.join(timeout=5)
+        if worker.is_alive():
+            # Unblock the reader stuck on the FIFO, so the thread can end.
+            with contextlib.suppress(OSError):
+                fd = os.open(pipe, os.O_WRONLY | os.O_NONBLOCK)
+                os.close(fd)
+            worker.join(timeout=5)
+            self.fail("planning a copy that holds a FIFO blocked on reading it")
+        methods = {i.path: i.method for i in result[0]}
+        self.assertEqual(methods[ALPHA], "conflict")
+        self.assertEqual(methods[BETA], "update")
+        self.assertTrue(stat.S_ISFIFO(os.lstat(pipe).st_mode))
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_V1)
+
+    def lock_folder(self, folder: Path) -> None:
+        """Makes a folder unlistable (mode 0) and restores it in cleanup.
+
+        Skips when the folder can still be listed (root ignores modes).
+        """
+        folder.chmod(0)
+
+        def restore() -> None:
+            # An update may have moved the folder; the temporary folder cleanup
+            # then handles it.
+            with contextlib.suppress(FileNotFoundError):
+                folder.chmod(stat.S_IRWXU)
+
+        self.addCleanup(restore)
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("root can list any folder")
+        try:
+            os.listdir(folder)
+        except OSError:
+            return
+        self.skipTest("folder modes do not stop listing here")
+
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC02_unlistable_subfolder_is_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): a copy equal to an older release plus an
+        # added subfolder that cannot be listed cannot be proven untouched: it is a
+        # `conflict`, named in skills_conflict, and no file changes.
+        self.place(ALPHA, ALPHA_V1)
+        locked = self.root / ALPHA / "locked"
+        write_bytes(locked, {"ours.md": b"ours\n"})
+        before = snapshot(self.root / ALPHA)
+        self.lock_folder(locked)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        methods = self.methods(payload)
+        self.assertEqual(methods[ALPHA], "conflict")
+        self.assertEqual(methods[BETA], "update")
+        self.assertEqual(self.conflicts(payload), [ALPHA])
+        locked.chmod(stat.S_IRWXU)
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC02_release_hashes_none_for_unlistable_subfolder(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): hashing a folder that holds a subfolder
+        # which cannot be listed gives no map (None), never a partial one.
+        tools = tools_module()
+        self.place(ALPHA, ALPHA_V1)
+        locked = self.root / ALPHA / "locked"
+        write_bytes(locked, {"ours.md": b"ours\n"})
+        self.lock_folder(locked)
+        self.assertIsNone(tools._release_hashes(self.root / ALPHA))
+
+    def test_SKILL_UPGRADE_AC02_bad_release_list_means_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): a missing, unreadable, invalid or
+        # wrong-shape list means no copy counts as untouched: old copies stay
+        # conflicts and init exits 0.
+        bad: dict[str, str | None] = {
+            "missing": None,
+            "invalid json": "{not json",
+            "not utf-8": "",  # written as raw bytes below
+            "a list": "[]",
+            "skill not a list": json.dumps({"specone-alpha": release_map(ALPHA_V1)}),
+            "map not a map": json.dumps({"specone-alpha": [["SKILL.md"]]}),
+            "hash not a string": json.dumps({"specone-alpha": [{"SKILL.md": 5}]}),
+        }
+        for name, text in bad.items():
+            with self.subTest(case=name):
+                if text is None:
+                    self.releases.unlink(missing_ok=True)
+                elif name == "not utf-8":
+                    self.releases.write_bytes(b"\xff\xfe{")
+                else:
+                    self.releases.write_text(text, "utf-8")
+                self.place(ALPHA, ALPHA_V1)
+                self.assert_conflict_untouched()
+
+    def test_SKILL_UPGRADE_AC02_skill_with_no_entry_is_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): a skill with no entry in the list has no
+        # untouched copy; another skill's entry still updates its copy.
+        self.write_releases({"specone-beta": [release_map(BETA_V1)]})
+        self.place(ALPHA, ALPHA_V1)
+        self.assert_beta_updated_alpha_conflict()
+
+    def test_SKILL_UPGRADE_AC02_old_release_plus_cache_file_is_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): a copy equal to an older release plus an
+        # added cache file (`.DS_Store`, or `__pycache__/x.pyc`) is not provably
+        # untouched: it is a `conflict`, named in skills_conflict, and the added file
+        # is still there (end-review F7/F11).
+        cases = {
+            ".DS_Store": {**ALPHA_V1, ".DS_Store": b"finder\n"},
+            "__pycache__/x.pyc": {**ALPHA_V1, "__pycache__/x.pyc": b"\x00pyc\n"},
+        }
+        for added, files in cases.items():
+            with self.subTest(added=added):
+                self.place(ALPHA, files)
+                self.place(BETA, BETA_V1)
+                self.assert_beta_updated_alpha_conflict()
+                self.assertEqual((self.root / ALPHA / added).read_bytes(), files[added])
+
+    def test_SKILL_UPGRADE_AC02_current_copy_plus_ds_store_stays_unchanged(self) -> None:
+        # SKILL-UPGRADE-AC02 guard: the `unchanged` rule is not changed; a copy equal
+        # to the CURRENT skill plus a `.DS_Store` stays `unchanged` and is not touched.
+        self.place(ALPHA, {**ALPHA_NOW, ".DS_Store": b"finder\n"})
+        before = snapshot(self.root / ALPHA)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        self.assertEqual(self.methods(payload)[ALPHA], "unchanged")
+        self.assertNotIn(ALPHA, self.conflicts(payload))
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC02_current_copy_plus_unlistable_subfolder_stays_unchanged(
+        self,
+    ) -> None:
+        # SKILL-UPGRADE-AC02 guard / INSTALL-ANY-TOOL-AC03: the `unchanged` rule is not
+        # changed; a copy equal to the CURRENT skill plus an added subfolder that
+        # cannot be listed stays `unchanged` (as before), is not a conflict, and no
+        # file changes.
+        self.place(ALPHA, ALPHA_NOW)
+        locked = self.root / ALPHA / "locked"
+        write_bytes(locked, {"ours.md": b"ours\n"})
+        before = snapshot(self.root / ALPHA)
+        self.lock_folder(locked)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        self.assertEqual(self.methods(payload)[ALPHA], "unchanged")
+        self.assertNotIn(ALPHA, self.conflicts(payload))
+        locked.chmod(stat.S_IRWXU)
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+
+    def test_SKILL_UPGRADE_AC02_copy_edited_after_planning_is_not_replaced(self) -> None:
+        # SKILL-UPGRADE-AC01 failure path / SKILL-UPGRADE-AC02: when the copy is edited
+        # between planning and applying, apply_tools re-checks it before the swap,
+        # does not replace it, raises SpeconeError naming the path (init exit 1) and
+        # leaves no hidden staging folder (end-review F10).
+        tools = tools_module()
+        self.place(ALPHA, ALPHA_V1)
+        items = tools.plan_tools(self.root, ["codex"], self.skills)
+        self.assertEqual({i.path: i.method for i in items}[ALPHA], "update")
+        edited = self.root / ALPHA / "SKILL.md"
+        edited.write_bytes(ALPHA_V1["SKILL.md"] + b"team edit\n")
+        before = snapshot(self.root / ALPHA)
+        with self.assertRaises(tools.SpeconeError) as ctx:
+            tools.apply_tools(self.root, items)
+        self.assertIn(ALPHA, str(ctx.exception))
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+        self.assertEqual(edited.read_bytes(), ALPHA_V1["SKILL.md"] + b"team edit\n")
+        self.assertEqual(self.hidden_entries(), [])
+
+    def test_SKILL_UPGRADE_AC01_copy_changed_to_other_release_after_planning_is_not_replaced(
+        self,
+    ) -> None:
+        # SKILL-UPGRADE-AC01 Constraint: just before replacing a copy init checks it
+        # again; a copy that changed since planning, even to another release's
+        # files, is left alone and init exits 1 (SpeconeError naming the path).
+        tools = tools_module()
+        self.place(ALPHA, ALPHA_V1)
+        items = tools.plan_tools(self.root, ["codex"], self.skills)
+        self.assertEqual({i.path: i.method for i in items}[ALPHA], "update")
+        self.place(ALPHA, ALPHA_V2)
+        before = snapshot(self.root / ALPHA)
+        with self.assertRaises(tools.SpeconeError) as ctx:
+            tools.apply_tools(self.root, items)
+        self.assertIn(ALPHA, str(ctx.exception))
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_V2)
+        self.assertEqual(self.hidden_entries(), [])

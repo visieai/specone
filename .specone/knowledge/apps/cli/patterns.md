@@ -23,6 +23,22 @@
 - Paths: `plugin/cli/src/specone/**/*.py`
 
 <!-- source: plugin/cli/src/specone/workflow.py:1282, updated: 2026-12-06 -->
+
+## How we hash a skill folder to compare it with a release
+
+- Use: `plugin/cli/src/specone/tools.py:613` (planning calls `_release_hashes(target, strict=True)` and checks the result against the shipped release maps)
+- Helper: `_release_hashes` in `plugin/cli/src/specone/tools.py` (SHA-256 per file, relative POSIX paths; never follows links; None for a link, a non-regular file, an unreadable folder or, when strict, a cache file; `skip_unlistable=True` only for the unchanged check). Load the maps with `load_releases`, which returns `{}` on any bad input.
+- Paths: `plugin/cli/src/specone/tools.py`
+
+<!-- source: plugin/cli/src/specone/tools.py:485, updated: 2026-12-09 -->
+
+## How we replace an installed folder safely
+
+- Use: `plugin/cli/src/specone/tools.py:778` (`_update` for each item whose method is update)
+- Helper: `_update` in `plugin/cli/src/specone/tools.py` (writes the new copy into a hidden `tempfile.mkdtemp` folder next to the target; re-checks the target against its hashes from planning and refuses if it changed; then `os.replace` swaps; on failure puts the old copy back and removes the hidden folder, or names that folder in the error)
+- Paths: `plugin/cli/src/specone/**/*.py`
+
+<!-- source: plugin/cli/src/specone/tools.py:703, updated: 2026-12-09 -->
 - Cross-platform rules (Windows and macOS run in CI): write text files with `newline="\n"`; never wait on pipes with `selectors` (Windows supports sockets only), read each pipe in its own thread; never use `os.execv` to hand over to another program on Windows (it exits 0 at once), run it as a child and pass its exit code on; kill a test command's whole process tree on Windows (`taskkill /T`). <!-- source: specs/features/cli-windows/design.md, updated: 2026-12-07 -->
 - Proof inputs (PROOF-INPUTS): the approval also covers a spec's `test`/`tests` front matter (`test_hash`, `test_field_hashes`); `.specone/config.toml` counts as a feature file through `tools.not_proof_file` (dirty check, runs at HEAD, review scope) but not for the quick-lane count or `map --fill`. Check every state-file commit with `secrets.COMMIT_RE` before git sees it. <!-- source: specs/features/proof-inputs/design.md, updated: 2026-12-07 -->
 - Finding closure (FINDINGS-CLOSE): an unreported finding closes only when its `baseline` changed (file content hash, or for an AC-only finding a hash of HEAD and the uncommitted feature files, leaving out the spec's own `review.sarif`); a path outside the project or an unreadable git state keeps it open (`baseline unknown`); each closure records `fixed_by`. <!-- source: specs/features/findings-close/design.md, updated: 2026-12-07 -->
@@ -39,3 +55,4 @@
 - Branch start (BRANCH-BASE): every "since the branch began" measure (quick-lane count, review scope, `--full`, task commits, `map --fill`) asks `branch.branch_start(project, spec_id, tip)`: a valid recorded `branch_base` (written only by `specone branch` create/reset), else the merge base with main/master. Git text output goes through `secrets.git_text`. <!-- source: plugin/cli/src/specone/branch.py:58, updated: 2026-12-09 -->
 - Lane switch and proof (LANE-KEEPS-PROOF): `implementing_start` keeps the round that began before a lane switch, recognised only as a move from implementing or verifying to approved with `LANE_SWITCH_NOTE` (only `specone lane` makes it; `state set` refuses moves to approved with `use_approve`). <!-- source: plugin/cli/src/specone/workflow.py:830, updated: 2026-12-09 -->
 - Spec review guard (SPEC-REVIEW-GUARD): a move into `spec_review` runs `validate` for the spec and refuses (not forceable) on text errors; `_STATE_ERRORS` (`approval_stale`, `untested_ac`) come from the spec's state and never refuse, so reopening works from any state. <!-- source: plugin/cli/src/specone/workflow.py:830, updated: 2026-12-08 -->
+- Skill releases (SKILL-UPGRADE): `plugin/cli/src/specone/templates/skill-releases.json` is generated, never hand-edited. `make skill-releases` (`scripts/dist.py releases`) builds it from the skills at every earlier `v*` tag; run it before the release commit and commit the file with it. `make dist` first runs `releases --check` and refuses a stale or missing list. <!-- source: Makefile:48, updated: 2026-12-09 -->
