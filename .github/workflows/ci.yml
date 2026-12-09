@@ -96,6 +96,8 @@ jobs:
           python-version: "3.11"
       - name: Fixture matrix, fuzz and eval tool tests
         run: make mass PY=python
+      - name: Tool check (every supported AI tool, no model)
+        run: make tool-check PY=python
       - name: Speed benchmark (warns only)
         run: make bench PY=python
 

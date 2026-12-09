@@ -13,10 +13,12 @@ plugin's skills. Then a spec is written by hand from
 with no errors.
 
 Usage:
-    python3 scripts/tool_check.py [--tools claude,codex,cursor,gemini,copilot,antigravity]
-                                  [--json]
+    python3 scripts/tool_check.py [--tools claude,codex,...] [--json]
 
-Exit codes: 0 every tool passes, 1 a tool fails, 2 unknown tool name.
+With no `--tools`, every tool in `specone.tools.TOOL_NAMES` is checked.
+
+Exit codes: 0 every tool passes, 1 a tool fails or a supported tool has no
+DOCUMENTED entry, 2 unknown tool name.
 """
 
 from __future__ import annotations
@@ -39,7 +41,8 @@ SKILLS = REPO / "plugin" / "skills"
 TEMPLATE = REPO / "plugin" / "templates" / "feature-spec.md"
 SPEC_ID = "TOOLCHECK"
 # Project skills folders each tool's docs name (read 2026-12-01; research note
-# sections 5 and 5e). Any folder here is fine; specone places one of them.
+# sections 5 and 5e; windsurf, cline, opencode and zed read 2026-12-09). Any
+# folder here is fine; specone places one of them.
 DOCUMENTED: dict[str, tuple[tuple[str, ...], str]] = {
     "claude": ((".claude/skills",), "https://code.claude.com/docs/en/skills"),
     "codex": ((".agents/skills",), "https://developers.openai.com/codex/skills"),
@@ -53,8 +56,20 @@ DOCUMENTED: dict[str, tuple[tuple[str, ...], str]] = {
         "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills",
     ),
     "antigravity": ((".agents/skills",), "https://antigravity.google/docs/skills"),
+    "windsurf": (
+        (".agents/skills", ".devin/skills", ".windsurf/skills"),
+        "https://docs.devin.ai/desktop/cascade/skills",
+    ),
+    "cline": (
+        (".cline/skills", ".clinerules/skills", ".claude/skills"),
+        "https://docs.cline.bot/features/skills",
+    ),
+    "opencode": (
+        (".agents/skills", ".opencode/skills", ".claude/skills"),
+        "https://opencode.ai/docs/skills/",
+    ),
+    "zed": ((".agents/skills",), "https://zed.dev/docs/ai/skills"),
 }
-DEFAULT_TOOLS = ("claude", "codex", "cursor", "gemini", "copilot", "antigravity")
 _NAME_RE = re.compile(r"^name:\s*(\S+)\s*$", re.MULTILINE)
 _FILLS = {
     "<short title>": "Tool check works",
@@ -189,6 +204,15 @@ def check_tool(tool: str, tmp: Path) -> dict[str, Any]:
     return result
 
 
+def supported_tools() -> tuple[str, ...]:
+    """The tools `specone init --tools` supports, in the CLI's order."""
+    if str(CLI_SRC) not in sys.path:
+        sys.path.insert(0, str(CLI_SRC))
+    from specone.tools import TOOL_NAMES
+
+    return tuple(TOOL_NAMES)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Checks each tool and prints the report.
 
@@ -196,20 +220,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         argv: The arguments (default `sys.argv[1:]`).
 
     Returns:
-        0 all pass, 1 a tool fails, 2 unknown tool.
+        0 all pass, 1 a tool fails or has no DOCUMENTED entry, 2 unknown tool.
     """
+    supported = supported_tools()
     parser = argparse.ArgumentParser(description="End-to-end check per AI tool (no model).")
-    parser.add_argument("--tools", default=",".join(DEFAULT_TOOLS), help="comma-separated")
+    parser.add_argument("--tools", default=",".join(supported), help="comma-separated")
     parser.add_argument("--json", action="store_true", help="print JSON")
     args = parser.parse_args(argv)
     tools = [t.strip() for t in args.tools.split(",") if t.strip()]
-    unknown = [t for t in tools if t not in DOCUMENTED]
+    unknown = [t for t in tools if t not in supported and t not in DOCUMENTED]
     if unknown or not tools:
         print(
-            f"error: unknown tool: {', '.join(unknown)}; valid: {', '.join(DOCUMENTED)}",
+            f"error: unknown tool: {', '.join(unknown)}; valid: {', '.join(supported)}",
             file=sys.stderr,
         )
         return 2
+    undocumented = [t for t in tools if t not in DOCUMENTED]
+    if undocumented:
+        print(
+            f"error: no documented folder for: {', '.join(undocumented)}; "
+            "add it to DOCUMENTED in scripts/tool_check.py",
+            file=sys.stderr,
+        )
+        return 1
     with tempfile.TemporaryDirectory(prefix="specone-tool-check-") as tmp:
         results = [check_tool(t, Path(tmp)) for t in tools]
     failed = [r for r in results if r["problems"]]
