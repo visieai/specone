@@ -9,6 +9,10 @@ AC04: the test suites run with leaks made fatal, so an open file fails a test.
 from __future__ import annotations
 
 import ast
+import contextlib
+import gc
+import importlib.util
+import io
 import json
 import os
 import re
@@ -16,7 +20,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
+from unittest import mock
 
 from tests.support import run_cli
 
@@ -337,6 +344,68 @@ class ScratchTest(unittest.TestCase):
             self.assertTrue(handle.read())
 """
 
+# The file is left open in module teardown, after the last test has stopped:
+# only the runner's check after the run can catch it (task-review F1).
+SCRATCH_TEARDOWN_MODULE_LEAK = """import unittest
+
+_kept = []
+
+
+def tearDownModule():
+    _kept.append(open(__file__, encoding="utf-8"))
+    _kept.clear()
+
+
+class ScratchTest(unittest.TestCase):
+    def test_clean(self):
+        with open(__file__, encoding="utf-8") as handle:
+            self.assertTrue(handle.read())
+"""
+
+# Same, but in tearDownClass of the last class (task-review F1).
+SCRATCH_TEARDOWN_CLASS_LEAK = """import unittest
+
+
+class ScratchTest(unittest.TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        cycle = []
+        cycle.append(cycle)
+        cycle.append(open(__file__, encoding="utf-8"))
+
+    def test_clean(self):
+        with open(__file__, encoding="utf-8") as handle:
+            self.assertTrue(handle.read())
+"""
+
+# A __del__ that raises a ValueError is not a leak: the run passes and Python
+# still prints its usual "Exception ignored" text (task-review F2).
+SCRATCH_OTHER_UNRAISABLE = """import unittest
+
+
+class Noisy:
+    def __del__(self):
+        raise ValueError("noisy del")
+
+
+class ScratchTest(unittest.TestCase):
+    def test_drops_a_noisy_object(self):
+        Noisy()
+"""
+
+
+def load_strict_runner() -> ModuleType | None:
+    """Imports `scripts/strict_tests.py` from its file; None when it cannot load."""
+    try:
+        spec = importlib.util.spec_from_file_location("specone_strict_tests", STRICT_RUNNER)
+        if spec is None or spec.loader is None:
+            return None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    except (OSError, ImportError, SyntaxError):
+        return None
+    return module
+
 
 def scratch_env() -> dict[str, str]:
     """Returns this process's env without the settings that would change the scratch run."""
@@ -377,6 +446,142 @@ class StrictTestRunTest(unittest.TestCase):
         self.assertEqual(code, 0, f"strict runner failed a clean test:\n{out}")
         self.assertIn("Ran 1 test", out)
         self.assertRegex(out, r"(?m)^OK\b")
+
+    def test_TEST_HYGIENE_AC04_runner_fails_a_leak_in_module_teardown(self) -> None:
+        # TEST-HYGIENE-AC04 (task-review F1): a file left open in tearDownModule fails the run.
+        self.assert_late_leak_reported(SCRATCH_TEARDOWN_MODULE_LEAK)
+
+    def test_TEST_HYGIENE_AC04_runner_fails_a_leak_in_last_class_teardown(self) -> None:
+        # TEST-HYGIENE-AC04 (task-review F1): a file left open in tearDownClass fails the run.
+        self.assert_late_leak_reported(SCRATCH_TEARDOWN_CLASS_LEAK)
+
+    def test_TEST_HYGIENE_AC04_runner_passes_a_non_resource_error_in_del(self) -> None:
+        # TEST-HYGIENE-AC04 (task-review F2): only leaks fail; other __del__ errors print as usual.
+        code, out = self.run_scratch(SCRATCH_OTHER_UNRAISABLE)
+        self.assertEqual(code, 0, f"strict runner failed on a non-leak __del__ error:\n{out}")
+        self.assertIn("Exception ignored", out, "Python's usual unraisable text was swallowed")
+        self.assertIn("ValueError", out, "the ValueError from __del__ is not shown")
+        self.assertNotIn("resource left open", out)
+
+    def test_TEST_HYGIENE_AC04_hook_records_only_resource_warnings(self) -> None:
+        # TEST-HYGIENE-AC04 (F2, in process): the hook keeps a ResourceWarning and hands
+        # any other unraisable to Python's usual hook.
+        strict = self.strict_runner()
+        shown: list[object] = []
+        with mock.patch.object(strict, "_default_hook", shown.append):
+            leak = SimpleNamespace(
+                exc_type=ResourceWarning, exc_value=ResourceWarning("unclosed file"), object="f"
+            )
+            other = SimpleNamespace(
+                exc_type=ValueError, exc_value=ValueError("noisy del"), object="o"
+            )
+            strict._hook(leak)
+            strict._hook(other)
+        self.assertEqual(shown, [other], "a non-ResourceWarning was not passed on")
+        found = strict._leaks()
+        self.assertIn("ResourceWarning: unclosed file", found)
+        self.assertNotIn("ValueError", found)
+        self.assertEqual(strict._leaks(), "", "reported leaks were not cleared")
+
+    def test_TEST_HYGIENE_AC04_leaks_shows_other_warnings_from_collection(self) -> None:
+        # TEST-HYGIENE-AC04 (F2, in process): a non-ResourceWarning warned during the
+        # collection is shown as usual and is not a leak.
+        strict = self.strict_runner()
+
+        class WarnsOnCollect:
+            def __init__(self) -> None:
+                self.me = self
+
+            def __del__(self) -> None:
+                warnings.warn("not a leak", UserWarning, stacklevel=1)
+
+        WarnsOnCollect()
+        with mock.patch("warnings.showwarning") as show:
+            found = strict._leaks()
+        self.assertEqual(found, "", "a UserWarning was counted as a leak")
+        shown = [call.args[1] for call in show.call_args_list]
+        self.assertIn(UserWarning, shown, "the UserWarning from the collection was swallowed")
+
+    def test_TEST_HYGIENE_AC04_leaks_counts_a_resource_warning_from_collection(self) -> None:
+        # TEST-HYGIENE-AC04 (in process): a ResourceWarning warned (not raised) during the
+        # collection is a leak. The filter is "always" here so it is recorded, never raised.
+        strict = self.strict_runner()
+
+        class WarnsOnCollect:
+            def __init__(self) -> None:
+                self.me = self
+
+            def __del__(self) -> None:
+                warnings.warn("unclosed scratch handle", ResourceWarning, stacklevel=1)
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("always")
+            WarnsOnCollect()
+            found = strict._leaks()
+        self.assertIn("ResourceWarning: unclosed scratch handle", found)
+
+    def test_TEST_HYGIENE_AC04_main_fails_a_leak_after_the_last_test(self) -> None:
+        # TEST-HYGIENE-AC04 (F1, in process): a leak reported once unittest has finished
+        # turns a passing run into exit 1 with "resource left open".
+        strict = self.strict_runner()
+
+        def run_then_leak(*args: object, **kwargs: object) -> None:
+            strict._reported.append("ResourceWarning: unclosed file (in teardown)")
+            raise SystemExit(0)
+
+        err = io.StringIO()
+        with (
+            mock.patch.object(strict.unittest, "main", run_then_leak),
+            contextlib.redirect_stderr(err),
+            self.assertRaises(SystemExit) as stop,
+        ):
+            strict.main()
+        self.assertEqual(stop.exception.code, 1, "a late leak did not fail the run")
+        self.assertIn("resource left open", err.getvalue())
+        self.assertIn("unclosed file (in teardown)", err.getvalue())
+
+    def test_TEST_HYGIENE_AC04_main_keeps_the_exit_code_without_a_leak(self) -> None:
+        # TEST-HYGIENE-AC04 (in process): with nothing left open the run's own exit code stands.
+        strict = self.strict_runner()
+        with (
+            mock.patch.object(strict.unittest, "main", side_effect=SystemExit(0)),
+            self.assertRaises(SystemExit) as stop,
+        ):
+            strict.main()
+        self.assertEqual(stop.exception.code, 0)
+
+    def test_TEST_HYGIENE_AC04_result_fails_the_test_that_leaked(self) -> None:
+        # TEST-HYGIENE-AC04 (in process): a leak reported during a test fails that test.
+        strict = self.strict_runner()
+        result = strict.StrictResult(io.StringIO(), True, 0)
+        test = unittest.FunctionTestCase(lambda: None)
+        result.startTest(test)
+        strict._reported.append("ResourceWarning: unclosed file")
+        result.stopTest(test)
+        self.assertEqual(len(result.failures), 1, "the leaking test did not fail")
+        self.assertIn("resource left open", result.failures[0][1])
+        clean = unittest.FunctionTestCase(lambda: None)
+        result.startTest(clean)
+        result.stopTest(clean)
+        self.assertEqual(len(result.failures), 1, "a clean test was failed")
+
+    def strict_runner(self) -> ModuleType:
+        """Loads the runner in this process and restores the hooks it may change."""
+        hook = sys.unraisablehook
+        self.addCleanup(setattr, sys, "unraisablehook", hook)
+        gc.collect()
+        strict = load_strict_runner()
+        if strict is None:
+            self.fail("scripts/strict_tests.py missing or does not load")
+        self.addCleanup(strict._reported.clear)
+        return strict
+
+    def assert_late_leak_reported(self, source: str) -> None:
+        """Runs a scratch module whose only leak is after its last test; the run must fail."""
+        code, out = self.run_scratch(source, "-v")
+        self.assertNotEqual(code, 0, f"strict runner passed a leak after the last test:\n{out}")
+        self.assertIn("resource left open", out, f"late leak not reported:\n{out}")
+        self.assertIn("ResourceWarning", out, "failure does not name the ResourceWarning")
 
     def assert_target_is_strict(self, target: str) -> None:
         """Checks both suites run in `target` through the runner with leaks fatal."""
