@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-HYGIENE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -111,6 +111,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-09T08:35:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "06b03f244509e676dbecaa1a61aff516d687fea0",
+    "at": "2026-12-09T08:35:06Z"
+  }
 }
