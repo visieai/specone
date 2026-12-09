@@ -82,7 +82,7 @@ Phase 1: tests first
 - [x] 1.3 Write failing tests for SPEC-PR-SYNC-AC03: guard denies `specone approval import X --pr 1` in split, raw and `--root` forms; `-h` allowed; AGENTS templates and skills name it (covers: SPEC-PR-SYNC-AC03; reuse: guard tests (plugin/cli/tests/test_human_only.py:462))
 
 Phase 2: record path
-- [ ] 2.1 Extract `record()` from approve.run, behavior unchanged (covers: SPEC-PR-SYNC-AC01; reuse: approve.run (plugin/cli/src/specone/approve.py:653))
+- [x] 2.1 Extract `record()` from approve.run, behavior unchanged (covers: SPEC-PR-SYNC-AC01; reuse: approve.run (plugin/cli/src/specone/approve.py:653))
 
 Phase 3: command
 - [ ] 3.1 approval.py: register `approval import`, state and approve refusals first, gh runner and shape checks, review pick and permission check, head AC hash compare and record (covers: SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC02; reuse: nested subparsers (plugin/cli/src/specone/findings.py:840), find_program (plugin/cli/src/specone/secrets.py:171), run_quietly (plugin/cli/src/specone/secrets.py:269), parse_spec (plugin/cli/src/specone/spec.py:229), spec_hash (plugin/cli/src/specone/approve.py:109), _refusals (plugin/cli/src/specone/approve.py:562))

@@ -650,6 +650,33 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     refusals = _refusals(project, spec, state)
     if refusals:
         return _result(spec_id, refusals, state)
+    return record(project, spec, by=by, note=args.note or "approved", identity=identity)
+
+
+def record(
+    project: Project,
+    spec: Spec,
+    *,
+    by: str,
+    note: str,
+    identity: dict[str, str | None] | None = None,
+) -> Result:
+    """Records the approval and moves the spec to approved (CLI-APPROVE-AC01, SPEC-PR-SYNC-AC01).
+
+    The caller checks `_refusals` first. On success the review request is
+    closed.
+
+    Args:
+        project: The project.
+        spec: The spec to approve.
+        by: Who approves.
+        note: The history note.
+        identity: The git identity to store; None reads it with `git_identity`.
+
+    Returns:
+        The `specone.approve/1` result.
+    """
+    spec_id = cast(str, spec.id)
     approval = {
         "by": by,
         "at": now_iso(),
@@ -657,7 +684,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "ac_hashes": ac_hashes(spec),
         "test_hash": test_hash(spec),
         "test_field_hashes": test_field_hashes(spec),
-        "git": identity,
+        "git": git_identity(project) if identity is None else identity,
     }
 
     def set_approval(data: StateData) -> None:
@@ -669,13 +696,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         data["approval"] = approval
 
     outcome: MoveResult = apply_move(
-        project,
-        spec,
-        "approved",
-        by=by,
-        note=args.note or "approved",
-        via="approve",
-        mutate=set_approval,
+        project, spec, "approved", by=by, note=note, via="approve", mutate=set_approval
     )
     if not outcome.moved:
         return _result(spec_id, outcome.refusals, outcome.state)
