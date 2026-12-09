@@ -1,10 +1,10 @@
 ---
 id: FAST-START
 title: A command loads only its own code
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/cli.py]
+code: [plugin/cli/src/specone/cli.py, plugin/cli/src/specone/approve.py, plugin/cli/src/specone/command.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/spec.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/validate.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CORE, HUMAN-ONLY, SECRET-GUARD]
@@ -58,3 +58,4 @@ runs.
 
 - 2026-12-09: Created (owner: "draft all" follow-ups after v0.17.0).
 - 2026-12-09: Spec review applied: precise import rule, help may import all, guarded flags and errors unchanged, discovery stays by module.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-fast-start.md.
