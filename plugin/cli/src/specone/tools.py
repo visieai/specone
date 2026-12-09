@@ -628,7 +628,7 @@ def _leftover_staging(root: Path, rel: str) -> str | None:
         rel: The target, root-relative POSIX.
 
     Returns:
-        The first `.<skill>-*` folder next to the target holding an `old`
+        The first `.<skill>-<suffix>` folder next to the target holding an `old`
         folder, root-relative POSIX, or None.
     """
     target = root / rel
@@ -638,21 +638,29 @@ def _leftover_staging(root: Path, rel: str) -> str | None:
             and (target.is_symlink() or not target.is_dir() or any(target.iterdir()))
         ):
             return None
+        # F3, F4 (CWE-78): only the `tempfile.mkdtemp` form `.<skill>-<suffix>`;
+        # another skill's folder or shell syntax never reaches a restore command.
+        name = re.compile(rf"\.{re.escape(target.name)}-[a-z0-9_]+")
         found = sorted(
             p.name
             for p in target.parent.glob(f".{target.name}-*")
-            if not (p / "old").is_symlink() and (p / "old").is_dir()
+            if name.fullmatch(p.name) and not (p / "old").is_symlink() and (p / "old").is_dir()
         )
     except OSError:
         return None
     return f"{Path(rel).parent.as_posix()}/{found[0]}" if found else None
 
 
+def _restore_how(path: str, staging: str) -> str:
+    """Says how to move the old copy in `staging` back to `path` (SWAP-ROLLBACK-FAIL F1)."""
+    return f"remove {path} if it is an empty folder, then run: mv {staging}/old {path}"
+
+
 def _restore_step(path: str, staging: str) -> str:
     """Says how to put back the old copy a double failure left in `staging`."""
     return (
         f"a failed update left {path} missing or empty and its old copy in {staging}/old; "
-        f"remove {path} if it is an empty folder, then run: mv {staging}/old {path}"
+        + _restore_how(path, staging)
     )
 
 
@@ -800,8 +808,7 @@ def _update(root: Path, item: ToolItem, updated: Sequence[str] = ()) -> Method:
                 f"cannot update {item.path}: {exc.strerror or exc}; putting the old copy "
                 f"back failed too; {rel} is kept with the old copy in {rel}/old and the "
                 f"new one in {rel}/new\n"
-                f"to restore: remove {item.path} if it is an empty folder, then run:\n"
-                f"  mv {rel}/old {item.path}\n"
+                f"to restore: {_restore_how(item.path, rel)}\n"
                 f"already updated in this run: {', '.join(updated) or 'none'}"
             ) from exc
         shutil.rmtree(staging, ignore_errors=True)
@@ -1026,18 +1033,18 @@ def conflict_warning(items: Sequence[ToolItem]) -> dict[str, Any] | None:
     paths = sorted({i.path for i in items if i.method == "conflict"})
     if not paths:
         return None
-    # SWAP-ROLLBACK-FAIL-AC02: name each leftover staging folder and its restore step.
+    # SWAP-ROLLBACK-FAIL-AC02: name each leftover staging folder and its restore
+    # step; only the other conflicts exist and differ (F2).
     steps = sorted({_restore_step(i.path, i.leftover) for i in items if i.leftover})
-    return {
-        "code": "skills_conflict",
-        "app": None,
-        "files": paths,
-        "message": (
-            f"{len(paths)} skill folder(s) exist and differ from specone's, so they were "
+    differ = sorted({i.path for i in items if i.method == "conflict" and not i.leftover})
+    if differ:
+        steps.insert(
+            0,
+            f"{len(differ)} skill folder(s) exist and differ from specone's, so they were "
             "left as they are; remove one (after saving your changes) and run init again "
-            "to replace it" + "".join(f"\n{step}" for step in steps)
-        ),
-    }
+            "to replace it",
+        )
+    return {"code": "skills_conflict", "app": None, "files": paths, "message": "\n".join(steps)}
 
 
 def order_tools(names: Sequence[str]) -> list[str]:
