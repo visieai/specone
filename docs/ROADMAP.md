@@ -35,6 +35,10 @@ product owner.
   takes the git name, lane switches and `map --fill` keep their proof,
   branch bases, per-spec patterns files, the spec review guard, CI
   hygiene).
+- v0.17.0: quieter setup and faster status (`init` stops writing unread
+  settings, `status`/`validate`/`context` read each file once, the tool
+  check covers all 10 tools in CI, coverage counts the guard hook, the
+  merge queue).
 
 The details of each release are in [CHANGELOG.md](../CHANGELOG.md).
 
