@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "INIT-UNREAD-SETTINGS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "spec review: findings applied (see History)",
+      "step": null,
+      "at": "2026-12-09T03:34:13Z"
+    }
+  ],
+  "summary": null
+}
