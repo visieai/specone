@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-COVERAGE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -133,10 +133,20 @@
       "note": "review fixes F1",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-09T11:48:49Z",
+      "by": "specone",
+      "note": "review fix F1, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
-    "commit": "f546d2cbaaaf32123976a20a10758fcabff6aa8f",
-    "at": "2026-12-09T11:38:06Z"
+    "commit": "ef44f613d8c817cd8b20579bdc56f0ba7f4cc60f",
+    "at": "2026-12-09T11:50:04Z"
   }
 }
