@@ -561,8 +561,8 @@ class ReadOnlyAC04Test(MapCase):
         self.assertEqual(set(payload), {"schema", "ok", "error"})
 
 
-class FillAC05Test(MapCase):
-    """CLI-MAP-AC05: `specone map --fill <id>` fills `code` and `tests` from the branch."""
+class FillProject(MapCase):
+    """A project with DEMO on main and changed files on `specone/demo` (no tests here)."""
 
     def branch_project(self) -> Path:
         """Writes DEMO on main, then changes files on `specone/demo`.
@@ -600,6 +600,10 @@ class FillAC05Test(MapCase):
             code, out, _err = run_cli(["map", "--fill", "DEMO", "--json"])
         payload: dict[str, Any] = json.loads(out)
         return code, payload
+
+
+class FillAC05Test(FillProject):
+    """CLI-MAP-AC05: `specone map --fill <id>` fills `code` and `tests` from the branch."""
 
     def test_CLI_MAP_AC05_fill_adds_code_and_tests(self) -> None:
         root = self.branch_project()

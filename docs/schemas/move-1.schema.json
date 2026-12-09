@@ -121,6 +121,13 @@
             "quick"
           ]
         },
+        "branch_base": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Commit the spec branch started from (BRANCH-BASE); null when not recorded"
+        },
         "approval": {
           "type": [
             "object",
