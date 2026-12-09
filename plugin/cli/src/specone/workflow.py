@@ -18,7 +18,7 @@ import subprocess
 import sys
 import threading
 import time
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import IO, Any, cast
@@ -177,6 +177,8 @@ class Design:
         tasks: The checkbox lines under `## Tasks`.
         tasks_text: The lines of `## Tasks`, up to the next `## ` heading.
         files: The `## Files to change` rows: (path, AC IDs).
+        text: The whole file as read, so callers need not open it again
+            (FAST-STATUS-AC01).
     """
 
     path: Path
@@ -184,6 +186,7 @@ class Design:
     tasks: list[Task]
     tasks_text: str
     files: list[tuple[str, list[str]]]
+    text: str = field(repr=False, compare=False)
 
     @property
     def done(self) -> int:
@@ -289,6 +292,7 @@ def load_design(spec: Spec) -> Design | None:
         tasks=tasks,
         tasks_text="\n".join(line for _, line in task_lines),
         files=_file_rows(sections.get("files to change", [])),
+        text=text,
     )
 
 

@@ -56,7 +56,7 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
         The row as in `specone.status/1`.
     """
     spec_id = cast(str, spec.id)
-    state = load_state(project, spec_id)
+    state = load_state(project, spec_id, spec=spec)
     ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
     design = load_design(spec)
     title = spec.frontmatter.values.get("title") if spec.frontmatter else None
