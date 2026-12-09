@@ -37,12 +37,13 @@ def load_script() -> ModuleType:
 TOOL_CHECK = load_script()
 
 
-def run_main(args: list[str]) -> tuple[int, str]:
-    """Runs the script's main; returns (exit code, stdout)."""
+def run_main(args: list[str], stderr: bool = False) -> tuple[int, str]:
+    """Runs the script's main; returns (exit code, stdout, plus stderr if asked)."""
     out = io.StringIO()
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+    err = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = TOOL_CHECK.main(args)
-    return code, out.getvalue()
+    return code, out.getvalue() + (err.getvalue() if stderr else "")
 
 
 class ToolCheckTest(TestCase):
@@ -54,7 +55,9 @@ class ToolCheckTest(TestCase):
         self.assertEqual(check(report, load_schema("tool-check-1")), [])
         self.assertEqual(code, 0, out)
         names = [t["tool"] for t in report["tools"]]
-        self.assertEqual(names, ["claude", "codex", "cursor", "gemini", "copilot", "antigravity"])
+        # TOOL-CHECK-ALL-AC01: the default run checks every supported tool,
+        # in the CLI's order.
+        self.assertEqual(names, list(TOOL_CHECK.supported_tools()))
         skills = len(list((REPO / "plugin" / "skills").glob("*/SKILL.md")))
         for item in report["tools"]:
             with self.subTest(tool=item["tool"]):
@@ -94,3 +97,34 @@ class ToolCheckTest(TestCase):
         skills = len(list((REPO / "plugin" / "skills").glob("*/SKILL.md")))
         self.assertIn(f"ok   claude: {skills} skills in .claude/skills", out)
         self.assertIn("tool check: 2 tools, 0 failed", out)
+
+
+class ToolCheckAllTest(TestCase):
+    """TOOL-CHECK-ALL-AC01: the check covers every tool in `TOOL_NAMES`."""
+
+    def test_TOOL_CHECK_ALL_AC01_documented_covers_every_supported_tool(self) -> None:
+        missing = [t for t in TOOL_CHECK.supported_tools() if t not in TOOL_CHECK.DOCUMENTED]
+        self.assertEqual(missing, [], "tools with no DOCUMENTED entry")
+
+    def test_TOOL_CHECK_ALL_AC01_documented_entries_cite_https_docs(self) -> None:
+        for tool, (folders, source) in TOOL_CHECK.DOCUMENTED.items():
+            with self.subTest(tool=tool):
+                self.assertTrue(folders, "no documented folder")
+                self.assertTrue(source.startswith("https://"), source)
+
+    def test_TOOL_CHECK_ALL_AC01_supported_tool_missing_from_table_exits_1(self) -> None:
+        tools = TOOL_CHECK.supported_tools()
+        dropped = tools[-1]
+        table = {t: v for t, v in TOOL_CHECK.DOCUMENTED.items() if t != dropped}
+        with mock.patch.object(TOOL_CHECK, "DOCUMENTED", table):
+            code, out = run_main([], stderr=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn(dropped, out)
+
+    def test_TOOL_CHECK_ALL_AC01_name_outside_supported_tools_exits_2(self) -> None:
+        # TOOL-CHECK-ALL-AC01: only `TOOL_NAMES` names are valid; a DOCUMENTED
+        # entry alone does not make a tool known.
+        table = {**TOOL_CHECK.DOCUMENTED, "vim": ((".vim/skills",), "https://example.invalid")}
+        with mock.patch.object(TOOL_CHECK, "DOCUMENTED", table):
+            code, out = run_main(["--tools", "vim"], stderr=True)
+        self.assertEqual(code, 2, out)
