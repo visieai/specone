@@ -573,6 +573,35 @@ class ImportAC02ReviewTest(RefusalCase):
                 self.set_reviews([review(101, REVIEWER, at="2026-12-09T10:00:00Z"), *later])
                 self.assert_refused("no_approving_review")
 
+    def test_SPEC_PR_SYNC_AC02_later_malformed_review_still_cancels_approval(self) -> None:
+        # SPEC-PR-SYNC-AC02: the writer's later review counts as their latest even when it is
+        # malformed (bad URL), so their older approval does not come back (task 3.1 review F2).
+        later = review(102, REVIEWER, state="CHANGES_REQUESTED", at="2026-12-09T11:00:00Z")
+        later["html_url"] = "https://github.com/acme/widgets/pull/7"
+        self.set_reviews([review(101, REVIEWER), later])
+        self.assert_refused("no_approving_review")
+
+    def test_SPEC_PR_SYNC_AC02_move_refused_after_checks_exits_2(self) -> None:
+        # SPEC-PR-SYNC-AC02: when the move to approved is refused after the pre-checks, the
+        # command exits 2 with specone.error/1 whose message starts with the refusal code.
+        from specone.state import Refusal, load_state
+
+        refusal = Refusal(code="state_changed", message="moved meanwhile", forceable=False)
+
+        def refuse(project: Any, *_args: Any, **_kwargs: Any) -> Any:
+            state = load_state(project, SPEC)
+            return mock.Mock(moved=False, refusals=[refusal], state=state)
+
+        state_file = self.root / spec_rel(SPEC, "state.json")
+        before = state_file.read_bytes()
+        with mock.patch("specone.approve.apply_move", side_effect=refuse):
+            code, payload = self.run_import()
+        self.assertEqual(code, 2, payload)
+        self.assertEqual(payload.get("schema"), "specone.error/1", payload)
+        self.assertEqual(check(payload, load_schema("error-1")), [], payload)
+        self.assertTrue(str(payload.get("error", "")).startswith("state_changed:"), payload)
+        self.assertEqual(state_file.read_bytes(), before)
+
     def test_SPEC_PR_SYNC_AC02_only_author_approved(self) -> None:
         # SPEC-PR-SYNC-AC02: the pull request's author (an admin) cannot approve their own
         # spec -> reviewer_not_allowed.

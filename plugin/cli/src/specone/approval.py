@@ -103,7 +103,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     head, author = _pull(gh, pr)
     login, url = _approver(gh, pr, head, author)
     _check_head_spec(gh, project, spec, head)
-    return approve.record(project, spec, by=login, note=f"approved in GitHub review {url}")
+    result = approve.record(project, spec, by=login, note=f"approved in GitHub review {url}")
+    refused = result.data.get("refusals") or []
+    if result.exit_code != 0 and refused:
+        raise _refuse(str(refused[0]["code"]), str(refused[0]["message"]))
+    return result
 
 
 class _Gh:
@@ -264,12 +268,16 @@ def _latest_per_user(reviews: list[dict[str, Any]], pr: int) -> list[tuple[str, 
         key=lambda pair: (str(pair[1].get("submitted_at") or ""), pair[0]),
         reverse=True,
     )
-    latest: dict[str, tuple[str, str, str, str]] = {}
+    latest: dict[str, tuple[str, str, str, str] | None] = {}
     for _index, review in ordered:
-        usable = _usable(review, pr)
-        if usable is not None and usable[1] != "COMMENTED" and usable[0] not in latest:
-            latest[usable[0]] = usable
-    return list(latest.values())
+        user = review.get("user")
+        login = user.get("login") if isinstance(user, dict) else None
+        if not isinstance(login, str) or review.get("state") == "COMMENTED" or login in latest:
+            continue
+        # A malformed latest review still takes the user's slot, so an older
+        # approval by the same user never comes back.
+        latest[login] = _usable(review, pr)
+    return [usable for usable in latest.values() if usable is not None]
 
 
 def _approver(gh: _Gh, pr: int, head: str, author: str) -> tuple[str, str]:
