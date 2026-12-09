@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "APPROVE-BY-DEFAULT",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -351,10 +351,27 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-09T09:28:43Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "5bbfd0268215d98941f3cfb1e47c571432247cc0",
     "at": "2026-12-09T09:14:53Z"
+  },
+  "knowledge": {
+    "at": "2026-12-09T09:28:20Z",
+    "by": "specone",
+    "summary": "patterns.md: shown approve command goes through approve_hint (state.py:195); approve defaults the approver to git user.name",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 16
   }
 }

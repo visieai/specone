@@ -1,10 +1,10 @@
 ---
 id: APPROVE-BY-DEFAULT
 title: specone approve takes the approver's name from git
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/approve.py]
+code: [plugin/cli/src/specone/approve.py, README.md, docs/cli-json.md, docs/guide.md, docs/schemas/approve-1.schema.json, docs/troubleshooting.md, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/templates/AGENTS.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/spec/review-and-approval.md, plugin/templates/AGENTS.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-APPROVE]
@@ -79,3 +79,4 @@ change makes `--by` optional: without it, the approval uses the git name.
 
 - 2026-12-09: Created (owner: "yes add the --by default spec").
 - 2026-12-09: Spec review applied: the CLI-APPROVE-AC01 change named for the owner's decision, blank `--by` and git failures covered, the exact fields, the list of places that show the command, glossary.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-approve-by-default.md.
