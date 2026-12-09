@@ -1740,3 +1740,73 @@ class SwapRollbackFailAC02Test(SwapRollbackFailTestCase):
         self.assert_names_restore(text, f"{AGENTS_DIR}/{self.STAGING}")
         self.assertFalse(os.path.lexists(self.root / BETA), "beta was recreated")
         self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+
+    def leave_foreign_folders(self, *names: str) -> None:
+        """Leaves beta missing and hidden folders with `old` that are not beta's staging.
+
+        Alpha is an untouched old copy (to be updated as usual).
+        """
+        self.place(ALPHA, ALPHA_V1)
+        for name in names:
+            write_bytes(self.root / AGENTS_DIR / name / "old", BETA_V1)
+
+    def assert_beta_written(self, payload: Mapping[str, Any], err: str, *names: str) -> None:
+        """Asserts beta is written as usual and no output names the given folders."""
+        self.assertEqual(self.methods(payload)[BETA], "copy", payload)
+        self.assertNotIn(BETA, self.conflicts(payload))
+        self.assertEqual(folder_files(self.root / BETA), BETA_NOW)
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
+        output = json.dumps(payload) + err
+        for name in names:
+            self.assertNotIn(name, output, f"{name} was named in the output")
+
+    def run_foreign(self, *names: str) -> None:
+        """Runs init with --json against foreign folders and checks beta and the output."""
+        self.leave_foreign_folders(*names)
+        code, payload, err = self.init(self.root, "--tools", "codex")
+        self.assertEqual(code, 0, (payload, err))
+        self.assert_beta_written(payload, err, *names)
+
+    def run_foreign_text(self, *names: str) -> None:
+        """Runs init with text output against foreign folders and checks beta and the output."""
+        self.leave_foreign_folders(*names)
+        code, out, err = run_cli(["--root", str(self.root), "init", "--tools", "codex"])
+        self.assertEqual(code, 0, out + err)
+        for name in names:
+            self.assertNotIn(name, out + err, f"{name} was named in the output")
+        self.assertEqual(folder_files(self.root / BETA), BETA_NOW)
+
+    OTHER_SKILL = ".specone-beta-extra-abc12345"
+    SHELL_NAMES = (".specone-beta-$(touch x)", ".specone-beta-a;b")
+
+    def test_SWAP_ROLLBACK_FAIL_AC02_other_skill_staging_is_not_a_leftover(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC02: a staging folder of another skill (specone-beta-extra,
+        # its suffix holds '-') is not beta's leftover; beta is written as usual.
+        self.run_foreign(self.OTHER_SKILL)
+
+    def test_SWAP_ROLLBACK_FAIL_AC02_other_skill_staging_text_not_named(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC02: same in the text report; the folder is not named.
+        self.run_foreign_text(self.OTHER_SKILL)
+
+    def test_SWAP_ROLLBACK_FAIL_AC02_shell_syntax_name_is_not_a_leftover(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC02 (security): a folder whose name has shell syntax is
+        # never taken as a leftover nor printed in a restore command.
+        self.run_foreign(*self.SHELL_NAMES)
+        self.assertFalse(os.path.lexists(self.root / "x"))
+
+    def test_SWAP_ROLLBACK_FAIL_AC02_shell_syntax_name_text_not_named(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC02 (security): same in the text report.
+        self.run_foreign_text(*self.SHELL_NAMES)
+
+    def test_SWAP_ROLLBACK_FAIL_AC02_leftover_only_warning_does_not_say_differ(self) -> None:
+        # SWAP-ROLLBACK-FAIL-AC02: when the only conflict is a leftover, the warning
+        # does not say the folder exists and differs, nor that rerunning init replaces
+        # it; it still names the staging folder and the restore step.
+        self.leave_double_failure(empty_folder=False)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        found = [w for w in payload["warnings"] if w["code"] == "skills_conflict"]
+        self.assertEqual(len(found), 1, payload["warnings"])
+        message = found[0]["message"]
+        self.assertNotIn("exist and differ", message)
+        self.assertNotIn("run init again", message)
+        self.assert_names_restore(message, f"{AGENTS_DIR}/{self.STAGING}")
