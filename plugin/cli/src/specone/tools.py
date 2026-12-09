@@ -474,6 +474,11 @@ def load_releases(path: Path) -> dict[str, list[ReleaseMap]]:
     return data
 
 
+def _raise(exc: OSError) -> None:
+    """Raises a listing error `os.walk` would otherwise skip silently."""
+    raise exc
+
+
 def _release_hashes(folder: Path) -> ReleaseMap | None:
     """Hashes the exact bytes of each file in a real folder, never following links.
 
@@ -491,7 +496,7 @@ def _release_hashes(folder: Path) -> ReleaseMap | None:
         return None
     hashes: ReleaseMap = {}
     try:
-        for current, dirs, names in os.walk(folder, followlinks=False):
+        for current, dirs, names in os.walk(folder, onerror=_raise, followlinks=False):
             base = Path(current)
             dirs[:] = [d for d in dirs if not _skip((base / d).relative_to(folder))]
             for name in dirs:
@@ -623,12 +628,29 @@ def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[Tool
     return tuple(items)
 
 
+def _inside_parent(root: Path, item: ToolItem) -> Path:
+    """Returns the resolved folder of an item's target.
+
+    Raises:
+        SpeconeError: When that folder resolves outside the project.
+    """
+    real_parent = (root / item.path).parent.resolve()
+    if not real_parent.is_relative_to(root):
+        raise SpeconeError(f"{Path(item.path).parent.as_posix()} resolves outside the project")
+    return real_parent
+
+
+def _copy_skill(source: Path, dest: Path) -> None:
+    """Copies a skill folder, keeping links and leaving cache files out."""
+    shutil.copytree(
+        source, dest, symlinks=True, ignore=shutil.ignore_patterns(*SKIP_NAMES, "*.pyc")
+    )
+
+
 def _write(root: Path, item: ToolItem, symlink: Callable[..., None]) -> Method:
     """Writes one target: a relative link, or a copy when linking fails."""
     target = root / item.path
-    real_parent = target.parent.resolve()
-    if not real_parent.is_relative_to(root):
-        raise SpeconeError(f"{Path(item.path).parent.as_posix()} resolves outside the project")
+    real_parent = _inside_parent(root, item)
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
@@ -647,12 +669,7 @@ def _write(root: Path, item: ToolItem, symlink: Callable[..., None]) -> Method:
         except (OSError, ValueError):
             pass
     try:
-        shutil.copytree(
-            item.source,
-            target,
-            symlinks=True,
-            ignore=shutil.ignore_patterns(*SKIP_NAMES, "*.pyc"),
-        )
+        _copy_skill(item.source, target)
     except OSError as exc:
         raise SpeconeError(f"cannot copy {item.path}: {exc}") from exc
     return "copy"
@@ -664,23 +681,21 @@ def _update(root: Path, item: ToolItem) -> Method:
     The new copy is written into a hidden folder next to the target first;
     then the old copy is moved aside, the new one moved into place and the
     old one removed. On a failure the old copy is put back and no hidden
-    folder is left.
+    folder is left. When only the removal fails, the new skill stays in
+    place and the error names the hidden folder left behind.
 
     Raises:
-        SpeconeError: When the copy or the swap fails (exit 1).
+        SpeconeError: When the copy, the swap or the removal fails (exit 1).
     """
     target = root / item.path
-    if not target.parent.resolve().is_relative_to(root):
-        raise SpeconeError(f"{Path(item.path).parent.as_posix()} resolves outside the project")
+    _inside_parent(root, item)
     try:
         staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=target.parent))
     except OSError as exc:
         raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
     new, old = staging / "new", staging / "old"
     try:
-        shutil.copytree(
-            item.source, new, symlinks=True, ignore=shutil.ignore_patterns(*SKIP_NAMES, "*.pyc")
-        )
+        _copy_skill(item.source, new)
         os.replace(target, old)
     except OSError as exc:
         shutil.rmtree(staging, ignore_errors=True)
@@ -696,7 +711,12 @@ def _update(root: Path, item: ToolItem) -> Method:
             ) from exc
         shutil.rmtree(staging, ignore_errors=True)
         raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
-    shutil.rmtree(staging, ignore_errors=True)
+    try:
+        shutil.rmtree(staging)
+    except OSError as exc:
+        raise SpeconeError(
+            f"updated {item.path} but cannot remove the old copy in {staging}: {exc}"
+        ) from exc
     return "update"
 
 
