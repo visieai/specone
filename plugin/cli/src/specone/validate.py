@@ -12,9 +12,18 @@ import dataclasses
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
+from importlib import import_module
 from typing import Any, Literal
 
-from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.command import (
+    Result,
+    SpeconeError,
+    Subparsers,
+    UsageError,
+    add_command,
+    import_command_modules,
+    modules_calling,
+)
 from specone.project import Project, skill_ref
 from specone.spec import (
     AC,
@@ -587,6 +596,29 @@ def _sort_key(issue: Issue) -> tuple[str, int, str, str]:
     return (issue.file or "", issue.line or 0, issue.code, issue.message)
 
 
+_providers_loaded = False
+
+
+def _load_check_providers() -> None:
+    """Imports, once, every module that adds checks, so `_CHECKS` is complete.
+
+    The CLI loads only the running command's module (FAST-START-AC01); the
+    modules found by their `register_check` calls are imported here, lazily,
+    so this module still never imports them at load time.
+    """
+    global _providers_loaded
+    if _providers_loaded:
+        return
+    providers = [n for n in modules_calling("register_check") if n != "validate"]
+    if not providers:
+        # No source to search (for example a sourceless install): load every
+        # command module, so no check is ever skipped (review F1).
+        import_command_modules()
+    for name in providers:
+        import_module(f"specone.{name}")
+    _providers_loaded = True
+
+
 def validate(
     project: Project,
     ids: Sequence[str],
@@ -606,6 +638,7 @@ def validate(
         The issues, sorted by file, line, code and message, and the number of
         specs checked (selected specs plus selected files that failed to load).
     """
+    _load_check_providers()
     specs, failures = load_specs(project)
     selected, selected_failures, unknown = select(specs, failures, ids)
     issues: list[Issue] = []

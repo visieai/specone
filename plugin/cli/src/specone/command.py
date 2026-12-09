@@ -7,10 +7,20 @@ command modules; that keeps the imports free of cycles.
 from __future__ import annotations
 
 import argparse
+import pkgutil
+import re
 from dataclasses import dataclass
+from importlib import import_module
+from pathlib import Path
+from types import ModuleType
 from typing import Any, TypeAlias
 
 Subparsers: TypeAlias = "argparse._SubParsersAction[argparse.ArgumentParser]"
+
+_PACKAGE_DIR = Path(__file__).resolve().parent
+
+# A command name as `add_command`'s second argument, the call split over lines or not.
+_ADD_COMMAND = re.compile(r"""\badd_command\(\s*\w+\s*,\s*["']([^"'\s]+)["']""")
 
 
 class SpeconeError(Exception):
@@ -125,3 +135,67 @@ def add_command(
     )
     parser.set_defaults(needs_config=needs_config)
     return parser
+
+
+def command_module_names() -> list[str]:
+    """Lists the short names of the modules command discovery looks at (D0028).
+
+    No module is imported.
+
+    Returns:
+        The names in the `specone` package, in name order, without private
+        modules and `cli`.
+    """
+    names = (info.name for info in pkgutil.iter_modules([str(_PACKAGE_DIR)]))
+    return sorted(n for n in names if not n.startswith("_") and n != "cli")
+
+
+def module_source(name: str) -> str:
+    """Reads the source of one `specone` module, or of every file in a package.
+
+    Args:
+        name: The module's short name, for example `validate` or `stack`.
+
+    Returns:
+        The source text; empty when there is none.
+    """
+    package = _PACKAGE_DIR / name
+    files = sorted(package.rglob("*.py")) if package.is_dir() else [_PACKAGE_DIR / f"{name}.py"]
+    return "\n".join(f.read_text(encoding="utf-8") for f in files if f.is_file())
+
+
+def registered_commands(name: str) -> set[str]:
+    """Finds the command names one module adds with `add_command`, without importing it.
+
+    Args:
+        name: The module's short name.
+
+    Returns:
+        The command names in its source.
+    """
+    return set(_ADD_COMMAND.findall(module_source(name)))
+
+
+def modules_calling(function: str) -> list[str]:
+    """Lists the modules whose source calls or decorates with `function`.
+
+    Args:
+        function: A function name, for example `register_check`.
+
+    Returns:
+        The short module names, in name order.
+    """
+    pattern = re.compile(rf"(?:^\s*@{function}\b|\b{function}\()", re.MULTILINE)
+    return [n for n in command_module_names() if pattern.search(module_source(n))]
+
+
+def import_command_modules() -> list[ModuleType]:
+    """Imports every command module in name order, as the full CLI does.
+
+    Guards and checks added at import time then exist, in the same order as
+    when every command is registered.
+
+    Returns:
+        The modules, in name order.
+    """
+    return [import_module(f"specone.{name}") for name in command_module_names()]
