@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "APPROVE-BY-DEFAULT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -195,6 +195,16 @@
       "note": "review fixes F10",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T08:53:47Z",
+      "by": "specone",
+      "note": "review fix F10, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
