@@ -5,8 +5,10 @@ ROADMAP Step 1.7 (easy-on-every-platform item 5, INSTALL-ANY-TOOL-AC02).
 For each tool: a new temp project (git, a `package.json`), `specone init
 --tools <tool> --json`; every placed `specone-*` skill must sit in a folder
 that tool's docs name (the table below, taken from
-`docs/research/plugin-formats.md` sections 5 and 5e and kept apart from
-`specone/tools.py` on purpose, so a wrong folder there is caught here), hold a
+`docs/research/plugin-formats.md` sections 5 and 5e, with the windsurf,
+cline, opencode and zed entries read from each tool's docs on 2026-12-09,
+each entry citing its URL; kept apart from `specone/tools.py` on purpose,
+so a wrong folder there is caught here), hold a
 `SKILL.md` whose `name` is the folder name, and the count must equal the
 plugin's skills. Then a spec is written by hand from
 `plugin/templates/feature-spec.md` and `specone validate --json` must exit 0
@@ -228,7 +230,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true", help="print JSON")
     args = parser.parse_args(argv)
     tools = [t.strip() for t in args.tools.split(",") if t.strip()]
-    unknown = [t for t in tools if t not in supported and t not in DOCUMENTED]
+    unknown = [t for t in tools if t not in supported]
     if unknown or not tools:
         print(
             f"error: unknown tool: {', '.join(unknown)}; valid: {', '.join(supported)}",
