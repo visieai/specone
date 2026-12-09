@@ -1,7 +1,7 @@
 ---
 id: SWAP-ROLLBACK-FAIL
 title: init says where the old skill copy is when a swap and its undo both fail
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/tools.py]
@@ -52,3 +52,4 @@ what happens then. This change makes that case safe and clear.
 
 - 2026-12-09: Created (owner: "draft all" follow-ups after v0.17.0).
 - 2026-12-09: Spec review applied: what is new named, missing-folder case, second run never recreates the skill, depends on SKILL-UPGRADE.
+- 2026-12-09: Done (quick lane); change note changes/2026-12-09-swap-rollback-fail.md.
