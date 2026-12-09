@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "FINDING-SAME-AS",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-09T15:58:44Z",
+    "hash": "a56e22b01cd712580bd463f404cce373218ee545b5b44994c09ad31f2a82a800",
+    "ac_hashes": {
+      "FINDING-SAME-AS-AC01": "7c43e76e21dee454417d9867bfd554b8c82ae3e87ae25d03d9e3235abb38b9c5",
+      "FINDING-SAME-AS-AC02": "bb8bd3a471c1ab2ab1bbaf66d612aad22112d89bc336da0e06de963fdb2c2af2",
+      "FINDING-SAME-AS-AC03": "c392ccaee3f396dc6133378aedc34554ea25ff79e6847423d60d3dfef39adb1d"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-09T13:09:55Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-09T15:43:04Z",
+      "by": "specone",
+      "note": "draft reviewed",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-09T15:58:44Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
