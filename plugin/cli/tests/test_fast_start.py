@@ -244,6 +244,32 @@ class FastStartAC01Test(unittest.TestCase):
         self.check_command("context", ["--root", str(self.root), "context", SPEC_ID, "--json"])
 
 
+NO_SOURCES = """
+import json
+import specone.command as command
+command.module_source = lambda name: ""
+import specone.validate as validate
+validate._load_check_providers()
+print(json.dumps(sorted({check.__module__ for check in validate._CHECKS})))
+"""
+"""Loads validate's checks as if no module source could be read (a sourceless install)."""
+
+
+class FastStartAC01ChecksKeptTest(unittest.TestCase):
+    """FAST-START-AC01: validate never runs fewer checks than before (review F1)."""
+
+    def test_FAST_START_AC01_checks_kept_without_sources(self) -> None:
+        result = subprocess.run(
+            [sys.executable, "-c", NO_SOURCES],
+            capture_output=True,
+            text=True,
+            env=child_env(),
+            timeout=120,
+            check=True,
+        )
+        self.assertEqual(json.loads(result.stdout), check_providers())
+
+
 class FastStartAC01DiscoveryTest(unittest.TestCase):
     """FAST-START-AC01 with the D0028 constraint: commands are still found by module."""
 
