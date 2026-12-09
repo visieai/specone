@@ -1,7 +1,7 @@
 ---
 id: TOOL-CHECK-ALL
 title: The tool check covers every supported AI tool and runs in CI
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/tool_check.py, .github/workflows/ci.yml]
@@ -53,3 +53,4 @@ and runs the check on every pull request.
 
 - 2026-12-09: Created (owner: "also other fixes do"; follow-ups from the 2026-12-09 audits).
 - 2026-12-09: Spec review applied: CLI tool list checked against the independent folder table, exit 1 naming a missing tool, the CI step named.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-tool-check-all.md.
