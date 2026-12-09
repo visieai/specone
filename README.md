@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.15.1, a stable release. See [Versions](#versions).
+**Status:** version 0.16.0, a stable release. See [Versions](#versions).
 
 ## How it works
 
@@ -53,7 +53,7 @@ files and tasks that cover every AC).
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.15.1
+/plugin install specone --marketplace visieai/specone#v0.16.0
 ```
 
 Then, in your project:
@@ -99,7 +99,7 @@ spec's `state.json`, so the evidence stays in the repository.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.15.1#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.16.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -170,16 +170,26 @@ scripts, and using specone without an AI tool.
 
 ## Supported AI tools
 
-Every tool gets the same skills and rules. **Verified** means the whole
-flow, from idea to done, was run in that tool (Claude Code also in
-automated evals). **Compatible** means the skills install there, but the
-full flow has not been run there yet.
+Every tool gets the same skills and rules. The status says how far each
+tool was checked:
+
+- **Verified**: the whole flow, from idea to done, was run in that tool and
+  recorded (Claude Code, also in automated evals).
+- **Integration files verified**: the skills and `AGENTS.md` were checked
+  against the tool's own docs. A full run there is not recorded yet.
+- **Compatible**: the skills install there, but neither check was done.
+
+Claude Code gets the native plugin: helper agents, and hooks that enforce
+the secret-file and human-only rules. Every other tool gets the skills and
+`AGENTS.md` only, so there those rules are instructions, not enforced.
+Native plugins for other tools are a proposal
+([docs/proposals/2026-12-08-native-plugins.md](docs/proposals/2026-12-08-native-plugins.md)).
 
 | Tool | Setup | How to start | Status |
 |---|---|---|---|
 | Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | verified |
-| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | verified |
-| GitHub Copilot | `specone init --tools copilot` | skill `specone-spec` | verified |
+| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | integration files verified |
+| GitHub Copilot | `specone init --tools copilot` | skill `specone-spec` | integration files verified |
 | Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible |
 | Gemini CLI, Antigravity | `specone init --tools gemini` (or `antigravity`) | skill `specone-spec` | compatible |
 | Windsurf | `specone init --tools windsurf` | skill `specone-spec` | compatible |
@@ -231,7 +241,7 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-The latest stable release is v0.15.1, and releases follow semantic
+The latest stable release is v0.16.0, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead

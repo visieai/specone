@@ -214,13 +214,15 @@ defaults. The CLI reads the first three groups; the skills read the rest.
 | `[size]` `max_acs`, `max_apps`, `max_estimated_files` | 7, 1, 15 | Above these, specone suggests splitting the spec (a warning only) |
 | `[quick]` `allow_new_dependencies` | `false` | The agent keeps a change that needs a new package out of the quick lane |
 | `[reviewers]` `spec` | `"self"` | Who approves a spec: `self` or `developer` |
+| `[models]` `default` | `"inherit"` | Claude Code only: the model for the plan, tests, code and reviews (`inherit` uses your main model) |
 | `[models]` `light` | `"sonnet"` | Claude Code only: the model for the simple jobs (`inherit` uses your main model) |
 | `specs_dir` | `"specs/features"` | Where spec folders live |
 | `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
 | `[agents]` `max_context_tokens`, `max_tool_calls` | 40000, 60 | The context budget per task and the tool-call limit per agent |
 
-Other keys in the file (`autonomy`, `[reviewers] code`, `[dependencies]`, some
-`[agents]` limits) are not read yet and are marked so in the file.
+Four settings in the file are not read by specone yet: `autonomy`,
+`[reviewers] code`, the whole `[dependencies]` table and
+`[agents] max_failed_attempts`. Each is marked so in the file.
 
 ## In CI
 

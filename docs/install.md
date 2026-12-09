@@ -11,12 +11,12 @@ https://www.python.org/downloads/.
 ## One person: uv or pipx
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.15.1#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.16.0#subdirectory=plugin/cli"
 # or
-pipx install "git+https://github.com/visieai/specone.git@v0.15.1#subdirectory=plugin/cli"
+pipx install "git+https://github.com/visieai/specone.git@v0.16.0#subdirectory=plugin/cli"
 ```
 
-- `@v0.15.1` pins the version: you stay on it until you upgrade.
+- `@v0.16.0` pins the version: you stay on it until you upgrade.
 - Upgrade: run the install line again with the new tag and `--force`,
   then run `specone init` once in each project (it updates old records;
   `specone next` tells you when it is needed). Problems:
@@ -36,13 +36,13 @@ below).
 In Claude Code:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.15.1
+/plugin install specone --marketplace visieai/specone#v0.16.0
 ```
 
 This needs Claude Code 2.1.275 or later. On older versions:
-`/plugin marketplace add visieai/specone#v0.15.1`, then
+`/plugin marketplace add visieai/specone#v0.16.0`, then
 `/plugin install specone@specone`. From a shell (2.1.292 or later):
-`claude plugin install specone --marketplace visieai/specone#v0.15.1`.
+`claude plugin install specone --marketplace visieai/specone#v0.16.0`.
 
 Then run `/specone:spec <idea>` in your project; the first run sets the
 project up. `/specone:init` is only for setting up again or changing
@@ -64,7 +64,7 @@ Then run `/plugin`, open **Marketplaces**, select `specone` and turn on
 auto-update. Claude Code keeps auto-update off for marketplaces other than
 the official ones, and a marketplace cannot turn it on by itself. Without
 auto-update, `claude plugin update specone@specone` updates by hand. A tag
-such as `#v0.15.1` stays on that release, even after `claude plugin update`.
+such as `#v0.16.0` stays on that release, even after `claude plugin update`.
 Uninstall: `claude plugin marketplace remove specone` (it also removes the
 plugin).
 
@@ -138,8 +138,8 @@ without `--tools` checks those skills again.
 | Tool | `--tools` name | Skills folder | How to start | Support | Status |
 |---|---|---|---|---|---|
 | Claude Code | plugin, or `claude` | plugin, or `.claude/skills/` | `/specone:spec` or `/specone-spec` | full (plugin, helper agents, hooks); add `@AGENTS.md` to a `CLAUDE.md` | verified |
-| OpenAI Codex | `codex` | `.agents/skills/` | ask for the skill `specone-spec` | skills + `AGENTS.md` | verified |
-| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` | verified |
+| OpenAI Codex | `codex` | `.agents/skills/` | ask for the skill `specone-spec` | skills + `AGENTS.md` | integration files verified |
+| GitHub Copilot | `copilot` | `.agents/skills/` | skill `specone-spec` | skills; VS Code needs `chat.useAgentsMdFile` for `AGENTS.md` | integration files verified |
 | Cursor | `cursor` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
 | Antigravity CLI (`agy`), Gemini CLI | `antigravity` or `gemini` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` (older Gemini CLI needs `context.fileName`) | compatible |
 | Windsurf | `windsurf` | `.agents/skills/` | skill `specone-spec` | skills + `AGENTS.md` | compatible |
@@ -147,6 +147,11 @@ without `--tools` checks those skills again.
 | OpenCode | `opencode` | `.agents/skills/` | skill `specone-spec` | skills | compatible |
 | Zed | `zed` | `.agents/skills/` (trusted worktree) | skill `specone-spec` | skills + `AGENTS.md` | compatible |
 | Aider | none | none | `aider --read AGENTS.md`, then `specone next` | CLI + `AGENTS.md` only | compatible |
+
+**Verified** means the whole flow was run in that tool and recorded.
+**Integration files verified** means the skills and `AGENTS.md` were checked
+against the tool's own docs; a full run there is not recorded yet.
+**Compatible** means the skills install there, but neither check was done.
 
 When lost, ask for the skill `specone-help`.
 
@@ -190,7 +195,7 @@ GitHub Actions, with specone as a submodule in `tools/specone`:
 ```
 
 Without a submodule, install it in the job instead:
-`pipx install "git+https://github.com/visieai/specone.git@v0.15.1#subdirectory=plugin/cli"`,
+`pipx install "git+https://github.com/visieai/specone.git@v0.16.0#subdirectory=plugin/cli"`,
 then run `specone validate ...`. Third-party actions are pinned to a full
 commit SHA; keep it that way.
 
@@ -241,8 +246,19 @@ open them, and in Claude Code this is enforced:
 
 This is not airtight: a script that opens the file itself, or a search over
 a whole folder, is not caught. For a hard boundary use Claude Code's
-sandbox. Other AI tools have their own controls (for example GitHub Copilot's
-content exclusion); specone's rule there is the instruction in each skill.
+sandbox.
+
+Other AI tools have their own controls. specone sets none of them up; its
+rule there is the instruction in each skill.
+
+- **OpenAI Codex** has a sandbox mode (`read-only`, `workspace-write` or
+  `danger-full-access`) and an approval policy (`on-request` or `never`).
+  Together they decide what Codex may run and when it asks you first. Even
+  `workspace-write` lets Codex read the files in the project folder, so it
+  does not keep secret files away. See OpenAI's
+  [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security)
+  (checked 2026-12-09).
+- **GitHub Copilot** has its own content exclusion setting.
 
 ## Network use
 
