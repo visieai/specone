@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "TOOL-CHECK-ALL",
-  "state": "implementing",
-  "lane": "quick",
+  "state": "planned",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-09T03:36:49Z",
@@ -36,6 +36,21 @@
       "duration_s": 359.0,
       "started_at": "2026-12-09T11:06:21Z",
       "output_tail": "----------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-tool-check-all/plugin/cli/tests/test_tool_check.py\", line 133, in test_TOOL_CHECK_ALL_AC01_default_run_checks_every_supported_tool\n    self.assertEqual([t[\"tool\"] for t in report[\"tools\"]], list(supported_tools()))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['cla[31 chars]i', 'copilot', 'antigravity'] != ['cla[31 chars]i', 'antigravity', 'copilot', 'windsurf', 'cli[18 chars]zed']\n\nFirst differing element 4:\n'copilot'\n'antigravity'\n\nSecond list contains 4 additional elements.\nFirst extra element 6:\n'windsurf'\n\n- ['claude', 'codex', 'cursor', 'gemini', 'copilot', 'antigravity']\n+ ['claude',\n+  'codex',\n+  'cursor',\n+  'gemini',\n+  'antigravity',\n+  'copilot',\n+  'windsurf',\n+  'cline',\n+  'opencode',\n+  'zed']\n\n======================================================================\nFAIL: test_TOOL_CHECK_ALL_AC01_documented_covers_every_supported_tool (tests.test_tool_check.ToolCheckAllTest.test_TOOL_CHECK_ALL_AC01_documented_covers_every_supported_tool)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-tool-check-all/plugin/cli/tests/test_tool_check.py\", line 121, in test_TOOL_CHECK_ALL_AC01_documented_covers_every_supported_tool\n    self.assertEqual(missing, [], \"tools with no DOCUMENTED entry\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['windsurf', 'cline', 'opencode', 'zed'] != []\n\nFirst list contains 4 additional elements.\nFirst extra element 0:\n'windsurf'\n\n- ['windsurf', 'cline', 'opencode', 'zed']\n+ [] : tools with no DOCUMENTED entry\n\n======================================================================\nFAIL: test_TOOL_CHECK_ALL_AC01_supported_tool_missing_from_table_exits_1 (tests.test_tool_check.ToolCheckAllTest.test_TOOL_CHECK_ALL_AC01_supported_tool_missing_from_table_exits_1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-tool-check-all/plugin/cli/tests/test_tool_check.py\", line 141, in test_TOOL_CHECK_ALL_AC01_supported_tool_missing_from_table_exits_1\n    self.assertEqual(code, 1, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : ok   claude: 11 skills in .claude/skills, spec validates\nok   codex: 11 skills in .agents/skills, spec validates\nok   cursor: 11 skills in .agents/skills, spec validates\nok   gemini: 11 skills in .agents/skills, spec validates\nok   copilot: 11 skills in .agents/skills, spec validates\nok   antigravity: 11 skills in .agents/skills, spec validates\ntool check: 6 tools, 0 failed\n\n\n======================================================================\nFAIL: test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes (tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-tool-check-all/plugin/cli/tests/test_tool_check.py\", line 74, in test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n    self.assertEqual(names, list(supported_tools()))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['cla[31 chars]i', 'copilot', 'antigravity'] != ['cla[31 chars]i', 'antigravity', 'copilot', 'windsurf', 'cli[18 chars]zed']\n\nFirst differing element 4:\n'copilot'\n'antigravity'\n\nSecond list contains 4 additional elements.\nFirst extra element 6:\n'windsurf'\n\n- ['claude', 'codex', 'cursor', 'gemini', 'copilot', 'antigravity']\n+ ['claude',\n+  'codex',\n+  'cursor',\n+  'gemini',\n+  'antigravity',\n+  'copilot',\n+  'windsurf',\n+  'cline',\n+  'opencode',\n+  'zed']\n\n----------------------------------------------------------------------\nRan 1721 tests in 358.288s\n\nFAILED (failures=5, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "11ccd469f40aba1a0b62ae2877b4b2c3c65e63f4",
+      "dirty": false,
+      "duration_s": 442.067,
+      "started_at": "2026-12-09T11:20:55Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n...............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s....................................................................................................................................................................................................................................................ss...................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1721 tests in 360.694s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 80.825s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
     }
@@ -83,6 +98,24 @@
       "at": "2026-12-09T11:04:55Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "approved",
+      "at": "2026-12-09T11:28:26Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-09T11:29:15Z",
+      "by": "specone",
+      "note": "plan written",
       "rework": false,
       "forced": false
     }
