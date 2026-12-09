@@ -556,7 +556,7 @@ class SkillReleasesTest(DistTestCase):
         """
         path = repo / RELEASES
         self.assertTrue(path.is_file(), f"{RELEASES} was not written")
-        data = json.loads(path.read_bytes().decode("utf-8"))
+        data: dict[str, Any] = json.loads(path.read_bytes().decode("utf-8"))
         self.assertIsInstance(data, dict)
         return data
 
@@ -616,6 +616,9 @@ class SkillReleasesTest(DistTestCase):
         # `make skill-releases`, and leave the file as it is.
         repo = self.tagged_repo()
         path = repo / RELEASES
+        # The scratch repo copies the real plugin/ folder, which commits the list;
+        # remove it so the "missing" case is real (`--check` reads the work tree).
+        path.unlink(missing_ok=True)
         code, out = self.releases(repo, "--check")
         self.assertEqual(code, 1, out)
         self.assertIn("make skill-releases", out)
