@@ -37,7 +37,6 @@ from specone.state import (
     Refusal,
     StateData,
     find_spec,
-    load_state,
     now_iso,
     register_guard,
     update_state,
@@ -278,7 +277,7 @@ def _plan_check(ctx: CheckContext) -> list[Issue]:
             bases.append(app)
         sections = _design_sections(text)
         try:  # the warnings are for a plan being built, not for old plans
-            building = load_state(project, str(spec.id))["state"] in PLAN_STATES
+            building = ctx.state(spec)["state"] in PLAN_STATES
         except SpeconeError:
             building = False
         for number, line in sections.get("tasks", []):
