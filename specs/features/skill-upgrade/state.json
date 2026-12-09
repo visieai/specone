@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-UPGRADE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -383,11 +383,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-09T06:44:08Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "71762cd07efeef7ad885131d5606bea8fb84c890",
-    "at": "2026-12-09T06:15:19Z"
+    "commit": "65195bf7ed0d27d3e561d30df10257ac8092d25e",
+    "at": "2026-12-09T06:44:08Z"
   },
   "previous_ac_hashes": {
     "SKILL-UPGRADE-AC01": "58d2c0b2d01e2680b6ab47edd78c1c7b14e655ccd1cf35d728395e9194acde58",
