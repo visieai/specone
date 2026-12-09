@@ -59,18 +59,18 @@ class PerSpecFileAC01Test(KnowledgeCase):
     def test_PATTERNS_PER_SPEC_AC01_both_files_listed_with_file_and_line(self) -> None:
         old = f"{APP}/patterns.md"
         new = f"{APP}/patterns/other-spec.md"
-        common_new = f"{COMMON}/patterns/first-spec.md"
+        first = f"{APP}/patterns/first-spec.md"
         payload = self.context(
             {
                 old: "# Patterns\n\n" + entry("Old way", "src/a.py"),
                 new: "# Patterns: OTHER-SPEC\n\n" + entry("New way", "src/a.py"),
-                common_new: entry("Common way", "src/a.py"),
+                first: entry("First way", "src/a.py"),
             }
         )
         found = sorted((p["title"], p["file"], p["line"]) for p in payload["patterns"])
         self.assertEqual(
             found,
-            [("Common way", common_new, 1), ("New way", new, 3), ("Old way", old, 3)],
+            [("First way", first, 1), ("New way", new, 3), ("Old way", old, 3)],
         )
 
     def test_PATTERNS_PER_SPEC_AC01_other_md_files_not_read_as_patterns(self) -> None:
@@ -81,6 +81,7 @@ class PerSpecFileAC01Test(KnowledgeCase):
                 f"{APP}/patterns/notes.txt": entry("Text file", "src/a.py"),
                 f"{APP}/other/patterns-like.md": entry("Elsewhere", "src/a.py"),
                 f"{COMMON}/style/patterns/x.md": entry("Deep", "src/a.py"),
+                f"{COMMON}/patterns/common-spec.md": entry("Common folder", "src/a.py"),
                 f"{APP}/patterns/own.md": entry("Own", "src/a.py"),
             }
         )
@@ -110,6 +111,7 @@ class DoneSkillAC02Test(unittest.TestCase):
                 self.assertIn("`patterns/<spec-id-lower>.md`", flat)
                 self.assertIn("never edit the app's `patterns.md`", flat)
                 self.assertNotIn("into the app's `patterns.md`", flat)
+                self.assertNotIn("a re-run rewrites the file", flat)
 
 
 if __name__ == "__main__":
