@@ -1,10 +1,10 @@
 ---
 id: INIT-UNREAD-SETTINGS
 title: specone init does not write settings nothing reads
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/init.py]
+code: [plugin/cli/src/specone/init.py, CHANGELOG.md, docs/PROJECT_BRIEF.md, docs/cli-json.md, docs/guide.md, docs/schemas/init-1.schema.json]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: []
@@ -57,3 +57,4 @@ in existing ones.
 
 - 2026-12-09: Created (owner: "also other fixes do"; follow-ups from the 2026-12-09 audits).
 - 2026-12-09: Spec review applied: [reviewers] code kept (stable contract) and only warned, tomllib parsing, warning in text and JSON, docs listed, testable key list.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-init-unread-settings.md.
