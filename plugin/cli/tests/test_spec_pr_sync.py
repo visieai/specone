@@ -438,6 +438,18 @@ class ImportAC01Test(ImportCase):
         self.set_permission("maria", "admin")
         self.assert_imported(REVIEWER, 101)
 
+    def test_SPEC_PR_SYNC_AC01_non_collaborator_skipped_for_writer(self) -> None:
+        # SPEC-PR-SYNC-AC01: a newer approval by a user whose permission lookup fails (not a
+        # collaborator: GitHub answers 404) is passed over for the writer's approval.
+        self.set_reviews(
+            [
+                review(101, REVIEWER, at="2026-12-09T10:00:00Z"),
+                review(102, "stranger", at="2026-12-09T11:00:00Z"),
+            ]
+        )
+        self.gh.route(f"api {REPO_PREFIX}collaborators/stranger/permission", exit_code=1)
+        self.assert_imported(REVIEWER, 101)
+
     def test_SPEC_PR_SYNC_AC01_maintain_and_admin_roles_count(self) -> None:
         # SPEC-PR-SYNC-AC01: write, maintain or admin access is enough.
         for role in ("maintain", "admin"):
@@ -574,6 +586,12 @@ class ImportAC02ReviewTest(RefusalCase):
                 self.reset_state()
                 self.set_permission(REVIEWER, role)
                 self.assert_refused("reviewer_not_allowed")
+
+    def test_SPEC_PR_SYNC_AC02_non_collaborator_only(self) -> None:
+        # SPEC-PR-SYNC-AC02: the only approval is by a user who is not a collaborator (the
+        # permission lookup fails) -> a user without write access: reviewer_not_allowed.
+        self.gh.route(f"api {REPO_PREFIX}collaborators/{REVIEWER}/permission", exit_code=1)
+        self.assert_refused("reviewer_not_allowed")
 
     def test_SPEC_PR_SYNC_AC02_author_and_reader_only(self) -> None:
         # SPEC-PR-SYNC-AC02: approvals by the author and a read-only user -> reviewer_not_allowed.

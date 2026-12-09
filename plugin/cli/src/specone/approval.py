@@ -311,9 +311,14 @@ def _can_write(gh: _Gh, login: str) -> bool:
         login: A validated login.
 
     Returns:
-        True for `role_name` (else `permission`) admin, maintain or write.
+        True for `role_name` (else `permission`) admin, maintain or write;
+        False when the lookup fails (GitHub answers 404 for a user who is
+        not a collaborator), so that user counts as one without write access.
     """
-    values = gh.api(f"{REPO}/collaborators/{login}/permission")
+    try:
+        values = gh.api(f"{REPO}/collaborators/{login}/permission")
+    except SpeconeError:
+        return False
     data = values[0] if len(values) == 1 else None
     if not isinstance(data, dict):
         return False

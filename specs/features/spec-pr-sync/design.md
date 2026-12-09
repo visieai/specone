@@ -30,8 +30,13 @@ and its schema is frozen, so the reason code leads the message):
    base64, `spec.parse_spec`, and its `spec_hash` (the AC hash) must equal
    the local one, else `head_differs`.
 6. `approve.record(project, spec, by=login, note="approved in GitHub review <url>")`
-   (the same path as `specone approve`); output `specone.approve/1`, so no
-   new schema.
+   (the same path as `specone approve`); output `specone.approve/1`. Every
+   command needs its own schema row (CLI-CORE-AC03), so
+   `docs/schemas/approval-1.schema.json` mirrors approve-1 for the
+   `approval` command; the payload is unchanged.
+7. A failed collaborator-permission lookup (GitHub answers 404 for a
+   non-collaborator) counts as no write access: that reviewer is skipped,
+   and with no other writer the refusal is `reviewer_not_allowed`.
 
 Everything gh returns is untrusted data: parsed as JSON, shape-checked,
 never run, never put in a shell.
@@ -56,7 +61,8 @@ Risks: the Windows fake `gh` needs a `.cmd` wrapper.
 | plugin/skills/fix/SKILL.md | Never run `specone approve` or `specone approval import` | SPEC-PR-SYNC-AC03 |
 | plugin/skills/security/SKILL.md | Never-runs list adds `specone approval` | SPEC-PR-SYNC-AC03 |
 | plugin/cli/src/specone/templates/skills/ | Regenerated with `make skills` | SPEC-PR-SYNC-AC03 |
-| docs/cli-json.md | Guard row lists it; approve row names `approval import` | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC03 |
+| docs/cli-json.md | Guard row lists it; approve row names `approval import`; new `specone.approval/1` row | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC03 |
+| docs/schemas/approval-1.schema.json | New: mirrors approve-1 for the `approval` command (CLI-CORE-AC03 needs one schema per command) | SPEC-PR-SYNC-AC01 |
 | docs/troubleshooting.md | Human-only list adds it | SPEC-PR-SYNC-AC03 |
 | plugin/cli/ARCHITECTURE.md | guard row lists it; new approval.py row | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC03 |
 | docs/proposals/2026-12-09-spec-pr-approval.md | Status: sync design replaced by the CLI import (owner decision 2026-12-09, SPEC-PR-SYNC) | SPEC-PR-SYNC-AC01 |

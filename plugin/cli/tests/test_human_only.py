@@ -643,7 +643,8 @@ class ApprovalImportAC03Test(unittest.TestCase):
 
     def test_SPEC_PR_SYNC_AC03_span_check_catches_approval_import(self) -> None:
         # SPEC-PR-SYNC-AC03: a skill text telling the agent to import is caught.
-        self.assertEqual(len(human_only_spans("Then run `specone approval import <ID> --pr 3`.")), 1)
+        text = "Then run `specone approval import <ID> --pr 3`."
+        self.assertEqual(len(human_only_spans(text)), 1)
         self.assertEqual(human_only_spans("Never run `specone approval import`."), [])
 
 
