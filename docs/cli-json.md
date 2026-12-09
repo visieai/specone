@@ -508,7 +508,7 @@ For one spec (`specone next <id>`), the first matching rule wins:
 | 1 | state `blocked` | `answer blocked question` (reason = the question) | `/specone:spec <ID>` |
 | 2 | open blocker findings and an active state or `done` | `fix blockers` (reason lists IDs) | `/specone:spec <ID>` |
 | 2a | approval stale (ACs changed after approval; not `draft`, `spec_review`, `cancelled`) | `re-approve` (reason names the ACs) | `specone state set <ID> spec_review --by <name>` (`draft` instead of `spec_review` when the spec is `done`) |
-| 3 | `spec_review` and `review-request.md` exists | `developer review` (reason: the spec waits for a developer to review and approve it) | `specone approve <ID>` |
+| 3 | `spec_review` and `review-request.md` exists | `developer review` (reason: the spec waits for a developer to review and approve it with `specone approve <ID>`, which records the git `user.name` as the approver; `--by "<name>"` for another name) | `specone approve <ID>` |
 | 4 | `spec_review` | `approve` | `/specone:spec <ID>` (`cli_command`: `specone approve <ID>`) |
 | 5 | `draft` | `review spec` | `/specone:spec <ID>` |
 | 6 | `planned`, `implementing`, `reviewing`, `verifying` | `build` | `/specone:spec <ID>` |

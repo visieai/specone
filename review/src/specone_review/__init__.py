@@ -4,4 +4,4 @@ Reviews a pull request against the acceptance criteria in the project's
 specone specs. Module map and interfaces: `review/ARCHITECTURE.md`.
 """
 
-__version__ = "0.15.1"
+__version__ = "0.16.0"

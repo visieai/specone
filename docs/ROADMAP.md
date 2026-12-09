@@ -18,7 +18,7 @@ product owner.
 
 ## Phase 1: MVP (one idea to verified code, single app, sequential)
 
-**Status (2026-12-08):** Steps 1.1 to 1.8 are done. Releases:
+**Status (2026-12-09):** Steps 1.1 to 1.8 are done. Releases:
 
 - v0.1.0: the first release (the paid eval re-run was skipped, D0043).
 - v0.2.0 to v0.9.0: per-spec files (D0045), agents follow conventions.md
@@ -31,6 +31,10 @@ product owner.
 - v0.15.0: hardening and support for frontend apps.
 - v0.15.1: release only from `main`, Dependabot for the dev tools, the
   ticket markup guard and a review scope fix.
+- v0.16.0: less friction in daily use (skill copies upgrade, `approve`
+  takes the git name, lane switches and `map --fill` keep their proof,
+  branch bases, per-spec patterns files, the spec review guard, CI
+  hygiene).
 
 The details of each release are in [CHANGELOG.md](../CHANGELOG.md).
 

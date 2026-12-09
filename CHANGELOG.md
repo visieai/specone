@@ -9,6 +9,76 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-09
+
+Less friction in daily use: skill copies upgrade on their own, approvals take
+your git name, lane switches and `map --fill` keep their proof, branches are
+measured from where they started, and parallel specs no longer conflict on
+`patterns.md`.
+
+### Changed
+
+- **`specone approve <ID>` no longer needs `--by`.** Without it (or with a
+  blank one) the approval records your git `user.name`; an explicit `--by`
+  still wins. With no usable git name it exits 2 and shows
+  `--by "Your Name"`, as before. The HUMAN-ONLY guard is unchanged
+  (APPROVE-BY-DEFAULT).
+- **`specone init` updates skill copies nobody edited.** After an upgrade,
+  `specone init` (or `init --tools <tool>`) replaces a `specone-*` skill copy
+  that is an untouched copy of an earlier release (method `update`, "would
+  update" with `--dry-run`). An edited copy is still a `skills_conflict` and
+  is left alone. The CLI ships the list of past releases'
+  skill hashes (SKILL-UPGRADE).
+- **A spec's branch is measured from where it started.** `specone branch`
+  records `branch_base`; the quick-lane file count, the review scope, the
+  verify diff, the task-commit count and `map --fill` start there instead of
+  the merge base with `main`, so a branch started on unmerged work no longer
+  counts that work. `map --fill` also works without a local `main`
+  (BRANCH-BASE).
+- **Each finished spec writes its patterns to its own file**
+  (`patterns/<spec-id>.md` in the app's knowledge folder), so specs built at
+  the same time no longer conflict on `patterns.md`; `specone context` reads
+  both (PATTERNS-PER-SPEC).
+- **A spec with validation errors cannot enter spec review.**
+  `specone state set <ID> spec_review` refuses with one `validation_errors`
+  refusal per error; it cannot be forced (SPEC-REVIEW-GUARD).
+- **Labels for other AI tools.** Three labels in the docs: verified (a full
+  run recorded: Claude Code), integration files verified (Codex and Copilot:
+  skills and `AGENTS.md` checked against each tool's docs) and compatible
+  (the rest). Codex and Copilot were called verified before.
+
+### Fixed
+
+- **`map --fill` never makes an approval stale.** For an approved spec it no
+  longer adds test files to `tests` (the approval covers that list); it
+  lists them in `fill.tests_left_out` and the done step says a new approval
+  is needed (FILL-KEEPS-APPROVAL).
+- **A lane switch keeps the red and green runs.** `specone lane <ID> full`
+  back to `approved` no longer makes the spec record its red and green runs
+  again (LANE-KEEPS-PROOF).
+- **`specone init` no longer hangs on a FIFO** inside a skill copy
+  (SKILL-UPGRADE).
+- `specone testrun` closes the test command's output pipe, and the review
+  Action closes its HTTP error responses (TEST-HYGIENE).
+
+### Added
+
+- Additive JSON schema fields: `branch_base` (branch, state, state-list and
+  move outputs), `fill.tests_left_out` (map), the `update` method (init).
+  Nothing was removed or renamed.
+- CI runs on `merge_group`, so a merge queue can be turned on; the `mass`
+  job has a 30-minute limit; tests run strict (a leaked file or response
+  fails), timing tests no longer flake on slow runners, and
+  `specone validate` on this repo no longer sees made-up AC IDs
+  (TEST-HYGIENE).
+- `make skill-releases` writes the skill release list; `make dist` refuses a
+  stale one.
+- Docs: Codex sandbox and approval guidance, which settings specone does not
+  read yet, only Claude Code gets hooks, `map --fill`'s base; proposals for
+  spec approval through a pull request, the batch's follow-ups and the
+  "verified" label in D0054; the v0.16.0 compatibility matrix
+  (`docs/research/compat-matrix-v0.16.0.md`).
+
 ## [0.15.1] - 2026-12-08
 
 Release safety and small fixes: a release runs only from `main`, the dev
