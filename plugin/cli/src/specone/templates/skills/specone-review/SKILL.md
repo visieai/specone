@@ -143,8 +143,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      In the quick lane, only its blocker and major findings go to the second
      pass; its minor and nit findings are recorded as found.
      Give it the diff file and, per finding, only `file`, `line` and
-     `summary`. It returns the findings it reproduced, complete, with
-     `"verified": false`. Inline: do the second pass yourself after
+     `summary`, plus `same_as` when set. It returns the findings it
+     reproduced, complete, with `"verified": false`. Inline: do the second pass yourself after
      re-reading only the code each finding points at. Tell the user how
      many findings were dropped.
    - Write the reproduced list to a temp file in the session scratch folder
