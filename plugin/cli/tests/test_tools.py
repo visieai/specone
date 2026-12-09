@@ -1481,3 +1481,48 @@ class SkillUpgradeAC02Test(SkillUpgradeTestCase):
         self.write_releases({"specone-beta": [release_map(BETA_V1)]})
         self.place(ALPHA, ALPHA_V1)
         self.assert_beta_updated_alpha_conflict()
+
+    def test_SKILL_UPGRADE_AC02_old_release_plus_cache_file_is_conflict(self) -> None:
+        # SKILL-UPGRADE-AC02 (Constraints): a copy equal to an older release plus an
+        # added cache file (`.DS_Store`, or `__pycache__/x.pyc`) is not provably
+        # untouched: it is a `conflict`, named in skills_conflict, and the added file
+        # is still there (end-review F7/F11).
+        cases = {
+            ".DS_Store": {**ALPHA_V1, ".DS_Store": b"finder\n"},
+            "__pycache__/x.pyc": {**ALPHA_V1, "__pycache__/x.pyc": b"\x00pyc\n"},
+        }
+        for added, files in cases.items():
+            with self.subTest(added=added):
+                self.place(ALPHA, files)
+                self.place(BETA, BETA_V1)
+                self.assert_beta_updated_alpha_conflict()
+                self.assertEqual((self.root / ALPHA / added).read_bytes(), files[added])
+
+    def test_SKILL_UPGRADE_AC02_current_copy_plus_ds_store_stays_unchanged(self) -> None:
+        # SKILL-UPGRADE-AC02 guard: the `unchanged` rule is not changed; a copy equal
+        # to the CURRENT skill plus a `.DS_Store` stays `unchanged` and is not touched.
+        self.place(ALPHA, {**ALPHA_NOW, ".DS_Store": b"finder\n"})
+        before = snapshot(self.root / ALPHA)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        self.assertEqual(self.methods(payload)[ALPHA], "unchanged")
+        self.assertNotIn(ALPHA, self.conflicts(payload))
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+
+    def test_SKILL_UPGRADE_AC02_copy_edited_after_planning_is_not_replaced(self) -> None:
+        # SKILL-UPGRADE-AC01 failure path / SKILL-UPGRADE-AC02: when the copy is edited
+        # between planning and applying, apply_tools re-checks it before the swap,
+        # does not replace it, raises SpeconeError naming the path (init exit 1) and
+        # leaves no hidden staging folder (end-review F10).
+        tools = tools_module()
+        self.place(ALPHA, ALPHA_V1)
+        items = tools.plan_tools(self.root, ["codex"], self.skills)
+        self.assertEqual({i.path: i.method for i in items}[ALPHA], "update")
+        edited = self.root / ALPHA / "SKILL.md"
+        edited.write_bytes(ALPHA_V1["SKILL.md"] + b"team edit\n")
+        before = snapshot(self.root / ALPHA)
+        with self.assertRaises(tools.SpeconeError) as ctx:
+            tools.apply_tools(self.root, items)
+        self.assertIn(ALPHA, str(ctx.exception))
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+        self.assertEqual(edited.read_bytes(), ALPHA_V1["SKILL.md"] + b"team edit\n")
+        self.assertEqual(self.hidden_entries(), [])
