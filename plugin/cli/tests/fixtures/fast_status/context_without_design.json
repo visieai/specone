@@ -1,0 +1,89 @@
+{
+  "argv": [
+    "context",
+    "DELTA"
+  ],
+  "json": {
+    "exit": 0,
+    "stdout": {
+      "schema": "specone.context/1",
+      "ok": true,
+      "id": "DELTA",
+      "role": null,
+      "spec": {
+        "file": "specs/features/delta/spec.md",
+        "frontmatter": {
+          "id": "DELTA",
+          "title": "A test spec",
+          "status": "draft",
+          "owner": "tester"
+        },
+        "acs": [
+          {
+            "id": "DELTA-\u0041C01",
+            "title": "Thing 1",
+            "line": 16
+          },
+          {
+            "id": "DELTA-\u0041C02",
+            "title": "Thing 2",
+            "line": 22
+          }
+        ],
+        "open_questions": []
+      },
+      "state": {
+        "state": "draft",
+        "lane": "full",
+        "approval": null,
+        "blocked_from": null,
+        "question": null,
+        "last_run": null
+      },
+      "allowed_next": [
+        "spec_review",
+        "blocked",
+        "cancelled"
+      ],
+      "trace": [
+        {
+          "id": "DELTA-\u0041C01",
+          "title": "Thing 1",
+          "tests": [
+            {
+              "file": "tests/test_delta.py",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "id": "DELTA-\u0041C02",
+          "title": "Thing 2",
+          "tests": []
+        }
+      ],
+      "app": null,
+      "knowledge": [],
+      "design": null,
+      "task": null,
+      "patterns": [],
+      "handoff": null,
+      "files": [
+        {
+          "path": "specs/features/delta/spec.md",
+          "tokens": 97
+        }
+      ],
+      "estimated_tokens": 97,
+      "max_context_tokens": 40000,
+      "over_budget": false,
+      "warnings": []
+    },
+    "stderr": ""
+  },
+  "text": {
+    "exit": 0,
+    "stdout": "DELTA: draft (full)\n  specs/features/delta/spec.md  97 tokens\nestimated tokens: 97 of 40000\n",
+    "stderr": ""
+  }
+}

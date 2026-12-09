@@ -1,0 +1,76 @@
+{
+  "argv": [
+    "status"
+  ],
+  "json": {
+    "exit": 0,
+    "stdout": {
+      "schema": "specone.status/1",
+      "ok": true,
+      "specs": [
+        {
+          "id": "ALPHA",
+          "title": "A test spec",
+          "status": "draft",
+          "state": "verifying",
+          "lane": "full",
+          "acs": 2,
+          "tested_acs": 1,
+          "open_questions": 0,
+          "tasks_done": 0,
+          "tasks_total": 1,
+          "waiting_for": "none",
+          "adopted": false
+        },
+        {
+          "id": "BETA",
+          "title": "A test spec",
+          "status": "draft",
+          "state": "planned",
+          "lane": "full",
+          "acs": 2,
+          "tested_acs": 1,
+          "open_questions": 0,
+          "tasks_done": 0,
+          "tasks_total": 1,
+          "waiting_for": "none",
+          "adopted": false
+        },
+        {
+          "id": "DELTA",
+          "title": "A test spec",
+          "status": "draft",
+          "state": "draft",
+          "lane": "full",
+          "acs": 2,
+          "tested_acs": 1,
+          "open_questions": 0,
+          "tasks_done": null,
+          "tasks_total": null,
+          "waiting_for": "none",
+          "adopted": false
+        },
+        {
+          "id": "GAMMA",
+          "title": "A test spec",
+          "status": "draft",
+          "state": "implementing",
+          "lane": "full",
+          "acs": 2,
+          "tested_acs": 1,
+          "open_questions": 0,
+          "tasks_done": 0,
+          "tasks_total": 1,
+          "waiting_for": "none",
+          "adopted": false
+        }
+      ]
+    },
+    "stderr": ""
+  },
+  "text": {
+    "exit": 0,
+    "stdout": "ID     SPEC STATUS  STATE         LANE  TESTED  WAITING FOR\nALPHA  draft        verifying     full  1/2     none\nBETA   draft        planned       full  1/2     none\nDELTA  draft        draft         full  1/2     none\nGAMMA  draft        implementing  full  1/2     none\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "argv": [
+    "context",
+    "ALPHA"
+  ],
+  "json": {
+    "exit": 0,
+    "stdout": {
+      "schema": "specone.context/1",
+      "ok": true,
+      "id": "ALPHA",
+      "role": null,
+      "spec": {
+        "file": "specs/features/alpha/spec.md",
+        "frontmatter": {
+          "id": "ALPHA",
+          "title": "A test spec",
+          "status": "draft",
+          "owner": "tester"
+        },
+        "acs": [
+          {
+            "id": "ALPHA-\u0041C01",
+            "title": "Thing 1",
+            "line": 16
+          },
+          {
+            "id": "ALPHA-\u0041C02",
+            "title": "Thing 2",
+            "line": 22
+          }
+        ],
+        "open_questions": []
+      },
+      "state": {
+        "state": "verifying",
+        "lane": "full",
+        "approval": null,
+        "blocked_from": null,
+        "question": null,
+        "last_run": null
+      },
+      "allowed_next": [
+        "spec_review",
+        "implementing",
+        "done",
+        "blocked",
+        "cancelled"
+      ],
+      "trace": [
+        {
+          "id": "ALPHA-\u0041C01",
+          "title": "Thing 1",
+          "tests": [
+            {
+              "file": "tests/test_alpha.py",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "id": "ALPHA-\u0041C02",
+          "title": "Thing 2",
+          "tests": []
+        }
+      ],
+      "app": null,
+      "knowledge": [],
+      "design": {
+        "file": "specs/features/alpha/design.md",
+        "tasks_done": 0,
+        "tasks_total": 1,
+        "tasks": [
+          {
+            "id": "1.1",
+            "text": "Write tests (covers: ALPHA-\u0041C01)",
+            "done": false,
+            "line": 17,
+            "covers": [
+              "ALPHA-\u0041C01"
+            ]
+          }
+        ],
+        "missing_acs": [
+          "ALPHA-\u0041C02"
+        ],
+        "files": [
+          {
+            "path": "src/app.py",
+            "acs": [
+              "ALPHA-\u0041C01"
+            ]
+          }
+        ]
+      },
+      "task": null,
+      "patterns": [],
+      "handoff": null,
+      "files": [
+        {
+          "path": "specs/features/alpha/spec.md",
+          "tokens": 97
+        },
+        {
+          "path": "specs/features/alpha/design.md",
+          "tokens": 58
+        }
+      ],
+      "estimated_tokens": 155,
+      "max_context_tokens": 40000,
+      "over_budget": false,
+      "warnings": []
+    },
+    "stderr": ""
+  },
+  "text": {
+    "exit": 0,
+    "stdout": "ALPHA: verifying (full)\n  specs/features/alpha/spec.md  97 tokens\n  specs/features/alpha/design.md  58 tokens\nestimated tokens: 155 of 40000\n",
+    "stderr": ""
+  }
+}

@@ -10,7 +10,8 @@ None.
 - validate.CheckContext gets a per-call `cache` (ReadCache: states, scans; compare=False, default empty). Errors are cached and raised again. trace.context_scan(ctx, check_syntax) fills `scans`. approve, trace and knowledge checks read through it, so state.json is read once and the tree walked once per validate call.
 - state.load_state/state_path/record_file/spec_folder take an optional `spec=`. spec_folder uses it only when spec.id == ID, the guess folder is not a symlink and spec.path == guess/spec.md; otherwise the old lookup. status and the validate cache pass it.
 - Caches live in one call; validate, status and context write no files.
-- Rejected: lru_cache or module-wide maps (spec forbids them); passing state through the Check signature (breaks register_check users); changing context.py (no repeated read without --task).
+- context: `build_context` reads design.md twice (load_design, then file_tokens for the token count); it counts the tokens of the design text already read (same estimate).
+- Rejected: lru_cache or module-wide maps (spec forbids them); passing state through the Check signature (breaks register_check users).
 - Risk: `context --task` with a root app walks the tree again (context.py:406); out of scope.
 
 ## Files to change
@@ -23,6 +24,7 @@ None.
 | plugin/cli/src/specone/approve.py | _approval_check uses cache | FAST-STATUS-AC01 |
 | plugin/cli/src/specone/knowledge.py | _plan_check uses cache | FAST-STATUS-AC01 |
 | plugin/cli/src/specone/status.py | spec_status passes spec= | FAST-STATUS-AC01 |
+| plugin/cli/src/specone/context.py | design.md tokens from the text already read | FAST-STATUS-AC01, FAST-STATUS-AC02 |
 | CHANGELOG.md | bench before/after, extra files | FAST-STATUS-AC01 |
 | plugin/cli/tests/test_fast_status.py | New: read-count and golden tests | FAST-STATUS-AC01, FAST-STATUS-AC02 |
 | plugin/cli/tests/fixtures/fast_status/ | New: fixture project and goldens | FAST-STATUS-AC01, FAST-STATUS-AC02 |
@@ -53,6 +55,7 @@ None.
 - [ ] 2.4 trace: context_scan; _trace_check and _from_state_reached use the cache (covers: FAST-STATUS-AC01; reuse: scan_tests (plugin/cli/src/specone/trace.py:551))
 - [ ] 2.5 approve._approval_check and knowledge._plan_check use the cache (covers: FAST-STATUS-AC01; reuse: CheckContext (plugin/cli/src/specone/validate.py:92))
 - [ ] 2.6 status.spec_status passes spec= (covers: FAST-STATUS-AC01; reuse: load_state (plugin/cli/src/specone/state.py:403))
+- [ ] 2.7 context: design.md read once in build_context (covers: FAST-STATUS-AC01, FAST-STATUS-AC02; reuse: file_tokens (plugin/cli/src/specone/context.py:120))
 
 ### Phase 3: wrap-up
 
