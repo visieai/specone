@@ -745,14 +745,16 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             return _step(
                 spec_id,
                 "developer review",
-                "the spec waits for a developer to review and approve it",
+                "the spec waits for a developer to review and approve it with "
+                f'`specone approve {spec_id}` (`--by "<name>"` for another name)',
                 approve,
             )
         # The spec review and open questions come before approval.
         return _step(
             spec_id,
             "approve",
-            "the spec waits for review and approval",
+            "the spec waits for review and approval with "
+            f'`specone approve {spec_id}` (`--by "<name>"` for another name)',
             spec_command,
             approve,
         )
