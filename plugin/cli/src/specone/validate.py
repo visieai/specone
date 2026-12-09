@@ -14,7 +14,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
-from specone.command import Result, Subparsers, UsageError, add_command
+from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, skill_ref
 from specone.spec import (
     AC,
@@ -30,6 +30,7 @@ from specone.spec import (
     root_id,
     select,
 )
+from specone.state import StateData, load_state
 
 Severity = Literal["error", "warning"]
 
@@ -88,6 +89,24 @@ class Issue:
         return asdict(self)
 
 
+@dataclass
+class ReadCache:
+    """What one check-context has read, so each file is read once (FAST-STATUS-AC01).
+
+    One check-context is one `validate` call or one guard (knowledge's plan
+    guard also builds a CheckContext).
+
+    A cache lives in one CheckContext, so it never outlives the call.
+
+    Attributes:
+        states: The state data, or the error it raised, per spec ID.
+        scans: The test tree scans per `check_syntax` flag (filled by trace.py).
+    """
+
+    states: dict[str, StateData | SpeconeError] = dataclasses.field(default_factory=dict)
+    scans: dict[bool, object] = dataclasses.field(default_factory=dict)
+
+
 @dataclass(frozen=True)
 class CheckContext:
     """What a check gets to work on.
@@ -102,6 +121,7 @@ class CheckContext:
             as `read_error`), so checks can avoid follow-on issues.
         from_state: With `--require-tests --from-state <state>`, the first
             pipeline state whose specs need tests (CLI-TRACE-AC03); None for all.
+        cache: What this call has read so far (FAST-STATUS-AC01).
     """
 
     project: Project
@@ -111,6 +131,32 @@ class CheckContext:
     require_tests: bool
     failures: list[SpecLoadError] = dataclasses.field(default_factory=list)
     from_state: str | None = None
+    cache: ReadCache = dataclasses.field(default_factory=ReadCache, compare=False, repr=False)
+
+    def state(self, spec: Spec) -> StateData:
+        """Reads a spec's state file once per call (FAST-STATUS-AC01).
+
+        Args:
+            spec: The spec.
+
+        Returns:
+            The state data, as `load_state` returns it.
+
+        Raises:
+            SpeconeError: When `load_state` raised it; a cached error is
+                raised again on every call.
+        """
+        spec_id = str(spec.id)
+        cached = self.cache.states.get(spec_id)
+        if cached is None:
+            try:
+                cached = load_state(self.project, spec_id, spec=spec)
+            except SpeconeError as err:
+                cached = err
+            self.cache.states[spec_id] = cached
+        if isinstance(cached, SpeconeError):
+            raise cached
+        return cached
 
 
 Check = Callable[[CheckContext], Iterable[Issue]]

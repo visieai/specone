@@ -1,0 +1,771 @@
+{
+  "steps": [
+    {
+      "phase": "before",
+      "argv": [
+        "status"
+      ],
+      "json": {
+        "exit": 0,
+        "stdout": {
+          "schema": "specone.status/1",
+          "ok": true,
+          "specs": [
+            {
+              "id": "ALPHA",
+              "title": "A test spec",
+              "status": "draft",
+              "state": "verifying",
+              "lane": "full",
+              "acs": 2,
+              "tested_acs": 1,
+              "open_questions": 0,
+              "tasks_done": 0,
+              "tasks_total": 1,
+              "waiting_for": "none",
+              "adopted": false
+            },
+            {
+              "id": "BETA",
+              "title": "A test spec",
+              "status": "draft",
+              "state": "planned",
+              "lane": "full",
+              "acs": 2,
+              "tested_acs": 1,
+              "open_questions": 0,
+              "tasks_done": 0,
+              "tasks_total": 1,
+              "waiting_for": "none",
+              "adopted": false
+            },
+            {
+              "id": "DELTA",
+              "title": "A test spec",
+              "status": "draft",
+              "state": "draft",
+              "lane": "full",
+              "acs": 2,
+              "tested_acs": 1,
+              "open_questions": 0,
+              "tasks_done": null,
+              "tasks_total": null,
+              "waiting_for": "none",
+              "adopted": false
+            },
+            {
+              "id": "GAMMA",
+              "title": "A test spec",
+              "status": "draft",
+              "state": "implementing",
+              "lane": "full",
+              "acs": 2,
+              "tested_acs": 1,
+              "open_questions": 0,
+              "tasks_done": 0,
+              "tasks_total": 1,
+              "waiting_for": "none",
+              "adopted": false
+            }
+          ]
+        },
+        "stderr": ""
+      },
+      "text": {
+        "exit": 0,
+        "stdout": "ID     SPEC STATUS  STATE         LANE  TESTED  WAITING FOR\nALPHA  draft        verifying     full  1/2     none\nBETA   draft        planned       full  1/2     none\nDELTA  draft        draft         full  1/2     none\nGAMMA  draft        implementing  full  1/2     none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "phase": "before",
+      "argv": [
+        "validate"
+      ],
+      "json": {
+        "exit": 1,
+        "stdout": {
+          "schema": "specone.validate/1",
+          "ok": false,
+          "issues": [
+            {
+              "severity": "error",
+              "code": "untested_ac",
+              "spec_id": "ALPHA",
+              "file": "specs/features/alpha/spec.md",
+              "line": 22,
+              "message": "ALPHA-\u0041C02 has no test that mentions it (required in verifying)",
+              "hint": "Add a test whose name or comment contains ALPHA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "plan_reuse_missing",
+              "spec_id": "BETA",
+              "file": "specs/features/beta/design.md",
+              "line": 17,
+              "message": "the task says neither `reuse:` nor `new pattern:`",
+              "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+            },
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "BETA",
+              "file": "specs/features/beta/spec.md",
+              "line": 22,
+              "message": "BETA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains BETA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "DELTA",
+              "file": "specs/features/delta/spec.md",
+              "line": 22,
+              "message": "DELTA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains DELTA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "plan_reuse_missing",
+              "spec_id": "GAMMA",
+              "file": "specs/features/gamma/design.md",
+              "line": 17,
+              "message": "the task says neither `reuse:` nor `new pattern:`",
+              "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+            },
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "GAMMA",
+              "file": "specs/features/gamma/spec.md",
+              "line": 22,
+              "message": "GAMMA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains GAMMA-\u0041C02."
+            }
+          ],
+          "counts": {
+            "errors": 1,
+            "warnings": 5,
+            "specs": 4
+          }
+        },
+        "stderr": ""
+      },
+      "text": {
+        "exit": 1,
+        "stdout": "specs/features/alpha/spec.md:22: error untested_ac: ALPHA-\u0041C02 has no test that mentions it (required in verifying)\n  hint: Add a test whose name or comment contains ALPHA-\u0041C02.\nspecs/features/beta/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/beta/spec.md:22: warning untested_ac: BETA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains BETA-\u0041C02.\nspecs/features/delta/spec.md:22: warning untested_ac: DELTA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains DELTA-\u0041C02.\nspecs/features/gamma/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/gamma/spec.md:22: warning untested_ac: GAMMA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains GAMMA-\u0041C02.\n1 error(s), 5 warning(s) in 4 spec(s)\n",
+        "stderr": ""
+      }
+    },
+    {
+      "phase": "before",
+      "argv": [
+        "validate",
+        "--require-tests",
+        "--from-state",
+        "approved"
+      ],
+      "json": {
+        "exit": 1,
+        "stdout": {
+          "schema": "specone.validate/1",
+          "ok": false,
+          "issues": [
+            {
+              "severity": "error",
+              "code": "untested_ac",
+              "spec_id": "ALPHA",
+              "file": "specs/features/alpha/spec.md",
+              "line": 22,
+              "message": "ALPHA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains ALPHA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "plan_reuse_missing",
+              "spec_id": "BETA",
+              "file": "specs/features/beta/design.md",
+              "line": 17,
+              "message": "the task says neither `reuse:` nor `new pattern:`",
+              "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+            },
+            {
+              "severity": "error",
+              "code": "untested_ac",
+              "spec_id": "BETA",
+              "file": "specs/features/beta/spec.md",
+              "line": 22,
+              "message": "BETA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains BETA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "DELTA",
+              "file": "specs/features/delta/spec.md",
+              "line": 22,
+              "message": "DELTA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains DELTA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "plan_reuse_missing",
+              "spec_id": "GAMMA",
+              "file": "specs/features/gamma/design.md",
+              "line": 17,
+              "message": "the task says neither `reuse:` nor `new pattern:`",
+              "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+            },
+            {
+              "severity": "error",
+              "code": "untested_ac",
+              "spec_id": "GAMMA",
+              "file": "specs/features/gamma/spec.md",
+              "line": 22,
+              "message": "GAMMA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains GAMMA-\u0041C02."
+            }
+          ],
+          "counts": {
+            "errors": 3,
+            "warnings": 3,
+            "specs": 4
+          }
+        },
+        "stderr": ""
+      },
+      "text": {
+        "exit": 1,
+        "stdout": "specs/features/alpha/spec.md:22: error untested_ac: ALPHA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains ALPHA-\u0041C02.\nspecs/features/beta/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/beta/spec.md:22: error untested_ac: BETA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains BETA-\u0041C02.\nspecs/features/delta/spec.md:22: warning untested_ac: DELTA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains DELTA-\u0041C02.\nspecs/features/gamma/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/gamma/spec.md:22: error untested_ac: GAMMA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains GAMMA-\u0041C02.\n3 error(s), 3 warning(s) in 4 spec(s)\n",
+        "stderr": ""
+      }
+    },
+    {
+      "phase": "before",
+      "argv": [
+        "context",
+        "ALPHA"
+      ],
+      "json": {
+        "exit": 0,
+        "stdout": {
+          "schema": "specone.context/1",
+          "ok": true,
+          "id": "ALPHA",
+          "role": null,
+          "spec": {
+            "file": "specs/features/alpha/spec.md",
+            "frontmatter": {
+              "id": "ALPHA",
+              "title": "A test spec",
+              "status": "draft",
+              "owner": "tester"
+            },
+            "acs": [
+              {
+                "id": "ALPHA-\u0041C01",
+                "title": "Thing 1",
+                "line": 16
+              },
+              {
+                "id": "ALPHA-\u0041C02",
+                "title": "Thing 2",
+                "line": 22
+              }
+            ],
+            "open_questions": []
+          },
+          "state": {
+            "state": "verifying",
+            "lane": "full",
+            "approval": null,
+            "blocked_from": null,
+            "question": null,
+            "last_run": null
+          },
+          "allowed_next": [
+            "spec_review",
+            "implementing",
+            "done",
+            "blocked",
+            "cancelled"
+          ],
+          "trace": [
+            {
+              "id": "ALPHA-\u0041C01",
+              "title": "Thing 1",
+              "tests": [
+                {
+                  "file": "tests/test_alpha.py",
+                  "line": 1
+                }
+              ]
+            },
+            {
+              "id": "ALPHA-\u0041C02",
+              "title": "Thing 2",
+              "tests": []
+            }
+          ],
+          "app": null,
+          "knowledge": [],
+          "design": {
+            "file": "specs/features/alpha/design.md",
+            "tasks_done": 0,
+            "tasks_total": 1,
+            "tasks": [
+              {
+                "id": "1.1",
+                "text": "Write tests (covers: ALPHA-\u0041C01)",
+                "done": false,
+                "line": 17,
+                "covers": [
+                  "ALPHA-\u0041C01"
+                ]
+              }
+            ],
+            "missing_acs": [
+              "ALPHA-\u0041C02"
+            ],
+            "files": [
+              {
+                "path": "src/app.py",
+                "acs": [
+                  "ALPHA-\u0041C01"
+                ]
+              }
+            ]
+          },
+          "task": null,
+          "patterns": [],
+          "handoff": null,
+          "files": [
+            {
+              "path": "specs/features/alpha/spec.md",
+              "tokens": 97
+            },
+            {
+              "path": "specs/features/alpha/design.md",
+              "tokens": 58
+            }
+          ],
+          "estimated_tokens": 155,
+          "max_context_tokens": 40000,
+          "over_budget": false,
+          "warnings": []
+        },
+        "stderr": ""
+      },
+      "text": {
+        "exit": 0,
+        "stdout": "ALPHA: verifying (full)\n  specs/features/alpha/spec.md  97 tokens\n  specs/features/alpha/design.md  58 tokens\nestimated tokens: 155 of 40000\n",
+        "stderr": ""
+      }
+    },
+    {
+      "argv": [
+        "state",
+        "set",
+        "ALPHA",
+        "cancelled",
+        "--by",
+        "tester",
+        "--note",
+        "x"
+      ],
+      "json": {
+        "exit": 0,
+        "stdout": {
+          "schema": "specone.move/1",
+          "ok": true,
+          "id": "ALPHA",
+          "from": "verifying",
+          "to": "cancelled",
+          "moved": true,
+          "rework": false,
+          "forced": false,
+          "no_behavior_change": false,
+          "refusals": [],
+          "allowed": [],
+          "state": {
+            "id": "ALPHA",
+            "state": "cancelled",
+            "lane": "full",
+            "approval": null,
+            "blocked_from": null,
+            "question": null,
+            "runs": [],
+            "history": [
+              {
+                "from": "verifying",
+                "to": "cancelled",
+                "at": "<TIME>",
+                "by": "tester",
+                "note": "x",
+                "rework": false,
+                "forced": false
+              }
+            ]
+          }
+        },
+        "stderr": ""
+      }
+    },
+    {
+      "phase": "after",
+      "argv": [
+        "status"
+      ],
+      "json": {
+        "exit": 0,
+        "stdout": {
+          "schema": "specone.status/1",
+          "ok": true,
+          "specs": [
+            {
+              "id": "ALPHA",
+              "title": "A test spec",
+              "status": "draft",
+              "state": "cancelled",
+              "lane": "full",
+              "acs": 2,
+              "tested_acs": 1,
+              "open_questions": 0,
+              "tasks_done": 0,
+              "tasks_total": 1,
+              "waiting_for": "none",
+              "adopted": false
+            },
+            {
+              "id": "BETA",
+              "title": "A test spec",
+              "status": "draft",
+              "state": "planned",
+              "lane": "full",
+              "acs": 2,
+              "tested_acs": 1,
+              "open_questions": 0,
+              "tasks_done": 0,
+              "tasks_total": 1,
+              "waiting_for": "none",
+              "adopted": false
+            },
+            {
+              "id": "DELTA",
+              "title": "A test spec",
+              "status": "draft",
+              "state": "draft",
+              "lane": "full",
+              "acs": 2,
+              "tested_acs": 1,
+              "open_questions": 0,
+              "tasks_done": null,
+              "tasks_total": null,
+              "waiting_for": "none",
+              "adopted": false
+            },
+            {
+              "id": "GAMMA",
+              "title": "A test spec",
+              "status": "draft",
+              "state": "implementing",
+              "lane": "full",
+              "acs": 2,
+              "tested_acs": 1,
+              "open_questions": 0,
+              "tasks_done": 0,
+              "tasks_total": 1,
+              "waiting_for": "none",
+              "adopted": false
+            }
+          ]
+        },
+        "stderr": ""
+      },
+      "text": {
+        "exit": 0,
+        "stdout": "ID     SPEC STATUS  STATE         LANE  TESTED  WAITING FOR\nALPHA  draft        cancelled     full  1/2     none\nBETA   draft        planned       full  1/2     none\nDELTA  draft        draft         full  1/2     none\nGAMMA  draft        implementing  full  1/2     none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "phase": "after",
+      "argv": [
+        "validate"
+      ],
+      "json": {
+        "exit": 0,
+        "stdout": {
+          "schema": "specone.validate/1",
+          "ok": true,
+          "issues": [
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "ALPHA",
+              "file": "specs/features/alpha/spec.md",
+              "line": 22,
+              "message": "ALPHA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains ALPHA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "plan_reuse_missing",
+              "spec_id": "BETA",
+              "file": "specs/features/beta/design.md",
+              "line": 17,
+              "message": "the task says neither `reuse:` nor `new pattern:`",
+              "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+            },
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "BETA",
+              "file": "specs/features/beta/spec.md",
+              "line": 22,
+              "message": "BETA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains BETA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "DELTA",
+              "file": "specs/features/delta/spec.md",
+              "line": 22,
+              "message": "DELTA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains DELTA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "plan_reuse_missing",
+              "spec_id": "GAMMA",
+              "file": "specs/features/gamma/design.md",
+              "line": 17,
+              "message": "the task says neither `reuse:` nor `new pattern:`",
+              "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+            },
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "GAMMA",
+              "file": "specs/features/gamma/spec.md",
+              "line": 22,
+              "message": "GAMMA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains GAMMA-\u0041C02."
+            }
+          ],
+          "counts": {
+            "errors": 0,
+            "warnings": 6,
+            "specs": 4
+          }
+        },
+        "stderr": ""
+      },
+      "text": {
+        "exit": 0,
+        "stdout": "specs/features/alpha/spec.md:22: warning untested_ac: ALPHA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains ALPHA-\u0041C02.\nspecs/features/beta/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/beta/spec.md:22: warning untested_ac: BETA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains BETA-\u0041C02.\nspecs/features/delta/spec.md:22: warning untested_ac: DELTA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains DELTA-\u0041C02.\nspecs/features/gamma/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/gamma/spec.md:22: warning untested_ac: GAMMA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains GAMMA-\u0041C02.\n0 error(s), 6 warning(s) in 4 spec(s)\n",
+        "stderr": ""
+      }
+    },
+    {
+      "phase": "after",
+      "argv": [
+        "validate",
+        "--require-tests",
+        "--from-state",
+        "approved"
+      ],
+      "json": {
+        "exit": 1,
+        "stdout": {
+          "schema": "specone.validate/1",
+          "ok": false,
+          "issues": [
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "ALPHA",
+              "file": "specs/features/alpha/spec.md",
+              "line": 22,
+              "message": "ALPHA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains ALPHA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "plan_reuse_missing",
+              "spec_id": "BETA",
+              "file": "specs/features/beta/design.md",
+              "line": 17,
+              "message": "the task says neither `reuse:` nor `new pattern:`",
+              "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+            },
+            {
+              "severity": "error",
+              "code": "untested_ac",
+              "spec_id": "BETA",
+              "file": "specs/features/beta/spec.md",
+              "line": 22,
+              "message": "BETA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains BETA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "untested_ac",
+              "spec_id": "DELTA",
+              "file": "specs/features/delta/spec.md",
+              "line": 22,
+              "message": "DELTA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains DELTA-\u0041C02."
+            },
+            {
+              "severity": "warning",
+              "code": "plan_reuse_missing",
+              "spec_id": "GAMMA",
+              "file": "specs/features/gamma/design.md",
+              "line": 17,
+              "message": "the task says neither `reuse:` nor `new pattern:`",
+              "hint": "Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`."
+            },
+            {
+              "severity": "error",
+              "code": "untested_ac",
+              "spec_id": "GAMMA",
+              "file": "specs/features/gamma/spec.md",
+              "line": 22,
+              "message": "GAMMA-\u0041C02 has no test that mentions it",
+              "hint": "Add a test whose name or comment contains GAMMA-\u0041C02."
+            }
+          ],
+          "counts": {
+            "errors": 2,
+            "warnings": 4,
+            "specs": 4
+          }
+        },
+        "stderr": ""
+      },
+      "text": {
+        "exit": 1,
+        "stdout": "specs/features/alpha/spec.md:22: warning untested_ac: ALPHA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains ALPHA-\u0041C02.\nspecs/features/beta/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/beta/spec.md:22: error untested_ac: BETA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains BETA-\u0041C02.\nspecs/features/delta/spec.md:22: warning untested_ac: DELTA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains DELTA-\u0041C02.\nspecs/features/gamma/design.md:17: warning plan_reuse_missing: the task says neither `reuse:` nor `new pattern:`\n  hint: Add `reuse: <helper> (<file>:<line>)` from the patterns, or `new pattern: <why>`.\nspecs/features/gamma/spec.md:22: error untested_ac: GAMMA-\u0041C02 has no test that mentions it\n  hint: Add a test whose name or comment contains GAMMA-\u0041C02.\n2 error(s), 4 warning(s) in 4 spec(s)\n",
+        "stderr": ""
+      }
+    },
+    {
+      "phase": "after",
+      "argv": [
+        "context",
+        "ALPHA"
+      ],
+      "json": {
+        "exit": 0,
+        "stdout": {
+          "schema": "specone.context/1",
+          "ok": true,
+          "id": "ALPHA",
+          "role": null,
+          "spec": {
+            "file": "specs/features/alpha/spec.md",
+            "frontmatter": {
+              "id": "ALPHA",
+              "title": "A test spec",
+              "status": "draft",
+              "owner": "tester"
+            },
+            "acs": [
+              {
+                "id": "ALPHA-\u0041C01",
+                "title": "Thing 1",
+                "line": 16
+              },
+              {
+                "id": "ALPHA-\u0041C02",
+                "title": "Thing 2",
+                "line": 22
+              }
+            ],
+            "open_questions": []
+          },
+          "state": {
+            "state": "cancelled",
+            "lane": "full",
+            "approval": null,
+            "blocked_from": null,
+            "question": null,
+            "last_run": null
+          },
+          "allowed_next": [],
+          "trace": [
+            {
+              "id": "ALPHA-\u0041C01",
+              "title": "Thing 1",
+              "tests": [
+                {
+                  "file": "tests/test_alpha.py",
+                  "line": 1
+                }
+              ]
+            },
+            {
+              "id": "ALPHA-\u0041C02",
+              "title": "Thing 2",
+              "tests": []
+            }
+          ],
+          "app": null,
+          "knowledge": [],
+          "design": {
+            "file": "specs/features/alpha/design.md",
+            "tasks_done": 0,
+            "tasks_total": 1,
+            "tasks": [
+              {
+                "id": "1.1",
+                "text": "Write tests (covers: ALPHA-\u0041C01)",
+                "done": false,
+                "line": 17,
+                "covers": [
+                  "ALPHA-\u0041C01"
+                ]
+              }
+            ],
+            "missing_acs": [
+              "ALPHA-\u0041C02"
+            ],
+            "files": [
+              {
+                "path": "src/app.py",
+                "acs": [
+                  "ALPHA-\u0041C01"
+                ]
+              }
+            ]
+          },
+          "task": null,
+          "patterns": [],
+          "handoff": null,
+          "files": [
+            {
+              "path": "specs/features/alpha/spec.md",
+              "tokens": 97
+            },
+            {
+              "path": "specs/features/alpha/design.md",
+              "tokens": 58
+            }
+          ],
+          "estimated_tokens": 155,
+          "max_context_tokens": 40000,
+          "over_budget": false,
+          "warnings": []
+        },
+        "stderr": ""
+      },
+      "text": {
+        "exit": 0,
+        "stdout": "ALPHA: cancelled (full)\n  specs/features/alpha/spec.md  97 tokens\n  specs/features/alpha/design.md  58 tokens\nestimated tokens: 155 of 40000\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

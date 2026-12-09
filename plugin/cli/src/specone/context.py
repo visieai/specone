@@ -111,12 +111,17 @@ def _inside(project: Project, path: Path) -> bool:
         return False
 
 
-def file_tokens(project: Project, path: Path) -> dict[str, Any] | None:
+def file_tokens(project: Project, path: Path, *, text: str | None = None) -> dict[str, Any] | None:
     """Counts the tokens of one file.
 
     Args:
         project: The project.
         path: The file (absolute, or relative to the project root).
+        text: The file's text when the caller has already read it, so the
+            file is not opened again (FAST-STATUS-AC01). The path checks
+            still run. `load_design` keeps at most `secrets.MAX_TEXT_BYTES`
+            (1,000,000) bytes of valid UTF-8, the same cap as
+            `MAX_FILE_BYTES`, so the count matches a fresh read.
 
     Returns:
         `{"path", "tokens"}`, or None for a secret name, a path outside the
@@ -126,11 +131,12 @@ def file_tokens(project: Project, path: Path) -> dict[str, Any] | None:
     full = path if path.is_absolute() else project.root / path
     if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
         return None
-    try:
-        data = read_bounded(full, MAX_FILE_BYTES)[:MAX_FILE_BYTES]
-    except OSError:
-        return None
-    text = data.decode("utf-8", errors="replace")
+    if text is None:
+        try:
+            data = read_bounded(full, MAX_FILE_BYTES)[:MAX_FILE_BYTES]
+        except OSError:
+            return None
+        text = data.decode("utf-8", errors="replace")
     return {"path": relative(full, project.root), "tokens": tokens(text)}
 
 
@@ -553,7 +559,7 @@ def build_context(
     files = _dedupe(
         [
             file_tokens(project, spec.path),
-            file_tokens(project, design.path) if design else None,
+            file_tokens(project, design.path, text=design.text) if design else None,
             handoff,
             *knowledge,
             *(task["files"] if task else []),

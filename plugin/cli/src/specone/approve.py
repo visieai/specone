@@ -35,7 +35,7 @@ from specone.state import (
     register_guard,
     state_payload,
 )
-from specone.trace import scan_tests
+from specone.trace import context_scan
 from specone.validate import CheckContext, Issue, register_check, validate
 
 SCHEMA = "specone.approve/1"
@@ -486,7 +486,7 @@ def _approval_check(ctx: CheckContext) -> list[Issue]:
             continue
         issues.extend(_waived_blockers(spec))
         try:
-            state = load_state(ctx.project, spec.id)
+            state = ctx.state(spec)
         except SpeconeError:
             continue
         if is_stale(spec, state):
@@ -519,7 +519,7 @@ def _approval_check(ctx: CheckContext) -> list[Issue]:
         if state["state"] in LATE_STATES and not ctx.require_tests:
             late.append((spec, state["state"]))
     if late:
-        tested = {mention.ac_id for mention in scan_tests(ctx.project, ctx.specs).mentions}
+        tested = {mention.ac_id for mention in context_scan(ctx, False).mentions}
         for spec, current in late:
             issues.extend(
                 Issue(
