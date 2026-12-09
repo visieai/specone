@@ -16,6 +16,10 @@ from specone.frontmatter import FrontMatter, FrontMatterError, parse_frontmatter
 from specone.project import Project
 from specone.secrets import is_regular_file, read_bounded
 
+# The review findings file next to `spec.md`; here so modules that must not
+# import `findings` can still name it (FAST-START).
+SARIF_NAME = "review.sarif"
+
 SPEC_ID_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:\.\d+)?$")
 SPEC_ID_MIN_LEN = 2
 SPEC_ID_MAX_LEN = 40

@@ -21,6 +21,7 @@ from specone.command import (
     Subparsers,
     UsageError,
     add_command,
+    import_command_modules,
     modules_calling,
 )
 from specone.project import Project, skill_ref
@@ -608,9 +609,13 @@ def _load_check_providers() -> None:
     global _providers_loaded
     if _providers_loaded:
         return
-    for name in modules_calling("register_check"):
-        if name != "validate":
-            import_module(f"specone.{name}")
+    providers = [n for n in modules_calling("register_check") if n != "validate"]
+    if not providers:
+        # No source to search (for example a sourceless install): load every
+        # command module, so no check is ever skipped (review F1).
+        import_command_modules()
+    for name in providers:
+        import_module(f"specone.{name}")
     _providers_loaded = True
 
 

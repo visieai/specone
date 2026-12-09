@@ -21,7 +21,7 @@ from specone import secrets
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.project import Project
-from specone.spec import AC, Spec
+from specone.spec import AC, SARIF_NAME, Spec
 from specone.state import (
     Move,
     MoveResult,
@@ -443,7 +443,7 @@ def _waived_blockers(spec: Spec) -> list[Issue]:
     Returns:
         The warnings; none when `review.sarif` is missing or cannot be read.
     """
-    if not (spec.path.parent / "review.sarif").is_file():
+    if not (spec.path.parent / SARIF_NAME).is_file():
         return []  # no findings file: leave findings (and branch) unloaded (FAST-START-AC01)
     from specone.findings import load_findings  # lazy: findings imports this module's peers
 

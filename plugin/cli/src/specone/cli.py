@@ -22,6 +22,7 @@ from specone.command import (
     UsageError,
     command_module_names,
     global_flags,
+    import_command_modules,
     registered_commands,
 )
 from specone.command import SpeconeError as SpeconeError
@@ -40,8 +41,8 @@ def _commands() -> tuple[Callable[[Subparsers], None], ...]:
         The register functions, in module-name order.
     """
     found: list[Callable[[Subparsers], None]] = []
-    for name in command_module_names():
-        register = getattr(import_module(f"specone.{name}"), "register", None)
+    for module in import_command_modules():
+        register = getattr(module, "register", None)
         if callable(register):
             found.append(register)
     return tuple(found)
@@ -79,9 +80,7 @@ def _only_command(argv: Sequence[str]) -> Callable[[Subparsers], None] | None:
         command must be registered: help, no command, an unknown command or
         an option other than `--json` and `--root` before it.
     """
-    before_dash = list(argv)
-    if "--" in before_dash:
-        before_dash = before_dash[: before_dash.index("--")]
+    before_dash = _before_dash(argv)
     if "-h" in before_dash or "--help" in before_dash:
         return None
     index = 0
@@ -168,7 +167,7 @@ class _TopParser(_Parser):
 def _build(
     only: Callable[[Subparsers], None] | None = None,
 ) -> tuple[argparse.ArgumentParser, Subparsers]:
-    """Builds the parser and registers every command in `COMMANDS`.
+    """Builds the parser: `COMMANDS` when set, else `only`, else every command module.
 
     Args:
         only: When given and `COMMANDS` is unset, the one register function to use.
@@ -231,10 +230,20 @@ def _wants_json(argv: Sequence[str]) -> bool:
     Returns:
         True when JSON output was asked for.
     """
-    before_dash = list(argv)
-    if "--" in before_dash:
-        before_dash = before_dash[: before_dash.index("--")]
-    return "--json" in before_dash
+    return "--json" in _before_dash(argv)
+
+
+def _before_dash(argv: Sequence[str]) -> list[str]:
+    """Returns the arguments before the first `--`, or all of them.
+
+    Args:
+        argv: Arguments without the program name.
+
+    Returns:
+        The arguments before `--`.
+    """
+    args = list(argv)
+    return args[: args.index("--")] if "--" in args else args
 
 
 def _report_error(message: str, want_json: bool) -> None:

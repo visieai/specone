@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
+from types import ModuleType
 from typing import Any, TypeAlias
 
 Subparsers: TypeAlias = "argparse._SubParsersAction[argparse.ArgumentParser]"
@@ -188,18 +189,13 @@ def modules_calling(function: str) -> list[str]:
     return [n for n in command_module_names() if pattern.search(module_source(n))]
 
 
-_all_imported = False
-
-
-def import_command_modules() -> None:
-    """Imports, once, every command module in name order, as the full CLI does.
+def import_command_modules() -> list[ModuleType]:
+    """Imports every command module in name order, as the full CLI does.
 
     Guards and checks added at import time then exist, in the same order as
     when every command is registered.
+
+    Returns:
+        The modules, in name order.
     """
-    global _all_imported
-    if _all_imported:
-        return
-    for name in command_module_names():
-        import_module(f"specone.{name}")
-    _all_imported = True
+    return [import_module(f"specone.{name}") for name in command_module_names()]
