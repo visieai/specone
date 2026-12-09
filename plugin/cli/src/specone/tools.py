@@ -482,7 +482,9 @@ def _raise(exc: OSError) -> None:
     raise exc
 
 
-def _release_hashes(folder: Path, strict: bool = False) -> ReleaseMap | None:
+def _release_hashes(
+    folder: Path, strict: bool = False, *, skip_unlistable: bool = False
+) -> ReleaseMap | None:
     """Hashes the exact bytes of each file in a real folder, never following links.
 
     Cache files (`_skip`) are left out. Only regular files are opened, so a
@@ -492,6 +494,8 @@ def _release_hashes(folder: Path, strict: bool = False) -> ReleaseMap | None:
         folder: The folder.
         strict: When True, a cache file makes the folder not a release copy
             (SKILL-UPGRADE-AC02: an added file is a conflict).
+        skip_unlistable: When True, a subfolder that cannot be listed is
+            skipped instead of giving None (the `unchanged` check).
 
     Returns:
         Relative POSIX path to SHA-256 hex digest, or None when the folder is
@@ -502,7 +506,9 @@ def _release_hashes(folder: Path, strict: bool = False) -> ReleaseMap | None:
         return None
     hashes: ReleaseMap = {}
     try:
-        for current, dirs, names in os.walk(folder, onerror=_raise, followlinks=False):
+        for current, dirs, names in os.walk(
+            folder, onerror=None if skip_unlistable else _raise, followlinks=False
+        ):
             base = Path(current)
             kept = [d for d in dirs if not _skip((base / d).relative_to(folder))]
             if strict and len(kept) != len(dirs):
@@ -532,7 +538,7 @@ def _same_copy(target: Path, source: Path) -> bool:
     A target holding a link or a non-regular file (a FIFO) is never equal,
     and such a file is never opened.
     """
-    found = _release_hashes(target)
+    found = _release_hashes(target, skip_unlistable=True)
     if found is None:
         return False
     try:
