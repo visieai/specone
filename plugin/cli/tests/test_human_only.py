@@ -451,7 +451,7 @@ class SkillsAC05Test(unittest.TestCase):
         ):
             with self.subTest(path=path.name, parent=path.parent.name):
                 text = self.text(path)
-                self.assertIn('`! specone approve <ID> --by "<name>"`', text)
+                self.assertIn("`! specone approve <ID>`", text)
                 self.assertIn("without `! `", text)
                 self.assertIn("specone state get", text)
 

@@ -368,15 +368,21 @@ class ApproveAC01Test(ApproveCase):
         self.assertEqual(path.read_bytes(), before)
 
     def test_CLI_APPROVE_AC01_by_is_required(self) -> None:
-        # CLI-APPROVE-AC01: `--by` is required (usage error, exit 2).
+        # CLI-APPROVE-AC01 as changed by APPROVE-BY-DEFAULT-AC01: a missing or
+        # empty `--by` exits 2 only when no usable git name exists (here:
+        # outside a git repository, global and system git config isolated).
+        from tests.git_support import git_env
+
         root = self.project()
         write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
-        code, out, err = run_cli(["approve", SPEC, "--root", str(root)])
-        self.assertEqual(code, 2)
-        self.assertIn('--by "Your Name"', out + err)
-        code, out, err = run_cli(["approve", SPEC, "--by", "", "--root", str(root)])
-        self.assertEqual(code, 2)
-        self.assertIn('--by "Your Name"', out + err)
+        env = git_env({"GIT_CEILING_DIRECTORIES": str(root.parent)})
+        with mock.patch.dict(os.environ, env, clear=True):
+            code, out, err = run_cli(["approve", SPEC, "--root", str(root)])
+            self.assertEqual(code, 2)
+            self.assertIn('--by "Your Name"', out + err)
+            code, out, err = run_cli(["approve", SPEC, "--by", "", "--root", str(root)])
+            self.assertEqual(code, 2)
+            self.assertIn('--by "Your Name"', out + err)
         self.assertEqual(read_state(root, SPEC)["state"], "spec_review")
 
     def test_CLI_APPROVE_AC01_unknown_id_lists_known(self) -> None:
@@ -986,6 +992,171 @@ class AcceptedRecommendationsTest(ApproveCase):
         self.assertEqual(code, 1, payload)
         self.assertTrue(request.exists())
         self.assertFalse((root / spec_rel(SPEC, "review-request.done.md")).exists())
+
+
+class ApproveByDefaultAC01Test(ApproveCase):
+    """APPROVE-BY-DEFAULT-AC01: the approver defaults to the git `user.name`.
+
+    Every test runs with `git_env()`: no global or system git config, so the
+    developer's own git name never leaks in.
+    """
+
+    def review_project(self) -> Path:
+        """Writes a project with `DEMO` in `spec_review`.
+
+        Returns:
+            The project root.
+        """
+        root = self.project()
+        write_state(root, SPEC, state="spec_review", history=path_to("spec_review"))
+        return root
+
+    def git_project(self, name: str | None) -> Path:
+        """Writes a `spec_review` project inside its own git repository.
+
+        Args:
+            name: The repository's `user.name`, or None to leave it unset.
+
+        Returns:
+            The project root.
+        """
+        from tests.git_support import git, git_env
+
+        root = self.review_project()
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            git(root, "init", "-q")
+            git(root, "config", "user.email", "anna@example.invalid")
+            if name is not None:
+                git(root, "config", "user.name", name)
+        return root
+
+    def run_isolated(self, root: Path, *by: str) -> tuple[int, str, str]:
+        """Runs `specone approve DEMO [--by ...]` with the git config isolated.
+
+        Args:
+            root: The project root.
+            *by: Extra arguments, for example `"--by", "anna"` or `"--json"`.
+
+        Returns:
+            The exit code, stdout and stderr.
+        """
+        from tests.git_support import git_env
+
+        env = git_env({"GIT_CEILING_DIRECTORIES": str(root.parent)})
+        with mock.patch.dict(os.environ, env, clear=True):
+            return run_cli(["approve", SPEC, *by, "--root", str(root)])
+
+    def assert_approved_by(self, root: Path, result: tuple[int, str, str], name: str) -> None:
+        """Checks that `DEMO` was approved and recorded with `name`.
+
+        Args:
+            root: The project root.
+            result: The `run_isolated` result.
+            name: The expected approver.
+        """
+        code, out, err = result
+        self.assertEqual(code, 0, out + err)
+        data = read_state(root, SPEC)
+        self.assertEqual(data["state"], "approved")
+        approval = data["approval"]
+        self.assertEqual(approval["by"], name)
+        last = data["history"][-1]
+        self.assertEqual((last["from"], last["to"], last["by"]), ("spec_review", "approved", name))
+
+    def assert_needs_name(self, root: Path, result: tuple[int, str, str]) -> None:
+        """Checks the exit-2 usage error and that nothing was approved.
+
+        Args:
+            root: The project root.
+            result: The `run_isolated` result.
+        """
+        code, out, err = result
+        self.assertEqual(code, 2, out + err)
+        self.assertIn('--by "Your Name"', out + err)
+        data = read_state(root, SPEC)
+        self.assertEqual(data["state"], "spec_review")
+        self.assertIsNone(data.get("approval"))
+
+    def test_APPROVE_BY_DEFAULT_AC01_no_by_uses_git_name(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: no `--by` -> approval.by == approval.git.name.
+        root = self.git_project("Anna Git")
+        result = self.run_isolated(root)
+        self.assert_approved_by(root, result, "Anna Git")
+        approval = read_state(root, SPEC)["approval"]
+        self.assertEqual(approval["git"], {"name": "Anna Git", "email": "anna@example.invalid"})
+        self.assertEqual(approval["by"], approval["git"]["name"])
+
+    def test_APPROVE_BY_DEFAULT_AC01_no_by_payload_matches_schema(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: same result as `--by "<that name>"` would give.
+        import json
+
+        root = self.git_project("Anna Git")
+        code, out, err = self.run_isolated(root, "--json")
+        self.assertEqual(code, 0, out + err)
+        payload = json.loads(out)
+        self.assertEqual(check(payload, load_schema("approve-1")), [], payload)
+        self.assertTrue(payload["approved"], payload)
+        self.assertEqual(payload["approval"]["by"], "Anna Git")
+
+    def test_APPROVE_BY_DEFAULT_AC01_git_name_is_trimmed(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: the git name is trimmed before it is recorded.
+        root = self.git_project("  Anna Git  ")
+        result = self.run_isolated(root)
+        self.assert_approved_by(root, result, "Anna Git")
+        self.assertEqual(read_state(root, SPEC)["approval"]["git"]["name"], "Anna Git")
+
+    def test_APPROVE_BY_DEFAULT_AC01_blank_by_uses_git_name(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: an empty or blank `--by` falls back to the git name.
+        for blank in ("", "   "):
+            with self.subTest(by=blank):
+                root = self.git_project("Anna Git")
+                result = self.run_isolated(root, "--by", blank)
+                self.assert_approved_by(root, result, "Anna Git")
+                approval = read_state(root, SPEC)["approval"]
+                self.assertEqual(approval["by"], approval["git"]["name"])
+
+    def test_APPROVE_BY_DEFAULT_AC01_explicit_by_wins(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: an explicit non-blank `--by` still wins.
+        root = self.git_project("Anna Git")
+        result = self.run_isolated(root, "--by", "  Bob  ")
+        self.assert_approved_by(root, result, "Bob")
+        self.assertEqual(read_state(root, SPEC)["approval"]["git"]["name"], "Anna Git")
+
+    def test_APPROVE_BY_DEFAULT_AC01_outside_git_exits_2(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: outside a git repository there is no usable name.
+        for by in ((), ("--by", ""), ("--by", "  ")):
+            with self.subTest(by=by):
+                root = self.review_project()
+                self.assert_needs_name(root, self.run_isolated(root, *by))
+
+    def test_APPROVE_BY_DEFAULT_AC01_unset_git_name_exits_2(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: an unset `user.name` (global config isolated) exits 2.
+        root = self.git_project(None)
+        self.assert_needs_name(root, self.run_isolated(root))
+
+    def test_APPROVE_BY_DEFAULT_AC01_blank_git_name_exits_2(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: a blank `user.name` exits 2.
+        root = self.git_project("   ")
+        self.assert_needs_name(root, self.run_isolated(root, "--by", " "))
+
+    def test_APPROVE_BY_DEFAULT_AC01_git_missing_exits_2(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: git missing -> no usable name -> exit 2.
+        root = self.git_project("Anna Git")
+        with mock.patch("specone.secrets.find_program", return_value=None):
+            self.assert_needs_name(root, self.run_isolated(root))
+
+    def test_APPROVE_BY_DEFAULT_AC01_failing_git_config_exits_2(self) -> None:
+        # APPROVE-BY-DEFAULT-AC01: a failing `git config` -> no usable name -> exit 2.
+        import specone.secrets as secrets_mod
+
+        real_git = secrets_mod.git
+
+        def failing_config(root: Path, *args: str) -> bytes | None:
+            return None if args[:1] == ("config",) else real_git(root, *args)
+
+        root = self.git_project("Anna Git")
+        with mock.patch("specone.secrets.git", side_effect=failing_config):
+            self.assert_needs_name(root, self.run_isolated(root))
 
 
 if __name__ == "__main__":
