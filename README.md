@@ -185,22 +185,14 @@ the secret-file and human-only rules. Every other tool gets the skills and
 Native plugins for other tools are a proposal
 ([docs/proposals/2026-12-08-native-plugins.md](docs/proposals/2026-12-08-native-plugins.md)).
 
-| Tool | Setup | How to start | Status |
-|---|---|---|---|
-| Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | verified |
-| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | integration files verified |
-| GitHub Copilot | `specone init --tools copilot` | skill `specone-spec` | integration files verified |
-| Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible |
-| Gemini CLI, Antigravity | `specone init --tools gemini` (or `antigravity`) | skill `specone-spec` | compatible |
-| Windsurf | `specone init --tools windsurf` | skill `specone-spec` | compatible |
-| Cline | `specone init --tools cline` | skill `specone-spec` | compatible |
-| OpenCode | `specone init --tools opencode` | skill `specone-spec` | compatible |
-| Zed | `specone init --tools zed` | skill `specone-spec` | compatible |
-| Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible |
+Verified: Claude Code. Integration files verified: OpenAI Codex and
+GitHub Copilot. Compatible: Cursor, Antigravity CLI (`agy`), Gemini CLI,
+Windsurf, Cline, OpenCode, Zed and Aider. The full table (the `--tools`
+name, skills folder and how to start in each tool) is in
+[docs/install.md](docs/install.md#supported-ai-tools).
 
 Several at once: `specone init --tools codex,cursor`. With the plugin, leave
-`claude` out, or each skill shows twice. Per-tool details:
-[docs/install.md](docs/install.md).
+`claude` out, or each skill shows twice.
 
 ## How specone fits with other spec tools
 

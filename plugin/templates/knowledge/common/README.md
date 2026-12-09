@@ -7,8 +7,10 @@ owns them now: edit them like any other file and commit them with your code.
 one (D0035).
 
 specone agents read these files before writing specs, plans, code and
-reviews. They never change them silently: the `knowledge-curator` agent
-proposes changes as a diff, and a person approves each item.
+reviews. They never write to this folder: at the end of each spec, the done
+step writes new app knowledge to `.specone/knowledge/apps/<app>/` and only
+shows changes to common knowledge as a proposal, for a person to copy by
+hand.
 
 | File | What goes in it |
 |---|---|
@@ -17,7 +19,7 @@ proposes changes as a diff, and a person approves each item.
 | `dependency-policy.md` | Rules for adding third-party packages |
 | `review-checklist.md` | What every code review checks |
 | `lessons.md` | Mistakes we have made and must not repeat |
-| `patterns.md` | How we do X here: one canonical `file:line` and the helper to reuse |
+| `patterns.md` | How we do X here: one canonical `file:line` and the helper to reuse (still read; new patterns go to `.specone/knowledge/apps/<app>/patterns/<spec-id-lower>.md`, written by the done step) |
 
 ## Rules for entries
 

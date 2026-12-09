@@ -159,13 +159,14 @@ new agent continues, so no agent works from a full, stale context.
 - **No invented facts.** Versions come from the project's own files
   (`.specone/knowledge/apps/<app>/stack.md`). Every knowledge line cites
   a real source, and `specone validate` reports one that does not exist.
-- **Same problem, same solution.** `.specone/knowledge/common/patterns.md`
-  (created by `specone init`; the knowledge step writes each finished
-  spec's new patterns to `patterns/<spec-id-lower>.md` in
-  `.specone/knowledge/apps/<app>/`, so parallel specs never edit the same
-  file) says "how we do X here", with one canonical `file:line`. The agent gets the patterns that
-  match its files, and review flags a duplicated helper or a second way of
-  doing a known thing.
+- **Same problem, same solution.** A pattern says "how we do X here", with
+  one canonical `file:line`. New patterns go to
+  `.specone/knowledge/apps/<app>/patterns/<spec-id-lower>.md`, written by the
+  done step of each finished spec, so parallel specs never edit the same
+  file. Existing `patterns.md` files (such as
+  `.specone/knowledge/common/patterns.md`, created by `specone init`) are
+  still read. The agent gets the patterns that match its files, and review
+  flags a duplicated helper or a second way of doing a known thing.
 - **The CLI decides, the prompt reasons.** State, traces, test results
   and the done guard live in the CLI and in each spec's `state.json`, so any AI
   tool gets the same answer.
@@ -205,7 +206,11 @@ text, into the change note (`- Ticket: PROJ-123`) and the PR text.
 
 
 **All settings.** `specone init` writes `.specone/config.toml` with these
-defaults. The CLI reads the first three groups; the skills read the rest.
+defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
+`max_files`, `[size]`, `specs_dir`, `[knowledge]` and `[agents]`
+`max_context_tokens`; the skills read the rest (`[quick]`
+`allow_new_dependencies`, `[reviewers] spec`, `[models]` and `[agents]`
+`max_tool_calls`).
 
 | Setting | Default | What it does |
 |---|---|---|
