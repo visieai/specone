@@ -1,10 +1,10 @@
 ---
 id: FAST-STATUS
 title: status, validate and context read each spec's files once
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/status.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/trace.py]
+code: [plugin/cli/src/specone/status.py, plugin/cli/src/specone/validate.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/trace.py, plugin/cli/src/specone/approve.py, plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: []
@@ -56,3 +56,4 @@ once per command. This change reads each file once per command.
 
 - 2026-12-09: Created (owner: "also other fixes do"; follow-ups from the 2026-12-09 audits).
 - 2026-12-09: Spec review applied: read-count proof instead of timing, golden outputs, per-call caches, the timing goal not a gate.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-fast-status.md.
