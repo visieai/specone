@@ -24,7 +24,7 @@ import shutil
 import stat
 import tempfile
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal
 
@@ -155,12 +155,15 @@ class ToolItem:
         method: `link`, `copy`, `update`, `unchanged` or `conflict`; before
             `apply_tools` `link`, `copy` and `update` are what would be written.
         source: The portable skill folder the target links to or copies.
+        releases: The skill's released copies; `update` re-checks the target
+            against them just before the swap (end-review F10).
     """
 
     tool: str
     path: str
     method: Method
     source: Path
+    releases: tuple[ReleaseMap, ...] = field(default=(), compare=False, repr=False)
 
     def to_dict(self) -> dict[str, str]:
         """Returns the JSON form `{tool, path, method}`."""
@@ -479,7 +482,7 @@ def _raise(exc: OSError) -> None:
     raise exc
 
 
-def _release_hashes(folder: Path) -> ReleaseMap | None:
+def _release_hashes(folder: Path, strict: bool = False) -> ReleaseMap | None:
     """Hashes the exact bytes of each file in a real folder, never following links.
 
     Cache files (`_skip`) are left out. Only regular files are opened, so a
@@ -487,10 +490,13 @@ def _release_hashes(folder: Path) -> ReleaseMap | None:
 
     Args:
         folder: The folder.
+        strict: When True, a cache file makes the folder not a release copy
+            (SKILL-UPGRADE-AC02: an added file is a conflict).
 
     Returns:
         Relative POSIX path to SHA-256 hex digest, or None when the folder is
-        not a real folder, holds a link or a non-regular file, or cannot be read.
+        not a real folder, holds a link or a non-regular file, cannot be read,
+        or (strict) holds a cache file.
     """
     if folder.is_symlink() or not folder.is_dir():
         return None
@@ -498,7 +504,10 @@ def _release_hashes(folder: Path) -> ReleaseMap | None:
     try:
         for current, dirs, names in os.walk(folder, onerror=_raise, followlinks=False):
             base = Path(current)
-            dirs[:] = [d for d in dirs if not _skip((base / d).relative_to(folder))]
+            kept = [d for d in dirs if not _skip((base / d).relative_to(folder))]
+            if strict and len(kept) != len(dirs):
+                return None
+            dirs[:] = kept
             for name in dirs:
                 if (base / name).is_symlink():
                     return None
@@ -506,6 +515,8 @@ def _release_hashes(folder: Path) -> ReleaseMap | None:
                 path = base / name
                 rel = path.relative_to(folder)
                 if _skip(rel):
+                    if strict:
+                        return None
                     continue
                 if not stat.S_ISREG(os.lstat(path).st_mode):
                     return None
@@ -593,7 +604,7 @@ def _plan_one(
         return "copy"
     if _same_copy(target, source):
         return "unchanged"
-    return "update" if _release_hashes(target) in releases else "conflict"
+    return "update" if _release_hashes(target, strict=True) in releases else "conflict"
 
 
 def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[ToolItem, ...]:
@@ -622,9 +633,10 @@ def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[Tool
         for skill in skills:
             rel = f"{table[name].folder}/{skill}"
             source = source_dir / skill
+            known = tuple(releases.get(skill, ()))
             if rel not in planned:
-                planned[rel] = _plan_one(base, rel, source, inside, releases.get(skill, ()))
-            items.append(ToolItem(name, rel, planned[rel], source))
+                planned[rel] = _plan_one(base, rel, source, inside, known)
+            items.append(ToolItem(name, rel, planned[rel], source, known))
     return tuple(items)
 
 
@@ -682,20 +694,26 @@ def _update(root: Path, item: ToolItem) -> Method:
     then the old copy is moved aside, the new one moved into place and the
     old one removed. On a failure the old copy is put back and no hidden
     folder is left. When only the removal fails, the new skill stays in
-    place and the error names the hidden folder left behind.
+    place and the error names the hidden folder left behind. Just before the
+    swap the target is checked again against the skill's releases; a copy
+    edited since planning is left as it is (end-review F10).
 
     Raises:
-        SpeconeError: When the copy, the swap or the removal fails (exit 1).
+        SpeconeError: When the target is no longer a released copy, or the
+            copy, the swap or the removal fails (exit 1).
     """
-    target = root / item.path
-    _inside_parent(root, item)
+    real_parent = _inside_parent(root, item)
+    target = real_parent / Path(item.path).name
     try:
-        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=target.parent))
+        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=real_parent))
     except OSError as exc:
         raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
     new, old = staging / "new", staging / "old"
     try:
         _copy_skill(item.source, new)
+        if _release_hashes(target, strict=True) not in item.releases:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise SpeconeError(f"cannot update {item.path}: it changed since planning")
         os.replace(target, old)
     except OSError as exc:
         shutil.rmtree(staging, ignore_errors=True)
