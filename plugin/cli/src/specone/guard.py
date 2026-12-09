@@ -150,10 +150,11 @@ OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b")
-# `approval import` (SPEC-PR-SYNC-AC03): one literal word, spaces, another; stays linear.
-RAW_KEYWORD = re.compile(
-    r"\b(approve|waive|accept)\b|\bapproval[\"'\\]*[ \t]+[\"'\\]*import\b|--force(?![\w-])"
-)
+RAW_KEYWORD = re.compile(r"\b(approve|waive|accept)\b|--force(?![\w-])")
+# `approval import` (SPEC-PR-SYNC-AC03): on a raw line the word `approval` and a
+# later word `import`, with anything between (quotes, global flags); two linear searches.
+RAW_APPROVAL = re.compile(r"\bapproval\b")
+RAW_IMPORT = re.compile(r"\bimport\b")
 
 
 def _raw_human_only(part: str) -> str | None:
@@ -164,10 +165,14 @@ def _raw_human_only(part: str) -> str | None:
     """
     for line in part.split("\n"):
         first = SPECONE_WORD.search(line)
-        found = RAW_KEYWORD.search(line, first.end()) if first else None
+        if first is None:
+            continue
+        found = RAW_KEYWORD.search(line, first.end())
         if found:
-            word = found.group(0)
-            return "approval import" if word.startswith("approval") else word
+            return found.group(0)
+        approval = RAW_APPROVAL.search(line, first.end())
+        if approval and RAW_IMPORT.search(line, approval.end()):
+            return "approval import"
     return None
 
 
