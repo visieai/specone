@@ -1,10 +1,10 @@
 ---
 id: PATTERNS-PER-SPEC
 title: Each finished spec writes its patterns to its own file
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/knowledge.py, plugin/skills/done/SKILL.md]
+code: [plugin/cli/src/specone/knowledge.py, plugin/skills/done/SKILL.md, docs/cli-json.md, docs/guide.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/context.py, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: []
@@ -54,3 +54,4 @@ in its own file, so two specs never edit the same file. Existing
 
 - 2026-12-09: Created (owner: "do all 3"; stops the patterns.md merge conflicts between parallel specs).
 - 2026-12-09: AC01 clause (owner, after verify's spec sync): per-spec pattern files are sent only as matching entries, as `patterns.md` is (CLI-KNOWLEDGE-AC04).
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-patterns-per-spec.md.
