@@ -111,6 +111,27 @@ def _inside(project: Project, path: Path) -> bool:
         return False
 
 
+def _design_tokens(project: Project, design: Design) -> dict[str, Any] | None:
+    """Counts the tokens of a design.md from the text already read (FAST-STATUS-AC01).
+
+    Gives the same result as `file_tokens(project, design.path)`: the same
+    checks run on the path (none of them opens the file), and `load_design`
+    only keeps text of at most `MAX_FILE_BYTES` bytes of valid UTF-8.
+
+    Args:
+        project: The project.
+        design: The design, with its text.
+
+    Returns:
+        `{"path", "tokens"}`, or None for a secret name, a path outside the
+        root, or a missing or non-regular file.
+    """
+    full = design.path
+    if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+        return None
+    return {"path": relative(full, project.root), "tokens": tokens(design.text)}
+
+
 def file_tokens(project: Project, path: Path) -> dict[str, Any] | None:
     """Counts the tokens of one file.
 
@@ -553,7 +574,7 @@ def build_context(
     files = _dedupe(
         [
             file_tokens(project, spec.path),
-            file_tokens(project, design.path) if design else None,
+            _design_tokens(project, design) if design else None,
             handoff,
             *knowledge,
             *(task["files"] if task else []),
