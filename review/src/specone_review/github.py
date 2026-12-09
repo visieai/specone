@@ -265,10 +265,12 @@ class HttpGitHub:
                     return data.decode("utf-8", "replace") if raw else json.loads(data or b"null")
             except urllib.error.HTTPError as err:
                 limited = _rate_limited(err)
+                retry_after = err.headers.get("retry-after") if limited else None
+                err.close()
                 if not limited or attempt == RATE_LIMIT_RETRIES:
                     message = f"GitHub {method} {path}: {err.code} {err.reason}"
                     raise GitHubError(err.code, message, rate_limited=limited, call=call) from None
-                self._sleep(_wait(err.headers.get("retry-after")))
+                self._sleep(_wait(retry_after))
             except (OSError, http.client.HTTPException) as err:
                 # URLError and TimeoutError are OSErrors; a connection reset or
                 # cut off while the body is read is an OSError or an
@@ -531,13 +533,17 @@ class HttpGitHub:
                 with opener.open(request, timeout=TIMEOUT_S) as response:
                     return bytes(response.read(max_bytes + 1))
             except urllib.error.HTTPError as err:
-                if err.code in _REDIRECTS:
-                    return self._download_location(err.headers.get("Location"), max_bytes, call)
-                limited = _rate_limited(err)
+                redirect = err.code in _REDIRECTS
+                location = err.headers.get("Location") if redirect else None
+                limited = not redirect and _rate_limited(err)
+                retry_after = err.headers.get("retry-after") if limited else None
+                err.close()
+                if redirect:
+                    return self._download_location(location, max_bytes, call)
                 if not limited or attempt == RATE_LIMIT_RETRIES:
                     message = f"GitHub GET {path}: {err.code} {err.reason}"
                     raise GitHubError(err.code, message, rate_limited=limited, call=call) from None
-                self._sleep(_wait(err.headers.get("retry-after")))
+                self._sleep(_wait(retry_after))
             except (urllib.error.URLError, TimeoutError) as err:
                 message = f"GitHub GET {path}: no response ({err})"
                 raise GitHubError(0, message, rate_limited=False, call=call) from None
@@ -556,6 +562,7 @@ class HttpGitHub:
             with opener.open(request, timeout=TIMEOUT_S) as response:
                 return bytes(response.read(max_bytes + 1))
         except urllib.error.HTTPError as err:
+            err.close()
             message = f"GitHub artifact download: {err.code} {err.reason}"
             raise GitHubError(err.code, message, rate_limited=False, call=call) from None
         except (urllib.error.URLError, TimeoutError) as err:
