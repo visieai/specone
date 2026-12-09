@@ -110,8 +110,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      - for spec-compliance: the `patterns` from the same call (each
        `title`, `file`, `line`), to flag a duplicated helper;
      - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
-       `summary`), so a finding still present is reported with the same
-       `slug`;
+       `summary`, from `specone findings scope` or `specone findings
+       list`), so a finding still present is reported with the same
+       `slug`; tell it to set `same_as` to a finding's `id` when it reports
+       that finding again, even under another slug;
      - for security only: `secret_files` (never opened; a tracked one is
        reported by path only) and
        `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
@@ -141,8 +143,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      In the quick lane, only its blocker and major findings go to the second
      pass; its minor and nit findings are recorded as found.
      Give it the diff file and, per finding, only `file`, `line` and
-     `summary`. It returns the findings it reproduced, complete, with
-     `"verified": false`. Inline: do the second pass yourself after
+     `summary`, plus `same_as` when set. It returns the findings it
+     reproduced, complete, with `"verified": false`. Inline: do the second pass yourself after
      re-reading only the code each finding points at. Tell the user how
      many findings were dropped.
    - Write the reproduced list to a temp file in the session scratch folder

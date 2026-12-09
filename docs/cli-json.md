@@ -415,6 +415,20 @@ but `review.sarif` is missing, the moves the blocker guard checks are
 refused with `review_missing` "review.sarif is missing; run the review
 again".
 
+A finding may carry `"same_as": "F8"` (input only, never stored; null counts
+as absent) when it reports a stored finding again under other words: `F8`
+takes the reported slug, AC and other fields, is reopened if it was fixed,
+counts as reported in that run, and no new ID is added (FINDING-SAME-AS).
+Once a finding takes a new key with `same_as`, another finding of the same
+run without `same_as` under its old key is a new finding.
+Every `same_as` is checked before anything is written. Exit 2 with
+`specone.error/1` and a message starting `bad_same_as:`, naming the
+reported finding and the reason, when a value is not a string `F<number>`,
+names no stored finding, names one of another lens, file or task, names a
+waived or accepted finding, is used twice in the run, or would give the
+finding the key (lens, slug, file, AC) of another stored finding.
+`specone audit` input does not accept `same_as`.
+
 ## Refusals (`specone.move/1`, `specone.approve/1`, `specone.lane/1`)
 
 A refused move lists each reason as `{"code", "message", "forceable"}`.
