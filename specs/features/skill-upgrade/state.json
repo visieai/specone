@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bc4dcf000338d9d19aef1ac346cd7d8152f9ae26",
+      "dirty": false,
+      "duration_s": 299.432,
+      "started_at": "2026-12-09T00:38:20Z",
+      "output_tail": "-------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1321, in test_SKILL_UPGRADE_AC02_changed_added_removed_and_mixed_are_conflicts\n    self.assert_beta_updated_alpha_conflict()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1300, in assert_beta_updated_alpha_conflict\n    self.assertEqual(methods[BETA], \"update\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'conflict' != 'update'\n- conflict\n+ update\n\n\n======================================================================\nFAIL: test_SKILL_UPGRADE_AC02_crlf_only_change_is_conflict (tests.test_tools.SkillUpgradeAC02Test.test_SKILL_UPGRADE_AC02_crlf_only_change_is_conflict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1328, in test_SKILL_UPGRADE_AC02_crlf_only_change_is_conflict\n    self.assert_beta_updated_alpha_conflict()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1300, in assert_beta_updated_alpha_conflict\n    self.assertEqual(methods[BETA], \"update\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'conflict' != 'update'\n- conflict\n+ update\n\n\n======================================================================\nFAIL: test_SKILL_UPGRADE_AC02_fifo_in_copy_is_conflict (tests.test_tools.SkillUpgradeAC02Test.test_SKILL_UPGRADE_AC02_fifo_in_copy_is_conflict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1371, in test_SKILL_UPGRADE_AC02_fifo_in_copy_is_conflict\n    self.assertEqual(methods[BETA], \"update\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'conflict' != 'update'\n- conflict\n+ update\n\n\n======================================================================\nFAIL: test_SKILL_UPGRADE_AC02_skill_with_no_entry_is_conflict (tests.test_tools.SkillUpgradeAC02Test.test_SKILL_UPGRADE_AC02_skill_with_no_entry_is_conflict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1404, in test_SKILL_UPGRADE_AC02_skill_with_no_entry_is_conflict\n    self.assert_beta_updated_alpha_conflict()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1300, in assert_beta_updated_alpha_conflict\n    self.assertEqual(methods[BETA], \"update\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'conflict' != 'update'\n- conflict\n+ update\n\n\n======================================================================\nFAIL: test_SKILL_UPGRADE_AC02_symlink_in_copy_is_conflict (tests.test_tools.SkillUpgradeAC02Test.test_SKILL_UPGRADE_AC02_symlink_in_copy_is_conflict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1339, in test_SKILL_UPGRADE_AC02_symlink_in_copy_is_conflict\n    self.assert_beta_updated_alpha_conflict()\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/Users/mamun/.claude/jobs/5ddfe3ca/tmp/wt-next/plugin/cli/tests/test_tools.py\", line 1300, in assert_beta_updated_alpha_conflict\n    self.assertEqual(methods[BETA], \"update\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'conflict' != 'update'\n- conflict\n+ update\n\n\n----------------------------------------------------------------------\nRan 1655 tests in 298.917s\n\nFAILED (failures=20, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
