@@ -1,10 +1,10 @@
 ---
 id: TEST-HYGIENE
 title: "CI and test hygiene: no stuck jobs, no timing flakes, no fake AC IDs, no leaked resources"
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [.github/workflows/ci.yml, Makefile, plugin/cli/tests/support.py, review/tests/]
+code: [.github/workflows/ci.yml, Makefile, plugin/cli/tests/support.py, review/tests/, plugin/cli/src/specone/workflow.py, review/src/specone_review/github.py, review/src/specone_review/llm.py, scripts/strict_tests.py]
 test: make -C ../.. test
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: []
@@ -92,3 +92,4 @@ change to what specone does for its users.
 
 - 2026-12-09: Created (owner chose "small ones now" from the follow-up list).
 - 2026-12-09: Spec review applied: both HUMAN-ONLY speed tests with a 10 s floor and a 20x ratio, AC03 as an outcome, AC04 made enforceable, Makefile and helpers in scope.
+- 2026-12-09: Done (full lane); change note changes/2026-12-09-test-hygiene.md.
