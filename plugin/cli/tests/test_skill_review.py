@@ -1268,6 +1268,9 @@ REVIEWER_COPIES = (
 )
 
 
+VERIFY_MODE = "Verify mode (second pass, D0034 item 2)"
+
+
 def review_step(path: Path) -> str:
     """Returns step 2 (**Review.**) of a review skill copy, whitespace collapsed.
 
@@ -1313,3 +1316,24 @@ class SameAsTextAC03Test(unittest.TestCase):
                 self.assertTrue(path.is_file(), f"{path} missing")
                 ret = normalize(section(read(path), "Return"))
                 self.assertIn("same_as", ret, "the Return section does not mention `same_as`")
+
+    def test_FINDING_SAME_AS_AC03_second_pass_passes_same_as(self) -> None:
+        # FINDING-SAME-AS-AC03: step 3 (**Second pass and record**) gives the
+        # verify-mode reviewer each finding's `same_as`, so it survives the
+        # second pass and reaches `findings add`.
+        for path in SKILL_COPIES:
+            with self.subTest(copy=str(path.relative_to(REPO))):
+                text = normalize(section(read(path), "Steps"))
+                start = text.find("3. **Second pass and record**")
+                self.assertGreaterEqual(start, 0, f"{path}: no step 3 Second pass and record")
+                end = text.find("4. **", start)
+                step = text[start : end if end >= 0 else len(text)]
+                self.assertIn("same_as", step, "step 3 does not pass `same_as` to verify mode")
+
+    def test_FINDING_SAME_AS_AC03_verify_mode_keeps_same_as(self) -> None:
+        # FINDING-SAME-AS-AC03: the Verify mode section of every reviewer copy
+        # says to keep the `same_as` it was given.
+        for path in REVIEWER_COPIES:
+            with self.subTest(copy=str(path.relative_to(REPO))):
+                verify = normalize(section(read(path), VERIFY_MODE))
+                self.assertIn("same_as", verify, "Verify mode does not mention `same_as`")

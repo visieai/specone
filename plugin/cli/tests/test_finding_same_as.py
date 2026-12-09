@@ -25,6 +25,7 @@ REASON_WORDS: dict[str, tuple[str, ...]] = {
     "accepted": ("accepted",),
     "twice": ("twice", "more than once", "already used", "duplicate", "used again"),
     "collision": ("key", "F2"),
+    "run_collision": ("key", "F1"),
 }
 
 
@@ -264,6 +265,16 @@ class RefusedAC02Test(SameAsCase):
         before = self.seed()
         item = finding(slug="weak-hash", severity="major", line=7, same_as="F1")
         self.assert_refused(self.add("security", [item]), before, 1, "collision")
+
+    def test_FINDING_SAME_AS_AC02_two_same_as_give_one_new_key(self) -> None:
+        # FINDING-SAME-AS-AC02: F1 and F2 would both take the key
+        # (security, x, src/db.py, no AC) in one run; the second is refused.
+        before = self.seed()
+        items = [
+            finding(slug="x", same_as="F1"),
+            finding(slug="x", severity="major", line=7, same_as="F2"),
+        ]
+        self.assert_refused(self.add("security", items), before, 2, "run_collision")
 
     def test_FINDING_SAME_AS_AC02_one_bad_item_records_nothing(self) -> None:
         before = self.seed()
