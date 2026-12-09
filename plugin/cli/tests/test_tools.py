@@ -1508,6 +1508,25 @@ class SkillUpgradeAC02Test(SkillUpgradeTestCase):
         self.assertNotIn(ALPHA, self.conflicts(payload))
         self.assertEqual(snapshot(self.root / ALPHA), before)
 
+    @POSIX_ONLY
+    def test_SKILL_UPGRADE_AC02_current_copy_plus_unlistable_subfolder_stays_unchanged(
+        self,
+    ) -> None:
+        # SKILL-UPGRADE-AC02 guard / INSTALL-ANY-TOOL-AC03: the `unchanged` rule is not
+        # changed; a copy equal to the CURRENT skill plus an added subfolder that
+        # cannot be listed stays `unchanged` (as before), is not a conflict, and no
+        # file changes.
+        self.place(ALPHA, ALPHA_NOW)
+        locked = self.root / ALPHA / "locked"
+        write_bytes(locked, {"ours.md": b"ours\n"})
+        before = snapshot(self.root / ALPHA)
+        self.lock_folder(locked)
+        payload = self.init_ok(self.root, "--tools", "codex")
+        self.assertEqual(self.methods(payload)[ALPHA], "unchanged")
+        self.assertNotIn(ALPHA, self.conflicts(payload))
+        locked.chmod(stat.S_IRWXU)
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+
     def test_SKILL_UPGRADE_AC02_copy_edited_after_planning_is_not_replaced(self) -> None:
         # SKILL-UPGRADE-AC01 failure path / SKILL-UPGRADE-AC02: when the copy is edited
         # between planning and applying, apply_tools re-checks it before the swap,
