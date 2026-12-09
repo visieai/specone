@@ -60,4 +60,4 @@ None.
 
 ### Phase 3: wrap-up
 
-- [ ] 3.1 make check green; record make bench medians before and after, and approve.py/knowledge.py, in CHANGELOG.md (covers: FAST-STATUS-AC01, FAST-STATUS-AC02; new pattern: docs only, no helper)
+- [x] 3.1 make check green; record make bench medians before and after, and approve.py/knowledge.py, in CHANGELOG.md (covers: FAST-STATUS-AC01, FAST-STATUS-AC02; new pattern: docs only, no helper)
