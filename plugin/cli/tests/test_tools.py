@@ -1526,3 +1526,22 @@ class SkillUpgradeAC02Test(SkillUpgradeTestCase):
         self.assertEqual(snapshot(self.root / ALPHA), before)
         self.assertEqual(edited.read_bytes(), ALPHA_V1["SKILL.md"] + b"team edit\n")
         self.assertEqual(self.hidden_entries(), [])
+
+    def test_SKILL_UPGRADE_AC01_copy_changed_to_other_release_after_planning_is_not_replaced(
+        self,
+    ) -> None:
+        # SKILL-UPGRADE-AC01 Constraint: just before replacing a copy init checks it
+        # again; a copy that changed since planning, even to another release's
+        # files, is left alone and init exits 1 (SpeconeError naming the path).
+        tools = tools_module()
+        self.place(ALPHA, ALPHA_V1)
+        items = tools.plan_tools(self.root, ["codex"], self.skills)
+        self.assertEqual({i.path: i.method for i in items}[ALPHA], "update")
+        self.place(ALPHA, ALPHA_V2)
+        before = snapshot(self.root / ALPHA)
+        with self.assertRaises(tools.SpeconeError) as ctx:
+            tools.apply_tools(self.root, items)
+        self.assertIn(ALPHA, str(ctx.exception))
+        self.assertEqual(snapshot(self.root / ALPHA), before)
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_V2)
+        self.assertEqual(self.hidden_entries(), [])
