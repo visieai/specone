@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "PATTERNS-PER-SPEC",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "Spec sync (verify) found one behavior no PATTERNS-PER-SPEC AC describes: specone context leaves the per-spec pattern files (patterns/<spec-id-lower>.md in the app knowledge folder) out of `knowledge` and `files` (plugin/cli/src/specone/context.py:542 and :561), so agents get only the matching entries, never the whole file, the same rule CLI-KNOWLEDGE-AC04 sets for patterns.md. Change the code (send the per-spec files whole too) or change the spec (add to AC01 Then: \"the per-spec files themselves are not in `knowledge` or `files`, like `patterns.md`\", then re-approve)? Suggested: change the spec; sending the files whole would duplicate the matched entries and waste context tokens.",
+      "step": "verify",
+      "at": "2026-12-09T09:01:45Z"
+    }
+  ],
+  "summary": null
+}
