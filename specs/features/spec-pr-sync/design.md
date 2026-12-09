@@ -89,4 +89,4 @@ Phase 3: command
 
 Phase 4: guard and docs
 - [x] 4.1 guard.py HUMAN_ONLY, RAW_KEYWORD, docstring, reason text (covers: SPEC-PR-SYNC-AC03; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:138))
-- [ ] 4.2 AGENTS templates, skills (then `make skills`), cli-json.md, troubleshooting.md, ARCHITECTURE.md, proposal status (covers: SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC03; new pattern: docs only)
+- [x] 4.2 AGENTS templates, skills (then `make skills`), cli-json.md, troubleshooting.md, ARCHITECTURE.md, proposal status (covers: SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC03; new pattern: docs only)

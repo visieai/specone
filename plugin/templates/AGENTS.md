@@ -53,4 +53,6 @@ On Windows, use `.specone/bin/specone.cmd`; it tries `py -3` and then `python`.
 7. Only a human approves acceptance criteria. Run `specone approve <id>`
    only after the human said yes to the AC list in this session; never
    approve on your own. The name comes from git `user.name` (`--by "<name>"`
-   for another name).
+   for another name). `specone approval import <id> --pr <n>` (imports an
+   approving GitHub review of the spec pull request) is also the human's
+   act; never run it yourself.

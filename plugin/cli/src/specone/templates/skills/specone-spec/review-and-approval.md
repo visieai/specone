@@ -61,5 +61,9 @@ recorded as `--spec-finding`).
      the reason, and the command the developer runs to approve
      (in a terminal: `specone approve <ID>`). Leave the spec in `spec_review` and
      never run `specone approve` on this route. The developer's `specone
-     approve` renames the file to `review-request.done.md`. Go to
+     approve` renames the file to `review-request.done.md`. When the team
+     reviews on GitHub, the owner can instead run, in a terminal, `specone
+     approval import <ID> --pr <number>` after a reviewer with write access approved the
+     spec pull request. Never run `specone approve` or `specone approval
+     import` yourself (the plugin's hook refuses both). Go to
      **Finish**.
