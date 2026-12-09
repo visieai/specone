@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "TEST-HYGIENE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02's ratio option has no number or baseline rule; the 5 s huge-command test is not covered",
+      "step": null,
+      "at": "2026-12-09T00:46:37Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 states a means, not an outcome; real AC citations in those files must stay visible",
+      "step": null,
+      "at": "2026-12-09T00:46:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 leak sources unnamed; -W error alone may not fail at GC; which jobs and Pythons",
+      "step": null,
+      "at": "2026-12-09T00:46:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: code field lists only ci.yml; Makefile and test helpers change too",
+      "step": null,
+      "at": "2026-12-09T00:46:38Z"
+    }
+  ],
+  "summary": null
+}

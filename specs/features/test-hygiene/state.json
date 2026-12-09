@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "TEST-HYGIENE",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-09T00:47:01Z",
+    "hash": "ee8f64165ccd1b3dd986f6b6aeb981ca65c3f00a7480c7053cc0135cfe9b2277",
+    "ac_hashes": {
+      "TEST-HYGIENE-AC01": "7e4bfb32ca46d239b2b314284c68d0d752780c8bbfc82379bcaf496a32972cba",
+      "TEST-HYGIENE-AC02": "d7e6f686c7a547446d94179ece8fa63ba585ea07f3ffcf8d50c03108c7453ea7",
+      "TEST-HYGIENE-AC03": "8748fbb249af3962b5c535a79cff7620236f1f1121872f74fddb74dbbed187be",
+      "TEST-HYGIENE-AC04": "f0b247bbee26ca8c7b335bb9890bbd00a4ae4843bfec3ac610b777e59ca49722"
+    },
+    "test_hash": "f4bb38d95be0d05c99622162b56b90728694eab1e6fd02ceb8f98dd26ede0255",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "62cd720ab37cc14b8b237ccff4bb124cdb23c13fbc4ab73b3d3d6274f8bfea71"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-09T00:45:27Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-09T00:45:56Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-09T00:47:01Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
