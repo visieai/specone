@@ -109,7 +109,7 @@ The full index of docs is [docs/README.md](docs/README.md).
 - Move the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow
   uses that section as the release notes.
-- Docs and examples name a release tag (`@v0.16.0`) or the release-only
+- Docs and examples name a release tag (`@v0.17.0`) or the release-only
   `dist` branch, never `main`.
 - In the release commit, update the latest stable release named in
   `README.md` (Status and Versions) and the release tags in `README.md`,

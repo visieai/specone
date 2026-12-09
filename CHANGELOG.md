@@ -9,6 +9,12 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-09
+
+Quieter setup and faster status: `specone init` no longer writes settings
+nothing reads, `status`, `validate` and `context` read each file once, the
+tool check covers all 10 AI tools in CI, and coverage counts the guard hook.
+
 ### Changed
 
 - **`specone init` no longer writes settings nothing reads.** New configs
@@ -16,6 +22,28 @@ The detailed log of how 0.1.0 was built is in
   `[agents] max_failed_attempts`; `[reviewers] code` is still written. On an
   existing config, init warns `unread_setting` once per such key (including
   `[reviewers] code`) and does not change the file (INIT-UNREAD-SETTINGS).
+- **`specone status`, `validate` and `context` are faster.** Each command
+  reads every spec's `state.json`, `design.md` and each test file at most
+  once and walks the test tree once; output, exit codes and order are
+  unchanged (FAST-STATUS).
+
+### Added
+
+- Additive JSON change: the warning code `unread_setting` in `specone init`
+  output (`warnings`, init-1 schema). Nothing was removed or renamed.
+- `make tool-check` covers every tool `specone init --tools` supports
+  (10, adding Windsurf, Cline, OpenCode and Zed with their documented skills
+  folders) and runs in CI on every pull request (TOOL-CHECK-ALL).
+- `make check` counts code run in child processes, such as the
+  `specone guard` hook, and holds `guard.py` to its own 90% branch-coverage
+  floor (GUARD-COVERAGE).
+- The merge queue is on for `main`: CI runs on `merge_group`, and every pull
+  request is tested against the latest `main` before it merges.
+- Docs: the v0.17.0 compatibility matrix
+  (`docs/research/compat-matrix-v0.17.0.md`); D0055 records the owner's
+  labels: Codex and Copilot are "integration files verified" (skills and
+  `AGENTS.md` checked against each tool's docs; no full run recorded), which
+  replaces "verified" for those two in D0054.
 
 ## [0.16.0] - 2026-12-09
 
