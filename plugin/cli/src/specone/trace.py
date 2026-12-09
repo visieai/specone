@@ -21,7 +21,6 @@ from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
 from specone.secrets import read_bounded, walk_files
 from specone.spec import Spec, load_specs, relative, root_id, select
-from specone.state import load_state
 from specone.validate import PIPELINE, CheckContext, Issue, Severity, register_check
 
 SCHEMA = "specone.trace/1"
@@ -432,7 +431,7 @@ def _from_state_reached(ctx: CheckContext, spec: Spec) -> bool:
     if ctx.from_state is None or spec.id is None:
         return True
     try:
-        data = load_state(ctx.project, spec.id)
+        data = ctx.state(spec)
     except SpeconeError:
         return True
     current = data["state"]
@@ -609,6 +608,28 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
     return Scan(files, mentions, skipped, syntax, _not_tests_globs(specs, excluded, tests))
 
 
+def context_scan(ctx: CheckContext, check_syntax: bool) -> Scan:
+    """Scans the test tree once per validate call (FAST-STATUS-AC01).
+
+    The scan is kept in `ctx.cache.scans` under its `check_syntax` flag, so
+    later checks in the same call reuse it instead of reading the files again.
+
+    Args:
+        ctx: The validate check context.
+        check_syntax: Whether to parse `.py` test files that mention an AC ID,
+            as `scan_tests` does.
+
+    Returns:
+        The scan result.
+    """
+    cached = ctx.cache.scans.get(check_syntax)
+    if isinstance(cached, Scan):
+        return cached
+    scan = scan_tests(ctx.project, ctx.specs, check_syntax=check_syntax)
+    ctx.cache.scans[check_syntax] = scan
+    return scan
+
+
 def _defined_ids(specs: Iterable[Spec]) -> set[str]:
     """Collects the AC IDs that specs define.
 
@@ -632,7 +653,7 @@ def _trace_check(ctx: CheckContext) -> list[Issue]:
     Returns:
         The issues found.
     """
-    scan = scan_tests(ctx.project, ctx.specs, check_syntax=ctx.require_tests)
+    scan = context_scan(ctx, ctx.require_tests)
     defined = _defined_ids(ctx.specs)
     selected_roots = {spec.root_id for spec in ctx.selected if spec.root_id is not None}
     # ACs of a spec that failed to load are unknown only because of the
