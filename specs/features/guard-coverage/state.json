@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f677e1f3c32b0653a7be74a2acc9b100a1486567",
+      "dirty": false,
+      "duration_s": 355.499,
+      "started_at": "2026-12-09T11:14:35Z",
+      "output_tail": "=====\nFAIL: test_GUARD_COVERAGE_AC01_pyproject_patches_subprocess (tests.test_guard_coverage.ChildProcessesCountTest.test_GUARD_COVERAGE_AC01_pyproject_patches_subprocess)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-guard-coverage/plugin/cli/tests/test_guard_coverage.py\", line 110, in test_GUARD_COVERAGE_AC01_pyproject_patches_subprocess\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        \"subprocess\", patch, '[tool.coverage.run] patch does not include \"subprocess\"'\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'subprocess' not found in [] : [tool.coverage.run] patch does not include \"subprocess\"\n\n======================================================================\nFAIL: test_GUARD_COVERAGE_AC01_run_sets_data_file_as_absolute_path (tests.test_guard_coverage.ChildProcessesCountTest.test_GUARD_COVERAGE_AC01_run_sets_data_file_as_absolute_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-guard-coverage/plugin/cli/tests/test_guard_coverage.py\", line 133, in test_GUARD_COVERAGE_AC01_run_sets_data_file_as_absolute_path\n    self.assertIsNotNone(value, \"the CLI coverage run does not set COVERAGE_FILE\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : the CLI coverage run does not set COVERAGE_FILE\n\n======================================================================\nFAIL: test_GUARD_COVERAGE_AC01_run_sets_rcfile_as_absolute_path (tests.test_guard_coverage.ChildProcessesCountTest.test_GUARD_COVERAGE_AC01_run_sets_rcfile_as_absolute_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-guard-coverage/plugin/cli/tests/test_guard_coverage.py\", line 123, in test_GUARD_COVERAGE_AC01_run_sets_rcfile_as_absolute_path\n    self.assertIsNotNone(value, \"the CLI coverage run does not set COVERAGE_RCFILE\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: unexpectedly None : the CLI coverage run does not set COVERAGE_RCFILE\n\n======================================================================\nFAIL: test_GUARD_COVERAGE_AC02_guard_floor_runs_after_combine (tests.test_guard_coverage.GuardFloorTest.test_GUARD_COVERAGE_AC02_guard_floor_runs_after_combine)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-guard-coverage/plugin/cli/tests/test_guard_coverage.py\", line 206, in test_GUARD_COVERAGE_AC02_guard_floor_runs_after_combine\n    self.assertNotEqual(floor, -1, f\"`make coverage` does not run `{GUARD_FLOOR}`\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 == -1 : `make coverage` does not run `coverage report --include=*/guard.py --fail-under=90`\n\n======================================================================\nFAIL: test_GUARD_COVERAGE_AC02_guard_has_its_own_floor (tests.test_guard_coverage.GuardFloorTest.test_GUARD_COVERAGE_AC02_guard_has_its_own_floor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-guard-coverage/plugin/cli/tests/test_guard_coverage.py\", line 199, in test_GUARD_COVERAGE_AC02_guard_has_its_own_floor\n    self.assertTrue(floors, f\"`make coverage` does not run `{GUARD_FLOOR}` for the CLI\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : `make coverage` does not run `coverage report --include=*/guard.py --fail-under=90` for the CLI\n\n----------------------------------------------------------------------\nRan 1730 tests in 354.897s\n\nFAILED (failures=9, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

@@ -37,9 +37,17 @@ typecheck:        ## Strict type check
 	cd $(CLI) && $(BIN)mypy
 	cd $(REVIEW) && $(BIN)mypy
 
+# GUARD-COVERAGE: the CLI run also measures child `specone` processes (patch =
+# ["subprocess"]); they find the config and data file through absolute paths,
+# `combine` merges (and deletes) their .coverage.* files, and guard.py has its own floor.
+CLI_COV := COVERAGE_RCFILE=$(CURDIR)/$(CLI)/pyproject.toml COVERAGE_FILE=$(CURDIR)/$(CLI)/.coverage
+
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
-	cd $(CLI) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../../scripts/strict_tests.py discover -s tests -t . -q
-	cd $(CLI) && $(BIN)coverage report
+	cd $(CLI) && $(CLI_COV) $(BIN)coverage erase
+	cd $(CLI) && PYTHONPATH=src $(CLI_COV) $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../../scripts/strict_tests.py discover -s tests -t . -q
+	cd $(CLI) && $(CLI_COV) $(BIN)coverage combine -q
+	cd $(CLI) && $(CLI_COV) $(BIN)coverage report
+	cd $(CLI) && $(CLI_COV) $(BIN)coverage report --include=*/guard.py --fail-under=90
 	cd $(REVIEW) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../scripts/strict_tests.py discover -s tests -t . -q
 	cd $(REVIEW) && $(BIN)coverage report
 
