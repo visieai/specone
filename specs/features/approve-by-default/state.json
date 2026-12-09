@@ -22,7 +22,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0e60de8bcfe13d14169e17edd3a67218108dec4f",
+      "dirty": false,
+      "duration_s": 299.409,
+      "started_at": "2026-12-09T07:08:33Z",
+      "output_tail": "s and personal data removed, and the version or commit that ran. Change no code. With new steps, change the test and run red again. If the user has none, run `specone state set <ID> blocked --by specone --question \"Bug not reproduced: exact steps or input?\" --json` and go to Finish. 8. **Finish the build.** Say one line: `red recorded: <ID>-ACnn, lane <lane>, command <the red command>`. Then load `specone:spec` with the Skill tool (in other tools `specone-spec`) and run its **Build** section for the spec, as `/specone:spec <ID>` would, but skip its Finish; fix\\'s Finish is the last message. It resumes from `implementing` with the recorded red run: green with the same command, review, verify, knowledge and done. Pass `type: fix` to the done step: the change note has the line `- Type: fix` and names the fix AC as `<ID>-ACnn`. The `fix:` note in the state history keeps the type when the run resumes in another session. ## Blocked and handoff Agents run inside the build steps, and the **Build** section of `specone:spec` handles their `blocked` and `handoff` results. The fix stops only for the reasons in the **When to stop and ask** list of `specone:spec`. If the user cannot answer a question now, run `specone state set <ID> blocked --by specone --question - --json` (stdin: <text>) and go to Finish. Every move out of `blocked` passes the user\\'s answer as `--note`. ## Without subagents or hooks Write the test, record the red run, then write the fix yourself, in that order: never edit a non-test file before the red run is recorded. Run reviews inline. Everything else is the same. ## Finish Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step. Once the run has a spec (the one picked, or the one `specone new` made), run `specone next <ID> --json` instead, so another spec that waits cannot take the step. Before that, or when that result has no `command` (the spec is `done`), use `specone next --json`. Copy the command word for word.'\n\n======================================================================\nFAIL: test_SKILL_SPEC_REVIEW_AC02_approve_and_developer_route_cli (tests.test_skill_spec_review.CliContractAC02Test.test_SKILL_SPEC_REVIEW_AC02_approve_and_developer_route_cli)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-abd/plugin/cli/tests/test_skill_spec_review.py\", line 423, in test_SKILL_SPEC_REVIEW_AC02_approve_and_developer_route_cli\n    self.assertEqual(nxt[\"command\"], \".specone/bin/specone approve EXPORT-CSV\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.specone/bin/specone approve EXPORT-CSV --by <name>' != '.specone/bin/specone approve EXPORT-CSV'\n- .specone/bin/specone approve EXPORT-CSV --by <name>\n?                                        ------------\n+ .specone/bin/specone approve EXPORT-CSV\n\n\n======================================================================\nFAIL: test_SKILL_SPEC_REVIEW_AC02_skill_asks_who_approves_once (tests.test_skill_spec_review.SkillTextAC02Test.test_SKILL_SPEC_REVIEW_AC02_skill_asks_who_approves_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-abd/plugin/cli/tests/test_skill_spec_review.py\", line 393, in test_SKILL_SPEC_REVIEW_AC02_skill_asks_who_approves_once\n    self.assertNotIn(-1, positions, dict(zip(needles, positions, strict=True)))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: -1 unexpectedly found in [1905, 2351, -1, 3307] : {'**Open questions.**': 1905, '\"Approve it yourself, or send it to a developer?\"': 2351, '`! specone approve <ID>`': -1, '`review-request.md`': 3307}\n\n----------------------------------------------------------------------\nRan 1650 tests in 298.985s\n\nFAILED (failures=28, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

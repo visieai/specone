@@ -545,14 +545,16 @@ register_check(_approval_check)
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone approve <id> --by NAME [--note TEXT]`.
+    """Registers `specone approve <id> [--by NAME] [--note TEXT]`.
 
     Args:
         subparsers: The top-level subparsers object.
     """
     parser = add_command(subparsers, "approve", "approve a spec's acceptance criteria")
     parser.add_argument("id", metavar="ID", help="spec ID or folder name")
-    parser.add_argument("--by", help='who approves (example: --by "Your Name")')
+    parser.add_argument(
+        "--by", help='who approves (default: git user.name; example: --by "Your Name")'
+    )
     parser.add_argument(
         "--note", default="", help="history note (default: approved; `-` reads stdin)"
     )
@@ -624,7 +626,9 @@ def _result(spec_id: str, refusals: list[Refusal], state: StateData) -> Result:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone approve` (CLI-APPROVE-AC01).
+    """Runs `specone approve` (CLI-APPROVE-AC01, APPROVE-BY-DEFAULT-AC01).
+
+    The approver is `--by` when it is not blank, else the git `user.name`.
 
     Args:
         args: The parsed arguments.
@@ -634,9 +638,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.approve/1` result.
 
     Raises:
-        UsageError: When `--by` is empty.
+        UsageError: When `--by` is blank and there is no usable git name.
     """
-    by = (args.by or "").strip()
+    identity = git_identity(project)
+    by = (args.by or "").strip() or (identity["name"] or "").strip()
     if not by:
         raise UsageError(
             f'--by needs a name; for example: specone approve {args.id} --by "Your Name"'
@@ -654,7 +659,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "ac_hashes": ac_hashes(spec),
         "test_hash": test_hash(spec),
         "test_field_hashes": test_field_hashes(spec),
-        "git": git_identity(project),
+        "git": identity,
     }
 
     def set_approval(data: StateData) -> None:
