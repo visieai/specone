@@ -439,17 +439,21 @@ class ExpectedChecksTest(RunnerTestCase):
         self.assertEqual(reasons("init", init, dict(_expected(), modules=[module])), [])
         self.assertTrue(reasons("init", init, dict(_expected(), modules=[])))
 
-    def test_INIT_UNREAD_SETTINGS_AC02_rerun_expects_one_unread_setting(self) -> None:
-        """INIT-UNREAD-SETTINGS-AC02: init again warns about the `[reviewers] code` it wrote."""
+    def test_INIT_DEFAULT_QUIET_AC01_rerun_expects_no_unread_setting(self) -> None:
+        """INIT-DEFAULT-QUIET-AC01: init again is quiet about the `[reviewers] code` it wrote.
+
+        Amends INIT-UNREAD-SETTINGS-AC02: a re-run expects the same warnings as
+        the first run, and an extra `unread_setting` is a mismatch on any run.
+        """
         unread = {"code": "unread_setting", "app": None, "files": [".specone/config.toml"]}
         init: dict[str, Any] = {"schema": "specone.init/1", "created": [], "warnings": []}
         expected = {"warnings": [{"code": "no_apps"}]}
         check = self.runner._expectation_reasons
         init["warnings"] = [{"code": "no_apps", "app": None}]
         self.assertEqual(check(("init",), None, init, expected, 1), [])
-        self.assertTrue(check(("init",), None, init, expected, 2))
-        init["warnings"] = [{"code": "no_apps", "app": None}, unread]
         self.assertEqual(check(("init",), None, init, expected, 2), [])
+        init["warnings"] = [{"code": "no_apps", "app": None}, unread]
+        self.assertTrue(check(("init",), None, init, expected, 2))
         self.assertTrue(check(("init",), None, init, expected, 1))
 
 
