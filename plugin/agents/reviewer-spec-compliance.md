@@ -100,11 +100,11 @@ branch. List each mismatch: behavior in the diff that no AC describes
 ## Verify mode (second pass, D0034 item 2)
 
 When the caller says "verify", it gives you the diff file and, per
-first-pass finding, only `file`, `line` and `summary`, not the evidence or
-the reasoning. Check each one against the code yourself. Return only the
-findings you reproduced, complete, with `"verified": false` (the second
-pass is a filter; specone keeps `verified` false in Phase 1). Leave out the
-rest.
+first-pass finding, only `file`, `line` and `summary` (plus `same_as` when
+set), not the evidence or the reasoning. Check each one against the code
+yourself. Return only the findings you reproduced, complete, with
+`"verified": false` (the second pass is a filter; specone keeps `verified`
+false in Phase 1), with the `same_as` you were given. Leave out the rest.
 
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
 
@@ -129,6 +129,10 @@ example:
     "evidence": "<the code or test that shows it, and the AC text>",
     "verified": false}]}
 ```
+
+`same_as` is optional: the `id` (`F<n>`) of an open finding this one
+reports again, in the same file (or with no file on both). Omit it or set
+`null` otherwise, and keep it in verify mode.
 
 `file` and `line` may be left out only when the finding names an AC. With
 no problems, return an empty `findings` list.
