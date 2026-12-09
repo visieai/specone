@@ -568,7 +568,8 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
     """
     specs = list(specs)
     globs = _test_globs(specs)
-    prefixes = _not_tests_prefixes(project, specs)
+    prefixes = set(_not_tests_prefixes(project, specs))
+    lengths = sorted({len(p) for p in prefixes})
     files: list[str] = []
     mentions: list[Mention] = []
     skipped: list[SkippedFile] = []
@@ -579,7 +580,7 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
         if not is_test_file(rel, globs):
             continue
         parts = tuple(rel.split("/"))
-        if rel.lower().endswith(".md") or any(parts[: len(p)] == p for p in prefixes):
+        if rel.lower().endswith(".md") or any(parts[:n] in prefixes for n in lengths):
             excluded.append(rel)
             continue
         try:
@@ -596,8 +597,10 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
             continue
         files.append(rel)
         found = len(mentions)
-        for number, line in enumerate(text.splitlines(), start=1):
-            mentions.extend(Mention(ac_id, rel, number) for ac_id in find_ac_refs(line))
+        if "AC" in text:  # Every AC ID holds an uppercase `AC` word.
+            for number, line in enumerate(text.splitlines(), start=1):
+                if "AC" in line:
+                    mentions.extend(Mention(ac_id, rel, number) for ac_id in find_ac_refs(line))
         if check_syntax and rel.endswith(".py") and len(mentions) > found:
             problem = syntax_problem(rel, text)
             if problem is not None:

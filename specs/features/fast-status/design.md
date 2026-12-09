@@ -49,7 +49,7 @@ None.
 
 ### Phase 2: code
 
-- [ ] 2.1 scan_tests: prefix set lookup and AC skip (covers: FAST-STATUS-AC01, FAST-STATUS-AC02; reuse: _not_tests_prefixes (plugin/cli/src/specone/trace.py:525))
+- [x] 2.1 scan_tests: prefix set lookup and AC skip (covers: FAST-STATUS-AC01, FAST-STATUS-AC02; reuse: _not_tests_prefixes (plugin/cli/src/specone/trace.py:525))
 - [ ] 2.2 state: spec= keyword, same folder choice (covers: FAST-STATUS-AC01, FAST-STATUS-AC02; reuse: spec_folder (plugin/cli/src/specone/state.py:263))
 - [ ] 2.3 validate: ReadCache on CheckContext, state lookup per ID (covers: FAST-STATUS-AC01; reuse: load_state (plugin/cli/src/specone/state.py:403))
 - [ ] 2.4 trace: context_scan; _trace_check and _from_state_reached use the cache (covers: FAST-STATUS-AC01; reuse: scan_tests (plugin/cli/src/specone/trace.py:551))
