@@ -159,7 +159,8 @@
               "skills_conflict",
               "speckit_found",
               "symlinks_disabled",
-              "claude_settings_invalid"
+              "claude_settings_invalid",
+              "unread_setting"
             ]
           },
           "app": {

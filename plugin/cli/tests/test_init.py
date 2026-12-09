@@ -62,8 +62,8 @@ KNOWLEDGE_FILES = (
 FOLDERS = (".specone/state/", ".specone/reports/", "specs/features/")
 MARKER = "NOT-A-REAL-SECRET"
 SOURCE_RE = re.compile(r"<!-- source: [^,]+, updated: (\d{4}-\d{2}-\d{2}) -->")
+# No autonomy, [dependencies] or [agents] max_failed_attempts (INIT-UNREAD-SETTINGS-AC01).
 DEFAULTS: dict[str, Any] = {
-    "autonomy": "balanced",
     "specs_dir": "specs/features",
     "quick": {
         "max_acs": 2,
@@ -73,17 +73,12 @@ DEFAULTS: dict[str, Any] = {
     },
     "reviewers": {"spec": "self", "code": "self"},
     "size": {"max_acs": 7, "max_estimated_files": 15, "max_apps": 1},
-    "dependencies": {
-        "require_approval": True,
-        "min_release_age_days": 14,
-        "allowed_licenses": ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"],
-    },
     "knowledge": {
         "mode": "common",
         "common_path": ".specone/knowledge/common",
         "file_token_budget": 1500,
     },
-    "agents": {"max_context_tokens": 40000, "max_tool_calls": 60, "max_failed_attempts": 3},
+    "agents": {"max_context_tokens": 40000, "max_tool_calls": 60},
     "models": {"default": "inherit", "light": "sonnet"},
 }
 
@@ -2130,6 +2125,207 @@ class ClaudeDenyRulesTests(InitTestCase):
             root = self.project(tmp)
             self.init_ok(root, "--tools", "codex")
             self.assertFalse((root / ".claude/settings.json").exists())
+
+
+# INIT-UNREAD-SETTINGS-AC01: the config keys the CLI or the skills read, as
+# "table.key" (top-level keys alone). `[[apps]]` is listed as "apps".
+READ_KEYS = frozenset(
+    {
+        "specs_dir",
+        "tools",
+        "apps",
+        "quick.max_acs",
+        "quick.max_apps",
+        "quick.max_files",
+        "quick.allow_new_dependencies",
+        "reviewers.spec",
+        "size.max_acs",
+        "size.max_estimated_files",
+        "size.max_apps",
+        "knowledge.mode",
+        "knowledge.common_path",
+        "knowledge.file_token_budget",
+        "agents.max_context_tokens",
+        "agents.max_tool_calls",
+        "models.default",
+        "models.light",
+    }
+)
+# Not read, but kept in new configs (stable contract, docs/contract.md).
+KEPT_UNREAD_KEYS = frozenset({"reviewers.code"})
+# The config text `specone init` wrote before INIT-UNREAD-SETTINGS, with the
+# four settings nothing reads.
+OLD_CONFIG = """\
+# specone configuration. Written by `specone init`; see docs/guide.md.
+autonomy = "balanced"  # Not read by specone yet; kept for a later version.
+specs_dir = "specs/features"
+
+[[apps]]
+name = "proj"
+path = "."
+kind = "backend-api"
+
+[quick]
+max_acs = 2
+max_apps = 1
+max_files = 3
+allow_new_dependencies = false
+
+[reviewers]
+spec = "self"
+code = "self"  # Not read by specone yet; kept for a later version.
+
+[size]
+max_acs = 7
+max_estimated_files = 15
+max_apps = 1
+
+# Not read by specone yet; kept for a later version.
+[dependencies]
+require_approval = true
+min_release_age_days = 14
+allowed_licenses = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"]
+
+[knowledge]
+mode = "common"
+common_path = ".specone/knowledge/common"
+file_token_budget = 1500
+
+[agents]
+max_context_tokens = 40000
+max_tool_calls = 60
+max_failed_attempts = 3  # Not read by specone yet; kept for a later version.
+
+[models]
+default = "inherit"
+light = "sonnet"
+"""
+# Each unread key and a pattern its warning message must match.
+UNREAD_KEY_PATTERNS = {
+    "autonomy": r"\bautonomy\b",
+    "reviewers.code": r"reviewers\]?\s*\.?\s*code\b",
+    "dependencies": r"\bdependencies\b",
+    "agents.max_failed_attempts": r"\bmax_failed_attempts\b",
+}
+
+
+def flat_keys(config: Mapping[str, Any]) -> set[str]:
+    """Flattens a parsed config to "table.key" names (top-level keys alone).
+
+    Args:
+        config: The config parsed with tomllib.
+
+    Returns:
+        The key names; an array of tables such as `[[apps]]` is one name.
+    """
+    keys: set[str] = set()
+    for key, value in config.items():
+        if isinstance(value, dict):
+            keys.update(f"{key}.{sub}" for sub in value)
+        else:
+            keys.add(key)
+    return keys
+
+
+class UnreadSettingsTests(InitTestCase):
+    """INIT-UNREAD-SETTINGS-AC01, AC02: no unread settings written; old ones warned."""
+
+    def project(self, tmp: Path, config: str | None = None) -> Path:
+        files = {"pyproject.toml": '[project]\nname = "proj"\n'}
+        if config is not None:
+            files[CONFIG] = config
+        return write_files(tmp / "proj", files)
+
+    def unread(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
+        return [w for w in payload["warnings"] if w["code"] == "unread_setting"]
+
+    def matching(self, warnings: list[str], key: str) -> list[str]:
+        return [m for m in warnings if re.search(UNREAD_KEY_PATTERNS[key], m)]
+
+    def test_INIT_UNREAD_SETTINGS_AC01_new_config_holds_only_read_keys(self) -> None:
+        # INIT-UNREAD-SETTINGS-AC01: a new config has no autonomy, no
+        # [dependencies] and no [agents] max_failed_attempts; every written key
+        # is in READ_KEYS (or is the kept [reviewers] code).
+        for extra in ((), ("--knowledge", "apps", "--tools", "codex")):
+            with self.subTest(args=extra), temp_dir() as tmp:
+                root = self.project(tmp)
+                self.init_ok(root, *extra)
+                config = self.config(root)
+                self.assertNotIn("autonomy", config)
+                self.assertNotIn("dependencies", config)
+                self.assertNotIn("max_failed_attempts", config.get("agents", {}))
+                written = flat_keys(config)
+                self.assertEqual(written - READ_KEYS - KEPT_UNREAD_KEYS, set())
+                self.assertIn("reviewers.code", written)
+
+    def test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json(self) -> None:
+        # INIT-UNREAD-SETTINGS-AC02: plain init on an old config leaves the
+        # file byte-identical and gives one unread_setting warning per key.
+        with temp_dir() as tmp:
+            root = self.project(tmp, OLD_CONFIG)
+            before = (root / CONFIG).read_bytes()
+            payload = self.init_ok(root)
+            self.assertEqual((root / CONFIG).read_bytes(), before)
+            self.assertIn(CONFIG, payload["skipped"])
+            found = self.unread(payload)
+            self.assertEqual(len(found), 4, found)
+            for warning in found:
+                self.assertIsNone(warning["app"])
+                self.assertEqual(warning["files"], [CONFIG])
+                self.assertIn("no effect", warning["message"].lower())
+            messages = [w["message"] for w in found]
+            for key in UNREAD_KEY_PATTERNS:
+                with self.subTest(key=key):
+                    self.assertEqual(len(self.matching(messages, key)), 1, messages)
+
+    def test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_in_text_output(self) -> None:
+        # INIT-UNREAD-SETTINGS-AC02: the text output names each key too.
+        with temp_dir() as tmp:
+            root = self.project(tmp, OLD_CONFIG)
+            before = (root / CONFIG).read_bytes()
+            code, out, _err = run_cli(["--root", str(root), "init"])
+            self.assertEqual(code, 0, out)
+            self.assertEqual((root / CONFIG).read_bytes(), before)
+            lines = [ln for ln in out.splitlines() if "warning: unread_setting:" in ln]
+            self.assertEqual(len(lines), 4, out)
+            for key in UNREAD_KEY_PATTERNS:
+                with self.subTest(key=key):
+                    self.assertEqual(len(self.matching(lines, key)), 1, lines)
+
+    def test_INIT_UNREAD_SETTINGS_AC02_only_present_keys_warned(self) -> None:
+        # INIT-UNREAD-SETTINGS-AC02: only the unread keys the file has are named.
+        partial = (
+            'autonomy = "careful"\nspecs_dir = "specs/features"\n\n'
+            "[agents]\nmax_tool_calls = 60\nmax_failed_attempts = 3\n"
+        )
+        with temp_dir() as tmp:
+            root = self.project(tmp, partial)
+            payload = self.init_ok(root)
+            self.assertEqual((root / CONFIG).read_text(encoding="utf-8"), partial)
+            messages = [w["message"] for w in self.unread(payload)]
+            self.assertEqual(len(messages), 2, messages)
+            self.assertEqual(len(self.matching(messages, "autonomy")), 1, messages)
+            self.assertEqual(
+                len(self.matching(messages, "agents.max_failed_attempts")), 1, messages
+            )
+
+    def test_INIT_UNREAD_SETTINGS_AC02_config_without_unread_keys_not_warned(self) -> None:
+        # INIT-UNREAD-SETTINGS-AC02: no unread key, no unread_setting warning.
+        with temp_dir() as tmp:
+            root = self.project(tmp, 'specs_dir = "specs/features"\n')
+            payload = self.init_ok(root)
+            self.assertEqual(self.unread(payload), [])
+
+    def test_INIT_UNREAD_SETTINGS_AC02_bad_toml_handled_as_today(self) -> None:
+        # INIT-UNREAD-SETTINGS-AC02: a config that does not parse still ends
+        # init with exit 1 and the invalid TOML error; the file is unchanged.
+        with temp_dir() as tmp:
+            root = self.project(tmp, "autonomy = [\n")
+            code, payload = self.init(root)
+            self.assertEqual(code, 1, payload)
+            self.assertIs(payload["ok"], False)
+            self.assertIn("invalid TOML", payload["error"])
+            self.assertEqual((root / CONFIG).read_text(encoding="utf-8"), "autonomy = [\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "id": "INIT-UNREAD-SETTINGS",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-09T03:36:50Z",
+    "hash": "7fdec63f75859096d703024e10af65ff6236389bbbde0a1f5fbc5d30e22040ef",
+    "ac_hashes": {
+      "INIT-UNREAD-SETTINGS-AC01": "e8cfaf00e8317fbad629881d023880c84d540717299c7df0fda7773960f2db1c",
+      "INIT-UNREAD-SETTINGS-AC02": "a88d736a4ef0ec84cdab154ed04b7168f9825245c840b6157deee2e9774ead5f"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "479deef05c76be86e53bd8325f7ad96375b53ec9",
+      "dirty": false,
+      "duration_s": 351.347,
+      "started_at": "2026-12-09T11:10:03Z",
+      "output_tail": "==================================\nFAIL: test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_in_text_output (tests.test_init.UnreadSettingsTests.test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_in_text_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-init-unread-settings/plugin/cli/tests/test_init.py\", line 2290, in test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_in_text_output\n    self.assertEqual(len(lines), 4, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 4 : skipped .specone/config.toml\ncreated .specone/knowledge/apps/proj/product.md\ncreated .specone/knowledge/apps/proj/workflow.md\ncreated .specone/knowledge/apps/proj/stack.md\ncreated .specone/knowledge/apps/proj/architecture.md\ncreated .specone/knowledge/apps/proj/domain.md\ncreated .specone/knowledge/apps/proj/integrations.md\ncreated .specone/knowledge/apps/proj/lessons.md\ncreated .specone/knowledge/apps/proj/stack-deps.md\ncreated .specone/knowledge/common/README.md\ncreated .specone/knowledge/common/conventions.md\ncreated .specone/knowledge/common/security.md\ncreated .specone/knowledge/common/dependency-policy.md\ncreated .specone/knowledge/common/review-checklist.md\ncreated .specone/knowledge/common/lessons.md\ncreated .specone/knowledge/common/patterns.md\ncreated .specone/state/\ncreated .specone/reports/\ncreated specs/features/\ncreated AGENTS.md\ncreated .specone/.gitignore\ncreated .specone/bin/specone\ncreated .specone/bin/specone.cmd\n\napps:\n  proj (.): python other; no commands found\nknowledge mode: common\nwarning: runtime_missing: no python version found for proj; pin it in .python-version\nwarning: no_test_command: no test command found for proj (set `test = \"...\"` under [[apps]] in .specone/config.toml, or add a test script)\nwarning: launcher_absolute: the launcher runs specone from /Users/mamun/specone-init-unread-settings/plugin/cli/bin/specone, outside this project; it works only on this machine (not in clones or CI); add specone as a git submodule or install the plugin, or keep .specone/bin/specone out of git\n\nnext:\n  1. write the first spec: /specone:spec <idea> with the Claude Code plugin (or .specone/bin/specone new <ID> --title \"<title>\"); .specone/bin/specone next shows the next step\n  2. check the detected stack: review .specone/knowledge/apps/proj/stack.md; confirm it with .specone/bin/specone stack detect --write --confirmed\n  3. fill the TODO notes in .specone/knowledge/ (/specone:init with the Claude Code plugin)\n  4. commit: git add .specone ':(exclude).specone/bin/specone' AGENTS.md\n\n\n======================================================================\nFAIL: test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json (tests.test_init.UnreadSettingsTests.test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-init-unread-settings/plugin/cli/tests/test_init.py\", line 2271, in test_INIT_UNREAD_SETTINGS_AC02_old_config_warned_per_key_json\n    self.assertEqual(len(found), 4, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 4 : []\n\n======================================================================\nFAIL: test_INIT_UNREAD_SETTINGS_AC02_only_present_keys_warned (tests.test_init.UnreadSettingsTests.test_INIT_UNREAD_SETTINGS_AC02_only_present_keys_warned)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-init-unread-settings/plugin/cli/tests/test_init.py\", line 2306, in test_INIT_UNREAD_SETTINGS_AC02_only_present_keys_warned\n    self.assertEqual(len(messages), 2, messages)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : []\n\n----------------------------------------------------------------------\nRan 1722 tests in 350.632s\n\nFAILED (failures=6, skipped=3)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8a02a0650ef551162c940d2aea1b8aac50596fe5",
+      "dirty": false,
+      "duration_s": 437.858,
+      "started_at": "2026-12-09T11:24:28Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s..........................................................................................................................................................................................................................................................ss...............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1722 tests in 354.817s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 82.480s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "93c6a09d9c69d40f0b1e4bf9d0be4197bc195a70",
+      "dirty": false,
+      "duration_s": 405.181,
+      "started_at": "2026-12-09T11:33:06Z",
+      "output_tail": "..........................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 84.776s\n\nOK\ncd review && /Users/mamun/specone-init-unread-settings/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  290     15     36      0    95%   534, 547-549, 564-570, 605-606, 620-621\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     141      5     20      4    94%   199->203, 216, 227, 289-290, 292\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4882    194   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 9,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "93c6a09d9c69d40f0b1e4bf9d0be4197bc195a70",
+      "dirty": false,
+      "duration_s": 416.95,
+      "started_at": "2026-12-09T11:33:10Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s..........................................................................................................................................................................................................................................................ss...............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1722 tests in 335.718s\n\nOK (skipped=3)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 80.665s\n\nOK\n",
+      "move_index": 9,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-09T03:32:34Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-09T03:34:15Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-09T03:34:15Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-09T03:36:50Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "approved",
+      "at": "2026-12-09T11:05:16Z",
+      "by": "specone",
+      "note": "lane full",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-09T11:06:39Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-09T11:06:45Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T11:31:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-09T11:32:56Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-09T11:41:18Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "f6e39edbfd5e53ee42f7062a6549b71ffe353f80",
+    "at": "2026-12-09T11:32:55Z"
+  },
+  "knowledge": {
+    "at": "2026-12-09T11:41:13Z",
+    "by": "specone",
+    "summary": ".specone/knowledge/apps/cli/patterns/init-unread-settings.md: how init warns about config keys nothing reads (_UNREAD_SETTINGS, _unread_settings)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
+  }
+}

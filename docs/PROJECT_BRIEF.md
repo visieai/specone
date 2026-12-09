@@ -402,7 +402,7 @@ Models are configurable per agent.
 ## 10. Configuration (`.specone/config.toml`, D0008)
 
 ```toml
-autonomy = "balanced"            # strict | balanced | auto (D0005); Phase 1 implements balanced only
+autonomy = "balanced"            # strict | balanced | auto (D0005); not read by specone yet
 specs_dir = "specs/features"
 
 [[apps]]
@@ -420,14 +420,14 @@ allow_new_dependencies = false
 
 [reviewers]
 spec = "self"                    # self | developer
-code = "self"
+code = "self"                    # not read by specone yet
 
 [size]                           # "too large" warning (section 5, Stage 3)
 max_acs = 7
 max_estimated_files = 15
 max_apps = 1
 
-[dependencies]
+[dependencies]                   # not read by specone yet
 require_approval = true
 min_release_age_days = 14        # override allowed for security fixes
 allowed_licenses = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"]
@@ -440,7 +440,7 @@ file_token_budget = 1500
 [agents]                         # bounded agents and handoff (D0027)
 max_context_tokens = 40000
 max_tool_calls = 60
-max_failed_attempts = 3
+max_failed_attempts = 3          # not read by specone yet
 
 [models]
 # Claude Code model aliases (sonnet, opus, haiku, fable) or inherit (your

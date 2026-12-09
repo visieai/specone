@@ -85,7 +85,6 @@ SUBMODULE_CLI = ("plugin", "cli", "bin", "specone")
 
 CONFIG_HEAD = """\
 # specone configuration. Written by `specone init`; see docs/guide.md.
-autonomy = "balanced"  # Not read by specone yet; kept for a later version.
 specs_dir = "specs/features"
 """
 
@@ -105,12 +104,6 @@ max_acs = 7
 max_estimated_files = 15
 max_apps = 1
 
-# Not read by specone yet; kept for a later version.
-[dependencies]
-require_approval = true
-min_release_age_days = 14
-allowed_licenses = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"]
-
 [knowledge]
 mode = "{{KNOWLEDGE_MODE}}"
 common_path = ".specone/knowledge/common"
@@ -119,7 +112,6 @@ file_token_budget = 1500
 [agents]
 max_context_tokens = 40000
 max_tool_calls = 60
-max_failed_attempts = 3  # Not read by specone yet; kept for a later version.
 
 [models]
 # Claude Code model aliases (sonnet, opus, haiku, fable) or inherit (your
@@ -457,6 +449,40 @@ def _invalid_mode(flag: str | None, config: Mapping[str, Any]) -> dict[str, Any]
         "files": [CONFIG_PATH],
         "message": message,
     }
+
+
+# INIT-UNREAD-SETTINGS-AC02: settings older configs hold that nothing reads, as
+# (table or None for top level, key, label in the warning).
+_UNREAD_SETTINGS = (
+    (None, "autonomy", "autonomy"),
+    ("reviewers", "code", "[reviewers] code"),
+    (None, "dependencies", "the [dependencies] table"),
+    ("agents", "max_failed_attempts", "[agents] max_failed_attempts"),
+)
+
+
+def _unread_settings(config: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Warns about each setting in the config that specone does not read yet.
+
+    Args:
+        config: The existing config.
+
+    Returns:
+        One `unread_setting` warning per such key present (INIT-UNREAD-SETTINGS-AC02).
+    """
+    warnings: list[dict[str, Any]] = []
+    for table_name, key, label in _UNREAD_SETTINGS:
+        table = config.get(table_name) if table_name else config
+        if not isinstance(table, Mapping) or key not in table:
+            continue
+        message = (
+            f"{label} in .specone/config.toml has no effect yet: specone does not "
+            "read it (you can remove it)"
+        )
+        warnings.append(
+            {"code": "unread_setting", "app": None, "files": [CONFIG_PATH], "message": message}
+        )
+    return warnings
 
 
 def agents_section(template: str) -> str:
@@ -1205,6 +1231,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     bad_mode = _invalid_mode(args.knowledge, project.config)
     if bad_mode is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, bad_mode))
+    if project.has_config:
+        unread = _unread_settings(project.config)
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unread))
     items = tools.plan_tools(root, names, skills_source(root, plan.launcher)) if names else ()
     duplicated = tools.duplicate_warning(items)
     if duplicated is not None:

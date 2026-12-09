@@ -220,9 +220,11 @@ defaults. The CLI reads the first three groups; the skills read the rest.
 | `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
 | `[agents]` `max_context_tokens`, `max_tool_calls` | 40000, 60 | The context budget per task and the tool-call limit per agent |
 
-Four settings in the file are not read by specone yet: `autonomy`,
-`[reviewers] code`, the whole `[dependencies]` table and
-`[agents] max_failed_attempts`. Each is marked so in the file.
+New configs no longer get `autonomy`, the `[dependencies]` table or
+`[agents] max_failed_attempts`, since specone does not read them yet.
+`[reviewers] code` is still written but not read yet. If an existing config
+has any of these keys, `specone init` warns `unread_setting` once per key.
+The file is not changed and keeps working.
 
 ## In CI
 

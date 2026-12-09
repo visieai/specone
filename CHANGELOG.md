@@ -9,6 +9,14 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed
+
+- **`specone init` no longer writes settings nothing reads.** New configs
+  leave out `autonomy`, the `[dependencies]` table and
+  `[agents] max_failed_attempts`; `[reviewers] code` is still written. On an
+  existing config, init warns `unread_setting` once per such key (including
+  `[reviewers] code`) and does not change the file (INIT-UNREAD-SETTINGS).
+
 ## [0.16.0] - 2026-12-09
 
 Less friction in daily use: skill copies upgrade on their own, approvals take

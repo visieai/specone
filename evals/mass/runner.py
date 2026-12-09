@@ -333,6 +333,11 @@ def subset(expected: Any, actual: Any) -> bool:
 # which tools are on PATH), not on the fixture; never compared.
 MACHINE_WARNINGS = frozenset({"launcher_absolute", "test_command_not_found"})
 
+# A second init reads the config the first one wrote, which keeps
+# `[reviewers] code` (stable contract): one `unread_setting` warning
+# (INIT-UNREAD-SETTINGS-AC02).
+RERUN_WARNINGS = ({"code": "unread_setting", "app": None},)
+
 
 def _warning_reasons(exp: list[dict[str, Any]], act: list[dict[str, Any]]) -> list[str]:
     """Compares expected and actual warnings as a multiset of (code, app), plus files."""
@@ -535,6 +540,8 @@ def _expectation_reasons(
         return reasons
     if seen_init > 1 and payload.get("created"):
         return [f"second init created files: {payload['created']}"]
+    if seen_init > 1 and "warnings" in expected:
+        expected = {**expected, "warnings": [*expected["warnings"], *RERUN_WARNINGS]}
     return expected_reasons("init", payload, expected)
 
 
