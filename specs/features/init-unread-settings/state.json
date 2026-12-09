@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "INIT-UNREAD-SETTINGS",
-  "state": "approved",
-  "lane": "quick",
+  "state": "planned",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-09T03:36:50Z",
@@ -58,6 +58,24 @@
       "at": "2026-12-09T03:36:50Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "approved",
+      "at": "2026-12-09T11:05:16Z",
+      "by": "specone",
+      "note": "lane full",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-09T11:06:39Z",
+      "by": "specone",
+      "note": "plan written",
       "rework": false,
       "forced": false
     }
