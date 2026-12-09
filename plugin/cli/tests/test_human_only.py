@@ -601,6 +601,9 @@ class ApprovalImportAC03Test(unittest.TestCase):
             # A global flag between the words (task 4.1 review F4).
             "specone approval --json import X --pr $'a\\'b'",
             "specone approval --root . import X --pr $'a\\'b'",
+            # Backslashes and empty quotes inside a word (end review F9).
+            "specone approval imp\\ort X --pr $'a\\'b'",
+            "specone appr\"\"oval im''port X --pr $'a\\'b'",
         ]
         for command in commands:
             with self.subTest(command=command):

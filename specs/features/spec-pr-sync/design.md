@@ -30,10 +30,10 @@ and its schema is frozen, so the reason code leads the message):
    base64, `spec.parse_spec`, and its `spec_hash` (the AC hash) must equal
    the local one, else `head_differs`.
 6. `approve.record(project, spec, by=login, note="approved in GitHub review <url>")`
-   (the same path as `specone approve`); output `specone.approve/1`. Every
-   command needs its own schema row (CLI-CORE-AC03), so
-   `docs/schemas/approval-1.schema.json` mirrors approve-1 for the
-   `approval` command; the payload is unchanged.
+   (the same path as `specone approve`); the fields of `specone.approve/1`
+   under the command's own schema `specone.approval/1` (CLI-CORE-AC03:
+   one schema per command; end review F5). A move refused after the
+   checks is still a refusal: exit 2 with its code.
 7. A failed collaborator-permission lookup (GitHub answers 404 for a
    non-collaborator) counts as no write access: that reviewer is skipped,
    and with no other writer the refusal is `reviewer_not_allowed`.
@@ -52,8 +52,8 @@ Risks: the Windows fake `gh` needs a `.cmd` wrapper.
 |---|---|---|
 | plugin/cli/src/specone/approval.py | New: `approval import` command, gh reads, checks | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC02 |
 | plugin/cli/src/specone/approve.py | Extract `record()` from `run`; run calls it | SPEC-PR-SYNC-AC01 |
-| plugin/cli/src/specone/guard.py | HUMAN_ONLY `("approval","import")`; RAW_KEYWORD matches `approval import`; docstring and reason text list it | SPEC-PR-SYNC-AC03 |
-| plugin/cli/tests/test_spec_pr_sync.py | New: fake `gh` on PATH, fixture JSON, AC01-AC03 tests | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC02, SPEC-PR-SYNC-AC03 |
+| plugin/cli/src/specone/guard.py | HUMAN_ONLY `("approval","import")`; on a line shlex cannot split, `RAW_APPROVAL` then a later `RAW_IMPORT` after quotes and backslashes are removed; docstring and reason text list it | SPEC-PR-SYNC-AC03 |
+| plugin/cli/tests/test_spec_pr_sync.py | New: fake `gh` on PATH, fixture JSON, AC01-AC02 tests (AC03 tests are in test_human_only.py) | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC02 |
 | plugin/cli/tests/test_human_only.py | HUMAN_ONLY_SPAN includes `approval import` | SPEC-PR-SYNC-AC03 |
 | plugin/templates/AGENTS.md | Rule 7 names `specone approval import` as human-only too | SPEC-PR-SYNC-AC03 |
 | plugin/cli/src/specone/templates/AGENTS.md | Same as plugin/templates/AGENTS.md | SPEC-PR-SYNC-AC03 |
@@ -62,7 +62,8 @@ Risks: the Windows fake `gh` needs a `.cmd` wrapper.
 | plugin/skills/security/SKILL.md | Never-runs list adds `specone approval` | SPEC-PR-SYNC-AC03 |
 | plugin/cli/src/specone/templates/skills/ | Regenerated with `make skills` | SPEC-PR-SYNC-AC03 |
 | docs/cli-json.md | Guard row lists it; approve row names `approval import`; new `specone.approval/1` row | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC03 |
-| docs/schemas/approval-1.schema.json | New: mirrors approve-1 for the `approval` command (CLI-CORE-AC03 needs one schema per command) | SPEC-PR-SYNC-AC01 |
+| docs/proposals/2026-12-09-spec-pr-sync-follow-ups.md | New: review findings that need an owner decision (D0034) | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC03 |
+| docs/schemas/approval-1.schema.json | New: `specone.approval/1`, the approve-1 fields under the command's own name (CLI-CORE-AC03) | SPEC-PR-SYNC-AC01 |
 | docs/troubleshooting.md | Human-only list adds it | SPEC-PR-SYNC-AC03 |
 | plugin/cli/ARCHITECTURE.md | guard row lists it; new approval.py row | SPEC-PR-SYNC-AC01, SPEC-PR-SYNC-AC03 |
 | docs/proposals/2026-12-09-spec-pr-approval.md | Status: sync design replaced by the CLI import (owner decision 2026-12-09, SPEC-PR-SYNC) | SPEC-PR-SYNC-AC01 |

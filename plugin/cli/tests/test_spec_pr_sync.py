@@ -341,8 +341,9 @@ class ImportCase(unittest.TestCase):
         """
         code, payload = self.run_import()
         self.assertEqual(code, 0, f"`specone approval import` exited {code}: {payload}")
-        self.assertEqual(payload.get("schema"), "specone.approve/1", payload)
-        self.assertEqual(check(payload, load_schema("approve-1")), [], payload)
+        # CLI-CORE-AC03: each command prints its own schema (end review F5).
+        self.assertEqual(payload.get("schema"), "specone.approval/1", payload)
+        self.assertEqual(check(payload, load_schema("approval-1")), [], payload)
         self.assertTrue(payload["approved"], payload)
         self.assertEqual(payload["state"], "approved", payload)
         data = read_state(self.root, SPEC)
@@ -691,7 +692,7 @@ class ImportAC02BadOutputTest(RefusalCase):
 
     def test_SPEC_PR_SYNC_AC02_head_sha_not_40_hex(self) -> None:
         # SPEC-PR-SYNC-AC02: the head sha must match ^[0-9a-f]{40}$ -> gh_bad_output.
-        for sha in ("abc123", "g" * 40, "A" * 40, HEAD_SHA + "0", f"{'a' * 39};"):
+        for sha in ("abc123", "g" * 40, "A" * 40, HEAD_SHA + "0", f"{'a' * 39};", HEAD_SHA + "\n"):
             with self.subTest(sha=sha):
                 self.pull(sha=sha)
                 self.set_reviews([review(101, REVIEWER, commit=sha)])
@@ -700,7 +701,7 @@ class ImportAC02BadOutputTest(RefusalCase):
 
     def test_SPEC_PR_SYNC_AC02_author_login_invalid(self) -> None:
         # SPEC-PR-SYNC-AC02: the author login must match ^[A-Za-z0-9-]{1,39}$ -> gh_bad_output.
-        for login in ("bad login", "a" * 40, "", "evil;rm"):
+        for login in ("bad login", "a" * 40, "", "evil;rm", AUTHOR + "\n"):
             with self.subTest(login=login):
                 self.pull(author=login)
                 self.assert_refused("gh_bad_output")
