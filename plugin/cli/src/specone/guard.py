@@ -3,11 +3,12 @@
 Claude Code sends each tool call's JSON on stdin. A `deny` decision, with a
 reason Claude sees, goes to a call that names a secret file (the CLI's own
 list, `secrets.DENYLIST`; SECRET-GUARD AC01, AC02), a Bash call that runs a
-human-only command (`specone approve`, `findings waive`, `findings accept`,
-`--force`; HUMAN-ONLY-AC01), or a call that writes a spec's `state.json` or
-`review.sarif` (HUMAN-ONLY-AC06). Everything else, and any input this module
-does not understand, is let through without output (SECRET-GUARD-AC03): a
-hook that crashed or exited 2 would block the user's session.
+human-only command (`specone approve`, `approval import`, `findings waive`,
+`findings accept`, `--force`; HUMAN-ONLY-AC01, SPEC-PR-SYNC-AC03), or a call
+that writes a spec's `state.json` or `review.sarif` (HUMAN-ONLY-AC06).
+Everything else, and any input this module does not understand, is let
+through without output (SECRET-GUARD-AC03): a hook that crashed or exited 2
+would block the user's session.
 
 `cli.main` runs this before the normal project loading, so a broken
 `.specone/config.toml` can never turn into exit 2 ("block").
@@ -137,6 +138,7 @@ def named_secret(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | 
 # HUMAN-ONLY: the commands only the owner runs, and the files only the CLI writes.
 HUMAN_ONLY = {
     ("approve",): "approve",
+    ("approval", "import"): "approval import",
     ("findings", "waive"): "findings waive",
     ("findings", "accept"): "findings accept",
 }
@@ -149,6 +151,11 @@ REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b")
 RAW_KEYWORD = re.compile(r"\b(approve|waive|accept)\b|--force(?![\w-])")
+# `approval import` (SPEC-PR-SYNC-AC03): on a raw line the word `approval` and a
+# later word `import`, with anything between (quotes, global flags); two linear searches.
+RAW_APPROVAL = re.compile(r"\bapproval\b")
+RAW_IMPORT = re.compile(r"\bimport\b")
+RAW_QUOTES = re.compile(r"[\\\"']")
 
 
 def _raw_human_only(part: str) -> str | None:
@@ -157,11 +164,18 @@ def _raw_human_only(part: str) -> str | None:
     Each line is searched once from its first `specone`, so the check stays
     linear (security review, CWE-407).
     """
-    for line in part.split("\n"):
+    for raw in part.split("\n"):
+        # Quotes and backslashes join a word for bash (`imp\\ort`, `im""port`).
+        line = RAW_QUOTES.sub("", raw)
         first = SPECONE_WORD.search(line)
-        found = RAW_KEYWORD.search(line, first.end()) if first else None
+        if first is None:
+            continue
+        found = RAW_KEYWORD.search(line, first.end())
         if found:
             return found.group(0)
+        approval = RAW_APPROVAL.search(line, first.end())
+        if approval and RAW_IMPORT.search(line, approval.end()):
+            return "approval import"
     return None
 
 
@@ -444,9 +458,9 @@ def human_only_reason(name: str, command: str) -> str:
     shown = command.strip()
     shown = shown if len(shown) <= 500 else shown[:500] + " ..."
     return (
-        f"specone: `{name}` is a human-only command (approve, findings waive, findings "
-        "accept, --force); an agent never runs it. Ask the owner to run it themselves "
-        f"at the prompt: `! {shown}`, then check the result."
+        f"specone: `{name}` is a human-only command (approve, approval import, "
+        "findings waive, findings accept, --force); an agent never runs it. Ask the owner "
+        f"to run it themselves at the prompt: `! {shown}`, then check the result."
     )
 
 

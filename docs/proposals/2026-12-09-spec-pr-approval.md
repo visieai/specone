@@ -3,6 +3,10 @@
 **Status: proposed 2026-12-09 (owner: "yes write the proposal").** Decide at
 the next checkpoint (D0034).
 
+**Update 2026-12-09:** the sync design below (workflow + bot commit) was
+replaced by the CLI import `specone approval import` (owner decision
+2026-12-09, SPEC-PR-SYNC). The rest is kept as history.
+
 ## Problem
 
 A spec's ACs are approved with `specone approve <ID>`, run by a human on their
