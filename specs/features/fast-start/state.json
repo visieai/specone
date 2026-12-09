@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "FAST-START",
-  "state": "implementing",
-  "lane": "quick",
+  "state": "planned",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-09T15:58:45Z",
@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9b24704ccb21d30fde84210d0591793152add48f",
+      "dirty": false,
+      "duration_s": 369.046,
+      "started_at": "2026-12-09T16:05:00Z",
+      "output_tail": "its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 242, in test_FAST_START_AC01_context_loads_only_its_module\n    self.check_command(\"context\", [\"--root\", str(self.root), \"context\", SPEC_ID, \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 230, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.audit', 'specone.guard', 'specon[97 chars]ers'] != []\n\nFirst list contains 8 additional elements.\nFirst extra element 0:\n'specone.audit'\n\n+ []\n- ['specone.audit',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.status',\n-  'specone.superpowers'] : `context` imported other command modules\n\n======================================================================\nFAIL: test_FAST_START_AC01_status_loads_only_its_module (tests.test_fast_start.FastStartAC01Test.test_FAST_START_AC01_status_loads_only_its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 239, in test_FAST_START_AC01_status_loads_only_its_module\n    self.check_command(\"status\", [\"--root\", str(self.root), \"status\", \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 230, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.audit', 'specone.context', 'spec[117 chars]ers'] != []\n\nFirst list contains 9 additional elements.\nFirst extra element 0:\n'specone.audit'\n\n+ []\n- ['specone.audit',\n-  'specone.context',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.metrics',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.superpowers'] : `status` imported other command modules\n\n======================================================================\nFAIL: test_FAST_START_AC01_validate_loads_only_its_module (tests.test_fast_start.FastStartAC01Test.test_FAST_START_AC01_validate_loads_only_its_module)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 236, in test_FAST_START_AC01_validate_loads_only_its_module\n    self.check_command(\"validate\", [\"--root\", str(self.root), \"validate\", \"--json\"])\n    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-fast-start/plugin/cli/tests/test_fast_start.py\", line 230, in check_command\n    self.assertEqual(extra, [], f\"`{argv[2]}` imported other command modules\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['specone.adopt', 'specone.audit', 'specon[210 chars]low'] != []\n\nFirst list contains 14 additional elements.\nFirst extra element 0:\n'specone.adopt'\n\n+ []\n- ['specone.adopt',\n-  'specone.audit',\n-  'specone.branch',\n-  'specone.context',\n-  'specone.findings',\n-  'specone.guard',\n-  'specone.init',\n-  'specone.map',\n-  'specone.metrics',\n-  'specone.stack',\n-  'specone.stack.cmd',\n-  'specone.status',\n-  'specone.superpowers',\n-  'specone.workflow'] : `validate` imported other command modules\n\n----------------------------------------------------------------------\nRan 1774 tests in 368.298s\n\nFAILED (failures=6, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -67,6 +83,24 @@
       "at": "2026-12-09T16:00:28Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "approved",
+      "at": "2026-12-09T16:29:21Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-09T16:29:39Z",
+      "by": "specone",
+      "note": "plan written",
       "rework": false,
       "forced": false
     }
