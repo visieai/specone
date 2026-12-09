@@ -142,6 +142,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T16:34:12Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-09T16:35:28Z",
+      "by": "specone",
+      "note": "review fixes duplicated-test-helpers",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "91c7b606067db27c0ffb527957cf93e63a5ec4e6",
+    "at": "2026-12-09T16:35:27Z"
+  }
 }

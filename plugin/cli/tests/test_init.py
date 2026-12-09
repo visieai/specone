@@ -2227,20 +2227,24 @@ def flat_keys(config: Mapping[str, Any]) -> set[str]:
     return keys
 
 
-class UnreadSettingsTests(InitTestCase):
-    """INIT-UNREAD-SETTINGS-AC01, AC02: no unread settings written; old ones warned."""
+class UnreadWarningsMixin:
+    """Shared helpers for the unread-setting warning tests (not a TestCase)."""
 
-    def project(self, tmp: Path, config: str | None = None) -> Path:
+    def project(self, tmp: Path, config: str | None = None, name: str = "proj") -> Path:
         files = {"pyproject.toml": '[project]\nname = "proj"\n'}
         if config is not None:
             files[CONFIG] = config
-        return write_files(tmp / "proj", files)
+        return write_files(tmp / name, files)
 
     def unread(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
         return [w for w in payload["warnings"] if w["code"] == "unread_setting"]
 
     def matching(self, warnings: list[str], key: str) -> list[str]:
         return [m for m in warnings if re.search(UNREAD_KEY_PATTERNS[key], m)]
+
+
+class UnreadSettingsTests(UnreadWarningsMixin, InitTestCase):
+    """INIT-UNREAD-SETTINGS-AC01, AC02: no unread settings written; old ones warned."""
 
     def test_INIT_UNREAD_SETTINGS_AC01_new_config_holds_only_read_keys(self) -> None:
         # INIT-UNREAD-SETTINGS-AC01: a new config has no autonomy, no
@@ -2369,20 +2373,8 @@ OTHER_UNREAD = {
 }
 
 
-class InitDefaultQuietTests(InitTestCase):
+class InitDefaultQuietTests(UnreadWarningsMixin, InitTestCase):
     """INIT-DEFAULT-QUIET-AC01, AC02: init's own `[reviewers] code` is not warned about."""
-
-    def project(self, tmp: Path, config: str | None = None, name: str = "proj") -> Path:
-        files = {"pyproject.toml": '[project]\nname = "proj"\n'}
-        if config is not None:
-            files[CONFIG] = config
-        return write_files(tmp / name, files)
-
-    def unread(self, payload: dict[str, Any]) -> list[dict[str, Any]]:
-        return [w for w in payload["warnings"] if w["code"] == "unread_setting"]
-
-    def matching(self, warnings: list[str], key: str) -> list[str]:
-        return [m for m in warnings if re.search(UNREAD_KEY_PATTERNS[key], m)]
 
     def init_default(self, tmp: Path) -> str:
         """Reads the `[reviewers] code` value init itself writes on a new project.
