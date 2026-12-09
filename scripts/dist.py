@@ -51,7 +51,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -256,6 +256,25 @@ def _worktree_mode(path: Path) -> str | None:
     return "100755" if info.st_mode & stat.S_IXUSR else "100644"
 
 
+def _ls_tree(repo: Path, *args: str) -> Iterator[tuple[str, str, str, str]]:
+    """Lists the records of `git ls-tree -r -z --full-tree`.
+
+    Args:
+        repo: The repository.
+        *args: The tree-ish and any path filter.
+
+    Yields:
+        (mode, kind, sha, path) for each record.
+    """
+    out = git(repo, "ls-tree", "-r", "-z", "--full-tree", *args)
+    for record in out.decode("utf-8").split("\0"):
+        if not record:
+            continue
+        meta, path = record.split("\t", 1)
+        mode, kind, sha = meta.split()
+        yield mode, kind, sha, path
+
+
 def source_entries(repo: Path, commit: str | None) -> list[Entry]:
     """Lists the dist files from `HEAD`, or from the working tree without a commit.
 
@@ -272,12 +291,7 @@ def source_entries(repo: Path, commit: str | None) -> list[Entry]:
     """
     entries: list[Entry] = []
     if commit is not None:
-        out = git(repo, "ls-tree", "-r", "-z", "--full-tree", commit)
-        for record in out.decode("utf-8").split("\0"):
-            if not record:
-                continue
-            meta, path = record.split("\t", 1)
-            mode, kind, sha = meta.split()
+        for mode, kind, sha, path in _ls_tree(repo, commit):
             if kind == "blob" and in_dist(path):
                 entries.append(Entry(mode, path, sha))
     else:
@@ -685,14 +699,9 @@ def _tag_skills(repo: Path, tag: str) -> dict[str, dict[str, str]]:
         Skill folder name to {path inside the skill: SHA-256 of its bytes}; a
         skill holding a link or anything but a file is left out.
     """
-    out = git(repo, "ls-tree", "-r", "-z", "--full-tree", tag, "--", f"{PORTABLE_DIR}/")
     entries: list[Entry] = []
     linked: set[str] = set()
-    for record in out.decode("utf-8").split("\0"):
-        if not record:
-            continue
-        meta, path = record.split("\t", 1)
-        mode, kind, sha = meta.split()
+    for mode, kind, sha, path in _ls_tree(repo, tag, "--", f"{PORTABLE_DIR}/"):
         skill = path[len(PORTABLE_DIR) + 1 :].split("/", 1)[0]
         if kind != "blob" or mode == SYMLINK_MODE:
             linked.add(skill)
@@ -865,8 +874,8 @@ def releases_main(path: Path, *, check: bool) -> int:
     target = repo / RELEASES_FILE
     if check:
         try:
-            have = target.read_bytes()
-        except OSError:
+            have: bytes | None = git(repo, "show", f"HEAD:{RELEASES_FILE}")
+        except DistError:
             have = None
         if have != want:
             print(
