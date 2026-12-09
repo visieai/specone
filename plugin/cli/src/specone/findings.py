@@ -18,7 +18,7 @@ import json
 import os
 import re
 import sys
-from collections.abc import Callable, Collection, Iterator, Sequence
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, cast
@@ -523,18 +523,20 @@ def _check_same_as(
     """
     by_id = {f["id"]: f for f in stored}
     used: set[str] = set()
+    claimed: dict[tuple[str, str, str, str], str] = {}
     checked: list[str | None] = []
     for index, (item, value) in enumerate(zip(reported, same_as, strict=True)):
         if value is None:
             checked.append(None)
             continue
-        reason = _same_as_problem(by_id, item, value, lens, task, used)
+        reason = _same_as_problem(by_id, item, value, lens, task, used, claimed)
         if reason is not None:
             shown = json.dumps(value)
             raise SpeconeError(
                 f"bad_same_as: finding {index + 1} (same_as {shown}): {reason}", exit_code=2
             )
         used.add(cast(str, value))
+        claimed[_key(item)] = cast(str, value)
         checked.append(cast(str, value))
     return checked
 
@@ -546,6 +548,7 @@ def _same_as_problem(
     lens: str,
     task: str | None,
     used: Collection[str],
+    claimed: Mapping[tuple[str, str, str, str], str],
 ) -> str | None:
     """Says what is wrong with one `same_as` value (FINDING-SAME-AS-AC02).
 
@@ -556,6 +559,8 @@ def _same_as_problem(
         lens: The lens of this run.
         task: The plan task of a per-task review, or None.
         used: The IDs already named by earlier `same_as` values of this run.
+        claimed: The new keys earlier `same_as` values of this run gave, with
+            the finding ID that took each.
 
     Returns:
         The reason, or None when the value is right.
@@ -579,6 +584,8 @@ def _same_as_problem(
     other = next((f for f in by_id.values() if f is not target and _key(f) == key), None)
     if other is not None:
         return f"the new key is the key of {other['id']}"
+    if key in claimed:
+        return f"the new key is already given to {claimed[key]} in this run"
     return None
 
 
@@ -592,7 +599,7 @@ def merge(
     keep_open: KeepOpen,
     closer: dict[str, Any],
     kept: list[dict[str, str]],
-    same_as: Sequence[str | None] = (),
+    same_as: Sequence[str | None],
 ) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     """Merges one review run of a lens into the stored findings.
 
@@ -622,7 +629,7 @@ def merge(
     next_number = max((_number(f["id"]) for f in stored), default=0) + 1
     added: list[str] = []
     seen: set[tuple[str, str, str, str]] = set()
-    for item, target in zip(reported, same_as, strict=False):
+    for item, target in zip(reported, same_as, strict=True):
         if target is not None:  # re-key first; the loop below then matches it
             moved = by_id[target]
             del by_key[_key(moved)]
