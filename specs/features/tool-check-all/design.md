@@ -36,6 +36,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for TOOL-CHECK-ALL-AC01 (ToolCheckAllTest in plugin/cli/tests/test_tool_check.py) and TOOL-CHECK-ALL-AC02 (plugin/cli/tests/test_ci_tool_check.py) (covers: TOOL-CHECK-ALL-AC01, TOOL-CHECK-ALL-AC02)
-- [ ] 1.2 Add the 4 DOCUMENTED entries, default to supported_tools(), exit 1 naming an undocumented tool (covers: TOOL-CHECK-ALL-AC01; reuse: DOCUMENTED (scripts/tool_check.py:46), TOOL_NAMES (plugin/cli/src/specone/tools.py:145), CLI_SRC (scripts/tool_check.py:39))
-- [ ] 1.3 Add the tool-check step to the `mass` job (covers: TOOL-CHECK-ALL-AC02; reuse: the `make mass PY=python` step (.github/workflows/ci.yml:98) and the tool-check target (Makefile:72))
+- [x] 1.1 Write failing tests for TOOL-CHECK-ALL-AC01 (ToolCheckAllTest in plugin/cli/tests/test_tool_check.py) and TOOL-CHECK-ALL-AC02 (plugin/cli/tests/test_ci_tool_check.py) (covers: TOOL-CHECK-ALL-AC01, TOOL-CHECK-ALL-AC02)
+- [x] 1.2 Add the 4 DOCUMENTED entries, default to supported_tools(), exit 1 naming an undocumented tool (covers: TOOL-CHECK-ALL-AC01; reuse: DOCUMENTED (scripts/tool_check.py:46), TOOL_NAMES (plugin/cli/src/specone/tools.py:145), CLI_SRC (scripts/tool_check.py:39))
+- [x] 1.3 Add the tool-check step to the `mass` job (covers: TOOL-CHECK-ALL-AC02; reuse: the `make mass PY=python` step (.github/workflows/ci.yml:98) and the tool-check target (Makefile:72))
