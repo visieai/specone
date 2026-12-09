@@ -1298,11 +1298,10 @@ class SameAsTextAC03Test(unittest.TestCase):
         for path in SKILL_COPIES:
             with self.subTest(copy=str(path.relative_to(REPO))):
                 self.assertTrue(path.is_file(), f"{path} missing")
-                steps_text = normalize(section(read(path), "Steps"))
                 step = review_step(path)
                 self.assertTrue(
-                    "findings scope" in steps_text or "findings list" in steps_text,
-                    "the steps never name `findings scope` or `findings list`",
+                    "findings scope" in step or "findings list" in step,
+                    "step 2 never names `findings scope` or `findings list`",
                 )
                 self.assertIn("open_findings", step)
                 self.assertIn("`id`", step, "step 2 does not pass the open findings' `id`")

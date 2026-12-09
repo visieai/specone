@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINDING-SAME-AS",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -110,6 +110,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-09T16:38:33Z",
+      "by": "specone",
+      "note": "review fixes F5 F6 F7",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "c0a7ae140d193c6ce22748f527d26c67414cf34e",
+    "at": "2026-12-09T16:38:29Z"
+  }
 }

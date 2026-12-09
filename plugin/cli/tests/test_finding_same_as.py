@@ -181,6 +181,25 @@ class KeepsIdAC01Test(SameAsCase):
         self.assertEqual(payload["added"], [])
         self.assertEqual(self.stored(payload)["line"], 3)
 
+    def test_FINDING_SAME_AS_AC01_old_key_reported_again_is_a_new_finding(self) -> None:
+        # FINDING-SAME-AS-AC01: in one run, F1 moves to a new slug via same_as
+        # and a second item without same_as uses F1's old key; F1 takes the new
+        # key and fields, the second item becomes a new finding.
+        self.ok_add("security", [finding()])
+        items = [
+            finding(slug="unsafe-query", line=7, severity="major", same_as="F1"),
+            finding(line=3),
+        ]
+        payload = self.ok_add("security", items)
+        self.assertEqual(payload["added"], ["F2"])
+        self.assertEqual(payload["fixed"], [])
+        f1 = self.stored(payload)
+        self.assertEqual((f1["slug"], f1["line"], f1["severity"]), ("unsafe-query", 7, "major"))
+        self.assertEqual(f1["status"], "open")
+        f2 = self.stored(payload, "F2")
+        self.assertEqual((f2["slug"], f2["line"], f2["file"]), ("sql-injection", 3, "src/db.py"))
+        self.assertEqual(f2["status"], "open")
+
     def test_FINDING_SAME_AS_AC01_schema_accepts_optional_same_as(self) -> None:
         payload = self.ok_add("security", [finding(cwe="CWE-89", fix="Use parameters.")])
         items_schema = load_schema("findings-1")["properties"]["findings"]["items"]
@@ -206,6 +225,18 @@ class RefusedAC02Test(SameAsCase):
             with self.subTest(value=value):
                 result = self.add("security", [finding(), finding(slug="new-one", same_as=value)])
                 self.assert_refused(result, before, 2, "shape")
+
+    def test_FINDING_SAME_AS_AC02_trailing_newline_is_not_a_finding_id(self) -> None:
+        # FINDING-SAME-AS-AC02: "F1\n" is not a string F<number>, even though
+        # F1 exists; it is refused for its format, not looked up.
+        before = self.seed()
+        for value in ("F1\n", " F1", "F1 "):
+            with self.subTest(value=value):
+                result = self.add("security", [finding(), finding(slug="new-one", same_as=value)])
+                self.assert_refused(result, before, 2, "shape")
+                message = result[1]["error"].lower()
+                for word in REASON_WORDS["unknown"]:
+                    self.assertNotIn(word, message, f"refused as unknown, not as format: {message}")
 
     def test_FINDING_SAME_AS_AC02_unknown_id(self) -> None:
         before = self.seed()
