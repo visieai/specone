@@ -34,6 +34,9 @@ global and system git config.
 | docs/guide.md | short form; `--by` for another name | APPROVE-BY-DEFAULT-AC01 |
 | docs/troubleshooting.md | short form; `--by` for another name | APPROVE-BY-DEFAULT-AC01 |
 | docs/cli-json.md | short form; `--by` for another name | APPROVE-BY-DEFAULT-AC01 |
+| plugin/templates/AGENTS.md | short form (review F6) | APPROVE-BY-DEFAULT-AC01 |
+| plugin/cli/src/specone/templates/AGENTS.md | same text as plugin/templates/AGENTS.md (review F6) | APPROVE-BY-DEFAULT-AC01 |
+| docs/schemas/approve-1.schema.json | description shows the short form (review F1) | APPROVE-BY-DEFAULT-AC01 |
 
 ## Stack check
 
@@ -53,3 +56,5 @@ None.
 - [x] 2.1 approve.py run(): git-name fallback, docstring, `--by` help (covers: APPROVE-BY-DEFAULT-AC01; reuse: git_identity (plugin/cli/src/specone/approve.py:683))
 - [x] 2.2 Short form in approve.py hints, state.py use_approve, context.py approve step (covers: APPROVE-BY-DEFAULT-AC01; reuse: the existing hint strings)
 - [x] 2.3 Short form in the spec and fix skills, `make skills` for the portable copies, and README.md, docs/guide.md, docs/troubleshooting.md, docs/cli-json.md (covers: APPROVE-BY-DEFAULT-AC01; reuse: `make skills` portable copy generation (Makefile))
+- [ ] 3.1 Write failing tests for the review fixes: the scan covers both AGENTS.md templates and the approve-1 schema description (F6, F1), excludes the `--by "Your Name"` example only in approve.py (F3), scans approve commands in plain Markdown prose too (F4), checks each listed doc and skill names `--by` as the option for another name (F5); a HUMAN-ONLY guard test refuses `specone approve DEMO` without `--by` (F2) (covers: APPROVE-BY-DEFAULT-AC01; reuse: the scan in plugin/cli/tests/test_approve_by_default.py:80)
+- [ ] 3.2 Short form in both AGENTS.md templates and the approve-1 schema description (covers: APPROVE-BY-DEFAULT-AC01; reuse: the short-form wording of plugin/skills/spec/review-and-approval.md)

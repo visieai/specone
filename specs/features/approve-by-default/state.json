@@ -99,6 +99,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-09T07:55:25Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-09T07:56:50Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F4 F5 F6",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "8b0733a28891047af2750ed988306db406454d2a",
+    "at": "2026-12-09T07:56:39Z"
+  }
 }
