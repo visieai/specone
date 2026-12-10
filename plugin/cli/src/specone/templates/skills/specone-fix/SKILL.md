@@ -225,6 +225,14 @@ run `specone state set <ID> blocked --by specone --question - --json` (stdin: <t
 and go to Finish. Every move out of `blocked` passes the user's answer as
 `--note`.
 
+## Tell the human the next step
+
+When a step is the human's, show them the exact `cli_command` from `specone
+next` (in Claude Code, prefixed with `!`), never your own full CLI path. Write
+that path out in full only in the commands you run yourself.
+Always end every reply with one line `Next:` naming the next step: the
+human's command when the step is theirs, else what you do next.
+
 ## Without subagents or hooks
 
 Write the test, record the red run, then write the fix yourself, in that

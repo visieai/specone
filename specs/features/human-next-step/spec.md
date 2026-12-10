@@ -1,0 +1,62 @@
+---
+id: HUMAN-NEXT-STEP
+title: A human step is shown as one copy-ready command
+status: active
+owner: akmamun
+app: cli
+code: [plugin/cli/src/specone/context.py, plugin/skills/, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, specs/features/stale-main/spec.md]
+test: make -C ../.. test
+tests: [plugin/cli/tests/]
+depends_on: [HUMAN-ONLY, CLI-APPROVE]
+last_reviewed: 2026-12-10
+---
+
+# A human step is shown as one copy-ready command
+
+## Purpose
+
+In the second backend pilot (2026-12-10) the owner could not find the right
+approve command: the agent showed the long plugin path, and `specone next`
+printed `run: the skill specone-spec <ID>` under the approve step, which reads
+as if the agent could approve. The next step should be one clear, copy-ready
+command, and the agent should end every reply with it.
+
+## Acceptance criteria
+
+### HUMAN-NEXT-STEP-AC01: next shows only the human's command for a human step
+
+- **Given** a spec whose next step is human-only (`approve`, `re-approve`,
+  `developer review`)
+- **When** `specone next <ID>` prints text
+- **Then** it prints the reason and one `you run:` line with `cli_command`, and
+  no `run:` line; other steps print as before, and the `--json` payload is
+  unchanged
+
+### HUMAN-NEXT-STEP-AC02: Skills show the human the command specone gives
+
+- **Given** the user-facing skills (spec, fix, status, help, init, security)
+  and their portable copies
+- **When** a step needs the human
+- **Then** each skill tells the agent to show the exact `cli_command` from
+  `specone next` (in Claude Code prefixed with `!`), never its own full CLI
+  path; a test checks the instruction in every copy
+
+### HUMAN-NEXT-STEP-AC03: Every reply ends with one next step
+
+- **Given** the same skills
+- **When** the agent ends a reply
+- **Then** each skill tells it to end with one line `Next:` naming the next
+  step: the human's command when the step is theirs, else what the agent will
+  do next; a test checks the instruction in every copy
+
+## Constraints and non-goals
+
+- The agent still writes the full CLI path in the commands it runs itself;
+  only commands shown to the human change.
+- `specone next --json` and its schema do not change (stable contract).
+- No new dependency.
+
+## History
+
+- 2026-12-10: Created from pilot findings #2 to #4 (owner: "fix it").
+- 2026-12-10: Done (full lane); change note changes/2026-12-10-human-next-step.md.
