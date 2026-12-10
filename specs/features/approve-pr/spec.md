@@ -1,7 +1,7 @@
 ---
 id: APPROVE-PR
 title: "specone approve takes a pull request; one approve command"
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/approve.py, plugin/skills/, plugin/cli/src/specone/approval.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/guard.py]
@@ -89,3 +89,4 @@ refusals (consistency audit, 2026-12-10).
 
 - 2026-12-10: Created (owner: "fold in now" after the consistency audit).
 - 2026-12-10: Owner added two security fixes from SPEC-PR-SYNC's security review: the PR must change the spec's folder (AC05), and agents cannot approve a PR on GitHub (AC06).
+- 2026-12-10: Done (full lane); change note changes/2026-12-10-approve-pr.md.
