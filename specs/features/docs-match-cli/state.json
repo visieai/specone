@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-MATCH-CLI",
-  "state": "approved",
+  "state": "done",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -23,7 +23,113 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "cd plugin/cli && PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_cli_core -k DOCS_MATCH",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "4926647790a593dfafd711d52f2a1aee4d28d3c3",
+      "dirty": true,
+      "duration_s": 0.017,
+      "started_at": "2026-12-10T23:15:58Z",
+      "output_tail": "/bin/sh: line 0: cd: plugin/cli: No such file or directory\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_cli_core -k DOCS_MATCH",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4926647790a593dfafd711d52f2a1aee4d28d3c3",
+      "dirty": true,
+      "duration_s": 0.557,
+      "started_at": "2026-12-10T23:16:03Z",
+      "output_tail": "FF\n======================================================================\nFAIL: test_DOCS_MATCH_CLI_AC01_every_long_flag_listed_in_cli_json_doc (tests.test_cli_core.CliCoreAC03Test.test_DOCS_MATCH_CLI_AC01_every_long_flag_listed_in_cli_json_doc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-docs-match-cli/plugin/cli/tests/test_cli_core.py\", line 429, in test_DOCS_MATCH_CLI_AC01_every_long_flag_listed_in_cli_json_doc\n    self.assertEqual(missing, [], \"flags missing from docs/cli-json.md\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['metrics add --tokens', 'metrics add --step'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'metrics add --tokens'\n\n- ['metrics add --tokens', 'metrics add --step']\n+ [] : flags missing from docs/cli-json.md\n\n======================================================================\nFAIL: test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc (tests.test_cli_core.CliCoreAC03Test.test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-docs-match-cli/plugin/cli/tests/test_cli_core.py\", line 470, in test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc\n    self.assertEqual(missing, [], \"codes missing from docs/cli-json.md\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['ac_duplicate (validate.py)', 'ac_heading[853 chars]py)'] != []\n\nFirst list contains 29 additional elements.\nFirst extra element 0:\n'ac_duplicate (validate.py)'\n\nDiff is 992 characters long. Set self.maxDiff to None to see it. : codes missing from docs/cli-json.md\n\n----------------------------------------------------------------------\nRan 2 tests in 0.320s\n\nFAILED (failures=2)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_cli_core",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4926647790a593dfafd711d52f2a1aee4d28d3c3",
+      "dirty": true,
+      "duration_s": 0.733,
+      "started_at": "2026-12-10T23:16:36Z",
+      "output_tail": ".............................................\n----------------------------------------------------------------------\nRan 45 tests in 0.609s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ce08ac49a15a7dfef72b2fbab81541c834cc3a96",
+      "dirty": true,
+      "duration_s": 377.237,
+      "started_at": "2026-12-10T23:17:02Z",
+      "output_tail": "................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n======================================================================\nFAIL: test_DOCS_MATCH_CLI_AC01_every_long_flag_listed_in_cli_json_doc (tests.test_cli_core.CliCoreAC03Test.test_DOCS_MATCH_CLI_AC01_every_long_flag_listed_in_cli_json_doc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-docs-match-cli/plugin/cli/tests/test_cli_core.py\", line 429, in test_DOCS_MATCH_CLI_AC01_every_long_flag_listed_in_cli_json_doc\n    self.assertEqual(missing, [], \"flags missing from docs/cli-json.md\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['metrics add --tokens', 'metrics add --step'] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n'metrics add --tokens'\n\n- ['metrics add --tokens', 'metrics add --step']\n+ [] : flags missing from docs/cli-json.md\n\n======================================================================\nFAIL: test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc (tests.test_cli_core.CliCoreAC03Test.test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-docs-match-cli/plugin/cli/tests/test_cli_core.py\", line 479, in test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc\n    self.assertEqual(missing, [], \"codes missing from docs/cli-json.md\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['ac_duplicate (validate.py)', 'ac_heading[853 chars]py)'] != []\n\nFirst list contains 29 additional elements.\nFirst extra element 0:\n'ac_duplicate (validate.py)'\n\n+ []\n- ['ac_duplicate (validate.py)',\n-  'ac_heading (validate.py)',\n-  'ac_prefix (validate.py)',\n-  'app_unknown (context.py)',\n-  'claude_settings_invalid (init.py)',\n-  'field_missing (validate.py)',\n-  'file_over_budget (context.py)',\n-  'folder_name (validate.py)',\n-  'frontmatter_missing (validate.py)',\n-  'frontmatter_syntax (validate.py)',\n-  'id_format (validate.py)',\n-  'knowledge_mode_invalid (init.py)',\n-  'launcher_absolute (init.py)',\n-  'module_paths_invalid (context.py)',\n-  'modules_capped (modules.py)',\n-  'no_modules (modules.py)',\n-  'open_question (validate.py)',\n-  'read_error (validate.py)',\n-  'section_missing (validate.py)',\n-  'skills_conflict (tools.py)',\n-  'skills_duplicated (tools.py)',\n-  'speckit_found (init.py)',\n-  'status_invalid (validate.py)',\n-  'test_command_not_found (init.py)',\n-  'test_file_skipped (trace.py)',\n-  'tests_glob_not_tests (trace.py)',\n-  'tools_ignored (tools.py)',\n-  'unknown_ac (trace.py)',\n-  'untested_ac (trace.py)'] : codes missing from docs/cli-json.md\n\n----------------------------------------------------------------------\nRan 1887 tests in 376.437s\n\nFAILED (failures=2, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ce08ac49a15a7dfef72b2fbab81541c834cc3a96",
+      "dirty": false,
+      "duration_s": 459.094,
+      "started_at": "2026-12-10T23:23:25Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n...........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s.................................................................s...........................................................................................................................................................................................................................................................................ss....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1887 tests in 386.592s\n\nOK (skipped=4)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 71.690s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ce08ac49a15a7dfef72b2fbab81541c834cc3a96",
+      "dirty": false,
+      "duration_s": 466.345,
+      "started_at": "2026-12-10T23:31:29Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n...........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s.................................................................s...........................................................................................................................................................................................................................................................................ss....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1887 tests in 391.182s\n\nOK (skipped=4)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 74.582s\n\nOK\n",
+      "move_index": 6,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ce08ac49a15a7dfef72b2fbab81541c834cc3a96",
+      "dirty": false,
+      "duration_s": 530.35,
+      "started_at": "2026-12-10T23:31:29Z",
+      "output_tail": "................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 77.410s\n\nOK\ncd review && /Users/mamun/specone-docs-match-cli/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  290     15     36      0    95%   534, 547-549, 564-570, 605-606, 620-621\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     141      5     20      4    94%   199->203, 216, 227, 289-290, 292\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4882    194   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 6,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -60,6 +166,45 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-10T23:15:48Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2026-12-10T23:31:08Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-10T23:40:47Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "ce08ac49a15a7dfef72b2fbab81541c834cc3a96",
+    "at": "2026-12-10T23:31:14Z"
+  },
+  "knowledge": {
+    "at": "2026-12-10T23:40:40Z",
+    "by": "specone",
+    "summary": "patterns/docs-match-cli.md: how codes are read from the source with ast for the docs-match test",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 6
+  }
 }

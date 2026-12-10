@@ -1,14 +1,14 @@
 ---
 id: DOCS-MATCH-CLI
 title: The docs name every flag and refusal code the CLI has
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/tests/test_cli_core.py, docs/cli-json.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CORE]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 ---
 
 # The docs name every flag and refusal code the CLI has
@@ -46,3 +46,4 @@ This change extends that check.
 ## History
 
 - 2026-12-10: Created (owner: "do all"; lean plan item).
+- 2026-12-11: Done (quick lane); change note changes/2026-12-11-docs-match-cli.md.
