@@ -24,7 +24,8 @@ the approver login and review URL, or raises `PrRefused` carrying a
    permission checks and the head AC hash, all unchanged. A `PrRefused`
    becomes `_result(spec_id, [refusal], state)`: exit 1, code in
    `refusals`, nothing written.
-4. `approve.record(by=login, note="approved in GitHub review <url>")`; a
+4. `approve.record(by=login, note="approved in GitHub review <url>")` (an
+   owner `--note` is kept in front: `<note> (approved in GitHub review <url>)`); a
    move refused there is already a `specone.approve/1` refusal (exit 1).
 
 `findings.py`: `bad_same_as` raises `SpeconeError(..., exit_code=1)` (AC04).
