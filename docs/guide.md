@@ -95,9 +95,10 @@ security, customer data).
    as `spec/<id>` and open a pull request.
 2. **Spec review.** A teammate who is not the author reviews the ACs in
    the pull request, like any code review, and comments until they are
-   right. To approve, they run `specone approve <ID>` (or the
-   author runs it with `--note "approved by <name> in PR #<n>"`) and commit
-   the changed `state.json`. Then the spec PR is merged.
+   right. To approve, a reviewer with write access approves the spec's
+   pull request on GitHub and the owner runs `specone approve <ID> --pr <n>`
+   (the reviewer's GitHub login is recorded), or the reviewer runs
+   `specone approve <ID>` themselves. Commit the changed `state.json`. Then the spec PR is merged.
 3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec
    <ID>`. It builds on branch `feat/<id>` (`fix/<id>` for a fix), with the
    spec ID in lower case: plan, failing tests, code, review, verify,

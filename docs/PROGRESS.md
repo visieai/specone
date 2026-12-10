@@ -26,6 +26,9 @@ decision).
 - **Feature freeze (owner, 2026-12-10):** the next work is fixes and
   evidence from real use only, no new features.
 - **Open follow-ups:** the remaining consistency-audit items, for later.
+  41 specs written before the state machine (v0.2) still show state
+  `draft` in `specone status` although they are built and tested;
+  reconciling their state files is a follow-up (owner to decide).
 - **v0.17.0 (2026-12-09):** the 4 specs of the batch (INIT-UNREAD-SETTINGS,
   GUARD-COVERAGE, TOOL-CHECK-ALL, FAST-STATUS), one release. The merge
   queue is on for `main` (CI runs on `merge_group`). Release gates: the

@@ -85,6 +85,25 @@ agent shows you yourself, at the prompt with `!` in front (for example
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
 
+## Approving from a pull request
+
+`specone approve <ID> --pr <n>` records nothing when it refuses; the
+refusal code says why:
+
+- `pr_not_for_spec`: the pull request does not change the spec's folder.
+  Give the number of the spec's own pull request.
+- `no_approving_review`: no approving review of the head commit. Ask a
+  reviewer to approve the latest commit on GitHub.
+- `reviewer_not_allowed`: the reviewer lacks write, maintain or admin
+  access, or is the pull request's author. Ask another teammate to review.
+- `head_differs`: the pull request's `spec.md` has other ACs than your
+  local copy. Pull or check out the pull request's branch, then run it
+  again.
+- `gh_missing`: install the GitHub CLI (`gh`), or run `specone approve <ID>`.
+- `gh_not_logged_in`: run `gh auth login`.
+- `gh_bad_output`: `gh` gave an answer specone could not read. Update `gh`
+  and run it again.
+
 ## Is my email stored?
 
 When you approve a spec, specone records the approver name (your git

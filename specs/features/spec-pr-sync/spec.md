@@ -64,3 +64,4 @@ the review it records). This replaces the sync design in
 - 2026-12-09: Created (owner: "draft all" follow-ups after v0.17.0).
 - 2026-12-09: Owner chose the CLI-import design (no workflow, no bot commit); spec review applied: reviewer access check, author excluded, head-commit AC hash, human-only, fake gh in tests.
 - 2026-12-10: Done (full lane); change note changes/2026-12-10-spec-pr-sync.md.
+- 2026-12-10: `specone approval import` was replaced before release by `specone approve <ID> --pr <n>` (APPROVE-PR, owner approved); the ACs above describe the replaced command.

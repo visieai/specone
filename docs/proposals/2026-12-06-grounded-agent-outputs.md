@@ -1,7 +1,7 @@
 # Grounded agent outputs (v0.8 candidate)
 
-**Status: requested by the product owner 2026-12-06; implementation details
-to review.** Goal: reduce unsupported claims across Specone workflows without
+**Status: accepted (requested by the product owner 2026-12-06; built as
+SKILL-BUILD-AC06).** Goal: reduce unsupported claims across Specone workflows without
 forcing citations for ordinary code or prose.
 
 ## Problem

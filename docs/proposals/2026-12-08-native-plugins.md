@@ -1,6 +1,6 @@
 # Native plugin packages for other AI tools (draft proposal)
 
-**Status: draft, 2026-12-08. For the next checkpoint (D0034).**
+**Status: proposed, 2026-12-08. For the next checkpoint (D0034).**
 All facts come from vendor docs read on 2026-12-08. "Unknown" means the
 page read did not say. Nothing here was tested.
 
