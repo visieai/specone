@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "MAKE-RELEASE",
-  "state": "blocked",
-  "lane": "quick",
+  "state": "implementing",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2026-12-10T23:14:17Z",
@@ -21,8 +21,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": "implementing",
-  "question": "Lane check: the change touches 6 files (release.py, Makefile, CONTRIBUTING.md, the test, the patterns file, state.json) and quick.max_files is 3. Move the spec to the full lane (plan, design.md, task reviews), or allow it to stay quick?",
+  "blocked_from": null,
+  "question": null,
   "runs": [
     {
       "phase": "red",
@@ -92,6 +92,42 @@
       "at": "2026-12-10T23:26:12Z",
       "by": "specone",
       "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "blocked",
+      "to": "implementing",
+      "at": "2026-12-10T23:26:33Z",
+      "by": "specone",
+      "note": "quick lane outgrown (quick.max_files 3, actual 6): switching to full per the skill",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "approved",
+      "at": "2026-12-10T23:26:33Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-10T23:26:43Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-10T23:26:44Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
