@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8209abf669503a1bdab70ad2e920b54c04ac35b2",
+      "dirty": false,
+      "duration_s": 382.018,
+      "started_at": "2026-12-10T23:15:57Z",
+      "output_tail": "----------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-make-release/plugin/cli/tests/test_make_release.py\", line 139, in test_MAKE_RELEASE_AC02_bad_or_lower_version_changes_nothing\n    self.assert_refused(root, bad, needle)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-make-release/plugin/cli/tests/test_make_release.py\", line 119, in assert_refused\n    self.assertIn(needle, out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'higher' not found in \"/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/mamun/specone-make-release/scripts/release.py': [Errno 2] No such file or directory\\n\"\n\n======================================================================\nFAIL: test_MAKE_RELEASE_AC02_bad_or_lower_version_changes_nothing (tests.test_make_release.MakeReleaseTest.test_MAKE_RELEASE_AC02_bad_or_lower_version_changes_nothing) (version='0.17.9')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-make-release/plugin/cli/tests/test_make_release.py\", line 139, in test_MAKE_RELEASE_AC02_bad_or_lower_version_changes_nothing\n    self.assert_refused(root, bad, needle)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-make-release/plugin/cli/tests/test_make_release.py\", line 119, in assert_refused\n    self.assertIn(needle, out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'higher' not found in \"/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/mamun/specone-make-release/scripts/release.py': [Errno 2] No such file or directory\\n\"\n\n======================================================================\nFAIL: test_MAKE_RELEASE_AC02_dirty_tree_changes_nothing (tests.test_make_release.MakeReleaseTest.test_MAKE_RELEASE_AC02_dirty_tree_changes_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-make-release/plugin/cli/tests/test_make_release.py\", line 126, in test_MAKE_RELEASE_AC02_dirty_tree_changes_nothing\n    self.assert_refused(root, NEW, \"clean\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-make-release/plugin/cli/tests/test_make_release.py\", line 119, in assert_refused\n    self.assertIn(needle, out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'clean' not found in \"/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/mamun/specone-make-release/scripts/release.py': [Errno 2] No such file or directory\\n\"\n\n======================================================================\nFAIL: test_MAKE_RELEASE_AC02_empty_unreleased_changes_nothing (tests.test_make_release.MakeReleaseTest.test_MAKE_RELEASE_AC02_empty_unreleased_changes_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-make-release/plugin/cli/tests/test_make_release.py\", line 144, in test_MAKE_RELEASE_AC02_empty_unreleased_changes_nothing\n    self.assert_refused(root, NEW, \"Unreleased\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/mamun/specone-make-release/plugin/cli/tests/test_make_release.py\", line 119, in assert_refused\n    self.assertIn(needle, out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 'Unreleased' not found in \"/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/mamun/specone-make-release/scripts/release.py': [Errno 2] No such file or directory\\n\"\n\n----------------------------------------------------------------------\nRan 1889 tests in 380.306s\n\nFAILED (failures=8, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

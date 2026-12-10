@@ -46,8 +46,9 @@ STUB_DIST = (
     "import sys\n"
     "from pathlib import Path\n"
     "assert sys.argv[1:3] == ['releases', '--repo']\n"
-    "(Path(sys.argv[3]) / 'plugin/cli/src/specone/templates').mkdir(parents=True, exist_ok=True)\n"
-    "(Path(sys.argv[3]) / 'plugin/cli/src/specone/templates/skill-releases.json').write_text('{}')\n"
+    "d = Path(sys.argv[3]) / 'plugin/cli/src/specone/templates'\n"
+    "d.mkdir(parents=True, exist_ok=True)\n"
+    "(d / 'skill-releases.json').write_text('{}')\n"
 )
 CHANGELOG = (
     "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- A thing.\n\n"
@@ -106,7 +107,7 @@ class MakeReleaseTest(unittest.TestCase):
         self.assertIn(f"## [Unreleased]\n\n## [{NEW}] - {today}\n\n### Added\n\n- A thing.", log)
         self.assertIn(f"## [{OLD}] - 2026-12-10", log)
         self.assertTrue((root / "plugin/cli/src/specone/templates/skill-releases.json").exists())
-        for rel, text in UNTOUCHED.items():
+        for rel in UNTOUCHED:
             self.assertEqual(before[rel], (root / rel).read_text(encoding="utf-8"))
         # Nothing committed, tagged or pushed.
         self.assertEqual(git(root, "rev-parse", "HEAD"), head)

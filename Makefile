@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test lint format typecheck coverage check dist skills skill-releases plugin-check mass bench tool-check
+.PHONY: setup test lint format typecheck coverage check dist skills skill-releases release plugin-check mass bench tool-check
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -62,6 +62,9 @@ skills:           ## Regenerate the portable specone-* skills from plugin/skills
 
 skill-releases:   ## Write the skill release hashes from the earlier v* tags (SKILL-UPGRADE)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --repo .
+
+release:          ## Prepare a release: make release VERSION=X.Y.Z (no commit, tag or push)
+	$(PY) scripts/release.py "$(VERSION)"
 
 plugin-check:     ## Claude Code's own plugin validation (needs `claude`; not in CI)
 	claude plugin validate ./plugin --strict

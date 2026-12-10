@@ -94,24 +94,29 @@ The full index of docs is [docs/README.md](docs/README.md).
 - [Semantic Versioning](https://semver.org/) and
   [Keep a Changelog](https://keepachangelog.com/): add a line to
   `CHANGELOG.md` under Unreleased.
+- Prepare a release with `make release VERSION=X.Y.Z` (`scripts/release.py`).
+  It refuses a dirty tree, a version that is not a higher `X.Y.Z` and an
+  empty `## [Unreleased]`; it never commits, tags or pushes. Then commit
+  what it changed as the release commit.
 - A release changes the version in every place together:
   `plugin/.claude-plugin/plugin.json`, `plugin/cli/pyproject.toml`,
   `specone.__version__` (`plugin/cli/src/specone/__init__.py`),
   `review/pyproject.toml`, `specone_review.__version__` and the Spec Kit
-  extension (`plugin/integrations/speckit/extension.yml`). Tests check
+  extension (`plugin/integrations/speckit/extension.yml`); `make release`
+  does it. Tests check
   that the CLI, plugin and Spec Kit versions are equal and that the two
   review ones are equal;
   the release workflow checks that the tag matches `specone --version`. A
   plugin user keeps the cached copy until the plugin version changes.
-- Run `make skill-releases` before the release commit and commit
+- `make release` also runs `make skill-releases`; commit
   `plugin/cli/src/specone/templates/skill-releases.json` with it; `make
   dist` refuses a stale list.
-- Move the `## [Unreleased]` section of `CHANGELOG.md` to
+- `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow
   uses that section as the release notes.
 - Docs and examples name a release tag (`@v0.18.0`) or the release-only
   `dist` branch, never `main`.
-- In the release commit, update the latest stable release named in
+- `make release` updates the latest stable release named in
   `README.md` (Status and Versions) and the release tags in `README.md`,
   `docs/install.md` and the other docs and examples.
 - One logical change per pull request. CI must be green. The PR
