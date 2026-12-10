@@ -21,7 +21,7 @@ from specone import secrets
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.project import Project
-from specone.spec import AC, Spec
+from specone.spec import AC, SARIF_NAME, Spec
 from specone.state import (
     Move,
     MoveResult,
@@ -443,6 +443,8 @@ def _waived_blockers(spec: Spec) -> list[Issue]:
     Returns:
         The warnings; none when `review.sarif` is missing or cannot be read.
     """
+    if not (spec.path.parent / SARIF_NAME).is_file():
+        return []  # no findings file: leave findings (and branch) unloaded (FAST-START-AC01)
     from specone.findings import load_findings  # lazy: findings imports this module's peers
 
     try:
@@ -543,7 +545,7 @@ register_check(_approval_check)
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone approve <id> [--by NAME] [--note TEXT]`.
+    """Registers `specone approve <id> [--by NAME | --pr N] [--note TEXT]`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -556,7 +558,30 @@ def register(subparsers: Subparsers) -> None:
     parser.add_argument(
         "--note", default="", help="history note (default: approved; `-` reads stdin)"
     )
+    parser.add_argument(
+        "--pr",
+        type=_positive_int,
+        metavar="N",
+        help="approve from an approving review of this spec pull request (needs gh; no --by)",
+    )
     parser.set_defaults(run=run)
+
+
+def _positive_int(text: str) -> int:
+    """Parses a pull request number (APPROVE-PR-AC01).
+
+    Args:
+        text: The argument text.
+
+    Returns:
+        The number.
+
+    Raises:
+        ArgumentTypeError: When it is not a positive whole number.
+    """
+    if not text.isascii() or not text.isdigit() or int(text) < 1:
+        raise argparse.ArgumentTypeError(f"not a positive number: {text!r}")
+    return int(text)
 
 
 def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
@@ -624,9 +649,10 @@ def _result(spec_id: str, refusals: list[Refusal], state: StateData) -> Result:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone approve` (CLI-APPROVE-AC01, APPROVE-BY-DEFAULT-AC01).
+    """Runs `specone approve` (CLI-APPROVE-AC01, APPROVE-BY-DEFAULT-AC01, APPROVE-PR-AC01).
 
-    The approver is `--by` when it is not blank, else the git `user.name`.
+    The approver is `--by` when it is not blank, else the git `user.name`;
+    with `--pr` it is the pull request's approving reviewer.
 
     Args:
         args: The parsed arguments.
@@ -636,20 +662,96 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.approve/1` result.
 
     Raises:
-        UsageError: When `--by` is blank and there is no usable git name.
+        UsageError: When `--by` is blank and there is no usable git name, or
+            when `--pr` comes with `--by`.
     """
+    if args.pr is not None:
+        return _run_pr(args, project)
     identity = git_identity(project)
     by = (args.by or "").strip() or (identity["name"] or "").strip()
     if not by:
         raise UsageError(
             f'--by needs a name; for example: specone approve {args.id} --by "Your Name"'
         )
-    spec = find_spec(project, args.id)
+    spec, _state, refused = _prechecked(project, args.id)
+    if refused is not None:
+        return refused
+    return record(project, spec, by=by, note=args.note or "approved", identity=identity)
+
+
+def _prechecked(project: Project, ref: str) -> tuple[Spec, StateData, Result | None]:
+    """Finds the spec and runs the approve refusals (CLI-APPROVE-AC01, APPROVE-PR-AC02).
+
+    Args:
+        project: The project.
+        ref: The spec ID or folder name.
+
+    Returns:
+        The spec, its state and the refused result, or None when it may be approved.
+    """
+    spec = find_spec(project, ref)
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     refusals = _refusals(project, spec, state)
-    if refusals:
-        return _result(spec_id, refusals, state)
+    return spec, state, _result(spec_id, refusals, state) if refusals else None
+
+
+def _run_pr(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone approve <ID> --pr <n>` (APPROVE-PR-AC01, AC02, AC05).
+
+    Every refusal, the gh checks included, is a `refusals` entry with exit 1.
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+
+    Returns:
+        The `specone.approve/1` result.
+
+    Raises:
+        UsageError: When `--by` is given too.
+    """
+    from specone import approval  # lazy: only `--pr` needs gh
+
+    if args.by is not None:
+        raise UsageError("--pr takes the approver from the pull request review; drop --by")
+    spec, state, refused = _prechecked(project, args.id)
+    if refused is not None:
+        return refused
+    try:
+        login, url = approval.pr_approver(project, spec, args.pr)
+    except approval.PrRefusedError as error:
+        return _result(cast(str, spec.id), [error.refusal], state)
+    note = f"approved in GitHub review {url}"
+    if args.note:
+        note = f"{args.note} ({note})"
+    return record(project, spec, by=login, note=note)
+
+
+def record(
+    project: Project,
+    spec: Spec,
+    *,
+    by: str,
+    note: str,
+    identity: dict[str, str | None] | None = None,
+) -> Result:
+    """Records the approval and moves the spec to approved (CLI-APPROVE-AC01, SPEC-PR-SYNC-AC01).
+
+    The caller checks `_refusals` first. On success the review request is
+    closed.
+
+    Args:
+        project: The project.
+        spec: The spec to approve.
+        by: Who approves.
+        note: The history note.
+        identity: The git identity to store; None reads it with `git_identity`.
+
+    Returns:
+        The `specone.approve/1` result.
+    """
+    spec_id = cast(str, spec.id)
     approval = {
         "by": by,
         "at": now_iso(),
@@ -657,7 +759,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "ac_hashes": ac_hashes(spec),
         "test_hash": test_hash(spec),
         "test_field_hashes": test_field_hashes(spec),
-        "git": identity,
+        "git": git_identity(project) if identity is None else identity,
     }
 
     def set_approval(data: StateData) -> None:
@@ -669,13 +771,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         data["approval"] = approval
 
     outcome: MoveResult = apply_move(
-        project,
-        spec,
-        "approved",
-        by=by,
-        note=args.note or "approved",
-        via="approve",
-        mutate=set_approval,
+        project, spec, "approved", by=by, note=note, via="approve", mutate=set_approval
     )
     if not outcome.moved:
         return _result(spec_id, outcome.refusals, outcome.state)
