@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MAKE-RELEASE",
-  "state": "implementing",
+  "state": "blocked",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -21,8 +21,8 @@
       "email": "10064901+akmamun@users.noreply.github.com"
     }
   },
-  "blocked_from": null,
-  "question": null,
+  "blocked_from": "implementing",
+  "question": "Lane check: the change touches 6 files (release.py, Makefile, CONTRIBUTING.md, the test, the patterns file, state.json) and quick.max_files is 3. Move the spec to the full lane (plan, design.md, task reviews), or allow it to stay quick?",
   "runs": [
     {
       "phase": "red",
@@ -82,6 +82,15 @@
       "to": "implementing",
       "at": "2026-12-10T23:15:30Z",
       "by": "akmamun",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "blocked",
+      "at": "2026-12-10T23:26:12Z",
+      "by": "specone",
       "note": "",
       "rework": false,
       "forced": false
