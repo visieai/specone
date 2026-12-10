@@ -1,10 +1,10 @@
 ---
 id: STALE-MAIN
 title: A spec's branch is measured from the remote main when the local main is behind it
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/branch.py]
+code: [plugin/cli/src/specone/branch.py, docs/cli-json.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [BRANCH-BASE]
@@ -53,3 +53,4 @@ local branch is behind it.
 ## History
 
 - 2026-12-10: Created from pilot finding #1 (owner: "fix it").
+- 2026-12-10: Done (quick lane); change note changes/2026-12-10-stale-main.md.
