@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "FRICTION-FIXES",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-10T17:43:55Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-10T18:05:18Z",
+      "by": "specone",
+      "note": "draft",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
