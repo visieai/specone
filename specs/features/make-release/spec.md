@@ -1,14 +1,14 @@
 ---
 id: MAKE-RELEASE
 title: make release prepares a release commit
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/release.py, Makefile, CONTRIBUTING.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [RELEASE-GUARD]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 ---
 
 # make release prepares a release commit
@@ -52,3 +52,4 @@ one command.
 ## History
 
 - 2026-12-10: Created (owner: "do all"; lean plan item).
+- 2026-12-11: Done (full lane, outgrown from quick); change note changes/2026-12-11-make-release.md.
