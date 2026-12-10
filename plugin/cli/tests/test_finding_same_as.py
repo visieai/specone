@@ -1,8 +1,9 @@
 """Tests for re-reporting a known finding under its ID (spec: FINDING-SAME-AS).
 
 A reviewer item may carry `"same_as": "F<n>"`: the stored finding keeps its ID
-and takes the new slug and fields. A wrong `same_as` is refused with exit 2
-before anything is written. `same_as` is input only and never stored.
+and takes the new slug and fields. A wrong `same_as` is refused with exit 1
+(APPROVE-PR-AC04 amends FINDING-SAME-AS-AC02) before anything is written.
+`same_as` is input only and never stored.
 """
 
 from __future__ import annotations
@@ -62,7 +63,8 @@ class SameAsCase(FindingsCase):
             reason: A key of REASON_WORDS.
         """
         code, payload = result
-        self.assertEqual(code, 2, payload)
+        # APPROVE-PR-AC04: a data refusal exits 1 (it was 2 before APPROVE-PR).
+        self.assertEqual(code, 1, payload)
         self.assertEqual(payload.get("schema"), "specone.error/1", payload)
         self.assertEqual(check(payload, load_schema("error-1")), [], payload)
         message = payload["error"]

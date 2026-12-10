@@ -19,7 +19,7 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 ## The Claude Code commands are missing or old after an update
 
 Claude Code loads a plugin when it starts, so restart Claude Code after any
-update. A tag install (such as `#v0.17.0`) does not move on `claude plugin
+update. A tag install (such as `#v0.18.0`) does not move on `claude plugin
 update`: reinstall with the new tag
 ([install.md](install.md#claude-code-plugin)), then restart. The commands
 are named `/specone:<name>` (with a colon); see "`/specone:fix`,
@@ -76,13 +76,33 @@ CI runs, for example `check = "make check"` (it runs from the app's folder).
 ## "is a human-only command" or "written only by the specone CLI"
 
 In Claude Code, the specone plugin's hook stops an agent from running
-`specone approve`, `specone findings waive`, `specone findings accept` or
-any specone command with `--force`, and from editing a spec's `state.json`
+`specone approve` (also with `--pr`), `specone findings waive`,
+`specone findings accept` or any specone command with `--force`, from
+approving a pull request with `gh pr review --approve` or `gh api`, and from editing a spec's `state.json`
 or `review.sarif` by hand. These are your decisions. Run the command the
 agent shows you yourself, at the prompt with `!` in front (for example
 `! specone approve CHECKOUT`), or in a terminal. The hook is a
 safety net, not a sandbox: a script that calls the CLI itself is not
 caught.
+
+## Approving from a pull request
+
+`specone approve <ID> --pr <n>` records nothing when it refuses; the
+refusal code says why:
+
+- `pr_not_for_spec`: the pull request does not change the spec's folder.
+  Give the number of the spec's own pull request.
+- `no_approving_review`: no approving review of the head commit. Ask a
+  reviewer to approve the latest commit on GitHub.
+- `reviewer_not_allowed`: the reviewer lacks write, maintain or admin
+  access, or is the pull request's author. Ask another teammate to review.
+- `head_differs`: the pull request's `spec.md` has other ACs than your
+  local copy. Pull or check out the pull request's branch, then run it
+  again.
+- `gh_missing`: install the GitHub CLI (`gh`), or run `specone approve <ID>`.
+- `gh_not_logged_in`: run `gh auth login`.
+- `gh_bad_output`: `gh` gave an answer specone could not read. Update `gh`
+  and run it again.
 
 ## Is my email stored?
 

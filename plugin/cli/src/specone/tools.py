@@ -157,6 +157,9 @@ class ToolItem:
         source: The portable skill folder the target links to or copies.
         planned: For `update`, the copy's file hashes at planning; the target
             must still match them just before the swap (end-review F10).
+        leftover: For a `conflict` left by a failed update and a failed undo,
+            the staging folder holding the old copy, root-relative POSIX
+            (SWAP-ROLLBACK-FAIL-AC02).
     """
 
     tool: str
@@ -164,6 +167,7 @@ class ToolItem:
     method: Method
     source: Path
     planned: ReleaseMap | None = field(default=None, compare=False, repr=False)
+    leftover: str | None = field(default=None, compare=False, repr=False)
 
     def to_dict(self) -> dict[str, str]:
         """Returns the JSON form `{tool, path, method}`."""
@@ -613,6 +617,53 @@ def _plan_one(
     return "update" if _release_hashes(target, strict=True) in releases else "conflict"
 
 
+def _leftover_staging(root: Path, rel: str) -> str | None:
+    """Finds the staging folder a failed update and a failed undo left (SWAP-ROLLBACK-FAIL-AC02).
+
+    Only a target inside the project that is missing or an empty real folder
+    counts; only names are listed and folders checked, so no file is opened.
+
+    Args:
+        root: The resolved project root.
+        rel: The target, root-relative POSIX.
+
+    Returns:
+        The first `.<skill>-<suffix>` folder next to the target holding an `old`
+        folder, root-relative POSIX, or None.
+    """
+    target = root / rel
+    try:
+        if not target.parent.resolve().is_relative_to(root) or (
+            os.path.lexists(target)
+            and (target.is_symlink() or not target.is_dir() or any(target.iterdir()))
+        ):
+            return None
+        # F3, F4 (CWE-78): only the `tempfile.mkdtemp` form `.<skill>-<suffix>`;
+        # another skill's folder or shell syntax never reaches a restore command.
+        name = re.compile(rf"\.{re.escape(target.name)}-[a-z0-9_]+")
+        found = sorted(
+            p.name
+            for p in target.parent.glob(f".{target.name}-*")
+            if name.fullmatch(p.name) and not (p / "old").is_symlink() and (p / "old").is_dir()
+        )
+    except OSError:
+        return None
+    return f"{Path(rel).parent.as_posix()}/{found[0]}" if found else None
+
+
+def _restore_how(path: str, staging: str) -> str:
+    """Says how to move the old copy in `staging` back to `path` (SWAP-ROLLBACK-FAIL F1)."""
+    return f"remove {path} if it is an empty folder, then run: mv {staging}/old {path}"
+
+
+def _restore_step(path: str, staging: str) -> str:
+    """Says how to put back the old copy a double failure left in `staging`."""
+    return (
+        f"a failed update left {path} missing or empty and its old copy in {staging}/old; "
+        + _restore_how(path, staging)
+    )
+
+
 def _planned_hashes(root: Path, rel: str, method: Method) -> ReleaseMap | None:
     """Returns the hashes an `update` target had at planning, else None."""
     return _release_hashes(root / rel, strict=True) if method == "update" else None
@@ -640,6 +691,7 @@ def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[Tool
     table = {t.name: t for t in TOOLS}
     planned: dict[str, Method] = {}
     hashes: dict[str, ReleaseMap | None] = {}
+    leftovers: dict[str, str | None] = {}
     items: list[ToolItem] = []
     for name in names:
         for skill in skills:
@@ -647,9 +699,14 @@ def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[Tool
             source = source_dir / skill
             known = tuple(releases.get(skill, ()))
             if rel not in planned:
-                planned[rel] = _plan_one(base, rel, source, inside, known)
+                # SWAP-ROLLBACK-FAIL-AC02: a skill left broken by a double failure
+                # is a conflict, never written again.
+                leftovers[rel] = _leftover_staging(base, rel)
+                planned[rel] = (
+                    "conflict" if leftovers[rel] else _plan_one(base, rel, source, inside, known)
+                )
                 hashes[rel] = _planned_hashes(base, rel, planned[rel])
-            items.append(ToolItem(name, rel, planned[rel], source, hashes[rel]))
+            items.append(ToolItem(name, rel, planned[rel], source, hashes[rel], leftovers[rel]))
     return tuple(items)
 
 
@@ -700,7 +757,7 @@ def _write(root: Path, item: ToolItem, symlink: Callable[..., None]) -> Method:
     return "copy"
 
 
-def _update(root: Path, item: ToolItem) -> Method:
+def _update(root: Path, item: ToolItem, updated: Sequence[str] = ()) -> Method:
     """Replaces an untouched old copy with the current skill (SKILL-UPGRADE-AC01).
 
     The new copy is written into a hidden folder next to the target first;
@@ -710,7 +767,14 @@ def _update(root: Path, item: ToolItem) -> Method:
     place and the error names the hidden folder left behind. Just before the
     swap the target is checked again against its hashes at planning; a copy
     changed since planning, even to another release, is left as it is
-    (end-review F10).
+    (end-review F10). When the swap and the undo both fail, the hidden
+    folder is kept and the error says how to restore the old copy
+    (SWAP-ROLLBACK-FAIL-AC01).
+
+    Args:
+        root: The resolved project root.
+        item: The `update` item.
+        updated: The paths already updated in this run, for that error.
 
     Raises:
         SpeconeError: When the target changed since planning, or the
@@ -739,8 +803,13 @@ def _update(root: Path, item: ToolItem) -> Method:
         try:
             os.replace(old, target)
         except OSError:
+            rel = f"{Path(item.path).parent.as_posix()}/{staging.name}"
             raise SpeconeError(
-                f"cannot update {item.path}: {exc}; the old copy is in {staging}"
+                f"cannot update {item.path}: {exc.strerror or exc}; putting the old copy "
+                f"back failed too; {rel} is kept with the old copy in {rel}/old and the "
+                f"new one in {rel}/new\n"
+                f"to restore: {_restore_how(item.path, rel)}\n"
+                f"already updated in this run: {', '.join(updated) or 'none'}"
             ) from exc
         shutil.rmtree(staging, ignore_errors=True)
         raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
@@ -775,7 +844,8 @@ def apply_tools(
     result: list[ToolItem] = []
     for item in items:
         if item.method == "update" and item.path not in done:
-            done[item.path] = _update(base, item)
+            updated = [p for p, m in done.items() if m == "update"]
+            done[item.path] = _update(base, item, updated)
         elif item.method in ("link", "copy") and item.path not in done:
             done[item.path] = _write(base, item, symlink)
         method = done.get(item.path, item.method)
@@ -923,13 +993,18 @@ def report_lines(items: Sequence[ToolItem], dry_run: bool) -> list[str]:
         "conflict": "conflict",
     }
     paths: dict[str, tuple[Method, list[str]]] = {}
+    leftovers: dict[str, str] = {}
     for item in items:
         paths.setdefault(item.path, (item.method, []))[1].append(item.tool)
+        if item.leftover:
+            leftovers[item.path] = item.leftover
     lines = ["", "skills:"]
     conflicts = False
     for path, (method, tools) in paths.items():
         line = f"  {words[method]} {path} ({', '.join(tools)})"
-        if method == "conflict":
+        if path in leftovers:  # SWAP-ROLLBACK-FAIL-AC02
+            line += f": not written; {_restore_step(path, leftovers[path])}"
+        elif method == "conflict":
             conflicts = True
             line += ": exists and differs, left as is"
         lines.append(line)
@@ -958,16 +1033,18 @@ def conflict_warning(items: Sequence[ToolItem]) -> dict[str, Any] | None:
     paths = sorted({i.path for i in items if i.method == "conflict"})
     if not paths:
         return None
-    return {
-        "code": "skills_conflict",
-        "app": None,
-        "files": paths,
-        "message": (
-            f"{len(paths)} skill folder(s) exist and differ from specone's, so they were "
+    # SWAP-ROLLBACK-FAIL-AC02: name each leftover staging folder and its restore
+    # step; only the other conflicts exist and differ (F2).
+    steps = sorted({_restore_step(i.path, i.leftover) for i in items if i.leftover})
+    differ = sorted({i.path for i in items if i.method == "conflict" and not i.leftover})
+    if differ:
+        steps.insert(
+            0,
+            f"{len(differ)} skill folder(s) exist and differ from specone's, so they were "
             "left as they are; remove one (after saving your changes) and run init again "
-            "to replace it"
-        ),
-    }
+            "to replace it",
+        )
+    return {"code": "skills_conflict", "app": None, "files": paths, "message": "\n".join(steps)}
 
 
 def order_tools(names: Sequence[str]) -> list[str]:

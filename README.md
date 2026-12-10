@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.17.0, a stable release. See [Versions](#versions).
+**Status:** version 0.18.0, a stable release. See [Versions](#versions).
 
 ## How it works
 
@@ -53,7 +53,7 @@ files and tasks that cover every AC).
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.17.0
+/plugin install specone --marketplace visieai/specone#v0.18.0
 ```
 
 Then, in your project:
@@ -99,7 +99,7 @@ spec's `state.json`, so the evidence stays in the repository.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.17.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.18.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -163,7 +163,7 @@ scripts, and using specone without an AI tool.
 | `specone status` | Show every spec and its next step |
 | `specone validate --require-tests --from-state implementing` | Check every spec, and fail when a spec in progress has an acceptance criterion without a test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
-| `specone approve <ID>` | Approve a spec's ACs yourself (the name comes from git `user.name`; `--by "<name>"` approves under another name), for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build) |
+| `specone approve <ID>` | Approve a spec's ACs yourself (the name comes from git `user.name`; `--by "<name>"` approves under another name), for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build). `specone approve <ID> --pr <n>` records an approving GitHub review of the spec's pull request. |
 
 `specone --help` lists every command. The ones you use most (`init`,
 `status`, `next`, `validate`, `audit`) come first; the skills use the rest.
@@ -185,22 +185,14 @@ the secret-file and human-only rules. Every other tool gets the skills and
 Native plugins for other tools are a proposal
 ([docs/proposals/2026-12-08-native-plugins.md](docs/proposals/2026-12-08-native-plugins.md)).
 
-| Tool | Setup | How to start | Status |
-|---|---|---|---|
-| Claude Code | the plugin (above), or `specone init --tools claude` | `/specone:spec` (plugin) or `/specone-spec` | verified |
-| OpenAI Codex | `specone init --tools codex` | ask for the skill `specone-spec` | integration files verified |
-| GitHub Copilot | `specone init --tools copilot` | skill `specone-spec` | integration files verified |
-| Cursor | `specone init --tools cursor` | skill `specone-spec` | compatible |
-| Gemini CLI, Antigravity | `specone init --tools gemini` (or `antigravity`) | skill `specone-spec` | compatible |
-| Windsurf | `specone init --tools windsurf` | skill `specone-spec` | compatible |
-| Cline | `specone init --tools cline` | skill `specone-spec` | compatible |
-| OpenCode | `specone init --tools opencode` | skill `specone-spec` | compatible |
-| Zed | `specone init --tools zed` | skill `specone-spec` | compatible |
-| Aider | none | `aider --read AGENTS.md`, then `specone next` | compatible |
+Verified: Claude Code. Integration files verified: OpenAI Codex and
+GitHub Copilot. Compatible: Cursor, Antigravity CLI (`agy`), Gemini CLI,
+Windsurf, Cline, OpenCode, Zed and Aider. The full table (the `--tools`
+name, skills folder and how to start in each tool) is in
+[docs/install.md](docs/install.md#supported-ai-tools).
 
 Several at once: `specone init --tools codex,cursor`. With the plugin, leave
-`claude` out, or each skill shows twice. Per-tool details:
-[docs/install.md](docs/install.md).
+`claude` out, or each skill shows twice.
 
 ## How specone fits with other spec tools
 
@@ -241,7 +233,7 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-The latest stable release is v0.17.0, and releases follow semantic
+The latest stable release is v0.18.0, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead

@@ -472,7 +472,9 @@ def human_only_spans(text: str) -> list[str]:
     found = []
     for match in HUMAN_ONLY_SPAN.finditer(flat):
         span = match.group(1)
-        if span.startswith("! ") or ("--by" not in span and "--force" not in span):
+        # SPEC-PR-SYNC-AC03, APPROVE-PR-AC03: `approve --pr` takes no `--by`; it counts too.
+        runs = "--by" in span or "--force" in span or "--pr" in span
+        if span.startswith("! ") or not runs:
             continue
         before = flat[max(0, match.start() - 120) : match.start()]
         sentence = before.rsplit(". ", 1)[-1]
@@ -550,6 +552,87 @@ class SkillsAC05Test(unittest.TestCase):
         ):
             with self.subTest(path=str(path)):
                 self.assertIn("show the command again", self.text(path))
+
+
+AGENTS_TEMPLATES = (
+    REPO / "plugin" / "templates" / "AGENTS.md",
+    REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "AGENTS.md",
+)
+PR_SKILLS = (SKILLS / "spec" / "review-and-approval.md", SKILLS / "fix" / "SKILL.md")
+
+
+class ApprovePrAC03Test(unittest.TestCase):
+    """SPEC-PR-SYNC-AC03 as amended by APPROVE-PR-AC03: only a human runs `approve --pr`."""
+
+    def test_SPEC_PR_SYNC_AC03_hook_refuses_approve_pr(self) -> None:
+        # SPEC-PR-SYNC-AC03, APPROVE-PR-AC03: split forms, full CLI path, global flags,
+        # chains, subshells.
+        commands = [
+            "specone approve X --pr 1",
+            "specone approve X --pr 1 --json",
+            "/home/u/.claude/plugins/specone/0.15.1/cli/bin/specone approve X --pr 1",
+            ".specone/bin/specone approve X --pr 1",
+            "specone --root /p approve X --pr 1",
+            "specone --root . --json approve X --pr 1",
+            "python3 -m specone approve X --pr 1",
+            "cd x && specone approve X --pr 1",
+            "true; specone approve X --pr 1",
+            "(specone approve X --pr 1)",
+            "echo $(specone approve X --pr 1)",
+            "specone approve X --pr 1 # -h",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                refused, reason = denied(bash(command))
+                self.assertTrue(refused, command)
+                self.assertIn("`approve`", reason)
+                self.assertIn(f"! {command}", reason)
+                self.assertIn("owner", reason)
+
+    def test_SPEC_PR_SYNC_AC03_raw_line_refused(self) -> None:
+        # SPEC-PR-SYNC-AC03, APPROVE-PR-AC03: a line that cannot be split is still refused.
+        commands = [
+            'specone approve "X --pr 1',
+            "specone --root /p approve X --pr 'one",
+            "cd x && specone approve X --pr 1 'tail",
+            "specone \"approve\" X --pr $'a\\'b'",
+            "specone appr\"\"ove X --pr $'a\\'b'",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                refused, reason = denied(bash(command))
+                self.assertTrue(refused, command)
+                self.assertIn("`approve`", reason)
+
+    def test_SPEC_PR_SYNC_AC03_help_allowed(self) -> None:
+        # SPEC-PR-SYNC-AC03: help is allowed, as for the other human-only commands.
+        commands = [
+            "specone approve -h",
+            "specone approve X --pr 1 --help",
+            "/home/u/.claude/plugins/specone/0.15.1/cli/bin/specone approve -h",
+        ]
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertTrue(silent(bash(command)), command)
+
+    def test_SPEC_PR_SYNC_AC03_agents_templates_name_it_human_only(self) -> None:
+        # SPEC-PR-SYNC-AC03, APPROVE-PR-AC03: the AGENTS.md templates name `approve --pr`.
+        for path in AGENTS_TEMPLATES:
+            with self.subTest(path=str(path)):
+                self.assertIn("--pr <n>", path.read_text(encoding="utf-8"))
+
+    def test_SPEC_PR_SYNC_AC03_skills_forbid_it(self) -> None:
+        # SPEC-PR-SYNC-AC03: the spec and fix skills tell the agent never to run it.
+        for path in PR_SKILLS:
+            with self.subTest(path=str(path)):
+                text = " ".join(path.read_text(encoding="utf-8").split())
+                self.assertIn("Never run `specone approve", text)
+
+    def test_SPEC_PR_SYNC_AC03_span_check_catches_approve_pr(self) -> None:
+        # SPEC-PR-SYNC-AC03, APPROVE-PR-AC03: a skill text telling the agent to run it is caught.
+        text = "Then run `specone approve <ID> --pr 3`."
+        self.assertEqual(len(human_only_spans(text)), 1)
+        self.assertEqual(human_only_spans("Never run `specone approve <ID> --pr 3`."), [])
 
 
 if __name__ == "__main__":

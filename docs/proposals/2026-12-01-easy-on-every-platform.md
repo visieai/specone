@@ -1,6 +1,7 @@
 # Proposal: easy to use on every platform (Step 1.4)
 
-Status: partly decided by the owner (2026-12-01):
+Status: accepted in part (2026-12-01); each item below says whether it was
+accepted, deferred or rejected:
 - "want simple"; "for now submodule for others simple way". Sharing with
   others uses the git submodule on the slim `dist` branch (D0029) for now.
 - Item 2 (portable launcher) is needed for that and is approved with it.

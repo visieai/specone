@@ -517,8 +517,8 @@ def _check_same_as(
         The checked finding ID of each reported finding, or None.
 
     Raises:
-        SpeconeError: With exit code 2 and a message starting `bad_same_as:`
-            for the first wrong value.
+        SpeconeError: With exit code 1 (a data refusal, APPROVE-PR-AC04) and a
+            message starting `bad_same_as:` for the first wrong value.
     """
     by_id = {f["id"]: f for f in stored}
     used: set[str] = set()
@@ -532,7 +532,7 @@ def _check_same_as(
         if reason is not None:
             shown = json.dumps(value)
             raise SpeconeError(
-                f"bad_same_as: finding {index + 1} (same_as {shown}): {reason}", exit_code=2
+                f"bad_same_as: finding {index + 1} (same_as {shown}): {reason}", exit_code=1
             )
         used.add(cast(str, value))
         claimed[_key(item)] = cast(str, value)

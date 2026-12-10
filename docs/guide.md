@@ -95,9 +95,10 @@ security, customer data).
    as `spec/<id>` and open a pull request.
 2. **Spec review.** A teammate who is not the author reviews the ACs in
    the pull request, like any code review, and comments until they are
-   right. To approve, they run `specone approve <ID>` (or the
-   author runs it with `--note "approved by <name> in PR #<n>"`) and commit
-   the changed `state.json`. Then the spec PR is merged.
+   right. To approve, a reviewer with write access approves the spec's
+   pull request on GitHub and the owner runs `specone approve <ID> --pr <n>`
+   (the reviewer's GitHub login is recorded), or the reviewer runs
+   `specone approve <ID>` themselves. Commit the changed `state.json`. Then the spec PR is merged.
 3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec
    <ID>`. It builds on branch `feat/<id>` (`fix/<id>` for a fix), with the
    spec ID in lower case: plan, failing tests, code, review, verify,
@@ -159,13 +160,14 @@ new agent continues, so no agent works from a full, stale context.
 - **No invented facts.** Versions come from the project's own files
   (`.specone/knowledge/apps/<app>/stack.md`). Every knowledge line cites
   a real source, and `specone validate` reports one that does not exist.
-- **Same problem, same solution.** `.specone/knowledge/common/patterns.md`
-  (created by `specone init`; the knowledge step writes each finished
-  spec's new patterns to `patterns/<spec-id-lower>.md` in
-  `.specone/knowledge/apps/<app>/`, so parallel specs never edit the same
-  file) says "how we do X here", with one canonical `file:line`. The agent gets the patterns that
-  match its files, and review flags a duplicated helper or a second way of
-  doing a known thing.
+- **Same problem, same solution.** A pattern says "how we do X here", with
+  one canonical `file:line`. New patterns go to
+  `.specone/knowledge/apps/<app>/patterns/<spec-id-lower>.md`, written by the
+  done step of each finished spec, so parallel specs never edit the same
+  file. Existing `patterns.md` files (such as
+  `.specone/knowledge/common/patterns.md`, created by `specone init`) are
+  still read. The agent gets the patterns that match its files, and review
+  flags a duplicated helper or a second way of doing a known thing.
 - **The CLI decides, the prompt reasons.** State, traces, test results
   and the done guard live in the CLI and in each spec's `state.json`, so any AI
   tool gets the same answer.
@@ -205,7 +207,11 @@ text, into the change note (`- Ticket: PROJ-123`) and the PR text.
 
 
 **All settings.** `specone init` writes `.specone/config.toml` with these
-defaults. The CLI reads the first three groups; the skills read the rest.
+defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
+`max_files`, `[size]`, `specs_dir`, `[knowledge]` and `[agents]`
+`max_context_tokens`; the skills read the rest (`[quick]`
+`allow_new_dependencies`, `[reviewers] spec`, `[models]` and `[agents]`
+`max_tool_calls`).
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -222,9 +228,10 @@ defaults. The CLI reads the first three groups; the skills read the rest.
 
 New configs no longer get `autonomy`, the `[dependencies]` table or
 `[agents] max_failed_attempts`, since specone does not read them yet.
-`[reviewers] code` is still written but not read yet. If an existing config
-has any of these keys, `specone init` warns `unread_setting` once per key.
-The file is not changed and keeps working.
+`[reviewers] code` is still written (`"self"`) but not read yet. If an
+existing config has any of these keys, `specone init` warns
+`unread_setting` once per key, except for `[reviewers] code` when it still
+holds init's own `"self"`. The file is not changed and keeps working.
 
 ## In CI
 

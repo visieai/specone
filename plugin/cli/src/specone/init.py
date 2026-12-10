@@ -88,7 +88,12 @@ CONFIG_HEAD = """\
 specs_dir = "specs/features"
 """
 
-CONFIG_TAIL = """\
+# INIT-DEFAULT-QUIET-AC01: the `[reviewers] code` value init writes; CONFIG_TAIL
+# and `_unread_settings` both use it, so the two cannot drift.
+DEFAULT_CODE_REVIEWER = "self"
+
+CONFIG_TAIL = (
+    """\
 [quick]
 max_acs = 2
 max_apps = 1
@@ -97,7 +102,9 @@ allow_new_dependencies = false
 
 [reviewers]
 spec = "self"
-code = "self"  # Not read by specone yet; kept for a later version.
+code = """
+    + f'"{DEFAULT_CODE_REVIEWER}"'
+    + """  # Not read by specone yet; kept for a later version.
 
 [size]
 max_acs = 7
@@ -120,6 +127,7 @@ max_tool_calls = 60
 default = "inherit"
 light = "sonnet"
 """
+)
 
 Action = Literal["create", "skip", "update"]
 LauncherMode = Literal["relative", "plugin", "absolute", "module"]
@@ -468,12 +476,20 @@ def _unread_settings(config: Mapping[str, Any]) -> list[dict[str, Any]]:
         config: The existing config.
 
     Returns:
-        One `unread_setting` warning per such key present (INIT-UNREAD-SETTINGS-AC02).
+        One `unread_setting` warning per such key present (INIT-UNREAD-SETTINGS-AC02),
+        except `[reviewers] code` holding init's own value (INIT-DEFAULT-QUIET-AC01).
     """
     warnings: list[dict[str, Any]] = []
     for table_name, key, label in _UNREAD_SETTINGS:
         table = config.get(table_name) if table_name else config
         if not isinstance(table, Mapping) or key not in table:
+            continue
+        # INIT-DEFAULT-QUIET-AC01: init's own `[reviewers] code` is not warned
+        # about; any other value, case or type still is (AC02).
+        value = table[key]
+        if (table_name, key) == ("reviewers", "code") and (
+            isinstance(value, str) and value == DEFAULT_CODE_REVIEWER
+        ):
             continue
         message = (
             f"{label} in .specone/config.toml has no effect yet: specone does not "
