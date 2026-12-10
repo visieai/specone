@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "MAKE-RELEASE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "quick",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-10T23:14:17Z",
+    "hash": "f12dfbf5341a7009c6b37dbab38f4310a3dca42232863a03513ebba3b9d79987",
+    "ac_hashes": {
+      "MAKE-RELEASE-AC01": "b31ba8003760ef897fa623d9ffcfb14143635b6384aef794ffe773ecb82fb493",
+      "MAKE-RELEASE-AC02": "4cc7a6c93376f1aa964ee6bb885dde3846a112815272d376e12cb51a5fdbee68"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -32,6 +49,15 @@
       "at": "2026-12-10T18:05:17Z",
       "by": "specone",
       "note": "draft",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-10T23:14:17Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

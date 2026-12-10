@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "DOCS-MATCH-CLI",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "quick",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-10T23:14:18Z",
+    "hash": "a0bc0feb1175079378ccb1cd312485d06db23c11d363e117c7dd2725e1eefb0d",
+    "ac_hashes": {
+      "DOCS-MATCH-CLI-AC01": "457137f7170ce37cde6094f722b68d311569e9028f3e059669a4591f6ff8ed90",
+      "DOCS-MATCH-CLI-AC02": "8c0788adb3a32d6a4823b03436b35f6e1ea17369f2360b3d4de92713e25c7752"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -32,6 +49,15 @@
       "at": "2026-12-10T18:05:18Z",
       "by": "specone",
       "note": "draft",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-10T23:14:18Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
