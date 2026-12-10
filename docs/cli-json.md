@@ -54,7 +54,7 @@ spec that adds a command adds its schema file and its row here.
 | `specone.lane/1` | `specone lane <id> quick\|full [--by NAME] [--estimated-files N]` (`exceeded_size` lists exceeded `[size]` limits, never a refusal; for `quick`, N above `quick.max_files` is an `exceeded` entry `quick.max_files` with `max` and `actual`, exit 1, lane not set) / `specone lane <id> quick --check` (no lane or state change; `check: true`; `limits` lists `quick.max_acs`, `quick.max_apps` and `quick.max_files` with `max` and `actual`; files are counted from the diff against the spec's recorded `branch_base`, else the merge base with `main` (else `master`; with `origin/main` instead when the local branch is behind it, STALE-MAIN), plus uncommitted and untracked files on the spec's branch; with another branch checked out, the spec branch's committed changes only (HARDENING-AC04), without the files `specone init` writes (`.specone/**`, `AGENTS.md`, placed `specone-*` skills) and the spec's own folder; `actual` null outside git or with no merge base; `exceeded` lists the limits over their max and the exit code is 1 then) | [lane-1.schema.json](schemas/lane-1.schema.json) |
 | `specone.testrun/1` | `specone testrun <id> --phase red\|green\|verify [--cmd C] [--timeout S]` (the command is `--cmd`, else the spec's front matter `test`, else `[[apps]].test`; red/green and verify runs of the spec's `test` or the app's `test` count; `run.collection_error` is true for a failing run that stopped at collection or import (pytest exit 2-5, or output with `ERROR collecting`, `errors during collection`, `Failed to import test module`, `Cannot find module`, `ERR_MODULE_NOT_FOUND`, `Test suite failed to run`, or a test file that does not compile), and such a red run never matches); a run lists git-ignored files a test runner loads (`conftest.py`, `pytest.ini`, vitest/jest setup and config, `__init__.py` in a test folder) in `ignored_loaders` and warns, without refusing; ignored folders are looked into, up to 200, except virtual environments, `node_modules`, build output and caches (HARDENING-AC02) | [testrun-1.schema.json](schemas/testrun-1.schema.json) |
 | `specone.status/1` | `specone status` (`adopted` true for a generated spec, `generated: specone adopt`, with `waiting_for` `none`; approved specs have `waiting_for` `build`, matching `specone next`; the text shows `adopted (Spec Kit)` or `adopted (Superpowers)` in place of the state; the text has a `SPEC STATUS` column, the front-matter `status`, next to `STATE`, the workflow state) | [status-1.schema.json](schemas/status-1.schema.json) |
-| `specone.metrics/1` | `specone metrics add <id> ...` / `specone metrics record <id>` (also the file `<spec folder>/metrics.json`) | [metrics-1.schema.json](schemas/metrics-1.schema.json) |
+| `specone.metrics/1` | `specone metrics add <id> (--question TEXT \| --spec-finding TEXT \| --tokens N) [--step NAME]` (`--tokens`: a whole number of 0 or more; `--step`: the workflow step the entry belongs to) / `specone metrics record <id>` (also the file `<spec folder>/metrics.json`) | [metrics-1.schema.json](schemas/metrics-1.schema.json) |
 | `specone.context/1` | `specone context <id> [--task N] [--role review]` (`role`: `review` keeps in `knowledge` and `files` only the `stack.md` and `conventions.md` files and the matching module files, null without `--role`; `design.missing_acs`: the AC IDs the plan guard would name, from its own function; `design.files`: the Files to change rows as `{path, acs}`; each task's `covers` lists each AC ID once, in first-mention order; with `--task`, `task.files` holds the task line's backticked paths, the Files to change rows that share an AC, the test files that mention one of the task's ACs, the app's test helpers (`conftest.py` and the non-test files in its `tests`/`test`/`__tests__` folders) and, in `apps` mode, the module files whose `paths` overlap those files; `estimated_tokens` and `over_budget` count them; `patterns`: the matching entries `{title, file, line, text}` of `patterns.md` files and of the `.md` files directly in the `patterns/` folder of the app's knowledge folder (one per finished spec; those files themselves are never in `knowledge` or `files`); `handoff`: `.specone/state/<id>.handoff.md` when it exists (also in `files`), else null; `app.check`: the app's `check` command from `.specone/config.toml`, stripped, or null when it is missing, blank or not a string (null counts as not set)) | [context-1.schema.json](schemas/context-1.schema.json) |
 | `specone.branch/1` | `specone branch <id> [--dry-run]` (switches to the spec's build branch: `fix/<id-lower>` when its history since the last `done` has a `fix:` note, else `feat/<id-lower>`; an existing branch of that kind is reused, else an older `specone/<id-lower>` branch; `action` `stay`, `create`, `switch` or `reset`; `branch_base` is the commit the branch started from, or null; `spec_paths` and `user_paths` are the uncommitted paths, carried along) | [branch-1.schema.json](schemas/branch-1.schema.json) |
 | `specone.next/1` | `specone next [id]` (works without a config) | [next-1.schema.json](schemas/next-1.schema.json) |
@@ -108,8 +108,22 @@ specone's own tests check outputs against them with the standard library.
 ```
 
 `line` and `file` may be `null` when there is no single place (for example
-`unknown_spec`, `no_specs`). Issue codes are listed in
-`plugin/cli/ARCHITECTURE.md`.
+`unknown_spec`, `no_specs`). Issue codes:
+
+- Front matter and layout: `read_error` (the spec cannot be read),
+  `frontmatter_missing`, `frontmatter_syntax`, `field_missing` (a required
+  field is absent or empty), `id_format`, `folder_name` (the folder does not
+  match the id), `status_invalid`, `section_missing`.
+- Acceptance criteria: `ac_heading` (heading is not `<ID>-AC<nn>: <title>`),
+  `ac_prefix` (AC ID does not start with the spec's root ID), `ac_duplicate`
+  (an AC ID used twice), `open_question`.
+- With `--require-tests`: `untested_ac` (no test mentions the AC),
+  `unknown_ac` (a test names an AC no spec defines), `tests_glob_not_tests`
+  (a `tests` entry matches only Markdown or spec-folder files),
+  `test_file_skipped` (a test file over 1 MB or not readable UTF-8 was not
+  scanned).
+
+Further codes are listed in `plugin/cli/ARCHITECTURE.md`.
 
 `test_syntax_error` (warning): with `--require-tests`, a Python test file
 that mentions an AC ID and does not parse (`ast.parse` only; never
@@ -545,3 +559,25 @@ spec is from Superpowers) with `cli_command` `specone validate
 `{"spec_id": null, "action": "spec", "reason": "nothing to do", "command":
 "/specone:spec <idea>"}` (the reason is "no specs yet; write the first one"
 when there are none, and names apps whose `stack.md` is not confirmed). Within a group the first spec in folder order wins.
+
+## Warning codes
+
+Warnings never change the exit code. Each has `code`, `message` and a `file`
+or `files` entry when one file is to blame.
+
+- `specone init` (in `warnings`): `knowledge_mode_invalid` (the config's
+  `[knowledge] mode` is not `common` or `apps`; `common` is used),
+  `claude_settings_invalid` (`.claude/settings.json` is not a JSON object with
+  a permissions list; left as is), `test_command_not_found` (an app's test
+  program is not on `PATH`), `launcher_absolute` (the launcher points outside
+  the project), `speckit_found` (a `.specify/` folder exists; run
+  `specone adopt`), `tools_ignored` (git ignores a placed skill path),
+  `skills_duplicated` (a tool also reads `.claude/skills/`) and
+  `skills_conflict` (a placed skill folder differs from specone's, or a swap
+  left a staging folder).
+- `specone context` (in `warnings`): `app_unknown` (the spec's `app` is not in
+  `[[apps]]`), `file_over_budget` (a knowledge file is over
+  `file_token_budget`), `module_paths_invalid` (a module file has no valid
+  `paths` list), `knowledge_mode_invalid` (as for init).
+- Module scan (`init`, `context`): `no_modules` (an app has no modules by its
+  layout) and `modules_capped` (only the first modules by path are kept).

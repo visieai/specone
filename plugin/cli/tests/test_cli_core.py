@@ -404,6 +404,80 @@ class CliCoreAC03Test(unittest.TestCase):
                 self.assertEqual(match.group(1), match.group(2))
                 self.assertTrue((SCHEMAS_DIR / f"{name}-{match.group(2)}.schema.json").is_file())
 
+    def test_DOCS_MATCH_CLI_AC01_every_long_flag_listed_in_cli_json_doc(self) -> None:
+        from specone.cli import build_parser
+
+        doc = CLI_JSON_DOC.read_text(encoding="utf-8")
+        global_flags = {"--json", "--root", "--help", "--version"}
+        missing: list[str] = []
+
+        def walk(parser: argparse.ArgumentParser, label: str) -> None:
+            for action in parser._actions:
+                if isinstance(action, argparse._SubParsersAction):
+                    for name, sub in action.choices.items():
+                        walk(sub, f"{label} {name}".strip())
+                    continue
+                if not label:
+                    continue
+                for flag in action.option_strings:
+                    if not flag.startswith("--") or flag in global_flags:
+                        continue
+                    if not re.search(rf"(?<![\w-]){re.escape(flag)}(?![\w-])", doc):
+                        missing.append(f"{label} {flag}")
+
+        walk(build_parser(), "")
+        self.assertEqual(missing, [], "flags missing from docs/cli-json.md")
+
+    def test_DOCS_MATCH_CLI_AC02_every_refusal_code_listed_in_cli_json_doc(self) -> None:
+        import ast
+
+        src = Path(__file__).resolve().parents[1] / "src" / "specone"
+        code_arg = {"Refusal": 0, "_refuse": 0, "AdoptWarning": 0, "_error": 1, "Issue": 1}
+        shape = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+")
+
+        def const(node: ast.expr | None) -> str | None:
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                return node.value if shape.fullmatch(node.value) else None
+            return None
+
+        codes: dict[str, str] = {}
+        for path in sorted(src.glob("*.py")):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                found: list[str | None] = []
+                if isinstance(node, ast.Call):
+                    func = node.func
+                    name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+                    index = code_arg.get(name)
+                    if index is not None and len(node.args) > index:
+                        found.append(const(node.args[index]))
+                    found += [const(k.value) for k in node.keywords if k.arg == "code"]
+                    if name == "SpeconeError" and node.args:
+                        first = node.args[0]
+                        text = (
+                            first.values[0]
+                            if isinstance(first, ast.JoinedStr) and first.values
+                            else first
+                        )
+                        if isinstance(text, ast.Constant) and isinstance(text.value, str):
+                            head = re.match(r"([a-z0-9_]+): ", text.value)
+                            found.append(const(ast.Constant(head.group(1))) if head else None)
+                elif isinstance(node, ast.Dict):
+                    found += [
+                        const(v)
+                        for k, v in zip(node.keys, node.values, strict=True)
+                        if isinstance(k, ast.Constant) and k.value == "code"
+                    ]
+                codes.update({c: path.name for c in found if c})
+        self.assertGreater(len(codes), 40, "the code scan found too few codes")
+        doc = CLI_JSON_DOC.read_text(encoding="utf-8")
+        missing = [
+            f"{c} ({f})"
+            for c, f in sorted(codes.items())
+            if not re.search(rf"(?<![\w-]){c}(?![\w-])", doc)
+        ]
+        self.maxDiff = None
+        self.assertEqual(missing, [], "codes missing from docs/cli-json.md")
+
     def test_CLI_CORE_AC03_command_names_lists_registered_commands(self) -> None:
         from specone.cli import command_names
 
