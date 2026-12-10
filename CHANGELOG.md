@@ -60,6 +60,12 @@ own code.
   IDs and tells them to use it (FINDING-SAME-AS). Nothing was removed or
   renamed.
 
+### Known limits
+
+- The guard cannot see a `gh` alias the user already has that wraps
+  `pr review --approve`; calling such an alias is not blocked (APPROVE-PR
+  F9, open nit).
+
 ### Documentation
 
 - `docs/install.md` holds the one table of supported AI tools; the README
