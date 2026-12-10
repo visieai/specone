@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MAKE-RELEASE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -143,6 +143,15 @@
       "at": "2026-12-10T23:26:44Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-10T23:34:33Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
