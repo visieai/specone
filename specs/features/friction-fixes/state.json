@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FRICTION-FIXES",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "db97c79a901dcb72e49d6e77c6d6b33440c8e529",
+      "dirty": false,
+      "duration_s": 392.085,
+      "started_at": "2026-12-10T23:23:33Z",
+      "output_tail": " 9. **Move on.** Run `specone state set <ID> reviewing` (full lane) or `verifying` (quick lane) `--by specone --note \"green\" --json`. If the CLI refuses, show each `refusals[].message` and stop. ## Commits Every commit of this step uses Conventional Commits with the spec ID as the scope, and a plan task\\'s commit has the trailer line `Task: <n>`: - tests: `test(<ID>): failing tests for <AC IDs>`; - code: `feat(<ID>): <summary>` (`fix(<ID>): <summary>` in fix mode or for `specone-fix`; `refactor(<ID>): <summary>` for a change with no new behavior). Every commit also stages `<spec folder>/state.json` (the recorded runs and reviews; D.3), so a `git reset` or `git stash` never loses them. Before every commit, check `git branch --show-current` again. ## Quick lane No `design.md` (D0017) and no scope lock. Write the tests first, for every AC: `specone trace <ID> --json` must show each AC tested before the red run (step 6 rules, 3 attempts); then the code, then green (step 8 rules) and the move to `verifying`. In a tool with subagents, a fresh `specone:test-writer` writes the tests and, after the red run, a fresh `specone:implementer` writes the code; give each no task number (the quick lane has none). Without subagents, this session does both. Branch and commits as in step 2 and **Commits** (`Task: quick`). After each commit, run `specone lane <ID> quick --check --json`: it counts the changed files of the branch and changes nothing. Exit 1 (its `exceeded` rows, for example `quick.max_files`), or a change that needs a new dependency: stop and return `outgrown` with the `exceeded` rows (limit, max, actual); never count files yourself. The build moves the spec to the full lane. ## Fix mode (sent back by review or verify) - A fix that changes behavior: a test that fails without it, red run, fix, green run, as above. - A fix that changes no behavior (lint, types, a nit, removing unneeded code): commit the fix (a green run with uncommitted files does not count), then a green run, then leave with `specone state set <ID> <next> --by specone --no-behavior-change --note - --json` (stdin: `<review|verify> fix <name>, no behavior change`). It waives only the red/green check; a missing task review or an open major still stops the move. Never use `--force`. ## Without subagents or hooks Do each task yourself, in order, one at a time, following the agent files as instructions: `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md` (in other tools, `references/test-writer.md` and `references/implementer.md` in this skill\\'s folder). Finish all test tasks and a valid red run before you open any non-test file for editing. Run `specone handoff <ID> --note - --json` (stdin: <done, next>) after each task so a new session can resume. Everything else is the same. ## Finish When `specone-spec` runs this step, return to it only: `{\"step\": \"implement\", \"status\": \"ok\" | \"blocked\" | \"stopped\" | \"outgrown\" | \"replan\", \"summary\": \"<= 300 words\", \"next\": \"review\" | \"verify\"}` (plus `reason` with `replan`). When run alone, run `specone next --json`, end with exactly that one next step, and offer to run it.'\n\n======================================================================\nFAIL: test_FRICTION_FIXES_AC01_def_and_comment_listed_once (tests.test_trace.FrictionDedupeTest.test_FRICTION_FIXES_AC01_def_and_comment_listed_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-friction-fixes/plugin/cli/tests/test_trace.py\", line 460, in test_FRICTION_FIXES_AC01_def_and_comment_listed_once\n    self.assertNotIn((a1, 2), rows)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: ('ALPHA-AC01', 2) unexpectedly found in [('ALPHA-AC01', 1), ('ALPHA-AC01', 2), ('ALPHA-AC02', 3), ('ALPHA-AC01', 6)]\n\n----------------------------------------------------------------------\nRan 1888 tests in 391.342s\n\nFAILED (failures=5, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -50,6 +66,24 @@
       "at": "2026-12-10T23:14:18Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-10T23:20:55Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-10T23:23:28Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

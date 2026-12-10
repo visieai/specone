@@ -46,6 +46,7 @@ MAX_TEST_FILE_BYTES = 1_000_000
 _WORD_CHAIN_RE = re.compile(r"[A-Z][A-Z0-9]*(?:[-_][A-Z][A-Z0-9]*)*")
 _WORD_RE = re.compile(r"[A-Z][A-Z0-9]*")
 _AC_WORD_RE = re.compile(r"AC(\d{2,3})")
+_TEST_START = ("def ", "async def ", "it(", "test(", "it.", "test.")
 
 SkipReason = Literal["too_large", "not_utf8", "unreadable"]
 
@@ -597,9 +598,18 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
         files.append(rel)
         found = len(mentions)
         if "AC" in text:  # Every AC ID holds an uppercase `AC` word.
+            covered: tuple[int, set[str]] | None = None  # FRICTION-FIXES-AC01
             for number, line in enumerate(text.splitlines(), start=1):
-                if "AC" in line:
-                    mentions.extend(Mention(ac_id, rel, number) for ac_id in find_ac_refs(line))
+                stripped = line.strip()
+                indent = len(line) - len(line.lstrip())
+                if covered and stripped and indent <= covered[0]:
+                    covered = None
+                refs = find_ac_refs(line) if "AC" in line else []
+                if covered and stripped.startswith(("#", "//")):
+                    refs = [ref for ref in refs if ref not in covered[1]]
+                elif refs and stripped.startswith(_TEST_START):
+                    covered = (indent, set(refs))
+                mentions.extend(Mention(ac_id, rel, number) for ac_id in refs)
         if check_syntax and rel.endswith(".py") and len(mentions) > found:
             problem = syntax_problem(rel, text)
             if problem is not None:
