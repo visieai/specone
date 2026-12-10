@@ -23,7 +23,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7dbaa9da221677aef3027484ea740800ae97fb8e",
+      "dirty": false,
+      "duration_s": 399.276,
+      "started_at": "2026-12-10T12:34:57Z",
+      "output_tail": "....................................................................................................................................................................................................................................................................................................................................................................................................s.................................................................s.......................................................................................................................................................................................................................................................................ss..................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................FFF...............................................................................................................................................................................................................................................................................................................................................................................\n======================================================================\nFAIL: test_STALE_MAIN_AC01_main_behind_origin_main (tests.test_stale_main.BehindAC01Test.test_STALE_MAIN_AC01_main_behind_origin_main)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-stale-main/plugin/cli/tests/test_stale_main.py\", line 78, in test_STALE_MAIN_AC01_main_behind_origin_main\n    self.check_all(\"main\")\n    ~~~~~~~~~~~~~~^^^^^^^^\n  File \"/Users/mamun/specone-stale-main/plugin/cli/tests/test_stale_main.py\", line 71, in check_all\n    self.assertEqual(self.max_files(root), 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 2\n\n======================================================================\nFAIL: test_STALE_MAIN_AC01_master_behind_origin_master (tests.test_stale_main.BehindAC01Test.test_STALE_MAIN_AC01_master_behind_origin_master)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-stale-main/plugin/cli/tests/test_stale_main.py\", line 82, in test_STALE_MAIN_AC01_master_behind_origin_master\n    self.check_all(\"master\")\n    ~~~~~~~~~~~~~~^^^^^^^^^^\n  File \"/Users/mamun/specone-stale-main/plugin/cli/tests/test_stale_main.py\", line 71, in check_all\n    self.assertEqual(self.max_files(root), 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 5 != 2\n\n======================================================================\nFAIL: test_STALE_MAIN_AC01_task_count_ignores_setup_commits (tests.test_stale_main.BehindAC01Test.test_STALE_MAIN_AC01_task_count_ignores_setup_commits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-stale-main/plugin/cli/tests/test_stale_main.py\", line 88, in test_STALE_MAIN_AC01_task_count_ignores_setup_commits\n    self.assertEqual(self.tasks(root), {\"2\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'2'\n\n----------------------------------------------------------------------\nRan 1881 tests in 398.597s\n\nFAILED (failures=3, skipped=4)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

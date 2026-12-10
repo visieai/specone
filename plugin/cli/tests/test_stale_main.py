@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 from tests.git_support import git
-from tests.test_branch_base import OWN_FILES, SETUP_FILES, BranchBaseCase
+from tests.test_branch_base import OWN_FILES, SETUP_FILES, BranchBaseCase, task_message
 
 EVERY = sorted({**SETUP_FILES, **OWN_FILES})
 
@@ -41,7 +41,7 @@ class StaleMainCase(BranchBaseCase):
         git(Path(tmp.name), "init", "-q", "--bare", str(origin))
         git(root, "remote", "add", "origin", str(origin))
         git(root, "push", "-q", "origin", name)
-        new = self.commit(root, SETUP_FILES, "setup")
+        new = self.commit(root, SETUP_FILES, task_message("1"))
         git(root, "push", "-q", "origin", name)
         git(root, "checkout", "-q", "-b", "feat/demo")
         self.commit(root, OWN_FILES, "own")
@@ -84,7 +84,7 @@ class BehindAC01Test(StaleMainCase):
     def test_STALE_MAIN_AC01_task_count_ignores_setup_commits(self) -> None:
         # STALE-MAIN-AC01: committed tasks start at the remote merge base too
         root, _old, new = self.build()
-        git(root, "commit", "-q", "--amend", "-m", "own\n\nTask: 2\n")
+        git(root, "commit", "-q", "--amend", "-m", task_message("2"))
         self.assertEqual(self.tasks(root), {"2"})
         self.assertEqual(self.scope_of(root)[0], new)
 
