@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MAKE-RELEASE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -154,6 +154,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-10T23:34:46Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "61b61209d20341bc9a5b1daae4eb32f05c964c55",
+    "at": "2026-12-10T23:34:45Z"
+  }
 }

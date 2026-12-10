@@ -19,7 +19,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SEMVER = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+SEMVER = re.compile(r"(\d+)\.(\d+)\.(\d+)", re.ASCII)
 CURRENT = "plugin/cli/src/specone/__init__.py"
 # (file, line pattern with a `{old}` slot; group 1 is kept, the version is replaced)
 VERSION_PLACES = {
