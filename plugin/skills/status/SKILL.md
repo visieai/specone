@@ -68,6 +68,14 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 - Only read. This command changes no file.
 
+## Tell the human the next step
+
+When a step is the human's, show them the exact `cli_command` from `specone
+next` (in Claude Code, prefixed with `!`), never your own full CLI path. Write
+that path out in full only in the commands you run yourself.
+Always end every reply with one line `Next:` naming the next step: the
+human's command when the step is theirs, else what you do next.
+
 ## Without subagents or hooks
 
 This skill uses neither. It works the same in every tool.
