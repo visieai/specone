@@ -156,16 +156,28 @@ RAW_QUOTES = re.compile(r"[\\\"']")
 # `specone approve --pr` would record that review as the owner's approval.
 GH_REVIEW = "gh pr review --approve"
 GH_API = "gh api review event APPROVE"
-GH_VALUE_FLAGS = ("-R", "--repo", "-b", "--body", "-F", "--body-file", "--hostname")
+GH_VALUE_FLAGS = ("-R", "--repo", "-b", "--body", "-F", "--body-file")
 GH_VALUE_LETTERS = "bFR"  # `gh pr review` short flags that take a value
 # Raw text checks, each a linear search: the `gh` word, then a later word.
-RAW_GH = re.compile(r"(?<![\w.-])gh(?![\w.-])")
+# `gh`, `gh.exe` or `GH` (case-insensitive disks), not part of a longer name (review F8).
+RAW_GH = re.compile(r"(?<![\w.-])gh(?:\.exe)?(?![\w.-])", re.IGNORECASE)
 RAW_PR = re.compile(r"\bpr\b")
 RAW_REVIEW = re.compile(r"\breview\b")
 RAW_APPROVE_FLAG = re.compile(r"(?<!\S)-(?:-approve\b|[A-Za-z]*a)")
 RAW_API = re.compile(r"\bapi\b")
 # The review event in a field (`event=APPROVE`), JSON or GraphQL (`event: APPROVE`).
 EVENT_APPROVE = re.compile(r"\bevent\s*[:=]\s*approve\b", re.IGNORECASE)
+# A `gh api` write to a review: the reviews endpoint or a review mutation, with a
+# field, an input body, POST or a mutation (review F7: the event may come from a
+# variable, a file or an escape). A COMMENT or REQUEST_CHANGES event shown inline
+# lets it through.
+REVIEW_TARGET = re.compile(
+    r"pulls/[^/\s]+/reviews\b|\b(?:add|submit)PullRequestReview\b", re.IGNORECASE
+)
+API_WRITE = re.compile(
+    r"(?<!\S)-(?:[fF]|-field|-raw-field|-input)|\bPOST\b|\bmutation\b", re.IGNORECASE
+)
+EVENT_OTHER = re.compile(r"\bevent\s*[:=]\s*(?:comment|request_changes)\b", re.IGNORECASE)
 
 
 def _raw_human_only(part: str) -> str | None:
@@ -209,11 +221,16 @@ def _gh_api_approves(command: str) -> bool:
     gh = RAW_GH.search(text)
     if gh is None or RAW_API.search(text, gh.end()) is None:
         return False
-    return EVENT_APPROVE.search(text) is not None
+    if EVENT_APPROVE.search(text) is not None:
+        return True
+    writes_review = REVIEW_TARGET.search(text) is not None and API_WRITE.search(text) is not None
+    return writes_review and EVENT_OTHER.search(text) is None
 
 
 def _approve_flag(flag: str) -> bool:
     """Tells whether a `gh pr review` flag approves: `--approve`, `-a` or a group like `-ab`."""
+    if not flag.startswith("-"):
+        return False
     if flag == "--approve" or flag.startswith("--approve="):
         return True
     if flag.startswith("--"):
@@ -236,27 +253,44 @@ def _gh_alias_approves(expansion: str) -> bool:
         return _raw_gh_review("gh " + expansion)
 
 
-def _gh_review_approves(words: list[str]) -> bool:
+def _is_gh(word: str) -> bool:
+    """Tells whether a word names the `gh` program (a path, `gh.exe` or `GH` too)."""
+    name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    return name.removesuffix(".exe") == "gh"
+
+
+def _gh_review_approves(words: list[str], gh_in_part: bool = False) -> bool:
     """Tells whether a simple command approves a pull request with `gh` (APPROVE-PR-AC06).
 
     `gh pr review` with `--approve` or `-a` counts, and so does `gh alias set`
-    whose expansion does that.
+    whose expansion does that. With `gh_in_part`, the part names `gh` (for
+    example `$(command -v gh) pr review ...`), so the command words may also
+    start the simple command. One pass: the approve flags are found once,
+    from the right, and each start reads at most 8 words (CWE-407, review F6).
     """
-    for index, word in enumerate(words):
-        if word.replace("\\", "/").rsplit("/", 1)[-1] != "gh":
-            continue
+    approve_after = [False] * (len(words) + 1)
+    for index in range(len(words) - 1, -1, -1):
+        approve_after[index] = approve_after[index + 1] or _approve_flag(words[index])
+    starts = [index + 1 for index, word in enumerate(words) if _is_gh(word)]
+    if gh_in_part:
+        starts.append(0)
+    for start in starts:
         names: list[str] = []
-        flags: list[str] = []
+        after_review = len(words)
         skip = False
-        for rest in words[index + 1 :]:
+        for index in range(start, min(len(words), start + 8)):
+            word = words[index]
             if skip:
                 skip = False
-            elif rest.startswith("-"):
-                flags.append(rest)
-                skip = rest in GH_VALUE_FLAGS
+            elif word.startswith("-"):
+                skip = word in GH_VALUE_FLAGS
             else:
-                names.append(rest)
-        if names[:2] == ["pr", "review"] and any(_approve_flag(flag) for flag in flags):
+                names.append(word)
+                if len(names) == 2:
+                    after_review = index + 1
+                if len(names) == 4:
+                    break
+        if names[:2] == ["pr", "review"] and approve_after[after_review]:
             return True
         if names[:2] == ["alias", "set"] and len(names) >= 4 and _gh_alias_approves(names[3]):
             return True
@@ -417,8 +451,9 @@ def human_only(command: str) -> str | None:
     if _gh_api_approves(command):
         return GH_API
     if len(command) > MAX_COMMAND:
-        gh_review = RAW_GH.search(command) is not None and "review" in command
-        return "a command too long to check" if "specone" in command or gh_review else None
+        if "specone" in command or _raw_gh_review(command):
+            return "a command too long to check"
+        return None
     for part in _parts(command):
         segments = _segments(part)
         if segments is None:
@@ -426,8 +461,10 @@ def human_only(command: str) -> str | None:
             if raw:
                 return raw
             continue
+        gh_in_part = RAW_GH.search(part) is not None
         for words, _writes in segments:
-            found = _human_only_words(words) or (GH_REVIEW if _gh_review_approves(words) else None)
+            approves = gh_in_part and _gh_review_approves(words, gh_in_part)
+            found = _human_only_words(words) or (GH_REVIEW if approves else None)
             if found:
                 return found
     return None

@@ -36,7 +36,7 @@ flowchart TD
 | Module | Role | Spec |
 |---|---|---|
 | `cli.py` | Parser, command discovery, dispatch, output, exit codes | CLI-CORE |
-| `guard.py` | `specone guard`: the plugin's PreToolUse hook; refuses a tool call that names a secret file, runs a human-only command (`approve`, also with `--pr`, `findings waive`, `findings accept`, `--force`, or `gh pr review --approve` and `gh api` with the review event `APPROVE`) or writes a spec's `state.json` or `review.sarif` (`deny` decision), lets everything else through, always exit 0. `cli.main` runs it before any project loading | SECRET-GUARD, HUMAN-ONLY, APPROVE-PR |
+| `guard.py` | `specone guard`: the plugin's PreToolUse hook; refuses a tool call that names a secret file, runs a human-only command (`approve`, also with `--pr`, `findings waive`, `findings accept`, `--force`, or `gh pr review --approve`/`-a`, and a `gh api` review write without an inline `COMMENT` or `REQUEST_CHANGES` event; one linear pass) or writes a spec's `state.json` or `review.sarif` (`deny` decision), lets everything else through, always exit 0. `cli.main` runs it before any project loading | SECRET-GUARD, HUMAN-ONLY, APPROVE-PR |
 | `init.py` | `specone init`: config, knowledge files, module files (`apps` mode), AGENTS.md, launcher | CLI-INIT |
 | `upgrade.py` | `migrate`: renames the names from before 0.6 (`po_review`, `po_finding`) in spec `state.json` and `metrics.json` files; used by `init` (writes) and `next` (detects) | CLI-INIT |
 | `context.py` | `specone context` (module files by glob overlap in `apps` mode), `specone next`, `specone handoff` | CLI-CONTEXT |

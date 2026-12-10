@@ -545,7 +545,7 @@ register_check(_approval_check)
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone approve <id> [--by NAME] [--note TEXT]`.
+    """Registers `specone approve <id> [--by NAME | --pr N] [--note TEXT]`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -673,13 +673,27 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         raise UsageError(
             f'--by needs a name; for example: specone approve {args.id} --by "Your Name"'
         )
-    spec = find_spec(project, args.id)
+    spec, _state, refused = _prechecked(project, args.id)
+    if refused is not None:
+        return refused
+    return record(project, spec, by=by, note=args.note or "approved", identity=identity)
+
+
+def _prechecked(project: Project, ref: str) -> tuple[Spec, StateData, Result | None]:
+    """Finds the spec and runs the approve refusals (CLI-APPROVE-AC01, APPROVE-PR-AC02).
+
+    Args:
+        project: The project.
+        ref: The spec ID or folder name.
+
+    Returns:
+        The spec, its state and the refused result, or None when it may be approved.
+    """
+    spec = find_spec(project, ref)
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     refusals = _refusals(project, spec, state)
-    if refusals:
-        return _result(spec_id, refusals, state)
-    return record(project, spec, by=by, note=args.note or "approved", identity=identity)
+    return spec, state, _result(spec_id, refusals, state) if refusals else None
 
 
 def _run_pr(args: argparse.Namespace, project: Project) -> Result:
@@ -701,16 +715,13 @@ def _run_pr(args: argparse.Namespace, project: Project) -> Result:
 
     if args.by is not None:
         raise UsageError("--pr takes the approver from the pull request review; drop --by")
-    spec = find_spec(project, args.id)
-    spec_id = cast(str, spec.id)
-    state = load_state(project, spec_id)
-    refusals = _refusals(project, spec, state)
-    if refusals:
-        return _result(spec_id, refusals, state)
+    spec, state, refused = _prechecked(project, args.id)
+    if refused is not None:
+        return refused
     try:
         login, url = approval.pr_approver(project, spec, args.pr)
-    except approval.PrRefusedError as refused:
-        return _result(spec_id, [refused.refusal], state)
+    except approval.PrRefusedError as error:
+        return _result(cast(str, spec.id), [error.refusal], state)
     note = f"approved in GitHub review {url}"
     if args.note:
         note = f"{args.note} ({note})"
