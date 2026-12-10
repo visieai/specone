@@ -9,6 +9,67 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-10
+
+Spec approval on GitHub, safer skill updates and a faster start: an
+approving GitHub review of a spec pull request can become the spec's
+approval, init says how to restore a skill copy when an update and its undo
+both fail, a re-run of init no longer warns about its own default, reviews
+can re-report a known finding under its ID, and every command loads only its
+own code.
+
+### Changed
+
+- **`specone init` says where the old skill copy is when an update fails
+  twice.** If both the swap of an untouched skill copy and putting the old
+  copy back fail, init exits 1, keeps the hidden staging folder and names the
+  skill, the folder with the old copy, the exact restore move and the skills
+  already updated (text and `--json`). The next run leaves that skill alone
+  and reports it as a `skills_conflict` with the restore step
+  (SWAP-ROLLBACK-FAIL).
+- **A re-run of `specone init` no longer warns about its own default.**
+  `[reviewers] code = "self"`, the value init writes, gives no
+  `unread_setting` warning; any other value, and `autonomy`,
+  `[dependencies]` and `[agents] max_failed_attempts`, are still warned
+  about. The config file is never changed. This narrows
+  INIT-UNREAD-SETTINGS-AC02, with the owner's approval (INIT-DEFAULT-QUIET).
+- **Every `specone` command loads only its own code.** `validate`,
+  `status`, `context` and `next` start faster (`next` about 283 to 204 ms on
+  the 200-spec benchmark); help, error text, exit codes and all checks and
+  guards are unchanged (FAST-START).
+
+### Added
+
+- **`specone approve <ID> --pr <n>`** (human-only): records an approving
+  GitHub review of the spec's pull request as the approval, with `by` = the
+  reviewer's login and the review URL in the history. The pull request must
+  change the spec's folder, the reviewer must have write, maintain or admin
+  access, must not be the pull request's author and must have reviewed the
+  head commit, and the head's `spec.md` must have the same ACs as the local
+  one. Anything else is refused (exit 1, in `refusals`, for example
+  `pr_not_for_spec`) and records nothing. It needs `gh`. The output is the
+  usual `specone.approve/1`. The HUMAN-ONLY guard blocks it for AI agents,
+  and also blocks agents from approving a pull request with
+  `gh pr review --approve` or through the API (SPEC-PR-SYNC, APPROVE-PR).
+- Additive JSON change: `specone findings add` accepts an optional
+  `same_as` field (`"F8"`) on a finding, so a review can report a stored
+  finding again under another slug or line without a new ID; the finding is
+  updated (and reopened if it was fixed). A bad `same_as` exits 1 with an
+  error starting `bad_same_as:` and records nothing. `same_as` is input
+  only and never stored. The review step gives reviewers the open findings'
+  IDs and tells them to use it (FINDING-SAME-AS). Nothing was removed or
+  renamed.
+
+### Documentation
+
+- `docs/install.md` holds the one table of supported AI tools; the README
+  links to it. `docs/PROJECT_BRIEF.md` uses the three support labels, the
+  guide lists the settings the CLI reads, the knowledge README describes the
+  patterns statement, and the guide says init warns about
+  `[reviewers] code` only when it differs from init's default.
+- The `AGENTS.md` that `specone init` writes (rule 7): the human runs
+  `specone approve`; the agent never does and never approves a pull request.
+
 ## [0.17.0] - 2026-12-09
 
 Quieter setup and faster status: `specone init` no longer writes settings

@@ -39,6 +39,10 @@ product owner.
   settings, `status`/`validate`/`context` read each file once, the tool
   check covers all 10 tools in CI, coverage counts the guard hook, the
   merge queue).
+- v0.18.0: spec approval on GitHub (`specone approve <ID> --pr <n>`),
+  safer skill updates, a quieter init re-run, re-reported findings keep
+  their ID, a faster start. Then a feature freeze: the next work is fixes
+  and evidence from real use only, no new features.
 
 The details of each release are in [CHANGELOG.md](../CHANGELOG.md).
 
