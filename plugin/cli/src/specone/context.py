@@ -1465,6 +1465,9 @@ def with_launcher(data: Mapping[str, Any], launcher: str) -> dict[str, Any]:
     return out
 
 
+HUMAN_ONLY_ACTIONS = ("approve", "re-approve", "developer review")
+
+
 def next_text(data: Mapping[str, Any]) -> str:
     """Renders `specone next` as text: the CLI command first, as it runs everywhere.
 
@@ -1472,10 +1475,13 @@ def next_text(data: Mapping[str, Any]) -> str:
         data: The `specone.next/1` payload.
 
     Returns:
-        The reason line, then `cli:` and `run:` lines; a `/specone:<name>` command
+        The reason line, then `cli:` and `run:` lines (a human-only step prints
+        one `you run:` line instead, HUMAN-NEXT-STEP-AC01); a `/specone:<name>` command
         also names the portable skill `specone-<name>` for other tools.
     """
     text = f"{data['action']}: {data['reason']}"
+    if data["action"] in HUMAN_ONLY_ACTIONS and data["cli_command"]:
+        return f"{text}\n  you run: {data['cli_command']}"
     command = data["command"]
     if data["cli_command"] and data["cli_command"] != command:
         text += f"\n  cli: {data['cli_command']}"

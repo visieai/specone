@@ -1,10 +1,10 @@
 ---
 id: HUMAN-NEXT-STEP
 title: A human step is shown as one copy-ready command
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/context.py, plugin/skills/]
+code: [plugin/cli/src/specone/context.py, plugin/skills/, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, specs/features/stale-main/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [HUMAN-ONLY, CLI-APPROVE]
@@ -59,3 +59,4 @@ command, and the agent should end every reply with it.
 ## History
 
 - 2026-12-10: Created from pilot findings #2 to #4 (owner: "fix it").
+- 2026-12-10: Done (full lane); change note changes/2026-12-10-human-next-step.md.
