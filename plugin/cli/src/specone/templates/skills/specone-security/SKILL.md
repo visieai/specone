@@ -227,6 +227,14 @@ Separate observed facts from inference. Back non-obvious repository claims with 
   fresh reviewer for the folders in `next`, with the notes. Keep only
   findings and short summaries.
 
+## Tell the human the next step
+
+When a step is the human's, show them the exact `cli_command` from `specone
+next` (in Claude Code, prefixed with `!`), never your own full CLI path. Write
+that path out in full only in the commands you run yourself.
+Always end every reply with one line `Next:` naming the next step: the
+human's command when the step is theirs, else what you do next.
+
 ## Without subagents or hooks
 
 Do the code scan yourself, inline, one app folder at a time, with the same

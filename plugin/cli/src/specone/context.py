@@ -792,10 +792,18 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     if current == "draft":
         return _step(spec_id, "review spec", "the spec is a draft", spec_command, to_review)
     if current in IN_PROGRESS:
+        reason = f"continue from {current}"
+        if current == "verifying":  # FRICTION-FIXES-AC02
+            if not review_at_head(project, spec)[0]:
+                reason = "continue from verifying: run the review (none is current)"
+            else:
+                reason = (
+                    "continue from verifying: verify (tests, lint, typecheck and the spec check)"
+                )
         return _step(
             spec_id,
             "build",
-            f"continue from {current}",
+            reason,
             build,
             f"specone context {spec_id}",
             step,
@@ -1465,6 +1473,9 @@ def with_launcher(data: Mapping[str, Any], launcher: str) -> dict[str, Any]:
     return out
 
 
+HUMAN_ONLY_ACTIONS = ("approve", "re-approve", "developer review")
+
+
 def next_text(data: Mapping[str, Any]) -> str:
     """Renders `specone next` as text: the CLI command first, as it runs everywhere.
 
@@ -1472,10 +1483,13 @@ def next_text(data: Mapping[str, Any]) -> str:
         data: The `specone.next/1` payload.
 
     Returns:
-        The reason line, then `cli:` and `run:` lines; a `/specone:<name>` command
+        The reason line, then `cli:` and `run:` lines (a human-only step prints
+        one `you run:` line instead, HUMAN-NEXT-STEP-AC01); a `/specone:<name>` command
         also names the portable skill `specone-<name>` for other tools.
     """
     text = f"{data['action']}: {data['reason']}"
+    if data["action"] in HUMAN_ONLY_ACTIONS and data["cli_command"]:
+        return f"{text}\n  you run: {data['cli_command']}"
     command = data["command"]
     if data["cli_command"] and data["cli_command"] != command:
         text += f"\n  cli: {data['cli_command']}"

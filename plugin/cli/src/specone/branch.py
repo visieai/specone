@@ -74,13 +74,25 @@ def branch_start(project: Project, spec_id: str, tip: str = "HEAD") -> tuple[str
         (also an ancestor of, or equal to, the first matched red run's commit
         once there is one),
         else the merge base with main, then master, as
-        `(commit, "merge_base:<name>")`; None when there is neither.
+        `(commit, "merge_base:<name>")`; with `origin/<name>` as
+        `(commit, "merge_base:origin/<name>")` when the local branch is
+        strictly behind it (STALE-MAIN-AC01); None when there is neither.
     """
     merge_base: tuple[str, str] | None = None
     for name in ("main", "master"):
         commit = git_text(project.root, "merge-base", tip, f"refs/heads/{name}")
         if commit is not None:
             merge_base = commit, f"merge_base:{name}"
+            remote = f"refs/remotes/origin/{name}"
+            # STALE-MAIN-AC01: a local branch strictly behind origin's is stale.
+            if git(
+                project.root, "merge-base", "--is-ancestor", f"refs/heads/{name}", remote
+            ) is not None and git_text(project.root, "rev-parse", f"refs/heads/{name}") != git_text(
+                project.root, "rev-parse", remote
+            ):
+                behind = git_text(project.root, "merge-base", tip, remote)
+                if behind is not None:
+                    merge_base = behind, f"merge_base:origin/{name}"
             break
     try:
         state: StateData = load_state(project, spec_id)
