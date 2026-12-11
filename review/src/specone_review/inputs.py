@@ -133,8 +133,8 @@ def _budget(name: str, value: str) -> Decimal:
 
 def _relative_path(name: str, value: str) -> str:
     path = PurePosixPath(value)
-    if path.is_absolute() or ".." in path.parts:
-        raise _invalid(name, value, "a path inside the repository, without `..`")
+    if path.is_absolute() or "\\" in value or ".." in path.parts:
+        raise _invalid(name, value, "a repository-relative path using `/`, without `..`")
     return value
 
 
