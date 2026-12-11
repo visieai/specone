@@ -309,6 +309,19 @@ class ImplementCase(ProjectCase):
 class TextAC01Test(unittest.TestCase):
     """SKILL-IMPLEMENT-AC01: feature branch, safe start, never push."""
 
+    def test_FRICTION_FIXES_AC03_import_rule_in_every_copy(self) -> None:
+        for path in (SKILL, PORTABLE / "SKILL.md"):
+            with self.subTest(path=path.name):
+                flat = " ".join(read(path).split())
+                for words in (
+                    "import inside the test",
+                    "a stub module that fails",
+                    "collection error, not a valid red run",
+                    "Vite/Vitest",
+                    "use a stub module there",
+                ):
+                    self.assertIn(words, flat)
+
     def test_SKILL_IMPLEMENT_AC01_skill_is_final_internal_step(self) -> None:
         # SKILL-IMPLEMENT-AC01: no draft note; internal step front matter; shared
         # blocks and the finish-step block; the portable rule; the generated copy

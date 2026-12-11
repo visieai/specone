@@ -440,6 +440,28 @@ class DiscoveryAC01Test(TraceCase):
         )
 
 
+class FrictionDedupeTest(TraceCase):
+    """FRICTION-FIXES-AC01: a def line and a comment inside it count once."""
+
+    def test_FRICTION_FIXES_AC01_def_and_comment_listed_once(self) -> None:
+        a1, a2 = ac_id("ALPHA", 1), ac_id("ALPHA", 2)
+        text = (
+            f"def test_{under('ALPHA', 1)}_x():\n"
+            f"    # {a1}: the same test\n"
+            f"    # also {a2}\n"
+            "    assert True\n"
+            "\n"
+            f"# {a1} outside any test\n"
+        )
+        root = self.project({"tests/test_a.py": text})
+        scan = self.scan(root)
+        rows = [(m.ac_id, m.line) for m in scan.mentions]
+        self.assertEqual(rows.count((a1, 1)), 1)
+        self.assertNotIn((a1, 2), rows)
+        self.assertIn((a2, 3), rows)
+        self.assertIn((a1, 6), rows)
+
+
 class MentionsAC02Test(TraceCase):
     def test_CLI_TRACE_AC02_hyphen_and_underscore_forms(self) -> None:
         from specone.trace import find_ac_refs
