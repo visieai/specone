@@ -81,7 +81,7 @@ class MakeReleaseTest(unittest.TestCase):
 
     def snapshot(self, root: Path) -> dict[str, str]:
         return {
-            str(p.relative_to(root)): p.read_text(encoding="utf-8")
+            p.relative_to(root).as_posix(): p.read_text(encoding="utf-8")
             for p in sorted(root.rglob("*"))
             if p.is_file() and ".git" not in p.relative_to(root).parts
         }
