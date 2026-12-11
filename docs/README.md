@@ -26,6 +26,7 @@
 - [Project brief](PROJECT_BRIEF.md): what specone is and how it works
 - [Roadmap](ROADMAP.md): the phases
 - [Progress](PROGRESS.md): where we are now and what is next
+  ([full history](archive/PROGRESS-history-2026-12.md) up to 2026-12-11)
 - [Decisions](decisions/): accepted decisions; newer ones override older
   text. The review Action's own early decisions are in
   [decisions/review](decisions/review/).

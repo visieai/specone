@@ -10,6 +10,6 @@
 ## How a check helper refuses without a command of its own
 
 - Use: `plugin/cli/src/specone/approval.py:32` (the canonical example): `PrRefusedError` carries a `state.Refusal`. The command (`_run_pr`, `plugin/cli/src/specone/approve.py:699`) catches it and returns `_result(spec_id, [refusal], state)`, so a data refusal exits 1 with its code in `refusals`, never as a `specone.error/1` exit 2.
-- Paths: `plugin/cli/src/specone/**/*.py`
+- Paths: `plugin/cli/src/specone/approval.py`, `plugin/cli/src/specone/approve.py`
 
 <!-- source: plugin/cli/src/specone/approval.py:32, updated: 2026-12-10 -->
