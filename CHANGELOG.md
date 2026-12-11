@@ -9,6 +9,37 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-11
+
+### Changed
+
+- **A human step is one copy-ready command.** For approve, re-approve and
+  developer review, `specone next` prints one `you run:` line and no agent
+  `run:` line; the skills show you the exact command specone gives (with `!` in
+  Claude Code) and end every reply with one `Next:` line (HUMAN-NEXT-STEP).
+- **A stale local `main` no longer miscounts a branch.** When the local `main`
+  (or `master`) is behind `origin/main`, a spec's branch is measured from
+  `origin/main` (STALE-MAIN).
+- **`specone next` says what verifying means:** run the review when none is
+  current, else verify (FRICTION-FIXES).
+
+### Fixed
+
+- **`specone trace` counts a test once** when its `def` line and a comment in it
+  name the same AC (FRICTION-FIXES).
+- **The implement skill explains a valid red run** when the code does not exist
+  yet: import inside the test or add a failing stub; in Vite/Vitest projects use
+  a stub module (FRICTION-FIXES).
+
+### Added
+
+- **`make release VERSION=X.Y.Z`** prepares a release commit: the six version
+  places, the skill release list, the CHANGELOG section and the release tags in
+  the docs; it changes nothing on bad input and never commits, pushes or tags
+  (MAKE-RELEASE).
+- **CI checks the docs against the CLI:** every long flag and every error and
+  warning code must appear in `docs/cli-json.md` (DOCS-MATCH-CLI).
+
 ## [0.18.0] - 2026-12-10
 
 Spec approval on GitHub, safer skill updates and a faster start: an

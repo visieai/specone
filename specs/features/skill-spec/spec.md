@@ -3,7 +3,7 @@ id: SKILL-SPEC
 title: /specone:spec: turn an idea into a draft spec
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/spec/]
 tests: [evals/spec/]
 depends_on: [PLUGIN-BASE, CLI-VALIDATE, CLI-WORKFLOW, CLI-METRICS]
@@ -101,3 +101,4 @@ approval is in SKILL-BUILD (owner plan 2026-12-02, section B).
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections B and C1)): AC05 picks the lane without a question and the next step comes only when the run stops before approval; a rough idea goes straight to brainstorm (Constraints); Purpose names the build that follows.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 0: AC04 the draft has one AC per behaviour.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-11: Front matter `app: plugin` (not an app in `.specone/config.toml`, warning `app_unknown`) changed to `app: cli`, which owns the skill text and its tests (front matter only, no AC change). The other `app: plugin` specs are unchanged.

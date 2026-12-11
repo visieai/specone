@@ -1061,6 +1061,7 @@ class StartStepTest(ContextCase):
             files[spec_rel(SPEC, "design.md")] = design_md(SPEC, [AC1, AC2], done=done)
         review = fields.pop("review", False)
         root = make_project(self.tmp(), files)
+        self.last_root = root
         write_state(root, SPEC, state=state, lane=lane, **fields)
         if review:
             source = self.tmp() / "none.json"
@@ -1101,6 +1102,19 @@ class StartStepTest(ContextCase):
         for state, lane, fields, step in cases:
             with self.subTest(state=state, lane=lane, fields=sorted(fields)):
                 self.assertEqual(self.step_for(state, lane, **fields), step)
+
+    def test_FRICTION_FIXES_AC02_verifying_reason_names_step(self) -> None:
+        history = [{"from": "reviewing", "to": "verifying", "by": "t", "at": "x", "note": None}]
+        cases = (
+            ({"history": history}, "run the review"),
+            ({"history": history, "review": True}, "verify (tests, lint, typecheck"),
+        )
+        for fields, words in cases:
+            with self.subTest(words=words):
+                self.step_for("verifying", "full", **fields)
+                root = self.last_root
+                payload = self.cli(root, "next", SPEC)[1]
+                self.assertIn(words, payload["reason"])
 
     def test_CLI_CONTEXT_AC06_project_next_has_step(self) -> None:
         root = make_project(self.tmp(), {})

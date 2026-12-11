@@ -162,6 +162,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `specone testrun <ID> --phase red --json`. Never add `--cmd` to it when
    the app has a `test` command: a red run of another command does not
    count (CLI-WORKFLOW-AC05).
+   - Tests for code that does not exist yet: import inside the test, or
+     add a stub module that fails. A file-level import error is a collection
+     error, not a valid red run. In Vite/Vitest projects a missing module
+     fails at collection even inside a test, so use a stub module there.
    - `run.collection_error` true: the tests failed at collection or import,
      so the CLI does not count the run (`matched` is false). Also read
      `run.output_tail`: a `SyntaxError` or failures only in other tests do
