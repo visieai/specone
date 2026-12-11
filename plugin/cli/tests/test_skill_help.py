@@ -383,6 +383,9 @@ class CliContractAC01Test(TempMixin):
         proj = self.fixture("python-flask")
         code, _, err = specone(proj, "init", "--json")
         self.assertEqual(code, 0, err)
+        # NEXT-ONE-STEP-AC01: an unconfirmed stack comes first, so confirm it here.
+        code, _, err = specone(proj, "stack", "detect", "--write", "--confirmed")
+        self.assertEqual(code, 0, err)
         line = first_line(self.next_json(proj))
         self.assertTrue(line.startswith("Next: no specs yet; write the first one"), line)
         self.assertTrue(line.endswith("Run: /specone:spec <idea>"), line)

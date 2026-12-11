@@ -926,13 +926,17 @@ def next_for_project(project: Project) -> dict[str, Any]:
                 command,
                 "specone validate --require-tests",
             )
-    reason = "no specs yet; write the first one" if not steps else "nothing to do"
     unconfirmed = _unconfirmed_stacks(project)
-    if unconfirmed:
-        reason += (
-            f" (stack.md of {', '.join(unconfirmed)} is not confirmed yet: review it, then run "
-            "specone stack detect --write --confirmed)"
+    if unconfirmed:  # NEXT-ONE-STEP-AC01: one step, before any feature
+        app = f" --app {unconfirmed[0]}" if len(unconfirmed) == 1 else ""
+        return _step(
+            None,
+            "init",
+            f"review stack.md of {', '.join(unconfirmed)}, then confirm it",
+            skill_ref(project, "init"),
+            f"specone stack detect{app} --write --confirmed",
         )
+    reason = "no specs yet; write the first one" if not steps else "nothing to do"
     return _step(
         None,
         "spec",
