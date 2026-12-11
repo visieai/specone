@@ -1,0 +1,59 @@
+---
+id: APPROVE-NO-ID
+title: specone approve without an ID approves the one spec waiting
+status: draft
+owner: akmamun
+app: cli
+code: [plugin/cli/src/specone/approve.py]
+test: make -C ../.. test
+tests: [plugin/cli/tests/]
+depends_on: [CLI-APPROVE, APPROVE-BY-DEFAULT, APPROVE-PR, HUMAN-ONLY]
+last_reviewed: 2026-12-11
+---
+
+# specone approve without an ID approves the one spec waiting
+
+## Purpose
+
+Approving is the one step only a person may run. Today it needs the spec ID
+(`specone approve INIT-SUGGEST`), and the owner asked for it to be simpler: most
+of the time exactly one spec is waiting for approval, so the ID adds typing but
+no information. This change lets `specone approve` with no ID approve that one
+spec, and say which spec it approved.
+
+## Acceptance criteria
+
+### APPROVE-NO-ID-AC01: One spec waiting is approved without its ID
+
+- **Given** exactly one spec in `spec_review`
+- **When** the owner runs `specone approve` with no ID
+- **Then** that spec is approved exactly as `specone approve <ID>` would
+  approve it (same checks, refusals and `specone.approve/1` output), and the
+  output names the spec's ID and title
+
+### APPROVE-NO-ID-AC02: Zero or several waiting is refused, with the choices
+
+- **Given** no spec in `spec_review`, or two or more
+- **When** the owner runs `specone approve` with no ID
+- **Then** it approves nothing and exits 2; with several it lists each waiting
+  spec's ID and title and the command to approve one by ID; with none it says
+  no spec is waiting for approval
+
+### APPROVE-NO-ID-AC03: The human-only rules are unchanged
+
+- **Given** an AI agent in Claude Code
+- **When** it runs `specone approve` with or without an ID (also with `--pr`)
+- **Then** the HUMAN-ONLY guard blocks it as before; `--pr` without an ID uses
+  the same one-waiting-spec rule
+
+## Constraints and non-goals
+
+- `specone approve <ID>` works exactly as before; the ID only becomes optional
+  (an additive change to the command).
+- `specone next` and the skills show `specone approve` without the ID when that
+  spec is the only one waiting; docs/cli-json.md, the README and the guide say so.
+- No new dependency.
+
+## History
+
+- 2026-12-11: Created (owner: "yes add approve without ID").
