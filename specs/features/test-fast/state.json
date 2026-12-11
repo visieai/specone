@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-FAST",
-  "state": "approved",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,15 @@
       "at": "2026-12-11T05:37:32Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-11T05:38:24Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
