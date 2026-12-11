@@ -766,7 +766,8 @@ class NextForProjectTest(ContextCase):
         root = make_project(self.tmp(), stack)
         code, payload = self.cli(root, "next")
         self.assertEqual(code, 0, payload)
-        self.assertIn("stack.md of web is not confirmed", payload["reason"])
+        self.assertIn("web", payload["reason"])
+        self.assertIn("review", payload["reason"])
 
     def test_CLI_CONTEXT_AC03_text_puts_cli_command_first(self) -> None:
         # CLI-CONTEXT-AC03: in text mode the CLI command comes first (it runs in
@@ -972,16 +973,17 @@ class AcceptedNextTest(ContextCase):
         stack = {**launcher, ".specone/knowledge/apps/web/stack.md": "status: unconfirmed\n"}
         root = make_project(self.tmp(), stack)
         code, payload = self.cli(root, "next")
-        self.assertIn(
-            "run .specone/bin/specone stack detect --write --confirmed", payload["reason"]
+        self.assertEqual(
+            payload["cli_command"],
+            ".specone/bin/specone stack detect --app web --write --confirmed",
         )
-        self.assertTrue(payload["cli_command"].startswith(".specone/bin/specone new"), payload)
         root = make_project(
             self.tmp(), {".specone/knowledge/apps/web/stack.md": "status: unconfirmed\n"}
         )
         code, payload = self.cli(root, "next")
-        self.assertIn("then run specone stack detect", payload["reason"])
-        self.assertTrue(payload["cli_command"].startswith("specone new"), payload)
+        self.assertEqual(
+            payload["cli_command"], "specone stack detect --app web --write --confirmed"
+        )
 
 
 # --- CLI-CONTEXT-AC05 to AC07 (Phase 1 checkpoint, owner-accepted) ------------------

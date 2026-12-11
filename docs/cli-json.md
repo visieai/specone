@@ -558,7 +558,12 @@ spec is from Superpowers) with `cli_command` `specone validate
 --require-tests`; otherwise
 `{"spec_id": null, "action": "spec", "reason": "nothing to do", "command":
 "/specone:spec <idea>"}` (the reason is "no specs yet; write the first one"
-when there are none, and names apps whose `stack.md` is not confirmed). Within a group the first spec in folder order wins.
+when there are none). When no spec is in progress and an app's `stack.md` is not
+confirmed, the step is that one step instead (NEXT-ONE-STEP): `{"spec_id": null,
+"action": "init", "reason": "review stack.md of <apps>, then confirm it",
+"command": <the init skill>, "cli_command": "specone stack detect [--app <app>]
+--write --confirmed"}` (`--app` when one app is unconfirmed); once confirmed, the
+step is `spec`. Within a group the first spec in folder order wins.
 
 ## Warning codes
 

@@ -1,10 +1,10 @@
 ---
 id: NEXT-ONE-STEP
 title: The next step is always one clear step
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/context.py, plugin/skills/]
+code: [plugin/cli/src/specone/context.py, plugin/skills/, docs/cli-json.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [HUMAN-NEXT-STEP]
@@ -58,3 +58,4 @@ spec skill; and one reply cut a command mid-line (`!.specone/bin/specone new
 ## History
 
 - 2026-12-11: Created from the v0.19.0 pilot tests and optimization audits (owner: "go").
+- 2026-12-11: Done (full lane); change note changes/2026-12-11-next-one-step.md.

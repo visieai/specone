@@ -63,7 +63,7 @@ class HumanNextStepTest(unittest.TestCase):
     def test_HUMAN_NEXT_STEP_AC03_skills_end_with_next_line(self) -> None:
         for name, text in skill_texts().items():
             flat = " ".join(text.split())
-            self.assertTrue(re.search(r"end every reply with one line `Next:`", flat), name)
+            self.assertTrue(re.search(r"end every reply with exactly one `Next:` line", flat), name)
 
 
 if __name__ == "__main__":
