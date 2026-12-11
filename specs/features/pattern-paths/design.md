@@ -38,5 +38,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests (covers: PATTERN-PATHS-AC01, PATTERN-PATHS-AC02)
-- [ ] 1.2 Add the check, the docs line and the skill and agent text (covers: PATTERN-PATHS-AC01, PATTERN-PATHS-AC02; reuse: register_check (plugin/cli/src/specone/knowledge.py:250))
+- [x] 1.1 Write failing tests (covers: PATTERN-PATHS-AC01, PATTERN-PATHS-AC02)
+- [x] 1.2 Add the check, the docs line and the skill and agent text (covers: PATTERN-PATHS-AC01, PATTERN-PATHS-AC02; reuse: register_check (plugin/cli/src/specone/knowledge.py:250))
