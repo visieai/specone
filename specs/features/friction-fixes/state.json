@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FRICTION-FIXES",
-  "state": "implementing",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -38,6 +38,51 @@
       "started_at": "2026-12-10T23:23:33Z",
       "output_tail": " 9. **Move on.** Run `specone state set <ID> reviewing` (full lane) or `verifying` (quick lane) `--by specone --note \"green\" --json`. If the CLI refuses, show each `refusals[].message` and stop. ## Commits Every commit of this step uses Conventional Commits with the spec ID as the scope, and a plan task\\'s commit has the trailer line `Task: <n>`: - tests: `test(<ID>): failing tests for <AC IDs>`; - code: `feat(<ID>): <summary>` (`fix(<ID>): <summary>` in fix mode or for `specone-fix`; `refactor(<ID>): <summary>` for a change with no new behavior). Every commit also stages `<spec folder>/state.json` (the recorded runs and reviews; D.3), so a `git reset` or `git stash` never loses them. Before every commit, check `git branch --show-current` again. ## Quick lane No `design.md` (D0017) and no scope lock. Write the tests first, for every AC: `specone trace <ID> --json` must show each AC tested before the red run (step 6 rules, 3 attempts); then the code, then green (step 8 rules) and the move to `verifying`. In a tool with subagents, a fresh `specone:test-writer` writes the tests and, after the red run, a fresh `specone:implementer` writes the code; give each no task number (the quick lane has none). Without subagents, this session does both. Branch and commits as in step 2 and **Commits** (`Task: quick`). After each commit, run `specone lane <ID> quick --check --json`: it counts the changed files of the branch and changes nothing. Exit 1 (its `exceeded` rows, for example `quick.max_files`), or a change that needs a new dependency: stop and return `outgrown` with the `exceeded` rows (limit, max, actual); never count files yourself. The build moves the spec to the full lane. ## Fix mode (sent back by review or verify) - A fix that changes behavior: a test that fails without it, red run, fix, green run, as above. - A fix that changes no behavior (lint, types, a nit, removing unneeded code): commit the fix (a green run with uncommitted files does not count), then a green run, then leave with `specone state set <ID> <next> --by specone --no-behavior-change --note - --json` (stdin: `<review|verify> fix <name>, no behavior change`). It waives only the red/green check; a missing task review or an open major still stops the move. Never use `--force`. ## Without subagents or hooks Do each task yourself, in order, one at a time, following the agent files as instructions: `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md` (in other tools, `references/test-writer.md` and `references/implementer.md` in this skill\\'s folder). Finish all test tasks and a valid red run before you open any non-test file for editing. Run `specone handoff <ID> --note - --json` (stdin: <done, next>) after each task so a new session can resume. Everything else is the same. ## Finish When `specone-spec` runs this step, return to it only: `{\"step\": \"implement\", \"status\": \"ok\" | \"blocked\" | \"stopped\" | \"outgrown\" | \"replan\", \"summary\": \"<= 300 words\", \"next\": \"review\" | \"verify\"}` (plus `reason` with `replan`). When run alone, run `specone next --json`, end with exactly that one next step, and offer to run it.'\n\n======================================================================\nFAIL: test_FRICTION_FIXES_AC01_def_and_comment_listed_once (tests.test_trace.FrictionDedupeTest.test_FRICTION_FIXES_AC01_def_and_comment_listed_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-friction-fixes/plugin/cli/tests/test_trace.py\", line 460, in test_FRICTION_FIXES_AC01_def_and_comment_listed_once\n    self.assertNotIn((a1, 2), rows)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: ('ALPHA-AC01', 2) unexpectedly found in [('ALPHA-AC01', 1), ('ALPHA-AC01', 2), ('ALPHA-AC02', 3), ('ALPHA-AC01', 6)]\n\n----------------------------------------------------------------------\nRan 1888 tests in 391.342s\n\nFAILED (failures=5, skipped=4)\nmake: *** [test] Error 1\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1cd7497f58403be255de975a28d64622e6c54fd7",
+      "dirty": false,
+      "duration_s": 459.172,
+      "started_at": "2026-12-10T23:30:16Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s.................................................................s...........................................................................................................................................................................................................................................................................ss......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1888 tests in 381.421s\n\nOK (skipped=4)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 76.979s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1cd7497f58403be255de975a28d64622e6c54fd7",
+      "dirty": false,
+      "duration_s": 477.155,
+      "started_at": "2026-12-10T23:48:50Z",
+      "output_tail": "................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 69.034s\n\nOK\ncd review && /Users/mamun/specone-friction-fixes/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  290     15     36      0    95%   534, 547-549, 564-570, 605-606, 620-621\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     141      5     20      4    94%   199->203, 216, 227, 289-290, 292\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4882    194   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1cd7497f58403be255de975a28d64622e6c54fd7",
+      "dirty": false,
+      "duration_s": 460.483,
+      "started_at": "2026-12-11T00:14:26Z",
+      "output_tail": "cd plugin/cli && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q\n..........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s.................................................................s...........................................................................................................................................................................................................................................................................ss......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 1888 tests in 383.837s\n\nOK (skipped=4)\ncd review && PYTHONPATH=src python3 -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q\n.....................................................................................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 981 tests in 75.976s\n\nOK\n",
+      "move_index": 7,
       "collection_error": false
     }
   ],
@@ -86,6 +131,45 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-10T23:38:06Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-10T23:38:13Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-11T00:22:19Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "1cd7497f58403be255de975a28d64622e6c54fd7",
+    "at": "2026-12-10T23:38:12Z"
+  },
+  "knowledge": {
+    "at": "2026-12-11T00:14:18Z",
+    "by": "specone",
+    "summary": "patterns/friction-fixes.md: trace scan drops duplicate AC mention inside one test",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
 }
