@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "ACTION-IO",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,23 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest",
+      "cwd": "review",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d6b598789215bdfde4bbbe5f1bc634a12fca8a1e",
+      "dirty": true,
+      "duration_s": 68.588,
+      "started_at": "2026-12-11T16:12:43Z",
+      "output_tail": ".......................................................F..............................................................................................................................................................................................................................................specone-review: blocker spec-drift CALC-AC01: CALC-AC01 was approved on the base branch and changed in this pull request without re-approval. Re-approve it with `specone approve` or undo the change. [spec-drift/0d2fae]\nspecone-review: 1 finding(s) at or above fail-on blocker\n................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\n======================================================================\nFAIL: test_ACTION_IO_AC03_specs_path_rejects_windows_parent_separator (tests.test_action_io.InvalidInputsTest.test_ACTION_IO_AC03_specs_path_rejects_windows_parent_separator)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/coding_agent/review/tests/test_action_io.py\", line 687, in test_ACTION_IO_AC03_specs_path_rejects_windows_parent_separator\n    with self.assertRaises(InputError) as caught:\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: InputError not raised\n\n----------------------------------------------------------------------\nRan 982 tests in 68.421s\n\nFAILED (failures=1)\n",
+      "move_index": 4,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": "draft",
@@ -54,6 +70,15 @@
       "at": "2026-12-11T16:07:14Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-11T16:11:38Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
