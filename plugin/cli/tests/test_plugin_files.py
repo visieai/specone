@@ -49,7 +49,7 @@ AGENT_SKILLS_FIELDS = {
 }
 CLAUDE_CODE_FIELDS = {"argument-hint", "user-invocable"}
 COPY_IGNORE = shutil.ignore_patterns(
-    "__pycache__", "*.pyc", ".ruff_cache", ".mypy_cache", ".coverage", "tests"
+    "__pycache__", "*.pyc", ".ruff_cache", ".mypy_cache", ".coverage", ".coverage.*", "tests"
 )
 
 BLOCK_RE = re.compile(r"^[ \t]*```text shared:(\S+)\n(.*?)^[ \t]*```", re.MULTILINE | re.DOTALL)
