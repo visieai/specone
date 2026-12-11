@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PATTERN-PATHS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -100,6 +100,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-11T06:28:42Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-11T06:28:50Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "7e25658e59a47152c5f59a2206e367d8bf9dea4f",
+    "at": "2026-12-11T06:28:50Z"
+  }
 }

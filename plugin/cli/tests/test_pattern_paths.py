@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from specone import knowledge
+from specone import knowledge, secrets
 from tests.schema_check import check, load_schema
 from tests.test_knowledge import PATTERNS, KnowledgeCase
 
@@ -55,7 +55,7 @@ class BroadPathsAC01Test(KnowledgeCase):
             f"## E{n}\n\n- Use: `src/wide/m0.py:1`\n- Paths: `src/wide/**`\n\n" for n in range(5)
         )
         root = self.project({PATTERNS: text, **self.files(12)})
-        real = knowledge.walk_files
+        real = secrets.walk_files
         with mock.patch.object(knowledge, "walk_files", side_effect=real) as walked:
             found = self.broad(root)
         self.assertEqual(len(found), 5)
