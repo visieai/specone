@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-11
+
 ### Changed
 
 - **A human step is one copy-ready command.** For approve, re-approve and
