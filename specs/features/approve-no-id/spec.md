@@ -53,6 +53,18 @@ spec, and say which spec it approved.
 - **Then** the HUMAN-ONLY guard blocks it as before; `--pr` without an ID uses
   the same one-waiting-spec rule
 
+### APPROVE-NO-ID-AC05: The picked spec is always shown, and edge cases are safe
+
+- **Given** `specone approve` with no ID
+- **When** it picks a spec (AC01, AC02)
+- **Then** the output (text and `--json`) names the picked spec's ID, title and
+  how it was picked (`only waiting` or `current branch`); a spec waiting for
+  re-approval after an AC change counts as waiting; specs in any other state
+  are never picked; a detached HEAD, a branch that is not a spec branch, or a
+  spec branch whose spec is not waiting never picks a spec (AC02's list or
+  AC04 applies); the branch name is matched with the same function
+  `specone branch` uses to name it, exactly, never by prefix
+
 ## Constraints and non-goals
 
 - `specone approve <ID>` works exactly as before; the ID only becomes optional
@@ -65,3 +77,4 @@ spec, and say which spec it approved.
 
 - 2026-12-11: Created (owner: "yes add approve without ID").
 - 2026-12-11: The current branch picks the spec when several wait (owner question).
+- 2026-12-11: AC05 (owner: make sure it gets the right spec and no bug): picked spec always shown; every edge case named.
