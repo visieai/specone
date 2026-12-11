@@ -31,13 +31,20 @@ spec, and say which spec it approved.
   approve it (same checks, refusals and `specone.approve/1` output), and the
   output names the spec's ID and title
 
-### APPROVE-NO-ID-AC02: Zero or several waiting is refused, with the choices
+### APPROVE-NO-ID-AC02: Several waiting: the current branch decides, else the choices
 
-- **Given** no spec in `spec_review`, or two or more
+- **Given** two or more specs in `spec_review`
 - **When** the owner runs `specone approve` with no ID
-- **Then** it approves nothing and exits 2; with several it lists each waiting
-  spec's ID and title and the command to approve one by ID; with none it says
-  no spec is waiting for approval
+- **Then** if the checked-out git branch is the branch of exactly one of them
+  (the branch `specone branch` names for it, `feat/<id-lower>`), that spec is
+  approved as in AC01; otherwise it approves nothing, exits 2, and lists each
+  waiting spec's ID and title with the command to approve one by ID
+
+### APPROVE-NO-ID-AC04: Nothing waiting is refused
+
+- **Given** no spec in `spec_review`
+- **When** the owner runs `specone approve` with no ID
+- **Then** it approves nothing, exits 2 and says no spec is waiting for approval
 
 ### APPROVE-NO-ID-AC03: The human-only rules are unchanged
 
@@ -57,3 +64,4 @@ spec, and say which spec it approved.
 ## History
 
 - 2026-12-11: Created (owner: "yes add approve without ID").
+- 2026-12-11: The current branch picks the spec when several wait (owner question).
