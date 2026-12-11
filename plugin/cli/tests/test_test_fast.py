@@ -16,8 +16,10 @@ import sys
 import tempfile
 import threading
 import unittest
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 from unittest import mock
 
 from tests.test_test_hygiene import MAKEFILE, REPO, STRICT_FLAGS, make_recipe
@@ -77,7 +79,7 @@ def make_project(root: Path, files: dict[str, str], where: str = "proj") -> Path
     return project
 
 
-def quiet(func, *args, **kwargs):  # type: ignore[no-untyped-def]
+def quiet(func: Callable[..., int], *args: Any, **kwargs: Any) -> tuple[int, str]:
     """Calls func with stdout and stderr captured; returns (result, output)."""
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):

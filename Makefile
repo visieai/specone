@@ -7,16 +7,20 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test lint format typecheck coverage check dist skills skill-releases release plugin-check mass bench tool-check
+.PHONY: setup test test-spec lint format typecheck coverage check dist skills skill-releases release plugin-check mass bench tool-check
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
 	$(VENV)/bin/pip install --quiet --require-hashes -r requirements-dev.txt
 
-# Both suites run through scripts/strict_tests.py: a leaked resource fails its test (TEST-HYGIENE-AC04).
-test:             ## Run the CLI and review unit tests (stdlib unittest)
-	cd $(CLI) && PYTHONPATH=src $(PY) -X dev -W error::ResourceWarning ../../scripts/strict_tests.py discover -s tests -t . -q
-	cd $(REVIEW) && PYTHONPATH=src $(PY) -X dev -W error::ResourceWarning ../scripts/strict_tests.py discover -s tests -t . -q
+# Both suites run through scripts/par_tests.py (TEST-FAST): one worker process per test
+# file, each through scripts/strict_tests.py, so a leaked resource fails its test (TEST-HYGIENE-AC04).
+test:             ## Run the CLI and review unit tests in parallel (stdlib unittest)
+	$(PY) scripts/par_tests.py $(CLI) $(REVIEW)
+
+test-spec:        ## Run only the test files that name one spec's ACs: make test-spec SPEC=<ID>
+	@test -n "$(SPEC)" || { echo "usage: make test-spec SPEC=<ID>" >&2; exit 2; }
+	$(PY) scripts/test_spec.py "$(SPEC)"
 
 # scripts/ (dev tooling, not shipped) uses the CLI's ruff settings.
 RUFF_SCRIPTS := --config $(CLI)/pyproject.toml scripts
@@ -44,14 +48,25 @@ CLI_COV := COVERAGE_RCFILE=$(CURDIR)/$(CLI)/pyproject.toml COVERAGE_FILE=$(CURDI
 
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
 	cd $(CLI) && $(CLI_COV) $(BIN)coverage erase
-	cd $(CLI) && PYTHONPATH=src $(CLI_COV) $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../../scripts/strict_tests.py discover -s tests -t . -q
+	cd $(CLI) && $(CLI_COV) $(BIN)python ../../scripts/par_tests.py --coverage .
 	cd $(CLI) && $(CLI_COV) $(BIN)coverage combine -q
 	cd $(CLI) && $(CLI_COV) $(BIN)coverage report
 	cd $(CLI) && $(CLI_COV) $(BIN)coverage report --include=*/guard.py --fail-under=90
-	cd $(REVIEW) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../scripts/strict_tests.py discover -s tests -t . -q
+	cd $(REVIEW) && $(BIN)coverage erase
+	cd $(REVIEW) && $(BIN)python ../scripts/par_tests.py --coverage .
+	cd $(REVIEW) && $(BIN)coverage combine -q
 	cd $(REVIEW) && $(BIN)coverage report
 
-check: lint typecheck coverage   ## Everything CI runs
+# TEST-FAST-AC02: lint, type checks and the tests run at the same time (portable sh jobs);
+# each log is printed when its job ends and the target fails if any job failed.
+check:            ## Everything CI runs (lint, typecheck and coverage at the same time)
+	@dir=$$(mktemp -d); status=0; \
+	$(MAKE) --no-print-directory lint > $$dir/lint.log 2>&1 & lint=$$!; \
+	$(MAKE) --no-print-directory typecheck > $$dir/typecheck.log 2>&1 & types=$$!; \
+	$(MAKE) --no-print-directory coverage > $$dir/coverage.log 2>&1 & cov=$$!; \
+	wait $$lint || status=1; wait $$types || status=1; wait $$cov || status=1; \
+	for name in lint typecheck coverage; do echo "== $$name =="; cat $$dir/$$name.log; done; \
+	rm -f $$dir/*.log; rmdir $$dir; exit $$status
 
 dist:             ## Build build/dist/ and the slim dist branch from HEAD (D0029; never pushes)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --check --repo .
