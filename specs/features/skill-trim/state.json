@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "SKILL-TRIM",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-11T05:37:33Z",
+    "hash": "e6c20a0bfbea0af3a817cbc13bd0b3a79fb2b6ae03ae64977bbe120ee41973b1",
+    "ac_hashes": {
+      "SKILL-TRIM-AC01": "3b5044e54118e12f5e8ca1d42801dd149775e371180a5ccc1ada248e35b3d765",
+      "SKILL-TRIM-AC02": "676796bac934e67e1d1c55dab004e433b45201a3f44d134716e525f334806cb0"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +40,15 @@
       "at": "2026-12-11T05:37:13Z",
       "by": "specone",
       "note": "draft",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-11T05:37:33Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
