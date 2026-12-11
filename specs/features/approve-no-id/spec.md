@@ -4,7 +4,7 @@ title: specone approve without an ID approves the one spec waiting
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/approve.py]
+code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/context.py, plugin/skills/, docs/cli-json.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-APPROVE, APPROVE-BY-DEFAULT, APPROVE-PR, HUMAN-ONLY]
@@ -25,47 +25,64 @@ spec, and say which spec it approved.
 
 ### APPROVE-NO-ID-AC01: One spec waiting is approved without its ID
 
-- **Given** exactly one spec in `spec_review`
+- **Given** exactly one spec waiting (state `spec_review` now, found by the CLI's
+  spec loader)
 - **When** the owner runs `specone approve` with no ID
-- **Then** that spec is approved exactly as `specone approve <ID>` would
-  approve it (same checks, refusals and `specone.approve/1` output), and the
-  output names the spec's ID and title
+- **Then** it is approved exactly as `specone approve <ID>` would be (same
+  checks, refusals and exit codes); the `specone.approve/1` output adds `title`
+  and `picked_by: "only_waiting"`
 
-### APPROVE-NO-ID-AC02: Several waiting: the current branch decides, else the choices
+### APPROVE-NO-ID-AC02: Several waiting: the current branch decides
 
-- **Given** two or more specs in `spec_review`
+- **Given** two or more specs waiting
 - **When** the owner runs `specone approve` with no ID
-- **Then** if the checked-out git branch is the branch of exactly one of them
-  (the branch `specone branch` names for it, `feat/<id-lower>`), that spec is
-  approved as in AC01; otherwise it approves nothing, exits 2, and lists each
-  waiting spec's ID and title with the command to approve one by ID
+- **Then** if the current branch (`git branch --show-current` in the project)
+  is one of the names `spec_branches(<id>)` returns (`feat/`, `fix/`,
+  `specone/`) for exactly one waiting spec, that spec is approved as in AC01
+  with `picked_by: "current_branch"`; otherwise (no match, two matches, a
+  detached HEAD, no git) nothing is approved and the output is an approve/1
+  refusal `several_waiting`, exit 1, with `candidates: [{id, title}]`
+
+### APPROVE-NO-ID-AC03: The human-only guard is unchanged
+
+- **Given** an AI agent in Claude Code
+- **When** it runs `specone approve`, `specone approve --pr 5` or
+  `specone approve --by X`
+- **Then** the HUMAN-ONLY guard blocks each, as for `specone approve <ID>`
 
 ### APPROVE-NO-ID-AC04: Nothing waiting is refused
 
-- **Given** no spec in `spec_review`
+- **Given** no spec waiting
 - **When** the owner runs `specone approve` with no ID
-- **Then** it approves nothing, exits 2 and says no spec is waiting for approval
+- **Then** nothing is approved: approve/1 refusal `no_spec_waiting`, exit 1
 
-### APPROVE-NO-ID-AC03: The human-only rules are unchanged
+### APPROVE-NO-ID-AC05: --pr without an ID uses the same rule
 
-- **Given** an AI agent in Claude Code
-- **When** it runs `specone approve` with or without an ID (also with `--pr`)
-- **Then** the HUMAN-ONLY guard blocks it as before; `--pr` without an ID uses
-  the same one-waiting-spec rule
+- **Given** `specone approve --pr <n>` with no ID
+- **When** it runs
+- **Then** the spec is picked only by AC01/AC02 (never from the pull request);
+  if the pull request does not touch the picked spec, the existing
+  `pr_not_for_spec` refusal applies
 
-### APPROVE-NO-ID-AC05: The picked spec is always shown, and edge cases are safe
+### APPROVE-NO-ID-AC06: /specone:approve, only if the AI cannot trigger it
 
-- **Given** `specone approve` with no ID
-- **When** it picks a spec (AC01, AC02)
-- **Then** the output (text and `--json`) names the picked spec's ID, title and
-  how it was picked (`only waiting` or `current branch`); a spec waiting for
-  re-approval after an AC change counts as waiting; specs in any other state
-  are never picked; a detached HEAD, a branch that is not a spec branch, or a
-  spec branch whose spec is not waiting never picks a spec (AC02's list or
-  AC04 applies); the branch name is matched with the same function
-  `specone branch` uses to name it, exactly, never by prefix
+- **Given** a `/specone:approve [ID]` skill with `disable-model-invocation: true`
+  that runs `specone approve` through Claude Code's command injection, and a
+  PreSkillShellCommand hook in the plugin
+- **When** the AI is asked to approve on its own, in an interactive session and
+  in a headless `claude -p` run
+- **Then** no approval is recorded in either; the skill ships only if both
+  tests pass, else it is left out and the change note says why
 
 ## Constraints and non-goals
+
+- Additive (docs/contract.md): the ID becomes optional, `title`, `picked_by`,
+  `candidates` and the codes `no_spec_waiting`, `several_waiting` are new.
+- Waiting means state `spec_review` now; a stale `approved` spec is not waiting;
+  a waiting spec with errors is still counted and then refused like today.
+  Branch names use the spec's ID, not its folder name. Git is read only when
+  several specs wait.
+- Non-goals: no approving several at once, no prompt, no choosing by PR.
 
 - `specone approve <ID>` works exactly as before; the ID only becomes optional
   (an additive change to the command).
@@ -78,3 +95,4 @@ spec, and say which spec it approved.
 - 2026-12-11: Created (owner: "yes add approve without ID").
 - 2026-12-11: The current branch picks the spec when several wait (owner question).
 - 2026-12-11: AC05 (owner: make sure it gets the right spec and no bug): picked spec always shown; every edge case named.
+- 2026-12-11: Spec review applied (refusal shape, all spec branch prefixes, --pr rule, /specone:approve with safety tests).
