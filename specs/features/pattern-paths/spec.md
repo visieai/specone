@@ -1,10 +1,10 @@
 ---
 id: PATTERN-PATHS
 title: Patterns name the files they apply to
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/knowledge.py, plugin/skills/done/SKILL.md]
+code: [plugin/cli/src/specone/knowledge.py, plugin/skills/done/SKILL.md, docs/cli-json.md, plugin/agents/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md, plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md, plugin/cli/src/specone/validate.py, specs/features/next-one-step/spec.md, specs/features/skill-trim/spec.md, specs/features/test-fast/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-KNOWLEDGE, PATTERNS-PER-SPEC]
@@ -47,3 +47,4 @@ own. The data was fixed by hand; this change stops it coming back.
 ## History
 
 - 2026-12-11: Created from the v0.19.0 pilot tests and optimization audits (owner: "go").
+- 2026-12-11: Done (full lane); change note changes/2026-12-11-pattern-paths.md.

@@ -142,7 +142,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      goes into `patterns/<spec-id-lower>.md` in that folder (make the
      folder and file when needed, same `## ` entry format); never edit
      the app's `patterns.md`, so two specs built at the same time never
-     change the same file.
+     change the same file. In each entry,
+     `Paths` lists only the files the pattern is about, never a whole
+     folder tree (`specone validate` warns `pattern_paths_broad` above 10
+     files).
    - Show `common` items as a proposal only, for the project owner to copy
      by hand, under the line "Common knowledge proposal (not written):".
      Write nothing in `.specone/knowledge/common`.
