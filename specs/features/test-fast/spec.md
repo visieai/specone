@@ -1,10 +1,10 @@
 ---
 id: TEST-FAST
 title: Tests run faster: per spec and in parallel
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [Makefile, scripts/]
+code: [Makefile, scripts/, specs/features/next-one-step/spec.md, specs/features/pattern-paths/spec.md, specs/features/skill-trim/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [TEST-HYGIENE]
@@ -49,3 +49,4 @@ suite in parallel.
 ## History
 
 - 2026-12-11: Created from the v0.19.0 pilot tests and optimization audits (owner: "go").
+- 2026-12-11: Done (quick lane); change note changes/2026-12-11-test-fast.md.
