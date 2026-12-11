@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "TEST-FAST",
+  "state": "spec_review",
+  "lane": "quick",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-11T05:36:45Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2026-12-11T05:37:12Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-11T05:37:12Z",
+      "by": "specone",
+      "note": "draft",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
