@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test lint format typecheck coverage check dist skills skill-releases plugin-check mass bench tool-check
+.PHONY: setup test lint format typecheck coverage check validate-specs dist skills skill-releases plugin-check mass bench tool-check
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -51,7 +51,10 @@ coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.t
 	cd $(REVIEW) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning -m coverage run ../scripts/strict_tests.py discover -s tests -t . -q
 	cd $(REVIEW) && $(BIN)coverage report
 
-check: lint typecheck coverage   ## Everything CI runs
+check: lint typecheck coverage validate-specs   ## Everything CI runs
+
+validate-specs:   ## This repo's own specs, as docs/install.md tells users to check theirs in CI
+	PYTHONDONTWRITEBYTECODE=1 $(CLI)/bin/specone validate --require-tests --from-state implementing
 
 dist:             ## Build build/dist/ and the slim dist branch from HEAD (D0029; never pushes)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --check --repo .
