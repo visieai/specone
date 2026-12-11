@@ -26,6 +26,9 @@ outputs. Later releases add steps to the same function.
   `llm_enabled = False` and a summary note; a fork pull request, or a
   `GitHubError` 403 that is not a rate limit on a write, switches the run
   to "summary only" with the note from AC07. Neither changes the exit code.
+- **Path validation (AC03):** reject backslashes in `specs-path`. The
+  existing POSIX-only check otherwise accepts `..\\outside`, which Windows
+  treats as parent-directory traversal. Reuse `_relative_path`.
 - **No specs (AC06):** no `spec.md` under `specs_path` at head: summary
   "No specone specs found in `<path>`; add one with `specone new`", outputs,
   exit 0, no client calls.
@@ -88,3 +91,6 @@ build-time dependency and needs the owner's approval (decision 0006).
 - [x] 1.13 Write failing tests: empty `api-key` runs deterministic checks only with the note and no failure for that reason; fork pull request and a non-rate-limit 403 write give summary only with the note (covers: ACTION-IO-AC07)
 - [x] 1.14 Implement degraded runs (covers: ACTION-IO-AC07)
 - [x] 1.15 Run `make check` and `specone validate` (covers: ACTION-IO-AC01, ACTION-IO-AC02, ACTION-IO-AC03, ACTION-IO-AC04, ACTION-IO-AC05, ACTION-IO-AC06, ACTION-IO-AC07) — ruff, mypy and 59 tests pass; branch coverage is 80% (gate 90%) until REVIEW-MAP and FINDINGS-STORE tests cover `gitcmd.Git` and `HttpGitHub`; `specone validate` reports 12 `unknown_ac` errors for the fixture IDs `GREET-AC01` and `A-AC01` in the test files; 2026-12-01 R3/R4 fixer: `make check` green (923 tests, branch coverage 95%), `specone validate --require-tests` 0 errors, 0 warnings
+- [ ] 1.16 Write a failing test that rejects Windows-style `..\\outside` in `specs-path` before any review call (covers: ACTION-IO-AC03; reuse: `input_env` (`review/tests/test_action_io.py:131`))
+- [ ] 1.17 Reject backslashes in `_relative_path` and keep the error within the existing input-validation path (covers: ACTION-IO-AC03; reuse: `_relative_path` (`review/src/specone_review/inputs.py:134`))
+- [ ] 1.18 Run `make -C .. check` and `specone validate --require-tests` (covers: ACTION-IO-AC01, ACTION-IO-AC02, ACTION-IO-AC03, ACTION-IO-AC04, ACTION-IO-AC05, ACTION-IO-AC06, ACTION-IO-AC07; reuse: project check (`Makefile:54`))

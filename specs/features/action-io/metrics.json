@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "ACTION-IO",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: ACTION-IO-AC03 requires an invalid-input error to name allowed values, but the spec does not list the allowed modes or accepted ranges for numeric inputs such as max-comments, reproduce, budget-usd, max-input-tokens, max-files, and max-diff-lines.",
+      "step": null,
+      "at": "2026-12-11T10:00:07Z"
+    }
+  ],
+  "summary": null
+}

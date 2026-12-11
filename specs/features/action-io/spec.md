@@ -59,7 +59,15 @@ start without reading long docs.
 
 - **Given** an input with an invalid value, such as `max-comments: -1` or `mode: deploy`
 - **When** the action starts
-- **Then** it exits with an error that names the input and the allowed values
+- **Then** it exits with an error that names the input and its allowed values or format
+- **And** `llm-provider` accepts `anthropic` or `openai`; `mode` accepts `both`, `analyze` or `publish`
+- **And** `min-severity` accepts `blocker`, `major`, `minor` or `nit`; `fail-on` accepts those values or `never`
+- **And** `sarif` and `correctness` accept `true` or `false`; `reproduce` accepts `1` or `2`
+- **And** `max-comments` is a whole number of at least 0; `max-input-tokens`, `max-files` and `max-diff-lines` are whole numbers of at least 1
+- **And** `budget-usd` is a finite amount in US dollars of at least 0
+- **And** `llm-base-url` starts with `https://`; `specs-path` is inside the repository and contains no `..`
+- **And** `state-ref` is a valid Git ref under `refs/`, not under `refs/heads/`, `refs/tags/`, `refs/pull/` or `refs/remotes/`
+- **And** when `llm-model` is required but missing, the error names that input and says it is required
 - **And** no LLM call and no GitHub write call is made
 
 ### ACTION-IO-AC04: Outputs
@@ -119,3 +127,4 @@ start without reading long docs.
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-e2e-review-followups.md item 3): AC02, a missing `llm-model` is invalid in `mode: publish`, and in `mode: both` only when `api-key` is set (AC07 runs the checks that need no LLM without a key).
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-11: Review fix: AC03 records the accepted input values and numeric minima enforced by the current validator.

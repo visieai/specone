@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "ACTION-IO",
+  "state": "planned",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-11T16:02:15Z",
+    "hash": "26b0e885374bdccab1bb2fedc5d61c84c900368b2eb76f401957d9ec97d21ff0",
+    "ac_hashes": {
+      "ACTION-IO-AC01": "41d9e070764a9a5451cf3f6b75bfca7c6cb28001298bc095b610efc169ced221",
+      "ACTION-IO-AC02": "05f78d5fcd9ab41c9ae1a16b0f8478e983e7ac5656fb006ee8c9f88e8ad04450",
+      "ACTION-IO-AC03": "38018404853fa42b6396eb44985d5766295331463b64aceb084c06f7f422f89e",
+      "ACTION-IO-AC04": "31aca66948a1ae9121bfefc0d625f4dde727bef8bd0b32217561c02235445981",
+      "ACTION-IO-AC05": "fab04ce1ad124362222f62c36d11a56a6b546f9c9aa74c42198aef7ff3819799",
+      "ACTION-IO-AC06": "f7da45e5c0a94e2ad03f32f25fa690c77102cd53e7196b86e0dd37ef2907dfcc",
+      "ACTION-IO-AC07": "ec4cb8343c2f8316dc547913fe84921cc5b426119d48055d0ddf5ff20a5fa433"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-11T10:00:08Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-11T16:02:15Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-11T16:07:14Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "4778cc8cc9452417d5a3d52c4c78205c44653e15"
+}
