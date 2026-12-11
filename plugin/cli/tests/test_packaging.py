@@ -111,7 +111,9 @@ class WheelTests(unittest.TestCase):
         shutil.copytree(
             CLI_DIR,
             source,
-            ignore=shutil.ignore_patterns(".coverage.*", "tests", "build", "*.egg-info", "__pycache__", "*.pyc"),
+            ignore=shutil.ignore_patterns(
+                ".coverage.*", "tests", "build", "*.egg-info", "__pycache__", "*.pyc"
+            ),
         )
         out = self.tmp / "wheels"
         pip_wheel = ["pip", "wheel", "--no-deps", "--no-build-isolation", "--no-index", "--quiet"]
