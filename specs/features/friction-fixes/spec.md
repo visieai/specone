@@ -1,14 +1,14 @@
 ---
 id: FRICTION-FIXES
 title: Small fixes from the second backend pilot
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/trace.py, plugin/cli/src/specone/context.py, plugin/skills/implement/SKILL.md]
+code: [plugin/cli/src/specone/trace.py, plugin/cli/src/specone/context.py, plugin/skills/implement/SKILL.md, plugin/cli/src/specone/templates/skills/specone-implement/SKILL.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CORE]
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-11
 ---
 
 # Small fixes from the second backend pilot
@@ -53,3 +53,4 @@ yet.
 ## History
 
 - 2026-12-10: Created from pilot friction 5, 6 and 8 (owner: "do all").
+- 2026-12-11: Done (full lane); change note changes/2026-12-11-friction-fixes.md.
