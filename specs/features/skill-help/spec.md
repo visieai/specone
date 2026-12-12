@@ -3,7 +3,7 @@ id: SKILL-HELP
 title: /specone:help: what to do now, without overwhelming
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/help/]
 tests: [evals/help/]
 depends_on: [CLI-CONTEXT, PLUGIN-BASE]

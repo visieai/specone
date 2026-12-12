@@ -3,7 +3,7 @@ id: HOST-SPECKIT
 title: Spec Kit extension: prove ACs after /speckit.implement
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/integrations/speckit/]
 tests: [plugin/cli/tests/test_host_speckit.py, evals/host-speckit/]
 depends_on: [ADOPT, CLI-VALIDATE, CLI-TRACE]

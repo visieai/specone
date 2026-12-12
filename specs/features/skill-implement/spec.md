@@ -3,7 +3,7 @@ id: SKILL-IMPLEMENT
 title: Implement step: failing tests first, then code until they pass
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/implement/, plugin/agents/test-writer.md, plugin/agents/implementer.md]
 tests: [evals/implement/]
 depends_on: [SKILL-PLAN]

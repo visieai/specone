@@ -3,7 +3,7 @@ id: HOST-SUPERPOWERS
 title: Superpowers companion: adopt plans, prove ACs after implementing
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/hooks/hooks.json, plugin/hooks/superpowers-plan.sh, plugin/skills/status/, plugin/cli/src/specone/superpowers.py]
 tests: [plugin/cli/tests/test_host_superpowers.py, evals/host-superpowers/]
 depends_on: [ADOPT, PLUGIN-BASE, CLI-VALIDATE, CLI-TRACE]

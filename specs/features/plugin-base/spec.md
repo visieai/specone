@@ -3,7 +3,7 @@ id: PLUGIN-BASE
 title: Claude Code plugin: install, bundled CLI, status, next step
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/.claude-plugin/, plugin/skills/status/, .claude-plugin/marketplace.json]
 tests: [plugin/cli/tests/test_plugin_files.py, evals/install/]
 depends_on: [CLI-INIT, CLI-WORKFLOW, CLI-CONTEXT]

@@ -1,7 +1,8 @@
 # Ticket value markup guard (SKILL-TICKET follow-up)
 
-**Status: proposed 2026-12-06; the owner accepted finding F3 of SKILL-TICKET
-as low risk and asked for this proposal.** Changing it reopens the approved
+**Status: accepted and built (SKILL-TICKET AC02, released in v0.15.1,
+2026-12-08).** First proposed 2026-12-06; the owner accepted finding F3 of
+SKILL-TICKET as low risk and asked for this proposal. Changing it reopens the approved
 SKILL-TICKET-AC02 (D0034).
 
 ## Problem

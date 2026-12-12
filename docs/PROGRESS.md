@@ -8,11 +8,10 @@ A new session must be able to continue from this file alone. Read
 in [archive/PROGRESS-history-2026-12.md](archive/PROGRESS-history-2026-12.md);
 read it only when you need the reason behind an old choice.
 
-## Current state (2026-12-11)
+## Current state (2026-12-12)
 
-- **Release:** v0.20.0 (branch `release/v0.20.0`; tag the merge commit on
-  `main` after it merges, RELEASE-GUARD checks it). Latest tagged stable
-  release before it: v0.19.0 (2026-12-11). Releases are 0.x stable
+- **Release:** v0.20.0 (2026-12-12, tagged on the merge commit of PR #86;
+  GitHub release published). The one before it: v0.19.0 (2026-12-11). Releases are 0.x stable
   releases (D0053, D0054); no PyPI (D0049); installs come from the
   self-hosted GitHub marketplace only.
 - **Phase:** the stable 0.x line (phases of `docs/ROADMAP.md`, see the
@@ -31,8 +30,13 @@ read it only when you need the reason behind an old choice.
   `specone approve <ID> --pr <n>`; `approval import` was replaced before
   release), `fix/<id-lower>` build branches (`specone branch`), on-demand
   skill parts, leaner evals.
-- **In flight:** the v0.20.0 release (merge and tag); Go support specs
-  (GO-STACK, GO-AUDIT) drafted for v0.21.0.
+- **In flight:**
+  - ACTION-IO fix, PR #88 (branch `feat/action-io-finish`): the review
+    Action rejects a `specs-path` with a backslash or a Windows drive. All
+    checks green; waits for the owner to queue it. Goes in the next
+    release.
+  - Go support specs (GO-STACK, GO-AUDIT): approved by the owner on
+    branch `specs/go`, not merged to `main` yet; planned for v0.21.0.
 - **Feature freeze (owner, 2026-12-10):** the next work is fixes and
   evidence from real use only, no new features. Accepted decisions and
   approved ACs are frozen (D0034); propose changes in `docs/proposals/`.
@@ -47,16 +51,23 @@ read it only when you need the reason behind an old choice.
     the variable `SPECONE_REVIEW_SMOKE=true` so the review Action runs on a
     real pull request.
   - Trademark search (name research done: specone.io uses "SpecOne(TM)").
-  - Proposals waiting for a checkpoint (all in `docs/proposals/`): a moving
-    `v0` tag for the review Action (`2026-12-08-moving-major-tag.md`),
-    native plugin packages for other AI tools
-    (`2026-12-08-native-plugins.md`), CI merge queue notes
-    (`2026-12-08-ci-merge-queue.md`), `2026-12-09-follow-ups.md`,
-    `2026-12-09-spec-pr-sync-follow-ups.md`, plus the older 2026-12-06
-    ones (`self-build-friction`, `run-matching-by-hash`,
-    `ticket-markup-guard`, `simpler-specone`, `v07-review-followups`,
-    `grounded-agent-outputs`). Lean-flow items of D0050 (risk-based
-    reviews only after an A/B gate: 3 runs per side per task).
+  - Proposals waiting for a checkpoint (all in `docs/proposals/`):
+    - fixes: `2026-12-12-action-io-follow-ups.md` (AC03 wording for
+      Windows paths; symlink check on `specs-path`),
+      `2026-12-09-follow-ups.md`, `2026-12-09-spec-pr-sync-follow-ups.md`,
+      and the 2026-12-06 ones `self-build-friction`,
+      `run-matching-by-hash`, `v07-review-followups`;
+    - groups B to D of `2026-12-06-project-review.md` (group A is done,
+      D0051);
+    - process: a moving `v0` tag for the review Action
+      (`2026-12-08-moving-major-tag.md`), CI notes
+      (`2026-12-08-ci-merge-queue.md`; the merge queue itself is on, the
+      fewer-OS-runs part is open);
+    - features, on hold under the freeze: `2026-12-06-simpler-specone.md`,
+      native plugin packages for other AI tools
+      (`2026-12-08-native-plugins.md`), and the lean-flow items of D0050
+      (risk-based reviews only after an A/B gate: 3 runs per side per
+      task).
 - **Open minors:** FAST-STATUS F1 (no direct unit test of the
   `spec_folder(spec=)` fallback) and F7; GUARD-COVERAGE F2 (docstring nit);
   SKILL-UPGRADE F9/F13 nits; the findings re-ID follow-up. Findings are in
@@ -87,9 +98,9 @@ read it only when you need the reason behind an old choice.
 1. `git status` and `git log --oneline -5`; check open PRs with `gh pr list`.
 2. `specone status` for the spec table and `specone validate
    --require-tests` for problems.
-3. If the release PR is merged, tag the merge commit on `main`
-   (`vX.Y.Z`) and let the release workflow publish; otherwise finish the
-   release PR first.
+3. Check the in-flight PRs above (merged, or still waiting). After a
+   release PR merges, tag its merge commit on `main` (`vX.Y.Z`) and let
+   the release workflow publish.
 4. Pick work only from fixes and real-use evidence (feature freeze).
    Update this file after every step: phase, done, next, open questions.
 

@@ -3,7 +3,7 @@ id: SKILL-BUILD
 title: The build flow inside /specone:spec: run the pipeline after approval
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/spec/]
 tests: [evals/build/]
 depends_on: [SKILL-DONE]

@@ -3,7 +3,7 @@ id: SKILL-SPEC-REVIEW
 title: /specone:spec review: spec review, approval, reopen, and spec problems in /specone:status
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/agents/spec-reviewer.md, plugin/skills/status/]
 tests: [evals/spec-review/, plugin/cli/tests/test_skill_spec_review.py]
 depends_on: [SKILL-SPEC, CLI-APPROVE]
