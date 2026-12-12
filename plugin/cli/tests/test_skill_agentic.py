@@ -22,7 +22,7 @@ SKILLS = REPO / "plugin" / "skills"
 AGENTS = REPO / "plugin" / "agents"
 PORTABLE = CLI_DIR / "src" / "specone" / "templates" / "skills"
 
-USER_COMMANDS = {"spec", "fix", "help", "status", "security", "init", "approve"}
+USER_COMMANDS = {"spec", "fix", "help", "status", "security", "init"}
 INTERNAL_STEPS = {"plan", "implement", "review", "verify", "done"}
 REMOVED = ("build", "validate", "superpowers-check", "secure")
 NO_INVENTION = (
