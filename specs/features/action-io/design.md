@@ -29,6 +29,9 @@ outputs. Later releases add steps to the same function.
 - **Path validation (AC03):** reject backslashes in `specs-path`. The
   existing POSIX-only check otherwise accepts `..\\outside`, which Windows
   treats as parent-directory traversal. Reuse `_relative_path`.
+- **Windows drive paths (AC03):** reject drive-qualified `specs-path` values
+  such as `C:/outside`, which are not absolute to `PurePosixPath` but select a
+  drive outside the checkout on Windows.
 - **No specs (AC06):** no `spec.md` under `specs_path` at head: summary
   "No specone specs found in `<path>`; add one with `specone new`", outputs,
   exit 0, no client calls.
@@ -94,3 +97,4 @@ build-time dependency and needs the owner's approval (decision 0006).
 - [x] 1.16 Write a failing test that rejects Windows-style `..\\outside` in `specs-path` before any review call (covers: ACTION-IO-AC03; reuse: `input_env` (`review/tests/test_action_io.py:131`))
 - [x] 1.17 Reject backslashes in `_relative_path` and keep the error within the existing input-validation path (covers: ACTION-IO-AC03; reuse: `_relative_path` (`review/src/specone_review/inputs.py:134`))
 - [x] 1.18 Run `make -C .. check` and `specone validate --require-tests` (covers: ACTION-IO-AC01, ACTION-IO-AC02, ACTION-IO-AC03, ACTION-IO-AC04, ACTION-IO-AC05, ACTION-IO-AC06, ACTION-IO-AC07; reuse: project check (`Makefile:54`))
+- [x] 1.19 Write a failing test for a drive-qualified `specs-path` and reject Windows drive prefixes (covers: ACTION-IO-AC03; reuse: `_relative_path` (`review/src/specone_review/inputs.py:134`))

@@ -11,7 +11,7 @@ import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Literal, cast
 
 from specone_review.errors import InputError, ReviewError
@@ -133,7 +133,7 @@ def _budget(name: str, value: str) -> Decimal:
 
 def _relative_path(name: str, value: str) -> str:
     path = PurePosixPath(value)
-    if path.is_absolute() or "\\" in value or ".." in path.parts:
+    if path.is_absolute() or PureWindowsPath(value).drive or "\\" in value or ".." in path.parts:
         raise _invalid(name, value, "a repository-relative path using `/`, without `..`")
     return value
 
