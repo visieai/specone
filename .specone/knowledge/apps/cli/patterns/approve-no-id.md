@@ -7,9 +7,3 @@
 
 <!-- source: plugin/cli/src/specone/approve.py:746, updated: 2026-12-12 -->
 
-## How a plugin skill that only the user may run is made
-
-- Use: `plugin/skills/approve/SKILL.md` and `plugin/hooks/skill-user-only.sh`: `disable-model-invocation: true`, the command injected with `!`, and a `PreSkillShellCommand` hook that exits 2 unless `invoked_by` is `user` (fail closed). New skills still need every shared block (`plugin/cli/tests/test_plugin_files.py`) and `make skills`.
-- Paths: `plugin/skills/**`, `plugin/hooks/**`
-
-<!-- source: plugin/hooks/skill-user-only.sh:1, updated: 2026-12-12 -->

@@ -835,7 +835,7 @@ class PluginFilesAC04Test(unittest.TestCase):
         self.assertEqual(set(data), {"description", "hooks"})
         self.assertIn("HOST-SUPERPOWERS", data["description"])
         self.assertEqual(
-            sorted(data["hooks"]), ["PostToolUse", "PreSkillShellCommand", "PreToolUse"]
+            sorted(data["hooks"]), ["PostToolUse", "PreToolUse"]
         )
         groups = data["hooks"]["PostToolUse"]
         self.assertEqual(len(groups), 1)
@@ -851,7 +851,7 @@ class PluginFilesAC04Test(unittest.TestCase):
         self.assertNotIn("Stop", json.dumps(data))
         self.assertEqual(
             sorted(p.name for p in HOOKS_DIR.iterdir()),
-            sorted(["hooks.json", "skill-user-only.sh", "superpowers-plan.sh"]),
+            sorted(["hooks.json", "superpowers-plan.sh"]),
         )
 
     def test_HOST_SUPERPOWERS_AC04_wrapper_is_posix_and_executable(self) -> None:

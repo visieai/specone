@@ -34,3 +34,7 @@
 ## Follow-ups
 
 - Test `/specone:approve` in an interactive session.
+
+## AC06 outcome
+
+The headless run recorded no approval, but the interactive test was not run (owner chose to skip it), so the `/specone:approve` skill and its PreSkillShellCommand hook are left out of this release, as AC06 requires. `specone approve` without an ID ships.

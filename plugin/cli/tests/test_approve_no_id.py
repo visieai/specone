@@ -2,7 +2,7 @@
 
 AC IDs of fixture specs come from `flow_support.ac_ids`, so tracing this
 repository does not count them as mentions of real ACs. The `/specone:approve`
-skill (AC06) is checked as files; its headless run is recorded in the change note.
+skill (AC06) is left out of this release: its interactive safety test was not run.
 """
 
 from __future__ import annotations
@@ -246,45 +246,11 @@ class NextTest(NoIdCase):
 class SkillTest(unittest.TestCase):
     REPO = Path(__file__).resolve().parents[3]
 
-    def test_APPROVE_NO_ID_AC06_skill_cannot_be_model_invoked(self) -> None:
-        # APPROVE-NO-ID-AC06: the skill is user-only and injects the command; the hook is set.
-        text = (self.REPO / "plugin/skills/approve/SKILL.md").read_text(encoding="utf-8")
-        front = text.split("---")[1]
-        self.assertRegex(front, r"(?m)^disable-model-invocation: true$")
-        self.assertRegex(front, r"(?m)^argument-hint:")
-        self.assertRegex(text, r"(?m)^!`[^`\n]*specone[^`\n]* approve \$ARGUMENTS`")
-        hooks = json.loads((self.REPO / "plugin/hooks/hooks.json").read_text(encoding="utf-8"))
-        entry = hooks["hooks"]["PreSkillShellCommand"][0]
-        self.assertIn("skill-user-only", json.dumps(entry))
+    def test_APPROVE_NO_ID_AC06_skill_left_out_until_tested(self) -> None:
+        # APPROVE-NO-ID-AC06: the interactive safety test was not run, so the
+        # /specone:approve skill and its hook are left out of this release.
+        self.assertFalse((self.REPO / "plugin/skills/approve").exists())
+        self.assertFalse((self.REPO / "plugin/hooks/skill-user-only.sh").exists())
+        hooks = (self.REPO / "plugin/hooks/hooks.json").read_text(encoding="utf-8")
+        self.assertNotIn("PreSkillShellCommand", hooks)
 
-    def test_APPROVE_NO_ID_AC06_hook_blocks_unless_the_user_typed_it(self) -> None:
-        # APPROVE-NO-ID-AC06: the PreSkillShellCommand hook allows only invoked_by "user".
-        script = self.REPO / "plugin/hooks/skill-user-only.sh"
-        base = {"hook_event_name": "PreSkillShellCommand", "command_name": "specone:approve"}
-        cases = [
-            ({"invoked_by": "user"}, 0),
-            ({"invoked_by": "claude"}, 2),
-            ({"invoked_by": "other"}, 2),
-            ({}, 2),
-        ]
-        for extra, code in cases:
-            with self.subTest(extra=extra):
-                done = subprocess.run(
-                    ["sh", str(script)],
-                    input=json.dumps({**base, **extra}),
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-                self.assertEqual(done.returncode, code, done.stderr)
-        for bad in ("", "not json", "[]"):
-            with self.subTest(stdin=bad):
-                done = subprocess.run(
-                    ["sh", str(script)], input=bad, capture_output=True, text=True, check=False
-                )
-                self.assertEqual(done.returncode, 0)  # no command_name: not this skill's call
-        other = {**base, "command_name": "other:skill", "invoked_by": "claude"}
-        done = subprocess.run(
-            ["sh", str(script)], input=json.dumps(other), capture_output=True, text=True
-        )
-        self.assertEqual(done.returncode, 0)

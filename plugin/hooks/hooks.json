@@ -1,5 +1,5 @@
 {
-  "description": "specone: refuse secret files (SECRET-GUARD); adopt Superpowers plans when they are written (HOST-SUPERPOWERS); /specone:approve runs only when the user typed it (APPROVE-NO-ID)",
+  "description": "specone: refuse secret files (SECRET-GUARD); adopt Superpowers plans when they are written (HOST-SUPERPOWERS)",
   "hooks": {
     "PreToolUse": [
       {
@@ -21,20 +21,6 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/superpowers-plan.sh\"",
             "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PreSkillShellCommand": [
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/skill-user-only.sh\"",
-            "args": [],
-            "timeout": 10,
-            "onFailure": "block"
           }
         ]
       }

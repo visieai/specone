@@ -14,8 +14,7 @@ The detailed log of how 0.1.0 was built is in
 - **`specone approve` without an ID** approves the one spec waiting for
   approval, or, when several wait, the one whose branch you are on; refusals
   `no_spec_waiting` and `several_waiting` list the candidates; new JSON fields
-  `title` and `picked_by`. New `/specone:approve` command that only you can run
-  (APPROVE-NO-ID).
+  `title` and `picked_by` (APPROVE-NO-ID).
 - **`make test-spec SPEC=<ID>`** runs only the tests of one spec (TEST-FAST).
 - **`specone init` turns on Claude Code prompt suggestions**
   (`promptSuggestionEnabled` in `.claude/settings.json`) unless the project
