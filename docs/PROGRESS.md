@@ -10,13 +10,17 @@ read it only when you need the reason behind an old choice.
 
 ## Current state (2026-12-11)
 
-- **Release:** v0.19.0 (2026-12-11, branch `release/v0.19.0`; tag the merge
-  commit on `main` after it merges, RELEASE-GUARD checks it). Latest tagged
-  stable release before it: v0.18.0 (2026-12-10). Releases are 0.x stable
+- **Release:** v0.20.0 (branch `release/v0.20.0`; tag the merge commit on
+  `main` after it merges, RELEASE-GUARD checks it). Latest tagged stable
+  release before it: v0.19.0 (2026-12-11). Releases are 0.x stable
   releases (D0053, D0054); no PyPI (D0049); installs come from the
   self-hosted GitHub marketplace only.
 - **Phase:** the stable 0.x line (phases of `docs/ROADMAP.md`, see the
-  archive for each phase's record). New work is fixes only.
+  archive for each phase's record). New work is fixes and owner-requested
+  improvements only (the owner asked for the v0.20.0 items).
+- **v0.20.0 contents:** TEST-FAST, NEXT-ONE-STEP, PATTERN-PATHS, SKILL-TRIM,
+  INIT-SUGGEST, APPROVE-NO-ID, plus CI checking this repo's own specs (#84) and
+  leaner context data (#85).
 - **v0.19.0 contents:** fixes from the second pilots (pilot report
   `docs/research/pilot-backend-2026-12-10.md`): STALE-MAIN and
   HUMAN-NEXT-STEP (#81), MAKE-RELEASE (`make release VERSION=X.Y.Z`),
@@ -27,7 +31,8 @@ read it only when you need the reason behind an old choice.
   `specone approve <ID> --pr <n>`; `approval import` was replaced before
   release), `fix/<id-lower>` build branches (`specone branch`), on-demand
   skill parts, leaner evals.
-- **In flight:** nothing.
+- **In flight:** the v0.20.0 release (merge and tag); Go support specs
+  (GO-STACK, GO-AUDIT) drafted for v0.21.0.
 - **Feature freeze (owner, 2026-12-10):** the next work is fixes and
   evidence from real use only, no new features. Accepted decisions and
   approved ACs are frozen (D0034); propose changes in `docs/proposals/`.

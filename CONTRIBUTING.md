@@ -20,8 +20,9 @@ make check        # lint, type check, tests with branch coverage: what CI runs
 
 | Command | What it does |
 |---|---|
-| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025). CI runs this. |
-| `make test` | Tests only; needs nothing but Python 3.11+ |
+| `make check` | Lint, `mypy --strict`, tests of the CLI and of `review/`, each with a 90% branch coverage floor (D0025), plus `make validate-specs`; the steps run at the same time. CI runs this. |
+| `make test` | Tests only, CLI and review tests in parallel; needs nothing but Python 3.11+ |
+| `make test-spec SPEC=<ID>` | Only the tests that name one spec's ACs (the fast loop while building) |
 | `make format` | Apply formatting |
 | `make mass` | Mass tests: fixture matrix, spec fuzz, the eval tools' own tests (no network, no model) |
 | `make skills` | Regenerate the portable `specone-*` skills after editing `plugin/skills/`, `plugin/agents/` or `plugin/templates/` |

@@ -1,7 +1,7 @@
 ---
 id: SKILL-TRIM
 title: A quick build reads less skill text
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/]

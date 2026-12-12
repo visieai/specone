@@ -43,6 +43,11 @@ product owner.
   safer skill updates, a quieter init re-run, re-reported findings keep
   their ID, a faster start. Then a feature freeze: the next work is fixes
   and evidence from real use only, no new features.
+- v0.19.0: one copy-ready command for human steps, the stale-main fix,
+  `make release`, and CI checking docs against the CLI.
+- v0.20.0: faster tests (`make test-spec`, parallel runs), one `Next:`
+  step, shorter skills, `specone approve` without an ID, prompt
+  suggestions on by default, narrow pattern paths.
 
 The details of each release are in [CHANGELOG.md](../CHANGELOG.md).
 
