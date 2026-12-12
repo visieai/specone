@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "GO-AUDIT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T01:46:06Z",
+    "hash": "8ca1b26a4cda4f95b672a07fb3521d207012528bec2c9742b72b15e98266037c",
+    "ac_hashes": {
+      "GO-AUDIT-AC01": "9f0563976f822199ff1da404ecd6c6fff73d3dbf32498737d2ac8472a6ed8c1d",
+      "GO-AUDIT-AC02": "28480a35bb31d503e15f39dfc97c00f4ce974f7a67d1014b656137d4f59ba6ea"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +40,15 @@
       "at": "2026-12-12T01:19:47Z",
       "by": "specone",
       "note": "draft",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T01:46:06Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
