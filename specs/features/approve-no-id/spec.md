@@ -1,14 +1,14 @@
 ---
 id: APPROVE-NO-ID
 title: specone approve without an ID approves the one spec waiting
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/context.py, plugin/skills/, docs/cli-json.md]
+code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/context.py, plugin/skills/, docs/cli-json.md, README.md, docs/guide.md, docs/schemas/approve-1.schema.json, plugin/cli/src/specone/state.py, plugin/cli/src/specone/templates/skills/specone-approve/SKILL.md, plugin/hooks/hooks.json, plugin/hooks/skill-user-only.sh]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-APPROVE, APPROVE-BY-DEFAULT, APPROVE-PR, HUMAN-ONLY]
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-12
 ---
 
 # specone approve without an ID approves the one spec waiting
@@ -96,3 +96,4 @@ spec, and say which spec it approved.
 - 2026-12-11: The current branch picks the spec when several wait (owner question).
 - 2026-12-11: AC05 (owner: make sure it gets the right spec and no bug): picked spec always shown; every edge case named.
 - 2026-12-11: Spec review applied (refusal shape, all spec branch prefixes, --pr rule, /specone:approve with safety tests).
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-approve-no-id.md.
