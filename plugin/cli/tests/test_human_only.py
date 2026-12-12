@@ -15,7 +15,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from tests.flow_support import spec_rel
+from tests.flow_support import spec_rel, with_parts
 from tests.test_findings_close import CloseCase, finding
 from tests.test_guard import call, guard
 from tests.test_workflow import SPEC
@@ -487,7 +487,7 @@ class SkillsAC05Test(unittest.TestCase):
     """HUMAN-ONLY-AC05: the skills ask the owner."""
 
     def text(self, path: Path) -> str:
-        return path.read_text(encoding="utf-8")
+        return with_parts(path)
 
     def test_HUMAN_ONLY_AC05_approval_shown_with_bang(self) -> None:
         # HUMAN-ONLY-AC05

@@ -12,7 +12,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from tests.flow_support import json_out
+from tests.flow_support import json_out, with_parts
 from tests.test_plugin_files import normalize, shared_blocks
 from tests.test_skill_spec import section
 
@@ -38,12 +38,12 @@ SPEC_ID_RULE = "`[A-Z][A-Z0-9]*(-[A-Z][A-Z0-9]*)*(\\.\\d+)?`"
 
 def skill(name: str) -> str:
     """Returns a plugin skill's text with whitespace collapsed."""
-    return normalize((SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
+    return normalize(with_parts(SKILLS / name / "SKILL.md"))
 
 
 def part(name: str, heading: str) -> str:
     """Returns one `##` section of a plugin skill, whitespace collapsed."""
-    text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+    text = with_parts(SKILLS / name / "SKILL.md")
     return normalize(section(text, heading))
 
 
@@ -128,7 +128,7 @@ class StepTextTest(unittest.TestCase):
     def test_SKILL_VERIFY_AC01_test_command_fix_writes_only_the_command(self) -> None:
         # SKILL-VERIFY-AC01 (CLI-STACK-AC07): the named fix sets the test command
         # only; it does not rewrite and confirm stack.md.
-        steps = part("verify", "Steps")
+        steps = normalize(section(with_parts(SKILLS / "verify" / "SKILL.md"), "No test command"))
         self.assertIn('`specone stack detect --app <app> --test-command "<cmd>" --json`', steps)
         self.assertNotIn("--write --confirmed", steps)
 

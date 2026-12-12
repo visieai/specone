@@ -30,7 +30,15 @@ from typing import Any
 
 from specone.state import FORWARD, QUICK_FORWARD, STATES
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
+from tests.flow_support import (
+    ac_ids,
+    design_md,
+    json_out,
+    portable_skill_text,
+    spec_md,
+    spec_rel,
+    with_parts,
+)
 from tests.support import POSIX_ONLY, make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -90,7 +98,7 @@ def read(path: Path) -> str:
     Returns:
         Its text.
     """
-    return path.read_text(encoding="utf-8")
+    return with_parts(path)
 
 
 def flat() -> str:
@@ -111,7 +119,9 @@ def part(heading: str) -> str:
     Returns:
         The normalized section text.
     """
-    return normalize(section(read(SKILL), heading))
+    return normalize(
+        section(read(SKILL) + "\n" + read(SKILL.parent / "build-exceptions.md"), heading)
+    )
 
 
 def start_table() -> dict[str, str]:

@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from tests.flow_support import read_state, spec_rel, write_state
+from tests.flow_support import read_state, spec_rel, with_parts, write_state
 from tests.git_support import git, git_env
 from tests.test_workflow import AC1, AC2, APP_TEST_CONFIG, SPEC, GuardHelpers, path_to, run
 
@@ -164,11 +164,11 @@ class SkillsAC05Test(GuardHelpers):
     def texts(self) -> dict[str, str]:
         found: dict[str, str] = {}
         for name in self.SKILLS:
-            found[name] = (REPO / "plugin/skills" / name / "SKILL.md").read_text("utf-8")
+            found[name] = with_parts(REPO / "plugin/skills" / name / "SKILL.md")
             portable = (
                 REPO / "plugin/cli/src/specone/templates/skills" / f"specone-{name}" / "SKILL.md"
             )
-            found[f"specone-{name}"] = portable.read_text("utf-8")
+            found[f"specone-{name}"] = with_parts(portable)
         return found
 
     def test_NO_BEHAVIOR_CHANGE_AC05_fix_steps_use_the_flag(self) -> None:
@@ -281,7 +281,7 @@ class SkillStepsAC05Test(SkillsAC05Test):
             REPO / "plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md",
             REPO / "plugin/skills/verify/SKILL.md",
         ):
-            text = path.read_text("utf-8")
+            text = with_parts(path)
             with self.subTest(path=path.name):
                 for line in text.splitlines():
                     if "--force" in line:

@@ -420,7 +420,8 @@ class CliContractAC02Test(ReviewCase):
         nxt = self.run_json(proj, "next")
         self.assertEqual((nxt["action"], nxt["spec_id"]), ("developer review", "EXPORT-CSV"))
         # The project has `.specone/bin/specone`, so next names it (step-1-4 item 5).
-        self.assertEqual(nxt["command"], ".specone/bin/specone approve EXPORT-CSV")
+        # APPROVE-NO-ID-AC01: it is the only spec waiting, so the ID is left out.
+        self.assertEqual(nxt["command"], ".specone/bin/specone approve")
         request.unlink()
         done = self.run_json(proj, "approve", "EXPORT-CSV", "--by", "anna")
         self.assertTrue(done["approved"])

@@ -29,9 +29,11 @@ from tests.flow_support import (
     ac_ids,
     design_md,
     json_out,
+    parts_text,
     portable_skill_text,
     spec_md,
     spec_rel,
+    with_parts,
     write_state,
 )
 from tests.git_support import commit_all, git, path_env
@@ -89,7 +91,7 @@ def read(path: Path) -> str:
     Returns:
         Its text.
     """
-    return path.read_text(encoding="utf-8")
+    return with_parts(path)
 
 
 def steps() -> str:
@@ -98,7 +100,7 @@ def steps() -> str:
     Returns:
         The normalized section text.
     """
-    return normalize(section(read(SKILL), "Steps"))
+    return normalize(section(read(SKILL), "Steps") + "\n" + parts_text(SKILL))
 
 
 def agent_fields(path: Path) -> tuple[str, str]:
@@ -698,7 +700,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "the skill `specone-<name>`.",
             flat,
         )
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("review"))
         for agent in (COMPLIANCE, SECURITY):
             with self.subTest(agent=agent.name):

@@ -26,7 +26,7 @@ from types import ModuleType
 from typing import Any
 
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, json_out, portable_skill_text
+from tests.flow_support import ac_ids, json_out, portable_skill_text, with_parts
 from tests.support import POSIX_ONLY, run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -666,7 +666,7 @@ class SkillTextAC04Test(unittest.TestCase):
         finish = part("Finish")
         self.assertIn(shared_blocks()["finish-command"], finish)
         self.assertIn("`specone next <ID> --json`", finish)
-        done = normalize(read(DONE_SKILL))
+        done = normalize(with_parts(DONE_SKILL))
         self.assertIn("a note starting `fix:`", done)
         self.assertIn("since the spec last left `done`", done)
 

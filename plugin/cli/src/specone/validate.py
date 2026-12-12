@@ -110,10 +110,13 @@ class ReadCache:
     Attributes:
         states: The state data, or the error it raised, per spec ID.
         scans: The test tree scans per `check_syntax` flag (filled by trace.py).
+        files: The project's file list, root-relative POSIX, walked once
+            (PATTERN-PATHS-AC01); None until a check needs it.
     """
 
     states: dict[str, StateData | SpeconeError] = dataclasses.field(default_factory=dict)
     scans: dict[bool, object] = dataclasses.field(default_factory=dict)
+    files: list[str] | None = None
 
 
 @dataclass(frozen=True)

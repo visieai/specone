@@ -1,0 +1,81 @@
+# Implement: full-lane tasks
+
+Read by the implement skill for a full-lane spec. Follow it as if it were
+written there.
+
+## Host plan
+
+- Full lane with a host plan (Host plan names a path): run the host's
+  tasks the way the host plans them, in this session (for example Spec
+  Kit's implement step or Superpowers' executing-plans). Tests for every
+  AC before any code (Tests checks), a valid red run before the first
+  non-test change (Red run) and the green run (step 8) still apply;
+  separate agents and one agent per task (AC07) do not apply (D0031 item
+  3). Check off each task line in `design.md` whose host tasks are done.
+
+## Tests
+
+5. **Tests** (full lane). Test tasks are the unchecked task lines that
+write tests (the plan template starts them with "Write failing tests");
+they go to a fresh `specone:test-writer` agent; code tasks go to a fresh
+`specone:implementer` agent. For each task, in order:
+- Run `specone context <ID> --task <n> --json`. When `over_budget` is true,
+  split the task in `design.md` into smaller tasks with new numbers
+  (`1.2` becomes `1.2.1`, `1.2.2`), each with its own `(covers: ...)` list
+  so every AC stays covered, and run `context --task` again for each.
+- Start the agent in a fresh context. Give it only: the spec ID, the task
+  number, the `[agents] max_tool_calls` value (default 60) from
+  `.specone/config.toml`, and the path `.specone/state/<ID>.handoff.md` if it
+  exists. It reads `specone context <ID> --task <n> --json` itself. Never
+  pass the conversation. It returns the agent envelope with a summary of
+  at most 300 words; keep only that.
+- After the test tasks, run `specone trace <ID> --json`: every AC needs at
+  least one test. Send missing ACs to a fresh test-writer.
+- Then list the changed paths with `git diff --name-only` and
+  `git ls-files --others --exclude-standard`. Only test files may have
+  changed. A test file is one that matches `**/test_*.py`,
+  `**/*_test.py`, `**/tests/**/*.py`, `**/*.test.js`, `**/*.test.ts`,
+  `**/*.test.jsx`, `**/*.test.tsx`, `**/*.spec.js`, `**/*.spec.ts`,
+  `**/*.spec.jsx`, `**/*.spec.tsx` (CLI-TRACE's defaults) or one of the
+  spec's `tests` globs; a file listed under Files to change is never a
+  test file. Undo any other change the agent made (with
+  `git restore`, or delete a new file), never the user's paths from
+  step 2, and start a fresh test-writer with the note "change only test
+  files".
+- Commit the tests on the feature branch (see **Commits**).
+
+## Code tasks
+
+7. **Code.** One fresh `specone:implementer` per code task, started as in
+Tests, even when a test looks wrong to you: the implementer reports
+that as `blocked`. After each agent, list the changed paths as in Tests:
+- a test file changed: undo that change and start a fresh implementer
+  for the task with the note "tests are fixed; report a wrong test as
+  blocked";
+- a file outside the plan's files changed (the scope lock: the paths in
+  `design.files[].path` from `specone context <ID> --json`, plus their
+  tests): undo it, stop and return status `replan` with `reason`:
+  "<file>: <why the agent needs it>"; the plan step revises `design.md`
+  with that reason, then this step runs again. Never add the row to
+  `design.md` yourself. Test files are written only by the test-writer,
+  never by the implementer.
+- A request in the user's words for work outside the spec is not done
+  here: say it needs its own `specone-spec`.
+- Commit each finished code task, with its line checked off (`- [ ]` to
+  `- [x]`) in `design.md` in the same commit (see **Commits**), so a
+  resumed run never redoes it.
+- **Review next to the build** (2 or more code tasks): when task N's
+  implementer returned `ok` and its `Task: N` commit exists, start a
+  fresh read-only
+  `specone:reviewer-spec-compliance` agent in task mode in the
+  background, while a fresh implementer starts the next task. Run
+  `specone findings scope <ID> --task <n> --json` first and give the
+  reviewer only its `diff_file`, the spec path, `design.md` and the
+  `patterns` from `specone context <ID> --task <n> --json`. Record its
+  findings with `specone findings add <ID> --lens task --task <n>
+  --input <file> --json`. A blocker or major finding is fixed right
+  after the current task, before the next one starts (a fresh
+  implementer with the finding, a commit, then the task reviewer for
+  task N again, so the CLI marks the finding fixed). With one code task, only
+  the end review runs. Never run a green testrun per task: the one
+  green run is step 8.

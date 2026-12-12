@@ -27,9 +27,12 @@ from tests.test_test_hygiene import MAKEFILE, REPO, make_recipe
 CLI_PYPROJECT = REPO / "plugin/cli/pyproject.toml"
 REVIEW_PYPROJECT = REPO / "review/pyproject.toml"
 GUARD_FLOOR = "coverage report --include=*/guard.py --fail-under=90"
+# TEST-FAST-AC02: the measured run is the parallel runner, whose workers run under `coverage run`.
+RUN = "par_tests.py --coverage"
 REVIEW_COVERAGE_LINES = [
-    "cd $(REVIEW) && PYTHONPATH=src $(BIN)python -X dev -W error::ResourceWarning "
-    "-m coverage run ../scripts/strict_tests.py discover -s tests -t . -q",
+    "cd $(REVIEW) && $(BIN)coverage erase",
+    "cd $(REVIEW) && $(BIN)python ../scripts/par_tests.py --coverage .",
+    "cd $(REVIEW) && $(BIN)coverage combine -q",
     "cd $(REVIEW) && $(BIN)coverage report",
 ]
 CLI_DATA_FILE_DEFAULT = "$(CURDIR)/$(CLI)/.coverage"
@@ -116,7 +119,7 @@ class ChildProcessesCountTest(unittest.TestCase):
     """GUARD-COVERAGE-AC01: child `specone` processes count toward coverage."""
 
     def run_line(self) -> str:
-        lines = [line for line in cli_lines() if "coverage run" in line]
+        lines = [line for line in cli_lines() if RUN in line]
         self.assertEqual(
             len(lines), 1, "`make coverage` must run the CLI suite once under coverage"
         )
@@ -171,14 +174,14 @@ class ChildProcessesCountTest(unittest.TestCase):
         # GUARD-COVERAGE-AC01: old .coverage.* files from an earlier run are not combined.
         lines = cli_lines()
         erase = first_index(lines, "coverage erase")
-        run = first_index(lines, "coverage run")
+        run = first_index(lines, RUN)
         self.assertNotEqual(erase, -1, "`make coverage` does not run `coverage erase` for the CLI")
         self.assertLess(erase, run, "`coverage erase` must come before `coverage run`")
 
     def test_GUARD_COVERAGE_AC01_combines_before_the_report(self) -> None:
         # GUARD-COVERAGE-AC01: child-process data is combined before any report.
         lines = cli_lines()
-        run = first_index(lines, "coverage run")
+        run = first_index(lines, RUN)
         combine = first_index(lines, "coverage combine")
         report = first_index(lines, "coverage report")
         self.assertNotEqual(
