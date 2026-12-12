@@ -42,5 +42,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests (covers: SKILL-TRIM-AC01, SKILL-TRIM-AC02; new pattern: parts read on demand, one place per rule)
-- [ ] 1.2 Move the text into parts, point at them, update skill-text tests, run `make skills` (covers: SKILL-TRIM-AC01, SKILL-TRIM-AC02; new pattern: parts read on demand, one place per rule)
+- [x] 1.1 Write failing tests (covers: SKILL-TRIM-AC01, SKILL-TRIM-AC02; new pattern: parts read on demand, one place per rule)
+- [x] 1.2 Move the text into parts, point at them, update skill-text tests, run `make skills` (covers: SKILL-TRIM-AC01, SKILL-TRIM-AC02; new pattern: parts read on demand, one place per rule)

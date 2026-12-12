@@ -98,18 +98,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `git branch --show-current` again. Never `git push`, here or in any
      agent.
 3. **Enter the state.** When `app.test` is null and the spec's front
-   matter sets no `test` (check it only now, after the branch step), pick
-   the test command yourself and say it. Pick one that needs no new
-   dependency: `node --test` for Node 22 or newer; for
-   Python `<interpreter> -m pytest` when `<interpreter> -m pytest
-   --version` exits 0, else `<interpreter> -m unittest`, with
-   `interpreter` from `specone stack detect --app <app> --json`; when it is
-   null, propose no Python command. Write it with `specone stack detect
-   --app <app> --test-command "<cmd>" --json`. The red and green runs
-   then both use the command in use, `test_command.command`. When this
-   step changes `.specone/config.toml` (for example the test command),
-   tell the user to commit that change on the main branch too (or in a
-   separate small pull request), so other branches get it.
+   matter sets no `test` (check it only now, after the branch step), read **Test command** in [when-stuck.md](when-stuck.md) and follow it.
 
    If the spec is not yet `implementing`, run
    `specone state set <ID> implementing --by specone --note "start" --json`.
@@ -120,117 +109,31 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 4. **Route** by lane and host plan:
    - Full lane, no host plan (`design.md` Host plan is "None."): steps 5
      to 9, one fresh agent per task.
-   - Full lane with a host plan (Host plan names a path): run the host's
-     tasks the way the host plans them, in this session (for example Spec
-     Kit's implement step or Superpowers' executing-plans). Tests for every
-     AC before any code (step 5 checks), a valid red run before the first
-     non-test change (step 6) and the green run (step 8) still apply;
-     separate agents and one agent per task (AC07) do not apply (D0031 item
-     3). Check off each task line in `design.md` whose host tasks are done.
+   - Full lane with a host plan (Host plan names a path): read **Host plan** in
+     [full-lane.md](full-lane.md) and follow it.
    - Quick lane: see **Quick lane**.
-5. **Tests** (full lane). Test tasks are the unchecked task lines that
-   write tests (the plan template starts them with "Write failing tests");
-   they go to a fresh `specone:test-writer` agent; code tasks go to a fresh
-   `specone:implementer` agent. For each task, in order:
-   - Run `specone context <ID> --task <n> --json`. When `over_budget` is true,
-     split the task in `design.md` into smaller tasks with new numbers
-     (`1.2` becomes `1.2.1`, `1.2.2`), each with its own `(covers: ...)` list
-     so every AC stays covered, and run `context --task` again for each.
-   - Start the agent in a fresh context. Give it only: the spec ID, the task
-     number, the `[agents] max_tool_calls` value (default 60) from
-     `.specone/config.toml`, and the path `.specone/state/<ID>.handoff.md` if it
-     exists. It reads `specone context <ID> --task <n> --json` itself. Never
-     pass the conversation. It returns the agent envelope with a summary of
-     at most 300 words; keep only that.
-   - After the test tasks, run `specone trace <ID> --json`: every AC needs at
-     least one test. Send missing ACs to a fresh test-writer.
-   - Then list the changed paths with `git diff --name-only` and
-     `git ls-files --others --exclude-standard`. Only test files may have
-     changed. A test file is one that matches `**/test_*.py`,
-     `**/*_test.py`, `**/tests/**/*.py`, `**/*.test.js`, `**/*.test.ts`,
-     `**/*.test.jsx`, `**/*.test.tsx`, `**/*.spec.js`, `**/*.spec.ts`,
-     `**/*.spec.jsx`, `**/*.spec.tsx` (CLI-TRACE's defaults) or one of the
-     spec's `tests` globs; a file listed under Files to change is never a
-     test file. Undo any other change the agent made (with
-     `git restore`, or delete a new file), never the user's paths from
-     step 2, and start a fresh test-writer with the note "change only test
-     files".
-   - Commit the tests on the feature branch (see **Commits**).
+5. **Tests** (full lane). Read **Tests** in [full-lane.md](full-lane.md) and follow it.
 6. **Red run.** Before the first code change, unless a valid red run is
    already recorded since the spec last entered `implementing` (see
    `specone state get <ID> --json`, `runs` and `history`), run
    `specone testrun <ID> --phase red --json`. Never add `--cmd` to it when
    the app has a `test` command: a red run of another command does not
    count (CLI-WORKFLOW-AC05).
-   - Tests for code that does not exist yet: import inside the test, or
-     add a stub module that fails. A file-level import error is a collection
-     error, not a valid red run. In Vite/Vitest projects a missing module
-     fails at collection even inside a test, so use a stub module there.
-   - `run.collection_error` true: the tests failed at collection or import,
-     so the CLI does not count the run (`matched` is false). Also read
-     `run.output_tail`: a `SyntaxError` or failures only in other tests do
-     not count either. A missing module that the test loads inside the
-     test and turns into an assertion (`assert.fail(...)`, `self.fail(...)`)
-     is an assertion failure. Give the output tail to a fresh test-writer
-     to fix the tests, then run red again. At most 3 red attempts in
-     total; then stop in `implementing`, show the last output tail and ask
-     the user.
-   - A `timed_out` run counts as a failed attempt.
-   - A new test that passes on red: say "behavior may already exist" with
-     the test name and its AC, keep the test and skip the code for that
-     AC. Never weaken the test.
+   - Tests for code that does not exist yet, a run that does not count
+     (`run.collection_error`, a `SyntaxError`, a `timed_out` run) or a new
+     test that passes on red: read **Red run problems** in
+     [when-stuck.md](when-stuck.md).
    - After a valid red run, check off the test tasks (`- [ ]` to `- [x]`)
      in `design.md`.
-7. **Code.** One fresh `specone:implementer` per code task, started as in
-   step 5, even when a test looks wrong to you: the implementer reports
-   that as `blocked`. After each agent, list the changed paths as in step 5:
-   - a test file changed: undo that change and start a fresh implementer
-     for the task with the note "tests are fixed; report a wrong test as
-     blocked";
-   - a file outside the plan's files changed (the scope lock: the paths in
-     `design.files[].path` from `specone context <ID> --json`, plus their
-     tests): undo it, stop and return status `replan` with `reason`:
-     "<file>: <why the agent needs it>"; the plan step revises `design.md`
-     with that reason, then this step runs again. Never add the row to
-     `design.md` yourself. Test files are written only by the test-writer,
-     never by the implementer.
-   - A request in the user's words for work outside the spec is not done
-     here: say it needs its own `specone-spec`.
-   - `{"status": "blocked", ...}` from any agent: show `reason` and
-     `question` (and `test` or `file`), ask, then start a fresh agent with
-     the answer. If the user cannot answer now, run
-     `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.
-     The next run returns with the `--note` move in step 3.
-   - `{"status": "handoff", ...}` (the agent reached `max_tool_calls`), or
-     an agent that ends without a valid envelope (its turn limit): run
-     `specone handoff <ID> --note - --json` (stdin: <notes, or 'agent stopped at its turn limit'>),
-     then a fresh agent for the same task. A second invalid envelope for
-     the same task: stop and ask.
-   - Commit each finished code task, with its line checked off (`- [ ]` to
-     `- [x]`) in `design.md` in the same commit (see **Commits**), so a
-     resumed run never redoes it.
-   - **Review next to the build** (2 or more code tasks): when task N's
-     implementer returned `ok` and its `Task: N` commit exists, start a
-     fresh read-only
-     `specone:reviewer-spec-compliance` agent in task mode in the
-     background, while a fresh implementer starts the next task. Run
-     `specone findings scope <ID> --task <n> --json` first and give the
-     reviewer only its `diff_file`, the spec path, `design.md` and the
-     `patterns` from `specone context <ID> --task <n> --json`. Record its
-     findings with `specone findings add <ID> --lens task --task <n>
-     --input <file> --json`. A blocker or major finding is fixed right
-     after the current task, before the next one starts (a fresh
-     implementer with the finding, a commit, then the task reviewer for
-     task N again, so the CLI marks the finding fixed). With one code task, only
-     the end review runs. Never run a green testrun per task: the one
-     green run is step 8.
+7. **Code** (full lane). Read **Code tasks** in [full-lane.md](full-lane.md) and follow it.
+   - `{"status": "blocked" ...}` or `handoff` from any agent (also in the quick lane):
+     read **Agent results** in [when-stuck.md](when-stuck.md).
+   - Never run a green testrun per task: the one green run is step 8.
 8. **Green run.** After the last code task, run
    `specone testrun <ID> --phase green --json`. Never add `--cmd` to it: the
    green run uses the same command as the red run (when the red run had a
    `--cmd`, pass exactly the red run's `--cmd`).
-   - Fail: give the output tail to a fresh implementer, then run green
-     again. After 3 failed green runs, stop in `implementing`, show the
-     failing output tail and ask the user. Never force.
+   - Fail: read **Green run failures** in [when-stuck.md](when-stuck.md).
    - Pass: check off the finished code tasks (`- [ ]` to `- [x]`) in
      `design.md` and commit (see **Commits**; `<n>` the last task).
 9. **Move on.** Run `specone state set <ID> reviewing` (full lane) or
