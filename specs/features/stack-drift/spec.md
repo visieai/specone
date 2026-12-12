@@ -25,10 +25,12 @@ should too, and say so as the next step, without changing files by itself.
 
 ## Requirements
 
-- When a folder with its own manifest is not covered by the stack file, specone
-  shall warn and name the one command that adds it.
-- When a manifest no longer matches the stack file, specone shall warn.
-- specone shall never change the stack file unless the owner asks.
+- When a folder with its own manifest is not covered by stack.md, the system
+  shall warn `stack_new_app` and name the one command that adds it.
+- When an app's manifest or lock file no longer matches stack.md, the system
+  shall warn `stack_changed`.
+- When any command other than `specone stack detect --write` runs, the system
+  shall leave stack.md and the config unchanged.
 
 ## Acceptance criteria
 
@@ -70,3 +72,4 @@ should too, and say so as the next step, without changing files by itself.
 
 - 2026-12-12: Created (owner: "make sure future auto sync ... if same repo add
   other language"; "do what is better, make sure standard").
+- 2026-12-12: Requirements reworded to the standard form "When <trigger>, the system shall <response>" (owner).
