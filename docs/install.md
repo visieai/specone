@@ -244,6 +244,11 @@ open them, and in Claude Code this is enforced:
   `.claude/settings.json` when the project uses Claude Code (`--tools claude`
   or an existing `.claude/` folder). Your other settings are kept.
 
+`specone init` also sets `"promptSuggestionEnabled": true` in that file when the
+key is absent, so Claude Code shows your likely next prompt (such as the
+`Next:` step) as grey text, accepted with the right arrow or Tab. Turn it off
+in `/config`; an existing value is never changed.
+
 This is not airtight: a script that opens the file itself, or a search over
 a whole folder, is not caught. For a hard boundary use Claude Code's
 sandbox.
