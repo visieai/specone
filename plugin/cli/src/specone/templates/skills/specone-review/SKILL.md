@@ -156,29 +156,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      again. Rejected again: stop. Show both error lists and ask the user
      what to do. Do not change the state. Inline: redo the list once
      yourself, then ask.
-4. **Decide.** Show the open findings, blockers first, one line each:
-   `<id> <severity> <file>:<line> <summary>` (no file when it names only an
-   AC). Then, without asking:
-   - fix every open blocker and major, and each minor in a file the change
-     already touches;
-   - leave every other finding open: minor and nit findings stay open and
-     do not block `done`. Never run `specone findings accept` (the plugin's
-     hook refuses it); accepting is the owner's choice.
-
-   Ask the owner only about a finding that needs their choice: its fix
-   would change an approved AC, or it needs a product decision. Ask "<id>:
-   fix it, change the spec, or waive it? Suggested: <one, with a reason>".
-   A waiver needs a reason the user typed in this session, and the owner
-   runs it: ask them to run, at the prompt,
-   `! specone findings waive <ID> <id> --by "<git user.name>" --reason "<their reason>"`
-   (write the CLI path in full). If this skill is named `specone-review`,
-   show the command without `! `, to run in a terminal. Never run `specone
-   findings waive` yourself (the plugin's hook refuses it). Never write, shorten or improve the reason yourself.
-   When the owner says it ran, run `specone findings list <ID> --json`;
-   the finding still open: say so, show the command again and do not go
-   on. No reason typed: the blocker stays open; the CLI blocks the move
-   until it is fixed or waived. "Change the spec": return `stopped`
-   with `next: "spec"`.
+4. **Decide.** With open findings, read **Decide** in [findings.md](findings.md)
+   and follow it (it also says what to ask the user); with none, go to step 5.
 5. **Act.**
    - Fixes chosen: `specone state set <ID> implementing --by specone --note
      "review fixes <ids>" --json` (from `reviewing` in the full lane, from
@@ -192,21 +171,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      refusal with `open_blockers` goes back to step 4.
    - Never use `--force` in this skill.
 
-## What to ask the user
-
-Only: a finding that needs the owner's choice (step 4), a reason for each
-blocker the user does not want fixed, what to do outside git, and what to do after two rejected reviewer
-outputs. Each question ends with
-a suggested answer, except the waiver reason, which only the user writes.
-
 ## Blocked and handoff
 
-- A reviewer that returns `{"status": "blocked", "question": ...}`: ask the
-  user, then run a fresh reviewer for that lens with the answer.
-- `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
-  (stdin: <its notes>), then a fresh reviewer for the same lens starts from
-  `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.
-- One lens per agent. Keep only its summary and findings.
+A reviewer that returns `blocked` or `handoff`: read **Blocked and handoff** in
+[findings.md](findings.md) and follow it.
 
 ## Without subagents or hooks
 

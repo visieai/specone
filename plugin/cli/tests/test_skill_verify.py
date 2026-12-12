@@ -25,7 +25,16 @@ from pathlib import Path
 from typing import Any
 
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
+from tests.flow_support import (
+    ac_ids,
+    design_md,
+    json_out,
+    parts_text,
+    portable_skill_text,
+    spec_md,
+    spec_rel,
+    with_parts,
+)
 from tests.support import POSIX_ONLY, PY, make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -85,7 +94,7 @@ def read(path: Path) -> str:
     Returns:
         Its text.
     """
-    return path.read_text(encoding="utf-8")
+    return with_parts(path)
 
 
 def steps() -> str:
@@ -94,7 +103,7 @@ def steps() -> str:
     Returns:
         The normalized section text.
     """
-    return normalize(section(read(SKILL), "Steps"))
+    return normalize(section(read(SKILL), "Steps") + "\n" + parts_text(SKILL))
 
 
 def failure() -> str:
@@ -103,7 +112,7 @@ def failure() -> str:
     Returns:
         The normalized section text.
     """
-    return normalize(section(read(SKILL), "When a check fails"))
+    return normalize(section(parts_text(SKILL), "When a check fails"))
 
 
 def scenarios() -> dict[str, dict[str, Any]]:
@@ -399,7 +408,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "the skill `specone-<name>`.",
             flat,
         )
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("verify"))
 
     def test_SKILL_VERIFY_AC01_skill_runs_checks_through_cli_only(self) -> None:
@@ -510,7 +519,7 @@ class SkillTextCheckTest(unittest.TestCase):
     def test_VERIFY_CHECK_AC02_portable_copy_has_check_branch(self) -> None:
         # VERIFY-CHECK-AC02: the placed portable copy equals the generated text
         # and carries the check branch.
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("verify"))
         self.assertIn(CHECK_CALL, normalize(copy))
 

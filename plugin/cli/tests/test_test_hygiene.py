@@ -424,13 +424,15 @@ class StrictTestRunTest(unittest.TestCase):
     def test_TEST_HYGIENE_AC04_make_test_runs_both_suites_strictly(self) -> None:
         # TEST-HYGIENE-AC04: `make test` runs plugin/cli and review through the strict runner.
         self.assert_target_is_strict("test")
+        self.assert_parallel_runner_is_strict()
 
     def test_TEST_HYGIENE_AC04_make_coverage_runs_both_suites_strictly(self) -> None:
         # TEST-HYGIENE-AC04: `make coverage` (what `make check` runs) does the same.
         self.assert_target_is_strict("coverage")
+        self.assert_parallel_runner_is_strict()
         for line in suite_lines("coverage"):
             with self.subTest(line=line):
-                self.assertIn("coverage run", line, "coverage target no longer measures coverage")
+                self.assertIn("--coverage", line, "coverage target no longer measures coverage")
 
     def test_TEST_HYGIENE_AC04_runner_fails_a_test_leaking_a_file_in_a_cycle(self) -> None:
         # TEST-HYGIENE-AC04: a leak only a forced gc finds fails the leaking test.
@@ -584,24 +586,21 @@ class StrictTestRunTest(unittest.TestCase):
         self.assertIn("ResourceWarning", out, "failure does not name the ResourceWarning")
 
     def assert_target_is_strict(self, target: str) -> None:
-        """Checks both suites run in `target` through the runner with leaks fatal."""
+        """Checks both suites run in `target` through the parallel runner (TEST-FAST-AC02)."""
         self.assertTrue(MAKEFILE.is_file(), "Makefile missing")
         self.assertTrue(make_recipe(target), f"no `{target}` target in the Makefile")
-        lines = suite_lines(target)
+        text = " ".join(make_recipe(target))
+        self.assertIn("par_tests.py", text, f"`make {target}` bypasses the strict runner")
+        self.assertNotIn("-m unittest", text, f"`make {target}` still runs plain unittest")
         for suite in ("$(CLI)", "$(REVIEW)"):
             with self.subTest(suite=suite):
-                runs = [line for line in lines if f"cd {suite}" in line]
-                self.assertTrue(runs, f"`make {target}` does not run the {suite} suite")
-        for line in lines:
-            with self.subTest(line=line):
-                bypass = f"`make {target}` bypasses the strict runner"
-                self.assertIn("strict_tests.py", line, bypass)
-                runner_at = line.index("strict_tests.py")
-                for flag in STRICT_FLAGS:
-                    self.assertIn(flag, line, f"`make {target}` runs a suite without {flag}")
-                    late = f"{flag} must be an interpreter option"
-                    self.assertLess(line.index(flag), runner_at, late)
-                self.assertNotIn("-m unittest", line, f"`make {target}` still runs plain unittest")
+                self.assertIn(suite, text, f"`make {target}` does not run the {suite} suite")
+
+    def assert_parallel_runner_is_strict(self) -> None:
+        """Checks every worker of scripts/par_tests.py is the strict runner with leaks fatal."""
+        source = (REPO / "scripts/par_tests.py").read_text(encoding="utf-8")
+        self.assertIn("strict_tests.py", source, "workers bypass the strict runner")
+        self.assertIn('STRICT_FLAGS = ["-X", "dev", "-W", "error::ResourceWarning"]', source)
 
     def assert_leak_reported(self, source: str) -> None:
         """Runs a leaking scratch test and checks the run fails on that test only."""

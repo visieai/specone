@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.flow_support import json_out, spec_md, spec_rel
+from tests.flow_support import json_out, spec_md, spec_rel, with_parts
 from tests.support import make_project
 from tests.test_plugin_files import is_internal, normalize, skill_files
 
@@ -60,7 +60,7 @@ def text(name: str) -> str:
     Returns:
         The normalized `SKILL.md` text.
     """
-    return normalize((SKILLS / name / "SKILL.md").read_text(encoding="utf-8"))
+    return normalize(with_parts(SKILLS / name / "SKILL.md"))
 
 
 def agent(name: str) -> str:

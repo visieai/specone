@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-TRIM",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-11T05:37:33Z",
+    "hash": "e6c20a0bfbea0af3a817cbc13bd0b3a79fb2b6ae03ae64977bbe120ee41973b1",
+    "ac_hashes": {
+      "SKILL-TRIM-AC01": "3b5044e54118e12f5e8ca1d42801dd149775e371180a5ccc1ada248e35b3d765",
+      "SKILL-TRIM-AC02": "676796bac934e67e1d1c55dab004e433b45201a3f44d134716e525f334806cb0"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f75b13ef85bd57d550c48d9c71dc3b876014f75d",
+      "dirty": false,
+      "duration_s": 129.384,
+      "started_at": "2026-12-12T00:50:04Z",
+      "output_tail": "ewline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py\", line 771, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/Users/mamun/specone-skill-trim/plugin/skills/implement/full-lane.md'\n\n======================================================================\nERROR: test_skill_trim_ac02_parts_name_no_plugin_file_the_skill_lacks (tests.test_skill_trim.PartsAreRead.test_skill_trim_ac02_parts_name_no_plugin_file_the_skill_lacks)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-skill-trim/plugin/cli/tests/test_skill_trim.py\", line 53, in test_skill_trim_ac02_parts_name_no_plugin_file_the_skill_lacks\n    body = (SKILLS / skill / part).read_text(encoding=\"utf-8\")\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py\", line 787, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:\n         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.11/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py\", line 771, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/Users/mamun/specone-skill-trim/plugin/skills/implement/full-lane.md'\n\n======================================================================\nFAIL: test_skill_trim_ac02_each_skill_names_its_parts (tests.test_skill_trim.PartsAreRead.test_skill_trim_ac02_each_skill_names_its_parts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-skill-trim/plugin/cli/tests/test_skill_trim.py\", line 44, in test_skill_trim_ac02_each_skill_names_its_parts\n    self.assertTrue((SKILLS / skill / part).is_file(), part)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : full-lane.md\n\n======================================================================\nFAIL: test_skill_trim_ac01_route_does_not_grow_more_than_10_percent (tests.test_skill_trim.RouteSize.test_skill_trim_ac01_route_does_not_grow_more_than_10_percent)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-skill-trim/plugin/cli/tests/test_skill_trim.py\", line 36, in test_skill_trim_ac01_route_does_not_grow_more_than_10_percent\n    self.assertLessEqual(route_bytes(), TRIMMED_BYTES * 1.1)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 67381 not less than or equal to 56887.600000000006\n\n======================================================================\nFAIL: test_skill_trim_ac01_route_is_20_percent_smaller_than_v019 (tests.test_skill_trim.RouteSize.test_skill_trim_ac01_route_is_20_percent_smaller_than_v019)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/mamun/specone-skill-trim/plugin/cli/tests/test_skill_trim.py\", line 33, in test_skill_trim_ac01_route_is_20_percent_smaller_than_v019\n    self.assertLessEqual(route_bytes(), V019_BYTES * 0.8)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 67381 not less than or equal to 53531.200000000004\n\n----------------------------------------------------------------------\nRan 6 tests in 0.034s\n\nFAILED (failures=3, errors=2)\nFAILED: 4 of 86 modules failed (86 modules, 2916 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "15bf936f1dcb628ef530702392d99c3c20e7f0b2",
+      "dirty": false,
+      "duration_s": 124.326,
+      "started_at": "2026-12-12T00:52:22Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 86 modules, 2916 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f9f1020d4c1dea8d095a6a6f9f036b383d41f147",
+      "dirty": false,
+      "duration_s": 116.784,
+      "started_at": "2026-12-12T00:58:24Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 86 modules, 2916 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f9f1020d4c1dea8d095a6a6f9f036b383d41f147",
+      "dirty": false,
+      "duration_s": 143.589,
+      "started_at": "2026-12-12T01:00:21Z",
+      "output_tail": "52\n------------------------------------------------------------------\nTOTAL                    406     16    204      6    96%\ncd review && /Users/mamun/specone-skill-trim/.venv/bin/coverage erase\ncd review && /Users/mamun/specone-skill-trim/.venv/bin/python ../scripts/par_tests.py --coverage .\nOK: 13 modules, 981 tests, 10 workers\ncd review && /Users/mamun/specone-skill-trim/.venv/bin/coverage combine -q\ncd review && /Users/mamun/specone-skill-trim/.venv/bin/coverage report\nName                                        Stmts   Miss Branch BrPart  Cover   Missing\n---------------------------------------------------------------------------------------\nsrc/specone_review/checks.py                  210      5     78      7    96%   441->450, 454->456, 477, 481, 485, 487, 489\nsrc/specone_review/diff.py                    109      4     42      4    95%   84, 95, 100, 104\nsrc/specone_review/evalsuite/__main__.py        3      3      0      0     0%   3-7\nsrc/specone_review/evalsuite/baselines.py     172      9     50      5    94%   77, 131, 138, 231-240, 268-269, 289-290, 291->284\nsrc/specone_review/evalsuite/cli.py           129     32     26      2    74%   83-84, 89-91, 95-97, 117-165, 175-176, 188-189\nsrc/specone_review/evalsuite/corpus.py        263     29    124     20    87%   130-131, 138-139, 185-186, 188, 199, 201, 204, 214, 237-238, 248, 254-256, 258, 274-275, 279-280, 289-290, 293, 319->318, 360, 363-364, 369\nsrc/specone_review/evalsuite/metrics.py       106      1     42      1    99%   137\nsrc/specone_review/evalsuite/recorded.py       94      5     12      3    92%   80, 101-102, 104, 191\nsrc/specone_review/evalsuite/report.py        125      4     30      2    96%   37, 48-49, 127\nsrc/specone_review/evalsuite/stability.py      79      2     12      3    95%   75, 83, 104->102\nsrc/specone_review/evalsuite/suite.py         150      9     30      2    94%   84-85, 92, 185, 278-282\nsrc/specone_review/evalsuite/systems.py       140      2     26      2    98%   248, 295\nsrc/specone_review/findings.py                 40      2      0      0    95%   30-31\nsrc/specone_review/fork.py                    334      5    110      5    98%   229, 245, 373, 672, 792\nsrc/specone_review/gitcmd.py                   52      1     18      1    97%   78\nsrc/specone_review/github.py                  290     15     36      0    95%   534, 547-549, 564-570, 605-606, 620-621\nsrc/specone_review/github_fake.py             140      4     28      3    96%   243-244, 257->256, 260-261\nsrc/specone_review/incremental.py             114      3     26      1    97%   320, 335-336\nsrc/specone_review/inputs.py                  103      1     18      1    98%   130\nsrc/specone_review/llm.py                     141      5     20      4    94%   199->203, 216, 227, 289-290, 292\nsrc/specone_review/mapping.py                 165      5     38      5    95%   214, 277, 292, 311, 348\nsrc/specone_review/outputs.py                  21      2      8      2    86%   18, 34\nsrc/specone_review/publish.py                 186      2     56      2    98%   107, 468\nsrc/specone_review/replies.py                  89      3     26      3    95%   118, 162, 168\nsrc/specone_review/run.py                     427     12    108      8    96%   187, 199, 487, 560->572, 629, 708->706, 997-1002, 1066, 1172\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   227      1     70      1    99%   157\n---------------------------------------------------------------------------------------\nTOTAL                                        4882    194   1296    109    95%\n\n15 files skipped due to complete coverage.\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f9f1020d4c1dea8d095a6a6f9f036b383d41f147",
+      "dirty": false,
+      "duration_s": 112.655,
+      "started_at": "2026-12-12T01:02:52Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 86 modules, 2916 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-11T05:36:45Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-11T05:37:13Z",
+      "by": "specone",
+      "note": "draft",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-11T05:37:33Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-12T00:49:54Z",
+      "by": "specone",
+      "note": "plan",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-12T00:50:03Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-12T00:54:34Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-12T00:54:45Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-12T01:04:54Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "f9f1020d4c1dea8d095a6a6f9f036b383d41f147",
+    "at": "2026-12-12T01:04:52Z"
+  },
+  "knowledge": {
+    "at": "2026-12-12T00:57:51Z",
+    "by": "specone",
+    "summary": "patterns/skill-trim.md: route skills keep full-lane and failure text in part files",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 7
+  }
+}

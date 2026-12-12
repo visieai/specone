@@ -258,3 +258,43 @@ def portable_skill_text(name: str) -> str:
 
     skills = Path(__file__).resolve().parents[2] / "skills"
     return render_portable(skills / name)["SKILL.md"].decode("utf-8")
+
+
+TRIMMED_SKILLS = ("implement", "review", "verify", "done")
+
+
+def with_parts(path: Path) -> str:
+    """Reads a file; for a trimmed skill's `SKILL.md`, adds its on-demand parts.
+
+    SKILL-TRIM moved full-lane and failure-only text from the route skills
+    into part files that the skill tells the agent to read at that point.
+
+    Args:
+        path: Any file; only `SKILL.md` of the trimmed skills (plugin or
+            portable copy) gets its sibling parts appended.
+
+    Returns:
+        The file text, then each sibling `.md` part, joined by newlines.
+    """
+    text = path.read_text(encoding="utf-8")
+    if path.name == "SKILL.md" and path.parent.name.removeprefix("specone-") in TRIMMED_SKILLS:
+        for part in sorted(path.parent.glob("*.md")):
+            if part.name != "SKILL.md":
+                text += "\n" + part.read_text(encoding="utf-8")
+    return text
+
+
+def parts_text(skill_md: Path) -> str:
+    """Joins the on-demand part files that sit next to a skill's `SKILL.md`.
+
+    Args:
+        skill_md: The skill's `SKILL.md`.
+
+    Returns:
+        The text of every other `.md` file of the folder, sorted by name.
+    """
+    return "\n".join(
+        p.read_text(encoding="utf-8")
+        for p in sorted(skill_md.parent.glob("*.md"))
+        if p.name != "SKILL.md"
+    )
