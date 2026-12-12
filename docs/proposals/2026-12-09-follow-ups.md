@@ -1,5 +1,7 @@
 # Follow-ups from the v0.16.0 batch
 
+**Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** Items 1 (FINDING-SAME-AS, v0.18), 3 (SWAP-ROLLBACK-FAIL, v0.18), 4 (per-spec patterns) and 5, 6 (TEST-FAST, v0.20) are done; item 2 (`out_of_diff`) is a feature, frozen.
+
 **Status: proposed 2026-12-09 (release v0.16.0).** Decide at the next
 checkpoint (D0034). Nothing here changes an accepted decision or an approved
 AC until the owner accepts it.
