@@ -1,6 +1,6 @@
 # v0.7 review follow-ups (for the next checkpoint)
 
-**Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** Items 2 and 3 are done; items 1 and 5 go into v0.21.0 as MINORS-CLEANUP; item 4 is proposed to drop as low value (owner to confirm).
+**Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** Items 2 and 3 are done; items 1 and 5 go into v0.21.0 as MINORS-CLEANUP; item 4 was rejected by the owner (low value).
 
 **Status: proposed 2026-12-06; waits for the owner (D0034).** From the
 standards and optimisation review and the security review run for v0.7.0

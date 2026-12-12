@@ -1,6 +1,6 @@
 # Token plan: measure, then cut where the proof stays the same
 
-**Status: proposed 2026-12-12 (owner: "token optimization plan").** Decide at
+**Status: accepted 2026-12-12: steps 1 and 2 and the cheap wins go into v0.21.0 (specs H and D); step 3 (the paid D0050 A/B gate) and step 4 come after v0.21.0.** First proposed the same day (owner: "token optimization plan"). Decide at
 the next checkpoint (D0034). Builds on D0050 and
 `2026-12-06-leaner-standard-flow.md`; changes no accepted decision or
 approved AC until the owner accepts it. Under the feature freeze, steps 1
@@ -46,8 +46,9 @@ or secrets, and `make check` before done (D0050 item 4 of Decision).
 
 ## Cheap wins with no quality risk (can go in v0.21 as fixes)
 
-- Re-use the last review when nothing changed since it (already done for
-  the quick lane; check the full lane does the same).
+- ~~Re-use the last review when nothing changed since it~~: checked
+  2026-12-12, the review step already does this in both lanes
+  (`plugin/skills/review/SKILL.md`, `reuse`).
 - Focused tests while iterating (`make test-spec SPEC=<ID>`, v0.20) and the
   full `make check` only at verify; say so in the implement step.
 - Profile the slow CLI tests (`2026-12-09-follow-ups.md` item 6) before

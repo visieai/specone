@@ -1,7 +1,7 @@
 # One solid pattern per problem, in every app
 
-**Status: proposed 2026-12-12 (owner: "if the LLM solves the same feature
-different ways, use one solid pattern").** Decide at the next checkpoint
+**Status: accepted 2026-12-12; items 1 to 3 go into v0.21.0 (specs D and E).** First proposed the same day (owner: "if the LLM solves the same feature
+different ways, use one solid pattern"). Decide at the next checkpoint
 (D0034). Changes no accepted decision or approved AC until accepted.
 
 ## What already exists

@@ -1,6 +1,6 @@
 # Follow-ups from ACTION-IO
 
-**Status: proposed 2026-12-12 (PR #88).** Decide at the next checkpoint
+**Status: accepted 2026-12-12; both items go into v0.21.0 as spec REVIEW-SPECS-PATH (item 1 needs the owner's re-approval of ACTION-IO-AC03).** Decide at the next checkpoint
 (D0034). Nothing here changes an accepted decision or an approved AC until
 the owner accepts it.
 
