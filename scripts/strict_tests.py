@@ -12,6 +12,7 @@ Run it as `python -X dev -W error::ResourceWarning scripts/strict_tests.py ...`.
 from __future__ import annotations
 
 import gc
+import os
 import sys
 import unittest
 import warnings
@@ -64,6 +65,9 @@ def _result(stream: Any, descriptions: bool, verbosity: int) -> StrictResult:
 
 def main() -> None:
     """Runs unittest strictly, then fails the run on a leak reported after the last test."""
+    # Naming a test module (par_tests.py, TEST-FAST) needs the folder on the path, as `-t .` did.
+    if os.getcwd() not in sys.path:
+        sys.path.insert(0, os.getcwd())
     sys.unraisablehook = _hook
     runner = unittest.TextTestRunner(resultclass=_result)
     try:

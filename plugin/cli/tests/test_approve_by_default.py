@@ -270,9 +270,10 @@ class CliOtherNameAC01Test(approve_tests.ApproveCase):
             )
         return root
 
-    def assert_names_other_name(self, text: str) -> None:
+    def assert_names_other_name(self, text: str, bare: bool = False) -> None:
         """The short approve command is shown, then `--by` named for another name."""
-        short = f"`specone approve {approve_tests.SPEC}`"
+        # APPROVE-NO-ID-AC01: `specone next` drops the ID when one spec waits.
+        short = "`specone approve`" if bare else f"`specone approve {approve_tests.SPEC}`"
         self.assertIn(short, text)
         self.assertRegex(
             text[text.index(short) :],
@@ -334,8 +335,9 @@ class CliOtherNameAC01Test(approve_tests.ApproveCase):
         code, payload = self.cli(root, "next", approve_tests.SPEC)
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["action"], "approve")
-        self.assertEqual(payload["cli_command"], f"specone approve {approve_tests.SPEC}")
-        self.assert_names_other_name(payload["reason"])
+        # APPROVE-NO-ID-AC01: the only spec waiting needs no ID.
+        self.assertEqual(payload["cli_command"], "specone approve")
+        self.assert_names_other_name(payload["reason"], bare=True)
 
     def test_APPROVE_BY_DEFAULT_AC01_developer_review_step_names_by_for_another_name(
         self,
@@ -345,9 +347,10 @@ class CliOtherNameAC01Test(approve_tests.ApproveCase):
         code, payload = self.cli(root, "next", approve_tests.SPEC)
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["action"], "developer review")
-        self.assertEqual(payload["command"], f"specone approve {approve_tests.SPEC}")
-        self.assertEqual(payload["cli_command"], f"specone approve {approve_tests.SPEC}")
-        self.assert_names_other_name(payload["reason"])
+        self.assertEqual(payload["command"], "specone approve")
+        # APPROVE-NO-ID-AC01: the only spec waiting needs no ID.
+        self.assertEqual(payload["cli_command"], "specone approve")
+        self.assert_names_other_name(payload["reason"], bare=True)
 
 
 if __name__ == "__main__":

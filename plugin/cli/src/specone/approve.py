@@ -18,10 +18,11 @@ from pathlib import Path
 from typing import Any, cast
 
 from specone import secrets
+from specone.branch import spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.project import Project
-from specone.spec import AC, SARIF_NAME, Spec
+from specone.spec import AC, SARIF_NAME, Spec, load_specs
 from specone.state import (
     Move,
     MoveResult,
@@ -551,7 +552,13 @@ def register(subparsers: Subparsers) -> None:
         subparsers: The top-level subparsers object.
     """
     parser = add_command(subparsers, "approve", "approve a spec's acceptance criteria")
-    parser.add_argument("id", metavar="ID", help="spec ID or folder name")
+    parser.add_argument(
+        "id",
+        metavar="ID",
+        nargs="?",
+        help="spec ID or folder name (default: the one spec waiting for approval, "
+        "or the one the current branch names when several wait)",
+    )
     parser.add_argument(
         "--by", help='who approves (default: git user.name; example: --by "Your Name")'
     )
@@ -620,13 +627,20 @@ def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
     return refusals
 
 
-def _result(spec_id: str, refusals: list[Refusal], state: StateData) -> Result:
+def _result(
+    spec_id: str,
+    refusals: list[Refusal],
+    state: StateData,
+    picked: dict[str, Any] | None = None,
+) -> Result:
     """Builds the `specone.approve/1` result.
 
     Args:
         spec_id: The spec ID.
         refusals: The refusals; empty when approved.
         state: The state data after the command.
+        picked: `title` and `picked_by` when the spec was picked without an ID
+            (APPROVE-NO-ID-AC01).
 
     Returns:
         The result: exit 0 when approved, else 1.
@@ -638,6 +652,7 @@ def _result(spec_id: str, refusals: list[Refusal], state: StateData) -> Result:
         "refusals": [r.to_dict() for r in refusals],
         "approval": state_payload(state).get("approval"),
         "state": state["state"],
+        **(picked or {}),
     }
     if approved:
         text = f"{spec_id}: approved by {state['approval']['by']}"
@@ -667,24 +682,138 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     """
     if args.pr is not None:
         return _run_pr(args, project)
+    picked: dict[str, Any] | None = None
+    ref = args.id
+    if ref is None:
+        ref, picked, refused = _pick(project)
+        if refused is not None:
+            return refused
     identity = git_identity(project)
     by = (args.by or "").strip() or (identity["name"] or "").strip()
     if not by:
-        raise UsageError(
-            f'--by needs a name; for example: specone approve {args.id} --by "Your Name"'
-        )
-    spec, _state, refused = _prechecked(project, args.id)
+        raise UsageError(f'--by needs a name; for example: specone approve {ref} --by "Your Name"')
+    spec, _state, refused = _prechecked(project, ref, picked)
     if refused is not None:
         return refused
-    return record(project, spec, by=by, note=args.note or "approved", identity=identity)
+    return record(
+        project, spec, by=by, note=args.note or "approved", identity=identity, picked=picked
+    )
 
 
-def _prechecked(project: Project, ref: str) -> tuple[Spec, StateData, Result | None]:
+def waiting_specs(project: Project) -> list[Spec]:
+    """Lists the specs waiting for approval: state `spec_review` now (APPROVE-NO-ID-AC01).
+
+    Args:
+        project: The project.
+
+    Returns:
+        The waiting specs with an ID, sorted by path; a spec with a broken
+        state file is skipped.
+    """
+    specs, _failures = load_specs(project)
+    waiting = []
+    for spec in specs:
+        if spec.id is None:
+            continue
+        try:
+            state = load_state(project, spec.id)
+        except SpeconeError:
+            continue
+        if state["state"] == "spec_review":
+            waiting.append(spec)
+    return waiting
+
+
+def only_waiting(project: Project, spec_id: str) -> bool:
+    """Tells whether a spec is the one spec waiting (APPROVE-NO-ID-AC01).
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+
+    Returns:
+        True when it is the only spec in `spec_review`.
+    """
+    waiting = waiting_specs(project)
+    return len(waiting) == 1 and waiting[0].id == spec_id
+
+
+def _picked(spec: Spec, by: str) -> dict[str, Any]:
+    """Returns the `title` and `picked_by` result fields."""
+    return {"title": _title(spec), "picked_by": by}
+
+
+def _pick(project: Project) -> tuple[str, dict[str, Any], Result | None]:
+    """Picks the spec for `specone approve` with no ID (APPROVE-NO-ID-AC01, AC02, AC04).
+
+    The one waiting spec; with several, the one whose branch name
+    (`spec_branches`) is the current branch. Git is read only when several wait.
+
+    Args:
+        project: The project.
+
+    Returns:
+        The spec ID, the `title`/`picked_by` fields and the refused result
+        (None when a spec was picked).
+    """
+    waiting = waiting_specs(project)
+    if len(waiting) == 1:
+        return cast(str, waiting[0].id), _picked(waiting[0], "only_waiting"), None
+    if not waiting:
+        refusal = Refusal("no_spec_waiting", "no spec is waiting for approval", False)
+        return "", {}, _no_pick([refusal], [])
+    out = secrets.git(project.root, "branch", "--show-current")
+    branch = os.fsdecode(out).strip() if out is not None else ""
+    matches = [s for s in waiting if branch and branch in spec_branches(cast(str, s.id))]
+    if len(matches) == 1:
+        return cast(str, matches[0].id), _picked(matches[0], "current_branch"), None
+    candidates = [{"id": s.id, "title": _title(s)} for s in waiting]
+    names = ", ".join(str(c["id"]) for c in candidates)
+    message = f"several specs are waiting for approval ({names}); run `specone approve <ID>`"
+    return "", {}, _no_pick([Refusal("several_waiting", message, False)], candidates)
+
+
+def _title(spec: Spec) -> str:
+    """Returns a spec's title from its front matter, or an empty string."""
+    values = spec.frontmatter.values if spec.frontmatter else {}
+    title = values.get("title")
+    return title if isinstance(title, str) else ""
+
+
+def _no_pick(refusals: list[Refusal], candidates: list[dict[str, Any]]) -> Result:
+    """Builds the refusal for an ID-less approve that picked no spec (APPROVE-NO-ID-AC02, AC04).
+
+    Args:
+        refusals: The refusals.
+        candidates: The waiting specs as `{id, title}`.
+
+    Returns:
+        The `specone.approve/1` result, exit 1.
+    """
+    data: dict[str, Any] = {
+        "id": None,
+        "approved": False,
+        "refusals": [r.to_dict() for r in refusals],
+        "approval": None,
+        "state": None,
+    }
+    text = "nothing approved"
+    if candidates:
+        data["candidates"] = candidates
+        text += "\n" + "\n".join(f"  {c['id']}: {c['title']}" for c in candidates)
+    text += "".join(f"\nrefused ({r.code}): {r.message}" for r in refusals)
+    return Result(SCHEMA, data, 1, text)
+
+
+def _prechecked(
+    project: Project, ref: str, picked: dict[str, Any] | None = None
+) -> tuple[Spec, StateData, Result | None]:
     """Finds the spec and runs the approve refusals (CLI-APPROVE-AC01, APPROVE-PR-AC02).
 
     Args:
         project: The project.
         ref: The spec ID or folder name.
+        picked: The `title`/`picked_by` fields when the spec was picked without an ID.
 
     Returns:
         The spec, its state and the refused result, or None when it may be approved.
@@ -693,7 +822,7 @@ def _prechecked(project: Project, ref: str) -> tuple[Spec, StateData, Result | N
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     refusals = _refusals(project, spec, state)
-    return spec, state, _result(spec_id, refusals, state) if refusals else None
+    return spec, state, _result(spec_id, refusals, state, picked) if refusals else None
 
 
 def _run_pr(args: argparse.Namespace, project: Project) -> Result:
@@ -715,17 +844,23 @@ def _run_pr(args: argparse.Namespace, project: Project) -> Result:
 
     if args.by is not None:
         raise UsageError("--pr takes the approver from the pull request review; drop --by")
-    spec, state, refused = _prechecked(project, args.id)
+    picked: dict[str, Any] | None = None
+    ref = args.id
+    if ref is None:
+        ref, picked, refused = _pick(project)  # APPROVE-NO-ID-AC05: never from the pull request
+        if refused is not None:
+            return refused
+    spec, state, refused = _prechecked(project, ref, picked)
     if refused is not None:
         return refused
     try:
         login, url = approval.pr_approver(project, spec, args.pr)
     except approval.PrRefusedError as error:
-        return _result(cast(str, spec.id), [error.refusal], state)
+        return _result(cast(str, spec.id), [error.refusal], state, picked)
     note = f"approved in GitHub review {url}"
     if args.note:
         note = f"{args.note} ({note})"
-    return record(project, spec, by=login, note=note)
+    return record(project, spec, by=login, note=note, picked=picked)
 
 
 def record(
@@ -735,6 +870,7 @@ def record(
     by: str,
     note: str,
     identity: dict[str, str | None] | None = None,
+    picked: dict[str, Any] | None = None,
 ) -> Result:
     """Records the approval and moves the spec to approved (CLI-APPROVE-AC01, SPEC-PR-SYNC-AC01).
 
@@ -747,6 +883,7 @@ def record(
         by: Who approves.
         note: The history note.
         identity: The git identity to store; None reads it with `git_identity`.
+        picked: The `title`/`picked_by` fields when picked without an ID.
 
     Returns:
         The `specone.approve/1` result.
@@ -774,9 +911,9 @@ def record(
         project, spec, "approved", by=by, note=note, via="approve", mutate=set_approval
     )
     if not outcome.moved:
-        return _result(spec_id, outcome.refusals, outcome.state)
+        return _result(spec_id, outcome.refusals, outcome.state, picked)
     _close_review_request(spec)
-    return _result(spec_id, [], outcome.state)
+    return _result(spec_id, [], outcome.state, picked)
 
 
 def git_identity(project: Project) -> dict[str, str | None]:

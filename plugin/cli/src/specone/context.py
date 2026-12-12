@@ -15,7 +15,7 @@ from typing import Any, TypeGuard, cast
 
 from specone.adopt import PLANS_DIR, SPECIFY_DIR, generated_tool
 from specone.adopt import adopt as run_adopt
-from specone.approve import changed_acs, is_stale, open_questions, reapprove_hint
+from specone.approve import changed_acs, is_stale, only_waiting, open_questions, reapprove_hint
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
@@ -733,6 +733,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     spec_command = f"{skill_ref(project, 'spec')} {spec_id}"
     build = spec_command  # owner plan 2026-12-02 (B.3): spec resumes
     approve = f"specone approve {spec_id}"
+    bare = False
     to_review = f"specone state set {spec_id} spec_review --by <name>"
     if current == "blocked":
         question = state.get("question") or "no question recorded"
@@ -773,19 +774,21 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             to_review,
         )
     if current == "spec_review":
+        bare = only_waiting(project, spec_id)  # APPROVE-NO-ID-AC01: no ID when it is alone
+        approve = "specone approve" if bare else approve
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,
                 "developer review",
                 "the spec waits for a developer to review and approve it with "
-                + approve_hint(spec_id),
+                + approve_hint(spec_id, bare=bare),
                 approve,
             )
         # The spec review and open questions come before approval.
         return _step(
             spec_id,
             "approve",
-            "the spec waits for review and approval with " + approve_hint(spec_id),
+            "the spec waits for review and approval with " + approve_hint(spec_id, bare=bare),
             spec_command,
             approve,
         )
@@ -926,13 +929,17 @@ def next_for_project(project: Project) -> dict[str, Any]:
                 command,
                 "specone validate --require-tests",
             )
-    reason = "no specs yet; write the first one" if not steps else "nothing to do"
     unconfirmed = _unconfirmed_stacks(project)
-    if unconfirmed:
-        reason += (
-            f" (stack.md of {', '.join(unconfirmed)} is not confirmed yet: review it, then run "
-            "specone stack detect --write --confirmed)"
+    if unconfirmed:  # NEXT-ONE-STEP-AC01: one step, before any feature
+        app = f" --app {unconfirmed[0]}" if len(unconfirmed) == 1 else ""
+        return _step(
+            None,
+            "init",
+            f"review stack.md of {', '.join(unconfirmed)}, then confirm it",
+            skill_ref(project, "init"),
+            f"specone stack detect{app} --write --confirmed",
         )
+    reason = "no specs yet; write the first one" if not steps else "nothing to do"
     return _step(
         None,
         "spec",

@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.19.0, a stable release. See [Versions](#versions).
+**Status:** version 0.20.0, a stable release. See [Versions](#versions).
 
 ## How it works
 
@@ -47,13 +47,16 @@ files and tasks that cover every AC).
 - **Secrets stay out:** agents never open `.env`, keys or credentials
   files; in Claude Code a hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
+- **Next step one key away:** in Claude Code, `specone init` turns on prompt
+  suggestions, so the `Next:` step shows as grey text you accept with the right
+  arrow or Tab. Turn it off in `/config`.
 
 ## Quick start
 
 You need Python 3.11 or newer and git. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.19.0
+/plugin install specone --marketplace visieai/specone#v0.20.0
 ```
 
 Then, in your project:
@@ -99,7 +102,7 @@ spec's `state.json`, so the evidence stays in the repository.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.19.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.20.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -163,7 +166,7 @@ scripts, and using specone without an AI tool.
 | `specone status` | Show every spec and its next step |
 | `specone validate --require-tests --from-state implementing` | Check every spec, and fail when a spec in progress has an acceptance criterion without a test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
-| `specone approve <ID>` | Approve a spec's ACs yourself (the name comes from git `user.name`; `--by "<name>"` approves under another name), for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build). `specone approve <ID> --pr <n>` records an approving GitHub review of the spec's pull request. |
+| `specone approve [<ID>]` | Approve a spec's ACs yourself; without the ID it approves the one spec waiting (or, when several wait, the one your current branch names); the name comes from git `user.name`, and `--by "<name>"` approves under another name, for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build). `specone approve <ID> --pr <n>` records an approving GitHub review of the spec's pull request. |
 
 `specone --help` lists every command. The ones you use most (`init`,
 `status`, `next`, `validate`, `audit`) come first; the skills use the rest.
@@ -233,7 +236,7 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-The latest stable release is v0.19.0, and releases follow semantic
+The latest stable release is v0.20.0, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead

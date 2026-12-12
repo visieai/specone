@@ -26,7 +26,16 @@ from types import ModuleType
 from typing import Any
 
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import ac_ids, design_md, json_out, portable_skill_text, spec_md, spec_rel
+from tests.flow_support import (
+    ac_ids,
+    design_md,
+    json_out,
+    parts_text,
+    portable_skill_text,
+    spec_md,
+    spec_rel,
+    with_parts,
+)
 from tests.support import POSIX_ONLY, PY, make_project
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import section
@@ -82,7 +91,7 @@ def read(path: Path) -> str:
     Returns:
         Its text.
     """
-    return path.read_text(encoding="utf-8")
+    return with_parts(path)
 
 
 def steps() -> str:
@@ -91,7 +100,7 @@ def steps() -> str:
     Returns:
         The normalized section text.
     """
-    return normalize(section(read(SKILL), "Steps"))
+    return normalize(section(read(SKILL), "Steps") + "\n" + parts_text(SKILL))
 
 
 def scenarios() -> dict[str, dict[str, Any]]:
@@ -287,7 +296,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "the skill `specone-<name>`.",
             flat,
         )
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("done"))
         self.assertEqual(read(PORTABLE / "references" / "change-note.md"), read(TEMPLATE))
         self.assertEqual(read(PORTABLE / "references" / "knowledge-curator.md"), read(AGENT))
@@ -775,7 +784,7 @@ def ticket_rule(start: str, end: str) -> str:
         The text (empty when the step never names a ticket).
     """
     text = steps()
-    body = text[text.index(start) : text.index(end)]
+    body = text[text.index(start) : text.index(end)] + " " + normalize(parts_text(SKILL))
     first = body.find("icket")
     return "" if first < 0 else body[first:]
 
@@ -828,9 +837,9 @@ class TicketAC01Test(unittest.TestCase):
     def test_SKILL_TICKET_AC01_portable_copy_has_same_ticket_rule(self) -> None:
         # SKILL-TICKET-AC01: the portable done skill gives the same
         # instructions as the plugin skill (generated, never hand-edited).
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("done"))
-        flat = normalize(copy)
+        flat = normalize(with_parts(PORTABLE / "SKILL.md"))
         for needle in ("`ticket:`", "`- Ticket: <value>`", "`Ticket: <value>`"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
@@ -865,10 +874,10 @@ class TicketAC02Test(unittest.TestCase):
         note = ticket_rule("**Change note.**", "**Knowledge (required).**").lower()
         self.assertTrue(note, "change-note step names no ticket rule")
         self.assertRegex(note, r"non-scalar|mapping", "step 2 does not omit non-scalar values")
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("done"))
         self.assertRegex(
-            normalize(copy).lower(),
+            normalize(with_parts(PORTABLE / "SKILL.md")).lower(),
             r"non-scalar|mapping",
             "portable copy does not omit non-scalar values",
         )

@@ -31,7 +31,7 @@ from specone.state import STATES
 from specone.trace import DEFAULT_TEST_GLOBS
 from specone.workflow import load_design
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import portable_skill_text
+from tests.flow_support import parts_text, portable_skill_text, with_parts
 from tests.git_support import commit_all, git
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
 from tests.test_skill_spec import ProjectCase, section, specone
@@ -114,7 +114,7 @@ def read(path: Path) -> str:
     Returns:
         Its text.
     """
-    return path.read_text(encoding="utf-8")
+    return with_parts(path)
 
 
 def skill_text() -> str:
@@ -132,7 +132,7 @@ def steps() -> str:
     Returns:
         The normalized section text.
     """
-    return normalize(section(skill_text(), "Steps"))
+    return normalize(section(skill_text(), "Steps") + "\n" + parts_text(SKILL))
 
 
 def agent_fields(path: Path) -> tuple[dict[str, Any], str]:
@@ -346,7 +346,7 @@ class TextAC01Test(unittest.TestCase):
             "the skill `specone-<name>`.",
             flat,
         )
-        copy = read(PORTABLE / "SKILL.md")
+        copy = (PORTABLE / "SKILL.md").read_text(encoding="utf-8")
         self.assertEqual(copy, portable_skill_text("implement"))
         for agent in (TEST_WRITER, IMPLEMENTER):
             with self.subTest(agent=agent.name):

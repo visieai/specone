@@ -28,6 +28,11 @@ caller gives you the app name, its path, the token budget and one mode:
   - Paths: `<glob>` (optional; where it applies)
   ```
 
+  `Paths` lists only the files the pattern is about (a few files or one
+  small folder), never a whole folder tree such as `src/**/*.py`: a broad
+  glob sends the pattern to every spec (`specone validate` warns
+  `pattern_paths_broad` above 10 files).
+
   When nothing new was learned, return no items and a one-line `reason`.
 
 ## Rules

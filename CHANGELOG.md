@@ -9,6 +9,32 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-12
+
+### Added
+
+- **`specone approve` without an ID** approves the one spec waiting for
+  approval, or, when several wait, the one whose branch you are on; refusals
+  `no_spec_waiting` and `several_waiting` list the candidates; new JSON fields
+  `title` and `picked_by` (APPROVE-NO-ID).
+- **`make test-spec SPEC=<ID>`** runs only the tests of one spec (TEST-FAST).
+- **`specone init` turns on Claude Code prompt suggestions**
+  (`promptSuggestionEnabled` in `.claude/settings.json`) unless the project
+  already chose, so the `Next:` step shows as grey text in the input box
+  (INIT-SUGGEST).
+- **`specone validate` warns `pattern_paths_broad`** when a pattern's `Paths`
+  match more than 10 files; the done step writes narrow paths (PATTERN-PATHS).
+
+### Changed
+
+- **`make test` and `make check` run in parallel**: the CLI suite went from
+  about 352 s to about 115 s (TEST-FAST).
+- **One clear `Next:` step.** An unconfirmed stack is its own step; agent steps
+  show the skill, human steps the exact command as `! <command>` on one line
+  (NEXT-ONE-STEP).
+- **Shorter skills.** A quick build reads about 23% less skill text; full-lane
+  and failure-only detail moved to parts read when needed (SKILL-TRIM).
+
 ## [0.19.0] - 2026-12-11
 
 ### Changed

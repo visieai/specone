@@ -41,7 +41,7 @@ from specone.state import (
     register_guard,
     update_state,
 )
-from specone.trace import Glob, compile_glob, globs_overlap
+from specone.trace import Glob, GlobSet, compile_glob, globs_overlap
 from specone.validate import CheckContext, Issue, register_check
 
 SCHEMA = "specone.knowledge/1"
@@ -213,6 +213,58 @@ def source_issues(project: Project) -> list[Issue]:
                     "Cite a real file and line, or remove the line (no invented facts).",
                 )
             )
+    return issues
+
+
+# --- PATTERN-PATHS-AC01: a pattern glob that matches a whole tree --------------------
+
+MAX_PATTERN_FILES = 10
+
+
+@register_check
+def _pattern_paths_check(ctx: CheckContext) -> list[Issue]:
+    """Warns about pattern entries whose globs match too many files (AC01).
+
+    The project's files are walked once per call and kept in `ctx.cache`.
+
+    Args:
+        ctx: The check context.
+
+    Returns:
+        One `pattern_paths_broad` warning per entry whose `Paths` globs match
+        more than `MAX_PATTERN_FILES` files; nothing when spec IDs were given.
+    """
+    if ctx.selected_ids:
+        return []
+    project = ctx.project
+    issues: list[Issue] = []
+    for path in knowledge_paths(project):
+        if path.name != PATTERNS_FILE and path.parent.name != PATTERNS_DIR:
+            continue
+        text = _read(path)
+        if text is None:
+            continue
+        rel = relative(path, project.root)
+        for entry in parse_patterns(text, rel):
+            if not entry.globs:
+                continue
+            if ctx.cache.files is None:
+                ctx.cache.files = [relative(p, project.root) for p in walk_files(project.root)]
+            matcher = GlobSet(entry.globs)
+            count = sum(1 for name in ctx.cache.files if matcher.match(name))
+            if count > MAX_PATTERN_FILES:
+                issues.append(
+                    Issue(
+                        "warning",
+                        "pattern_paths_broad",
+                        None,
+                        rel,
+                        entry.line,
+                        f"`{entry.title}` has Paths that match {count} files "
+                        f"(more than {MAX_PATTERN_FILES})",
+                        "List only the files the pattern is about, not a whole folder tree.",
+                    )
+                )
     return issues
 
 
