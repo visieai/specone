@@ -1,13 +1,13 @@
 ---
 id: ACTION-IO
 title: Action packaging, inputs and outputs
-status: draft
+status: active
 owner: akmamun
 app: action
-code: []
+code: [review/src/specone_review/inputs.py]
 tests: []
 depends_on: []
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-12
 ---
 
 # Action packaging, inputs and outputs
@@ -128,3 +128,4 @@ start without reading long docs.
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-11: Review fix: AC03 records the accepted input values and numeric minima enforced by the current validator.
+- 2026-12-12: Done (full lane); change note changes/2026-12-12-action-io.md.
