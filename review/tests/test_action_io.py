@@ -683,6 +683,16 @@ class InvalidInputsTest(unittest.TestCase):
                 parse_inputs(input_env(**{name.replace("-", "_"): value}), None)
             self.assertIn(name, str(caught.exception))
 
+    def test_ACTION_IO_AC03_specs_path_rejects_windows_parent_separator(self) -> None:
+        with self.assertRaises(InputError) as caught:
+            parse_inputs(input_env(specs_path=r"..\outside"), None)
+        self.assertIn("specs-path", str(caught.exception))
+
+    def test_ACTION_IO_AC03_specs_path_rejects_windows_drive(self) -> None:
+        with self.assertRaises(InputError) as caught:
+            parse_inputs(input_env(specs_path="C:/outside"), None)
+        self.assertIn("specs-path", str(caught.exception))
+
     def test_ACTION_IO_AC03_bad_specone_config_is_an_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / ".specone").mkdir()
