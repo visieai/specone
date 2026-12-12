@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-12
+
 ### Added
 
 - **`specone approve` without an ID** approves the one spec waiting for
