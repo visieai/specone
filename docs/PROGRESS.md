@@ -52,14 +52,20 @@ CHANGELOG on 2026-12-12. Specs, built one at a time (one builder per repo):
 |---|---|---|
 | ACTION-IO | PR #88: Windows `specs-path` rejected | done, waits for merge |
 | A REVIEW-SPECS-PATH | AC03 wording for Windows paths; regression test that a symlink at `specs-path` cannot leave the checkout (action-io follow-ups) | yes (ACTION-IO-AC03) |
-| B APPROVE-PR-OPEN | `specone approve --pr` refuses a PR that is not open (spec-pr-sync item 1, second half) | yes |
 | C PROOF-SCOPE | end review covers committed work only (self-build 3); runs matched by `command_sha256` (run-hash part 1) | yes (CLI-WORKFLOW-AC08, WORKFLOW-AC03/04, VERIFY-CHECK-AC03) |
 | D SKILL-WORDING | project review B2, B3, B4, B5 (fix skill names a reference the copy never ships), B9, B11; spec reviewer checks Requirements against ACs (self-build 4); implementer returns `blocked` instead of a second way (one-pattern 3); implement step runs `make test-spec` while iterating and the full check only at verify (token plan) | B3 may |
 | E MINORS-CLEANUP | FAST-STATUS F1 test, GUARD-COVERAGE F2, SKILL-UPGRADE F9/F13; one git helper in the CLI (v07 1); one containment helper in the review Action and its `patterns.md` (one-pattern 1, 2); MultiEdit only if the current Claude Code docs confirm the tool is gone (v07 5) | no |
 | F CI-HYGIENE | skip OS runs when only docs change (ci-merge-queue); lint `evals/`; a test that review and CLI versions and pins match; `RELEASE_SHA` in `review/examples` (project review C5, C9, C10) | no |
-| G DOCS-SYNC | `PROJECT_BRIEF.md` and `ROADMAP.md` stop promising `specone verify` (D3); close shipped proposal items | no |
 | GO-STACK, GO-AUDIT | Go support (approved on `specs/go`) | no (new specs) |
 | H METRICS-BASELINE | one measurement per build and `specone metrics summary` (token plan 1); profile the slow CLI tests; the baseline (token plan 2) is collected from the v0.21 builds themselves | yes, if a metrics AC changes |
+
+Dropped after checking the code (2026-12-12): B APPROVE-PR-OPEN (approving
+from an already merged spec PR is the normal flow, and the AC hash check
+already proves the approved text is the current text; refusing PRs that
+are not open would break that flow); G DOCS-SYNC (`specone verify` is
+listed in `PROJECT_BRIEF.md` and `ROADMAP.md` as a Phase 2 plan next to
+other unbuilt Phase 2 commands, not as a shipped command; the shipped
+proposal items were closed in PR #89).
 
 Not in v0.21.0 (features, frozen): `out_of_diff` findings (12-09 item
 2), run-hash flags (part 2), `specone pr` and `scope check` (B6, B7), D9,
@@ -71,7 +77,7 @@ other branches). Eval tiers (C1, C2) are an owner decision.
 
 - **Waiting on the owner:**
   - Merge PR #88 (ACTION-IO) and PR #89 (docs); spec A builds on #88.
-  - Approve the v0.21.0 specs above when drafted (A, B, C and maybe D, H
+  - Approve the v0.21.0 specs above when drafted (A, C and maybe D, H
     change approved ACs).
   - 41 specs written before the state machine (v0.2) still show state
     `draft` in `specone status` although they are built and tested;
