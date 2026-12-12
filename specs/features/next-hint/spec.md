@@ -39,8 +39,9 @@ matches it.
 - **Then** each skill tells the agent to make the last line `Next: <text>`,
   where `<text>` is exactly what the user types (a `/specone:...` command for
   an agent step, `! <command>` for a human step), with no condition word
-  ("if", "first", "after") and nothing else on the line; any reading the user
-  should do first is said before it; a test checks every copy
+  ("if", "first", "after") and nothing else on the line; any step the user
+  takes first (such as reading the ACs) is written above that line; a test
+  checks every copy
 
 ### NEXT-HINT-AC02: The hint rate is measured
 
