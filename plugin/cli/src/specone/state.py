@@ -193,18 +193,20 @@ def now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def approve_hint(spec_id: str, purpose: str = "") -> str:
+def approve_hint(spec_id: str, purpose: str = "", bare: bool = False) -> str:
     """Names the approve command for a spec (APPROVE-BY-DEFAULT-AC01).
 
     Args:
         spec_id: The spec ID.
         purpose: Text put between the command and the `--by` note, such as
             " to approve".
+        bare: Leave the ID out (APPROVE-NO-ID-AC01: it is the only spec waiting).
 
     Returns:
         The command, with the `--by` flag for approving under another name.
     """
-    return f'`specone approve {spec_id}`{purpose} (`--by "<name>"` for another name)'
+    command = "specone approve" if bare else f"specone approve {spec_id}"
+    return f'`{command}`{purpose} (`--by "<name>"` for another name)'
 
 
 def find_spec(
