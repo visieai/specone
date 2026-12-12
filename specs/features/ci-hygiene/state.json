@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "CI-HYGIENE",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T08:34:21Z",
+    "hash": "7446b04a6b2d4c304f4418e400ccc47806b76038630d8f16003cc22f0aecfc16",
+    "ac_hashes": {
+      "CI-HYGIENE-AC01": "9adf54388d291dffafe9d3d0958a593df246f734910a278d2b11680fa908a701",
+      "CI-HYGIENE-AC02": "e83c6662c9a9b4a43c7bf2e4a72181a3ad0b03b92ccc7e6bc4cc68ef53ddf2fe",
+      "CI-HYGIENE-AC03": "107b97b2bcf70e2689271e67b14b036dee465c64dc4ae8d1a225acead9f1ba1f",
+      "CI-HYGIENE-AC04": "3538ede3465d1f51379d9e1c2d0a3b278b9db82b3e7ae5b574bf589d01f5c18b",
+      "CI-HYGIENE-AC05": "19c49cbfa2ebdb481b659f4cefeef6230b09f9f9b806f9001a559181068c9438",
+      "CI-HYGIENE-AC06": "fb1caa9b938a02be8dade5c872918ac361529d2e34111e27aa053b39205e8afe"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-12T08:27:20Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-12T08:28:34Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T08:34:21Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

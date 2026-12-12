@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "IMPLEMENTER-WORDING",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T08:34:21Z",
+    "hash": "852c99c3ce33c0bb7f8574e663fed46506bbbbb6892f4996682647bc7ad9930c",
+    "ac_hashes": {
+      "IMPLEMENTER-WORDING-AC01": "2242f425ffb03bb6308098318962a90b04a1145cacf050a0a1051aabd78a8e6c",
+      "IMPLEMENTER-WORDING-AC02": "1bfbdf4fdcd81c72c2b94b7e2ae531861c10e41e8bd24f6bea9795f5d1a73c81",
+      "IMPLEMENTER-WORDING-AC03": "2dda68ba0bd9aa78baa2c93fa7b95a38c6058f5bb2b600f753260c8e2613d16b",
+      "IMPLEMENTER-WORDING-AC04": "9a46177f081af58ad28fcf12799b8feff8ca4a65237807d7f9c80e151e937b90",
+      "IMPLEMENTER-WORDING-AC05": "0712a400c51211ba9fe877d37be2ffe821ec12a7cabdb51c8376e439957b8cdf"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-12T08:32:25Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-12T08:33:03Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T08:34:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

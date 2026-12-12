@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-WORDING",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T08:34:22Z",
+    "hash": "48f0c14612f5ee821eb0c9d7c437ef04a7f32ca9c0480162488475772f7c3b39",
+    "ac_hashes": {
+      "SKILL-WORDING-AC01": "164ed70c6f0ab099dd98349e230f928212f88120edd2bada7466a6d1fbc12a0d",
+      "SKILL-WORDING-AC02": "df2b864b84b8ee740c21e5f73b21964f1d7d8df1187372f80b25a1e2c7af7849",
+      "SKILL-WORDING-AC03": "4f62f2a82c86b562906113fc88813b78e842123cffafb6c4a1b85395e0711295",
+      "SKILL-WORDING-AC04": "fd060a6c217635a94613f3bac9172fedbf4ef29add3b8aef7fb86372112ea7b7",
+      "SKILL-WORDING-AC05": "d893679f0be08e67209fcade21f96fbb5be0ba8d5a5869d3ab53b7f94a69e5fe"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-12T08:28:38Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-12T08:29:11Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T08:34:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
