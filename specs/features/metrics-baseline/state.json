@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "METRICS-BASELINE",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-12T08:27:47Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-12T08:28:34Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
