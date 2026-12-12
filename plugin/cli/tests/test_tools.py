@@ -431,7 +431,9 @@ class PortableSkillsAC02Test(unittest.TestCase):
         # plugin/skills/<x>/ (run `make skills` after editing a skill), and every
         # portable name meets the Agent Skills rule and equals its folder.
         tools = tools_module()
-        self.assertEqual(len(SKILL_NAMES), 11)  # owner plan 2026-12-02 (B): 6 commands, 5 steps
+        self.assertEqual(
+            len(SKILL_NAMES), 12
+        )  # owner plan 2026-12-02 (B): 6 commands, 5 steps; +approve
         self.assertEqual(
             sorted(p.name for p in PORTABLE.iterdir()),
             [f"specone-{n}" for n in SKILL_NAMES],
