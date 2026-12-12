@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "METRICS-BASELINE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T08:34:21Z",
+    "hash": "8467382646de95cabb744013b1569e74230cdf3ede6d0123992ab65e99b6d6d6",
+    "ac_hashes": {
+      "METRICS-BASELINE-AC01": "06de377641cb97374fa7da5cc3854aec1c595472e575854746678d9915e44486",
+      "METRICS-BASELINE-AC02": "7203b42d6d7ee6bf901065bdee728e4bc74d3cc5f086f57bb5540cc75f35ab80",
+      "METRICS-BASELINE-AC03": "00f2329ca8a094acb8b3c1896fd2efe1c47db176e76e820b9a7d20a651b2146d"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +41,15 @@
       "at": "2026-12-12T08:28:34Z",
       "by": "specone",
       "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T08:34:21Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
