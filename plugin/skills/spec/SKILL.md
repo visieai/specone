@@ -118,7 +118,7 @@ work it out yourself. With `step` null, act by state:
 | `implementing` | implement, at the first task with `done: false` in `design.tasks` (quick lane: when `state.last_run` is a matched `green` run, implement only makes its move) |
 | `reviewing` | review |
 | `verifying` | verify (quick lane: the review first; it reuses the last review when nothing changed since) |
-| `blocked` | ask `state.question` (see Blocked) |
+| `blocked` | ask `state.question` (see Blocked and outgrown) |
 | `draft`, `spec_review` | not approved yet: see **Reopen** |
 | `done`, `cancelled` | change nothing; report the state |
 
@@ -149,13 +149,13 @@ only that. By `status`:
 - `ok`: go on with the next step.
 - `fixes` (review) or `failed` (verify): run implement (it works in fix
   mode), then continue from the new state (start table).
-- `blocked`: ask its question (see Blocked).
+- `blocked`: ask its question (see Blocked and outgrown).
 - `stopped` with `next: "spec"` (the owner chose to change the spec or the
   AC): reopen it (**Reopen**, step 3).
 - `stopped`: a retry limit was reached; stop and finish.
 - `refused` (done): show the refusals and stop; the spec stays in
   `verifying` and the next run verifies again.
-- `outgrown`: see Quick lane outgrown.
+- `outgrown`: see Blocked and outgrown.
 - `replan` (implement needs a file outside the plan): load the plan step
   with implement's `reason` as the reason for change, then run implement
   again.
@@ -194,27 +194,11 @@ question as the step wrote it, with its `Suggested:` answer; independent
 questions go in one message, at most 4. A stopped run resumes with the
 same command.
 
-### Blocked
+### Blocked and outgrown
 
-- State `blocked`: show `state.question` and ask it. Run
-  `specone next <ID> --json`; its `cli_command` names the target state.
-  Then run
-  `specone state set <ID> <target> --by specone --note - --json` (stdin: <the user's answer, word for word>).
-  Target `spec_review`: the spec needs approval again; run **Review and
-  approval**. Else continue from the new state.
-- A step returns `blocked`: ask its question and give the answer back to
-  the same step.
-- The user cannot answer now: run
-  `specone state set <ID> blocked --by specone --question - --json` (stdin: <text>) and
-  stop (Finish).
-
-### Quick lane outgrown
-
-If implement returns `outgrown`, name only its `exceeded` rows, each with
-its `limit`, `max` and `actual`, for example "quick.max_files: 5 files,
-the limit is 3". Then run `specone lane <ID> full --json` (from
-`implementing` or `verifying` the CLI moves the spec back to `approved`, as
-rework with the note `lane switch`) and continue with plan.
+- State `blocked`, or a step returns `blocked`: read **Blocked** in
+  [build-exceptions.md](build-exceptions.md) and follow it.
+- Implement returns `outgrown`: read **Quick lane outgrown** in the same file.
 
 ### Handoff and summaries only
 
@@ -239,10 +223,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Tell the human the next step
 
-When a step is the human's, show them the exact `cli_command` from `specone
-next` (in Claude Code, prefixed with `!`), never your own full CLI path. Write
-that path out in full only in the commands you run yourself.
-Always end every reply with one line `Next:` naming the next step: the
+Show one next step, taken from `specone next`. For an agent step (such as
+starting a feature), show its `command` (the skill, such as `/specone:spec
+<idea>`); show the exact `cli_command` from `specone next` only for a
+human-only step, in Claude Code prefixed with `!`, never your own
+full CLI path. Write that path out in full only in the commands you run
+yourself.
+Write a shown command whole, on one line, in a code span, with `! ` (a space
+after `!`) in Claude Code; never cut it or break the line.
+Always end every reply with exactly one `Next:` line naming the next step: the
 human's command when the step is theirs, else what you do next.
 
 ## Without subagents or hooks

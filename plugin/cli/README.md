@@ -12,16 +12,16 @@ tool reads them. It needs Python 3.11 or newer and git, and no other Python pack
 With [uv](https://docs.astral.sh/uv/) (recommended):
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.19.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.20.0#subdirectory=plugin/cli"
 ```
 
 With [pipx](https://pipx.pypa.io/):
 
 ```sh
-pipx install "git+https://github.com/visieai/specone.git@v0.19.0#subdirectory=plugin/cli"
+pipx install "git+https://github.com/visieai/specone.git@v0.20.0#subdirectory=plugin/cli"
 ```
 
-`@v0.19.0` pins the release (the latest stable release); `@dist` always
+`@v0.20.0` pins the release (the latest stable release); `@dist` always
 gets the newest release ([which to use](../../docs/contract.md#which-version-to-install)).
 To upgrade a pinned install, run the install line again with the new tag
 and `--force`, then run `specone init` once in each project. To uninstall:

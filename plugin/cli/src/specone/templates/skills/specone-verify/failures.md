@@ -1,0 +1,88 @@
+# Verify: failures
+
+Read by the verify skill at the point it names. Follow it as if it were
+written there.
+
+## No test command
+
+Both are null (and `app.check` is not set): verify fails at once. Say
+  that the app has no test command (`[[apps]].test` in `.specone/config.toml`) and name the fix:
+  `specone stack detect --app <app> --test-command "<cmd>" --json`, with
+  the command the user confirms. Suggest one that needs no new
+  dependency: `node --test` for Node 22 or newer; for Python
+  `<interpreter> -m pytest` when `<interpreter> -m pytest --version`
+  exits 0, else `<interpreter> -m unittest`, with `interpreter` from
+  `specone stack detect --app <app> --json`; when it is null, propose no
+  Python command. If that output has `test_command.action` `kept` (a
+  `test` line already existed and `--replace` was not given), tell the
+  user the command was kept and which one is in use
+  (`test_command.command`). When this step changes `.specone/config.toml`
+  (for example the test command), tell the user to commit that change on
+  the main branch too (or in a separate small pull request), so other
+  branches get it. Run no other check, record nothing, do not move the
+  spec, and finish with status `stopped`.
+
+## Mismatches
+
+- A mismatch is the owner's choice. For each, ask: change the code or change the spec? Each
+  question ends with `Suggested: <answer>`. Ask up to 4 per message
+  (independent questions in one batch). When the same code was already a
+  review finding the user accepted or waived (read
+  `review.sarif` in the spec's folder), suggest that earlier
+  decision; still ask. Record each question with `specone metrics add <ID>
+  --question - --step verify --json` (stdin: <text>).
+- Change the code: `specone state set <ID> implementing --by specone --note
+  "spec sync: <AC ID or file:line>" --json` (rework), then the implement
+  step's "Fix mode": a behavior change, so a failing test first.
+- Change the spec: hand over to `specone-spec <ID>`. Its reopen route
+  moves `verifying` to `spec_review` and clears the approval. Never edit
+  `spec.md` yourself.
+- No answer now: `specone state set <ID> blocked --question -
+  --json` (stdin: <text>) and stop. Leaving `blocked` later needs the user's answer:
+  `specone state set <ID> <state> --by specone --note -
+  --json` (stdin: <the user's answer>) (the CLI refuses it without `--note`).
+- There is no third choice: every mismatch ends in a code change, a spec
+  change or `blocked`.
+
+## When a check fails
+
+1. **Print** each failed check from its recorded run (the `specone testrun`
+   JSON): `command`, `exit_code` and the last lines of `output_tail`. Never
+   run a command again to get its output.
+2. **Round count.** Read `verify_rounds` from `specone state get <ID>
+   --json`; never count rounds yourself. The CLI counts the
+   `verifying -> implementing` moves whose note starts `verify failed:`,
+   after the last move into `approved` and after the latest verify question
+   recorded with `specone metrics add ... --step verify` (the user's last
+   decision). Spec sync questions are not rounds, and other moves (review,
+   fixes with no behavior change) do not reset the count.
+3. **Move:** `specone state set <ID> implementing --by specone --note "verify
+   failed: <check>[, <check>]" --json` (rework; `<check>` is `check`,
+   `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed
+   run is named `check` or `test`. This move is counted too.
+4. **At 3** (3 failed rounds: `verify_rounds` read again after the move
+   in step 3), **stop** and ask, recording the question with `specone metrics add
+   <ID> --question - --step verify --json` (stdin: <text>) (this resets the count):
+   "Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel?
+   Suggested: <one, with a reason>".
+   - keep fixing: go on with step 5;
+   - change the AC: hand over to `specone-spec <ID>` (back to `spec_review`);
+   - cancel: `specone state set <ID> cancelled --by specone --json`.
+5. **Fix** in the implement step's "Fix mode", with the failed checks:
+   - A fix that changes behavior (a failing test, a wrong result): first a
+     test that fails without the fix, then the fix; red and green runs are
+     recorded as usual, and the implement step makes its normal move.
+   - A fix that changes no behavior (lint, typecheck): change the code and
+     commit it (a green run with uncommitted files does not count), run
+     `specone testrun <ID> --phase green --json` with no `--cmd` (the
+     configured test; a green run counts only with the red run's command or
+     the configured test), then `specone state set <ID> <next> --by specone
+     --no-behavior-change --note "verify fix <check>, no behavior change"
+     --json`. `<next>` is `reviewing` in the full lane and `verifying` in the
+     quick lane (the CLI allows no other move out of `implementing`).
+     `<check>` is one word: `lint` or `typecheck`. Never use `--force`.
+   - If that green run fails, the fix changed behavior: go the
+     behavior-fix way.
+6. **Again.** When the spec is back in `verifying`, run this step again from
+   step 1. In the full lane it reaches `verifying` through the review step,
+   which `specone-spec` runs.
