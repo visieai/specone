@@ -611,7 +611,7 @@ class NextForSpecTest(ContextCase):
                 {},
                 {"review-request.md": "Please review.\n"},
                 "developer review",
-                "specone approve {id}",
+                "specone approve",
             ),
             ("approved", {}, {}, "start build", "/specone:spec {id}"),
             ("planned", {}, {}, "build", "/specone:spec {id}"),
@@ -943,7 +943,8 @@ class AcceptedNextTest(ContextCase):
         self.assert_schema(payload, "next-1")
         self.assertEqual(payload["action"], "approve")
         self.assertEqual(payload["command"], f"/specone:spec {SPEC}")
-        self.assertEqual(payload["cli_command"], f"specone approve {SPEC}")
+        # APPROVE-NO-ID-AC01: the only spec waiting needs no ID.
+        self.assertEqual(payload["cli_command"], "specone approve")
         root = self.spec_project("spec_review", {spec_rel(SPEC, "review-request.md"): "x\n"})
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(payload["action"], "developer review")
@@ -953,7 +954,7 @@ class AcceptedNextTest(ContextCase):
             payload["reason"],
         )
         self.assertRegex(payload["reason"], OTHER_NAME)
-        self.assertEqual(payload["command"], f"specone approve {SPEC}")
+        self.assertEqual(payload["command"], "specone approve")
 
     def test_CLI_CONTEXT_AC02_commands_name_the_project_launcher(self) -> None:
         # CLI-CONTEXT Constraints (step-1-4 item 5): `.specone/bin/specone` when it exists.
@@ -968,7 +969,7 @@ class AcceptedNextTest(ContextCase):
             "spec_review", {**launcher, spec_rel(SPEC, "review-request.md"): "x"}
         )
         code, payload = self.cli(root, "next", SPEC)
-        self.assertEqual(payload["command"], f".specone/bin/specone approve {SPEC}")
+        self.assertEqual(payload["command"], ".specone/bin/specone approve")
         self.assertEqual(payload["cli_command"], payload["command"])
         stack = {**launcher, ".specone/knowledge/apps/web/stack.md": "status: unconfirmed\n"}
         root = make_project(self.tmp(), stack)

@@ -48,7 +48,7 @@ AGENT_SKILLS_FIELDS = {
     "metadata",
     "allowed-tools",
 }
-CLAUDE_CODE_FIELDS = {"argument-hint", "user-invocable"}
+CLAUDE_CODE_FIELDS = {"argument-hint", "user-invocable", "disable-model-invocation"}
 COPY_IGNORE = shutil.ignore_patterns(
     "__pycache__", "*.pyc", ".ruff_cache", ".mypy_cache", ".coverage", ".coverage.*", "tests"
 )
@@ -250,7 +250,7 @@ class PluginFilesAC01Test(unittest.TestCase):
         # HOST-SUPERPOWERS-AC04: hooks/ holds only the Superpowers companion hook.
         self.assertEqual(
             sorted(p.name for p in (PLUGIN / "hooks").iterdir()),
-            ["hooks.json", "superpowers-plan.sh"],
+            ["hooks.json", "skill-user-only.sh", "superpowers-plan.sh"],
         )
 
     @unittest.skipUnless(shutil.which("claude"), "claude CLI not on PATH")
@@ -376,7 +376,9 @@ class PortableSkillsAC03Test(unittest.TestCase):
     def test_PLUGIN_BASE_AC03_skill_fields_follow_agent_skills(self) -> None:
         # PLUGIN-BASE-AC03: name, description, optional fields and their limits.
         skills = skill_files()
-        self.assertEqual(len(skills), 11)  # owner plan 2026-12-02 (B): 6 commands, 5 steps
+        self.assertEqual(
+            len(skills), 12
+        )  # owner plan 2026-12-02 (B): 6 commands, 5 steps; APPROVE-NO-ID: +approve
         for folder, text in skills.items():
             with self.subTest(skill=folder):
                 fields, metadata = skill_fields(text)

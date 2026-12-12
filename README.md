@@ -166,7 +166,7 @@ scripts, and using specone without an AI tool.
 | `specone status` | Show every spec and its next step |
 | `specone validate --require-tests --from-state implementing` | Check every spec, and fail when a spec in progress has an acceptance criterion without a test (use in CI) |
 | `specone audit` | Check dependency versions for known vulnerabilities (OSV; uses the network) |
-| `specone approve <ID>` | Approve a spec's ACs yourself (the name comes from git `user.name`; `--by "<name>"` approves under another name), for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build). `specone approve <ID> --pr <n>` records an approving GitHub review of the spec's pull request. |
+| `specone approve [<ID>]` | Approve a spec's ACs yourself; without the ID it approves the one spec waiting (or, when several wait, the one your current branch names), and `/specone:approve` does the same from Claude Code (only you can run it) (the name comes from git `user.name`; `--by "<name>"` approves under another name), for example as the teammate on the [team route](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build). `specone approve <ID> --pr <n>` records an approving GitHub review of the spec's pull request. |
 
 `specone --help` lists every command. The ones you use most (`init`,
 `status`, `next`, `validate`, `audit`) come first; the skills use the rest.
