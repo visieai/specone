@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "DONE-LESSON",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T05:27:12Z",
+    "hash": "2da6048d446c74d1b50d4e24632ba85fdb5fe313da5815a9503c66d18c97dd8a",
+    "ac_hashes": {
+      "DONE-LESSON-AC01": "26711e4d80c06163c0540564ac488c34eba9cfce29575f520d443483f1e6065d",
+      "DONE-LESSON-AC02": "53685592b76da2828086bc51d6b6076252c82fc66f63c0b987155624d68c265f"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +40,15 @@
       "at": "2026-12-12T05:26:35Z",
       "by": "specone",
       "note": "draft",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T05:27:12Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

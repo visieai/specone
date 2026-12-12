@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "STEP-KNOWLEDGE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-12T05:27:12Z",
+    "hash": "9e7b21176ea5be38ddedf5ed230ae9a5f19fd3b6b2585968257aa914c02a9db6",
+    "ac_hashes": {
+      "STEP-KNOWLEDGE-AC01": "e533e24b151118120a9f670a23bc2c76c1f88abfca2e16fad53c79910f8421d8",
+      "STEP-KNOWLEDGE-AC02": "2b8825d28d5bff110d47a0bb456bf5be6221a8f7ac3182dd83adc85a9360cb42"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +40,15 @@
       "at": "2026-12-12T05:26:34Z",
       "by": "specone",
       "note": "draft",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-12T05:27:12Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
