@@ -26,6 +26,7 @@ from unittest import mock
 from specone import __version__
 from specone.frontmatter import parse_frontmatter
 from specone.secrets import DENYLIST
+from tests.flow_support import with_parts
 from tests.support import POSIX_ONLY, script_argv
 
 CLI_DIR = Path(__file__).resolve().parents[1]
@@ -529,7 +530,7 @@ class TestCommandSkillTextTest(unittest.TestCase):
     """Step 1.7b items 2, 12, 13: test command rules in implement, verify, secure."""
 
     def check(self, skill: str) -> None:
-        text = normalize(skill_files()[skill])
+        text = normalize(with_parts(SKILLS / skill / "SKILL.md"))
         self.assertIn(INTERPRETER_RULE, text)
         self.assertIn(MAIN_COMMIT, text)
         self.assertNotIn("`python -m", text)
@@ -538,7 +539,9 @@ class TestCommandSkillTextTest(unittest.TestCase):
     def test_SKILL_IMPLEMENT_AC01_test_command_interpreter_and_main(self) -> None:
         # SKILL-IMPLEMENT-AC01 + Constraints: CLI-picked interpreter; config change on main.
         self.check("implement")
-        self.assertIn("`test_command.command`", normalize(skill_files()["implement"]))
+        self.assertIn(
+            "`test_command.command`", normalize(with_parts(SKILLS / "implement" / "SKILL.md"))
+        )
 
     def test_SKILL_VERIFY_AC01_test_command_interpreter_and_main(self) -> None:
         # SKILL-VERIFY-AC01 + Constraints: CLI-picked interpreter; config change on main.
