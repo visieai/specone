@@ -3,7 +3,7 @@ id: SKILL-SECURE
 title: /specone:security: full-project security audit and fix
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/security/]
 tests: [evals/secure/]
 depends_on: [SKILL-REVIEW, CLI-AUDIT]

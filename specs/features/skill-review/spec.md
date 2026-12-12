@@ -3,7 +3,7 @@ id: SKILL-REVIEW
 title: Review step: run the reviewers and act on findings
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/review/, plugin/agents/reviewer-spec-compliance.md, plugin/agents/reviewer-security.md, plugin/cli/src/specone/findings.py]
 tests: [evals/review/, plugin/cli/tests/test_skill_review.py]
 depends_on: [SKILL-IMPLEMENT, CLI-FINDINGS]

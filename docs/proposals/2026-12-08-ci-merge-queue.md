@@ -1,5 +1,7 @@
 # Faster CI for many small pull requests: a merge queue and fewer OS runs
 
+**Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** The merge queue is on; skipping OS runs for docs-only changes goes into v0.21.0 as CI-HYGIENE.
+
 **Status: proposed 2026-12-08 (owner: "write the proposal with merge
 queue").** Decide at the next checkpoint (D0034).
 

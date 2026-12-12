@@ -3,7 +3,7 @@ id: INSTALL-ANY-TOOL
 title: Use specone from any AI tool: pull into the repo, place skills
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [specone, plugin/cli/src/specone/tools.py, scripts/dist.py]
 tests: [plugin/cli/tests/test_tools.py, plugin/cli/tests/test_dist.py, evals/install-any-tool/]
 depends_on: [CLI-INIT, PLUGIN-BASE]

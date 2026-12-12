@@ -3,7 +3,7 @@ id: SKILL-FIX
 title: /specone:fix: spec-driven bug fix
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/fix/]
 tests: [evals/fix/]
 depends_on: [SKILL-BUILD]

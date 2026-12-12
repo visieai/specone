@@ -3,7 +3,7 @@ id: SKILL-VERIFY
 title: Verify step: tests, lint, types, traceability, spec sync
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/verify/]
 tests: [evals/verify/]
 depends_on: [SKILL-REVIEW, CLI-WORKFLOW]

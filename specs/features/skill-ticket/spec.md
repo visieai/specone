@@ -3,7 +3,7 @@ id: SKILL-TICKET
 title: Optional ticket reference in change note and PR text
 status: active
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/done/, plugin/templates/change-note.md, plugin/cli/src/specone/templates/skills/specone-done/]
 tests: [plugin/cli/tests/test_skill_done.py, evals/done/]
 test: make test

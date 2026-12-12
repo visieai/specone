@@ -3,7 +3,7 @@ id: SKILL-INIT
 title: /specone:init: set up and learn the project from its code
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/init/, plugin/agents/knowledge-curator.md]
 tests: [evals/init/]
 depends_on: [PLUGIN-BASE, CLI-INIT]

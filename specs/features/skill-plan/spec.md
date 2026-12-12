@@ -3,7 +3,7 @@ id: SKILL-PLAN
 title: Plan step: design and task list in design.md
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/plan/, plugin/agents/architect.md]
 tests: [evals/plan/]
 depends_on: [SKILL-SPEC-REVIEW, CLI-WORKFLOW]

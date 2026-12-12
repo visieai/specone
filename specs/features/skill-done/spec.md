@@ -3,7 +3,7 @@ id: SKILL-DONE
 title: Done step: change note, knowledge, metrics, PR text
 status: draft
 owner: akmamun
-app: plugin
+app: cli
 code: [plugin/skills/done/]
 tests: [evals/done/]
 depends_on: [SKILL-VERIFY, CLI-METRICS, SKILL-INIT]

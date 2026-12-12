@@ -1,5 +1,7 @@
 # Follow-ups from SPEC-PR-SYNC (approval import)
 
+**Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** Item 2 is done (APPROVE-PR-AC06); item 1 is half done (`pr_not_for_spec` shipped) and its open half (`pr_not_open`) was dropped on 2026-12-12: an already merged spec PR is the normal approval source, and the AC hash check already ties the approval to the current text.
+
 **Status: proposed 2026-12-09 (SPEC-PR-SYNC end review).** Decide at the
 next checkpoint (D0034). Nothing here changes an accepted decision or an
 approved AC until the owner accepts it.

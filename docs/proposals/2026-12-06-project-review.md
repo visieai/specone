@@ -1,5 +1,7 @@
 # Full project review after v0.9.0 (2026-12-06)
 
+**Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** Groups B to D: the open fixes go into v0.21.0 (SKILL-WORDING, CI-HYGIENE); D3 was dropped (`specone verify` is listed as a Phase 2 plan, not as shipped); B6, B7 and D9 are features, frozen; C1, C2 (eval tiers) and C3, C6 (repo settings) wait for the owner.
+
 **Status: group A accepted 2026-12-06 (D0051); groups B to D wait for the owner (D0034).** Source: four
 read-only reviews of `feat/lean-flow` (CLI core; skills and agents; product
 and docs; CI, release, evals and the review Action), plus what the

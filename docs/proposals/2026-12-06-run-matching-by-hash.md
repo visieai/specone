@@ -1,5 +1,7 @@
 # Match recorded runs by a hash of the raw command
 
+**Triage 2026-12-12 (v0.21.0 plan in `docs/PROGRESS.md`):** Part 1 (`command_sha256`) goes into v0.21.0 as PROOF-SCOPE; part 2 (flags) is a feature, frozen.
+
 **Status: proposed 2026-12-06; waits for the owner (D0034).** Source:
 VERIFY-CHECK review findings F4 and F5, accepted by the owner for that spec
 with this proposal as the follow-up.
