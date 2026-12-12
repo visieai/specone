@@ -253,4 +253,3 @@ class SkillTest(unittest.TestCase):
         self.assertFalse((self.REPO / "plugin/hooks/skill-user-only.sh").exists())
         hooks = (self.REPO / "plugin/hooks/hooks.json").read_text(encoding="utf-8")
         self.assertNotIn("PreSkillShellCommand", hooks)
-

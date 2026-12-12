@@ -834,9 +834,7 @@ class PluginFilesAC04Test(unittest.TestCase):
         data = hooks_config()
         self.assertEqual(set(data), {"description", "hooks"})
         self.assertIn("HOST-SUPERPOWERS", data["description"])
-        self.assertEqual(
-            sorted(data["hooks"]), ["PostToolUse", "PreToolUse"]
-        )
+        self.assertEqual(sorted(data["hooks"]), ["PostToolUse", "PreToolUse"])
         groups = data["hooks"]["PostToolUse"]
         self.assertEqual(len(groups), 1)
         self.assertEqual(groups[0]["matcher"], "Write|Edit")
