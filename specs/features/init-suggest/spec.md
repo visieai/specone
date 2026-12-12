@@ -1,10 +1,10 @@
 ---
 id: INIT-SUGGEST
 title: specone init turns on Claude Code prompt suggestions
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/init.py]
+code: [plugin/cli/src/specone/init.py, README.md, docs/install.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [SECRET-GUARD, HUMAN-NEXT-STEP]
@@ -51,3 +51,4 @@ change also turns prompt suggestions on there, unless the project already chose.
 ## History
 
 - 2026-12-11: Created (owner: "by default ON").
+- 2026-12-11: Done (quick lane); change note changes/2026-12-11-init-suggest.md.

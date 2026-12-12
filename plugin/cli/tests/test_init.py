@@ -2127,6 +2127,75 @@ class ClaudeDenyRulesTests(InitTestCase):
             self.assertFalse((root / ".claude/settings.json").exists())
 
 
+class PromptSuggestionTests(InitTestCase):
+    """INIT-SUGGEST: init turns Claude Code prompt suggestions on."""
+
+    def project(self, tmp: Path) -> Path:
+        return write_files(tmp / "proj", {"pyproject.toml": '[project]\nname = "p"\n'})
+
+    def settings(self, root: Path) -> dict[str, Any]:
+        data: dict[str, Any] = json.loads(
+            (root / ".claude/settings.json").read_text(encoding="utf-8")
+        )
+        return data
+
+    def test_INIT_SUGGEST_AC01_new_file_turns_it_on(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            payload = self.init_ok(root, "--tools", "claude")
+            self.assertIs(self.settings(root)["promptSuggestionEnabled"], True)
+            self.assertIn(".claude/settings.json", payload["created"])
+
+    def test_INIT_SUGGEST_AC01_existing_file_gets_key_and_keeps_others(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            self.init_ok(root, "--tools", "claude")
+            data = self.settings(root)
+            del data["promptSuggestionEnabled"]
+            data["model"] = "x"
+            (root / ".claude/settings.json").write_text(json.dumps(data), encoding="utf-8")
+            payload = self.init_ok(root, "--tools", "claude")
+            after = self.settings(root)
+            self.assertIs(after["promptSuggestionEnabled"], True)
+            self.assertEqual(after["model"], "x")
+            self.assertEqual(after["permissions"], data["permissions"])
+            self.assertIn(".claude/settings.json", payload["updated"])
+
+    def test_INIT_SUGGEST_AC01_other_tools_get_no_file(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            self.init_ok(root, "--tools", "codex")
+            self.assertFalse((root / ".claude/settings.json").exists())
+
+    def test_INIT_SUGGEST_AC02_existing_choice_is_kept(self) -> None:
+        for value in (True, False):
+            with temp_dir() as tmp:
+                root = self.project(tmp)
+                self.init_ok(root, "--tools", "claude")
+                data = self.settings(root)
+                data["promptSuggestionEnabled"] = value
+                text = json.dumps(data)
+                (root / ".claude/settings.json").write_text(text, encoding="utf-8")
+                payload = self.init_ok(root, "--tools", "claude")
+                self.assertEqual((root / ".claude/settings.json").read_text(), text)
+                self.assertNotIn(".claude/settings.json", payload["updated"])
+
+    def test_INIT_SUGGEST_AC02_not_object_or_symlink_left_alone(self) -> None:
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            write_files(root, {".claude/settings.json": "[1]"})
+            payload = self.init_ok(root)
+            self.assertEqual((root / ".claude/settings.json").read_text(), "[1]")
+            self.assertIn("claude_settings_invalid", [w["code"] for w in payload["warnings"]])
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            write_files(root, {"real.json": "{}"})
+            (root / ".claude").mkdir()
+            (root / ".claude/settings.json").symlink_to(root / "real.json")
+            self.init_ok(root)
+            self.assertEqual((root / "real.json").read_text(), "{}")
+
+
 # INIT-UNREAD-SETTINGS-AC01: the config keys the CLI or the skills read, as
 # "table.key" (top-level keys alone). `[[apps]]` is listed as "apps".
 READ_KEYS = frozenset(

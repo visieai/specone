@@ -722,6 +722,7 @@ def _gitignore_file(root: Path) -> PlannedFile:
 
 
 CLAUDE_SETTINGS_PATH = ".claude/settings.json"
+PROMPT_SUGGESTION_KEY = "promptSuggestionEnabled"
 
 
 def claude_deny_rules() -> list[str]:
@@ -740,6 +741,8 @@ def claude_settings_file(
 ) -> tuple[PlannedFile | None, dict[str, Any] | None]:
     """Plans `.claude/settings.json` with the secret deny rules (SECRET-GUARD-AC04).
 
+    It also turns prompt suggestions on when the key is absent (INIT-SUGGEST).
+
     Args:
         root: The project root.
         want: Whether the project uses Claude Code (`--tools claude`, or a
@@ -754,7 +757,8 @@ def claude_settings_file(
     path = root / CLAUDE_SETTINGS_PATH
     rules = claude_deny_rules()
     if not os.path.lexists(path):
-        text = json.dumps({"permissions": {"deny": rules}}, indent=2) + "\n"
+        fresh = {"permissions": {"deny": rules}, PROMPT_SUGGESTION_KEY: True}
+        text = json.dumps(fresh, indent=2) + "\n"
         return PlannedFile(CLAUDE_SETTINGS_PATH, "create", text, None), None
     skip = PlannedFile(CLAUDE_SETTINGS_PATH, "skip", None, None)
     try:
@@ -773,12 +777,16 @@ def claude_settings_file(
         }
         return skip, warning
     missing = [rule for rule in rules if rule not in deny]
-    if not missing:
-        return skip, None
     if not isinstance(data, dict) or not isinstance(permissions, dict):  # pragma: no cover
         return skip, None  # unreachable: `deny` is a list only inside a dict
-    permissions["deny"] = [*deny, *missing]
-    data["permissions"] = permissions
+    suggest = PROMPT_SUGGESTION_KEY not in data
+    if not missing and not suggest:
+        return skip, None
+    if missing:
+        permissions["deny"] = [*deny, *missing]
+        data["permissions"] = permissions
+    if suggest:
+        data[PROMPT_SUGGESTION_KEY] = True  # INIT-SUGGEST-AC01
     return PlannedFile(
         CLAUDE_SETTINGS_PATH, "update", json.dumps(data, indent=2) + "\n", None
     ), None
