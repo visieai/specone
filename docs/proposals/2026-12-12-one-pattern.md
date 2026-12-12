@@ -1,8 +1,7 @@
 # One solid pattern per problem, in every app
 
 **Status: accepted 2026-12-12; items 1 to 3 go into v0.21.0 (specs D and E).** First proposed the same day (owner: "if the LLM solves the same feature
-different ways, use one solid pattern"). Decide at the next checkpoint
-(D0034). Changes no accepted decision or approved AC until accepted.
+different ways, use one solid pattern").
 
 ## What already exists
 
@@ -51,6 +50,6 @@ Not proposed: an automatic duplicate-code detector. It would be a new
 dependency or a large heuristic; the reviewer rule already catches new
 duplicates.
 
-## Decision needed
+## Decision (2026-12-12)
 
 Accept items 1 to 3 into the v0.21.0 batch. Suggested: accept.

@@ -1,9 +1,7 @@
 # Token plan: measure, then cut where the proof stays the same
 
-**Status: accepted 2026-12-12: steps 1 and 2 and the cheap wins go into v0.21.0 (specs H and D); step 3 (the paid D0050 A/B gate) and step 4 come after v0.21.0.** First proposed the same day (owner: "token optimization plan"). Decide at
-the next checkpoint (D0034). Builds on D0050 and
-`2026-12-06-leaner-standard-flow.md`; changes no accepted decision or
-approved AC until the owner accepts it. Under the feature freeze, steps 1
+**Status: accepted 2026-12-12: steps 1 and 2 and the cheap wins go into v0.21.0 (specs H and D); step 3 (the paid D0050 A/B gate) and step 4 come after v0.21.0.** First proposed the same day (owner: "token optimization plan"). Builds on D0050 and
+`2026-12-06-leaner-standard-flow.md`. Under the feature freeze, steps 1
 and 2 are measurement and fixes; steps 3 and 4 change defaults and need the
 gate first.
 
@@ -54,7 +52,7 @@ or secrets, and `make check` before done (D0050 item 4 of Decision).
 - Profile the slow CLI tests (`2026-12-09-follow-ups.md` item 6) before
   restructuring them.
 
-## Decision needed
+## Decision (2026-12-12)
 
 Accept steps 1 and 2 (measurement, part of v0.21 as fixes) and the cheap
 wins; schedule step 3's paid A/B run after v0.21 ships. Suggested: accept.
