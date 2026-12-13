@@ -40,8 +40,29 @@ separate small pull request), so other branches get it.
 
 ## Agent results
 
-- `{"status": "blocked", ...}` from any agent: show `reason` and
-  `question` (and `test` or `file`), ask, then start a fresh agent with
+- A full-lane implementer `blocked` with `file` (a path outside Files to
+  change): apply the Replan guard below; when it passes, ask nothing; stop
+  and return status `replan` with `reason` `<file>: <why>`, once per file.
+  A second `blocked` for the same file after that replan is asked like any
+  other `blocked` below.
+- **Replan guard** (before any `replan` for a file). A sensitive file is
+  asked like any other `blocked` below, never `replan`: any file under
+  `.specone/`, `.github/`, `.claude/` or `.agents/`; any file in the
+  spec's own folder; a file named `Makefile`, `AGENTS.md`, `CLAUDE.md`,
+  `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements*.txt`,
+  `Pipfile`, `package.json`, `go.mod`, `go.sum`, `Cargo.toml`, `Gemfile`,
+  `pom.xml`, `build.gradle*`, `*.lock` or `*-lock.*`, matched on the file
+  name at any depth; a test file as defined under Tests in `full-lane.md`.
+  Compare names without regard to letter case. Also ask instead of
+  `replan` when `## Auto-replans` in `design.md` already lists the file or
+  already has three entries; a missing list counts as zero. A `file` with
+  a line break, or not a plain relative path (absolute, with a `.` or
+  `..` part, with a colon, or starting with `owner approved`), is asked
+  too, and so is more than one file outside the plan at once. When the owner approves an asked file, return `replan` with
+  `reason` `owner approved: <file>: <answer>`.
+- `{"status": "blocked", ...}` from any agent (also one without `file`, or
+  with `pattern`): show `reason` and `question` (and `test`, `file` or
+  `pattern`), ask, then start a fresh agent with
   the answer. If the user cannot answer now, run
   `specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.
   The next run returns with the `--note` move in step 3.

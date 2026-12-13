@@ -1,32 +1,39 @@
-"""`specone metrics add|record`: per-spec metrics (spec: CLI-METRICS).
+"""`specone metrics add|record|summary`: per-spec metrics (spec: CLI-METRICS).
 
 The file `<spec folder>/metrics.json` (D0045) is itself an `specone.metrics/1` document:
 `add` appends entries (AC01), `record` replaces the summary computed from the
-entries, the state history, `review.sarif` and the trace (AC02).
+entries, the state history, `review.sarif` and the trace (AC02). `summary`
+gives medians per lane across `done` specs and writes nothing
+(METRICS-BASELINE-AC03).
 """
 
 from __future__ import annotations
 
 import argparse
 import itertools
-import json
+import math
 import re
+import statistics
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
-from specone.findings import SEVERITIES, load_findings
+from specone.findings import SEVERITIES, STATUSES, load_findings
 from specone.project import Project
+from specone.secrets import read_text_bounded
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
     find_spec,
+    is_verify_failure,
     load_state,
+    loads_finite,
     local_file,
     locked,
     now_iso,
+    parse_time,
     record_file,
     write_json_atomic,
 )
@@ -35,6 +42,7 @@ from specone.trace import scan_tests
 METRICS_FILE = "metrics.json"
 SCHEMA = "specone.metrics/1"
 SCHEMA_VERSION = 1
+SUMMARY_SCHEMA = "specone.metrics-summary/1"
 
 
 def metrics_path(project: Project, spec_id: str) -> Path:
@@ -70,7 +78,7 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
     path = metrics_path(project, spec_id)
     rel = relative(path, project.root)
     try:
-        text = path.read_text(encoding="utf-8")
+        text = read_text_bounded(path)
     except FileNotFoundError:
         return {
             "schema": SCHEMA,
@@ -82,19 +90,54 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"metrics file {rel}: cannot read it: {err}") from err
     try:
-        data = json.loads(text)
-    except json.JSONDecodeError as err:
+        data = loads_finite(text)
+    except (ValueError, RecursionError) as err:
         raise SpeconeError(f"metrics file {rel}: not valid JSON: {err}") from err
     if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
         raise SpeconeError(f"metrics file {rel}: not a metrics document")
     version = data.get("schema_version")
     if isinstance(version, bool) or version != SCHEMA_VERSION:
         raise SpeconeError(f"metrics file {rel}: schema_version {version!r} is not supported")
+    for index, entry in enumerate(data["entries"]):
+        problem = _bad_entry(entry)
+        if problem is not None:
+            raise SpeconeError(f"metrics file {rel}: entry {index + 1} {problem}")
     return data
 
 
+def _bad_entry(entry: object) -> str | None:
+    """Checks one stored metrics entry (CLI-HARDENING-AC02, CLI-HARDENING-AC03).
+
+    Args:
+        entry: The stored entry.
+
+    Returns:
+        What is wrong with it; None when it is valid.
+    """
+    if not isinstance(entry, dict):
+        return "is not an object"
+    step = entry.get("step")
+    if step is not None and not isinstance(step, str):
+        return "has a step that is not text"
+    if entry.get("kind") == "tokens":
+        value = entry.get("value")
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_STAT:
+            return "is a tokens entry without a whole-number value of 0 or more within range"
+        agents = entry.get("agents")
+        if agents is not None and (
+            isinstance(agents, bool) or not isinstance(agents, int) or not 0 <= agents <= MAX_STAT
+        ):
+            return "is a tokens entry whose agents is not a whole number of 0 or more within range"
+    return None
+
+
 def add_entry(
-    project: Project, spec_id: str, kind: str, value: str | int, step: str | None
+    project: Project,
+    spec_id: str,
+    kind: str,
+    value: str | int,
+    step: str | None,
+    agents: int | None = None,
 ) -> dict[str, Any]:
     """Appends one entry to a metrics file (AC01).
 
@@ -104,14 +147,19 @@ def add_entry(
         kind: `question`, `spec_finding` or `tokens`.
         value: The text, or the token count.
         step: The workflow step, or None.
+        agents: The agent runs of a tokens entry, or None (METRICS-BASELINE-AC01).
 
     Returns:
         The written document.
     """
     path = metrics_path(project, spec_id)
+    entry: dict[str, Any] = {"kind": kind, "value": value, "step": step, "at": now_iso()}
+    if kind == "tokens":
+        entry["agents"] = agents
+    load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made
     with locked(local_file(project, f"{spec_id}.metrics.json")):
         doc = load_metrics(project, spec_id)
-        doc["entries"].append({"kind": kind, "value": value, "step": step, "at": now_iso()})
+        doc["entries"].append(entry)
         write_json_atomic(path, doc)
     return doc
 
@@ -144,6 +192,59 @@ def seconds_per_state(history: Sequence[dict[str, Any]]) -> dict[str, float]:
     return totals
 
 
+def tokens_by_step(entries: Sequence[dict[str, Any]]) -> dict[str, int] | None:
+    """Sums the tokens per step (METRICS-BASELINE-AC02).
+
+    Args:
+        entries: The metrics entries.
+
+    Returns:
+        Step to summed tokens, `unknown` for entries without a step; None
+        when there is no tokens entry.
+    """
+    totals: dict[str, int] = {}
+    for entry in entries:
+        if entry.get("kind") == "tokens":
+            step = entry.get("step") or "unknown"
+            totals[step] = totals.get(step, 0) + entry["value"]
+    return totals or None
+
+
+def agent_runs(entries: Sequence[dict[str, Any]]) -> int | None:
+    """Sums `agents` over the tokens entries (METRICS-BASELINE-AC02).
+
+    Args:
+        entries: The metrics entries.
+
+    Returns:
+        The sum; None when there is no tokens entry or one has no `agents`.
+    """
+    counts = [e.get("agents") for e in entries if e.get("kind") == "tokens"]
+    if not counts or any(count is None for count in counts):
+        return None
+    return sum(cast(list[int], counts))
+
+
+def build_seconds(history: Sequence[dict[str, Any]]) -> float | None:
+    """Times the build from the last move into `approved` to the last move (METRICS-BASELINE-AC02).
+
+    Args:
+        history: The state history.
+
+    Returns:
+        The seconds; None when the spec was never approved or a time cannot
+        be parsed.
+    """
+    approved = [h for h in history if h.get("to") == "approved"]
+    if not approved:
+        return None
+    start = parse_time(approved[-1].get("at"))
+    end = parse_time(history[-1].get("at"))
+    if start is None or end is None:
+        return None
+    return (end - start).total_seconds()
+
+
 def summarize(
     project: Project, spec: Spec, doc: dict[str, Any], state: StateData
 ) -> dict[str, Any]:
@@ -163,8 +264,10 @@ def summarize(
     findings = load_findings(spec)
     by_severity = {severity: 0 for severity in SEVERITIES}
     by_lens: dict[str, int] = {}
+    by_status = {status: 0 for status in STATUSES}
     for finding in findings:
         by_severity[finding["severity"]] += 1
+        by_status[finding["status"]] += 1
         by_lens[finding["lens"]] = by_lens.get(finding["lens"], 0) + 1
     history = [h for h in state["history"] if isinstance(h, dict)]
     specs, _failures = load_specs(project)
@@ -176,13 +279,18 @@ def summarize(
         "questions": sum(1 for e in entries if e.get("kind") == "question"),
         "spec_findings": sum(1 for e in entries if e.get("kind") == "spec_finding"),
         "tokens": sum(tokens) if tokens else None,
-        "findings": {"by_severity": by_severity, "by_lens": by_lens},
+        "findings": {"by_severity": by_severity, "by_lens": by_lens, "by_status": by_status},
         "rework_loops": sum(1 for h in history if h.get("rework") is True),
         "forced_moves": sum(1 for h in history if h.get("forced") is True),
         "seconds_per_state": seconds_per_state(history),
         "acs": len(ac_ids),
         "tested_acs": tested,
         "ac_coverage": round(tested / len(ac_ids), 4) if ac_ids else None,
+        "lane": state.get("lane"),
+        "tokens_by_step": tokens_by_step(entries),
+        "agent_runs": agent_runs(entries),
+        "build_seconds": build_seconds(history),
+        "verify_rounds_total": sum(1 for h in history if is_verify_failure(h)),
     }
 
 
@@ -204,8 +312,142 @@ def _same_summary(old: object, new: dict[str, Any]) -> bool:
     }
 
 
+def _stat(values: Sequence[float | None]) -> dict[str, float | None]:
+    """Gives the median, minimum and maximum of the values that are set.
+
+    Args:
+        values: The values; None means no value.
+
+    Returns:
+        `{median, min, max}`; each None when no value is set.
+    """
+    known = [v for v in values if v is not None]
+    if not known:
+        return {"median": None, "min": None, "max": None}
+    return {"median": statistics.median(known), "min": min(known), "max": max(known)}
+
+
+MAX_STAT = 10**15
+"""The largest stored statistic or tokens value accepted; bigger numbers are bad data."""
+
+STAT_FIELDS = ("tokens", "agent_runs", "build_seconds", "verify_rounds_total")
+
+
+def _waived(summary: dict[str, Any]) -> Any:
+    """Reads `findings.by_status.waived` of a stored summary.
+
+    Args:
+        summary: The stored summary.
+
+    Returns:
+        The value; None when a level is missing or not an object.
+    """
+    findings = summary.get("findings")
+    by_status = findings.get("by_status") if isinstance(findings, dict) else None
+    return by_status.get("waived") if isinstance(by_status, dict) else None
+
+
+def _bad_stat(summary: dict[str, Any]) -> str | None:
+    """Finds a statistic of a stored summary that is not a finite number or null.
+
+    Args:
+        summary: The stored summary.
+
+    Returns:
+        The first bad field name; None when every statistic is valid.
+    """
+    values = {name: summary.get(name) for name in STAT_FIELDS}
+    values["findings.by_status.waived"] = _waived(summary)
+    for name, value in values.items():
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return name
+        if isinstance(value, int):
+            if value < 0 or value > MAX_STAT:
+                return name
+        elif not math.isfinite(value) or not 0 <= value <= MAX_STAT:
+            return name
+    return None
+
+
+def _lane_stats(summaries: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Builds one lane of `specone.metrics-summary/1` (METRICS-BASELINE-AC03).
+
+    Args:
+        summaries: The stored summaries of the lane's `done` specs.
+
+    Returns:
+        The counts and `{median, min, max}` per statistic.
+    """
+    return {
+        "specs": len(summaries),
+        "with_tokens": sum(1 for s in summaries if s.get("tokens") is not None),
+        "tokens": _stat([s.get("tokens") for s in summaries]),
+        "agent_runs": _stat([s.get("agent_runs") for s in summaries]),
+        "build_seconds": _stat([s.get("build_seconds") for s in summaries]),
+        "verify_rounds_total": _stat([s.get("verify_rounds_total") for s in summaries]),
+        "findings": {"by_status": {"waived": _stat([_waived(s) for s in summaries])}},
+    }
+
+
+def project_summary(project: Project) -> Result:
+    """Summarizes the `done` specs per lane; writes nothing (METRICS-BASELINE-AC03).
+
+    Args:
+        project: The project.
+
+    Returns:
+        The `specone.metrics-summary/1` result; exit code 1 when a spec's
+        state or metrics file cannot be read.
+    """
+    specs, _failures = load_specs(project)
+    lanes: dict[str, list[dict[str, Any]]] = {"quick": [], "full": []}
+    missing: list[str] = []
+    unreadable: list[dict[str, str]] = []
+    for spec in specs:
+        if spec.id is None:
+            continue
+        try:
+            state = load_state(project, spec.id, spec=spec)
+            if state["state"] != "done":
+                continue
+            summary = load_metrics(project, spec.id).get("summary")
+            rel = relative(metrics_path(project, spec.id), project.root)
+            if summary is not None and not isinstance(summary, dict):
+                raise SpeconeError(f"metrics file {rel}: summary field is not an object")
+            bad = _bad_stat(summary) if isinstance(summary, dict) else None
+            if bad is not None:
+                raise SpeconeError(
+                    f"metrics file {rel}: summary field {bad} is not a number of 0 or more "
+                    "within range, or null"
+                )
+        except SpeconeError as err:
+            unreadable.append({"id": spec.id, "message": str(err)})
+            continue
+        if isinstance(summary, dict):
+            lanes[state["lane"]].append(summary)
+        else:
+            missing.append(spec.id)
+    stats = {name: _lane_stats(items) for name, items in lanes.items()}
+    data = {
+        "lanes": stats,
+        "missing_summary": sorted(missing),
+        "unreadable": sorted(unreadable, key=lambda item: item["id"]),
+    }
+    lines = []
+    for name, lane in stats.items():
+        tokens = lane["tokens"]["median"]
+        rounds = lane["verify_rounds_total"]["median"]
+        lines.append(
+            f"{name}: {lane['specs']} specs, {lane['with_tokens']} with tokens, "
+            f"median tokens {tokens}, median verify rounds {rounds}"
+        )
+    return Result(SUMMARY_SCHEMA, data, 1 if unreadable else 0, "\n".join(lines))
+
+
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone metrics add|record`.
+    """Registers `specone metrics add|record|summary`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -221,29 +463,42 @@ def register(subparsers: Subparsers) -> None:
     )
     kind.add_argument("--tokens", help="tokens used (whole number of 0 or more)")
     add.add_argument("--step", default=None, help="the workflow step")
+    add.add_argument(
+        "--agents", default=None, help="agent runs of the step (with --tokens; 0 or more)"
+    )
     record = actions.add_parser(
         "record", parents=[global_flags()], help="compute and store the summary"
     )
     record.add_argument("id", metavar="ID", help="spec ID or folder name")
+    actions.add_parser(
+        "summary", parents=[global_flags()], help="medians per lane across done specs"
+    )
     parser.set_defaults(run=run)
 
 
-def _entry_args(args: argparse.Namespace) -> tuple[str, str | int]:
+def _entry_args(args: argparse.Namespace) -> tuple[str, str | int, int | None]:
     """Checks the `metrics add` flags.
 
     Args:
         args: The parsed arguments.
 
     Returns:
-        The kind and the value.
+        The kind, the value and the agent runs (None when not given).
 
     Raises:
-        UsageError: For empty text or a bad `--tokens`.
+        UsageError: For empty text, a bad `--tokens`, or a bad or misplaced
+            `--agents` (METRICS-BASELINE-AC01).
     """
+    if args.agents is not None:
+        if args.tokens is None:
+            raise UsageError("--agents needs --tokens")
+        if not re.fullmatch(r"\d+", args.agents):
+            raise UsageError("--agents must be a whole number of 0 or more")
     if args.tokens is not None:
         if not re.fullmatch(r"\d+", args.tokens):
             raise UsageError("--tokens must be a whole number of 0 or more")
-        return "tokens", int(args.tokens)
+        agents = int(args.agents) if args.agents is not None else None
+        return "tokens", int(args.tokens), agents
     kind, value = (
         ("question", args.question)
         if args.question is not None
@@ -252,29 +507,33 @@ def _entry_args(args: argparse.Namespace) -> tuple[str, str | int]:
     if not str(value).strip():
         flag = "--question" if kind == "question" else "--spec-finding"
         raise UsageError(f"{flag} must not be empty")
-    return kind, cast(str, value)
+    return kind, cast(str, value), None
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone metrics add|record`.
+    """Runs `specone metrics add|record|summary`.
 
     Args:
         args: The parsed arguments.
         project: The project.
 
     Returns:
-        The `specone.metrics/1` result.
+        The `specone.metrics/1` result, or `specone.metrics-summary/1` for
+        `summary`.
     """
+    if args.metrics_action == "summary":
+        return project_summary(project)
     if args.metrics_action == "add":
-        kind, value = _entry_args(args)
-        spec = find_spec(project, args.id)
+        kind, value, agents = _entry_args(args)
+        spec = find_spec(project, args.id, writes=True)
         spec_id = cast(str, spec.id)
-        doc = add_entry(project, spec_id, kind, value, args.step)
+        doc = add_entry(project, spec_id, kind, value, args.step, agents)
         text = f"{spec_id}: added {kind} ({len(doc['entries'])} entries)"
     else:
-        spec = find_spec(project, args.id)
+        spec = find_spec(project, args.id, writes=True)
         spec_id = cast(str, spec.id)
         path = metrics_path(project, spec_id)
+        load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made
         with locked(local_file(project, f"{spec_id}.metrics.json")):
             doc = load_metrics(project, spec_id)
             old = doc.get("summary")

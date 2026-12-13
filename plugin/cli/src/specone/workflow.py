@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import getpass
+import hashlib
 import os
 import re
 import signal
@@ -321,7 +322,7 @@ def committed_tasks(project: Project, spec: Spec, since: str | None = None) -> s
     Returns:
         The task numbers; empty outside git.
     """
-    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not head:
         return set()
     if since is not None:  # the build's start bounds the commits, on any branch
@@ -473,7 +474,25 @@ def app_check(project: Project, spec: Spec) -> str | None:
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
-def configured_tests(project: Project, spec: Spec) -> list[str]:
+def _command_pairs(values: list[Any]) -> list[tuple[str, str]]:
+    """Pairs each set command with its masked text and hash, deduplicated by hash.
+
+    Args:
+        values: Candidate commands; non-text and blank values are skipped.
+
+    Returns:
+        `(masked, sha256)` pairs in order (RUN-HASH-AC02).
+    """
+    out: list[tuple[str, str]] = []
+    for item in values:
+        if isinstance(item, str) and item.strip():
+            digest = command_sha256(item)
+            if all(digest != sha for _masked, sha in out):
+                out.append((cast(str, secrets.mask_secret_values(item)), digest))
+    return out
+
+
+def configured_tests(project: Project, spec: Spec) -> list[tuple[str, str]]:
     """Lists the test commands that count for red, green and verify (AC03, AC05).
 
     Args:
@@ -481,37 +500,94 @@ def configured_tests(project: Project, spec: Spec) -> list[str]:
         spec: The spec.
 
     Returns:
-        The spec's `test`, then the app's `[[apps]].test`, with secret values
-        masked as in the recorded runs (AC04); empty when neither is set.
+        The spec's `test`, then the app's `[[apps]].test`, as `(masked, sha256)`
+        pairs: secret values masked as in the recorded runs (AC04), hashed as
+        in `command_sha256` and deduplicated by hash (RUN-HASH-AC02); empty
+        when neither is set.
     """
     app = app_for(project, spec)
-    found = [spec_test(spec), app.get("test") if app else None]
-    out: list[str] = []
-    for item in found:
-        if isinstance(item, str) and item.strip():
-            masked = cast(str, secrets.mask_secret_values(item))
-            if masked not in out:
-                out.append(masked)
-    return out
+    return _command_pairs([spec_test(spec), app.get("test") if app else None])
+
+
+_SHA256_RE = re.compile(r"[0-9a-f]{64}")
+
+
+def _valid_sha(value: object) -> bool:
+    """Tells whether a recorded `command_sha256` is 64 lowercase hex characters."""
+    return isinstance(value, str) and _SHA256_RE.fullmatch(value) is not None
+
+
+def same_command(run: dict[str, Any], masked: str, sha: str) -> bool:
+    """Tells whether a recorded run used a command (RUN-HASH-AC02, RUN-HASH-AC03).
+
+    A run with `command_sha256` matches only on an equal, valid hash; a
+    malformed one never matches. A run without one (an older CLI) matches by
+    masked text.
+
+    Args:
+        run: The recorded run.
+        masked: The command's masked text.
+        sha: The command's `command_sha256`.
+
+    Returns:
+        True when the run used the command.
+    """
+    if "command_sha256" in run:
+        recorded = run["command_sha256"]
+        return _valid_sha(recorded) and recorded == sha
+    return run.get("command") == masked
+
+
+def run_key(run: dict[str, Any], index: int, commands: list[tuple[str, str]]) -> str:
+    """Returns the key that groups runs of the same command (RUN-HASH-AC02, RUN-HASH-AC03).
+
+    Args:
+        run: The recorded run.
+        index: The run's position, which keys a malformed hash alone.
+        commands: The configured `(masked, sha256)` pairs.
+
+    Returns:
+        The valid hash; for a run without a hash, the hash of the first
+        configured command with its masked text, else `masked:<text>`; and
+        `invalid:<index>` for a malformed hash, which never shares a key.
+    """
+    if "command_sha256" not in run:
+        text = run.get("command")
+        return next((sha for masked, sha in commands if masked == text), f"masked:{text}")
+    recorded = run["command_sha256"]
+    if _valid_sha(recorded):
+        return cast(str, recorded)
+    return f"invalid:{index}"
+
+
+def same_run(first: dict[str, Any], second: dict[str, Any]) -> bool:
+    """Tells whether two recorded runs used the same command (RUN-HASH-AC02, RUN-HASH-AC03).
+
+    Two runs with `command_sha256` match on an equal, valid hash; a malformed
+    hash never matches. When either run has no hash (an older CLI), they
+    match by masked text.
+
+    Args:
+        first: One recorded run.
+        second: The other recorded run.
+
+    Returns:
+        True when both runs used the same command.
+    """
+    runs = (first, second)
+    if any("command_sha256" in r and not _valid_sha(r["command_sha256"]) for r in runs):
+        return False
+    if all("command_sha256" in r for r in runs):
+        return bool(first["command_sha256"] == second["command_sha256"])
+    return first.get("command") == second.get("command")
+
+
+MASKED_MISMATCH = "a run with the same masked text used a different command"
 
 
 def _named(commands: list[str]) -> str:
     """Names test commands for a message: `a` or `b`."""
     return " or ".join(f"`{c}`" for c in commands)
-
-
-def git(root: Path, *args: str) -> str | None:
-    """Runs a git command.
-
-    Args:
-        root: The folder to run in.
-        *args: The git arguments.
-
-    Returns:
-        Stripped stdout, or None when git is missing, times out or fails.
-    """
-    out = secrets.git(root, *args)
-    return None if out is None else os.fsdecode(out).strip()
 
 
 def changed_acs(spec: Spec, state: StateData) -> list[str]:
@@ -609,15 +685,10 @@ def unchanged_since(
     return all(name in (sarif, own) or not_proof_file(name, specs) for name in names)
 
 
-def _verify_commands(project: Project, spec: Spec) -> list[str]:
-    """The app's configured lint and typecheck commands (AC03)."""
+def _verify_commands(project: Project, spec: Spec) -> list[tuple[str, str]]:
+    """The app's configured lint and typecheck commands as `(masked, sha256)` pairs (AC03)."""
     app = app_for(project, spec)
-    found: list[str] = []
-    for key in ("lint", "typecheck"):
-        value = app.get(key) if app else None
-        if isinstance(value, str) and value.strip():
-            found.append(cast(str, secrets.mask_secret_values(value)))
-    return found
+    return _command_pairs([app.get(key) if app else None for key in ("lint", "typecheck")])
 
 
 NO_TEST_COMMAND = (
@@ -659,34 +730,69 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     configured = configured_tests(project, spec)
     if not configured:  # D0051 A6
         return [NO_TEST_COMMAND]
-    latest: dict[str, dict[str, Any]] = {}
-    for item in runs:
-        latest[str(item.get("command"))] = item
-    problems: list[str] = []
-    failed = [command for command, item in latest.items() if not item.get("matched")]
-    if failed:
-        problems.append(f"the last verify run of {_named(failed)} failed")
-    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    linters = _verify_commands(project, spec)
+    problems = _failed_latest(runs, configured + linters)
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     tests = [
         item
         for item in runs
-        if item.get("matched") and (not configured or item.get("command") in configured)
+        if item.get("matched") and any(same_command(item, m, s) for m, s in configured)
     ]
     if not tests:
-        message = "no passing verify run of the app's test command since entering verifying"
-        if configured:
-            message += f"; the verify run must use the configured test command {_named(configured)}"
-        problems.append(message)
+        named = _named([masked for masked, _sha in configured])
+        problems.append(
+            "no passing verify run of the app's test command since entering verifying"
+            f"; the verify run must use the configured test command {named}"
+        )
     elif (
         head
         and tests[-1].get("commit")
         and not unchanged_since(project, spec, tests[-1].get("commit"), head)
     ):
         problems.append("the last passing verify run is not at the current HEAD commit")
-    for command in _verify_commands(project, spec):
-        if not any(item.get("matched") and item.get("command") == command for item in runs):
+    for command, digest in linters:
+        if not any(item.get("matched") and same_command(item, command, digest) for item in runs):
             problems.append(f"no passing verify run of `{command}` since entering verifying")
+    if problems and masked_mismatch(runs, configured + linters):
+        problems.append(MASKED_MISMATCH)
     return problems
+
+
+def _failed_latest(runs: list[dict[str, Any]], commands: list[tuple[str, str]]) -> list[str]:
+    """Reports the commands whose latest verify run failed, grouped by `run_key` (RUN-HASH-AC02).
+
+    Args:
+        runs: The verify runs to group, oldest first.
+        commands: The configured `(masked, sha256)` pairs.
+
+    Returns:
+        One problem naming the failed commands' masked text, or none.
+    """
+    latest: dict[str, dict[str, Any]] = {}
+    for index, item in enumerate(runs):
+        latest[run_key(item, index, commands)] = item
+    names = (str(item.get("command")) for item in latest.values() if not item.get("matched"))
+    failed = list(dict.fromkeys(names))
+    return [f"the last verify run of {_named(failed)} failed"] if failed else []
+
+
+def masked_mismatch(runs: list[dict[str, Any]], commands: list[tuple[str, str]]) -> bool:
+    """Tells whether a run has a command's masked text but not its hash (RUN-HASH-AC02).
+
+    Args:
+        runs: The recorded runs.
+        commands: `(masked, sha256)` pairs.
+
+    Returns:
+        True when some run has a command's masked text and matches no
+        command.
+    """
+    masked_texts = {masked for masked, _digest in commands}
+    return any(
+        item.get("command") in masked_texts
+        and not any(same_command(item, m, s) for m, s in commands)
+        for item in runs
+    )
 
 
 def _check_problems(
@@ -707,19 +813,14 @@ def _check_problems(
     Returns:
         One short text per missing item; empty when verify passed.
     """
-    masked = cast(str, secrets.mask_secret_values(check))
-    own = spec_test(spec)
-    counted = [masked] + ([cast(str, secrets.mask_secret_values(own))] if own else [])
-    latest: dict[str, dict[str, Any]] = {}
-    for item in runs:
-        if item.get("command") in counted:
-            latest[str(item.get("command"))] = item
-    problems: list[str] = []
-    failed = [command for command, item in latest.items() if not item.get("matched")]
-    if failed:
-        problems.append(f"the last verify run of {_named(failed)} failed")
-    passing = [item for item in runs if item.get("matched") and item.get("command") == masked]
-    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    masked, digest = _command_pairs([check])[0]
+    own = _command_pairs([spec_test(spec)])
+    counted = [(masked, digest), *own]
+    problems = _failed_latest(
+        [item for item in runs if any(same_command(item, m, s) for m, s in counted)], counted
+    )
+    passing = [item for item in runs if item.get("matched") and same_command(item, masked, digest)]
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not passing:
         problems.append(
             f"no passing verify run of the app's `check` command `{masked}` "
@@ -733,10 +834,17 @@ def _check_problems(
         problems.append(
             f"the last passing verify run of `{masked}` is not at the current HEAD commit"
         )
-    if own and counted[1] not in latest:
+    if own and not any(same_command(item, *own[0]) for item in runs):
         problems.append(
-            f"no verify run of the spec's `test` command `{counted[1]}` since entering verifying"
+            f"no verify run of the spec's `test` command `{own[0][0]}` since entering verifying"
         )
+    configured = [
+        *counted,
+        *configured_tests(project, spec),
+        *_verify_commands(project, spec),
+    ]
+    if problems and masked_mismatch(runs, configured):
+        problems.append(MASKED_MISMATCH)
     return problems
 
 
@@ -775,7 +883,7 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
         return False, "no review recorded in review.sarif; run the review step"
     from specone.findings import same_review_spec
 
-    head = git(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     # A commit of runtime files only (state, review.sarif, knowledge) keeps the
     # review current, as `findings scope` reuses it (recheck round 3).
     same_spec = same_review_spec(last, spec)
@@ -913,17 +1021,32 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
     configured = configured_tests(project, spec)
     if not configured:
         return False
-    start = implementing_start(state)
     last: dict[str, Any] | None = None
-    for item in state.get("runs", []):
-        if not isinstance(item, dict) or item.get("phase") != "green":
-            continue
-        index = item.get("move_index")
-        if not isinstance(index, int) or index < start or item.get("dirty") is True:
-            continue
-        if item.get("command") in configured:
+    for item in green_runs(state):
+        if any(same_command(item, masked, sha) for masked, sha in configured):
             last = item
     return last is not None and bool(last.get("matched"))
+
+
+def green_runs(state: StateData) -> list[dict[str, Any]]:
+    """Lists the green runs since implementing began, recorded with every feature file committed.
+
+    Args:
+        state: The spec's state data.
+
+    Returns:
+        The runs, oldest first.
+    """
+    start = implementing_start(state)
+    return [
+        item
+        for item in state.get("runs", [])
+        if isinstance(item, dict)
+        and item.get("phase") == "green"
+        and isinstance(item.get("move_index"), int)
+        and item["move_index"] >= start
+        and item.get("dirty") is not True
+    ]
 
 
 def _red_green_guard(move: Move) -> list[Refusal]:
@@ -942,35 +1065,44 @@ def _red_green_guard(move: Move) -> list[Refusal]:
         return []
     start = implementing_start(move.state)
     configured = configured_tests(move.project, move.spec)
-    red_commands: set[str] = set()
+    masked_configured = [masked for masked, _sha in configured]
+    reds: list[dict[str, Any]] = []
     green_other = False
     red_other = False
+    mismatch = False  # RUN-HASH-AC02: same masked text, another command
     for item in move.state.get("runs", []):
         index = item.get("move_index")
         if not isinstance(index, int) or index < start or not item.get("matched"):
             continue
         if item.get("phase") == "red":
-            if configured and item.get("command") not in configured:
+            if configured and not any(same_command(item, m, s) for m, s in configured):
                 red_other = True  # AC05: with a configured test, only its red run counts
+                mismatch = mismatch or item.get("command") in masked_configured
                 continue
-            red_commands.add(str(item.get("command")))
-        elif item.get("phase") == "green" and red_commands:
-            command = str(item.get("command"))
-            if command in red_commands or command in configured:
+            reds.append(item)
+        elif item.get("phase") == "green" and reds:
+            hashed = _valid_sha(item.get("command_sha256"))
+            if any(same_command(item, m, s) for m, s in configured) or (
+                not (configured and hashed) and any(same_run(item, red) for red in reds)
+            ):
                 return []
             green_other = True
+            masked_reds = [red.get("command") for red in reds]
+            mismatch = mismatch or item.get("command") in masked_reds + masked_configured
     spec_id = move.spec.id
     message = (
         f"record a failing red run (`specone testrun {spec_id} --phase red`), then a passing "
         f"green run (`specone testrun {spec_id} --phase green`), since entering implementing"
     )
     if red_other:
-        message += f"; the red run must use the configured test command {_named(configured)}"
+        message += f"; the red run must use the configured test command {_named(masked_configured)}"
     if green_other:
         message += (
             "; the green run must use the same command as the red run or the app's "
             "configured test command"
         )
+    if mismatch:
+        message += f"; {MASKED_MISMATCH}"
     return [Refusal("red_green_missing", message, True)]
 
 
@@ -1171,14 +1303,18 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
         The `specone.new/1` result.
 
     Raises:
-        UsageError: For an empty or multi-line title.
+        UsageError: For an empty or multi-line title, or a multi-line owner
+            or app, or one holding any `str.splitlines` break (CLI-HARDENING-AC05).
         SpeconeError: For an ID that breaks D0010 or already exists.
     """
     spec_id: str = args.id
     title: str = args.title.strip()
-    if not title or "\n" in title:
+    if not title or len(title.splitlines()) != 1:
         raise UsageError("--title must be one non-empty line")
-    if not SPEC_ID_RE.match(spec_id) or not (
+    for flag, value in (("--owner", args.owner), ("--app", args.app)):
+        if value and value.splitlines() != [value]:
+            raise UsageError(f"{flag} must be one line")
+    if not SPEC_ID_RE.fullmatch(spec_id) or not (
         SPEC_ID_MIN_LEN <= len(root_id(spec_id)) <= SPEC_ID_MAX_LEN
     ):
         raise SpeconeError(
@@ -1248,7 +1384,7 @@ def _user(root: Path) -> str:
     Returns:
         `git config user.name` when set, else the login name, else `unknown`.
     """
-    name = git(root, "config", "user.name")
+    name = secrets.git_text(root, "config", "user.name")
     if name:
         return name
     try:
@@ -1269,7 +1405,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
     """
     if args.check and args.lane != "quick":
         raise UsageError("--check works with the quick lane only")
-    spec = find_spec(project, args.id)
+    spec = find_spec(project, args.id, writes=True)
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     previous = state["lane"]
@@ -1368,7 +1504,8 @@ def _max_files_actual(project: Project, spec: Spec, estimated: int | None) -> in
         The count checked against `quick.max_files`, or None when neither is known.
     """
     found = None
-    if git(project.root, "branch", "--show-current") in spec_branches(cast(str, spec.id)):
+    current = secrets.git_text(project.root, "branch", "--show-current")
+    if current in spec_branches(cast(str, spec.id)):
         found = branch_files(project, spec)
     counts = [n for n in (estimated, None if found is None else len(found)) if n is not None]
     return max(counts) if counts else None
@@ -1413,7 +1550,7 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
     """
     from specone.context import changed_files  # context imports this module
 
-    current = git(project.root, "branch", "--show-current")
+    current = secrets.git_text(project.root, "branch", "--show-current")
     names = spec_branches(str(spec.id))
     other = None
     if current not in names:  # HARDENING-AC04: the spec's branch by its ref
@@ -1421,7 +1558,7 @@ def branch_files(project: Project, spec: Spec) -> list[str] | None:
             (
                 f"refs/heads/{n}"
                 for n in names
-                if git(project.root, "rev-parse", "--verify", "-q", f"refs/heads/{n}")
+                if secrets.git_text(project.root, "rev-parse", "--verify", "-q", f"refs/heads/{n}")
             ),
             None,
         )
@@ -1649,7 +1786,16 @@ COLLECTION_SIGNATURES = (
     "Failed to parse source for import analysis",
     "Transform failed",
     "No test suite found in file",
+    # GO-STACK-AC02: a Go package that did not build or set up.
+    "[build failed]",
+    "[setup failed]",
 )
+# GO-STACK-AC02: a failing Go run that found no tests is a collection error
+# unless some test ran and failed (`--- FAIL:`), as in a multi-package run.
+GO_NO_TESTS = ("[no test files]", "no tests to run")
+GO_TEST_FAILED = "--- FAIL:"
+# Tests ran and failed without a `--- FAIL:` line: a package FAIL line or a panic.
+GO_RAN_FAILED_RE = re.compile(r"^(?:FAIL\b|panic:)", re.MULTILINE)
 # A test file that does not compile (recheck round 2 B2): unittest loading a
 # module by name, or node loading a CommonJS or ES module. A SyntaxError thrown
 # inside a test (JSON.parse) has neither frame, so it still counts as red.
@@ -1662,6 +1808,18 @@ LOAD_ERROR_RE = re.compile(
 )
 
 
+def go_tests_failed(output: str) -> bool:
+    """Tells whether Go output shows tests that ran and failed (GO-STACK-AC02).
+
+    Args:
+        output: The kept output.
+
+    Returns:
+        True for a `--- FAIL:` line, a line starting `FAIL` or a `panic:` line.
+    """
+    return GO_TEST_FAILED in output or bool(GO_RAN_FAILED_RE.search(output))
+
+
 def collection_error(command: str, exit_code: int | None, output: str) -> bool:
     """Tells whether a failing run stopped at collection or import (AC04).
 
@@ -1672,11 +1830,14 @@ def collection_error(command: str, exit_code: int | None, output: str) -> bool:
 
     Returns:
         True for pytest exit 2-5, or a failing run whose output shows a
-        collection or import error.
+        collection or import error, or a Go run that found no tests and has
+        no `--- FAIL:`, package `FAIL` or `panic:` line (GO-STACK-AC02).
     """
     if exit_code in (None, 0) or exit_code in NOT_RUN_EXIT_CODES:
         return False
     if PYTEST_RE.search(command) and exit_code in PYTEST_COLLECTION_EXITS:
+        return True
+    if any(sig in output for sig in GO_NO_TESTS) and not go_tests_failed(output):
         return True
     return any(sig in output for sig in COLLECTION_SIGNATURES) or bool(LOAD_ERROR_RE.search(output))
 
@@ -1734,7 +1895,7 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
             "no failing red run yet since entering implementing; this green run counts "
             "only after one"
         )
-    elif phase == "green" and reds and reds[-1].get("command") != command:
+    elif phase == "green" and reds and not same_run(reds[-1], record):
         notes.append(
             f"the green command differs from the red run's command `{reds[-1].get('command')}`"
         )
@@ -1831,6 +1992,16 @@ def _heavy(folder: str) -> bool:
     return folder.rstrip("/").rsplit("/", 1)[-1] in HEAVY_FOLDERS
 
 
+def command_sha256(command: str) -> str:
+    """Returns the sha256 hex digest of the stripped raw command (RUN-HASH-AC01).
+
+    Only space, tab and newline are stripped: other characters Python counts
+    as whitespace are part of the command the shell runs. `surrogateescape`
+    keeps undecodable bytes from the shell hashable.
+    """
+    return hashlib.sha256(command.strip(" \t\n").encode("utf-8", "surrogateescape")).hexdigest()
+
+
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone testrun` (AC04).
 
@@ -1844,7 +2015,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     Raises:
         UsageError: When there is no test command.
     """
-    spec = find_spec(project, args.id)
+    spec = find_spec(project, args.id, writes=True)
     spec_id = cast(str, spec.id)
     app = app_for(project, spec)
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
@@ -1858,7 +2029,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
-    commit = git(project.root, "rev-parse", "HEAD")
+    commit = secrets.git_text(project.root, "rev-parse", "HEAD")
     # specone's own runtime files are left out, so `dirty` reflects the code only.
     dirty = dirty_feature_files(project, spec)
     before = load_state(project, spec_id)
@@ -1874,10 +2045,13 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         (not timed_out and exit_code != 0 and not collected) if phase == "red" else exit_code == 0
     )
     # The state file is committed (D.3): secret values never reach it (recheck round 3).
-    tail = cast(str, secrets.mask_secret_values(output[-OUTPUT_TAIL_CHARS:]))
+    # CLI-HARDENING-AC08: local paths are masked on the full output, then the tail is cut.
+    local = secrets.mask_local_paths(output, project.root)
+    tail = cast(str, secrets.mask_secret_values(local[-OUTPUT_TAIL_CHARS:]))
     record: dict[str, Any] = {
         "phase": phase,
-        "command": secrets.mask_secret_values(command),
+        "command": secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)),
+        "command_sha256": command_sha256(command),  # RUN-HASH-AC01
         "cwd": relative(cwd, project.root),
         "exit_code": exit_code,
         "timed_out": timed_out,

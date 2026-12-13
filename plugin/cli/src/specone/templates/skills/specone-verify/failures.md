@@ -5,7 +5,8 @@ written there.
 
 ## No test command
 
-Both are null (and `app.check` is not set): verify fails at once. Say
+Neither the spec's front matter `test` nor the app's `test` is set (and
+`app.check` is not set): verify fails at once. Say
   that the app has no test command (`[[apps]].test` in `.specone/config.toml`) and name the fix:
   `specone stack detect --app <app> --test-command "<cmd>" --json`, with
   the command the user confirms. Suggest one that needs no new
@@ -31,8 +32,8 @@ Both are null (and `app.check` is not set): verify fails at once. Say
   `review.sarif` in the spec's folder), suggest that earlier
   decision; still ask. Record each question with `specone metrics add <ID>
   --question - --step verify --json` (stdin: <text>).
-- Change the code: `specone state set <ID> implementing --by specone --note
-  "spec sync: <AC ID or file:line>" --json` (rework), then the implement
+- Change the code: `specone state set <ID> implementing --by specone --note -
+  --json` (stdin: spec sync: <AC ID or file:line>) (rework), then the implement
   step's "Fix mode": a behavior change, so a failing test first.
 - Change the spec: hand over to `specone-spec <ID>`. Its reopen route
   moves `verifying` to `spec_review` and clears the approval. Never edit
@@ -56,8 +57,8 @@ Both are null (and `app.check` is not set): verify fails at once. Say
    recorded with `specone metrics add ... --step verify` (the user's last
    decision). Spec sync questions are not rounds, and other moves (review,
    fixes with no behavior change) do not reset the count.
-3. **Move:** `specone state set <ID> implementing --by specone --note "verify
-   failed: <check>[, <check>]" --json` (rework; `<check>` is `check`,
+3. **Move:** `specone state set <ID> implementing --by specone --note -
+   --json` (stdin: verify failed: <check>[, <check>]) (rework; `<check>` is `check`,
    `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed
    run is named `check` or `test`. This move is counted too.
 4. **At 3** (3 failed rounds: `verify_rounds` read again after the move
@@ -77,8 +78,8 @@ Both are null (and `app.check` is not set): verify fails at once. Say
      `specone testrun <ID> --phase green --json` with no `--cmd` (the
      configured test; a green run counts only with the red run's command or
      the configured test), then `specone state set <ID> <next> --by specone
-     --no-behavior-change --note "verify fix <check>, no behavior change"
-     --json`. `<next>` is `reviewing` in the full lane and `verifying` in the
+     --no-behavior-change --note - --json` (stdin: verify fix <check>, no
+     behavior change). `<next>` is `reviewing` in the full lane and `verifying` in the
      quick lane (the CLI allows no other move out of `implementing`).
      `<check>` is one word: `lint` or `typecheck`. Never use `--force`.
    - If that green run fails, the fix changed behavior: go the

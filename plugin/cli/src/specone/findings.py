@@ -446,6 +446,9 @@ def load_findings(spec: Spec) -> list[dict[str, Any]]:
                 or props.get("severity") not in SEVERITIES
                 or not isinstance(props.get("lens"), str)
                 or not isinstance(props.get("slug"), str)
+                or not isinstance(props.get("summary"), str)
+                or not isinstance(props.get("waiver"), (dict, type(None)))
+                or not isinstance(props.get("acceptance"), (dict, type(None)))
             ):
                 raise bad
             findings.append(dict(props))
@@ -1024,7 +1027,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if action == "add":
         if not SLUG_RE.match(args.lens):
             raise UsageError(f"--lens {args.lens!r} must be lower-case words joined by `-`")
-        spec = find_spec(project, args.id)
+        spec = find_spec(project, args.id, writes=True)
         lock = _local_file(project, spec)
         task = _task_arg(args.task)
         from specone.workflow import dirty_feature_files  # workflow imports this module
@@ -1060,11 +1063,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if not args.by.strip():
         raise UsageError("--by must not be empty")
     if action == "accept":
-        spec = find_spec(project, args.id)
+        spec = find_spec(project, args.id, writes=True)
         return _accept(spec, args.findings, args.by, _local_file(project, spec))
     if not args.reason.strip():
         raise UsageError("--reason must not be empty")
-    spec = find_spec(project, args.id)
+    spec = find_spec(project, args.id, writes=True)
     return _waive(spec, args.finding, args.by, args.reason, _local_file(project, spec))
 
 
@@ -1100,14 +1103,23 @@ def _read_input(source: str) -> str:
         The text.
 
     Raises:
-        SpeconeError: When the file cannot be read.
+        SpeconeError: When the file cannot be read: a symlink, not a regular
+            file, or over `secrets.MAX_TEXT_BYTES` (CLI-HARDENING-AC04).
     """
+    limit = secrets.MAX_TEXT_BYTES
     if source == "-":
-        return sys.stdin.read()
+        stream = getattr(sys.stdin, "buffer", None)  # a text-only stdin has no buffer
+        data = stream.read(limit + 1) if stream else sys.stdin.read(limit + 1).encode("utf-8")
+        if len(data) > limit:
+            raise SpeconeError(f"findings input: stdin is larger than {limit} bytes")
+        try:
+            return data.decode("utf-8")
+        except UnicodeDecodeError as err:
+            raise SpeconeError(f"findings input: stdin is not UTF-8 text: {err}") from err
     if secrets.is_secret(Path(source).name):
         raise SpeconeError(f"--input {source}: the name matches the secret denylist; not opened")
     try:
-        return Path(source).read_text(encoding="utf-8")
+        return secrets.read_text_bounded(Path(source), limit)
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"findings input: cannot read {source}: {err}") from err
 
@@ -1261,8 +1273,8 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
     first_seen = finding.get("first_seen")
     if not isinstance(first_seen, str) or not first_seen or first_seen.startswith("-"):
         return "close"
-    raw = secrets.git(project.root, "log", "-1", "--format=%H", f"--before={first_seen}", "HEAD")
-    commit = raw.decode().strip() if raw else ""
+    before = f"--before={first_seen}"
+    commit = secrets.git_text(project.root, "log", "-1", "--format=%H", before, "HEAD") or ""
     if not secrets.COMMIT_RE.fullmatch(commit):
         return "close"
     rel = finding.get("file")
@@ -1429,6 +1441,7 @@ def _waive(spec: Spec, finding_id: str, by: str, reason: str, lock: Path | None 
     Raises:
         SpeconeError: When the finding is unknown or already fixed.
     """
+    load_findings(spec)  # a damaged file is refused before the lock file is made
     with locked(lock or sarif_path(spec)):
         stored = load_findings(spec)
         finding = _find(stored, finding_id, "waive")
@@ -1512,6 +1525,7 @@ def _accept(spec: Spec, finding_ids: Sequence[str], by: str, lock: Path | None =
         SpeconeError: When an ID is unknown, fixed, waived, accepted or a blocker.
     """
     ids = list(dict.fromkeys(finding_ids))
+    load_findings(spec)  # a damaged file is refused before the lock file is made
     with locked(lock or sarif_path(spec)):
         stored = load_findings(spec)
         chosen = [_find(stored, fid, "accept") for fid in ids]

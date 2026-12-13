@@ -29,18 +29,20 @@ import specone.findings as findings
 from specone import __version__
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import FieldError
+from specone.metrics import METRICS_FILE
 from specone.project import Project
 from specone.secrets import is_secret, mask_secret_values
+from specone.spec import SARIF_NAME
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import pep503
 from specone.stack.model import Detection
-from specone.state import write_json_atomic
+from specone.state import STATE_FILE, write_json_atomic
 
 SCHEMA = "specone.audit/1"
 OSV_API = "https://api.osv.dev/v1"
 OSV_HOST = "https://api.osv.dev"
 OSV_VULN_URL = "https://osv.dev/vulnerability/"
-ECOSYSTEMS: dict[str, str] = {"python": "PyPI", "node": "npm"}
+ECOSYSTEMS: dict[str, str] = {"python": "PyPI", "node": "npm", "go": "Go"}
 BATCH_MAX = 1000
 MAX_PAGES = 50  # pages per query; more is an unexpected answer, never a hang
 # A version a registry publishes: starts with a digit (an optional `v`), no `:`
@@ -48,6 +50,8 @@ MAX_PAGES = 50  # pages per query; more is an unexpected answer, never a hang
 REGISTRY_VERSION_RE = re.compile(r"^v?\d[0-9A-Za-z.+!_-]*$")
 URL_USERINFO_RE = re.compile(r"(?<=://)[^/@\s]+@")
 WORKERS = 8
+# The files in a spec folder that `--sarif` must never overwrite (CLI-HARDENING-AC01).
+SPEC_FILE_NAMES = frozenset({SARIF_NAME, STATE_FILE, METRICS_FILE, "spec.md"})
 TIMEOUT_SECONDS = 30
 MAX_BODY = 16 * 1024 * 1024
 LEVELS = ("critical", "high", "medium", "low", "unknown")
@@ -81,8 +85,9 @@ class Query:
     """One package version to check.
 
     Attributes:
-        ecosystem: The OSV ecosystem (`PyPI` or `npm`).
-        name: The package name (PEP 503 normalized for PyPI).
+        ecosystem: The OSV ecosystem (`PyPI`, `npm` or `Go`).
+        name: The package name (PEP 503 normalized for PyPI; the module path
+            for Go).
         version: The resolved version.
     """
 
@@ -751,7 +756,30 @@ def _sarif_target(project: Project, raw: str) -> tuple[Path, str]:
         raise SpeconeError(f"--sarif {raw}: must be a file inside the project root {root}")
     if is_secret(path.name):
         raise SpeconeError(f"--sarif {raw}: the name matches the secret denylist")
-    return path, path.relative_to(root).as_posix()
+    rel = path.relative_to(root).as_posix()
+    if _specone_owned(project, root, path):
+        raise UsageError(f"--sarif {rel}: refusing to overwrite a specone file; pick another path")
+    return path, rel
+
+
+def _specone_owned(project: Project, root: Path, path: Path) -> bool:
+    """Tells whether specone owns `path` (CLI-HARDENING-AC01).
+
+    True for a spec file, a path under the specs folder or `.git/`, or under
+    `.specone/` outside `.specone/reports/`.
+
+    Parts compare case-folded, for case-insensitive file systems.
+    """
+    parts = tuple(part.casefold() for part in path.relative_to(root).parts)
+    if parts[0] == ".git":
+        return True
+    if parts[0] == ".specone":
+        return parts[:2] != (".specone", "reports") or len(parts) == 2
+    specs = project.specs_dir.resolve()
+    if specs == root:
+        return parts[-1] in SPEC_FILE_NAMES
+    spec_parts = tuple(part.casefold() for part in specs.relative_to(root).parts)
+    return parts[: len(spec_parts)] == spec_parts
 
 
 def _read_report_input(source: str) -> tuple[list[object], object]:
@@ -839,8 +867,20 @@ def _error_result(errors: Sequence[FieldError]) -> Result:
     return Result(SCHEMA, _payload(0, [], [], None, errors), 1, "\n".join(lines))
 
 
-def _text(data: dict[str, Any]) -> str:
-    """Builds the text report."""
+def _indirect_checked(detection: Detection) -> bool:
+    """Tells whether a Go `// indirect` module was queried (GO-AUDIT-AC01)."""
+    return any(
+        dep.ecosystem == "go"
+        and dep.group == "indirect"
+        and dep.resolved is not None
+        and registry_version(dep.resolved)
+        for app in detection.apps
+        for dep in app.dependencies
+    )
+
+
+def _text(data: dict[str, Any], direct_only: bool) -> str:
+    """Builds the text report; `direct_only` adds the direct-dependencies line."""
     lines = [
         f"{a['severity']['level']} {a['package']} {a['version']} {a['id']} "
         f"fixed: {', '.join(a['fixed']) or 'none'}"
@@ -858,7 +898,8 @@ def _text(data: dict[str, Any]) -> str:
     lines.append(
         f"checked {data['checked']} dependency version(s), {len(data['advisories'])} advisory(ies)"
     )
-    lines.append("checked direct dependencies only")
+    if direct_only:
+        lines.append("checked direct dependencies only")
     if data["checked"]:
         lines.append(
             f"sent {data['checked']} package name(s) and version(s) to api.osv.dev "
@@ -938,4 +979,4 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "waived": sum(1 for r in results if "suppressions" in r),
         }
     data = _payload(len(queries), advisories, not_checkable, detection, (), report_info)
-    return Result(SCHEMA, data, 0, _text(data))
+    return Result(SCHEMA, data, 0, _text(data, not _indirect_checked(detection)))

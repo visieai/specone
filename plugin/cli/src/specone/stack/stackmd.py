@@ -65,6 +65,14 @@ def render_stack_md(app: AppStack, *, confirmed: bool, date: str) -> str:
         f"- Kind: {app.kind}",
         f"- Frameworks: {frameworks}",
         f"- Detected: {date}",
+    ]
+    if app.module is not None:
+        out.append(f"- Go module: `{app.module}`")
+    if app.toolchain is not None:
+        out.append(f"- Go toolchain: `{app.toolchain}`")
+    if app.test_files:
+        out.append("- Test files: " + ", ".join(f"`{g}`" for g in app.test_files))
+    out += [
         "",
         "## Runtime",
         "",

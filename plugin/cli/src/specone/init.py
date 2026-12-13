@@ -28,6 +28,7 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
 from specone.project import DEFAULT_CONFIG, Project, load_config
+from specone.secrets import MAX_TEXT_BYTES, read_bounded
 from specone.stack.apps import AppRef
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
@@ -187,7 +188,7 @@ class InitPlan:
     tools: tuple[tools.ToolItem, ...] = ()
 
 
-def _migrate_old_names(root: Path, write: bool) -> list[str]:
+def _migrate_old_names(root: Path, write: bool) -> tuple[list[str], list[dict[str, Any]]]:
     """Updates spec records that use names from before 0.6 (CLI-INIT-AC07).
 
     Args:
@@ -195,11 +196,14 @@ def _migrate_old_names(root: Path, write: bool) -> list[str]:
         write: False for a dry run.
 
     Returns:
-        The records that use old names (rewritten when `write`).
+        The records that use old names (rewritten when `write`), and a
+        `record_unreadable` warning per record that was skipped
+        (CLI-HARDENING-AC04).
     """
     path = root / CONFIG_PATH
     config = load_config(path) if path.is_file() else dict(DEFAULT_CONFIG)
-    return migrate(Project(root, config, path.is_file()), write)
+    warnings: list[dict[str, Any]] = []
+    return migrate(Project(root, config, path.is_file()), write, warnings=warnings), warnings
 
 
 def register(subparsers: Subparsers) -> None:
@@ -535,12 +539,16 @@ def submodule_cli(root: Path) -> Path | None:
     Returns:
         `<submodule>/plugin/cli/bin/specone` of the first listed path inside the
         project that holds it and a root `specone` launcher, else None (also
-        for a missing or unreadable `.gitmodules`).
+        for a missing or unreadable `.gitmodules`, a symlink, a non-regular
+        file or one over `secrets.MAX_TEXT_BYTES`).
     """
     try:
-        text = (root / ".gitmodules").read_text(encoding="utf-8", errors="replace")
+        data = read_bounded(root / ".gitmodules", MAX_TEXT_BYTES)
     except OSError:
         return None
+    if len(data) > MAX_TEXT_BYTES:  # CLI-HARDENING-AC04: refused like a missing file
+        return None
+    text = data.decode("utf-8", errors="replace")
     base = root.resolve()
     for match in GITMODULES_PATH_RE.finditer(text):
         folder = (base / match.group(2)).resolve()
@@ -1273,7 +1281,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if not args.dry_run:
         apply_plan(root, plan)
         items = tools.apply_tools(root, items)
-    migrated = _migrate_old_names(root, write=not args.dry_run)
+    migrated, unreadable = _migrate_old_names(root, write=not args.dry_run)
+    plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unreadable))
     if names:
         ignored = tools.ignored_warning(root, items, (".specone", AGENTS_PATH))
         conflict = tools.conflict_warning(items)

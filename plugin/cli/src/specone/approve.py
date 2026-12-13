@@ -212,11 +212,11 @@ def _baseline_fields(spec_file: str, approved_at: str) -> dict[str, Any] | None:
         file did not exist or had no front matter there (PROOF-INPUTS-AC02).
     """
     folder = Path(spec_file).parent
-    commit = secrets.git(folder, "log", "-1", "--format=%H", f"--before={approved_at}", "HEAD")
-    if not commit or not commit.strip():
+    commit = secrets.git_text(folder, "log", "-1", "--format=%H", f"--before={approved_at}", "HEAD")
+    if commit is None:
         return None
     name = Path(spec_file).name
-    raw = secrets.git(folder, "show", f"{commit.decode().strip()}:./{name}")
+    raw = secrets.git(folder, "show", f"{commit}:./{name}")
     if raw is None:
         return None
     try:
@@ -762,8 +762,7 @@ def _pick(project: Project) -> tuple[str, dict[str, Any], Result | None]:
     if not waiting:
         refusal = Refusal("no_spec_waiting", "no spec is waiting for approval", False)
         return "", {}, _no_pick([refusal], [])
-    out = secrets.git(project.root, "branch", "--show-current")
-    branch = os.fsdecode(out).strip() if out is not None else ""
+    branch = secrets.git_text(project.root, "branch", "--show-current") or ""
     matches = [s for s in waiting if branch and branch in spec_branches(cast(str, s.id))]
     if len(matches) == 1:
         return cast(str, matches[0].id), _picked(matches[0], "current_branch"), None
@@ -931,9 +930,7 @@ def git_identity(project: Project) -> dict[str, str | None]:
         return {"name": None, "email": None}
 
     def value(key: str) -> str | None:
-        raw = secrets.git(project.root, "config", key)
-        text = os.fsdecode(raw).strip() if raw is not None else ""
-        return text or None
+        return secrets.git_text(project.root, "config", key)
 
     return {"name": value("user.name"), "email": value("user.email")}
 

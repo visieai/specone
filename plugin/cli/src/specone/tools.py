@@ -30,7 +30,7 @@ from typing import Any, Literal
 
 from specone.command import SpeconeError, UsageError
 from specone.project import CONFIG_PATH
-from specone.secrets import git
+from specone.secrets import git, git_text
 
 Method = Literal["link", "copy", "update", "unchanged", "conflict"]
 PREFIX = "specone-"
@@ -928,7 +928,7 @@ def symlinks_warning(root: Path, items: Sequence[ToolItem]) -> dict[str, Any] | 
     paths = sorted({i.path for i in items if i.method == "link"})
     if not paths:
         return None
-    value = os.fsdecode(git(root, "config", "--get", "core.symlinks") or b"").strip().lower()
+    value = (git_text(root, "config", "--get", "core.symlinks") or "").lower()
     if value not in ("false", "no", "off", "0"):
         return None
     return {

@@ -22,6 +22,7 @@ SKIPPED_FOLDERS = frozenset(
 PYTHON_MAIN_FILES = ("main.py", "app.py")
 NODE_ROUTE_ROOTS = (("app",), ("src", "app"), ("pages",), ("src", "pages"))
 NODE_PROOF_STEMS = ("page", "layout", "route", "index")
+GO_SKIPPED_FOLDERS = frozenset({"vendor", "testdata"})
 _UNSAFE_NAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
 
 Parts = tuple[str, ...]
@@ -246,8 +247,31 @@ def node_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
     return []
 
 
+def go_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
+    """Finds Go modules: every package folder below the app root (GO-STACK-AC01).
+
+    A package folder holds `.go` files directly; folders under `vendor/` or
+    `testdata/` are left out.
+
+    Args:
+        files: The app's files as parts relative to the app folder.
+
+    Returns:
+        (module folder, proof file) pairs; a non-test `.go` file is preferred
+        as proof.
+    """
+    packages: dict[Parts, list[Parts]] = {}
+    for f in files:
+        if len(f) > 1 and f[-1].endswith(".go") and not GO_SKIPPED_FOLDERS & set(f[:-1]):
+            packages.setdefault(f[:-1], []).append(f)
+    return [
+        (folder, min(sources, key=lambda f: (f[-1].endswith("_test.go"), f)))
+        for folder, sources in packages.items()
+    ]
+
+
 def _layout(app: AppStack) -> str:
-    """Names the layout rule for an app: `django`, `python` or `node`."""
+    """Names the layout rule for an app: `django`, `python`, `node` or `go`."""
     if any(f.name == "django" for f in app.frameworks):
         return "django"
     return app.language
@@ -326,7 +350,12 @@ def scan_modules(
     listed = list(files)
     modules: list[Module] = []
     warnings: list[dict[str, Any]] = []
-    finders = {"django": django_modules, "python": python_modules, "node": node_modules}
+    finders = {
+        "django": django_modules,
+        "python": python_modules,
+        "node": node_modules,
+        "go": go_modules,
+    }
     for app in apps:
         layout = _layout(app)
         found = sorted(finders[layout](app_files(app, apps, listed)))

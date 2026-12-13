@@ -1,7 +1,9 @@
 """Lockfile readers (spec: CLI-STACK-AC02, AC03).
 
 Each reader returns `{name: version}` for the packages in a lockfile and
-raises `ValueError` (or a subclass) on input it cannot read.
+raises `ValueError` (or a subclass) on input it cannot read, except
+`read_go_sum` (spec: GO-AUDIT-AC01), which returns a set of `(module,
+version)` pairs and never raises: lines it cannot read are skipped.
 """
 
 from __future__ import annotations
@@ -54,6 +56,24 @@ def read_python_lock(name: str, text: str) -> dict[str, str]:
             package, version = item.get("name"), item.get("version")
             if isinstance(package, str) and isinstance(version, str):
                 found.setdefault(pep503(package), version)
+    return found
+
+
+def read_go_sum(text: str) -> set[tuple[str, str]]:
+    """Reads a Go `go.sum` (spec: GO-AUDIT-AC01).
+
+    Args:
+        text: The go.sum text.
+
+    Returns:
+        Each `(module, version)` once, versions as written. `/go.mod` lines
+        and lines that are not `<module> <version> <hash>` are skipped.
+    """
+    found: set[tuple[str, str]] = set()
+    for line in text.splitlines():
+        words = line.split()
+        if len(words) == 3 and not words[1].endswith("/go.mod"):
+            found.add((words[0], words[1]))
     return found
 
 

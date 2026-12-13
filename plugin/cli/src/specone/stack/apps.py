@@ -1,6 +1,6 @@
 """Find the apps in a project (spec: CLI-STACK, shared with CLI-INIT).
 
-An app is a folder at depth 2 or less that holds a Python or Node manifest,
+An app is a folder at depth 2 or less that holds a Python, Node or Go manifest,
 or a stdlib Python package: a package folder with `__init__.py` next to a
 `tests/` folder of `test_*.py` files (CLI-INIT-AC01).
 """
@@ -17,6 +17,7 @@ from specone.stack.files import ReadError, read_text
 
 PYTHON_MARKERS = ("pyproject.toml", "setup.py", "Pipfile")
 NODE_MARKERS = ("package.json",)
+GO_MARKERS = ("go.mod",)
 REQUIREMENTS_RE = re.compile(r"^requirements(?:[-_.](.+))?\.txt$")
 SKIPPED_PARTS = frozenset({"node_modules", ".venv"})
 MAX_DEPTH = 2
@@ -61,9 +62,9 @@ def is_marker(name: str) -> bool:
         name: A file name.
 
     Returns:
-        True for a Python or Node manifest name.
+        True for a Python, Node or Go manifest name.
     """
-    return is_python_marker(name) or name in NODE_MARKERS
+    return is_python_marker(name) or name in NODE_MARKERS or name in GO_MARKERS
 
 
 def submodule_paths(root: Path, files: frozenset[str]) -> set[str]:

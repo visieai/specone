@@ -211,7 +211,9 @@ def _test_command_line(change: dict[str, Any]) -> str:
     return f"{app}: {change['action']} test = {command!r} in .specone/config.toml"
 
 
-_TABLE_RE = re.compile(r"^\s*\[")
+# A TOML table header line: bare, "quoted" or 'literal' keys joined by dots (CLI-HARDENING-AC07).
+_KEY = r"""(?:[A-Za-z0-9_-]+|"(?:[^"\\]|\\.)*"|'[^']*')"""
+_TABLE_RE = re.compile(rf"^\s*\[\[?\s*{_KEY}(?:\s*\.\s*{_KEY})*\s*\]\]?\s*(#.*)?$")
 _APPS_RE = re.compile(r"^\s*\[\[\s*apps\s*\]\]\s*(#.*)?$")
 _NAME_RE = re.compile(r"^\s*name\s*=\s*(.+?)\s*$")
 _TEST_RE = re.compile(r"^\s*test\s*=")
@@ -236,14 +238,15 @@ def set_test_command(
         (new text, action `set`/`replaced`/`kept`, previous command or None).
 
     Raises:
-        SpeconeError: When no `[[apps]]` table has that name (exit 1).
+        SpeconeError: When no `[[apps]]` table has that name, or the new text
+            does not parse as TOML (exit 1, CLI-HARDENING-AC07).
     """
+    newline = "\r\n" if "\r\n" in text else "\n"
     lines = text.splitlines()
-    starts = [i for i, line in enumerate(lines) if _APPS_RE.match(line)]
+    headers = _header_lines(lines)
+    starts = [i for i in headers if _APPS_RE.match(lines[i])]
     for start in starts:
-        end = next(
-            (i for i in range(start + 1, len(lines)) if _TABLE_RE.match(lines[i])), len(lines)
-        )
+        end = next((i for i in headers if i > start), len(lines))
         names = [_NAME_RE.match(lines[i]) for i in range(start + 1, end)]
         if not any(m is not None and _toml_value(m.group(1)) == app for m in names):
             continue
@@ -254,20 +257,77 @@ def set_test_command(
             if not replace or lines[found] == line:
                 return text, "kept" if not replace else "replaced", previous
             lines[found] = line
-            return "\n".join(lines) + "\n", "replaced", previous
-        last = max(i for i in range(start, end) if lines[i].strip())
+            return _checked(lines, newline, app, command), "replaced", previous
+        # After the last key line, not after a comment (CLI-HARDENING-AC07).
+        keys = [i for i in range(start, end) if lines[i].strip()]
+        last = max(i for i in keys if not lines[i].lstrip().startswith("#"))
         lines.insert(last + 1, line)
-        return "\n".join(lines) + "\n", "set", None
+        return _checked(lines, newline, app, command), "set", None
     known = []
     for start in starts:
-        for i in range(start + 1, len(lines)):
-            if _TABLE_RE.match(lines[i]):
-                break
+        for i in range(start + 1, next((h for h in headers if h > start), len(lines))):
             match = _NAME_RE.match(lines[i])
             if match:
                 known.append(str(_toml_value(match.group(1))))
     known_text = ", ".join(known) or "none"
     raise SpeconeError(f"unknown app: {app}; known apps: {known_text}")
+
+
+def _header_lines(lines: list[str]) -> list[int]:
+    """Lists the table header lines outside any open multi-line array (CLI-HARDENING-AC07)."""
+    headers: list[int] = []
+    depth = 0
+    for index, line in enumerate(lines):
+        if depth == 0 and _TABLE_RE.match(line):
+            headers.append(index)
+        else:
+            depth = max(0, depth + _bracket_change(line))
+    return headers
+
+
+def _bracket_change(line: str) -> int:
+    """Counts `[` minus `]` in a line, outside strings and comments."""
+    change = 0
+    quote = ""
+    escaped = False
+    for char in line:
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\" and quote == '"':
+                escaped = True
+            elif char == quote:
+                quote = ""
+        elif char in "\"'":
+            quote = char
+        elif char == "#":
+            break
+        elif char in "[]":
+            change += 1 if char == "[" else -1
+    return change
+
+
+def _checked(lines: list[str], newline: str, app: str, command: str) -> str:
+    """Joins the config lines and checks the result (CLI-HARDENING-AC07).
+
+    The text must still parse as TOML and give the app's `test` as `command`.
+
+    Raises:
+        SpeconeError: When it does not; nothing is written (exit 1).
+    """
+    text = newline.join(lines) + newline
+    try:
+        apps = tomllib.loads(text).get("apps")
+    except tomllib.TOMLDecodeError as exc:
+        raise SpeconeError(
+            f"{CONFIG_PATH}: setting the test line would break the TOML ({exc}); add it by hand"
+        ) from exc
+    tests = [a.get("test") for a in apps or [] if isinstance(a, dict) and a.get("name") == app]
+    if tests != [command]:
+        raise SpeconeError(
+            f"{CONFIG_PATH}: the test line for {app} did not land in its table; add it by hand"
+        )
+    return text
 
 
 def _toml_value(raw: str) -> str | None:

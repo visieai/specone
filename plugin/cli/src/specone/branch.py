@@ -167,7 +167,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     ]
     history = load_state(project, spec_id).get("history") or []
     kind = "fix" if _is_fix(history) else "feat"
-    current = os.fsdecode(git(root, "branch", "--show-current") or b"").strip()
+    current = git_text(root, "branch", "--show-current") or ""
     preferred = f"{kind}/{spec_id.lower()}"
     legacy = f"specone/{spec_id.lower()}"
     if current in existing and current in {preferred, legacy}:

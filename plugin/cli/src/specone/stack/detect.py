@@ -14,6 +14,7 @@ from typing import Any
 from specone.command import SpeconeError, UsageError
 from specone.stack.apps import AppRef, find_apps
 from specone.stack.files import ReadError, list_files, pep503, read_text, root_rel
+from specone.stack.go import detect_go
 from specone.stack.model import (
     AppStack,
     Commands,
@@ -180,7 +181,7 @@ def package_info(root: Path, ref: AppRef, files: frozenset[str]) -> PackageInfo:
 
 
 # The version file to suggest per ecosystem (CLI-STACK-AC01, AC03: the first source).
-RUNTIME_FILES = {"python": ".python-version", "node": ".nvmrc"}
+RUNTIME_FILES = {"python": ".python-version", "node": ".nvmrc", "go": "go.mod"}
 
 
 def major_minor(value: str) -> tuple[str, ...]:
@@ -285,7 +286,7 @@ def ui_runner_missing(
 
 
 def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
-    """Detects one app's stack, merging Python and Node.
+    """Detects one app's stack, merging Python, Node and Go.
 
     Args:
         root: The project root.
@@ -294,12 +295,16 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
 
     Returns:
         The app's stack with its warnings in the order manifest_invalid,
-        runtime_missing, runtime_conflict, no_test_command,
+        lock_missing, runtime_missing, runtime_conflict, no_test_command,
         ui_test_runner_missing.
     """
-    results = [
-        r for r in (detect_python(root, ref, files), detect_node(root, ref, files)) if r.present
-    ]
+    detected = (
+        detect_python(root, ref, files),
+        detect_node(root, ref, files),
+        detect_go(root, ref, files),
+    )
+    results = [r for r in detected if r.present]
+    go = next((r for r in results if r.ecosystem == "go"), None)
     languages: tuple[Ecosystem, ...] = tuple(r.ecosystem for r in results)
     dependencies = tuple(d for r in results for d in r.dependencies)
     kind, frameworks = app_kind(dependencies, package_info(root, ref, files))
@@ -363,6 +368,9 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
         commands=commands,
         warnings=tuple(invalid + missing + conflicts + no_test + ui_missing),
         interpreter=next((r.interpreter for r in results if r.ecosystem == "python"), None),
+        module=go.module if go else None,
+        toolchain=go.toolchain if go else None,
+        test_files=go.test_files if go else (),
     )
 
 
@@ -391,7 +399,7 @@ def detect(root: Path, refs: Sequence[AppRef] | None = None, only: str | None = 
     stacks = tuple(detect_app(root, ref, files) for ref in apps)
     warnings: list[StackWarning] = []
     if not stacks:
-        warnings.append(StackWarning("no_apps", None, (), "no Python or Node app found"))
+        warnings.append(StackWarning("no_apps", None, (), "no Python, Node or Go app found"))
     warnings += [w for app in stacks for w in app.warnings]
     return Detection(stacks, tuple(warnings))
 

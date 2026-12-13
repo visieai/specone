@@ -10,7 +10,7 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
-Ecosystem = Literal["python", "node"]
+Ecosystem = Literal["python", "node", "go"]
 Kind = Literal["frontend-web", "backend-api", "docs", "other"]
 WarningCode = Literal[
     "runtime_missing",
@@ -19,6 +19,7 @@ WarningCode = Literal[
     "no_apps",
     "no_test_command",
     "ui_test_runner_missing",
+    "lock_missing",
 ]
 
 STACK_FILE = ".specone/knowledge/apps/{name}/stack.md"
@@ -199,6 +200,9 @@ class EcosystemResult:
         commands: Suggested commands.
         warnings: `manifest_invalid` warnings.
         interpreter: The Python interpreter (Python only, CLI-STACK-AC02).
+        module: The module path from `go.mod` (Go only, GO-STACK-AC01).
+        toolchain: The `toolchain` line of `go.mod` as written (Go only).
+        test_files: The test file globs (Go only).
     """
 
     ecosystem: Ecosystem
@@ -210,6 +214,9 @@ class EcosystemResult:
     commands: Commands = Commands()
     warnings: tuple[StackWarning, ...] = ()
     interpreter: str | None = None
+    module: str | None = None
+    toolchain: str | None = None
+    test_files: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -230,6 +237,10 @@ class AppStack:
         warnings: The app's warnings, in output order.
         interpreter: The Python interpreter that answers `--version`
             (CLI-STACK-AC02), None for a Node-only app or when none answers.
+        module: The Go module path, None for an app without `go.mod`
+            (GO-STACK-AC01).
+        toolchain: The Go `toolchain` value as written, or None.
+        test_files: The Go test file globs, empty for an app without `go.mod`.
     """
 
     name: str
@@ -244,6 +255,9 @@ class AppStack:
     commands: Commands
     warnings: tuple[StackWarning, ...]
     interpreter: str | None = None
+    module: str | None = None
+    toolchain: str | None = None
+    test_files: tuple[str, ...] = ()
 
     @property
     def language(self) -> Ecosystem:
@@ -290,6 +304,9 @@ class AppStack:
             "dependencies": [d.to_dict() for d in self.dependencies],
             "commands": self.commands.to_dict(),
             "interpreter": self.interpreter,
+            "module": self.module,
+            "toolchain": self.toolchain,
+            "test_files": list(self.test_files),
             "stack_file": self.stack_file,
             "changed": None if changed is None else [c.to_dict() for c in changed],
         }

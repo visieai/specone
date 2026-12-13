@@ -37,6 +37,7 @@ DEFAULT_TEST_GLOBS: tuple[str, ...] = (
     "**/*.spec.ts",
     "**/*.spec.jsx",
     "**/*.spec.tsx",
+    "**/*_test.go",
 )
 
 MAX_TEST_FILE_BYTES = 1_000_000
@@ -46,6 +47,8 @@ MAX_TEST_FILE_BYTES = 1_000_000
 _WORD_CHAIN_RE = re.compile(r"[A-Z][A-Z0-9]*(?:[-_][A-Z][A-Z0-9]*)*")
 _WORD_RE = re.compile(r"[A-Z][A-Z0-9]*")
 _AC_WORD_RE = re.compile(r"AC(\d{2,3})")
+# GO-STACK-AC03: a leading `Test` is a word boundary (`TestTICKET_TAGS_AC01`).
+_TEST_PREFIX = "Test"
 _TEST_START = ("def ", "async def ", "it(", "test(", "it.", "test.")
 
 SkipReason = Literal["too_large", "not_utf8", "unreadable"]
@@ -375,11 +378,28 @@ def is_test_file(rel: str, globs: Iterable[Glob]) -> bool:
     return any(glob.fullmatch(rel) for glob in globs)
 
 
+def _after_test_prefix(line: str, start: int) -> bool:
+    """Tells whether a word-starting `Test` ends right before `start` (GO-STACK-AC03).
+
+    Args:
+        line: One line of text.
+        start: Where an uppercase chain starts.
+
+    Returns:
+        True for `TestFOO_AC01` at the start of a word, False for `MyTestFOO`.
+    """
+    begin = start - len(_TEST_PREFIX)
+    if begin < 0 or not line.startswith(_TEST_PREFIX, begin):
+        return False
+    return begin == 0 or not (line[begin - 1].isascii() and line[begin - 1].isalnum())
+
+
 def find_ac_refs(line: str) -> list[str]:
     """Finds the AC IDs mentioned in one line.
 
     Matches are leftmost-longest without overlap; a letter or digit next to
-    the ID is not a boundary, `_` and `-` are. Underscores become hyphens.
+    the ID is not a boundary, `_` and `-` are, and so is a leading `Test`
+    that starts a word (GO-STACK-AC03). Underscores become hyphens.
     Matching is purely by pattern: `CLI_CORE_AC03` is `CLI-CORE-AC03` even
     when only a spec `CORE` exists (CLI-TRACE-AC02). The work is linear in
     the length of the line.
@@ -400,7 +420,12 @@ def find_ac_refs(line: str) -> list[str]:
             words[-1] = ("", words[-1][1])
         first = 0
         before = chain.start() - 1
-        if before >= 0 and line[before].isascii() and line[before].isalnum():
+        if (
+            before >= 0
+            and line[before].isascii()
+            and line[before].isalnum()
+            and not _after_test_prefix(line, chain.start())
+        ):
             first = 1  # The chain starts inside a word: not a boundary.
         while first < len(words):
             last = next(

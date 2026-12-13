@@ -14,8 +14,9 @@ from typing import Any, cast
 from specone.command import SpeconeError
 from specone.metrics import METRICS_FILE
 from specone.project import Project
+from specone.secrets import read_text_bounded
 from specone.spec import Spec, load_specs, relative
-from specone.state import STATE_FILE, record_file, write_json_atomic
+from specone.state import STATE_FILE, spec_folder, write_json_atomic
 
 RENAMED = {"po_review": "spec_review", "po_finding": "spec_finding"}
 
@@ -44,13 +45,21 @@ def _update_metrics(data: dict[str, Any]) -> None:
             entry["kind"] = _new(entry["kind"])
 
 
-def _migrated(path: Path, name: str) -> dict[str, Any] | None:
-    """Returns the updated record, or None when nothing changes."""
+def _migrated(path: Path, name: str, rel: str) -> dict[str, Any] | None:
+    """Returns the updated record, or None when nothing changes.
+
+    Raises:
+        OSError: When the bounded reader refuses the file (a symlink, not a
+            regular file, or over `secrets.MAX_TEXT_BYTES`; CLI-HARDENING-AC04).
+        SpeconeError: When the JSON is nested deeper than Python can parse
+            (CLI-HARDENING-AC02).
+    """
     try:
-        text = path.read_text(encoding="utf-8")
-        data = json.loads(text)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        data = json.loads(read_text_bounded(path))
+    except (UnicodeDecodeError, json.JSONDecodeError):
         return None
+    except RecursionError as err:
+        raise SpeconeError(f"{rel}: not valid JSON: nested too deeply") from err
     if not isinstance(data, dict):
         return None
     before = json.dumps(data, sort_keys=True)
@@ -63,16 +72,36 @@ def _migrated(path: Path, name: str) -> dict[str, Any] | None:
     return cast(dict[str, Any], data)
 
 
-def migrate(project: Project, write: bool, specs: list[Spec] | None = None) -> list[str]:
+def _unreadable(rel: str, reason: object) -> dict[str, Any]:
+    """Builds the `record_unreadable` warning for a skipped record (CLI-HARDENING-AC04)."""
+    return {
+        "code": "record_unreadable",
+        "app": None,
+        "files": [rel],
+        "message": f"{rel}: not updated from names before 0.6, cannot read it: {reason}",
+    }
+
+
+def migrate(
+    project: Project,
+    write: bool,
+    specs: list[Spec] | None = None,
+    warnings: list[dict[str, Any]] | None = None,
+) -> list[str]:
     """Finds, and with `write` rewrites, the records that use old names.
 
     Args:
         project: The project.
         write: False for a dry run.
         specs: The loaded specs, when the caller already has them.
+        warnings: When given, gets a `record_unreadable` warning for each
+            record the bounded reader refuses; the record is skipped.
 
     Returns:
         The root-relative paths of the records that use old names, sorted.
+
+    Raises:
+        SpeconeError: When a record is nested deeper than Python can parse.
     """
     found: list[str] = []
     if specs is None:
@@ -80,17 +109,24 @@ def migrate(project: Project, write: bool, specs: list[Spec] | None = None) -> l
     for spec in specs:
         if spec.id is None:
             continue
+        try:
+            folder = spec_folder(project, spec.id)
+        except SpeconeError:
+            continue
         for name in (STATE_FILE, METRICS_FILE):
+            path = folder / name
+            rel = relative(path, project.root)
             try:
-                path = record_file(project, spec.id, name)
-            except SpeconeError:
+                data = _migrated(path, name, rel)
+            except FileNotFoundError:
                 continue
-            if not path.is_file():
+            except OSError as err:
+                if warnings is not None:
+                    warnings.append(_unreadable(rel, err))
                 continue
-            data = _migrated(path, name)
             if data is None:
                 continue
             if write:
                 write_json_atomic(path, data)
-            found.append(relative(path, project.root))
+            found.append(rel)
     return sorted(found)

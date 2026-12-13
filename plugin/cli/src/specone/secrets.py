@@ -126,6 +126,85 @@ def mask_secret_values(text: object) -> object:
     return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
 
 
+def _path_forms(path: Path) -> list[str]:
+    """Returns the text forms of an absolute path: as given, resolved, and with `/`."""
+    forms = {str(path), path.as_posix()}
+    try:
+        resolved = path.resolve()
+    except (OSError, RuntimeError):
+        resolved = path
+    forms |= {str(resolved), resolved.as_posix()}
+    return sorted((f for f in forms if len(f.strip("/\\")) > 0), key=len, reverse=True)
+
+
+_PATH_SEPS = "/\\"
+# One separator in a path form: `\\` (escaped, as in JSON output), `/` or `\`.
+_SEP_PATTERN = r"(?:\\\\|[/\\])"
+
+
+def _is_name_char(char: str) -> bool:
+    """Tells whether `char` can be part of a file or folder name."""
+    return char.isalnum() or char in "_.-~"
+
+
+def _in_longer_path(text: str, start: int) -> bool:
+    """Tells whether the match at `start` is the tail of a longer path.
+
+    A match that starts with a separator is a tail when a name that itself
+    follows a separator comes right before it (`/srv` + `/work/proj`); any
+    other text before it, such as `/`, `file://`, `-I`, `-L` or `@`, keeps
+    it a path of its own. A match that starts with a name (a drive such as
+    `C:`) is a tail when a name character or separator comes before it.
+    """
+    if text[start] not in _PATH_SEPS:
+        return start > 0 and (_is_name_char(text[start - 1]) or text[start - 1] in _PATH_SEPS)
+    i = start
+    while i > 0 and _is_name_char(text[i - 1]):
+        i -= 1
+    return i < start and i > 0 and text[i - 1] in _PATH_SEPS
+
+
+def _mask_prefix(text: str, path: Path, mark: str) -> str:
+    r"""Writes `mark` for every whole `path` prefix in `text`.
+
+    Each form matches with any mix of `/`, `\` and escaped `\\` separators.
+    A prefix matches only when it is not the tail of a longer path and a
+    path separator or the end of the name comes after it, so `<path>2` and
+    `/srv<path>` are kept.
+    """
+    for form in _path_forms(path):
+        parts = re.split(r"[/\\]+", form)
+        pattern = re.compile(_SEP_PATTERN.join(map(re.escape, parts)) + r"(?![\w.\-~])")
+        text = pattern.sub(
+            lambda m: m.group(0) if _in_longer_path(m.string, m.start()) else mark, text
+        )
+    return text
+
+
+def mask_local_paths(text: str, root: Path) -> str:
+    """Masks local folders in text that is committed (CLI-HARDENING-AC08).
+
+    The project root becomes `<project>` first, then the user's home folder
+    `~`. Only a whole path prefix matches: one followed by a path separator
+    or the end of the name, so `<root>2` is not changed.
+
+    Args:
+        text: The text, such as a test run's full output.
+        root: The project root.
+
+    Returns:
+        The masked text.
+    """
+    text = _mask_prefix(text, root, "<project>")
+    try:
+        home = Path.home()
+    except (RuntimeError, KeyError):  # no home folder known
+        return text
+    if home.parent == home:  # never mask a bare `/` or drive root
+        return text
+    return _mask_prefix(text, home, "~")
+
+
 def is_secret(name: str) -> bool:
     """Tells whether a file name matches the secret denylist.
 
@@ -387,7 +466,8 @@ def read_text_bounded(path: Path, limit: int = MAX_TEXT_BYTES) -> str:
 def read_bounded(path: Path, limit: int) -> bytes:
     """Reads at most `limit + 1` bytes of a regular, non-secret file.
 
-    The file is opened without following a final symlink and without
+    A symlink is refused before opening (also where O_NOFOLLOW is missing),
+    and the file is opened without following a final symlink and without
     blocking, then checked to be a regular file, so a FIFO, device or link
     swapped in after the walk is refused instead of read.
 
@@ -405,6 +485,8 @@ def read_bounded(path: Path, limit: int) -> bytes:
     """
     if is_secret(path.name):
         raise PermissionError(f"refusing to open a secret file: {path.name}")
+    if os.path.islink(path):  # also where O_NOFOLLOW is missing, such as Windows
+        raise OSError(f"{path.name} is a symlink")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     flags |= getattr(os, "O_BINARY", 0)
     fd = os.open(path, flags)

@@ -24,6 +24,7 @@ from specone.project import Project, skill_ref
 from specone.secrets import (
     COMMIT_RE,
     git,
+    git_text,
     is_regular_file,
     is_secret,
     read_bounded,
@@ -1089,8 +1090,8 @@ def _secret_copies(
         chunk = on_disk[start : start + 200]
         out = git(project.root, "hash-object", "--", *chunk)
         if out is None:  # one unreadable file fails the batch: hash each alone
-            each = [(path, git(project.root, "hash-object", "--", path)) for path in chunk]
-            ids = [(path, os.fsdecode(o).strip()) for path, o in each if o is not None]
+            each = [(path, git_text(project.root, "hash-object", "--", path)) for path in chunk]
+            ids = [(path, text) for path, text in each if text is not None]
         else:
             ids = list(zip(chunk, os.fsdecode(out).split(), strict=False))
         for path, blob in ids:
@@ -1103,8 +1104,7 @@ def _secret_copies(
     found: set[str] = set()
     if end and COMMIT_RE.fullmatch(end):
         for path in plain:
-            out = git(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}")
-            blob = os.fsdecode(out).strip() if out is not None else ""
+            blob = git_text(project.root, "rev-parse", "-q", "--verify", f"{end}:./{path}") or ""
             if blob in blobs:
                 found.update((path, blobs[blob]))
         return found
@@ -1142,10 +1142,10 @@ def uncommitted_files(project: Project) -> list[str] | None:
     if prefix_raw is None:
         return [DIRTY_UNKNOWN] if in_repo else None
     prefix = os.fsdecode(prefix_raw).strip()
-    top_raw = git(project.root, "rev-parse", "--show-toplevel")
-    if top_raw is None:
+    top = git_text(project.root, "rev-parse", "--show-toplevel")
+    if top is None:
         return [DIRTY_UNKNOWN]
-    if not _same_folder(Path(os.fsdecode(top_raw).strip()) / prefix, project):
+    if not _same_folder(Path(top) / prefix, project):
         return [DIRTY_OTHER_TREE]
     found = _status_paths(project, prefix)
     flagged = git(project.root, "ls-files", "-v", "-z")
@@ -1212,8 +1212,7 @@ def _changed_flagged(project: Project, listing: bytes) -> set[str]:
 
 def _sparse_checkout(project: Project) -> bool:
     """Tells whether sparse checkout is on; failure to read the config counts as off."""
-    value = git(project.root, "config", "--bool", "--get", "core.sparseCheckout")
-    return value is not None and os.fsdecode(value).strip() == "true"
+    return git_text(project.root, "config", "--bool", "--get", "core.sparseCheckout") == "true"
 
 
 def _status_paths(project: Project, prefix: str) -> set[str] | None:
@@ -1448,6 +1447,8 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
         )
     elif args.id is not None:
         spec = find_spec(project, args.id)
+        # A metrics.json or state.json nested too deeply is a clean error (CLI-HARDENING-AC02).
+        migrate(project, write=False, specs=[spec])
         data = next_for_spec(project, spec, load_state(project, cast(str, spec.id)))
     else:
         data = next_for_project(project)

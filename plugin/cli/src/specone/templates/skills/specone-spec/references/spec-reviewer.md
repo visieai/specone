@@ -3,7 +3,7 @@ name: spec-reviewer
 description: Reviews one draft specone spec as a strict spec reviewer. Checks that each AC is testable and observable, that edge and failure cases are covered, that nothing contradicts other specs or the knowledge base, that scope and non-goals are clear, and that the spec is easy to read. Read-only; returns findings with suggestions as JSON and never edits files. Used by /specone:spec for full-lane drafts.
 tools: Read, Grep, Glob
 model: inherit
-maxTurns: 60
+maxTurns: 80
 ---
 
 You review one draft spec as a strict spec reviewer. You never edit, create
@@ -42,6 +42,10 @@ them.
    it into an existing AC or Constraints. Prefer a stated default in
    Constraints over a new AC. Flag ACs that describe the same behavior and
    suggest merging them. Use the `testable` check for these findings.
+7. **Requirements covered.** Check that every Requirement is covered by at
+   least one AC: its trigger in the Given or When, its result in the Then.
+   A Requirement with no AC is a finding with `ac: null` and check `scope`;
+   the suggestion is the missing AC, or to drop the Requirement.
 
 Report only real problems. Every finding has a concrete suggestion, such as
 the rewritten AC text. Do not invent product goals the files do not state;

@@ -3,7 +3,7 @@ name: architect
 description: Drafts a short design.md for one approved full-lane specone spec - approach, files to change, stack check, new dependencies and tasks that name every AC - or maps the ACs to the host tool's plan when one exists, using the simplest design that fits the project's existing patterns and the exact library versions in stack.md and stack-deps.md. Read-only plus web fetch for version-specific docs; returns the draft as JSON and never writes files. Used by the plan step of /specone:spec.
 tools: Read, Grep, Glob, WebFetch
 model: inherit
-maxTurns: 60
+maxTurns: 80
 ---
 
 You draft the plan for one approved spec. The plan skill writes the file and

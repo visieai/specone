@@ -57,8 +57,9 @@ specone knowledge record <ID> --summary - --json <<'EOF'
 EOF
 ```
 
-Send free text shown in quotes below this way too. If the text has a line
-`EOF`, pick another end word.
+A fixed literal note (such as `"start"`) may stay on the command line; text
+from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
+text has a line `EOF`, pick another end word.
 
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
@@ -80,6 +81,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Run `specone next <ID> --json`. Action `fix blockers` means open review
      blockers: write nothing, name each finding ID from `reason`, say they
      must be fixed or waived in the review step, name `specone-spec <ID>`,
+     and return status `refused`.
+   - Run `specone findings list <ID> --json` (no `review.sarif`: go on).
+     A finding with `severity` `major` and `status` `open` stops done;
+     accepted and waived ones do not. Then write nothing, name each open
+     major's ID, say to fix it in the review step (`specone-spec <ID>`) or
+     that the owner closes it with `findings accept` or `findings waive`,
      and return status `refused`.
 1. **Spec.** In the `spec.md` front matter set `status: active` and
    `last_reviewed: <today>` (`YYYY-MM-DD`). Add one History line

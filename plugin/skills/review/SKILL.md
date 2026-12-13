@@ -60,8 +60,9 @@ specone state set <ID> blocked --by specone --question - --json <<'EOF'
 EOF
 ```
 
-Send free text shown in quotes below this way too. If the text has a line
-`EOF`, pick another end word.
+A fixed literal note (such as `"start"`) may stay on the command line; text
+from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
+text has a line `EOF`, pick another end word.
 
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
@@ -159,8 +160,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 4. **Decide.** With open findings, read **Decide** in [findings.md](findings.md)
    and follow it (it also says what to ask the user); with none, go to step 5.
 5. **Act.**
-   - Fixes chosen: `specone state set <ID> implementing --by specone --note
-     "review fixes <ids>" --json` (from `reviewing` in the full lane, from
+   - Fixes chosen: `specone state set <ID> implementing --by specone --note -
+     --json` (stdin: review fixes <ids>) (from `reviewing` in the full lane, from
      `verifying` in the quick lane; the CLI counts it as rework). Hand the
      finding ids to the implement step's "Fix mode", which alone holds the
      test and move rules for fixes. After fix mode moves the spec back, run

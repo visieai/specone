@@ -59,8 +59,9 @@ specone state set <ID> blocked --by specone --question - --json <<'EOF'
 EOF
 ```
 
-Send free text shown in quotes below this way too. If the text has a line
-`EOF`, pick another end word.
+A fixed literal note (such as `"start"`) may stay on the command line; text
+from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
+text has a line `EOF`, pick another end word.
 
 The secret-file rule holds for you and for any helper agent. Never install
 a package, and never change files under `.specify/` (Spec Kit) or the

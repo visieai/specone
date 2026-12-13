@@ -56,8 +56,9 @@ specone state set <ID> blocked --by specone --question - --json <<'EOF'
 EOF
 ```
 
-Send free text shown in quotes below this way too. If the text has a line
-`EOF`, pick another end word.
+A fixed literal note (such as `"start"`) may stay on the command line; text
+from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
+text has a line `EOF`, pick another end word.
 
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
@@ -170,6 +171,8 @@ only that. By `status`:
    (`next: none` when the build ends).
 3. When the host showed the tokens the step used (add up the step's
    agents), run `specone metrics add <ID> --tokens <n> --step <step> --json`.
+   Add `--agents <k>` with the number of agents the step ran; leave it out
+   when the host does not show that number.
    When no number was shown, record nothing; never estimate.
 4. Run `specone handoff <ID> --note - --json` (stdin: <step> done; next <next step>),
    so a new session can resume.

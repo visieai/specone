@@ -21,7 +21,7 @@ from specone import trace
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project
-from specone.secrets import git, is_secret
+from specone.secrets import git, git_text, is_secret, read_text_bounded
 from specone.spec import Spec, load_specs
 from specone.state import find_spec, load_state, write_text_atomic
 from specone.tools import not_feature_file
@@ -172,7 +172,7 @@ def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
     if start is None:
         raise SpeconeError(f"no merge base between {branch} and main or master")
     base = start[0]
-    current = os.fsdecode(git(root, "branch", "--show-current") or b"").strip()
+    current = git_text(root, "branch", "--show-current") or ""
     target = [] if current == branch else [branch]
     diff = git(
         root, "diff", "--name-only", "-z", "--relative", "--diff-filter=d", base, *target, "--"
@@ -226,6 +226,7 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
     if not paths:
         return text
     lines = text.splitlines(keepends=True)
+    eol = "\r\n" if lines[0].endswith("\r\n") else "\n"  # CLI-HARDENING-AC04: keep CRLF
     end = next(i for i in range(1, len(lines)) if lines[i].rstrip() == "---")
     for index in range(1, end):
         line = lines[index]
@@ -237,7 +238,7 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
         if body.startswith("[") and body.endswith("]"):
             inner = body[1:-1].strip()
             items = ([inner] if inner else []) + list(paths)
-            lines[index] = f"{name}: [{', '.join(items)}]{newline or chr(10)}"
+            lines[index] = f"{name}: [{', '.join(items)}]{newline or eol}"
             return "".join(lines)
         last = index
         indent = "  "
@@ -248,10 +249,10 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
                 indent = lines[follow][: len(lines[follow]) - len(lines[follow].lstrip())]
             elif stripped and not stripped.startswith("#"):
                 break
-        added = [f"{indent}- {path}\n" for path in paths]
+        added = [f"{indent}- {path}{eol}" for path in paths]
         lines[last + 1 : last + 1] = added
         return "".join(lines)
-    lines.insert(end, f"{key}: [{', '.join(paths)}]\n")
+    lines.insert(end, f"{key}: [{', '.join(paths)}]{eol}")
     return "".join(lines)
 
 
@@ -268,8 +269,8 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         FILL-KEEPS-APPROVAL-AC01): its new test files go to `tests_left_out`.
 
     Raises:
-        SpeconeError: Outside git, without the branch or merge base (exit 1);
-            nothing is written then.
+        SpeconeError: Outside git, without the branch or merge base, or when
+            `spec.md` cannot be read (exit 1); nothing is written then.
     """
     spec = find_spec(project, spec_arg)
     spec_id = str(spec.id)
@@ -303,7 +304,10 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         left_out, tests = tests, []
     if code or tests:
         path = project.root / spec.rel_path
-        text = path.read_text(encoding="utf-8")
+        try:  # CLI-HARDENING-AC04: no symlink, non-regular or oversize file
+            text = read_text_bounded(path)
+        except (OSError, UnicodeDecodeError) as err:
+            raise SpeconeError(f"{spec.rel_path}: cannot read it: {err}") from err
         new = add_entries(add_entries(text, "code", code), "tests", tests)
         if new != text:
             write_text_atomic(path, new)

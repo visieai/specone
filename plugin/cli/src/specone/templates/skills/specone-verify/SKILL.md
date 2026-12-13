@@ -57,8 +57,9 @@ specone state set <ID> blocked --by specone --question - --json <<'EOF'
 EOF
 ```
 
-Send free text shown in quotes below this way too. If the text has a line
-`EOF`, pick another end word.
+A fixed literal note (such as `"start"`) may stay on the command line; text
+from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
+text has a line `EOF`, pick another end word.
 
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
@@ -84,7 +85,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      timeout fails as `timed_out`. The rules of step 2 for exit codes and
      `validate` apply. Any failed run: go to "When a check fails"; else go
      on with step 3.
-   - Both are null: verify fails at once, unless `app.check` is set. Read
+   - Neither the spec's front matter `test` nor the app's `test` is set:
+     verify fails at once, unless `app.check` is set. Read
      **No test command** in [failures.md](failures.md) and follow it.
    - `app.lint` or `app.typecheck` is null: that check is `skipped`. Tell
      the user, naming the missing key (`[[apps]].lint` or

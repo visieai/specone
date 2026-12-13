@@ -56,8 +56,9 @@ specone state set <ID> blocked --by specone --question - --json <<'EOF'
 EOF
 ```
 
-Send free text shown in quotes below this way too. If the text has a line
-`EOF`, pick another end word.
+A fixed literal note (such as `"start"`) may stay on the command line; text
+from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
+text has a line `EOF`, pick another end word.
 
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
@@ -176,7 +177,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      state steps.
 7. **Reproduce.** Write one test for the fix AC, citing `<ID>-ACnn`, in the
    app's test folder. In a tool with subagents, a fresh `specone:test-writer`
-   (in other tools the agent file `references/test-writer.md`) writes it from
+   (agent file `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, or
+   `${CLAUDE_SKILL_DIR}/references/test-writer.md`; in other tools:
+   `references/test-writer.md` in this skill's folder) writes it from
    `specone context <ID> --json` and the bug in a few words; without
    subagents, write it yourself. Change no other file. Run
    `specone testrun <ID> --phase red --json` before any code change. It
