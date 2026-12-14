@@ -50,8 +50,29 @@ from specone.state import (
     write_text_atomic,
 )
 from specone.tools import CONFIG_FILE, not_proof_file
+from specone.workflow import (
+    DIRTY_OTHER_TREE,
+    DIRTY_UNKNOWN,
+    END_REVIEW_LENSES,
+    committed_tasks,
+    dirty_feature_files,
+    implementing_start,
+    load_design,
+    outside_spec_folder,
+)
 
 SEVERITIES = ("blocker", "major", "minor", "nit")
+# FIX-BATCH-AC01: every lens specone records: the end review's lenses, the task
+# review's `task`, and the review Action's `Lens`.
+KNOWN_LENSES = (
+    *END_REVIEW_LENSES,
+    "task",
+    "ac-tested",
+    "ac-implemented",
+    "unrequested-change",
+    "spec-drift",
+    "correctness",
+)
 LEVELS: dict[str, str] = {"blocker": "error", "major": "error", "minor": "warning", "nit": "note"}
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -841,12 +862,6 @@ def _task_review_guard(move: Move) -> list[Refusal]:
     Returns:
         One forceable `task_review_missing` refusal, or nothing.
     """
-    from specone.workflow import (  # workflow imports us
-        committed_tasks,
-        implementing_start,
-        load_design,
-    )
-
     if move.frm != "implementing" or move.to not in ("reviewing", "verifying"):
         return []
     if move.state.get("lane") != "full":
@@ -1025,13 +1040,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     """
     action = args.findings_action
     if action == "add":
-        if not SLUG_RE.match(args.lens):
-            raise UsageError(f"--lens {args.lens!r} must be lower-case words joined by `-`")
+        if args.lens not in KNOWN_LENSES:  # FIX-BATCH-AC01: refuse before anything is recorded
+            known = ", ".join(KNOWN_LENSES)
+            raise UsageError(f"unknown_lens: --lens {args.lens!r} is not one of {known}")
         spec = find_spec(project, args.id, writes=True)
         lock = _local_file(project, spec)
         task = _task_arg(args.task)
-        from specone.workflow import dirty_feature_files  # workflow imports this module
-
         dirty = task is None and bool(dirty_feature_files(project, spec))
         result = _add(
             spec,
@@ -1229,7 +1243,6 @@ def _file_sha256(root: Path, rel: str) -> str | None:
 def _feature_state(project: Project, spec: Spec, head: str | None) -> str | None:
     """Hashes HEAD and the uncommitted feature files with their content (FINDINGS-CLOSE-AC03)."""
     from specone.context import uncommitted_files  # context imports this module
-    from specone.workflow import DIRTY_OTHER_TREE, DIRTY_UNKNOWN  # workflow imports this module
 
     parts = [head or ""]
     own = _sarif_rel(spec)  # the review's own write is no change, as in unchanged_since
@@ -1268,7 +1281,6 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
         the stored path leaves the project or git cannot tell.
     """
     from specone.context import uncommitted_files  # context imports this module
-    from specone.workflow import DIRTY_OTHER_TREE, DIRTY_UNKNOWN  # workflow imports this module
 
     first_seen = finding.get("first_seen")
     if not isinstance(first_seen, str) or not first_seen or first_seen.startswith("-"):
@@ -1838,8 +1850,6 @@ def _scope(
             raise SpeconeError(
                 "no base for a full diff: no merge base with main or master and no matched red run"
             )
-        from specone.workflow import outside_spec_folder  # workflow imports this module
-
         specs = relative(project.specs_dir, root)
         branch = outside_spec_folder(spec, changed_files(project, base, include_config=True))
         # FULL-DIFF-AC02: the spec's folder and .specone/ (but config) left out

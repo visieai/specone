@@ -166,13 +166,16 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      slug, reason and who waived it (its `suppressions` and `waiver`);
      "Waivers: none" when there are none.
    - `## Change note`: a link to the change note.
-7. **Move to done.** Run `specone state set <ID> done --by specone --note
-   "done" --json`. Never pass `--force`: a forced done would break the
-   proof. If the guard refuses, the spec stays in `verifying`: show each
-   refusal `code` and `message` (for `open_blockers` also the finding IDs
-   and `/specone:spec <ID>`), say the files written above stay and the next
-   run rewrites them, and stop with status `refused`; the next
-   `/specone:spec <ID>` runs verify again.
+7. **Move to done.** Run
+   `specone state set <ID> done --by specone --note "done" --json`. Never
+   pass `--force`: a forced done would break the proof. This step's own
+   files (the spec's `spec.md` with unchanged ACs, `pr.md`, `changes/*.md`,
+   `state.json`, `metrics.json` and its pattern file) keep the end review
+   current; no new review is needed. If the guard refuses, the spec stays
+   in `verifying`: show each refusal `code` and `message` (for
+   `open_blockers` also the finding IDs and `/specone:spec <ID>`), say the
+   files written above stay and the next run rewrites them, and stop with
+   status `refused`; the next `/specone:spec <ID>` runs verify again.
 8. **Commit.** Only after the move to done: check `git branch --show-current`
    is the spec's branch from `specone branch <ID> --json` (never the base
    branch), stage the files this

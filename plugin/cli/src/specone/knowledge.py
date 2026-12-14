@@ -274,6 +274,7 @@ _TASK_LINE_RE = re.compile(r"^\s*[-*+]\s+\[(?P<box>[ xX])\]\s+(?P<text>.*\S)\s*$
 _REUSE_RE = re.compile(r"reuse:[^()\n]*\((?P<cite>[^\s():]+:\d+)\)")
 _TEST_TASK_RE = re.compile(r"\b(?:failing tests?|tests? for|host tasks)\b", re.IGNORECASE)
 PLAN_STATES = ("approved", "planned", "implementing")
+FINISHED_STATES = ("done", "cancelled")
 _LATEST_RE = re.compile(r"\blatest\b", re.IGNORECASE)
 
 
@@ -308,7 +309,8 @@ def _plan_check(ctx: CheckContext) -> list[Issue]:
 
     Returns:
         A `plan_source_missing` error per `reuse:` citation that does not
-        exist; a `plan_reuse_missing` warning per open code task with neither
+        exist (a `plan_source_stale` warning once the spec is `done` or
+        `cancelled`); a `plan_reuse_missing` warning per open code task with neither
         `reuse:` nor `new pattern:`; a `plan_latest_version` warning per Stack
         check line that says `latest`. The warnings only while the spec is in
         `approved`, `planned` or `implementing`.
@@ -329,16 +331,18 @@ def _plan_check(ctx: CheckContext) -> list[Issue]:
             bases.append(app)
         sections = _design_sections(text)
         try:  # the warnings are for a plan being built, not for old plans
-            building = ctx.state(spec)["state"] in PLAN_STATES
+            current = ctx.state(spec)["state"]
         except SpeconeError:
-            building = False
+            current = None
+        building = current in PLAN_STATES
+        finished = current in FINISHED_STATES  # FIX-BATCH-AC03: old cites only warn
         for number, line in sections.get("tasks", []):
             for match in _REUSE_RE.finditer(line):
                 if not _exists(project, bases, match.group("cite")):
                     issues.append(
                         Issue(
-                            "error",
-                            "plan_source_missing",
+                            "warning" if finished else "error",
+                            "plan_source_stale" if finished else "plan_source_missing",
                             spec.id,
                             rel,
                             number,

@@ -665,7 +665,8 @@ def unchanged_since(
         head: The current HEAD commit.
         spec_file: Whether a change to the spec's own `spec.md` is allowed (the
             caller checked that its ACs and test fields are unchanged,
-            HARDENING-AC03).
+            HARDENING-AC03), and to the other files the done step writes:
+            its `pr.md` and `changes/*.md` (DONE-LEAN-AC01).
 
     Returns:
         True when `commit` is HEAD, or every file changed since is not a feature file.
@@ -682,7 +683,23 @@ def unchanged_since(
     specs = relative(project.specs_dir, project.root)
     # A config commit counts: its commands drive the runs (PROOF-INPUTS-AC05).
     own = spec.rel_path if spec_file else None
-    return all(name in (sarif, own) or not_proof_file(name, specs) for name in names)
+    return all(
+        name in (sarif, own)
+        or not_proof_file(name, specs)
+        or (spec_file and _done_file(spec, name))
+        for name in names
+    )
+
+
+def _done_file(spec: Spec, name: str) -> bool:
+    """Tells whether a path is the spec's `pr.md` or a `changes/*.md` note (DONE-LEAN-AC01)."""
+    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
+    if not name.startswith(folder):
+        return False
+    rest = name[len(folder) :]
+    return rest == "pr.md" or (
+        rest.startswith("changes/") and rest.count("/") == 1 and rest.endswith(".md")
+    )
 
 
 def _verify_commands(project: Project, spec: Spec) -> list[tuple[str, str]]:
@@ -715,18 +732,14 @@ def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]
     Returns:
         One short text per missing item; empty when verify passed.
     """
-    start = entered_at(state, "verifying")
     runs = [
         item
-        for item in state.get("runs", [])
-        if item.get("phase") == "verify"
-        and isinstance(item.get("move_index"), int)
-        and item["move_index"] >= start
-        and item.get("dirty") is not True  # D0051 A2: uncommitted feature files
+        for item in verify_runs(state)
+        if item.get("dirty") is not True  # D0051 A2: uncommitted feature files
     ]
     check = app_check(project, spec)
     if check is not None:
-        return _check_problems(project, spec, runs, check)
+        return _check_problems(project, spec, runs, check, test_proven(project, spec, state))
     configured = configured_tests(project, spec)
     if not configured:  # D0051 A6
         return [NO_TEST_COMMAND]
@@ -795,20 +808,61 @@ def masked_mismatch(runs: list[dict[str, Any]], commands: list[tuple[str, str]])
     )
 
 
+def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any] | None:
+    """Finds an earlier passing run of the spec's `test` at HEAD (DONE-LEAN-AC02).
+
+    A green run of this implementing round or a verify run since entering
+    `verifying` counts when it passed, was recorded with every feature file
+    committed (`dirty` false) and only runtime files changed since its commit,
+    and no later green (dirty or not) or verify run of the same command failed.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        The latest such run, or None.
+    """
+    own = _command_pairs([spec_test(spec)])
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    if not own or not head:
+        return None
+    counted = [*green_runs(state, dirty=True), *verify_runs(state)]
+    runs = [
+        item
+        for item in state.get("runs", [])
+        if any(item is run for run in counted) and same_command(item, *own[0])
+    ]
+    failed = [index for index, item in enumerate(runs) if not item.get("matched")]
+    proofs = [
+        item
+        for item in runs[failed[-1] + 1 if failed else 0 :]
+        if item.get("dirty") is False and unchanged_since(project, spec, item.get("commit"), head)
+    ]
+    return proofs[-1] if proofs else None
+
+
 def _check_problems(
-    project: Project, spec: Spec, runs: list[dict[str, Any]], check: str
+    project: Project,
+    spec: Spec,
+    runs: list[dict[str, Any]],
+    check: str,
+    proof: dict[str, Any] | None,
 ) -> list[str]:
     """Lists what verify misses when the app sets `check` (VERIFY-CHECK-AC03).
 
     Only verify runs of `check` and of the spec's own `test` count: a passing
     `check` run at HEAD (or with only runtime files changed since), and the
-    latest run of each of the two must have passed.
+    latest run of each of the two must have passed. A `test_proven` run
+    stands in for a verify run of the spec's `test` (DONE-LEAN-AC02).
 
     Args:
         project: The project.
         spec: The spec.
         runs: The verify runs since the spec last entered `verifying`.
         check: The app's `check` command.
+        proof: The `test_proven` run, or None.
 
     Returns:
         One short text per missing item; empty when verify passed.
@@ -834,7 +888,7 @@ def _check_problems(
         problems.append(
             f"the last passing verify run of `{masked}` is not at the current HEAD commit"
         )
-    if own and not any(same_command(item, *own[0]) for item in runs):
+    if own and proof is None and not any(same_command(item, *own[0]) for item in runs):
         problems.append(
             f"no verify run of the spec's `test` command `{own[0][0]}` since entering verifying"
         )
@@ -1028,11 +1082,12 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
     return last is not None and bool(last.get("matched"))
 
 
-def green_runs(state: StateData) -> list[dict[str, Any]]:
+def green_runs(state: StateData, *, dirty: bool = False) -> list[dict[str, Any]]:
     """Lists the green runs since implementing began, recorded with every feature file committed.
 
     Args:
         state: The spec's state data.
+        dirty: Also list runs recorded with uncommitted feature files.
 
     Returns:
         The runs, oldest first.
@@ -1045,7 +1100,27 @@ def green_runs(state: StateData) -> list[dict[str, Any]]:
         and item.get("phase") == "green"
         and isinstance(item.get("move_index"), int)
         and item["move_index"] >= start
-        and item.get("dirty") is not True
+        and (dirty or item.get("dirty") is not True)
+    ]
+
+
+def verify_runs(state: StateData) -> list[dict[str, Any]]:
+    """Lists the verify runs since the spec last entered `verifying`.
+
+    Args:
+        state: The spec's state data.
+
+    Returns:
+        The runs, oldest first.
+    """
+    start = entered_at(state, "verifying")
+    return [
+        item
+        for item in state.get("runs", [])
+        if isinstance(item, dict)
+        and item.get("phase") == "verify"
+        and isinstance(item.get("move_index"), int)
+        and item["move_index"] >= start
     ]
 
 
@@ -1288,6 +1363,12 @@ def register(subparsers: Subparsers) -> None:
         type=_timeout,
         default=DEFAULT_TIMEOUT_S,
         help=f"seconds before the run is stopped (default {DEFAULT_TIMEOUT_S})",
+    )
+    testrun.add_argument(
+        "--skip-proven",
+        action="store_true",
+        help="verify only: when the app sets `check` and a clean passing green or verify run "
+        "of the spec's `test` is at HEAD, run and record nothing",
     )
     testrun.set_defaults(run=run_testrun)
 
@@ -2025,6 +2106,22 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
             f"no test command for app '{name}': set `test:` in the spec, [[apps]].test in "
             ".specone/config.toml, or pass --cmd"
         )
+    if args.skip_proven:
+        if args.phase != "verify":
+            raise UsageError("--skip-proven works with --phase verify only")
+        own = spec_test(spec)
+        proof = (
+            test_proven(project, spec, load_state(project, spec_id))
+            if own and command_sha256(command) == command_sha256(own) and app_check(project, spec)
+            else None
+        )
+        if proof is not None:
+            data = {"id": spec_id, "skipped": "proven", "proof": proof}
+            text = (
+                f"{spec_id}: verify run skipped: a passing {proof.get('phase')} run of "
+                f"`{proof.get('command')}` is at the current commit"
+            )
+            return Result("specone.testrun/1", data, 0, text)
     app_path = app.get("path") if app else None
     cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):

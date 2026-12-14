@@ -744,6 +744,37 @@ def claude_deny_rules() -> list[str]:
     return [f"{tool}({pattern})" for pattern in DENYLIST for tool in ("Read", "Edit")]
 
 
+PLUGIN_KEY = "specone@specone"
+
+
+def claude_plugin_enabled(root: Path) -> bool:
+    """Tells whether `.claude/settings.json` enables the specone plugin (FIX-BATCH-AC02).
+
+    Args:
+        root: The project root.
+
+    Returns:
+        True only when `enabledPlugins["specone@specone"]` is `true`; an
+        absent, unreadable or non-object file is False.
+    """
+    try:
+        data = json.loads(read_text(root / CLAUDE_SETTINGS_PATH))
+    except (ReadError, ValueError):
+        return False
+    plugins = data.get("enabledPlugins") if isinstance(data, dict) else None
+    return isinstance(plugins, dict) and plugins.get(PLUGIN_KEY) is True
+
+
+def _plugin_warning() -> dict[str, Any]:
+    """The `plugin_provides_skills` warning (FIX-BATCH-AC02)."""
+    return {
+        "code": "plugin_provides_skills",
+        "app": None,
+        "files": [CLAUDE_SETTINGS_PATH],
+        "message": f"the {PLUGIN_KEY} plugin provides the skills; no copies written for claude",
+    }
+
+
 def claude_settings_file(
     root: Path, want: bool
 ) -> tuple[PlannedFile | None, dict[str, Any] | None]:
@@ -1232,9 +1263,19 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     root = project.root
     given = tools.parse_tools(args.tools) if args.tools is not None else ()
     recorded = recorded_tools(project.config) if project.has_config else []
+    tools_given = args.tools is not None
+    wants_claude = "claude" in (given if tools_given else recorded)
+    plugin_skills = wants_claude and claude_plugin_enabled(root)
+    if plugin_skills:
+        # FIX-BATCH-AC02: the plugin provides the skills; no copies, no record.
+        given = tuple(name for name in given if name != "claude")
+        recorded_names = [name for name in recorded if name != "claude"]
+    else:
+        recorded_names = recorded
     # INSTALL-ANY-TOOL-AC03: record the tools; without --tools re-check the recorded ones.
+    # FIX-BATCH-AC02: with --tools, only the given tools count.
     record = tools.order_tools([*recorded, *given]) if given else None
-    names = tuple(given) if given else tuple(recorded)
+    names = tuple(given) if tools_given else tuple(recorded_names)
     refs = parse_app_args(args.app, root)
     appended: tuple[str, ...] = ()
     if project.has_config:
@@ -1263,6 +1304,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     bad_mode = _invalid_mode(args.knowledge, project.config)
     if bad_mode is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, bad_mode))
+    if plugin_skills:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, _plugin_warning()))
     if project.has_config:
         unread = _unread_settings(project.config)
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unread))
@@ -1271,7 +1314,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if duplicated is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, duplicated))
     settings, settings_warning = claude_settings_file(
-        root, "claude" in names or (root / ".claude").is_dir()
+        root, wants_claude or (root / ".claude").is_dir()
     )
     if settings is not None:
         extra_warnings = (settings_warning,) if settings_warning else ()

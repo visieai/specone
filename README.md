@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.21.0, a stable release. See [Versions](#versions).
+**Status:** version 0.22.0, a stable release. See [Versions](#versions).
 
 ## How it works
 
@@ -59,7 +59,7 @@ You need Python 3.11 or newer and git. specone detects Python, Node
 (JavaScript and TypeScript) and Go projects. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.21.0
+/plugin install specone --marketplace visieai/specone#v0.22.0
 ```
 
 Then, in your project:
@@ -105,7 +105,7 @@ spec's `state.json`, so the evidence stays in the repository.
 
 - **Another AI tool or a terminal?** Install the CLI with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.21.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.22.0#subdirectory=plugin/cli"`,
   then run `specone init --tools codex` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -239,7 +239,7 @@ It is free, with no paid tier. Setup: review/README.md.
 
 ## Versions
 
-The latest stable release is v0.21.0, and releases follow semantic
+The latest stable release is v0.22.0, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead
