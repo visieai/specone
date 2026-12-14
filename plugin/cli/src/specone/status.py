@@ -11,7 +11,7 @@ from specone.command import Result, Subparsers, add_command
 from specone.findings import open_blockers
 from specone.project import Project, skill_ref
 from specone.spec import Spec, load_specs
-from specone.state import StateData, load_state
+from specone.state import StateData, load_state, state_path
 from specone.trace import scan_tests
 from specone.workflow import load_design
 
@@ -60,11 +60,13 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
     ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
     design = load_design(spec)
     title = spec.frontmatter.values.get("title") if spec.frontmatter else None
+    host_tool = generated_tool(spec.frontmatter.values if spec.frontmatter else None)
+    legacy = host_tool is None and not state_path(project, spec_id, spec=spec).exists()
     return {
         "id": spec_id,
         "title": title if isinstance(title, str) else "",
         "status": spec.status,
-        "state": state["state"],
+        "state": "legacy" if legacy else state["state"],  # LEGACY-SPECS-AC02
         "lane": state["lane"],
         "acs": len(ac_ids),
         "tested_acs": sum(1 for ac_id in ac_ids if ac_id in tested),
@@ -72,9 +74,8 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
         "tasks_done": design.done if design else None,
         "tasks_total": design.total if design else None,
         "waiting_for": waiting_for(spec, state),
-        "adopted": generated_tool(spec.frontmatter.values if spec.frontmatter else None)
-        is not None,
-        "host_tool": generated_tool(spec.frontmatter.values if spec.frontmatter else None),
+        "adopted": host_tool is not None,
+        "host_tool": host_tool,
     }
 
 

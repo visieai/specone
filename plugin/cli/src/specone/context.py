@@ -42,6 +42,7 @@ from specone.state import (
     locked,
     now_iso,
     runtime_dir,
+    state_path,
     write_text_atomic,
 )
 from specone.tools import not_feature_file, not_proof_file
@@ -899,7 +900,13 @@ def next_for_project(project: Project) -> dict[str, Any]:
         if s.id is not None
         and generated_tool(s.frontmatter.values if s.frontmatter else None) is None
     ]  # CLI-CONTEXT-AC07: generated specs belong to their host tool
-    steps = [next_for_spec(project, s, load_state(project, cast(str, s.id))) for s in own]
+    steps = [
+        step
+        for s in own
+        if (step := next_for_spec(project, s, load_state(project, cast(str, s.id))))["action"]
+        == "fix blockers"
+        or state_path(project, cast(str, s.id), spec=s).exists()
+    ]  # LEGACY-SPECS-AC01: a spec without a state file is legacy, not waiting work
     for group in GROUPS:
         for step in steps:
             if step["action"] in group:
@@ -940,7 +947,7 @@ def next_for_project(project: Project) -> dict[str, Any]:
             skill_ref(project, "init"),
             f"specone stack detect{app} --write --confirmed",
         )
-    reason = "no specs yet; write the first one" if not steps else "nothing to do"
+    reason = "no specs yet; write the first one" if not own else "nothing to do"
     return _step(
         None,
         "spec",
