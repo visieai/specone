@@ -193,8 +193,8 @@ Commit only in step 8. A blocked spec is never moved by this step.
 - Curator returns `{"status": "blocked", "question": ...}`: write a `- TODO`
   line with the question in the file it names, then go on.
 - `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
-  (stdin: <its notes>) and start a fresh curator from `specone context <ID>
-  --json` and `.specone/state/<ID>.handoff.md` only.
+  (stdin: <its notes>) and start a fresh curator from
+  `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.
 - Keep only the `items` and a summary of at most about 300 words.
 
 ## Without subagents or hooks
@@ -212,10 +212,10 @@ List the files this step wrote and committed. Then say one line:
 `feat/<id-lower>`): push it and open a PR with
 `specs/features/<id-lower>/pr.md` as the description."
 
-When `specone-spec` runs this step, return to it only: `{"step": "done",
-"status": "ok" | "refused" | "stopped", "summary": "<= 300 words", "next":
-"<from specone next>"}` (`stopped`: the user stopped at a question or the
-state was not `verifying`).
+When `specone-spec` runs this step, return to it only:
+`{"step": "done", "status": "ok" | "refused" | "stopped", "summary": "<= 300 words", "next": "<from specone next>"}`
+(`stopped`: the user stopped at a question or the state was not
+`verifying`).
 
 When run alone, run `specone next --json`, end with exactly that one next
 step, and offer to run it.

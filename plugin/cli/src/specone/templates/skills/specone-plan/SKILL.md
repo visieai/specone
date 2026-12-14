@@ -171,8 +171,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 - `{"status": "blocked", "question": ...}` from the architect: ask the user,
   then start a fresh architect with the answer.
 - `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
-  (stdin: <its notes>), then start a fresh architect from `specone context <ID>
-  --json` and `.specone/state/<ID>.handoff.md` only.
+  (stdin: <its notes>), then start a fresh architect from
+  `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.
 - Output that is not valid JSON: one fresh retry, then draft as in
   **Without subagents or hooks**.
 - Keep only the returned summary, never the agent's transcript.
@@ -190,8 +190,7 @@ filled in. Everything else is the same.
 ## Finish
 
 When `specone-spec` runs this step, return to it only:
-`{"step": "plan", "status": "ok" | "blocked" | "stopped", "summary": "...",
-"next": "implement"}`.
+`{"step": "plan", "status": "ok" | "blocked" | "stopped", "summary": "...", "next": "implement"}`.
 
 When run alone, run `specone next --json`, end with exactly that one next
 step, and offer to run it.

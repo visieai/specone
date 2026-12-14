@@ -102,16 +102,17 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    each app in the scope without a test command: ask for one in the same
    message as the step 5 question (same rule as `/specone:init`). Propose
    one that needs no new dependency: `node --test` for Node 22 or newer;
-   for Python `<interpreter> -m pytest` when `<interpreter> -m pytest
-   --version` exits 0, else `<interpreter> -m unittest`, with `interpreter`
-   from `specone stack detect --app <app> --json`; when it is null, propose
-   no Python command. Write it only after a yes, with `specone stack detect
-   --app <name> --test-command "<cmd>" --json`; when its
-   `test_command.action` is `kept`, tell the user the command was kept and
-   which one is in use (`test_command.command`). When this step changes `.specone/config.toml` (for example
-   the test command), tell the user to commit that change on the main
-   branch too (or in a separate small pull request), so other branches get
-   it.
+   for Python `<interpreter> -m pytest` when
+   `<interpreter> -m pytest --version` exits 0, else
+   `<interpreter> -m unittest`, with `interpreter` from
+   `specone stack detect --app <app> --json`; when it is null, propose no
+   Python command. Write it only after a yes, with
+   `specone stack detect --app <name> --test-command "<cmd>" --json`; when
+   its `test_command.action` is `kept`, tell the user the command was kept
+   and which one is in use (`test_command.command`). When this step changes
+   `.specone/config.toml` (for example the test command), tell the user to
+   commit that change on the main branch too (or in a separate small pull
+   request), so other branches get it.
 2. **Code scan.** In a tool with subagents, start one
    `specone:reviewer-security` agent per app folder inside the scope (a path
    inside one app is one run), all in one message so they run in parallel,
@@ -150,24 +151,24 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      the network; run `/specone:security` again when online." and go to step 9.
 5. **One list, user picks.** Number the code findings `F1`, `F2`, ... in
    the order you will send them to the CLI; advisories keep their `id`.
-   Highest severity first, one line each: `<F-number or advisory ID>
-   <severity> <file>:<line> <summary>`, secrets masked. Ask one question:
-   "Which should I fix? Suggested: <all blockers and majors, and every
-   advisory with an `upgrade_to`>". Then ask, for each item not picked,
-   "Why not fix <id>? Type the reason." in one batch (at most 4 per
-   message). One typed reason may cover a group the user names (for
-   example "all lows: F7-F30"); each waiver still lists its own ID with the
-   same words. Use only the reason the user typed, word for word; never
-   write, shorten or improve it. The waiver's `by` is `git config
-   user.name`; when that is empty, ask the name once.
-6. **Fix on a branch**, only when something was picked. Run `git status
-   --porcelain`. With uncommitted changes, ask first: "There are
+   Highest severity first, one line each:
+   `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets
+   masked. Ask one question: "Which should I fix? Suggested: <all blockers
+   and majors, and every advisory with an `upgrade_to`>". Then ask, for each
+   item not picked, "Why not fix <id>? Type the reason." in one batch (at
+   most 4 per message). One typed reason may cover a group the user names
+   (for example "all lows: F7-F30"); each waiver still lists its own ID with
+   the same words. Use only the reason the user typed, word for word; never
+   write, shorten or improve it. The waiver's `by` is
+   `git config user.name`; when that is empty, ask the name once.
+6. **Fix on a branch**, only when something was picked. Run
+   `git status --porcelain`. With uncommitted changes, ask first: "There are
    uncommitted changes. Stop so you can commit or stash them? Suggested:
    yes". Yes: stop (step 9). No: continue on the new branch; the changes
-   come along, uncommitted, and are named in the summary. Create the branch with `git switch -c fix/secure-<YYYYMMDD>`
-   from the current branch (add `-2`, `-3` when it exists). Never commit,
-   never push, never touch the base branch; the changes stay uncommitted on
-   the branch for the user.
+   come along, uncommitted, and are named in the summary. Create the branch
+   with `git switch -c fix/secure-<YYYYMMDD>` from the current branch (add
+   `-2`, `-3` when it exists). Never commit, never push, never touch the
+   base branch; the changes stay uncommitted on the branch for the user.
    - **Scope of a fix:** Change only what that finding needs. Never change
      the behavior of other routes, endpoints or files that no picked finding
      names, even to make them safer: a related problem you see while fixing
@@ -185,29 +186,29 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      (independent questions in one batch): "Upgrade <package> to
      <upgrade_to>? It may skip the 14-day release-age rule only because it
      fixes <advisory ID>. Suggested: yes". After a yes only: Node, the
-     detected manager's own command (`npm install <pkg>@<v>`, `pnpm add
-     <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on the
-     manifest line the CLI names (`advisories[].apps[].source`, `line`),
+     detected manager's own command (`npm install <pkg>@<v>`,
+     `pnpm add <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on
+     the manifest line the CLI names (`advisories[].apps[].source`, `line`),
      then run the detected manager's install; Go,
      `go get <module>@<upgrade_to>`, then `go mod tidy`. Install nothing
-     else. With
-     `upgrade_to: null`, say "no fixed version published" and offer no
-     upgrade. Several picked advisories on one package: propose the
+     else. With `upgrade_to: null`, say "no fixed version published" and
+     offer no upgrade. Several picked advisories on one package: propose the
      package's `packages[].upgrade_to` from the same `specone audit` output
      (the lowest version that fixes all of them), in one question for that
-     package; when it is null, say that no listed version fixes all of
-     them and ask which advisory's `upgrade_to` to install (Suggested: the
-     most severe one's).
+     package; when it is null, say that no listed version fixes all of them
+     and ask which advisory's `upgrade_to` to install (Suggested: the most
+     severe one's).
 7. **Full test suite**, after the fixes. Run the `test` of each changed app
    from `.specone/config.toml` (`[[apps]] test`; asked for in step 1 when
    missing). Still missing: say so and run nothing. Show pass or fail. A failure is reported, not hidden, and no fix is undone
    without asking.
-8. **Report**, once, at the end. Build `{"findings": [...], "waivers":
-   [...]}`: the findings in `F1`..`Fn` order with lens `security`, `cwe`
-   and `fix`; the waivers as `{"id": "F2" or "<advisory ID>", "by":
-   "<name>", "reason": "<the user's words>"}`. Pipe it on stdin to
-   `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif
-   --input - --json` (UTC time from `date -u +%Y%m%d-%H%M%S`; on Windows
+8. **Report**, once, at the end. Build
+   `{"findings": [...], "waivers": [...]}`: the findings in `F1`..`Fn` order
+   with lens `security`, `cwe` and `fix`; the waivers as
+   `{"id": "F2" or "<advisory ID>", "by": "<name>", "reason": "<the user's words>"}`.
+   Pipe it on stdin to
+   `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json`
+   (UTC time from `date -u +%Y%m%d-%H%M%S`; on Windows
    `python -c "import datetime; print(datetime.datetime.now(datetime.UTC).strftime('%Y%m%d-%H%M%S'))"`).
    Write no temp file.
    - Exit 1 with `errors[]`: correct only each field it names and run once
@@ -234,21 +235,19 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 ## Tell the human the next step
 
 Show one next step, taken from `specone next`. For an agent step (such as
-starting a feature), show its `command` (the skill, such as `/specone:spec
-<idea>`); show the exact `cli_command` from `specone next` only for a
-human-only step, in Claude Code prefixed with `!`, never your own
+starting a feature), show its `command` (the skill, such as
+`/specone:spec <idea>`); show the exact `cli_command` from `specone next`
+only for a human-only step, in Claude Code prefixed with `!`, never your own
 full CLI path. Write that path out in full only in the commands you run
-yourself.
-Write a shown command whole, on one line, in a code span, with `! ` (a space
-after `!`) in Claude Code; never cut it or break the line.
+yourself. Write a shown command whole, on one line, in a code span, with
+`! ` (a space after `!`) in Claude Code; never cut it or break the line.
 Always end every reply with exactly one `Next:` line as the last line:
 `Next: <text>`, the step `specone next` gives, where `<text>` is exactly
 what the user types: a `/specone:<name>` command for an agent step; for a
-human step, the
-`cli_command` from `specone next`, written `! <cli_command>` in Claude Code
-and the bare `cli_command` elsewhere. Use no condition word ("if", "first",
-"after") and nothing else on the line. Write a step the user takes first,
-such as reading the ACs, above that line.
+human step, the `cli_command` from `specone next`, written `! <cli_command>`
+in Claude Code and the bare `cli_command` elsewhere. Use no condition word
+("if", "first", "after") and nothing else on the line. Write a step the user
+takes first, such as reading the ACs, above that line.
 
 ## Without subagents or hooks
 

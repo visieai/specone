@@ -179,11 +179,11 @@ count files yourself. The build moves the spec to the full lane.
   green run, as above.
 - A fix that changes no behavior (lint, types, a nit, removing unneeded
   code): commit the fix (a green run with uncommitted files does not
-  count), then a green run, then leave with `specone state set <ID> <next>
-  --by specone --no-behavior-change --note - --json` (stdin: `<review|verify>
-  fix <name>, no behavior change`). It waives only the red/green check; a
-  missing task review or an open major still stops the move.
-  Never use `--force`.
+  count), then a green run, then leave with
+  `specone state set <ID> <next> --by specone --no-behavior-change --note - --json`
+  (stdin: `<review|verify> fix <name>, no behavior change`). It waives only
+  the red/green check; a missing task review or an open major still stops
+  the move. Never use `--force`.
 
 ## Without subagents or hooks
 
@@ -192,16 +192,15 @@ as instructions: `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and
 `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md` (in other tools,
 `references/test-writer.md` and `references/implementer.md` in this
 skill's folder). Finish all test tasks and a valid red run before you open
-any non-test file for editing. Run `specone handoff <ID> --note -
---json` (stdin: <done, next>) after each task so a new session can resume. Everything else is the
-same.
+any non-test file for editing. Run `specone handoff <ID> --note - --json`
+(stdin: <done, next>) after each task so a new session can resume.
+Everything else is the same.
 
 ## Finish
 
-When `specone-spec` runs this step, return to it only: `{"step":
-"implement", "status": "ok" | "blocked" | "stopped" | "outgrown" | "replan",
-"summary": "<= 300 words", "next": "review" | "verify"}` (plus `reason`
-with `replan`).
+When `specone-spec` runs this step, return to it only:
+`{"step": "implement", "status": "ok" | "blocked" | "stopped" | "outgrown" | "replan", "summary": "<= 300 words", "next": "review" | "verify"}`
+(plus `reason` with `replan`).
 
 When run alone, run `specone next --json`, end with exactly that one next
 step, and offer to run it.

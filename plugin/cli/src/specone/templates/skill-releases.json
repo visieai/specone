@@ -61,6 +61,12 @@
       "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
       "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
       "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
+    },
+    {
+      "SKILL.md": "536a6b962f705d2fd6805f04fa72754981db270bd2cd852c3f9dd643c5b74d8b",
+      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
+      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
+      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
     }
   ],
   "specone-fix": [
@@ -94,6 +100,10 @@
     {
       "SKILL.md": "1a20e9442bac16485f77ca15c78ec0ea6aa7662af831da41425fb81426b96ac1",
       "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3"
+    },
+    {
+      "SKILL.md": "a3e94dacde02ab15a992833acd80db9780c3cbd289ce3d4d7108313fee98a5d1",
+      "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3"
     }
   ],
   "specone-help": [
@@ -111,6 +121,9 @@
     },
     {
       "SKILL.md": "97536cbbe79af709ca9f1b243dcb978786e7111cc023fd40a7f96d02e106a3a0"
+    },
+    {
+      "SKILL.md": "a49dffacd02dd575d146026434e990a8cc594967f178549c6138c79fcd647163"
     }
   ],
   "specone-implement": [
@@ -213,6 +226,10 @@
     },
     {
       "SKILL.md": "7d6b192113613994d3c643970c0b8321ec0959fd37531b76fdcf73fd97083525",
+      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
+    },
+    {
+      "SKILL.md": "f360a50a2a70da31e341b686466f50916e68cd874b1715a3cb814f1cd4c7a083",
       "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
     }
   ],
@@ -347,6 +364,10 @@
     {
       "SKILL.md": "3456cdc0a91fbbbf8a4fabe585e1f6ae006edc440c3f4f932dd1902218d1c5eb",
       "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047"
+    },
+    {
+      "SKILL.md": "56308990c0c9dd0959a1baf1f01f99c9f33992dfb96cbd552f7851ad10d87956",
+      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047"
     }
   ],
   "specone-spec": [
@@ -434,6 +455,14 @@
       "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
       "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
       "review-and-approval.md": "3c01e99f7d40d7a1b736d6c18662f7c51ea16439ad4e1849bc40e049a54cacab"
+    },
+    {
+      "SKILL.md": "47cf4e262db3bbaec3ac301556e83fd4797d8f7cc96df6c9e642f511ce1b6f1a",
+      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
+      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
+      "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
+      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
+      "review-and-approval.md": "3c01e99f7d40d7a1b736d6c18662f7c51ea16439ad4e1849bc40e049a54cacab"
     }
   ],
   "specone-status": [
@@ -451,6 +480,9 @@
     },
     {
       "SKILL.md": "91df62fe314fc0787545fdff11a77325abab3f835108430db11fbd8f840d3519"
+    },
+    {
+      "SKILL.md": "36e7bf1d953d0153ac085b10478bcf98f70b6b77faaa85ed291fb4fd08d40cab"
     }
   ],
   "specone-verify": [
@@ -505,6 +537,11 @@
     },
     {
       "SKILL.md": "5cabb308fcea84327dc0a7cf737b69ee829d7035d38a2d3dc0e8a63f6c31d88b",
+      "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
+      "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
+    },
+    {
+      "SKILL.md": "7710306b9aa4c7b3bc09b01bb358b9e76259df5874df902afb156e2b8d1dedd4",
       "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
       "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
     }

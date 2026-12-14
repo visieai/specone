@@ -97,8 +97,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    each as `specone testrun <ID> --phase verify --cmd "<command>" --json`,
    all three calls in one message, so they run in parallel. The test check
    passes its command with `--cmd` too, so the three calls look the same. Never run a check command yourself, before or after: the
-   CLI's recorded run is the only result. Then run `specone validate <ID>
-   --require-tests --json`.
+   CLI's recorded run is the only result. Then run
+   `specone validate <ID> --require-tests --json`.
    - A check passes only with exit code 0. A command that cannot start
      (exit code 127, or an error from the CLI) is a failed check, with the
      reason from `output_tail`.
@@ -119,10 +119,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      mode. Give it only the
      spec path, the ACs (`acs` in `specone context <ID> --json`) and the
      `diff_file`. It returns `mismatches`, each on its own line:
-     - behavior in the diff that no AC describes, as `<file>:<line>: <what
-       it does>`;
-     - an AC whose Then clause the code does not do, as `<AC ID>: <what is
-       missing>`.
+     - behavior in the diff that no AC describes, as
+       `<file>:<line>: <what it does>`;
+     - an AC whose Then clause the code does not do, as
+       `<AC ID>: <what is missing>`.
      Without subagents, do the comparison yourself as its sync mode says.
    - A mismatch is the owner's choice: read **Mismatches** in
      [failures.md](failures.md) and follow it.
@@ -152,12 +152,12 @@ folder). Everything else is the same.
 
 ## Finish
 
-When `specone-spec` runs this step, return to it only: `{"step": "verify",
-"status": "ok" | "failed" | "blocked" | "stopped", "summary": "<= 300
-words", "next": "done" | "implement" | "spec"}`. `ok` with `done` when
-everything passed; `failed` with `implement` after a failed round or a
-"change the code" answer; `stopped` with `spec` after "change the spec" or
-"change the AC" (the spec stays in `verifying`; `specone-spec` reopens it); `stopped` when no test command is configured or
+When `specone-spec` runs this step, return to it only:
+`{"step": "verify", "status": "ok" | "failed" | "blocked" | "stopped", "summary": "<= 300 words", "next": "done" | "implement" | "spec"}`.
+`ok` with `done` when everything passed; `failed` with `implement` after a
+failed round or a "change the code" answer; `stopped` with `spec` after
+"change the spec" or "change the AC" (the spec stays in `verifying`;
+`specone-spec` reopens it); `stopped` when no test command is configured or
 the user cancelled.
 
 When run alone, run `specone next --json`, end with exactly that one next

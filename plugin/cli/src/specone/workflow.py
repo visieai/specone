@@ -2099,6 +2099,8 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     spec = find_spec(project, args.id, writes=True)
     spec_id = cast(str, spec.id)
     app = app_for(project, spec)
+    if args.skip_proven and args.phase != "verify":
+        raise UsageError("--skip-proven works with --phase verify only")
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
     if not isinstance(command, str) or not command.strip():
         name = app.get("name", "(none)") if app else "(none)"
@@ -2107,8 +2109,6 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
             ".specone/config.toml, or pass --cmd"
         )
     if args.skip_proven:
-        if args.phase != "verify":
-            raise UsageError("--skip-proven works with --phase verify only")
         own = spec_test(spec)
         proof = (
             test_proven(project, spec, load_state(project, spec_id))

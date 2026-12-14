@@ -88,8 +88,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Exit 1 "... needs a git repository ...": write nothing, show the
      message and ask what to do.
    - `base` is `null`: use `main` (or `master` when only that branch
-     exists), say so in one line, and run `specone findings scope <ID>
-     --base <ref> --json`.
+     exists), say so in one line, and run
+     `specone findings scope <ID> --base <ref> --json`.
    - `reuse` is true: say "nothing changed since the last review; reusing
      its result". Run no reviewer and record nothing; go to step 4 with
      `open_findings`.
@@ -111,10 +111,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      - for spec-compliance: the `patterns` from the same call (each
        `title`, `file`, `line`), to flag a duplicated helper;
      - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
-       `summary`, from `specone findings scope` or `specone findings
-       list`), so a finding still present is reported with the same
-       `slug`; tell it to set `same_as` to a finding's `id` when it reports
-       that finding again, even under another slug;
+       `summary`, from `specone findings scope` or `specone findings list`),
+       so a finding still present is reported with the same `slug`; tell it
+       to set `same_as` to a finding's `id` when it reports that finding
+       again, even under another slug;
      - for security only: `secret_files` (never opened; a tracked one is
        reported by path only) and
        `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
@@ -137,8 +137,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - The spec-compliance lens also reports each piece of code no AC needs
      (its checklist item 3, D0021): the finding names the code and its
      summary says "no AC requires it".
-   - Each reviewer returns `{"status": "ok", "findings": [...], "summary":
-     "<= 300 words"}`. Keep only that.
+   - Each reviewer returns
+     `{"status": "ok", "findings": [...], "summary": "<= 300 words"}`. Keep
+     only that.
 3. **Second pass and record** (D0034 item 2). For each lens:
    - With findings: start a fresh reviewer of the same lens in verify mode.
      In the quick lane, only its blocker and major findings go to the second
@@ -160,16 +161,17 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 4. **Decide.** With open findings, read **Decide** in [findings.md](findings.md)
    and follow it (it also says what to ask the user); with none, go to step 5.
 5. **Act.**
-   - Fixes chosen: `specone state set <ID> implementing --by specone --note -
-     --json` (stdin: review fixes <ids>) (from `reviewing` in the full lane, from
+   - Fixes chosen:
+     `specone state set <ID> implementing --by specone --note - --json`
+     (stdin: review fixes <ids>) (from `reviewing` in the full lane, from
      `verifying` in the quick lane; the CLI counts it as rework). Hand the
      finding ids to the implement step's "Fix mode", which alone holds the
      test and move rules for fixes. After fix mode moves the spec back, run
      this step again from step 1: the scope then starts at the last review.
    - No fix chosen and no open blocker, also with no findings: full lane
-     `specone state set <ID> verifying --by specone --note "review clean"
-     --json`; quick lane, the spec is already in `verifying`, so no move. A
-     refusal with `open_blockers` goes back to step 4.
+     `specone state set <ID> verifying --by specone --note "review clean" --json`;
+     quick lane, the spec is already in `verifying`, so no move. A refusal
+     with `open_blockers` goes back to step 4.
    - Never use `--force` in this skill.
 
 ## Blocked and handoff
@@ -184,9 +186,8 @@ in step 2, as a stranger to the code. Do the second pass the same way.
 
 ## Finish
 
-When `/specone:spec` runs this step, return to it only: `{"step": "review",
-"status": "ok" | "fixes" | "blocked" | "stopped", "summary": "<= 300
-words", "next": "verify" | "implement" | "spec"}`.
+When `/specone:spec` runs this step, return to it only:
+`{"step": "review", "status": "ok" | "fixes" | "blocked" | "stopped", "summary": "<= 300 words", "next": "verify" | "implement" | "spec"}`.
 
 When run alone, run `specone next --json`, end with exactly that one next
 step, and offer to run it.

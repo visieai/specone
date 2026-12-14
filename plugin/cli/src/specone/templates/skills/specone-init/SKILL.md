@@ -155,9 +155,10 @@ these changes, and ask at most one question in all:
   to confirm, for example "Stack: proj, kind backend-api, Python 3.12,
   tests `python3 -m pytest`. Right? Suggested: yes". With nothing to
   confirm (a test command is set), ask nothing: the stack lines shown count
-  as confirmed, so run `specone stack detect --app <app> --write
-  --confirmed --json` for each app. On a yes, run the commands of step 3.
-  On a no, write no stack for that app and go on.
+  as confirmed, so run
+  `specone stack detect --app <app> --write --confirmed --json` for each
+  app. On a yes, run the commands of step 3. On a no, write no stack for
+  that app and go on.
 - Step 4: put each curator question as a `- TODO` line in its file
   instead of asking it.
 - Step 5: write each draft only into a file in the `knowledge_templates`
@@ -168,21 +169,19 @@ these changes, and ask at most one question in all:
 ## Tell the human the next step
 
 Show one next step, taken from `specone next`. For an agent step (such as
-starting a feature), show its `command` (the skill, such as `specone-spec
-<idea>`); show the exact `cli_command` from `specone next` only for a
-human-only step, in Claude Code prefixed with `!`, never your own
+starting a feature), show its `command` (the skill, such as
+`specone-spec <idea>`); show the exact `cli_command` from `specone next`
+only for a human-only step, in Claude Code prefixed with `!`, never your own
 full CLI path. Write that path out in full only in the commands you run
-yourself.
-Write a shown command whole, on one line, in a code span, with `! ` (a space
-after `!`) in Claude Code; never cut it or break the line.
+yourself. Write a shown command whole, on one line, in a code span, with
+`! ` (a space after `!`) in Claude Code; never cut it or break the line.
 Always end every reply with exactly one `Next:` line as the last line:
 `Next: <text>`, the step `specone next` gives, where `<text>` is exactly
 what the user types: a `specone-<name>` command for an agent step; for a
-human step, the
-`cli_command` from `specone next`, written `! <cli_command>` in Claude Code
-and the bare `cli_command` elsewhere. Use no condition word ("if", "first",
-"after") and nothing else on the line. Write a step the user takes first,
-such as reading the ACs, above that line.
+human step, the `cli_command` from `specone next`, written `! <cli_command>`
+in Claude Code and the bare `cli_command` elsewhere. Use no condition word
+("if", "first", "after") and nothing else on the line. Write a step the user
+takes first, such as reading the ACs, above that line.
 
 ## Without subagents or hooks
 
