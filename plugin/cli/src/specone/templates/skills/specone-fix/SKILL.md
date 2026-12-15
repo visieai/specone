@@ -180,7 +180,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    (agent file `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, or
    `${CLAUDE_SKILL_DIR}/references/test-writer.md`; in other tools:
    `references/test-writer.md` in this skill's folder) writes it from
-   `specone context <ID> --json` and the bug in a few words; without
+   `specone context <ID> --role test --json` and the bug in a few words; without
    subagents, write it yourself. Change no other file. Run
    `specone testrun <ID> --phase red --json` before any code change. It
    runs the spec's own `test` command when its front matter sets one, else

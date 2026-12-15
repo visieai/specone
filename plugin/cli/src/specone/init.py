@@ -17,6 +17,7 @@ import re
 import shlex
 import shutil
 import stat
+import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,13 +29,14 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
 from specone.project import DEFAULT_CONFIG, Project, load_config
-from specone.secrets import MAX_TEXT_BYTES, read_bounded
+from specone.secrets import MAX_TEXT_BYTES, is_regular_file, read_bounded, read_text_bounded
 from specone.stack.apps import AppRef
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
 from specone.stack.model import AppStack, Detection
 from specone.stack.stackmd import render_stack_deps_md, render_stack_md, today
 from specone.upgrade import migrate
+from specone.validate import APP_NAME_RE
 
 SCHEMA = "specone.init/1"
 TEMPLATES = Path(__file__).parent / "templates"
@@ -72,7 +74,6 @@ COMMON_FILES = (
     "lessons.md",
     "patterns.md",
 )
-APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 KNOWLEDGE_MODES = ("common", "apps")
 DEFAULT_KNOWLEDGE_MODE = "common"
 MODE_RE = re.compile(r'^MODE = (".*")$', re.MULTILINE)
@@ -435,6 +436,19 @@ def knowledge_mode(flag: str | None, config: Mapping[str, Any]) -> str:
     table = config.get("knowledge")
     value = table.get("mode") if isinstance(table, dict) else None
     return value if value in KNOWLEDGE_MODES else DEFAULT_KNOWLEDGE_MODE
+
+
+def rule_enabled(config: Mapping[str, Any]) -> bool:
+    """Tells whether init plans the CLAUDE.md rule block (INIT-NUDGE-AC03).
+
+    Args:
+        config: The existing config (empty when there is none).
+
+    Returns:
+        False only when `[init] rule` is the TOML boolean false.
+    """
+    table = config.get("init")
+    return not (isinstance(table, dict) and table.get("rule") is False)
 
 
 def _invalid_mode(flag: str | None, config: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -831,6 +845,212 @@ def claude_settings_file(
     ), None
 
 
+CLAUDE_MD_PATH = "CLAUDE.md"
+DOT_CLAUDE_MD_PATH = ".claude/CLAUDE.md"
+RULE_OPEN = "<!-- specone:rule -->"
+RULE_CLOSE = "<!-- /specone:rule -->"
+RULE_TEXT = (
+    "For a new feature or a behaviour change, start with `{spec} <idea>`; for a bug, "
+    "`{fix} <bug>`. Small edits (typos, renames, docs) need no spec."
+)
+
+
+def rule_uses_skills(root: Path, tool_names: Sequence[str]) -> bool:
+    """Chooses the command form of the rule block (INIT-NUDGE-AC01).
+
+    Args:
+        root: The project root.
+        tool_names: The config's `tools` line after this run.
+
+    Returns:
+        True for the `/specone-spec` skill form: the plugin is not enabled in
+        `.claude/settings.json` and `claude` is in the tools line or a
+        `.claude/skills/specone-spec` entry exists. False for the plugin form.
+    """
+    if claude_plugin_enabled(root):
+        return False
+    skill = root / ".claude" / "skills" / "specone-spec"
+    return "claude" in tool_names or os.path.lexists(skill)
+
+
+def _rule_line(skills: bool) -> str:
+    """The rule text in the skill or the plugin command form (INIT-NUDGE-AC01)."""
+    if skills:
+        return RULE_TEXT.format(spec="/specone-spec", fix="/specone-fix")
+    return RULE_TEXT.format(spec="/specone:spec", fix="/specone:fix")
+
+
+def _with_rule(text: str, rule: str) -> str | None:
+    """Puts the rule block in `text` (INIT-NUDGE-AC01).
+
+    Lines are split on line feeds only. Markers match after trailing whitespace is
+    stripped; existing line ends are kept and added lines end with a bare line
+    feed. On replace the text ends with exactly one line end.
+
+    Args:
+        text: The current file text.
+        rule: The rule line, without a line end.
+
+    Returns:
+        The new text (the same text when the block already holds the rule), or
+        None when the marker lines are unpaired, repeated or out of order.
+    """
+    block = f"{RULE_OPEN}\n{rule}\n{RULE_CLOSE}\n"
+    lines = [f"{line}\n" for line in text.split("\n")]
+    lines[-1] = lines[-1][:-1]
+    if not lines[-1]:
+        lines.pop()
+    marks = [(at, line.rstrip()) for at, line in enumerate(lines)]
+    marks = [(at, mark) for at, mark in marks if mark in (RULE_OPEN, RULE_CLOSE)]
+    if not marks:
+        if not text:
+            return block
+        end = "" if text.endswith("\n") else "\n"
+        return f"{text}{end}\n{block}"
+    if [mark for _at, mark in marks] != [RULE_OPEN, RULE_CLOSE]:
+        return None
+    start, stop = marks[0][0], marks[1][0]
+    if [line.rstrip("\r\n") for line in lines[start + 1 : stop]] == [rule]:
+        return text
+    new = "".join([*lines[: start + 1], f"{rule}\n", *lines[stop:]])
+    body = new.rstrip("\r\n")
+    return f"{body}\r\n" if new[len(body) :].startswith("\r\n") else f"{body}\n"
+
+
+def claude_md_file(
+    root: Path, want: bool, skills: bool
+) -> tuple[PlannedFile | None, dict[str, Any] | None]:
+    """Plans the specone rule block in `CLAUDE.md` (INIT-NUDGE-AC01).
+
+    The target is the root `CLAUDE.md`; when it is missing and
+    `.claude/CLAUDE.md` exists, it is that file. A missing target is created
+    with an `@AGENTS.md` import, a blank line and the block.
+
+    Args:
+        root: The project root.
+        want: Whether the project is set up for Claude Code (the settings
+            file test, or launcher mode `plugin`).
+        skills: Whether the rule uses the skill command form
+            (`rule_uses_skills`).
+
+    Returns:
+        The planned file (None when not wanted) and a warning (None, or
+        `claude_md_skipped` when the target is unsafe, INIT-NUDGE-AC04).
+    """
+    if not want:
+        return None, None
+    rel = CLAUDE_MD_PATH
+    if not os.path.lexists(root / rel) and os.path.lexists(root / DOT_CLAUDE_MD_PATH):
+        rel = DOT_CLAUDE_MD_PATH
+    path = root / rel
+    rule = _rule_line(skills)
+    if not os.path.lexists(path):
+        content = f"@{AGENTS_PATH}\n\n{RULE_OPEN}\n{rule}\n{RULE_CLOSE}\n"
+        return PlannedFile(rel, "create", content, None), None
+    skip = PlannedFile(rel, "skip", None, None)
+    why = _claude_md_unsafe(root, path)
+    if why is not None:
+        return skip, _claude_md_warning(rel, why)
+    try:
+        if os.lstat(path).st_size > MAX_TEXT_BYTES:
+            return skip, _claude_md_warning(rel, f"it is larger than {MAX_TEXT_BYTES} bytes")
+        text = read_text_bounded(path)
+    except UnicodeDecodeError:
+        return skip, _claude_md_warning(rel, "it is not UTF-8")
+    except OSError as error:
+        reason = error.strerror or "an OS error"
+        return skip, _claude_md_warning(rel, f"it cannot be read ({reason})")
+    new = _with_rule(text, rule)
+    if new is None:
+        return skip, _claude_md_warning(
+            rel, "its specone:rule marker lines are unpaired, repeated or out of order"
+        )
+    if new == text:
+        return skip, None
+    return PlannedFile(rel, "update", new, None), None
+
+
+def _claude_md_unsafe(root: Path, path: Path) -> str | None:
+    """Says why an existing `CLAUDE.md` target must be left alone (INIT-NUDGE-AC04).
+
+    Args:
+        root: The project root.
+        path: The existing target path.
+
+    Returns:
+        The reason (a symlink, not a regular file, or outside the project
+        root), or None when the file may be read.
+    """
+    if path.is_symlink():
+        return "it is a symlink"
+    if not path.resolve().is_relative_to(root.resolve()):
+        return "it resolves outside the project root"
+    if not is_regular_file(path):
+        return "it is not a regular file"
+    return None
+
+
+def write_claude_md(root: Path, item: PlannedFile) -> str | None:
+    """Writes the planned `CLAUDE.md` after checking it again (INIT-NUDGE-AC04).
+
+    A new file is made with O_CREAT|O_EXCL|O_NOFOLLOW, so nothing that appeared
+    since the plan is followed or overwritten. An existing file must still be a
+    regular, non-symlink file inside the root; it is replaced through a temp
+    file in the same folder.
+
+    Args:
+        root: The project root.
+        item: The planned `create` or `update` entry.
+
+    Returns:
+        None when written, else why the file was left as it is.
+    """
+    path = root / item.path
+    data = (item.content or "").encode("utf-8")
+    if item.action == "create":
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+        try:
+            fd = os.open(path, flags, 0o644)
+        except FileExistsError:
+            return "it appeared while init was running"
+        except OSError as error:
+            return f"it cannot be written ({error.strerror or 'an OS error'})"
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(data)
+        except OSError as error:
+            path.unlink(missing_ok=True)
+            return f"it cannot be written ({error.strerror or 'an OS error'})"
+        return None
+    why = _claude_md_unsafe(root, path)
+    if why is not None:
+        return why
+    if not os.access(path, os.W_OK):
+        return "it cannot be written (read-only)"
+    temp: str | None = None
+    try:
+        fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".CLAUDE.md.", suffix=".tmp")
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+        os.chmod(temp, stat.S_IMODE(os.lstat(path).st_mode))
+        os.replace(temp, path)
+    except OSError as error:
+        if temp is not None:
+            Path(temp).unlink(missing_ok=True)
+        return f"it cannot be written ({error.strerror or 'an OS error'})"
+    return None
+
+
+def _claude_md_warning(rel: str, why: str) -> dict[str, Any]:
+    """The `claude_md_skipped` warning (INIT-NUDGE-AC04)."""
+    return {
+        "code": "claude_md_skipped",
+        "app": None,
+        "files": [rel],
+        "message": f"{rel} left as it is: {why}; add the specone rule block by hand",
+    }
+
+
 def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
     """Plans the launcher (AC05): create, update or skip.
 
@@ -1123,7 +1343,14 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
     if plan.launcher.mode == "absolute":
         # launcher_absolute says to keep the launcher out of git (it works only here).
         add.append(f"':(exclude){LAUNCHER_PATH}'")
-    add += [AGENTS_PATH, *folders]
+    add += [AGENTS_PATH]
+    # INIT-NUDGE-AC01: name the rule file when init created or updated it.
+    add += [
+        f.path
+        for f in plan.files
+        if f.path in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH) and f.action != "skip"
+    ]
+    add += folders
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     spec_hint = hint.format(skill="specone-spec", plugin="spec <idea>")
@@ -1146,9 +1373,16 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
 
 
 def _report(
-    plan: InitPlan, dry_run: bool, apps: Sequence[AppStack] = (), root: Path = Path()
+    plan: InitPlan,
+    dry_run: bool,
+    apps: Sequence[AppStack] = (),
+    root: Path = Path(),
+    rule_off: bool = False,
 ) -> str:
-    """Builds the text report: paths, facts, warnings, AGENTS.md, next steps."""
+    """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
+
+    `rule_off` adds the line saying `[init] rule = false` (INIT-NUDGE-AC03).
+    """
     words = {"create": "created", "skip": "skipped", "update": "updated"}
     lines = []
     if dry_run:
@@ -1156,6 +1390,8 @@ def _report(
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files]
     lines += tools.report_lines(plan.tools, dry_run)
+    if rule_off:
+        lines.append("rule: off ([init] rule = false)")
     lines += _app_lines(apps, plan)
     for w in plan.warnings:
         hint = WARNING_HINTS.get(w["code"])
@@ -1321,9 +1557,26 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         plan = dataclasses.replace(
             plan, files=(*plan.files, settings), warnings=(*plan.warnings, *extra_warnings)
         )
+    # INIT-NUDGE-AC01: the rule block, with the tools line as it stands after this run.
+    # INIT-NUDGE-AC03: only `[init] rule = false` turns the block off.
+    rule_on = rule_enabled(project.config)
+    claude_code = settings is not None or plan.launcher.mode == "plugin"
+    skills = rule_uses_skills(root, record if record is not None else recorded)
+    claude_md, claude_md_warning = claude_md_file(root, rule_on and claude_code, skills)
     if not args.dry_run:
         apply_plan(root, plan)
+        # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
+        if claude_md is not None and claude_md.action != "skip":
+            why = write_claude_md(root, claude_md)
+            if why is not None:
+                claude_md = PlannedFile(claude_md.path, "skip", None, None)
+                claude_md_warning = _claude_md_warning(claude_md.path, why)
         items = tools.apply_tools(root, items)
+    if claude_md is not None:
+        md_warnings = (claude_md_warning,) if claude_md_warning else ()
+        plan = dataclasses.replace(
+            plan, files=(*plan.files, claude_md), warnings=(*plan.warnings, *md_warnings)
+        )
     migrated, unreadable = _migrate_old_names(root, write=not args.dry_run)
     plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unreadable))
     if names:
@@ -1350,6 +1603,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             for app in detection.apps
         ],
         "knowledge_mode": plan.knowledge_mode,
+        "rule": "on" if rule_on else "off",
         "modules": [module.to_dict() for module in plan.modules],
         "created": paths("create"),
         "skipped": paths("skip"),
@@ -1365,4 +1619,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "tools": [item.to_dict() for item in plan.tools],
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
     }
-    return Result(SCHEMA, data, 0, _report(plan, bool(args.dry_run), detection.apps, root))
+    report = _report(
+        plan, bool(args.dry_run), detection.apps, root, rule_off=claude_code and not rule_on
+    )
+    return Result(SCHEMA, data, 0, report)

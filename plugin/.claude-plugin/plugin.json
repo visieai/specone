@@ -1,9 +1,12 @@
 {
   "name": "specone",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "description": "Spec-driven development for AI coding agents: checks by code that every acceptance criterion has a test that failed first and passes now, and that nothing ships with open blockers.",
   "author": {
     "name": "specone authors"
   },
-  "license": "MIT"
+  "homepage": "https://github.com/visieai/specone",
+  "repository": "https://github.com/visieai/specone",
+  "license": "MIT",
+  "keywords": ["spec-driven", "acceptance-criteria", "tdd", "code-review", "specs"]
 }

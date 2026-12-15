@@ -179,15 +179,29 @@ def is_stdlib_package(files: frozenset[str], folder: str) -> bool:
     Returns:
         True when it holds a package with `__init__.py` and `tests/test_*.py`.
     """
+    return bool(package_inits(files, folder)) and has_test_folder(files, folder)
+
+
+def package_inits(files: frozenset[str], folder: str) -> list[str]:
+    """Lists the `__init__.py` files that make a folder a stdlib package (CLI-INIT-AC01).
+
+    Args:
+        files: The project's files.
+        folder: The folder, root-relative POSIX (`.` for the root).
+
+    Returns:
+        The root-relative paths of `<folder>/<package>/__init__.py`, outside
+        `tests/`.
+    """
     prefix = "" if folder == "." else f"{folder}/"
-    has_package = any(
-        rel.startswith(prefix)
+    return [
+        rel
+        for rel in files
+        if rel.startswith(prefix)
         and rel.endswith("/__init__.py")
         and rel[len(prefix) :].count("/") == 1
         and not rel[len(prefix) :].startswith("tests/")
-        for rel in files
-    )
-    return has_package and has_test_folder(files, folder)
+    ]
 
 
 def slug(name: str) -> str:

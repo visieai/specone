@@ -374,13 +374,19 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
     )
 
 
-def detect(root: Path, refs: Sequence[AppRef] | None = None, only: str | None = None) -> Detection:
+def detect(
+    root: Path,
+    refs: Sequence[AppRef] | None = None,
+    only: str | None = None,
+    files: frozenset[str] | None = None,
+) -> Detection:
     """Detects the stack of every app (or of one app).
 
     Args:
         root: The project root.
         refs: The apps to detect; None finds them with `find_apps`.
         only: Keep only the app with this name.
+        files: The project's files; None lists them with `list_files`.
 
     Returns:
         The apps and their warnings; `no_apps` when there is no app.
@@ -388,7 +394,7 @@ def detect(root: Path, refs: Sequence[AppRef] | None = None, only: str | None = 
     Raises:
         UsageError: When `only` names no app (exit 2).
     """
-    files = list_files(root)
+    files = list_files(root) if files is None else files
     apps = list(refs) if refs is not None else find_apps(root, files)
     if only is not None:
         known = [a.name for a in apps]
@@ -431,7 +437,7 @@ def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
         path = entry.get("path") if isinstance(entry, dict) else None
         if not isinstance(name, str) or not name or not isinstance(path, str):
             raise SpeconeError(f"config: [[apps]] entry {index} needs a string name and path")
-        posix = PurePosixPath(path.strip() or ".")
+        posix = _app_path(path)
         if posix.is_absolute() or ".." in posix.parts or "/" in name or name in (".", ".."):
             raise SpeconeError(f"config: [[apps]] entry {index} has an invalid name or path")
         configured = tuple(
@@ -441,3 +447,55 @@ def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
         )
         refs.append(AppRef(name=name, path=str(posix), configured=configured))
     return refs
+
+
+def _app_path(value: str) -> PurePosixPath:
+    """Turns a configured folder into the path form of `[[apps]]` (spec: STACK-DRIFT-AC07).
+
+    Args:
+        value: The folder as written in the config.
+
+    Returns:
+        The trimmed POSIX path, `.` when empty.
+    """
+    return PurePosixPath(value.strip() or ".")
+
+
+def ignored_apps(config: dict[str, Any]) -> tuple[frozenset[str], bool]:
+    """Reads the top-level `ignore_apps` list of `.specone/config.toml` (spec: STACK-DRIFT-AC07).
+
+    Args:
+        config: The loaded config.
+
+    Returns:
+        The ignored folders in the path form of `apps_from_config`, and True
+        when the key is set but is not a list of strings (then it is ignored).
+    """
+    value = config.get("ignore_apps")
+    if value is None:
+        return frozenset(), False
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        return frozenset(), True
+    return frozenset(str(_app_path(v)) for v in value), False
+
+
+def new_apps(root: Path, config: dict[str, Any], files: frozenset[str]) -> list[AppRef] | None:
+    """Finds the app folders no `[[apps]]` or `ignore_apps` entry covers (spec: STACK-DRIFT-AC01).
+
+    Args:
+        root: The project root.
+        config: The loaded config.
+        files: The project's files (from `list_files`).
+
+    Returns:
+        The `find_apps` apps not covered, in path order, or None when the
+        config lists no app.
+
+    Raises:
+        SpeconeError: When an `[[apps]]` entry is invalid (from `apps_from_config`).
+    """
+    refs = apps_from_config(config)
+    if refs is None:
+        return None
+    covered = {ref.path for ref in refs} | ignored_apps(config)[0]
+    return [ref for ref in find_apps(root, files) if ref.path not in covered]

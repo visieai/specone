@@ -19,14 +19,15 @@ written there.
 write tests (the plan template starts them with "Write failing tests");
 they go to a fresh `specone:test-writer` agent; code tasks go to a fresh
 `specone:implementer` agent. For each task, in order:
-- Run `specone context <ID> --task <n> --json`. When `over_budget` is true,
+- Run `specone context <ID> --task <n> --role <role> --json`. When `over_budget` is true,
   split the task in `design.md` into smaller tasks with new numbers
   (`1.2` becomes `1.2.1`, `1.2.2`), each with its own `(covers: ...)` list
   so every AC stays covered, and run `context --task` again for each.
 - Start the agent in a fresh context. Give it only: the spec ID, the task
   number, the `[agents] max_tool_calls` value (default 60) from
   `.specone/config.toml`, and the path `.specone/state/<ID>.handoff.md` if it
-  exists. It reads `specone context <ID> --task <n> --json` itself. Never
+  exists. It reads `specone context <ID> --task <n> --role <role> --json` itself.
+  `<role>` is `test` for a test task and `implement` for a code task. Never
   pass the conversation. It returns the agent envelope with a summary of
   at most 300 words; keep only that.
 - After the test tasks, run `specone trace <ID> --json`: every AC needs at

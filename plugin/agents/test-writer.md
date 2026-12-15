@@ -15,8 +15,8 @@ the plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 
 ## Steps
 
-1. Run `specone context <id> --task <n> --json` (with no task number, in
-   the quick lane: `specone context <id> --json`; every AC is yours). It gives the ACs the task
+1. Run `specone context <id> --task <n> --role test --json` (with no task number, in
+   the quick lane: `specone context <id> --role test --json`; every AC is yours). It gives the ACs the task
    covers, the spec's `tests` paths, the app's `test` command and the files
    to read.
 2. Look at existing tests in the project. Use the same framework, folders,

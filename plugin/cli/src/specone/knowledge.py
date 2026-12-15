@@ -248,10 +248,8 @@ def _pattern_paths_check(ctx: CheckContext) -> list[Issue]:
         for entry in parse_patterns(text, rel):
             if not entry.globs:
                 continue
-            if ctx.cache.files is None:
-                ctx.cache.files = [relative(p, project.root) for p in walk_files(project.root)]
             matcher = GlobSet(entry.globs)
-            count = sum(1 for name in ctx.cache.files if matcher.match(name))
+            count = sum(1 for name in ctx.cache.project_files(project.root) if matcher.match(name))
             if count > MAX_PATTERN_FILES:
                 issues.append(
                     Issue(

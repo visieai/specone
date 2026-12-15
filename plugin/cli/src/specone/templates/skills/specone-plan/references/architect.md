@@ -11,7 +11,7 @@ runs the CLI plan guard; you only return the content.
 
 The caller gives you only:
 
-- the spec ID and the output of `specone context <ID> --json` (spec file,
+- the spec ID and the output of `specone context <ID> --role plan --json` (spec file,
   state, AC list in `trace`, app, and the knowledge file paths in `files`,
   among them `stack.md` and `architecture.md`);
 - the path of the app's `stack-deps.md` (the full dependency table;

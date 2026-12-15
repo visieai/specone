@@ -31,7 +31,8 @@ approves it, plan (`design.md`), write the failing test and record it
 `specone-<name>` in `.agents/skills/` or `.claude/skills/` (placed by
 `specone init --tools`); with the Claude Code plugin it is `/specone:<name>`.
 Start a feature with the skill `specone-spec <idea>` and a bug with
-`specone-fix <bug>`. When lost, use `specone-help` or `specone-status`;
+`specone-fix <bug>`. Small edits (typos, renames, docs) need no spec.
+When lost, use `specone-help` or `specone-status`;
 `specone-security` checks the code and the dependencies, and `specone-init`
 changes the setup. The other specone skills are internal
 steps that `specone-spec` and `specone-fix` run.

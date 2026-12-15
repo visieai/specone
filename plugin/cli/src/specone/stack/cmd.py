@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import re
 import tomllib
@@ -11,22 +12,39 @@ from typing import Any
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
 from specone.project import CONFIG_PATH as CONFIG_FILE
 from specone.project import Project, load_project
-from specone.stack.detect import apps_from_config, detect
-from specone.stack.files import ReadError, read_text
-from specone.stack.model import AppStack, Change, Detection
+from specone.stack.apps import (
+    GO_MARKERS,
+    NODE_MARKERS,
+    PYTHON_MARKERS,
+    REQUIREMENTS_RE,
+    AppRef,
+    is_stdlib_package,
+    package_inits,
+    slug,
+)
+from specone.stack.detect import apps_from_config, detect, detect_app, ignored_apps, new_apps
+from specone.stack.files import ReadError, list_files, names_in, read_text
+from specone.stack.model import STACK_FILE, AppStack, Change, Detection, StackWarning
 from specone.stack.stackmd import (
     StackValues,
+    confirmed_date,
     diff_stack,
     parse_stack_md,
     render_stack_deps_md,
     render_stack_md,
+    stack_drift,
     today,
 )
 from specone.state import write_text_atomic
+from specone.validate import APP_NAME_RE, CheckContext, Issue, escape, register_check, shell_arg
 
 SCHEMA = "specone.stack/1"
 CONFIG_PATH = CONFIG_FILE.as_posix()
 DETECT_HELP = "detect each app's runtime, dependencies and commands"
+IGNORE_APPS_INVALID = f"{CONFIG_PATH}: ignore_apps is not a list of strings, so it is ignored"
+NEW_APP_HINT = (
+    "specone stack detect --write, or add the folder to ignore_apps in .specone/config.toml"
+)
 
 
 def register(subparsers: Subparsers) -> None:
@@ -167,12 +185,41 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "previous": previous,
         }
     refs = apps_from_config(project.config) if project.has_config else None
-    detection = detect(project.root, refs, only=args.app)
+    files = list_files(project.root)
+    detection = detect(project.root, refs, only=args.app, files=files)
+    if project.has_config and ignored_apps(project.config)[1]:
+        invalid = StackWarning(
+            "ignore_apps_invalid",
+            None,
+            (CONFIG_PATH,),
+            IGNORE_APPS_INVALID,
+        )
+        detection = Detection(detection.apps, (*detection.warnings, invalid))
     changes = [previous_changes(project, app) for app in detection.apps]
     written: list[str] = []
     if args.write:
+        added: list[AppStack] = []
+        if args.app is None and refs is not None:
+            added, config_text = _with_new_apps(project, refs, files)
+            if added:
+                # STACK-DRIFT-AC05 (review F23): never write through a `.specone` symlink (CWE-59).
+                config_dir = (project.root / CONFIG_PATH).parent.resolve()
+                if not config_dir.is_relative_to(project.root.resolve()):
+                    raise SpeconeError(
+                        f"{CONFIG_PATH}: its folder leads outside the project; fix it"
+                    )
+                write_text_atomic(project.root / CONFIG_PATH, config_text)
+                updated.append(CONFIG_PATH)
         date = today()
-        for app in detection.apps:
+        # STACK-DRIFT-AC05: a new app is never confirmed in the run that adds it.
+        # STACK-DRIFT-AC06: without --app or --confirmed, an unchanged confirmed
+        # [[apps]] app keeps its date; without a config, CLI-STACK-AC04 holds.
+        keep = refs is not None and args.app is None and not args.confirmed
+        targets = [
+            (app, args.confirmed, _kept_date(project, app) if keep else None)
+            for app in detection.apps
+        ]
+        for app, confirmed, kept in targets + [(app, False, None) for app in added]:
             for rel, render in (
                 (app.stack_file, render_stack_md),
                 (app.deps_file, render_stack_deps_md),
@@ -182,7 +229,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 # CLI-STACK-AC04: never write through a committed symlink (CWE-59).
                 if not path.parent.resolve().is_relative_to(project.root.resolve()):
                     raise SpeconeError(f"{rel}: its folder leads outside the project; fix it")
-                text = render(app, confirmed=args.confirmed, date=date)
+                text = render(app, confirmed=confirmed, date=date, kept=kept)
                 write_text_atomic(path, text)
                 written.append(rel)
     data = {
@@ -198,6 +245,85 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if test_change is not None:
         text = _test_command_line(test_change) + "\n" + text
     return Result(SCHEMA, data, 0, text)
+
+
+def _kept_date(project: Project, app: AppStack) -> str | None:
+    """Returns the confirmed date to keep for an app (STACK-DRIFT-AC06).
+
+    Args:
+        project: The project.
+        app: The detected app.
+
+    Returns:
+        The old date when its stack.md is confirmed and `stack_drift` is empty, else None.
+    """
+    try:
+        text = read_text(project.root / app.stack_file)
+    except ReadError:
+        return None
+    date = confirmed_date(text)
+    if date is None or stack_drift(text, app):
+        return None
+    return date
+
+
+def _with_new_apps(
+    project: Project, refs: list[AppRef], files: frozenset[str]
+) -> tuple[list[AppStack], str]:
+    """Builds the config text with one `[[apps]]` block per new folder (STACK-DRIFT-AC05).
+
+    The blocks are appended in path order, written as `specone init` writes
+    them; no other line changes. A name is the `find_apps` name, else the
+    path with `/` turned into `-`, else that with `-2`, `-3`, ...; never one
+    already in `[[apps]]` or given to another new app. A name that is no
+    `validate.APP_NAME_RE` name is not used; a path that gives none is slugged
+    (review F21, CWE-78).
+
+    Args:
+        project: The project (with a config).
+        refs: The `[[apps]]` entries of the config.
+        files: The project's files.
+
+    Returns:
+        The detected new apps and the new config text (the old text when
+        there is no new app).
+
+    Raises:
+        SpeconeError: When the new text does not parse as TOML or does not
+            list every old and new app exactly once; nothing is written (exit 1).
+    """
+    from specone.init import app_block  # init imports the stack package
+
+    taken = {ref.name for ref in refs}
+    added: list[AppStack] = []
+    for ref in new_apps(project.root, project.config, files) or []:
+        by_path = project.root.name if ref.path == "." else ref.path.replace("/", "-")
+        if not APP_NAME_RE.match(by_path):
+            by_path = slug(by_path) or "app"
+        name = next(
+            n
+            for n in itertools.chain(
+                (ref.name, by_path), (f"{by_path}-{i}" for i in itertools.count(2))
+            )
+            if n not in taken and APP_NAME_RE.match(n)
+        )
+        taken.add(name)
+        added.append(detect_app(project.root, AppRef(name, ref.path), files))
+    old = read_text(project.root / CONFIG_PATH)
+    if not added:
+        return added, old
+    newline = _newline(old)
+    blocks = "\n".join(app_block(app) for app in added).replace("\n", newline)
+    text = old + ("" if old.endswith("\n") else newline) + newline + blocks
+    apps = _parsed_apps(text, "adding the new apps", "add them by hand")
+    names = [a.get("name") for a in apps if isinstance(a, dict)] if isinstance(apps, list) else []
+    expected = [ref.name for ref in refs] + [app.name for app in added]
+    if sorted(map(str, names)) != sorted(expected) or len(names) != len(set(names)):
+        raise SpeconeError(
+            f"{CONFIG_PATH}: the new [[apps]] blocks did not land as one entry per app; "
+            "add them by hand"
+        )
+    return added, text
 
 
 def _test_command_line(change: dict[str, Any]) -> str:
@@ -241,7 +367,7 @@ def set_test_command(
         SpeconeError: When no `[[apps]]` table has that name, or the new text
             does not parse as TOML (exit 1, CLI-HARDENING-AC07).
     """
-    newline = "\r\n" if "\r\n" in text else "\n"
+    newline = _newline(text)
     lines = text.splitlines()
     headers = _header_lines(lines)
     starts = [i for i in headers if _APPS_RE.match(lines[i])]
@@ -316,18 +442,38 @@ def _checked(lines: list[str], newline: str, app: str, command: str) -> str:
         SpeconeError: When it does not; nothing is written (exit 1).
     """
     text = newline.join(lines) + newline
-    try:
-        apps = tomllib.loads(text).get("apps")
-    except tomllib.TOMLDecodeError as exc:
-        raise SpeconeError(
-            f"{CONFIG_PATH}: setting the test line would break the TOML ({exc}); add it by hand"
-        ) from exc
+    apps = _parsed_apps(text, "setting the test line", "add it by hand")
     tests = [a.get("test") for a in apps or [] if isinstance(a, dict) and a.get("name") == app]
     if tests != [command]:
         raise SpeconeError(
             f"{CONFIG_PATH}: the test line for {app} did not land in its table; add it by hand"
         )
     return text
+
+
+def _newline(text: str) -> str:
+    """Gives the config's line ending: CRLF when the text has one, else LF."""
+    return "\r\n" if "\r\n" in text else "\n"
+
+
+def _parsed_apps(text: str, doing: str, fix: str) -> Any:
+    """Parses new config text and gives its `apps` value (CLI-HARDENING-AC07, STACK-DRIFT-AC05).
+
+    Args:
+        text: The new config text.
+        doing: What the edit does, for the error (e.g. "setting the test line").
+        fix: What to do instead (e.g. "add it by hand").
+
+    Returns:
+        The `apps` value, or None when there is none.
+
+    Raises:
+        SpeconeError: When the text does not parse as TOML; nothing is written (exit 1).
+    """
+    try:
+        return tomllib.loads(text).get("apps")
+    except tomllib.TOMLDecodeError as exc:
+        raise SpeconeError(f"{CONFIG_PATH}: {doing} would break the TOML ({exc}); {fix}") from exc
 
 
 def _toml_value(raw: str) -> str | None:
@@ -337,3 +483,120 @@ def _toml_value(raw: str) -> str | None:
     except tomllib.TOMLDecodeError:
         return None
     return value if isinstance(value, str) else None
+
+
+# --- STACK-DRIFT: validate warns about apps the config does not cover ----------------
+
+
+@register_check
+def _stack_drift_check(ctx: CheckContext) -> list[Issue]:
+    """Reports `ignore_apps_invalid`, `stack_new_app` and `stack_changed` (STACK-DRIFT).
+
+    Args:
+        ctx: The check context.
+
+    Returns:
+        The warnings; nothing when spec IDs were given.
+    """
+    if ctx.selected_ids:
+        return []
+    project = ctx.project
+    issues: list[Issue] = []
+    if ignored_apps(project.config)[1]:
+        issues.append(
+            Issue(
+                "warning",
+                "ignore_apps_invalid",
+                None,
+                CONFIG_PATH,
+                None,
+                IGNORE_APPS_INVALID,
+                'Write it as a list of folders, for example ignore_apps = ["examples/demo"].',
+            )
+        )
+    files = frozenset(ctx.cache.project_files(project.root))
+    try:
+        found = new_apps(project.root, project.config, files)
+    except SpeconeError:
+        return issues  # a rejected [[apps]] entry: neither warning (STACK-DRIFT-AC01)
+    for ref in found or []:
+        manifest, languages = _first_manifest(ref, files)
+        issues.append(
+            Issue(
+                "warning",
+                "stack_new_app",
+                None,
+                escape(manifest),
+                None,
+                f"{escape(ref.path)} is an app folder ({', '.join(languages)}) "
+                f"that {CONFIG_PATH} does not cover",
+                NEW_APP_HINT,
+            )
+        )
+    issues.extend(_stack_changed(project, files))
+    return issues
+
+
+def _stack_changed(project: Project, files: frozenset[str]) -> list[Issue]:
+    """One `stack_changed` per app whose confirmed stack.md differs (STACK-DRIFT-AC02).
+
+    `detect_app` runs only for apps whose stack.md is readable and confirmed.
+
+    Args:
+        project: The project.
+        files: The project's files.
+
+    Returns:
+        The warnings, in `[[apps]]` order.
+    """
+    issues: list[Issue] = []
+    for ref in apps_from_config(project.config) or []:
+        stack_file = STACK_FILE.format(name=ref.name)
+        try:
+            text = read_text(project.root / stack_file)
+        except ReadError:
+            continue
+        if confirmed_date(text) is None:
+            continue
+        changes = stack_drift(text, detect_app(project.root, ref, files))
+        if not changes:
+            continue
+        values = "; ".join(
+            f"{escape(c.name)} {escape(c.old or '-')} in stack.md, {escape(c.new or '-')} detected"
+            for c in changes
+        )
+        issues.append(
+            Issue(
+                "warning",
+                "stack_changed",
+                None,
+                escape(stack_file),
+                None,
+                f"the stack of {escape(ref.name)} changed: {values}",
+                f"specone stack detect --app {shell_arg(ref.name)} --write",
+            )
+        )
+    return issues
+
+
+def _first_manifest(ref: AppRef, files: frozenset[str]) -> tuple[str, list[str]]:
+    """Names a new app folder's first manifest and its languages, from file names only.
+
+    Args:
+        ref: The app folder.
+        files: The project's files.
+
+    Returns:
+        The first manifest in `detect_app` order (its `__init__.py` for a
+        stdlib package) and the languages in Python, Node, Go order.
+    """
+    prefix = "" if ref.path == "." else f"{ref.path}/"
+    names = set(names_in(files, ref.path))
+    python = [n for n in PYTHON_MARKERS if n in names]
+    python += sorted(n for n in names if REQUIREMENTS_RE.match(n))
+    node = [n for n in NODE_MARKERS if n in names]
+    go = [n for n in GO_MARKERS if n in names]
+    if not python and is_stdlib_package(files, ref.path):
+        python = sorted(rel[len(prefix) :] for rel in package_inits(files, ref.path))
+    languages = [lang for lang, found in (("Python", python), ("Node", node), ("Go", go)) if found]
+    return prefix + (python + node + go)[0], languages

@@ -1,13 +1,19 @@
 {
   "name": "specone",
   "owner": {
-    "name": "specone authors"
+    "name": "specone authors",
+    "url": "https://github.com/visieai/specone"
   },
   "description": "Marketplace for the specone spec-driven development plugin.",
   "plugins": [
     {
       "name": "specone",
       "source": "./plugin",
+      "category": "development",
+      "tags": ["spec-driven", "testing", "code-review"],
+      "homepage": "https://github.com/visieai/specone",
+      "repository": "https://github.com/visieai/specone",
+      "license": "MIT",
       "description": "Spec-driven development for AI coding agents: checks by code that every acceptance criterion has a test that failed first and passes now, and that nothing ships with open blockers."
     }
   ]

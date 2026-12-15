@@ -20,6 +20,7 @@ WarningCode = Literal[
     "no_test_command",
     "ui_test_runner_missing",
     "lock_missing",
+    "ignore_apps_invalid",
 ]
 
 STACK_FILE = ".specone/knowledge/apps/{name}/stack.md"
@@ -318,7 +319,8 @@ class Detection:
 
     Attributes:
         apps: The apps, sorted by path.
-        warnings: `no_apps` first (if any), then each app's warnings.
+        warnings: `no_apps` first (if any), then each app's warnings; `stack detect`
+            appends `ignore_apps_invalid` (STACK-DRIFT) after them.
     """
 
     apps: tuple[AppStack, ...]

@@ -74,7 +74,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
-1. **Check it should run.** Run `specone context <ID> --json` once and read
+1. **Check it should run.** Run `specone context <ID> --role plan --json` once and read
    `state.lane` and `state.state`.
    - `state.lane` is `quick`: write nothing and say "The quick lane skips
      planning (D0017)." Return.
@@ -106,7 +106,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 3. **Draft.** If this skill is named `specone-plan`, or no `specone:architect`
    agent exists, draft as in **Without subagents or hooks**. Otherwise start
    the read-only `specone:architect` agent in a fresh context. Give it only:
-   - the spec ID and the `specone context <ID> --json` output (its
+   - the spec ID and the `specone context <ID> --role plan --json` output (its
      `patterns` are the project's "how we do X here" entries);
    - the path `.specone/knowledge/apps/<app>/stack-deps.md`, with `<app>` from
      `app.name` (context does not load that file; the agent Greps it);
@@ -172,7 +172,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
   then start a fresh architect with the answer.
 - `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
   (stdin: <its notes>), then start a fresh architect from
-  `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.
+  `specone context <ID> --role plan --json` and `.specone/state/<ID>.handoff.md` only.
 - Output that is not valid JSON: one fresh retry, then draft as in
   **Without subagents or hooks**.
 - Keep only the returned summary, never the agent's transcript.

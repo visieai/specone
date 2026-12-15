@@ -15,8 +15,8 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 
 ## Steps
 
-1. Run `specone context <id> --task <n> --json` (with no task number, in
-   the quick lane: `specone context <id> --json`; every AC is yours). It gives the task, its ACs,
+1. Run `specone context <id> --task <n> --role implement --json` (with no task number, in
+   the quick lane: `specone context <id> --role implement --json`; every AC is yours). It gives the task, its ACs,
    the app's `test` command and the files to read. Read the Files to change
    table in `design.md` only when that output has `design.file`, which the
    quick lane never has.
