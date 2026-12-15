@@ -140,7 +140,8 @@ format differs but the word stays the same:
 | Where | How you call it | Example |
 |---|---|---|
 | Claude Code chat (plugin) | `/specone:<name>` | `/specone:fix the total is wrong` |
-| Other AI tools (Codex, Cursor, Copilot, ...) | ask for the skill `specone-<name>` | "use the skill specone-fix: the total is wrong" |
+| OpenAI Codex | `$specone-<name>` | `$specone-fix the total is wrong` |
+| Other AI tools (Cursor, Copilot, ...) | ask for the skill `specone-<name>` | "use the skill specone-fix: the total is wrong" |
 | A terminal or CI | `specone <command>` | `specone validate --require-tests` |
 
 Day to day you only use the chat commands. The agent runs the `specone`
