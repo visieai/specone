@@ -48,6 +48,8 @@ brainstorm pick included). Ask every question yourself, in this session.
    into the draft, list it under Constraints and non-goals, and show it in
    the summary of step 7. An idea that names who, what and the visible
    result is clear.
+   - In Codex, ask one batch of blocking questions. State safe defaults
+     without asking for confirmation. If nothing is missing, ask nothing.
    - End every question with `Suggested: <answer>`.
    - Ask independent questions together, at most 4 in one message,
      numbered.
@@ -86,6 +88,8 @@ brainstorm pick included). Ask every question yourself, in this session.
    ACs have no tests yet; that is expected until the build." Show every
    other warning. After 3 rounds that still have errors, show the
    remaining errors and go to **Finish**.
+   In Codex, prepare the summary and lane details in step 7 silently.
+   Present them once after review, with any corrections included.
 7. **Lane and size.** Show one short summary of the draft: the `spec.md`
    path, each AC ID and title, each default you chose and the open
    questions. Read `[quick]` and `[size]` from `.specone/config.toml`

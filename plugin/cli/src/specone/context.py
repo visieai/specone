@@ -40,6 +40,7 @@ from specone.state import (
     find_spec,
     load_state,
     locked,
+    lost_state,
     now_iso,
     runtime_dir,
     state_path,
@@ -892,6 +893,23 @@ def _adoption_stale(project: Project) -> bool:
     return any(row["action"] != "unchanged" for row in data["files"])
 
 
+def _lost(project: Project, spec: Spec, step: dict[str, Any]) -> bool:
+    """Marks the step of a spec that lost its state file (LEGACY-SPECS-AC04).
+
+    Args:
+        project: The project.
+        spec: The spec (must have an ID).
+        step: Its step from `next_for_spec`; its reason is set when lost.
+
+    Returns:
+        True when the spec lost its `state.json`.
+    """
+    if not lost_state(project, cast(str, spec.id), spec=spec):
+        return False
+    step["reason"] = "state.json missing"  # LEGACY-SPECS-AC04
+    return True
+
+
 def next_for_project(project: Project) -> dict[str, Any]:
     """Picks the single most urgent step of the project (CLI-CONTEXT-AC03).
 
@@ -928,6 +946,7 @@ def next_for_project(project: Project) -> dict[str, Any]:
         if (step := next_for_spec(project, s, load_state(project, cast(str, s.id))))["action"]
         == "fix blockers"
         or state_path(project, cast(str, s.id), spec=s).exists()
+        or _lost(project, s, step)
     ]  # LEGACY-SPECS-AC01: a spec without a state file is legacy, not waiting work
     for group in GROUPS:
         for step in steps:
@@ -1414,7 +1433,9 @@ def register(subparsers: Subparsers) -> None:
 
     parser = add_command(subparsers, "handoff", "write a handoff note for the next session")
     parser.add_argument("id", metavar="ID", help="spec ID")
-    parser.add_argument("--note", required=True, help="where the work stopped (`-` reads stdin)")
+    parser.add_argument("--takeover", action="store_true", help="take over the shared build")
+    parser.add_argument("--by", default="unknown", help="tool taking over")
+    parser.add_argument("--note", default="", help="where the work stopped (`-` reads stdin)")
     parser.add_argument("--task", help="the plan task the work stopped in, for example 1.3")
     parser.set_defaults(run=run_handoff)
 
@@ -1503,7 +1524,14 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
         data = next_for_project(project)
     if project.has_config and (project.root / LAUNCHER).is_file():
         data = with_launcher(data, LAUNCHER)
-    return Result(NEXT_SCHEMA, data, 0, next_text(data))
+    text = next_text(data)
+    if sid := data.get("spec_id"):
+        from specone.claims import Claims
+
+        claims = Claims(project)
+        if message := claims.describe(sid, data, claims.read(sid)):
+            text += "\n" + message
+    return Result(NEXT_SCHEMA, data, 0, text)
 
 
 LAUNCHER = ".specone/bin/specone"
@@ -1571,7 +1599,27 @@ def run_handoff(args: argparse.Namespace, project: Project) -> Result:
     Raises:
         UsageError: When the note is empty.
     """
-    if not args.note.strip():
+    if not args.takeover and not args.note.strip():
         raise UsageError("--note must not be empty")
-    data = write_handoff(project, find_spec(project, args.id), args.note, args.task)
+    spec = find_spec(project, args.id)
+    note = args.note
+    if args.takeover:
+        from specone.claims import Claims, describe_owner
+
+        if args.task:
+            design = load_design(spec)
+            if not design or not any(t.id == args.task for t in design.tasks):
+                raise SpeconeError(f"no task {args.task} in design.md")
+        sid = cast(str, spec.id)
+        claims = Claims(project)
+        claim = claims.record(sid, args.by, takeover=True)
+        summary = "No shared build record available."
+        if claim:
+            summary = "Takeover by " + describe_owner(claim)
+            if claim["history"]:
+                summary += "\nHanded over from " + describe_owner(claim["history"][-1])
+        note = (note.strip() + "\n" + summary).strip()
+    data = write_handoff(project, spec, note, args.task)
+    if args.takeover and claim:
+        data["claim"] = claim
     return Result(HANDOFF_SCHEMA, data, 0, f"wrote {data['file']}")

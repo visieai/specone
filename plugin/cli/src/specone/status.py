@@ -11,7 +11,7 @@ from specone.command import Result, Subparsers, add_command
 from specone.findings import open_blockers
 from specone.project import Project, skill_ref
 from specone.spec import Spec, load_specs
-from specone.state import StateData, load_state, state_path
+from specone.state import StateData, load_state, lost_state, state_path
 from specone.trace import scan_tests
 from specone.workflow import load_design
 
@@ -61,7 +61,11 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
     design = load_design(spec)
     title = spec.frontmatter.values.get("title") if spec.frontmatter else None
     host_tool = generated_tool(spec.frontmatter.values if spec.frontmatter else None)
-    legacy = host_tool is None and not state_path(project, spec_id, spec=spec).exists()
+    legacy = (
+        host_tool is None
+        and not state_path(project, spec_id, spec=spec).exists()
+        and not lost_state(project, spec_id, spec=spec)  # LEGACY-SPECS-AC04
+    )
     return {
         "id": spec_id,
         "title": title if isinstance(title, str) else "",
@@ -118,7 +122,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     Returns:
         The `specone.status/1` result (always exit 0).
     """
+    from specone.claims import Claims
+
     rows = status_rows(project)
+    claims = Claims(project)
     table = [("ID", "SPEC STATUS", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [
         (
@@ -143,5 +150,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             f"(or {skill_ref(project, 'spec')})"
         )
     else:
+        for row in rows:
+            sid = row["id"]
+            if message := claims.describe(sid, row, claims.read(sid)):
+                lines.append(f"{sid}: {message}")
         text = "\n".join(lines)
     return Result(SCHEMA, {"specs": rows}, 0, text)

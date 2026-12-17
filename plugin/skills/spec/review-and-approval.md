@@ -37,6 +37,11 @@ recorded as `--spec-finding`).
 3. **Open questions.** `specone approve` refuses a spec with an open `- [ ]`
    item. Ask about each one in the same batch, write the answer into the
    spec, and remove or tick the item. Validate again.
+   In Codex, combine steps 3 and 4 into one approval summary. Include a
+   link to the full spec, the goal, each AC ID and title, exclusions,
+   defaults and required lane details. Ask for an explicit yes on the self
+   route only after open questions are resolved. Show only changes on
+   follow-up, unless the owner requests the full list again.
 4. **Who approves?** Read `reviewers.spec` in `.specone/config.toml`.
    `self`: take the self route below without asking who approves.
    `developer`: take the developer route without asking. Only when it is
@@ -67,3 +72,11 @@ recorded as `--spec-finding`).
      spec pull request. Never run `specone approve` yourself, with or
      without `--pr`, and never approve a pull request with `gh` (the
      plugin's hook refuses both). Go to **Finish**.
+
+## Codex continuation
+
+In Codex, load only the guidance needed for the current step. After
+recorded approval, follow the lane through planning, test-first implementation,
+review and verification without routine prompts. Omit optional design detail
+in the quick lane. Stop for required decisions and seek fresh approval if
+criteria change. Report check results and blockers briefly.

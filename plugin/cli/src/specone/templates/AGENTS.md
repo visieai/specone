@@ -30,6 +30,12 @@ approves it, plan (`design.md`), write the failing test and record it
 `specone context <id>` lists what to read for one spec. Each step is a skill:
 `specone-<name>` in `.agents/skills/` or `.claude/skills/` (placed by
 `specone init --tools`); with the Claude Code plugin it is `/specone:<name>`.
+
+In Codex, route plain feature requests such as "Add CSV export for the current report"
+directly to `specone-spec` with the user's words. No command is needed.
+Answer questions and reviews without starting a feature. Route bug reports
+to `specone-fix`. Respect requests for advice or a draft only.
+
 Start a feature with the skill `specone-spec <idea>` and a bug with
 `specone-fix <bug>`. Small edits (typos, renames, docs) need no spec.
 When lost, use `specone-help` or `specone-status`;

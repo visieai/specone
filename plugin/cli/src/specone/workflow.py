@@ -1354,6 +1354,7 @@ def register(subparsers: Subparsers) -> None:
     lane.set_defaults(run=run_lane)
     testrun = add_command(subparsers, "testrun", "run the tests and record the result")
     testrun.add_argument("id", metavar="ID", help="spec ID or folder name")
+    testrun.add_argument("--by", default="unknown", help="tool recording the build")
     testrun.add_argument("--phase", required=True, choices=PHASES, help="red, green or verify")
     testrun.add_argument(
         "--cmd", default=None, help="command to run instead of the spec's `test` or [[apps]].test"
@@ -2131,6 +2132,10 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     dirty = dirty_feature_files(project, spec)
     before = load_state(project, spec_id)
     move_index = len(before["history"])
+    from specone.claims import Claims
+
+    claims = Claims(project)
+    claim = claims.record(spec_id, args.by)
     started_at = now_iso()
     clock = time.monotonic()
     exit_code, timed_out, output = _execute(command, cwd, args.timeout)
@@ -2176,4 +2181,9 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         )
     if not matched:
         text += "\n" + tail
-    return Result("specone.testrun/1", {"id": spec_id, "run": record}, 0 if matched else 1, text)
+    result_data: dict[str, Any] = {"id": spec_id, "run": record}
+    if not claims.elsewhere(claim) and duration >= 1:
+        claim = claims.record(spec_id, args.by)
+    if message := claims.describe(spec_id, result_data, claim):
+        text += "\n" + message
+    return Result("specone.testrun/1", result_data, 0 if matched else 1, text)

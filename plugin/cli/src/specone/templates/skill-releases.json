@@ -114,6 +114,10 @@
     {
       "SKILL.md": "818ac00a7a77d34d8aaca1ba91311da105e7fe82053eb6cf9af907964f91ffeb",
       "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3"
+    },
+    {
+      "SKILL.md": "5c04fdf55e37f0eea38fb16a47cf8a9060c1f5066dd4543e88010cc3b6ef996d",
+      "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2"
     }
   ],
   "specone-help": [
@@ -205,6 +209,13 @@
       "references/implementer.md": "0108f2d8dca2f0ef597c6c753294036bca8424bb5cdf83d6a3001eb053ea8c9c",
       "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3",
       "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
+    },
+    {
+      "SKILL.md": "08874b64f34254e9f394fbabe56970fa1bb85dbb47be68508cab8a087dd51e37",
+      "full-lane.md": "340ca58190585ffab5b94fe28ff02155e8ae4dd96237fbf15207c98403c32c26",
+      "references/implementer.md": "872c86c4f311bd11183d094bef793f8d4880a3a8bb78d3a1b2cd4d7da761659e",
+      "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2",
+      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
     }
   ],
   "specone-init": [
@@ -255,6 +266,10 @@
     {
       "SKILL.md": "ffa1639413d1b22d282374e820e3ae0de349f4f651ad3d3aeccb212d50e41bf9",
       "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
+    },
+    {
+      "SKILL.md": "f74cd35ffddecceaf5318331f0aa53f57499305f3a15c90f4caac9c9ba26d12f",
+      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
     }
   ],
   "specone-plan": [
@@ -286,6 +301,11 @@
     {
       "SKILL.md": "65e759f58762b2eddefcc9dcb625aa464de26c4641f9a3af46dd9baffb3349a6",
       "references/architect.md": "b583d039b4859d4ead98186b4ec15465197f1948077ad926363baaeb0e12eac0",
+      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
+    },
+    {
+      "SKILL.md": "1e63408433c510e27fa17304e3b5aae80ef3a7a232e419e2e8b1b05f2793b53b",
+      "references/architect.md": "7d7eaf485e3e7677c251cee5d4086ccbd455a487360a8cbfdfd90be31d5fdfa8",
       "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
     }
   ],
