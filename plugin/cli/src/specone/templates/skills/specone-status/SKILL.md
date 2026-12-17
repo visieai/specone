@@ -12,6 +12,7 @@ Show the state of every spec. All facts come from the CLI. Do not guess.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form); in this tool always write it as `specone-<name>`.
+Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 

@@ -383,7 +383,8 @@ RENAME_SENTENCE_RE = re.compile(
 )
 PORTABLE_RULE = (
     b"The CLI may name a command as `/specone:<name>` (the Claude Code plugin\n"
-    b"form); in this tool always write it as `specone-<name>`."
+    b"form); in this tool always write it as `specone-<name>`.\n"
+    b"Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands."
 )
 
 

@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.26.0, see [Versions](#versions).
+**Status:** version 0.26.1, see [Versions](#versions).
 
 ## How it works
 
@@ -59,7 +59,7 @@ You need Python 3.11 or newer and git. specone detects Python, Node
 (JavaScript and TypeScript) and Go projects. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.26.0
+/plugin install specone --marketplace visieai/specone#v0.26.1
 ```
 
 Then, in your project:
@@ -107,7 +107,7 @@ spec's `state.json`, so the evidence stays in the repository.
 - **Using GitHub Copilot?** Follow the [Copilot setup](#github-copilot).
 - **Another AI tool or a terminal?** Install specone with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.26.0#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.26.1#subdirectory=plugin/cli"`,
   then run `specone init --tools <name>` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
   Then follow the setup steps init prints (the same as Codex
@@ -137,7 +137,7 @@ the one-page guide.
 2. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
    ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.26.0#subdirectory=plugin/cli"
+   uv tool install "git+https://github.com/visieai/specone.git@v0.26.1#subdirectory=plugin/cli"
    ```
 
 3. In a terminal, run:
@@ -162,12 +162,17 @@ the one-page guide.
    You can also type `$specone-spec <your idea>`, or choose
    `specone-spec` from `/skills`.
 
+   For the short command guide, type `$specone-help`. To see the complete
+   CLI command list, type `$specone-help all`. You can also describe an
+   advanced Specone operation in plain language; Codex checks that command's
+   built-in help before using the project launcher.
+
 ### GitHub Copilot
 
 1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
    ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.26.0#subdirectory=plugin/cli"
+   uv tool install "git+https://github.com/visieai/specone.git@v0.26.1#subdirectory=plugin/cli"
    ```
 
 2. In a terminal, run:
@@ -202,8 +207,7 @@ Details: docs/guide.md.
 
 ### Where you type what
 
-One specone, three ways to call it. Each tool names commands its own way, so the
-format differs but the word stays the same:
+Use the syntax for your tool.
 
 | Where | How you call it | Example |
 |---|---|---|
@@ -217,21 +221,22 @@ terminal commands for you.
 
 ### In your AI tool
 
-| Command | What it does |
-|---|---|
-| `/specone:spec <idea or ID>` | Build a feature from an idea, all the way to done. With an ID, it resumes or changes that spec |
-| `/specone:fix <bug>` | Fix a bug with a test that failed first and keeps it fixed |
-| `/specone:status` | Show your specs: what state each is in, what waits for you, how to fix each problem |
-| `/specone:help` | List the commands and say the one next step |
-| `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
-| `/specone:init` | Set up again, or change settings |
+| Codex | Claude Code | What it does |
+|---|---|---|
+| `$specone-spec <idea or ID>` | `/specone:spec <idea or ID>` | Build a feature from an idea, all the way to done. With an ID, it resumes or changes that spec |
+| `$specone-fix <bug>` | `/specone:fix <bug>` | Fix a bug with a test that failed first and keeps it fixed |
+| `$specone-status` | `/specone:status` | Show your specs: what state each is in, what waits for you, how to fix each problem |
+| `$specone-help` | `/specone:help` | List the commands and say the one next step |
+| `$specone-security [folder]` | `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
+| `$specone-init` | `/specone:init` | Set up again, or change settings |
 
 A stopped run (a question, your approval) goes on with the same command.
 
 ### In a terminal and CI
 
-You rarely type these yourself: the skills run them. They are for CI,
-scripts, and using specone without an AI tool.
+Use `specone` if it is on your PATH. Otherwise, from the project root,
+use `.specone/bin/specone` (Windows `.specone/bin/specone.cmd`).
+For example, `specone status` and `.specone/bin/specone status` both show project status.
 
 | Command | What it does |
 |---|---|
@@ -309,7 +314,7 @@ It is free, with no paid tier. Setup: review/README.md.
 
 ## Versions
 
-The latest stable release is v0.26.0, and releases follow semantic
+The latest stable release is v0.26.1, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead
