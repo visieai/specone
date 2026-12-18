@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.26.3] - 2026-12-18
+
 ### Fixed
 
 - Knowledge validation now reports missing files and out-of-range lines in

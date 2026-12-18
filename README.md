@@ -12,7 +12,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed.
 
-**Status:** version 0.26.2, see [Versions](#versions).
+**Status:** version 0.26.3, see [Versions](#versions).
 
 ## How it works
 
@@ -59,7 +59,7 @@ You need Python 3.11 or newer and git. specone detects Python, Node
 (JavaScript and TypeScript) and Go projects. In Claude Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#v0.26.2
+/plugin install specone --marketplace visieai/specone#v0.26.3
 ```
 
 Then, in your project:
@@ -107,7 +107,7 @@ spec's `state.json`, so the evidence stays in the repository.
 - **Using GitHub Copilot?** Follow the [Copilot setup](#github-copilot).
 - **Another AI tool or a terminal?** Install specone with
   [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.26.2#subdirectory=plugin/cli"`,
+  `uv tool install "git+https://github.com/visieai/specone.git@v0.26.3#subdirectory=plugin/cli"`,
   then run `specone init --tools <name>` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
   Follow the setup steps printed by `specone init`.
@@ -129,7 +129,7 @@ the one-page [guide](docs/guide.md).
 1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
    ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.26.2#subdirectory=plugin/cli"
+   uv tool install "git+https://github.com/visieai/specone.git@v0.26.3#subdirectory=plugin/cli"
    ```
 
 2. In a terminal, run:
@@ -163,7 +163,7 @@ the one-page [guide](docs/guide.md).
 1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
 
    ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.26.2#subdirectory=plugin/cli"
+   uv tool install "git+https://github.com/visieai/specone.git@v0.26.3#subdirectory=plugin/cli"
    ```
 
 2. In a terminal, run:
@@ -305,7 +305,7 @@ It is free, with no paid tier. Setup: [review/README.md](review/README.md).
 
 ## Versions
 
-The latest stable release is v0.26.2, and releases follow semantic
+The latest stable release is v0.26.3, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead
