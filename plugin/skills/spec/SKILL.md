@@ -102,8 +102,13 @@ written here:
 
 ## Build
 
-Run the steps of the spec's lane in order, in one go. Keep only each
-step's short result; all real progress lives in files.
+Codex: After recorded approval, continue automatically through verification
+and completion. While an agent step can run, do not enter **Finish** and
+do not offer to run it. Execute it now.
+Keep the same spec ID. If blocked, ask the blocking question;
+changed criteria require fresh approval.
+
+Follow the lane in order. Keep only step summaries.
 
 ### Where to start
 
@@ -227,20 +232,16 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Tell the human the next step
 
-Show one next step, taken from `specone next`. For an agent step (such as
-starting a feature), show its `command` (the skill, such as
-`/specone:spec <idea>`); show the exact `cli_command` from `specone next`
-only for a human-only step, in Claude Code prefixed with `!`, never your own
-full CLI path. Write that path out in full only in the commands you run
-yourself. Write a shown command whole, on one line, in a code span, with
-`! ` (a space after `!`) in Claude Code; never cut it or break the line.
-Always end every reply with exactly one `Next:` line as the last line:
-`Next: <text>`, the step `specone next` gives, where `<text>` is exactly
-what the user types: a `/specone:<name>` command for an agent step; for a
-human step, the `cli_command` from `specone next`, written `! <cli_command>`
-in Claude Code and the bare `cli_command` elsewhere. Use no condition word
-("if", "first", "after") and nothing else on the line. Write a step the user
-takes first, such as reading the ACs, above that line.
+Codex progress updates have no `Next:` line. Show a resume command
+only when a stopped run needs resuming.
+Only for a command handoff, end every reply with exactly one `Next:` line
+as the last line: `Next: <text>`, the step `specone next` gives,
+using exactly what the user types: show its `command` (the skill
+`/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
+the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code
+and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span
+(`! ` (a space after `!`) in Claude Code). No condition word ("if", "first", "after")
+and nothing else on the line. Put prerequisites above that line.
 
 ## Without subagents or hooks
 
@@ -259,10 +260,8 @@ Reviews run inline, one lens after the other.
 Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.
 
-Once the run has a spec that exists, run `specone next <ID> --json` instead,
-so another spec that waits cannot take the step. Before `specone new`, and
-for an unknown ID, use `specone next --json`; also when the result has no
-`command` (`done`, `cancelled`). When its `action` is `developer review`,
+For an existing spec run `specone next <ID> --json` instead. Use global next
+for an unknown ID or no `command` (`done`, `cancelled`). When its `action` is `developer review`,
 the command is the one the developer runs to approve: show it that way and
 never offer to run it yourself.
 
