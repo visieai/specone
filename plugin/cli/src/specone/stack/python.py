@@ -57,6 +57,7 @@ class Declared:
         constraint: The declared constraint.
         source: The declaring file, relative to the app folder.
         line: The 1-based declaration line, or None.
+        extras: The PEP 503 extras a PEP 508 requirement requests.
     """
 
     name: str
@@ -64,6 +65,7 @@ class Declared:
     constraint: str
     source: str
     line: int | None
+    extras: frozenset[str] = frozenset()
 
 
 def runtime(value: str, source: str, line: int | None) -> RuntimeValue:
@@ -107,11 +109,27 @@ def parse_requirement(text: str) -> tuple[str, str] | None:
         `(name, constraint without spaces)`, or None when it is not a plain
         named requirement.
     """
+    parsed = parse_requirement_extras(text)
+    return (parsed[0], parsed[1]) if parsed else None
+
+
+def parse_requirement_extras(text: str) -> tuple[str, str, frozenset[str]] | None:
+    """Splits a requirement string as `parse_requirement` does, with its extras.
+
+    Args:
+        text: A requirement such as `uvicorn[standard] >= 0.30`.
+
+    Returns:
+        `(name, constraint, PEP 503 extras)`, or None when it is not a plain
+        named requirement.
+    """
     text = text.split(";", 1)[0].strip()
     match = REQUIREMENT_RE.match(text)
     if not match or "://" in text:
         return None
-    return pep503(match.group(1)), re.sub(r"\s+", "", match.group(3))
+    named = (match.group(2) or "[]")[1:-1].split(",")
+    extras = frozenset(pep503(e.strip()) for e in named if e.strip())
+    return pep503(match.group(1)), re.sub(r"\s+", "", match.group(3)), extras
 
 
 def requirements_files(names: Iterable[str]) -> list[tuple[str, str]]:
@@ -200,10 +218,10 @@ def pep508_items(
     for item in items:
         if not isinstance(item, str):
             continue
-        parsed = parse_requirement(item)
+        parsed = parse_requirement_extras(item)
         if parsed:
             line = find_line(lines, rf"""["']{re.escape(item)}["']""", start)
-            found.append(Declared(parsed[0], group, parsed[1], source, line))
+            found.append(Declared(parsed[0], group, parsed[1], source, line, parsed[2]))
     return found
 
 

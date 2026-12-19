@@ -1,6 +1,6 @@
 ---
 name: specone-done
-description: Internal specone step run by specone-spec after verify passes. Marks the spec active, writes the change note, the required knowledge update (recorded with the CLI) and the PR text in parallel, re-detects the stack, records metrics and moves the spec to done through the CLI guard. Not for direct use.
+description: Internal step of specone-spec. Writes the change note, knowledge update and PR text, then moves the spec to done. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:

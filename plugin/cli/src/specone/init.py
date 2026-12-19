@@ -78,6 +78,7 @@ KNOWLEDGE_MODES = ("common", "apps")
 DEFAULT_KNOWLEDGE_MODE = "common"
 MODE_RE = re.compile(r'^MODE = (".*")$', re.MULTILINE)
 _TABLE_RE = re.compile(r"^\s*\[")
+ENV_ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 _KNOWLEDGE_TABLE_RE = re.compile(r"^\s*\[\s*knowledge\s*\]\s*(#.*)?$")
 _MODE_KEY_RE = re.compile(r"^\s*mode\s*=")
 _TOOLS_KEY_RE = re.compile(r"^\s*tools\s*=")
@@ -1156,15 +1157,19 @@ def has_specone_section(root: Path) -> bool:
 
 
 def _command_warnings(apps: Sequence[AppStack], env: Mapping[str, str]) -> list[dict[str, Any]]:
-    """Warns about detected test commands whose program is not on PATH."""
+    """Warns about test commands whose program (after `NAME=value` words) is not on PATH."""
     warnings: list[dict[str, Any]] = []
     for app in apps:
         command = app.commands.test
         if not command:
             continue
         try:
-            program = shlex.split(command)[0]
-        except (ValueError, IndexError):
+            words = shlex.split(command)
+        except ValueError:
+            continue
+        # INIT-TEST-COMMAND-AC01: leading `NAME=value` words set the environment.
+        program = next((word for word in words if not ENV_ASSIGNMENT.match(word)), None)
+        if program is None:
             continue
         if shutil.which(program, path=env.get("PATH")) is None:
             message = (

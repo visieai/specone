@@ -1,6 +1,6 @@
 ---
 name: specone-verify
-description: Internal specone step run by specone-spec. Runs the app's test, lint and typecheck commands through the CLI, runs specone validate with required tests, and checks that the code and the spec still agree. Not for direct use.
+description: Internal step of specone-spec. Runs the app's checks and specone validate, then confirms code and spec agree. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:

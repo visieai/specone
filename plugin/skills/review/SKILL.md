@@ -1,6 +1,6 @@
 ---
 name: review
-description: Internal specone step run by /specone:spec. Reviews the change since the last review with read-only reviewers for spec compliance and security (one for both lenses in the quick lane), records each reproduced finding with the CLI, and sends blockers and majors to be fixed; the owner decides only what needs their choice. Not for direct use.
+description: Internal step of /specone:spec. Reviews the change for spec compliance and security and records each finding. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:

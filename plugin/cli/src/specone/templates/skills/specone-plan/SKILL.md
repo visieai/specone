@@ -1,6 +1,6 @@
 ---
 name: specone-plan
-description: Internal specone step run by specone-spec. Writes a short design.md for an approved full-lane spec - approach, files, stack check and a task list that covers every AC - or points to the host tool's plan when one exists. Not for direct use.
+description: Internal step of specone-spec. Writes a short design.md for an approved full-lane spec, or points to the host tool's plan. Not for direct use.
 user-invocable: false
 license: MIT
 metadata:

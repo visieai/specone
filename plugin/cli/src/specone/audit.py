@@ -18,6 +18,8 @@ import json
 import math
 import os
 import re
+import subprocess
+import tomllib
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -31,11 +33,14 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.findings import FieldError
 from specone.metrics import METRICS_FILE
 from specone.project import Project
-from specone.secrets import is_secret, mask_secret_values
+from specone.secrets import find_program, is_secret, mask_secret_values
 from specone.spec import SARIF_NAME
 from specone.stack.detect import apps_from_config, detect
-from specone.stack.files import pep503
-from specone.stack.model import Detection
+from specone.stack.files import ReadError, pep503, read_text, root_rel
+from specone.stack.locks import LockTree, go_graph_via, transitive_packages
+from specone.stack.model import AppStack, Dependency, Detection
+from specone.stack.node import app_in_lock_folder
+from specone.stack.python import as_table, pep508_items, read_pyproject
 from specone.state import STATE_FILE, write_json_atomic
 
 SCHEMA = "specone.audit/1"
@@ -74,6 +79,35 @@ VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)*)(?:[-.]?(a|alpha|b|beta|c|rc|pre|pre
 PRE_RANK: dict[str, int] = {"a": 0, "alpha": 0, "b": 1, "beta": 1}
 
 Fetch = Callable[[str, str, object], object]
+# (app name, `node` or `python`) -> (root-relative lockfile, its tree) (AUDIT-TRANSITIVE-AC01)
+Trees = dict[tuple[str, str], tuple[str, LockTree]]
+TREE_LOCKS = (
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "uv.lock",
+    "poetry.lock",
+    "pdm.lock",
+    "Pipfile.lock",
+)
+# `go mod graph` runs offline, with no workspace, no toolchain switch, no user
+# `go env -w` file, no VCS fetch and no private or insecure module patterns
+# (AUDIT-TRANSITIVE-AC06).
+GO_GRAPH_ENV = {
+    "GOPROXY": "off",
+    "GOWORK": "off",
+    "GOFLAGS": "",
+    "GOTOOLCHAIN": "local",
+    "GOENV": "off",
+    "GOVCS": "*:off",
+    "GOPRIVATE": "",
+    "GONOPROXY": "",
+    "GONOSUMDB": "",
+    "GOINSECURE": "",
+}
+GO_GRAPH_TIMEOUT = 30
+# The longest error text a `lock_tree_unreadable` warning repeats.
+TREE_REASON_MAX = 200
 
 
 class OsvError(Exception):
@@ -111,13 +145,249 @@ def _masked(value: object) -> object:
     return mask_secret_values(URL_USERINFO_RE.sub("***@", value))
 
 
+def _trees(root: Path, detection: Detection) -> tuple[Trees, list[dict[str, Any]]]:
+    """Reads the dependency tree of each app's lockfile in `TREE_LOCKS`.
+
+    Spec: AUDIT-TRANSITIVE-AC01, AC02, AC04, AC05. The lockfile is the one the app's
+    direct versions came from. Another lockfile gives no tree. A supported
+    lockfile whose tree cannot be read, parsed or walked (or needs more than
+    `LOCK_TREE_MAX_EDGES` edges) gives no tree and a `lock_tree_unreadable`
+    warning: that app stays direct-only.
+
+    Args:
+        root: The project root.
+        detection: The stack detection result.
+
+    Returns:
+        The trees by app and ecosystem, and the `lock_tree_unreadable`
+        warnings in the `warnings` shape.
+    """
+    trees: Trees = {}
+    warnings: list[dict[str, Any]] = []
+    for app in detection.apps:
+        for ecosystem in ("node", "python"):
+            deps = [d for d in app.dependencies if d.ecosystem == ecosystem]
+            locks = sorted(
+                {
+                    d.resolved_from
+                    for d in deps
+                    if d.resolved_from and d.resolved_from.rsplit("/", 1)[-1] in TREE_LOCKS
+                }
+            )
+            if not locks:
+                continue
+            lock = root_rel(app.path, locks[0])
+            name = lock.rsplit("/", 1)[-1]
+            try:
+                tree = transitive_packages(
+                    name,
+                    read_text(root / lock),
+                    app_in_lock_folder(app.path, lock),
+                    {d.name for d in deps},
+                    resolved={d.name: d.resolved for d in deps if d.resolved},
+                    extras=_requested_extras(root, app) if name == "pdm.lock" else None,
+                )
+            except (ReadError, ValueError, TypeError, RecursionError) as err:
+                reason = str(_masked(str(err).splitlines()[0] if str(err) else type(err).__name__))
+                reason = reason[:TREE_REASON_MAX]
+                warnings.append(
+                    {
+                        "code": "lock_tree_unreadable",
+                        "app": app.name,
+                        "files": [lock],
+                        "message": f"{lock}: {reason}; checked direct dependencies only",
+                    }
+                )
+                continue
+            if tree is not None:
+                trees[(app.name, ecosystem)] = (lock, tree)
+    return trees, warnings
+
+
+def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
+    """Gives the extras the app's `pyproject.toml` requests per name (`{}` without one).
+
+    Spec: AUDIT-TRANSITIVE-AC04. `pdm.lock` does not record them, so the
+    `[project]` dependencies, optional dependencies, `[dependency-groups]`
+    and `[tool.pdm.dev-dependencies]` are read.
+
+    A pyproject.toml that cannot be read, or has a value of the wrong type,
+    requests no extras, so the lockfile's own tree is still walked
+    (review F23).
+    """
+    path = root / app.path / "pyproject.toml"
+    if not path.is_file():
+        return {}
+    try:
+        text = read_text(path)
+        _runtimes, declared = read_pyproject(text)
+        header = "tool.pdm.dev-dependencies"
+        tool = as_table(tomllib.loads(text).get("tool"), "[tool]")
+        pdm = as_table(tool.get("pdm"), "[tool.pdm]")
+        for group, items in as_table(pdm.get("dev-dependencies"), f"[{header}]").items():
+            declared += pep508_items(items, group, [], header, "pyproject.toml")
+    except (OSError, ValueError):
+        return {}
+    requested: dict[str, set[str]] = {}
+    for dep in declared:
+        if dep.extras:
+            requested.setdefault(dep.name, set()).update(dep.extras)
+    return requested
+
+
+def _go_graph(folder: Path) -> str | None:
+    """Runs `go mod graph` offline in a module folder; None when it cannot run.
+
+    Spec: AUDIT-TRANSITIVE-AC06. List arguments, no shell, `GO_GRAPH_ENV`
+    and a 30-second limit, so it never downloads modules or toolchains.
+    """
+    program = find_program("go")
+    if program is None:
+        return None
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed argv: the PATH `go` and `mod graph`
+            [program, "mod", "graph"],
+            cwd=folder,
+            env={**os.environ, **GO_GRAPH_ENV},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=GO_GRAPH_TIMEOUT,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def _go_app_via(root: Path, app: AppStack) -> dict[Query, list[str]] | None:
+    """Names the parents of one Go app's checked `// indirect` modules.
+
+    Returns:
+        `{}` when the app checks no `// indirect` module (no `go` run), else
+        each indirect module's query mapped to its parents, or None when the
+        graph is unavailable (missing tool, failure, timeout, too many edges).
+    """
+    go_deps = [
+        (dep, q) for dep in app.dependencies if dep.ecosystem == "go" and (q := _dep_query(dep))
+    ]
+    indirect = {q.name: q for dep, q in go_deps if dep.group == "indirect"}
+    if not indirect:
+        return {}
+    direct = {q.name: q.version for dep, q in go_deps if dep.group != "indirect"}
+    source = next(dep.source for dep, _q in go_deps if dep.group == "indirect")
+    text = _go_graph((root / app.path / source).parent)
+    try:
+        via = go_graph_via(text, direct, set(indirect)) if text is not None else None
+    except ValueError:
+        return None
+    return None if via is None else {indirect[m]: names for m, names in via.items()}
+
+
+def _go_parents(
+    root: Path, detection: Detection
+) -> tuple[dict[Query, list[str]], list[dict[str, Any]]]:
+    """Gives the Go `// indirect` parents and one `go_graph_unavailable` warning per app.
+
+    Spec: AUDIT-TRANSITIVE-AC02, AC06.
+    """
+    parents: dict[Query, list[str]] = {}
+    warnings: list[dict[str, Any]] = []
+    for app in detection.apps:
+        via = _go_app_via(root, app)
+        if via is None:
+            go_mod = next(d.source for d in app.dependencies if d.ecosystem == "go")
+            warnings.append(
+                {
+                    "code": "go_graph_unavailable",
+                    "app": app.name,
+                    "files": [go_mod if app.path == "." else f"{app.path}/{go_mod}"],
+                    "message": f"{app.name}: `go mod graph` could not list the module graph; "
+                    "the parents of // indirect modules are not named",
+                }
+            )
+            continue
+        for query, names in via.items():
+            parents.setdefault(query, [])
+            parents[query] = sorted({*parents[query], *names})
+    return parents, warnings
+
+
+def _dep_query(dep: Dependency) -> Query | None:
+    """Gives one dependency's query, or None without a resolved registry version."""
+    if dep.resolved is None or not registry_version(dep.resolved):
+        return None
+    return Query(ECOSYSTEMS[dep.ecosystem], dep.name, dep.resolved)
+
+
+def _direct_queries(app: AppStack) -> set[Query]:
+    """Lists the queries of one app's own dependencies."""
+    return {query for dep in app.dependencies if (query := _dep_query(dep)) is not None}
+
+
+def _tree_queries(app: AppStack, trees: Trees) -> Iterator[tuple[Query, str, set[str]]]:
+    """Yields each locked package one app pulls in: query, lockfile, parents.
+
+    A package version that is also one of the app's own dependencies is
+    skipped (AUDIT-TRANSITIVE-AC01).
+    """
+    direct = _direct_queries(app)
+    for ecosystem in ("node", "python"):
+        lock, tree = trees.get((app.name, ecosystem), ("", {}))
+        for (name, version), parents in sorted(tree.items()):
+            query = Query(ECOSYSTEMS[ecosystem], name, version)
+            if registry_version(version) and query not in direct:
+                yield query, lock, parents
+
+
+def transitive_marks(
+    detection: Detection, trees: Trees, go_via: Mapping[Query, list[str]] | None = None
+) -> dict[Query, dict[str, Any]]:
+    """Gives each query its `transitive` and `via` fields (AUDIT-TRANSITIVE-AC01, AC02, AC06).
+
+    A version is `transitive: false` when any app has it as its own
+    dependency; else `via` is the sorted union of every app's parents. A Go
+    `// indirect` module is `transitive: true` with the parents `go mod
+    graph` names (`[]` without them).
+
+    Args:
+        detection: The stack detection result.
+        trees: The lockfile trees from `_trees`.
+        go_via: The Go `// indirect` parents from `_go_parents`.
+
+    Returns:
+        `{"transitive": bool, "via": [names]}` per query.
+    """
+    direct: set[Query] = set()
+    via: dict[Query, set[str]] = {}
+    for app in detection.apps:
+        for dep in app.dependencies:
+            query = _dep_query(dep)
+            if query is None:
+                continue
+            if dep.ecosystem == "go" and dep.group == "indirect":
+                via.setdefault(query, set()).update((go_via or {}).get(query, ()))
+            else:
+                direct.add(query)
+        for query, _lock, parents in _tree_queries(app, trees):
+            via.setdefault(query, set()).update(parents)
+    marks = {query: {"transitive": False, "via": []} for query in direct}
+    for query, names in via.items():
+        marks.setdefault(query, {"transitive": True, "via": sorted(names)})
+    return marks
+
+
 def collect(
     detection: Detection,
+    trees: Trees | None = None,
 ) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]]]:
     """Turns detected dependencies into OSV queries (AC01).
 
     Args:
         detection: The stack detection result.
+        trees: The lockfile trees from `_trees`; their packages are queried
+            too, used at the lockfile with no line (AUDIT-TRANSITIVE-AC01).
 
     Returns:
         The queries, each mapped to where it is used (`app`, root-relative
@@ -128,7 +398,8 @@ def collect(
     for app in detection.apps:
         for dep in app.dependencies:
             source = dep.source if app.path == "." else f"{app.path}/{dep.source}"
-            if dep.resolved is None or not registry_version(dep.resolved):
+            query = _dep_query(dep)
+            if query is None:
                 not_checkable.append(
                     {
                         "app": app.name,
@@ -143,8 +414,12 @@ def collect(
                     }
                 )
                 continue
-            query = Query(ECOSYSTEMS[dep.ecosystem], dep.name, dep.resolved)
             usage = {"app": app.name, "source": source, "line": dep.line}
+            uses = queries.setdefault(query, [])
+            if usage not in uses:
+                uses.append(usage)
+        for query, lock, _parents in _tree_queries(app, trees or {}):
+            usage = {"app": app.name, "source": lock, "line": None}
             uses = queries.setdefault(query, [])
             if usage not in uses:
                 uses.append(usage)
@@ -307,6 +582,22 @@ def _upgrade_to(fixed: Sequence[str], version: str) -> str | None:
     return min(above)[1] if above else None
 
 
+def _upgrade_major(version: str, upgrade_to: str | None) -> bool | None:
+    """Tells whether `upgrade_to` is a major-version jump from `version`.
+
+    Major when the first release number differs, or both are 0 and the second
+    differs; a missing number counts as 0. None when there is no upgrade or a
+    version cannot be compared.
+    """
+    old = version_key(version)
+    new = None if upgrade_to is None else version_key(upgrade_to)
+    if old is None or new is None:
+        return None
+    a: tuple[int, ...] = (*old[0], 0)[:2]
+    b: tuple[int, ...] = (*new[0], 0)[:2]
+    return a[0] != b[0] or (a[0] == 0 and a[1] != b[1])
+
+
 def _severity(record: dict[str, Any]) -> dict[str, Any]:
     """Finds the severity level, its source and every raw vector."""
     vectors: list[str] = []
@@ -349,6 +640,7 @@ def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
         if isinstance(c, str)
     ]
     summary = record.get("summary")
+    upgrade = _upgrade_to(fixed, query.version)
     return {
         "id": record_id,
         "aliases": sorted(a for a in _list(record.get("aliases")) if isinstance(a, str)),
@@ -359,7 +651,8 @@ def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
         "severity": _severity(record),
         "cwe": cwe,
         "fixed": fixed,
-        "upgrade_to": _upgrade_to(fixed, query.version),
+        "upgrade_to": upgrade,
+        "upgrade_major": _upgrade_major(query.version, upgrade),
         "url": OSV_VULN_URL + urllib.parse.quote(record_id, safe=""),
     }
 
@@ -805,7 +1098,11 @@ def packages(advisories: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
 
     `upgrade_to` is the lowest listed fixed version that fixes every advisory
     of the package: the highest of their own `upgrade_to` values, compared by
-    `version_key`; null when one advisory has none.
+    `version_key`; null when one advisory has none. `upgrade_major` comes
+    from the row's own `version` and `upgrade_to` (AUDIT-MAJOR-AC01).
+    `transitive` and `via` are copied from the package's advisories when
+    they have them (AUDIT-TRANSITIVE-AC01); advisories without them give a
+    row without them.
 
     Args:
         advisories: The advisories.
@@ -830,6 +1127,8 @@ def packages(advisories: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
                 "version": version,
                 "advisories": sorted(str(item["id"]) for item in items),
                 "upgrade_to": upgrade,
+                "upgrade_major": _upgrade_major(version, upgrade),
+                **{k: items[0][k] for k in ("transitive", "via") if k in items[0]},
             }
         )
     return rows
@@ -842,14 +1141,18 @@ def _payload(
     detection: Detection | None,
     errors: Sequence[FieldError] = (),
     report_info: dict[str, Any] | None = None,
+    tree_warnings: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
-    """Builds the `specone.audit/1` data."""
+    """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings."""
     return {
         "checked": checked,
         "advisories": advisories,
         "packages": packages(advisories),
         "not_checkable": not_checkable,
-        "warnings": [w.to_dict() for w in detection.warnings] if detection else [],
+        "warnings": [
+            *([w.to_dict() for w in detection.warnings] if detection else []),
+            *tree_warnings,
+        ],
         "errors": [e.to_dict() for e in errors],
         "report": report_info,
     }
@@ -879,11 +1182,29 @@ def _indirect_checked(detection: Detection) -> bool:
     )
 
 
+def _direct_only(detection: Detection, trees: Trees) -> bool:
+    """Tells whether to print "checked direct dependencies only".
+
+    Not when a Go `// indirect` module was queried (GO-AUDIT-AC01), nor when
+    every npm and Python app has a lockfile tree (AUDIT-TRANSITIVE-AC01).
+    """
+    if _indirect_checked(detection):
+        return False
+    needed = {
+        (app.name, dep.ecosystem)
+        for app in detection.apps
+        for dep in app.dependencies
+        if dep.ecosystem != "go"
+    }
+    return not trees or not needed <= set(trees)
+
+
 def _text(data: dict[str, Any], direct_only: bool) -> str:
     """Builds the text report; `direct_only` adds the direct-dependencies line."""
     lines = [
         f"{a['severity']['level']} {a['package']} {a['version']} {a['id']} "
         f"fixed: {', '.join(a['fixed']) or 'none'}"
+        + (f" (via {', '.join(a['via'])})" if a.get("via") else "")
         for a in data["advisories"]
     ]
     for dep in data["not_checkable"]:
@@ -892,6 +1213,7 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
         lines.append(f"not checkable: {name} ({where}): {dep['reason']}")
     lines += [
         f"upgrade {p['name']} {p['version']} to {p['upgrade_to']} (fixes {len(p['advisories'])})"
+        + (" (major)" if p["upgrade_major"] else "")
         for p in data["packages"]
         if p["upgrade_to"] and len(p["advisories"]) > 1
     ]
@@ -946,7 +1268,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             return _error_result(errors)
     refs = apps_from_config(project.config) if project.has_config else None
     detection = detect(project.root, refs)
-    queries, not_checkable = collect(detection)
+    trees, tree_warnings = _trees(project.root, detection)
+    queries, not_checkable = collect(detection, trees)
+    go_via, go_warnings = _go_parents(project.root, detection)
+    marks = transitive_marks(detection, trees, go_via)
     try:
         found = lookup(list(queries))
     except OsvError as err:
@@ -954,7 +1279,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     advisories: list[dict[str, Any]] = []
     for query, items_found in found.items():
         for item in items_found:
-            advisories.append({**item, "apps": queries[query]})
+            advisories.append({**item, **marks[query], "apps": queries[query]})
     advisories.sort(key=lambda a: (LEVELS.index(a["severity"]["level"]), a["package"], a["id"]))
     report_info: dict[str, Any] | None = None
     if target is not None:
@@ -978,5 +1303,13 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "advisories": len(results) - len(code),
             "waived": sum(1 for r in results if "suppressions" in r),
         }
-    data = _payload(len(queries), advisories, not_checkable, detection, (), report_info)
-    return Result(SCHEMA, data, 0, _text(data, not _indirect_checked(detection)))
+    data = _payload(
+        len(queries),
+        advisories,
+        not_checkable,
+        detection,
+        (),
+        report_info,
+        [*tree_warnings, *go_warnings],
+    )
+    return Result(SCHEMA, data, 0, _text(data, _direct_only(detection, trees)))

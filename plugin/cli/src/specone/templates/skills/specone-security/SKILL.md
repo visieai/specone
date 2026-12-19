@@ -140,10 +140,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `severity.level`, `fixed` and `upgrade_to`. List each `not_checkable[]`
    dependency with its `reason`. Show the `checked` count and every
    `warnings` message. With `checked` 0, say "No dependency manifest was
-   checked." so an empty list is never read as safe. Only direct
-   dependencies are checked for Python and npm; say so. For Go, every
-   go.mod `require` is checked, also `// indirect`. With a path, say in one line "The dependency check is
-   project-wide." and still show every advisory; never filter by path.
+   checked." so an empty list is never read as safe. Transitive packages
+   are checked for an npm v2 or v3 `package-lock.json`, a `pnpm-lock.yaml`
+   v6 or later, a `yarn.lock`, a `uv.lock`, a `poetry.lock`, a `pdm.lock`
+   and a `Pipfile.lock`. Such an advisory has `transitive` true and `via`,
+   the direct dependencies that pull it in; show `(via <names>)` after it
+   when `via` is not empty (`Pipfile.lock` names no parents). Only direct
+   dependencies are checked with an npm v1 lock, a pnpm v5 lock or none;
+   say so. For Go, every go.mod `require` is checked, also `// indirect`;
+   when the `go` tool is installed, `via` names the direct modules that
+   pull in each `// indirect` one. With a path, say in one line "The
+   dependency check is project-wide." and still show every advisory; never
+   filter by path.
    Never add, drop or change an advisory, never compare versions yourself,
    and never use WebFetch or WebSearch for an advisory.
    - Exit 1 with `specone.error/1` (for example OSV cannot be reached): show
@@ -186,7 +194,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      version you picked. Ask one question per package, up to 4 per message
      (independent questions in one batch): "Upgrade <package> to
      <upgrade_to>? It may skip the 14-day release-age rule only because it
-     fixes <advisory ID>. Suggested: yes". After a yes only: Node, the
+     fixes <advisory ID>. Suggested: yes". Read the major flag from the CLI,
+     never work it out: `packages[].upgrade_major` for a package question,
+     `advisories[].upgrade_major` for one advisory. With `upgrade_major`
+     `false` or `null`, ask as above. With `true`, ask it in its own
+     message, after all other upgrade questions, never in a batch:
+     "Upgrade <package> to <upgrade_to>? It may skip the 14-day
+     release-age rule only because it fixes <advisory ID>. This is a
+     major-version upgrade that may break the project. Check its release
+     notes or changelog first." Give no suggested answer. After a yes only: Node, the
      detected manager's own command (`npm install <pkg>@<v>`,
      `pnpm add <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on
      the manifest line the CLI names (`advisories[].apps[].source`, `line`),
@@ -199,6 +215,38 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      package; when it is null, say that no listed version fixes all of them
      and ask which advisory's `upgrade_to` to install (Suggested: the most
      severe one's).
+   - **Transitive package:** a row with `transitive: true` and a non-empty
+     `via` is pulled in by the names in `via`; say so. Never install it as
+     a new direct dependency, except as the Poetry or Pipfile second choice
+     below. Ask one question for that package with two choices. First: upgrade a
+     parent in `via` to a version the owner picks after checking that
+     parent's release notes; the owner types the parent and its version,
+     and you run the same upgrade command as for a direct package. The
+     typed parent must be one of the names in `via` and the version a
+     plain version (digits, dots, letters, `-` and `+`); otherwise ask
+     again. Second: pin `upgrade_to` with the detected manager's override,
+     in the manifest beside the lockfile, merged into an existing key: npm,
+     `"overrides": {"<package>": "<upgrade_to>"}` in `package.json`, then
+     `npm install`; pnpm, `overrides:` in `pnpm-workspace.yaml` when that
+     file exists, else
+     `"pnpm": {"overrides": {"<package>": "<upgrade_to>"}}` in
+     `package.json`, then `pnpm install`; yarn,
+     `"resolutions": {"<package>": "<upgrade_to>"}` in `package.json`, then
+     `yarn install`; uv,
+     `constraint-dependencies = ["<package>>=<upgrade_to>"]` under
+     `[tool.uv]` in `pyproject.toml`, then `uv lock`; PDM,
+     `<package> = ">=<upgrade_to>"` under `[tool.pdm.resolution.overrides]`
+     in `pyproject.toml`, then `pdm lock`; Poetry has no override, so
+     `poetry add "<package>>=<upgrade_to>"`; Pipfile has no override, so
+     `pipenv install "<package>>=<upgrade_to>"`; Go,
+     `go get <module>@<upgrade_to>`, then `go mod tidy`. A row with
+     `transitive: true` and `via: []` (a Go `// indirect` module without
+     its graph, or a `Pipfile.lock` package) gets one yes/no question with
+     the second choice only. The 14-day release-age exception applies to
+     every choice. Suggested: the first choice (yes for the yes/no
+     question). With `upgrade_major: true`, the major rules above apply:
+     its own message, no suggested answer. After the owner's choice, change
+     only that and run only that command.
 7. **Full test suite**, after the fixes. Run the `test` of each changed app
    from `.specone/config.toml` (`[[apps]] test`; asked for in step 1 when
    missing). Still missing: say so and run nothing. Show pass or fail. A failure is reported, not hidden, and no fix is undone

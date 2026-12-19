@@ -1,6 +1,6 @@
 ---
 name: reviewer-security
-description: Reviews code for security problems - injection, broken auth and access checks, unsafe input handling, secrets in code, unsafe file and network use. Works on one specone spec's change, or on a path for /specone:security. Read-only; returns findings in the specone findings format (CLI-FINDINGS) as JSON and never writes exploit code.
+description: Reviews one specone spec's change, or a path, for security problems (injection, broken access checks, secrets in code). Read-only; returns findings as JSON. Used by review and security.
 tools: Read, Grep, Glob
 model: inherit
 maxTurns: 80

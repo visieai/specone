@@ -1,6 +1,6 @@
 ---
 name: reviewer-spec-compliance
-description: Reviews one specone spec's change against the spec - every AC done as written, nothing missing, and no code that no AC needs. Read-only; returns findings in the specone findings format (CLI-FINDINGS) as JSON. Used by the review step of /specone:spec.
+description: Reviews one specone spec's change against the spec, every AC done as written and no code that no AC needs. Read-only; returns findings as JSON. Used by implement, review and verify.
 tools: Read, Grep, Glob
 model: inherit
 maxTurns: 80

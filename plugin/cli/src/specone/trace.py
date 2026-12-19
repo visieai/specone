@@ -440,6 +440,28 @@ def find_ac_refs(line: str) -> list[str]:
     return found
 
 
+def _is_cancelled(ctx: CheckContext, spec: Spec) -> bool:
+    """Tells whether a spec's state is `cancelled` (CLI-TRACE-AC06).
+
+    A spec whose state file cannot be read is not cancelled (the safe side
+    for CI).
+
+    Args:
+        ctx: The validate check context.
+        spec: The spec.
+
+    Returns:
+        True when the spec's state is `cancelled`.
+    """
+    if spec.id is None:
+        return False
+    try:
+        data = ctx.state(spec)
+    except SpeconeError:
+        return False
+    return bool(data["state"] == "cancelled")
+
+
 def _from_state_reached(ctx: CheckContext, spec: Spec) -> bool:
     """Tells whether a spec is at or after `--from-state` (CLI-TRACE-AC03).
 
@@ -716,6 +738,9 @@ def _trace_check(ctx: CheckContext) -> list[Issue]:
         )
     tested = {mention.ac_id for mention in scan.mentions}
     for spec in ctx.selected:
+        if _is_cancelled(ctx, spec):
+            # CLI-TRACE-AC06: a cancelled spec needs no tests; its ACs stay defined.
+            continue
         required = ctx.require_tests and _from_state_reached(ctx, spec)
         severity: Severity = "error" if required else "warning"
         for ac in spec.acs:

@@ -1,6 +1,6 @@
 ---
 name: specone-implement
-description: Internal specone step run by specone-spec. On a feature branch, writes failing tests for every AC first and records the red run, then code until the tests pass and records the green run, changing only the files the plan lists. Follows the host tool's plan when one exists; otherwise one fresh agent per task, with handoff. Not for direct use.
+description: Internal step of specone-spec. Writes failing tests for every AC first (red run), then code until they pass (green run). Not for direct use.
 user-invocable: false
 license: MIT
 metadata:
