@@ -97,7 +97,10 @@ run on `main`.
   the fix is part of this spec and its files are added to `code:` during
   the build.
 - A cache miss or a cache service error never fails a job; pip then
-  downloads as before. Cached files are still checked by `--require-hashes`.
+  downloads as before. Cached downloads are still checked by `--require-hashes`;
+  a wheel pip built locally from an sdist is reused from the cache unchecked
+  (low risk: caches are scoped per pull request ref and the token is
+  read-only).
 - Default: worker count is `par_tests.py`'s default (`os.cpu_count()`).
 - No fixed time target: the change note records the `os-tests` job times
   for macOS and Windows before and after.
