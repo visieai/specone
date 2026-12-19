@@ -51,8 +51,8 @@ PATTERNS_FILE = "patterns.md"
 PATTERNS_DIR = "patterns"  # one file per finished spec (PATTERNS-PER-SPEC)
 MAX_BYTES = 1_000_000
 _SOURCE_RE = re.compile(r"<!--\s*source:\s*(.*?)\s*(?:,\s*updated:[^>]*?)?-->")
-_CITED_RE = re.compile(r"`((?:\./)?[A-Za-z0-9_][A-Za-z0-9_./-]*):(\d+)`")
-_PATH_LINE_RE = re.compile(r"^(?P<path>[^\s:]+?)(?::(?P<line>\d+))?$")
+_CITED_RE = re.compile(r"`([^`:\r\n]+):(\d+)`")
+_PATH_LINE_RE = re.compile(r"^(?P<path>[^:\r\n\x00]+?)(?::(?P<line>\d+))?$")
 _EXT_RE = re.compile(r"\.[A-Za-z0-9]{1,8}$")
 _ID_RE = re.compile(r"^[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:-AC\d{2,3})?(?:\.\d+)?$")
 _BACKTICK_RE = re.compile(r"`([^`\s]+)`")
@@ -124,7 +124,11 @@ def _exists(project: Project, bases: Sequence[str], value: str) -> bool:
     root = project.root.resolve()
     for base in bases:
         full = project.root / base / rel
-        if not full.resolve().is_relative_to(root) or not full.exists():
+        try:
+            inside = full.resolve().is_relative_to(root)
+        except (OSError, RuntimeError):
+            continue
+        if not inside or not full.exists():
             continue  # never probe a file outside the root (a symlink or app path)
         if line is None or is_secret(full.name) or full.is_dir():
             return True  # a secret file is never opened (CLI-PROJECT-AC03)
@@ -547,7 +551,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         state["knowledge"] = dict(record)
 
     update_state(project, spec_id, write)
-    what = "nothing new: " + str(reason) if args.nothing_new else str(summary)
+    what = "nothing new: " + str(record["reason"]) if args.nothing_new else str(record["summary"])
     return Result(SCHEMA, {"id": spec_id, "knowledge": record}, 0, f"{spec_id}: knowledge {what}")
 
 
