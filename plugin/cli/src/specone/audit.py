@@ -19,6 +19,7 @@ import math
 import os
 import re
 import subprocess
+import threading
 import tomllib
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -35,6 +36,7 @@ from specone.metrics import METRICS_FILE
 from specone.project import Project
 from specone.secrets import find_program, is_secret, mask_secret_values
 from specone.spec import SARIF_NAME
+from specone.stack import locks
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, pep503, read_text, root_rel
 from specone.stack.locks import LockTree, go_graph_via, transitive_packages
@@ -106,6 +108,9 @@ GO_GRAPH_ENV = {
     "GOINSECURE": "",
 }
 GO_GRAPH_TIMEOUT = 30
+# The most `go mod graph` output read; more counts as unavailable (AUDIT-TRANSITIVE-AC07).
+GO_GRAPH_MAX_BYTES = 16 * 1024 * 1024
+GO_GRAPH_CHUNK = 64 * 1024
 # The longest error text a `lock_tree_unreadable` warning repeats.
 TREE_REASON_MAX = 200
 
@@ -238,27 +243,77 @@ def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
 def _go_graph(folder: Path) -> str | None:
     """Runs `go mod graph` offline in a module folder; None when it cannot run.
 
-    Spec: AUDIT-TRANSITIVE-AC06. List arguments, no shell, `GO_GRAPH_ENV`
-    and a 30-second limit, so it never downloads modules or toolchains.
+    Spec: AUDIT-TRANSITIVE-AC06, AC07. List arguments, no shell,
+    `GO_GRAPH_ENV` and a 30-second limit, so it never downloads modules or
+    toolchains. A reader thread takes the output in chunks and ends `go` past
+    `GO_GRAPH_MAX_BYTES` or `LOCK_TREE_MAX_EDGES` lines; the caller waits for
+    it only until the time limit, so a child of `go` that keeps the pipe open
+    cannot hold the audit.
     """
     program = find_program("go")
     if program is None:
         return None
     try:
-        done = subprocess.run(  # noqa: S603 - fixed argv: the PATH `go` and `mod graph`
+        proc = subprocess.Popen(  # noqa: S603 - fixed argv: the PATH `go` and `mod graph`
             [program, "mod", "graph"],
             cwd=folder,
             env={**os.environ, **GO_GRAPH_ENV},
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            text=True,
-            timeout=GO_GRAPH_TIMEOUT,
-            check=False,
         )
-    except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+    except (OSError, ValueError):
         return None
-    return done.stdout if done.returncode == 0 else None
+    found: list[bytes | None] = []
+    reader = threading.Thread(target=lambda: found.append(_read_capped(proc)), daemon=True)
+    reader.start()
+    reader.join(GO_GRAPH_TIMEOUT)
+    if reader.is_alive() or not found or found[0] is None:
+        _end(proc)
+        return None
+    try:
+        code = proc.wait(GO_GRAPH_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        _end(proc)
+        return None
+    if proc.stdout is not None:
+        proc.stdout.close()
+    data = found[0]
+    if code != 0:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def _end(proc: subprocess.Popen[bytes]) -> None:
+    """Kills a `go` process that is still running; never waits for its pipe."""
+    if proc.poll() is None:
+        try:
+            proc.kill()
+        except OSError:
+            return
+
+
+def _read_capped(proc: subprocess.Popen[bytes]) -> bytes | None:
+    """Reads stdout up to the byte and line limits; None (and ends `go`) past them."""
+    stream = proc.stdout
+    if stream is None:
+        return None
+    parts: list[bytes] = []
+    size = lines = 0
+    try:
+        while chunk := stream.read(GO_GRAPH_CHUNK):
+            size += len(chunk)
+            lines += chunk.count(b"\n")
+            if size > GO_GRAPH_MAX_BYTES or lines > locks.LOCK_TREE_MAX_EDGES:
+                _end(proc)
+                return None
+            parts.append(chunk)
+    except (OSError, ValueError):
+        return None
+    return b"".join(parts)
 
 
 def _go_app_via(root: Path, app: AppStack) -> dict[Query, list[str]] | None:
