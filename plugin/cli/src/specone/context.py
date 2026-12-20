@@ -25,6 +25,7 @@ from specone.secrets import (
     COMMIT_RE,
     git,
     git_text,
+    in_git_tree,
     is_regular_file,
     is_secret,
     read_bounded,
@@ -492,20 +493,34 @@ def _task_files(
     return rows
 
 
-def _role_keeps(role: str, path: str, app_folders: list[str]) -> bool:
+def _role_keeps(role: str, path: str, app_folders: list[str], common: str) -> bool:
     """Tells whether a role keeps a knowledge file (STEP-KNOWLEDGE-AC01).
 
     Args:
         role: A key of `ROLE_KNOWLEDGE`.
         path: The file's root-relative POSIX path.
         app_folders: The app's knowledge folder, from `knowledge_folders`.
+        common: The common knowledge folder, root-relative POSIX.
 
     Returns:
-        True for a module file, a kept name, or a kept app-only name in the app folder.
+        True for a module file, a kept name, or a kept app-only name in the app
+        folder. Plan, test and implement keep a module file only under the
+        app's own `modules/` folder (FIX-BATCH-THREE-AC09); review keeps any.
+        For plan, test and implement a `modules` part counts only inside the
+        knowledge folder that holds the file, so an app or common folder named
+        `modules` keeps its files; review counts any `modules` part, as before.
     """
     names, app_names = ROLE_KNOWLEDGE[role]
     posix = PurePosixPath(path)
-    if MODULES_DIR in posix.parts or posix.name in names:
+    holder = next((f for f in [*app_folders, common] if posix.is_relative_to(f)), None)
+    folder_parts = posix.relative_to(holder).parts[:-1] if holder else posix.parts
+    if role == "review":  # the rule before FIX-BATCH-THREE-AC09, unchanged
+        in_module = MODULES_DIR in posix.parts
+    else:
+        in_module = MODULES_DIR in folder_parts
+        if in_module:
+            return holder in app_folders and folder_parts[0] == MODULES_DIR
+    if in_module or posix.name in names:
         return True
     return posix.name in app_names and posix.parent.as_posix() in app_folders
 
@@ -578,7 +593,10 @@ def build_context(
     )
     knowledge = [row for row in knowledge if not is_patterns_file(str(row["path"]), folders)]
     if role is not None:  # STEP-KNOWLEDGE-AC01: only the role's files and matching modules
-        knowledge = [row for row in knowledge if _role_keeps(role, str(row["path"]), folders)]
+        common = PurePosixPath(_common_path(project)).as_posix()
+        knowledge = [
+            row for row in knowledge if _role_keeps(role, str(row["path"]), folders, common)
+        ]
     handoff_path = runtime_dir(project, STATE_DIR) / f"{spec_id}.handoff.md"
     handoff = file_tokens(project, handoff_path)
     files = _dedupe(
@@ -1123,6 +1141,23 @@ def _project_path(prefix: str, path: str) -> str:
     return path[len(prefix) :] if prefix and path.startswith(prefix) else path
 
 
+def _blob_ids(project: Project, chunk: list[str]) -> list[tuple[str, str]]:
+    """Asks git for the blob IDs of files without opening them (AC05).
+
+    Args:
+        project: The project.
+        chunk: Root-relative paths, at most 200.
+
+    Returns:
+        (path, blob ID) pairs; a file git cannot hash is left out.
+    """
+    out = git(project.root, "hash-object", "--", *chunk)
+    if out is None:  # one unreadable file fails the batch: hash each alone
+        each = [(path, git_text(project.root, "hash-object", "--", path)) for path in chunk]
+        return [(path, text) for path, text in each if text is not None]
+    return list(zip(chunk, os.fsdecode(out).split(), strict=False))
+
+
 def _secret_copies(
     project: Project, trees: list[str], candidates: list[str], end: str | None
 ) -> set[str]:
@@ -1153,14 +1188,7 @@ def _secret_copies(
         }
     )
     for start in range(0, len(on_disk), 200):
-        chunk = on_disk[start : start + 200]
-        out = git(project.root, "hash-object", "--", *chunk)
-        if out is None:  # one unreadable file fails the batch: hash each alone
-            each = [(path, git_text(project.root, "hash-object", "--", path)) for path in chunk]
-            ids = [(path, text) for path, text in each if text is not None]
-        else:
-            ids = list(zip(chunk, os.fsdecode(out).split(), strict=False))
-        for path, blob in ids:
+        for path, blob in _blob_ids(project, on_disk[start : start + 200]):
             blobs.setdefault(blob, path)
     for empty in EMPTY_BLOBS:  # an empty secret file matches nothing
         blobs.pop(empty, None)
@@ -1176,10 +1204,7 @@ def _secret_copies(
         return found
     on_disk = [c for c in plain if (project.root / c).is_file()]
     for start in range(0, len(on_disk), 200):
-        chunk = on_disk[start : start + 200]
-        out = git(project.root, "hash-object", "--", *chunk)
-        candidate_ids = os.fsdecode(out or b"").split()
-        for path, blob in zip(chunk, candidate_ids, strict=False):
+        for path, blob in _blob_ids(project, on_disk[start : start + 200]):
             if blob in blobs:
                 found.update((path, blobs[blob]))
     return found
@@ -1203,7 +1228,7 @@ def uncommitted_files(project: Project) -> list[str] | None:
         resolves another work tree than the project's, as with `GIT_DIR` or
         `GIT_WORK_TREE` set (review F15, F18, F20); None outside git.
     """
-    in_repo = any((folder / ".git").exists() for folder in (project.root, *project.root.parents))
+    in_repo = in_git_tree(project.root)
     prefix_raw = git(project.root, "rev-parse", "--show-prefix")
     if prefix_raw is None:
         return [DIRTY_UNKNOWN] if in_repo else None

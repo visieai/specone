@@ -79,6 +79,12 @@
       "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
       "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
       "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
+    },
+    {
+      "SKILL.md": "194d8c53a29bd8a8bf33950b7bc50afe412008674f90df89a1b8ebac6ad72024",
+      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
+      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
+      "references/knowledge-curator.md": "498c246237633ffa7ea525fdfbf05402cb6881a64b248a1b3e7d7f39cf6a829d"
     }
   ],
   "specone-fix": [
@@ -132,6 +138,10 @@
     {
       "SKILL.md": "1f8dfcef2e6653d4df659aa4cb39ca8cdb543b486bc1a0f1ccb986d707ded1e4",
       "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2"
+    },
+    {
+      "SKILL.md": "1f8dfcef2e6653d4df659aa4cb39ca8cdb543b486bc1a0f1ccb986d707ded1e4",
+      "references/test-writer.md": "05ac5db39ba8564c95b28fb0e40a6c27f42e7d9c595206af58ff9b00790e04f4"
     }
   ],
   "specone-help": [
@@ -243,6 +253,13 @@
       "references/implementer.md": "872c86c4f311bd11183d094bef793f8d4880a3a8bb78d3a1b2cd4d7da761659e",
       "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2",
       "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
+    },
+    {
+      "SKILL.md": "8a5bbccfad564c657802f3f877fdebbd4f5d01d89db4309944818c1dd757250e",
+      "full-lane.md": "340ca58190585ffab5b94fe28ff02155e8ae4dd96237fbf15207c98403c32c26",
+      "references/implementer.md": "b1078ba98480857af2883dbf3847c4b35e7168dc6465bd40dec4e5e11e1f10b0",
+      "references/test-writer.md": "05ac5db39ba8564c95b28fb0e40a6c27f42e7d9c595206af58ff9b00790e04f4",
+      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
     }
   ],
   "specone-init": [
@@ -305,6 +322,10 @@
     {
       "SKILL.md": "79a3cf35e86cae7db34c3b6d5bc8802835fe568a0600d74830125f11ef3a250f",
       "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
+    },
+    {
+      "SKILL.md": "79a3cf35e86cae7db34c3b6d5bc8802835fe568a0600d74830125f11ef3a250f",
+      "references/knowledge-curator.md": "498c246237633ffa7ea525fdfbf05402cb6881a64b248a1b3e7d7f39cf6a829d"
     }
   ],
   "specone-plan": [
@@ -346,6 +367,11 @@
     {
       "SKILL.md": "c98a1c8ae04f6229b8bad639ec9cbc048b001ee7646ada939ab2b67051cdf046",
       "references/architect.md": "7d7eaf485e3e7677c251cee5d4086ccbd455a487360a8cbfdfd90be31d5fdfa8",
+      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
+    },
+    {
+      "SKILL.md": "7e311abf5e655d4af6ccbc166b3ef3d8f04bde3a962799a6546b768057c839ba",
+      "references/architect.md": "d0cf5e7aab341f7ff56fe87f3d02c0a389db9d6d1ce115e8f19828e376a15802",
       "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
     }
   ],
@@ -423,6 +449,12 @@
       "findings.md": "d1cc891cdb59e28910adb13b53fcde085fbe04db75d0d8a38beafcb922d51b69",
       "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047",
       "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
+    },
+    {
+      "SKILL.md": "7666d5123be86be472bcdc0769d87049b02d3a76994f4d281b1f96d161fb6d2e",
+      "findings.md": "d1cc891cdb59e28910adb13b53fcde085fbe04db75d0d8a38beafcb922d51b69",
+      "references/reviewer-security.md": "6b391e249f87ae3a991435c92353b477377a246126eea60fc450eedd9b498063",
+      "references/reviewer-spec-compliance.md": "e0bd4a6fc43d9c19ac9eeca9a47c087199b1cae23e9c5af5127e0d3588a7afa3"
     }
   ],
   "specone-security": [
@@ -481,6 +513,10 @@
     {
       "SKILL.md": "a5fa8f87945e93e59267876a03cc6fb3cd8c368e89ec2d5c57d7384f19c73ab9",
       "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047"
+    },
+    {
+      "SKILL.md": "bec80a3bbea083181d81e71f26c49eb6e1beb0c5fa7b311ce30d175bb5462a9f",
+      "references/reviewer-security.md": "6b391e249f87ae3a991435c92353b477377a246126eea60fc450eedd9b498063"
     }
   ],
   "specone-spec": [
@@ -608,6 +644,14 @@
       "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
       "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
       "review-and-approval.md": "a5275f2bcf992bcc40efd8ac7086fa77ebcd4bfe6bfbd9ebcc0d09a1ef9458d7"
+    },
+    {
+      "SKILL.md": "3c39c45b301e99da24fa4fe36751e77106f0f26092134385fee5c570a2ed718e",
+      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
+      "new-spec.md": "cebcbfef9e71da3451a38a40508b199c7b3e26b2eb5245fdadfb30d19c4491b0",
+      "references/spec-reviewer.md": "bebf3ea3fda445c58f755426e5c3e4421778527b0e56f8e9862eccf5bb904866",
+      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
+      "review-and-approval.md": "a5275f2bcf992bcc40efd8ac7086fa77ebcd4bfe6bfbd9ebcc0d09a1ef9458d7"
     }
   ],
   "specone-status": [
@@ -708,6 +752,11 @@
       "SKILL.md": "7a7f00104fb4e008873a98544effe6436457cb38a16ebf88efb9d456f97e6f87",
       "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
       "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
+    },
+    {
+      "SKILL.md": "31f8b7770226451460b0dee76f3c09c6c1f9339645f8df34796f345a596c2d47",
+      "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
+      "references/reviewer-spec-compliance.md": "e0bd4a6fc43d9c19ac9eeca9a47c087199b1cae23e9c5af5127e0d3588a7afa3"
     }
   ]
 }

@@ -146,8 +146,8 @@ def installed_cli(here, args):
     """Runs an installed specone (uv, pipx or pip) in `module` mode.
 
     First the `specone` command on PATH (not this launcher, and not when another
-    launcher sent us here), then this Python's specone module. Returns only
-    when neither exists.
+    launcher sent us here, and never a `.bat` or `.cmd` file), then this
+    Python's specone module. Returns only when neither exists.
     """
     me = os.path.realpath(os.path.join(here, "specone"))
     if not os.environ.get("SPECONE_LAUNCHER"):
@@ -157,6 +157,14 @@ def installed_cli(here, args):
             if not os.path.isabs(folder):
                 continue
             found = shutil.which("specone", path=folder)
+            if found and os.path.splitext(found)[1].lower() in (".bat", ".cmd"):
+                # Never start a batch file; PATHEXT may list it before an .exe
+                # in the same folder, so look for each other suffix (FIX-BATCH-THREE-AC10).
+                suffixes = os.environ.get("PATHEXT", "").lower().split(";")
+                others = [e for e in suffixes if e and e not in (".bat", ".cmd")]
+                found = next(
+                    (f for e in others if (f := shutil.which("specone" + e, path=folder))), None
+                )
             inside = found and os.path.dirname(os.path.abspath(found)) == os.path.abspath(folder)
             if inside and os.path.realpath(found) != me:
                 os.environ["SPECONE_LAUNCHER"] = "1"

@@ -168,11 +168,12 @@ class CheckContext:
     from_state: str | None = None
     cache: ReadCache = dataclasses.field(default_factory=ReadCache, compare=False, repr=False)
 
-    def state(self, spec: Spec) -> StateData:
+    def state(self, spec: Spec, path: Path | None = None) -> StateData:
         """Reads a spec's state file once per call (FAST-STATUS-AC01).
 
         Args:
             spec: The spec.
+            path: Its state file path, when the caller already resolved it.
 
         Returns:
             The state data, as `load_state` returns it.
@@ -185,7 +186,7 @@ class CheckContext:
         cached = self.cache.states.get(spec_id)
         if cached is None:
             try:
-                cached = load_state(self.project, spec_id, spec=spec)
+                cached = load_state(self.project, spec_id, spec=spec, path=path)
             except SpeconeError as err:
                 cached = err
             self.cache.states[spec_id] = cached
@@ -570,9 +571,11 @@ def _form_checked(context: CheckContext, spec: Spec) -> bool:
     if not _valid_id(spec.id) or spec.status == "deprecated" or generated_tool(values):
         return False
     try:
-        if not state_path(context.project, str(spec.id), spec=spec).exists():
+        # Resolved once and passed on (REQ-WORDING F3).
+        path = state_path(context.project, str(spec.id), spec=spec)
+        if not path.exists():
             return False  # a legacy spec: the same test as `specone status` (LEGACY-SPECS)
-        return context.state(spec)["state"] not in ("done", "cancelled")
+        return context.state(spec, path)["state"] not in ("done", "cancelled")
     except SpeconeError:
         return False  # a symlink or a bad state file: the state is unknown
 

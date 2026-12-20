@@ -726,8 +726,10 @@ def load_last_review(spec: Spec) -> dict[str, Any] | None:
     return dict(record) if isinstance(record, dict) else None
 
 
-# A level-2 heading, as the spec parser reads it (HARDENING-AC03).
-H2_RE = re.compile(r"^##\s+(.*?)\s*#*\s*$")
+# A level-2 heading, as the spec parser reads it (HARDENING-AC03); trailing `#`
+# marks are stripped in code, so a long line is read in linear time
+# (FIX-BATCH-THREE-AC07).
+H2_RE = re.compile(r"^##\s+(.*)$")
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 
 
@@ -735,16 +737,23 @@ def ac_section_text(text: str) -> str:
     """Every line of every Acceptance criteria section, white space collapsed.
 
     Headings are found as the spec parser finds them (any case and spacing,
-    never inside a code fence); fenced lines inside a section count. With no
-    such section the whole file counts, so nothing is ever left unhashed.
+    never inside a code fence); fenced lines inside a section count. A fence
+    closes only with the marker that opened it, and an unclosed one runs to
+    the end of the file (FIX-BATCH-THREE-AC04). With no such section the
+    whole file counts, so nothing is ever left unhashed.
     """
     kept: list[str] = []
-    inside = fenced = found = False
+    inside = found = False
+    fence: str | None = None
     for line in text.splitlines():
-        if FENCE_RE.match(line):
-            fenced = not fenced
-        elif not fenced and (heading := H2_RE.match(line)):
-            inside = heading.group(1).strip().lower() == "acceptance criteria"
+        if fence_match := FENCE_RE.match(line):
+            if fence is None:
+                fence = fence_match.group(1)
+            elif fence_match.group(1) == fence:
+                fence = None
+        elif fence is None and (heading := H2_RE.match(line)):
+            title = heading.group(1).rstrip().rstrip("#").strip()
+            inside = title.lower() == "acceptance criteria"
             found = found or inside
             continue
         if inside:
@@ -1203,6 +1212,8 @@ def _result(
 
 OUTSIDE = "outside"
 """The baseline value of a path outside the project: never valid (AC06)."""
+UNREADABLE = "unreadable"
+"""The baseline value of a path that holds something but cannot be read: never valid."""
 
 
 def _file_sha256(root: Path, rel: str) -> str | None:
@@ -1216,27 +1227,39 @@ def _file_sha256(root: Path, rel: str) -> str | None:
         rel: The root-relative path.
 
     Returns:
-        The SHA-256 of the content, a size-and-time stand-in, or None when
-        the file is missing or cannot be read.
+        The SHA-256 of the content, a size-and-time stand-in, `OUTSIDE` for
+        a path that leaves the project, `UNREADABLE` when something is at the
+        path but cannot be read as a file (a folder, a read error, a path
+        that cannot be resolved), or None when nothing is at the path
+        (FIX-BATCH-THREE-AC03).
     """
     posix = PurePosixPath(rel)
     if posix.is_absolute() or ".." in posix.parts:
         return OUTSIDE
-    top = root.resolve()
-    path = (root / rel).resolve()  # a link inside the project counts by its target
+    try:
+        top = root.resolve()
+        path = (root / rel).resolve()  # a link inside the project counts by its target
+    except (OSError, RuntimeError, ValueError):  # a symlink loop, a NUL byte
+        return UNREADABLE
     if not path.is_relative_to(top):
         return OUTSIDE
     if not secrets.is_regular_file(path):
-        return None
-    info = path.stat()
-    if secrets.is_secret(posix.name) or secrets.is_secret(path.name):
-        return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
-    if info.st_size > MAX_LOCATION_BYTES:
-        return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
+        try:
+            os.lstat(path)
+        except (FileNotFoundError, NotADirectoryError):
+            return None  # nothing there (also a dangling link): the file is gone
+        except OSError:  # such as a permission error: cannot tell (FIX-BATCH-THREE-AC03)
+            return UNREADABLE
+        return UNREADABLE
     try:
+        info = path.stat()
+        if secrets.is_secret(posix.name) or secrets.is_secret(path.name):
+            return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
+        if info.st_size > MAX_LOCATION_BYTES:
+            return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
         data = secrets.read_bounded(path, MAX_LOCATION_BYTES)
     except OSError:
-        return None
+        return UNREADABLE
     return hashlib.sha256(data).hexdigest()
 
 
@@ -1276,31 +1299,37 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
         finding: A finding with no `baseline`.
 
     Returns:
-        `changed` or `unchanged` from git; `close` outside git or with no
-        commit at or before `first_seen` (closed as before); `unknown` when
-        the stored path leaves the project or git cannot tell.
+        `changed` or `unchanged` from git; `close` outside git, in a
+        repository with no commit, or with no commit at or before
+        `first_seen` (closed as before); `unknown` when the stored path
+        leaves the project or cannot be read, or git fails or cannot tell
+        (FIX-BATCH-THREE-AC01 to AC03).
     """
     from specone.context import uncommitted_files  # context imports this module
 
     first_seen = finding.get("first_seen")
     if not isinstance(first_seen, str) or not first_seen or first_seen.startswith("-"):
         return "close"
+    rel = finding.get("file")
+    has_file = isinstance(rel, str) and bool(rel)
+    if has_file and _file_sha256(project.root, str(rel)) in (OUTSIDE, UNREADABLE):
+        return "unknown"  # checked before git (FIX-BATCH-THREE-AC01, AC03)
     before = f"--before={first_seen}"
-    commit = secrets.git_text(project.root, "log", "-1", "--format=%H", before, "HEAD") or ""
+    found = secrets.git(project.root, "log", "-1", "-z", "--format=%H", before, "HEAD")
+    if found is None:  # FIX-BATCH-THREE-AC02: a failure is not "no commit"
+        return "close" if _no_git_history(project.root) else "unknown"
+    commit = next((n for n in os.fsdecode(found).split("\0") if n), "")  # a `-z` listing
     if not secrets.COMMIT_RE.fullmatch(commit):
         return "close"
-    rel = finding.get("file")
     args = ["--literal-pathspecs", "diff", "--name-only", "-z", "--relative", commit, "--"]
-    if isinstance(rel, str) and rel:
-        if _file_sha256(project.root, rel) == OUTSIDE:
-            return "unknown"
-        out = secrets.git(project.root, *args, rel)
+    if has_file:
+        out = secrets.git(project.root, *args, str(rel))
         if out is None:
             return "unknown"
-        tracked = secrets.git(
-            project.root, "--literal-pathspecs", "ls-files", "--error-unmatch", "--", rel
-        )
-        changed = bool(out) or (tracked is None and (project.root / rel).exists())
+        tracked = secrets.git(project.root, "--literal-pathspecs", "ls-files", "-z", "--", str(rel))
+        if tracked is None:
+            return "unknown"
+        changed = bool(out) or (not tracked and (project.root / str(rel)).exists())
         return "changed" if changed else "unchanged"
     own = _sarif_rel(spec)
     out = secrets.git(project.root, *args)
@@ -1312,6 +1341,20 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
     dirty = [n for n in files if n != own]
     changed = any(n != own and not not_proof_file(n, specs) for n in names) or bool(dirty)
     return "changed" if changed else "unchanged"
+
+
+def _no_git_history(root: Path) -> bool:
+    """Tells whether a failed git call means there is no history (FIX-BATCH-THREE-AC02).
+
+    True with no git program, no `.git` in the root or a parent, or a
+    repository with no commit yet; False when git cannot tell.
+    """
+    if secrets.find_program("git") is None:
+        return True
+    if not secrets.in_git_tree(root):
+        return True
+    out = secrets.git(root, "rev-list", "-n", "1", "--all")
+    return out is not None and not out.strip()
 
 
 def _valid_baseline(stored: object, key: str) -> bool:

@@ -302,6 +302,18 @@ def git_files(top: Path) -> list[Path] | None:
     return [top / name for name in sorted(names) if not name.endswith("/")]
 
 
+def in_git_tree(root: Path) -> bool:
+    """Tells whether a folder or one of its parents holds a `.git` entry.
+
+    Args:
+        root: The folder to check.
+
+    Returns:
+        True when `root` or a parent has `.git` (FIX-BATCH-THREE-AC02).
+    """
+    return any((folder / ".git").exists() for folder in (root, *root.parents))
+
+
 def git(root: Path, *args: str) -> bytes | None:
     """Runs git and returns its raw stdout (the one git runner of the CLI).
 
@@ -360,9 +372,11 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
         cwd: The folder to run in.
 
     Returns:
-        `(exit code, stdout)`, or None when the program cannot start or
-        runs longer than `GIT_TIMEOUT_SECONDS` (it is then killed and has
-        ended before this returns).
+        `(exit code, stdout)`, or None when the program cannot start (also
+        for an argument with a NUL byte), runs longer than
+        `GIT_TIMEOUT_SECONDS` (it is then killed and has ended before this
+        returns), or when a process the program started still holds a pipe
+        open after that deadline plus `READER_GRACE_SECONDS`.
     """
     in_read, in_write = os.pipe()
     out_read, out_write = os.pipe()
@@ -372,7 +386,7 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
         process = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
             argv, cwd=cwd, stdin=in_read, stdout=out_write, stderr=err_write
         )
-    except OSError:
+    except (OSError, ValueError):  # ValueError: a NUL byte in an argument (FIX-BATCH-THREE-AC06)
         for fd in (in_read, out_read, out_write, err_read, err_write):
             os.close(fd)
         return None

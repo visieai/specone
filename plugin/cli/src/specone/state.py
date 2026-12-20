@@ -467,13 +467,17 @@ def default_state(spec_id: str) -> StateData:
     }
 
 
-def load_state(project: Project, spec_id: str, *, spec: Spec | None = None) -> StateData:
+def load_state(
+    project: Project, spec_id: str, *, spec: Spec | None = None, path: Path | None = None
+) -> StateData:
     """Reads a spec's state file without taking the lock.
 
     Args:
         project: The project.
         spec_id: The spec ID.
         spec: The already loaded spec with this ID, if the caller has it.
+        path: The spec's state file path, when the caller already resolved it
+            (FIX-BATCH-THREE, REQ-WORDING F3: resolved once per spec).
 
     Returns:
         The state data; the default state when the file does not exist.
@@ -483,7 +487,8 @@ def load_state(project: Project, spec_id: str, *, spec: Spec | None = None) -> S
             `schema_version` other than 1, or an unknown state or lane. The
             file is never changed.
     """
-    path = state_path(project, spec_id, spec=spec)
+    if path is None:
+        path = state_path(project, spec_id, spec=spec)
     rel = relative(path, project.root)
     try:
         text = read_text_bounded(path)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from collections.abc import Mapping
 from datetime import date as _date
@@ -282,4 +283,6 @@ def stack_drift(text: str, app: AppStack) -> list[Change]:
             kept.append(line)
     old = parse_stack_md("\n".join(kept))
     keys = set(old) | {runtime.name for runtime in app.runtimes} | {"package-manager"}
-    return [change for change in diff_stack(old, app) if change.name in keys]
+    # A dependency named like a runtime or `package-manager` is no row (FIX-BATCH-THREE-AC08).
+    detected = dataclasses.replace(app, dependencies=())
+    return [change for change in diff_stack(old, detected) if change.name in keys]
