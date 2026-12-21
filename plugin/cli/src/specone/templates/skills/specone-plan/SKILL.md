@@ -152,7 +152,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      the file and run it again; at most 3 tries, then ask the user.
      Never pass `--force`.
    - From `planned` or `implementing` (a revision; no move re-enters
-     `planned`): run `specone context <ID> --json` again and read
+     `planned`): run `specone context <ID> --brief --json` and read
      `design.missing_acs`, the AC IDs the plan guard would name (the CLI
      computes it; never compare the lists yourself). Empty: done. Else add
      tasks for them, write the file and check again, at most 3 tries, then
@@ -163,9 +163,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      approval.
 8. **Report.** Print one line:
    `Plan for <ID>: <design.tasks_total> tasks, files: <paths>`, with
-   `<design.tasks_total>` from a fresh `specone context <ID> --json` and
-   `<paths>` from its `design.files[].path`; add `host plan: <path>` when there is
-   one.
+   `<design.tasks_total>` from `specone context <ID> --brief --json` and
+   `<paths>` from the Files to change rows of `design.md`; add
+   `host plan: <path>` when there is one.
 
 ## Blocked and handoff
 

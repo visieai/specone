@@ -59,10 +59,10 @@ LAUNCHER_MARKER = "# specone-launcher: 1"
 GITIGNORE_PATH = ".specone/.gitignore"
 SPECIFY_DIR = ".specify"
 GITIGNORE_TEXT = (
-    "# specone runtime files (written by `specone init`)\n*.lock\nstate/\n*.handoff.md\n"
+    "# specone runtime files (written by `specone init`)\n*.lock\nstate/\n*.handoff.md\nreports/\n"
 )
 # `state/` holds only local working files since 0.2.0 (D0045).
-GITIGNORE_LINES = ("*.lock", "state/", "*.handoff.md")
+GITIGNORE_LINES = ("*.lock", "state/", "*.handoff.md", "reports/")
 AGENTS_MARKERS = ("## specone", ".specone/bin/specone", "<!-- specone -->")
 COMMON_PATH = ".specone/knowledge/common"
 COMMON_FILES = (
@@ -125,8 +125,9 @@ max_tool_calls = 60
 
 [models]
 # Claude Code model aliases (sonnet, opus, haiku, fable) or inherit (your
-# main model). `default`: plan, tests, code and reviews. `light`: the simple
-# jobs (spec review, knowledge step). Other AI agents ignore these.
+# main model). `light`: the spec review and the knowledge step (done and init).
+# `default`: not read by any step yet (agents use the main model).
+# Other AI agents ignore these.
 default = "inherit"
 light = "sonnet"
 """
@@ -280,8 +281,13 @@ def parse_app_args(values: Sequence[str], root: Path) -> list[AppRef] | None:
 
 
 def toml_str(value: str) -> str:
-    """Renders a TOML basic string (a JSON string is a valid one)."""
-    return json.dumps(value)
+    r"""Renders a TOML basic string (a JSON string is a valid one).
+
+    A non-BMP character becomes `\UXXXXXXXX`: JSON's surrogate pair is not
+    valid TOML (FIX-DEPS-INIT-AC03).
+    """
+    parts = (f"\\U{ord(c):08X}" if ord(c) > 0xFFFF else json.dumps(c)[1:-1] for c in value)
+    return '"' + "".join(parts) + '"'
 
 
 def tools_line(names: Sequence[str]) -> str:
@@ -774,7 +780,7 @@ def claude_plugin_enabled(root: Path) -> bool:
     """
     try:
         data = json.loads(read_text(root / CLAUDE_SETTINGS_PATH))
-    except (ReadError, ValueError):
+    except (ReadError, ValueError, RecursionError):
         return False
     plugins = data.get("enabledPlugins") if isinstance(data, dict) else None
     return isinstance(plugins, dict) and plugins.get(PLUGIN_KEY) is True
@@ -817,7 +823,8 @@ def claude_settings_file(
     skip = PlannedFile(CLAUDE_SETTINGS_PATH, "skip", None, None)
     try:
         data = json.loads(read_text(path))
-    except (ReadError, ValueError):
+        json.dumps(data)  # one too deep to write back is invalid (FIX-DEPS-INIT-AC03)
+    except (ReadError, ValueError, RecursionError):
         data = None
     permissions = data.get("permissions", {}) if isinstance(data, dict) else None
     deny = permissions.get("deny", []) if isinstance(permissions, dict) else None

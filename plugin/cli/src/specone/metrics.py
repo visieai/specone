@@ -22,7 +22,7 @@ from typing import Any, cast
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
 from specone.findings import SEVERITIES, STATUSES, load_findings
 from specone.project import Project
-from specone.secrets import read_text_bounded
+from specone.secrets import mask_secret_values, read_text_bounded
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
@@ -153,6 +153,8 @@ def add_entry(
         The written document.
     """
     path = metrics_path(project, spec_id)
+    if isinstance(value, str):
+        value = str(mask_secret_values(value))  # as state notes are (FIX-BATCH-FOUR Constraints)
     entry: dict[str, Any] = {"kind": kind, "value": value, "step": step, "at": now_iso()}
     if kind == "tokens":
         entry["agents"] = agents
@@ -476,6 +478,14 @@ def register(subparsers: Subparsers) -> None:
     parser.set_defaults(run=run)
 
 
+def _within_limit(flag: str, digits: str) -> int:
+    """The whole number of a flag, refused above `MAX_STAT` (FIX-BATCH-FOUR-AC02)."""
+    trimmed = digits.lstrip("0") or "0"
+    if len(trimmed) > len(str(MAX_STAT)) or int(trimmed) > MAX_STAT:
+        raise UsageError(f"{flag} must be at most 10^15")
+    return int(trimmed)
+
+
 def _entry_args(args: argparse.Namespace) -> tuple[str, str | int, int | None]:
     """Checks the `metrics add` flags.
 
@@ -497,8 +507,8 @@ def _entry_args(args: argparse.Namespace) -> tuple[str, str | int, int | None]:
     if args.tokens is not None:
         if not re.fullmatch(r"\d+", args.tokens):
             raise UsageError("--tokens must be a whole number of 0 or more")
-        agents = int(args.agents) if args.agents is not None else None
-        return "tokens", int(args.tokens), agents
+        agents = _within_limit("--agents", args.agents) if args.agents is not None else None
+        return "tokens", _within_limit("--tokens", args.tokens), agents
     kind, value = (
         ("question", args.question)
         if args.question is not None

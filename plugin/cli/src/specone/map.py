@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 from collections.abc import Sequence
 from pathlib import PurePath
 from typing import Any
@@ -20,6 +21,7 @@ from typing import Any
 from specone import trace
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.frontmatter import _unquote
 from specone.project import Project
 from specone.secrets import git, git_text, is_secret, read_text_bounded
 from specone.spec import Spec, load_specs
@@ -210,6 +212,15 @@ def _safe_entry(rel: str) -> str | None:
     return "/".join(parts) + "/" if parts else None
 
 
+_ONE_VALUE = re.compile(r"(\"[^\"]*\"|'[^']*'|.*?)(\s+#.*)?")  # one value, then a comment
+
+
+def _without_comment(entry: str) -> str:
+    """A front matter value without its trailing `# comment` and outer quotes (AC03)."""
+    match = _ONE_VALUE.fullmatch(entry)
+    return _unquote(match[1] if match else entry)
+
+
 def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
     """Appends paths to one front matter list, changing no other byte.
 
@@ -219,7 +230,8 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
         paths: The entries to append.
 
     Returns:
-        The new text: an inline list `key: [a]` gets `, b`; a block list gets
+        The new text: an inline list `key: [a]` gets `, b`; one value
+        `key: a` becomes `key: [a, b]` (a comment stays after it); a block list gets
         one `- b` line per path after its last item; a missing key gets a
         `key: [b]` line before the closing `---`.
     """
@@ -239,6 +251,11 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
             inner = body[1:-1].strip()
             items = ([inner] if inner else []) + list(paths)
             lines[index] = f"{name}: [{', '.join(items)}]{newline or eol}"
+            return "".join(lines)
+        one = _ONE_VALUE.fullmatch(body)
+        if one and one[1] and one[1][0] not in "[#":  # FIX-BATCH-FOUR-AC03: `key: a`
+            items = [one[1], *paths]
+            lines[index] = f"{name}: [{', '.join(items)}]{one[2] or ''}{newline or eol}"
             return "".join(lines)
         last = index
         indent = "  "
@@ -287,7 +304,7 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     specs, _failures = load_specs(project)
     test_globs = trace._test_globs(specs)
     own = [
-        trace.compile_glob(trace.entry_glob(e))
+        trace.compile_glob(trace.entry_glob(_without_comment(e)))
         for e in spec.list_field("code") + spec.list_field("tests")
     ]
     code: list[str] = []

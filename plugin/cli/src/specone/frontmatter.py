@@ -52,6 +52,9 @@ class FrontMatter:
     end_line: int
 
 
+_LIST_COMMENT = re.compile(r"(\[[^\]]*\])\s+#.*")
+
+
 def _unquote(value: str) -> str:
     """Removes matching outer quotes from a value.
 
@@ -73,8 +76,12 @@ def _parse_value(raw: str) -> FrontValue:
         raw: The stripped, non-empty value text.
 
     Returns:
-        A list for `[a, b]`, otherwise the unquoted string.
+        A list for `[a, b]` (also with a trailing ` # comment`, FIX-BATCH-FOUR-AC03),
+        otherwise the unquoted string.
     """
+    listed = _LIST_COMMENT.fullmatch(raw)
+    if listed:
+        raw = listed[1]
     if raw.startswith("[") and raw.endswith("]"):
         inner = raw[1:-1].strip()
         if not inner:

@@ -19,7 +19,7 @@ written there.
 write tests (the plan template starts them with "Write failing tests");
 they go to a fresh `specone:test-writer` agent; code tasks go to a fresh
 `specone:implementer` agent. For each task, in order:
-- Run `specone context <ID> --task <n> --role <role> --json`. When `over_budget` is true,
+- Run `specone context <ID> --brief --task <n> --role <role> --json`. When `over_budget` is true,
   split the task in `design.md` into smaller tasks with new numbers
   (`1.2` becomes `1.2.1`, `1.2.2`), each with its own `(covers: ...)` list
   so every AC stays covered, and run `context --task` again for each.

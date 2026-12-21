@@ -5,8 +5,8 @@ from __future__ import annotations
 import dataclasses
 import re
 from collections.abc import Mapping
-from datetime import date as _date
 
+from specone.adopt import today as today  # the one `today()` (tests patch this)
 from specone.stack.model import AppStack, Change
 
 SECTIONS = {"runtime": "runtime", "package manager": "package-manager", "dependencies": "deps"}
@@ -23,11 +23,6 @@ class StackValues(dict[str, str | None]):
         """Creates an empty mapping."""
         super().__init__()
         self.sources: dict[str, str | None] = {}
-
-
-def today() -> str:
-    """Returns today's date as `YYYY-MM-DD` (tests patch this)."""
-    return _date.today().isoformat()
 
 
 def cell(value: str | None) -> str:

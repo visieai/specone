@@ -63,6 +63,8 @@ STATES = (
     "cancelled",
 )
 ACTIVE = frozenset(STATES) - {"blocked", "cancelled", "done"}
+# HUMAN-COMMANDS-AC03: the next step of a cancelled spec, which no move leaves.
+CANCELLED_CLI = 'specone new <NEW-ID> --title "<title>"'
 LANES = ("full", "quick")
 _PIPELINE = (
     "draft",
@@ -1112,13 +1114,19 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
         lines += [f"forced past: {r.message}" for r in outcome.refusals]
     else:
         lines = [f"refused: {r.message}" for r in outcome.refusals]
-        if any(r.code == "not_allowed" for r in outcome.refusals) and outcome.allowed:
+        not_allowed = any(r.code == "not_allowed" for r in outcome.refusals)
+        if not_allowed and (outcome.allowed or outcome.frm == "cancelled"):
             launcher = (
                 ".specone/bin/specone"
                 if (project.root / ".specone/bin/specone").is_file()
                 else "specone"
             )
-            lines.append(f"next: {launcher} state set {spec_id} {outcome.allowed[0]} --by <name>")
+            if outcome.allowed:
+                lines.append(
+                    f"next: {launcher} state set {spec_id} {outcome.allowed[0]} --by <name>"
+                )
+            else:  # HUMAN-COMMANDS-AC03: no move leaves cancelled
+                lines.append(f"next: {launcher}{CANCELLED_CLI.removeprefix('specone')}")
         if not any(r.code == "not_allowed" for r in outcome.refusals):
             lines.append(f"allowed by the transition table: {', '.join(outcome.allowed) or 'none'}")
         if (

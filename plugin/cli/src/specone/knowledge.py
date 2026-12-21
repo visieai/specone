@@ -112,8 +112,13 @@ def _line_count(path: Path) -> int | None:
     return len(data.decode("utf-8", errors="replace").splitlines())
 
 
-def _exists(project: Project, bases: Sequence[str], value: str) -> bool:
-    """Tells whether a cited `path` or `path:line` exists from one of the bases."""
+def _exists(
+    project: Project, bases: Sequence[str], value: str, counts: dict[Path, int | None] | None = None
+) -> bool:
+    """Tells whether a cited `path` or `path:line` exists from one of the bases.
+
+    `counts` keeps each file's line count, so a file cited many times is read once.
+    """
     match = _PATH_LINE_RE.match(value)
     if match is None:
         return False
@@ -132,7 +137,10 @@ def _exists(project: Project, bases: Sequence[str], value: str) -> bool:
             continue  # never probe a file outside the root (a symlink or app path)
         if line is None or is_secret(full.name) or full.is_dir():
             return True  # a secret file is never opened (CLI-PROJECT-AC03)
-        count = _line_count(full) if is_regular_file(full) else None
+        counts = {} if counts is None else counts
+        if full not in counts:
+            counts[full] = _line_count(full) if is_regular_file(full) else None
+        count = counts[full]
         if count is not None and 1 <= int(line) <= count:
             return True
     return False
@@ -194,6 +202,7 @@ def source_issues(project: Project) -> list[Issue]:
         One `knowledge_source_missing` error per missing citation.
     """
     issues: list[Issue] = []
+    counts: dict[Path, int | None] = {}  # line counts, one read per file
     for path in knowledge_paths(project):
         text = _read(path)
         if text is None:
@@ -204,7 +213,7 @@ def source_issues(project: Project) -> list[Issue]:
         if app:
             bases.append(app)
         for line, value in _citations(text):
-            if _exists(project, bases, value):
+            if _exists(project, bases, value, counts):
                 continue
             issues.append(
                 Issue(

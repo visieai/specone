@@ -595,7 +595,13 @@ def _not_tests_prefixes(project: Project, specs: Iterable[Spec]) -> list[tuple[s
     return prefixes
 
 
-def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = False) -> Scan:
+def scan_tests(
+    project: Project,
+    specs: Iterable[Spec],
+    *,
+    check_syntax: bool = False,
+    files: Iterable[str] | None = None,
+) -> Scan:
     """Finds the project's test files and records their AC mentions.
 
     Uses `walk_files`, so ignored folders, secret files, symlinks and special
@@ -609,21 +615,26 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
         specs: The loaded specs, whose `tests` globs are added to the defaults.
         check_syntax: Whether to parse each `.py` test file that mentions an
             AC ID (`--require-tests`, CLI-TRACE-AC05).
+        files: The project's files, root-relative POSIX, as `walk_files`
+            lists them; None to walk the project here.
 
     Returns:
         The scan result.
     """
+    listed = (
+        (relative(p, project.root) for p in walk_files(project.root)) if files is None else files
+    )
     specs = list(specs)
     globs = _test_globs(specs)
     prefixes = set(_not_tests_prefixes(project, specs))
     lengths = sorted({len(p) for p in prefixes})
-    files: list[str] = []
+    found_files: list[str] = []
     mentions: list[Mention] = []
     skipped: list[SkippedFile] = []
     syntax: list[SyntaxProblem] = []
     excluded: list[str] = []
-    for path in walk_files(project.root):
-        rel = relative(path, project.root)
+    for rel in listed:
+        path = project.root / rel
         if not is_test_file(rel, globs):
             continue
         parts = tuple(rel.split("/"))
@@ -642,7 +653,7 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
         except OSError:
             skipped.append(SkippedFile(rel, "unreadable"))
             continue
-        files.append(rel)
+        found_files.append(rel)
         found = len(mentions)
         if "AC" in text:  # Every AC ID holds an uppercase `AC` word.
             covered: tuple[int, set[str]] | None = None  # FRICTION-FIXES-AC01
@@ -661,8 +672,8 @@ def scan_tests(project: Project, specs: Iterable[Spec], *, check_syntax: bool = 
             problem = syntax_problem(rel, text)
             if problem is not None:
                 syntax.append(problem)
-    tests = files + [s.file for s in skipped]
-    return Scan(files, mentions, skipped, syntax, _not_tests_globs(specs, excluded, tests))
+    tests = found_files + [s.file for s in skipped]
+    return Scan(found_files, mentions, skipped, syntax, _not_tests_globs(specs, excluded, tests))
 
 
 def context_scan(ctx: CheckContext, check_syntax: bool) -> Scan:
@@ -682,7 +693,8 @@ def context_scan(ctx: CheckContext, check_syntax: bool) -> Scan:
     cached = ctx.cache.scans.get(check_syntax)
     if isinstance(cached, Scan):
         return cached
-    scan = scan_tests(ctx.project, ctx.specs, check_syntax=check_syntax)
+    files = ctx.cache.project_files(ctx.project.root)  # the repository is listed once
+    scan = scan_tests(ctx.project, ctx.specs, check_syntax=check_syntax, files=files)
     ctx.cache.scans[check_syntax] = scan
     return scan
 

@@ -167,7 +167,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      slug, reason and who waived it (its `suppressions` and `waiver`);
      "Waivers: none" when there are none.
    - `## Change note`: a link to the change note.
-7. **Move to done.** Run
+7. **Move to done.** First run `specone branch <ID> --dry-run --json` and
+   keep its `branch` (the spec's branch, for step 8; it switches nothing).
+   Then run
    `specone state set <ID> done --by specone --note "done" --json`. Never
    pass `--force`: a forced done would break the proof. This step's own
    files (the spec's `spec.md` with unchanged ACs, `pr.md`, `changes/*.md`,
@@ -178,8 +180,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    files written above stay and the next run rewrites them, and stop with
    status `refused`; the next `specone-spec <ID>` runs verify again.
 8. **Commit.** Only after the move to done: check `git branch --show-current`
-   is the spec's branch from `specone branch <ID> --json` (never the base
-   branch), stage the files this
+   is the `branch` from step 7's `specone branch <ID> --dry-run --json`
+   (never the base branch), stage the files this
    step wrote (spec, change note, `pr.md`, knowledge files, `stack.md`,
    `stack-deps.md`) and `<spec folder>/state.json`,
    `<spec folder>/metrics.json` and `review.sarif`, and commit them with

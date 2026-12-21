@@ -905,7 +905,7 @@ def load_mapping(path: Path) -> Mapping_:
         return {"schema_version": MAPPING_VERSION, "specs": []}
     try:
         data = json.loads(read_text_bounded(path))
-    except (OSError, UnicodeDecodeError, ValueError) as err:
+    except (OSError, ValueError) as err:  # UnicodeDecodeError is a ValueError
         raise _invalid(f"cannot read it ({err})") from err
     return _check_mapping(data)
 

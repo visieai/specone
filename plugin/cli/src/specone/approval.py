@@ -75,10 +75,12 @@ def pr_approver(project: Project, spec: Spec, pr: int) -> tuple[str, str]:
         PrRefusedError: For every refusal, before anything is written.
     """
     gh = _Gh(project)
+    # FIX-BATCH-FOUR-AC05: pull request paths start at the git root, not the project.
+    path = (secrets.git_text(project.root, "rev-parse", "--show-prefix") or "") + spec.rel_path
     head, author = _pull(gh, pr)
-    _check_spec_folder(gh, spec, pr)
+    _check_spec_folder(gh, path, pr)
     login, url = _approver(gh, pr, head, author)
-    _check_head_spec(gh, project, spec, head)
+    _check_head_spec(gh, project, spec, path, head)
     return login, url
 
 
@@ -306,20 +308,21 @@ def _can_write(gh: _Gh, login: str) -> bool:
     return isinstance(role, str) and role in WRITE_ROLES
 
 
-def _check_head_spec(gh: _Gh, project: Project, spec: Spec, head: str) -> None:
+def _check_head_spec(gh: _Gh, project: Project, spec: Spec, path: str, head: str) -> None:
     """Checks that the head commit's spec has the local AC hash (SPEC-PR-SYNC-AC01).
 
     Args:
         gh: The runner.
         project: The project.
         spec: The local spec.
+        path: Its `spec.md` path from the git root.
         head: The head commit sha.
 
     Raises:
         PrRefusedError: `gh_bad_output` for unreadable content, `head_differs`
             when the AC hash differs.
     """
-    values = gh.api(f"{REPO}/contents/{quote(spec.rel_path, safe='/')}?ref={head}")
+    values = gh.api(f"{REPO}/contents/{quote(path, safe='/')}?ref={head}")
     data = values[0] if len(values) == 1 else None
     content = data.get("content") if isinstance(data, dict) else None
     if not isinstance(content, str):
@@ -336,21 +339,21 @@ def _check_head_spec(gh: _Gh, project: Project, spec: Spec, head: str) -> None:
         )
 
 
-def _check_spec_folder(gh: _Gh, spec: Spec, pr: int) -> None:
+def _check_spec_folder(gh: _Gh, path: str, pr: int) -> None:
     """Checks that the pull request changes a file in the spec's folder (APPROVE-PR-AC05).
 
     A renamed file counts by its old name too.
 
     Args:
         gh: The runner.
-        spec: The spec.
+        path: The spec's `spec.md` path from the git root.
         pr: The pull request number.
 
     Raises:
         PrRefusedError: `gh_bad_output` for a page that is not a list of files,
             `pr_not_for_spec` when no file is in the folder.
     """
-    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
+    folder = path.rsplit("/", 1)[0] + "/"
     found = False
     for page in gh.api(f"{REPO}/pulls/{pr}/files", paginate=True):
         if not isinstance(page, list):

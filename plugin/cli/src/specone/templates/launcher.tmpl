@@ -29,6 +29,13 @@ import sys
 
 MODE = {{MODE}}
 TARGET = {{TARGET}}
+# JSON writes a non-BMP character as a surrogate pair; join it (FIX-DEPS-INIT-AC03).
+# A lone surrogate (a non-UTF-8 POSIX path) cannot be joined; keep it as given.
+if TARGET:
+    try:
+        TARGET = TARGET.encode("utf-16", "surrogatepass").decode("utf-16")
+    except UnicodeError:
+        pass
 CLI = os.path.join("cli", "bin", "specone")
 
 

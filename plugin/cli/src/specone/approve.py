@@ -37,7 +37,15 @@ from specone.state import (
     state_payload,
 )
 from specone.trace import context_scan
-from specone.validate import CheckContext, Issue, register_check, validate
+from specone.validate import (
+    _KEYWORD_RE,
+    _OPEN_BOX_RE,
+    CheckContext,
+    Issue,
+    bare_line,
+    register_check,
+    validate,
+)
 
 SCHEMA = "specone.approve/1"
 LATE_STATES = frozenset({"reviewing", "verifying", "done"})
@@ -46,10 +54,6 @@ ACCEPTANCE_CRITERIA = "acceptance criteria"
 REVIEW_REQUEST = "review-request.md"
 REVIEW_REQUEST_DONE = "review-request.done.md"
 
-_LIST_MARKER_RE = re.compile(r"^(?:[-*+]|\d+[.)])\s+")
-_EMPHASIS_RE = re.compile(r"^(?:\*\*|__)")
-_KEYWORD_RE = re.compile(r"^(?:given|when|then|and|but)(?![A-Za-z0-9])", re.IGNORECASE)
-_OPEN_BOX_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[ \]")
 _SPACE_RE = re.compile(r"\s+")
 
 
@@ -77,7 +81,7 @@ def hash_lines(ac: AC) -> list[str]:
     """
     lines = [_collapse(f"{ac.id}: {ac.title}")]
     for _, line in ac.body:
-        text = _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+        text = bare_line(line)
         if _KEYWORD_RE.match(text):
             lines.append(_collapse(line))
     return lines

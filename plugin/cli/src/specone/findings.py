@@ -33,6 +33,7 @@ from specone.command import (
     add_command,
     global_flags,
 )
+from specone.knowledge import _TEST_TASK_RE
 from specone.project import Project
 from specone.secrets import read_text_bounded
 from specone.spec import SARIF_NAME, Spec, relative
@@ -844,15 +845,12 @@ def _major_guard(move: Move) -> list[Refusal]:
         Refusal(
             "open_majors",
             f"open major findings: {', '.join(ids)}; fix them and run the review again, or "
-            f"close one with `specone findings accept {move.spec.id} {ids[0]} --by <name>` "
+            f"close one with `specone findings accept {move.spec.id} {ids[0]}` "
             f"(the owner's choice) or `specone findings waive {move.spec.id} {ids[0]} "
-            "--by <name> --reason <text>`",
+            "--reason <text>`",
             True,
         )
     ]
-
-
-_TEST_TASK_RE = re.compile(r"\b(?:failing tests?|tests? for|host tasks)\b", re.IGNORECASE)
 
 
 @register_guard
@@ -954,7 +952,7 @@ def _blocker_guard(move: Move) -> list[Refusal]:
         Refusal(
             "open_blockers",
             f"open blocker findings: {', '.join(ids)}; fix them, or run "
-            f"`specone findings waive {move.spec.id} {ids[0]} --by <name> --reason <text>`",
+            f"`specone findings waive {move.spec.id} {ids[0]} --reason <text>`",
             False,
         )
     ]
@@ -992,7 +990,7 @@ def register(subparsers: Subparsers) -> None:
     waive = actions.add_parser("waive", parents=[global_flags()], help="waive a finding")
     waive.add_argument("id", metavar="ID", help="spec ID or folder name")
     waive.add_argument("finding", help="finding ID, for example F1")
-    waive.add_argument("--by", required=True, help="who waives it")
+    waive.add_argument("--by", help="who waives it (default: git config user.name)")
     waive.add_argument("--reason", required=True, help="why it is waived (`-` reads stdin)")
     accept = actions.add_parser(
         "accept",
@@ -1003,7 +1001,7 @@ def register(subparsers: Subparsers) -> None:
     accept.add_argument(
         "findings", nargs="+", metavar="finding", help="finding IDs, for example F2"
     )
-    accept.add_argument("--by", required=True, help="who accepts them")
+    accept.add_argument("--by", help="who accepts them (default: git config user.name)")
     shown = actions.add_parser(
         "list", parents=[global_flags()], help="print the stored findings and their status"
     )
@@ -1043,7 +1041,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         The `specone.findings/1` result, or `specone.findings-scope/1` for scope.
 
     Raises:
-        UsageError: For a bad lens name or an empty `--by` / `--reason`.
+        UsageError: For a bad lens name, an empty `--reason`, or no `--by` and no
+            usable git name.
         SpeconeError: For unreadable input, a corrupt SARIF file, or a finding
             that cannot be waived or accepted.
     """
@@ -1083,15 +1082,33 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if task is not None and args.base is not None:
             raise UsageError("--task and --base cannot be used together")
         return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
-    if not args.by.strip():
-        raise UsageError("--by must not be empty")
+    by = _owner_name(args, project)
     if action == "accept":
         spec = find_spec(project, args.id, writes=True)
-        return _accept(spec, args.findings, args.by, _local_file(project, spec))
+        return _accept(spec, args.findings, by, _local_file(project, spec))
     if not args.reason.strip():
         raise UsageError("--reason must not be empty")
     spec = find_spec(project, args.id, writes=True)
-    return _waive(spec, args.finding, args.by, args.reason, _local_file(project, spec))
+    return _waive(spec, args.finding, by, args.reason, _local_file(project, spec))
+
+
+def _owner_name(args: argparse.Namespace, project: Project) -> str:
+    """Picks who waives or accepts: a non-blank `--by`, else the git name (HUMAN-COMMANDS-AC01).
+
+    Raises:
+        UsageError: When `--by` is missing or blank and there is no usable git name.
+    """
+    from specone.approve import git_identity  # approve imports state peers
+
+    by = (args.by or "").strip() or (git_identity(project)["name"] or "").strip()
+    if not by:
+        action = args.findings_action
+        rest = f"{args.finding} --reason <text>" if action == "waive" else args.findings[0]
+        raise UsageError(
+            f"--by needs a name; for example: specone findings {action} {args.id} {rest} "
+            '--by "Your Name"'
+        )
+    return by
 
 
 TASK_RE = re.compile(r"^\d+(?:\.\d+)*$")

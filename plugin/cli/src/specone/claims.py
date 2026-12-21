@@ -84,14 +84,14 @@ class Claims:
                 return {}
             with locked(path):
                 old = self.read(spec_id)
+                if finish:  # FIX-BATCH-FOUR-AC01: done or cancelled from any folder or branch
+                    if old:
+                        write_json_atomic(path, {**old, "finished": True})
+                    return {}
                 if self.elsewhere(old) and not old.get("finished") and not takeover:
                     return old
                 history = old.get("history", [])
                 stamp = now_iso()
-                if finish:
-                    if old:
-                        write_json_atomic(path, {**old, "finished": True})
-                    return {}
                 if takeover and old and not old.get("finished"):
                     history = [
                         *history,
@@ -109,6 +109,26 @@ class Claims:
                 return {**data, "stalled": False}
         except (OSError, SpeconeError, ValueError, RecursionError):
             return {}
+
+    def move(self, spec_id: str) -> None:
+        """After `specone branch` switched this folder, the claim names its new branch.
+
+        Only an open claim of this folder moves; with no claim none is made
+        (FIX-BATCH-FOUR-AC01).
+        """
+        try:
+            path = self._path(spec_id)
+            if not path or not path.exists():
+                return
+            with locked(path):
+                old = self.read(spec_id)
+                if not old or old.get("finished") or old["folder"] != str(self.root):
+                    return
+                self.branch = git_text(self.root, "symbolic-ref", "--short", "HEAD") or "detached"
+                old.pop("stalled", None)
+                write_json_atomic(path, {**old, "branch": self.branch})
+        except (OSError, SpeconeError, ValueError, RecursionError):
+            return
 
     def describe(self, spec_id: str, data: dict[str, Any], claim: dict[str, Any]) -> str:
         """Attach the optional structured fields and return a terminal-safe message."""

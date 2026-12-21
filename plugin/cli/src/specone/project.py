@@ -9,9 +9,12 @@ from __future__ import annotations
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
 from specone.command import SpeconeError, UsageError
+
+if TYPE_CHECKING:
+    from specone.spec import Spec
 
 CONFIG_PATH = Path(".specone") / "config.toml"
 DEFAULT_CONFIG: dict[str, Any] = {"specs_dir": "specs/features"}
@@ -140,3 +143,43 @@ def skill_ref(project: Project, name: str) -> str:
     if (project.root / ".agents" / "skills" / skill).is_dir():
         return f"the skill {skill}"
     return f"/specone:{name}"
+
+
+# Shared by workflow and validate (FIX-DEPS-INIT-AC06); not a command module.
+def app_for(project: Project, spec: Spec) -> dict[str, Any] | None:
+    """Finds the `[[apps]]` entry of a spec.
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The first app named by the spec's `app` field; with no `app` field and
+        exactly one app configured, that app; else None.
+    """
+    apps = (
+        [a for a in project.config.get("apps", []) if isinstance(a, dict)]
+        if isinstance(project.config.get("apps"), list)
+        else []
+    )
+    names = spec.list_field("app")
+    for name in names:
+        for app in apps:
+            if app.get("name") == name:
+                return cast(dict[str, Any], app)
+    if not names and len(apps) == 1:
+        return cast(dict[str, Any], apps[0])
+    return None
+
+
+def spec_test(spec: Spec) -> str | None:
+    """Returns the spec's own `test` command from its front matter (AC04).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The command, or None when `test` is missing, empty or not text.
+    """
+    value = spec.frontmatter.values.get("test") if spec.frontmatter else None
+    return value.strip() if isinstance(value, str) and value.strip() else None

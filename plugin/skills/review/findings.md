@@ -19,8 +19,11 @@ would change an approved AC, or it needs a product decision. Ask "<id>:
 fix it, change the spec, or waive it? Suggested: <one, with a reason>".
 A waiver needs a reason the user typed in this session, and the owner
 runs it: ask them to run, at the prompt,
-`! specone findings waive <ID> <id> --by "<git user.name>" --reason "<their reason>"`
-(write the CLI path in full). If this skill is named `specone-review`,
+`! specone findings waive <ID> <id> --reason "<their reason>"`
+(the name comes from `git config user.name`): show the `cli_command` from
+`specone next <ID> --json` when it is this waive command, with their reason
+for `<text>`; otherwise build it with the launcher `.specone/bin/specone`.
+If this skill is named `specone-review`,
 show the command without `! `, to run in a terminal. Never run `specone
 findings waive` yourself (the plugin's hook refuses it). Never write, shorten or improve the reason yourself.
 When the owner says it ran, run `specone findings list <ID> --json`;

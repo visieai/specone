@@ -253,12 +253,13 @@ def detect_node(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResu
             resolved_from: str | None = None
             if lock is not None:
                 if yarn is not None:
-                    resolved = yarn_version(yarn, name, constraint)
+                    found = yarn_version(yarn, name, constraint)
                 else:
-                    resolved = locked.get(name)
-                if resolved is not None:
-                    resolved_from = lock[1]
-            if resolved is None and EXACT_NPM_RE.match(constraint):
+                    found = locked.get(name)
+                if found is not None:
+                    # "" marks a locked entry that is not a registry one (FIX-DEPS-INIT-AC02).
+                    resolved, resolved_from = found or None, lock[1]
+            if resolved_from is None and EXACT_NPM_RE.match(constraint):
                 resolved, resolved_from = constraint, "package.json"
             dependencies.append(
                 Dependency(

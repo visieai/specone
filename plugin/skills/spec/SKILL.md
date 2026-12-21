@@ -169,9 +169,9 @@ only that. By `status`:
 
 ### After each step
 
-1. Run `specone context <ID> --json` again and take the new state from it,
-   never from memory. Take the next step from `step` in
-   `specone next <ID> --json`.
+1. Run `specone context <ID> --brief --json` and take the new state from
+   it, never from memory. Take the next step from its `step`, the same as
+   from `step` in `specone next <ID> --json`.
 2. Print exactly one line: `<step> done: state <new state>, next: <next step>`
    (`next: none` when the build ends).
 3. When the host showed the tokens the step used (add up the step's
@@ -261,7 +261,8 @@ Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.
 
 For an existing spec run `specone next <ID> --json` instead. Use global next
-for an unknown ID or no `command` (`done`, `cancelled`). When its `action` is `developer review`,
+for an unknown ID or no `command` (`done`). For a `cancelled` spec,
+`specone next <ID>` gives `/specone:spec <idea>`: start a new spec. When its `action` is `developer review`,
 the command is the one the developer runs to approve: show it that way and
 never offer to run it yourself.
 

@@ -291,13 +291,9 @@ def git_files(top: Path) -> list[Path] | None:
         (folder entries such as nested worktrees are dropped), or None when
         git is missing, fails, or `top` is not in a git repository.
     """
-    git = find_program("git")
-    if git is None:
+    stdout = git(top, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if stdout is None:
         return None
-    result = run_quietly([git, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], top)
-    if result is None or result[0] != 0:
-        return None
-    stdout = result[1]
     names = {os.fsdecode(raw) for raw in stdout.split(b"\0") if raw}
     return [top / name for name in sorted(names) if not name.endswith("/")]
 

@@ -117,7 +117,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      report "no code change found for the ACs" as a mismatch (below).
    - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync
      mode. Give it only the
-     spec path, the ACs (`acs` in `specone context <ID> --json`) and the
+     spec path, the ACs (`spec.acs` in `specone context <ID> --json`) and the
      `diff_file`. It returns `mismatches`, each on its own line:
      - behavior in the diff that no AC describes, as
        `<file>:<line>: <what it does>`;

@@ -149,6 +149,31 @@ def requirements_files(names: Iterable[str]) -> list[tuple[str, str]]:
     return found
 
 
+def logical_lines(text: str) -> list[tuple[int, str]]:
+    """Joins lines that end in a backslash (FIX-DEPS-INIT-AC01).
+
+    Args:
+        text: The file text.
+
+    Returns:
+        `(first line number, joined line)` pairs, in file order.
+    """
+    joined: list[tuple[int, str]] = []
+    start = 0
+    parts: list[str] = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not parts:
+            start = number
+        if line.endswith("\\"):
+            parts.append(line[:-1])
+            continue
+        joined.append((start, " ".join([*parts, line])))
+        parts = []
+    if parts:
+        joined.append((start, " ".join(parts)))
+    return joined
+
+
 def read_requirements(text: str, source: str, group: str) -> list[Declared]:
     """Reads the dependencies of one requirements file.
 
@@ -161,8 +186,8 @@ def read_requirements(text: str, source: str, group: str) -> list[Declared]:
         The declared dependencies, in file order.
     """
     found: list[Declared] = []
-    for number, raw in enumerate(text.splitlines(), start=1):
-        line = COMMENT_RE.sub("", raw).split(";", 1)[0].strip()
+    for number, raw in logical_lines(text):
+        line = COMMENT_RE.sub("", raw).split(" --", 1)[0].split(";", 1)[0].strip()
         if not line or line.startswith("-") or "://" in line:
             continue
         parsed = parse_requirement(line)
@@ -372,7 +397,8 @@ def resolve(declared: Declared, locked: dict[str, str], lock: str | None) -> Dep
     resolved: str | None = None
     resolved_from: str | None = None
     if lock is not None and declared.name in locked:
-        resolved, resolved_from = locked[declared.name], lock
+        # "" marks a locked entry that is not a registry one (FIX-DEPS-INIT-AC02).
+        resolved, resolved_from = locked[declared.name] or None, lock
     else:
         pin = PIN_RE.match(declared.constraint)
         if pin:

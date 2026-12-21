@@ -27,7 +27,7 @@ from specone.command import (
     import_command_modules,
     modules_calling,
 )
-from specone.project import Project, skill_ref
+from specone.project import Project, app_for, skill_ref, spec_test
 from specone.secrets import walk_files
 from specone.spec import (
     AC,
@@ -75,6 +75,11 @@ _REQUIREMENT_FORM_RE = re.compile(
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 _MAX_QUOTE = 200
 APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")  # an app name used as is
+
+
+def bare_line(line: str) -> str:
+    """A spec line without its white space, one list marker and leading bold markers."""
+    return _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
 
 
 @dataclass(frozen=True)
@@ -439,7 +444,7 @@ def _gwt_keywords(ac: AC) -> set[str]:
     found: set[str] = set()
     previous: str | None = None
     for _, line in ac.body:
-        text = _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+        text = bare_line(line)
         match = _KEYWORD_RE.match(text)
         if not match:
             continue
@@ -503,7 +508,7 @@ def _check_placeholders(spec: Spec) -> list[Issue]:
         if "<short title>" in ac.title:
             found.append((ac.line, f"{ac.id or 'AC'} still has the title `<short title>`"))
         for number, line in ac.body:
-            text = _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+            text = bare_line(line)
             if _PLACEHOLDER_GWT_RE.match(text.replace("**", "")):
                 found.append((number, f"{ac.id or 'AC'} has a template line: {line.strip()}"))
     section = spec.sections.get("requirements")
@@ -641,6 +646,59 @@ def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
         )
         for number, line, text in _requirements(spec)
         if not _REQUIREMENT_FORM_RE.match(_EMPHASIS_RE.sub("", text, count=1))
+    ]
+
+
+def _in_progress(context: CheckContext, spec: Spec) -> bool:
+    """Tells whether a spec is neither done nor cancelled (FIX-DEPS-INIT-AC06).
+
+    A spec with no `state.json` counts as in progress; one whose state
+    cannot be read does not.
+    """
+    try:
+        path = state_path(context.project, str(spec.id), spec=spec)
+        return not path.exists() or context.state(spec, path)["state"] not in (
+            "done",
+            "cancelled",
+        )
+    except SpeconeError:
+        return False  # a symlink or a bad state file: the state is unknown
+
+
+def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
+    """Warns that only the first app's tests run for a spec naming two apps (FIX-DEPS-INIT-AC06).
+
+    Args:
+        context: The check context.
+        spec: The spec.
+
+    Returns:
+        One `multi_app_tests` warning for a spec in progress whose `app` lists
+        two or more apps and that sets no spec-level `test`.
+    """
+    names = spec.list_field("app")
+    if len(names) < 2 or spec_test(spec) or not _in_progress(context, spec):
+        return []
+    app = app_for(context.project, spec)
+    first = str(app.get("name")) if app else names[0]
+    others = ", ".join(name for name in names if name != first)
+    tested = app is not None and bool(str(app.get("test") or "").strip())
+    message = (
+        f"tests run for app {first} only; not for {others}; set a spec-level test"
+        if tested
+        else f"no app's tests run: app {first} has no test; not for {others} either; "
+        "set a spec-level test"
+    )
+    return [
+        Issue(
+            "warning",
+            "multi_app_tests",
+            spec.id,
+            spec.rel_path,
+            None,
+            escape(message),
+            "Add `test:` to the spec front matter to run tests that cover every app.",
+        )
     ]
 
 
@@ -818,6 +876,7 @@ def validate(
         issues.extend(_check_placeholders(spec))
         issues.extend(_check_open_questions(spec))
         issues.extend(_check_requirement_form(context, spec))
+        issues.extend(_check_multi_app(context, spec))
     issues.extend(_check_duplicates(specs, selected))
     known_ids = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
     issues.extend(
@@ -905,6 +964,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     """
     if args.from_state is not None and not args.require_tests:
         raise UsageError("--from-state needs --require-tests")
+    from specone.stack.detect import apps_from_config  # lazy: stack imports this module
+
+    apps_from_config(project.config)  # a bad [[apps]] entry exits 1 (FIX-DEPS-INIT-AC05)
     issues, checked = validate(
         project,
         list(args.ids),

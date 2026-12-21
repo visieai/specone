@@ -49,9 +49,11 @@ recorded as `--spec-finding`).
    send it to a developer?" Suggested: yourself (on the same line).
    - Self: name the lane, show the AC list (ID and title), get an explicit
      yes (Suggested: yes), then ask the owner to approve by running, at the
-     prompt, `! specone approve <ID>` (the approver name comes from `git
+     prompt, `! specone approve <ID>`: show the `cli_command` from `specone
+     next <ID> --json`; when it gives no approve command, build it with the
+     launcher `.specone/bin/specone` (the approver name comes from `git
      config user.name`; add `--by "<name>"` only to approve under another
-     name; write the CLI path in full). If this skill is
+     name). If this skill is
      named `specone-spec`, show the command without `! `, to run in a
      terminal. The approval is the owner's act: never run `specone approve`
      yourself (the plugin's hook refuses it). When the owner says it ran,

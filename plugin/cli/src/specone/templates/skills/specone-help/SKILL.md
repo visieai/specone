@@ -1,6 +1,6 @@
 ---
 name: specone-help
-description: Say what to do next and list Specone's main workflows. Use when the user asks what Specone can do, which command to run next, or asks to see all CLI commands. In Codex, use "all" for the complete CLI inventory or ask for a specific CLI operation.
+description: Say what to do next and list Specone's main workflows. Use when the user asks what Specone can do, which command to run next, or asks to see all CLI commands.
 argument-hint: "[all]"
 license: MIT
 metadata:

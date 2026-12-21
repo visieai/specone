@@ -438,7 +438,11 @@ def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
         if not isinstance(name, str) or not name or not isinstance(path, str):
             raise SpeconeError(f"config: [[apps]] entry {index} needs a string name and path")
         posix = _app_path(path)
-        if posix.is_absolute() or ".." in posix.parts or "/" in name or name in (".", ".."):
+        # A `\`, `:` or drive letter leave the project on Windows (FIX-DEPS-INIT-AC05).
+        bad_path = posix.is_absolute() or ".." in posix.parts or "\\" in path
+        bad_path = bad_path or bool(re.match(r"\s*[A-Za-z]:", path))
+        bad_name = any(c in name for c in "/\\:") or name in (".", "..")
+        if bad_path or bad_name:
             raise SpeconeError(f"config: [[apps]] entry {index} has an invalid name or path")
         configured = tuple(
             (key, entry[key].strip())

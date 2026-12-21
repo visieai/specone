@@ -141,15 +141,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Each reviewer returns
      `{"status": "ok", "findings": [...], "summary": "<= 300 words"}`. Keep
      only that.
-3. **Second pass and record** (D0034 item 2). For each lens:
+3. **Second pass and record** (D0034 item 2). Only blocker and major findings
+   go to the second pass. For each lens:
    - With findings: start a fresh reviewer of the same lens in verify mode.
-     In the quick lane, only its blocker and major findings go to the second
-     pass; its minor and nit findings are recorded as found.
+     In both lanes, also inline, only its blocker and major findings go to
+     the second pass. A lens with no blocker or major finding starts no
+     second reviewer; its minor and nit findings are recorded as found, with
+     `"verified": false`.
      Give it the diff file and, per finding, only `file`, `line` and
      `summary`, plus `same_as` when set. It returns the findings it
      reproduced, complete, with `"verified": false`. Inline: do the second pass yourself after
      re-reading only the code each finding points at. Tell the user how
-     many findings were dropped.
+     many blocker and major findings were dropped.
    - Write the reproduced list to a temp file in the session scratch folder
      and run `specone findings add <ID> --lens <lens> --input <file> --json`.
      A lens with no findings is still recorded with `[]` (it marks the

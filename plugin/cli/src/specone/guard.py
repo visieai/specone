@@ -17,7 +17,9 @@ would block the user's session.
 
 from __future__ import annotations
 
+import bisect
 import fnmatch
+import functools
 import json
 import os
 import posixpath
@@ -25,10 +27,16 @@ import re
 import shlex
 import sys
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from typing import IO, Any
 
-from specone.command import Result, Subparsers, add_command
+from specone.command import (
+    Result,
+    Subparsers,
+    add_command,
+    command_module_names,
+    registered_commands,
+)
 from specone.secrets import DENYLIST, is_secret
 
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
@@ -149,7 +157,7 @@ PROOF_FILES = ("state.json", "review.sarif")
 OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
-SPECONE_WORD = re.compile(r"\bspecone\b")
+SPECONE_WORD = re.compile(r"\bspecone\b", re.IGNORECASE)
 RAW_KEYWORD = re.compile(r"\b(approve|waive|accept)\b|--force(?![\w-])")
 RAW_QUOTES = re.compile(r"[\\\"']")
 # APPROVE-PR-AC06: an agent never approves a pull request on GitHub, since
@@ -178,6 +186,207 @@ API_WRITE = re.compile(
     r"(?<!\S)-(?:[fF]|-field|-raw-field|-input)|\bPOST\b|\bmutation\b", re.IGNORECASE
 )
 EVENT_OTHER = re.compile(r"\bevent\s*[:=]\s*(?:comment|request_changes)\b", re.IGNORECASE)
+
+
+TOO_COMPLEX = "a command too complex to check"
+# FIX-BATCH-FIVE-AC01: bash's ANSI-C quoting `$'...'` and its escapes.
+ANSI_C_ESCAPE = re.compile(
+    r"\\(x[0-9A-Fa-f]{1,2}|u[0-9A-Fa-f]{1,4}|U[0-9A-Fa-f]{1,8}|[0-7]{1,3}|c.|.)", re.DOTALL
+)
+ANSI_C_LETTERS = {
+    "a": "\a", "b": "\b", "e": "\x1b", "E": "\x1b", "f": "\f", "n": "\n",
+    "r": "\r", "t": "\t", "v": "\v", "\\": "\\", "'": "'", '"': '"', "?": "?",
+}  # fmt: skip
+LINE_BREAK = re.compile(r"[\n\r\v\f\x85\u2028\u2029]")
+QUOTED_BRACE = re.compile(r"['\"\\\\][{},]|[{},]['\"]")  # a quote or backslash at a brace mark
+RAW_ANSI_C = re.compile(r"\$'[^']*\\")  # an escape inside an unclosed `$'...'`
+MAX_BRACE_WORDS = 256  # words one simple command's brace lists may make
+MAX_BRACE_MARKS = 2048  # braces and commas in one simple command before it is too complex
+MAX_BRACE_STEPS = 1024  # brace lists one simple command may expand, one at a time
+MAX_DIGITS = 18  # a longer sequence end or step makes more words than the limit
+BRACE_MARK = re.compile(r"[{},]")
+SEQUENCE = re.compile(
+    r"(?P<a>-?\d+)\.\.(?P<b>-?\d+)(?:\.\.(?P<s>-?\d+))?"
+    r"|(?P<x>[A-Za-z])\.\.(?P<y>[A-Za-z])(?:\.\.(?P<t>-?\d+))?"
+)
+CLI_SUFFIXES = (".cmd", ".exe", ".bat", ".py")
+
+
+def _ansi_c_char(match: re.Match[str]) -> str:
+    """One `$'...'` escape as bash reads it."""
+    code = match.group(1)
+    head = code[0]
+    if head in "xuU" and len(code) > 1:
+        value = int(code[1:], 16)
+        return chr(value) if value <= 0x10FFFF else match.group(0)
+    if head in "01234567":
+        return chr(int(code, 8) & 0xFF)
+    if head == "c" and len(code) == 2:
+        return chr(ord(code[1]) & 0x1F)
+    return ANSI_C_LETTERS.get(code, match.group(0))  # bash keeps an unknown escape
+
+
+def _ansi_c(command: str) -> str:
+    """Rewrites each unquoted `$'...'` as the single-quoted text bash makes of it.
+
+    FIX-BATCH-FIVE-AC01: one left-to-right scan that keeps bash's quoting:
+    `$'` inside single or double quotes, or after a backslash, is literal.
+    The text ends at its first NUL, as in bash; a line break it makes becomes
+    a space, so it never starts a new line for the heredoc and part split.
+    An unclosed `$'` is kept as it is (the raw fallback then decides).
+    """
+    if "$'" not in command:
+        return command
+    out: list[str] = []
+    index = copied = 0
+    size = len(command)
+    while index < size:
+        char = command[index]
+        if char == "\\":
+            index += 2
+        elif char == "'":
+            closing = command.find("'", index + 1)
+            index = size if closing < 0 else closing + 1
+        elif char == '"':
+            index += 1
+            while index < size and command[index] != '"':
+                index += 2 if command[index] == "\\" else 1
+            index += 1
+        elif char == "$" and command.startswith("$'", index):
+            end = index + 2
+            while end < size and command[end] != "'":
+                end += 2 if command[end] == "\\" else 1
+            if end >= size:
+                break
+            text = ANSI_C_ESCAPE.sub(_ansi_c_char, command[index + 2 : end]).split("\0", 1)[0]
+            text = LINE_BREAK.sub(" ", text).replace("'", "'\\''")
+            out.append(command[copied:index] + "'" + text + "'")
+            index = copied = end + 1
+        else:
+            index += 1
+    out.append(command[copied:])
+    return "".join(out)
+
+
+def _brace(word: str) -> tuple[int, int, list[str]] | None:
+    """The leftmost brace list bash expands in a word: (open, close, items), or None.
+
+    Comma lists need a top-level comma; `{}`, one-item `{a}` and `${...}` stay
+    literal; a sequence is `x..y[..step]` of integers or single letters.
+    """
+    stack: list[tuple[int, list[int]]] = []
+    best: tuple[int, int, list[str]] | None = None
+    for mark in BRACE_MARK.finditer(word):
+        at, char = mark.start(), mark.group(0)
+        if char == "{":
+            stack.append((at, []))
+        elif char == "," and stack:
+            stack[-1][1].append(at)
+        elif char == "}" and stack:
+            opened, commas = stack.pop()
+            if opened > 0 and word[opened - 1] == "$":
+                continue
+            if best is not None and best[0] < opened:
+                continue
+            inner = word[opened + 1 : at]
+            items: list[str] | None = None
+            if commas:
+                cuts = [opened, *commas, at]
+                items = [word[cuts[i] + 1 : cuts[i + 1]] for i in range(len(cuts) - 1)]
+            else:
+                items = _sequence(inner)
+            if items is not None:
+                best = (opened, at, items)
+    return best
+
+
+def _sequence(inner: str) -> list[str] | None:
+    """The items of a `{x..y[..step]}` sequence, or None (at most MAX_BRACE_WORDS + 1)."""
+    found = SEQUENCE.fullmatch(inner)
+    if found is None:
+        return None
+    if max(len(found[k] or "") for k in ("a", "b", "s", "t")) > MAX_DIGITS:
+        return [""] * (MAX_BRACE_WORDS + 1)  # bash would make more words than the limit
+    if found["a"] is not None:
+        first, last, step = int(found["a"]), int(found["b"]), int(found["s"] or 1)
+        render: Callable[[int], str] = str
+    else:
+        first, last, step = ord(found["x"]), ord(found["y"]), int(found["t"] or 1)
+        render = chr
+    step = abs(step) or 1
+    direction = 1 if last >= first else -1
+    count = abs(last - first) // step + 1
+    count = min(count, MAX_BRACE_WORDS + 1)  # more than the limit is too complex anyway
+    return [render(first + direction * step * i) for i in range(count)]
+
+
+def _expand(word: str, budget: list[int]) -> list[str] | None:
+    """The words bash's brace expansion makes of one word, or None past the budget.
+
+    `budget` is [words left, steps left], shared by one simple command.
+    """
+    results: list[str] = []
+    pending = [word]
+    while pending:
+        current = pending.pop()
+        found = _brace(current)
+        if found is None:
+            results.append(current)
+        else:
+            budget[1] -= 1
+            opened, closed, items = found
+            head, tail = current[:opened], current[closed + 1 :]
+            pending.extend(head + item + tail for item in reversed(items))
+        if len(results) + len(pending) > budget[0] or budget[1] < 0:
+            return None
+    return results
+
+
+def _expand_words(words: list[str], budget: list[int]) -> list[str] | None:
+    """A simple command's words after brace expansion, or None when too complex.
+
+    FIX-BATCH-FIVE-AC01: the brace lists of one simple command may make at
+    most MAX_BRACE_WORDS words. `budget` ([words, steps, marks] left) is
+    shared by the whole command, so MAX_BRACE_STEPS and MAX_BRACE_MARKS keep
+    the work linear (SECRET-GUARD-AC03); past them it is too complex.
+    """
+    braced = [word for word in words if "{" in word and "}" in word]
+    if not braced:
+        return words
+    budget[2] -= sum(len(BRACE_MARK.findall(word)) for word in braced)
+    if budget[2] < 0:
+        return None
+    out: list[str] = []
+    words_left = MAX_BRACE_WORDS
+    for word in words:
+        if "{" not in word or "}" not in word:
+            out.append(word)
+            continue
+        step_budget = [words_left, budget[1]]
+        made = _expand(word, step_budget)
+        budget[1] = step_budget[1]
+        if made is None:
+            return None
+        if made != [word]:
+            words_left -= len(made)
+            if words_left < 0:
+                return None
+        out.extend(made)
+    return out
+
+
+def _cli_name(word: str) -> bool:
+    """Tells whether a word names the specone CLI (FIX-BATCH-FIVE-AC02).
+
+    The last path part, without case and with one `.cmd`, `.exe`, `.bat` or
+    `.py` cut, is `specone`.
+    """
+    name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    for suffix in CLI_SUFFIXES:
+        if name.endswith(suffix):
+            name = name[: -len(suffix)]
+            break
+    return name == "specone"
 
 
 def _raw_human_only(part: str) -> str | None:
@@ -402,45 +611,152 @@ def _cli_starts(words: list[str]) -> list[int]:
     """The indexes where the specone CLI's own words start (HUMAN-ONLY-AC01).
 
     The CLI is a word named `specone` (a path to it, or the module name in
-    `python -m specone`) or python's joined `-mspecone`. One pass, so the hook
-    stays linear in the command's length.
+    `python -m specone`) or python's joined `-<flags>mspecone`
+    (GUARD-GAPS-AC02). One pass, so the hook stays linear in the command's
+    length.
     """
     starts: list[int] = []
     for index, word in enumerate(words):
-        name = word.replace("\\", "/").rsplit("/", 1)[-1]
-        if name == "specone" or word == "-mspecone":
+        joined = PYTHON_MODULE_FLAG.fullmatch(word) if word.startswith("-") else None
+        if _cli_name(word) or (joined is not None and joined[1] == "specone"):
             starts.append(index + 1)
     return starts
 
 
+# FIX-BATCH-FOUR-AC07: words that run the next word as the command.
+WRAPPERS = frozenset(
+    {"env", "command", "exec", "sudo", "nohup", "time", "timeout", "nice", "xargs", "uvx"}
+)
+RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
+ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.DOTALL)
+PYTHON = re.compile(r"python(?:3(?:\.\d+)?)?")
+PYTHON_VALUE_FLAGS = ("-X", "-W")
+PYTHON_MODULE_FLAG = re.compile(r"-[bBdEhiIOPqRsSuvVx]*m(.*)", re.DOTALL)
+
+
+def _python_module_start(words: list[str], index: int) -> int | None:
+    """The index after `-m specone` in a python command starting at `index`, or None."""
+    while index < len(words):
+        word = words[index]
+        module = PYTHON_MODULE_FLAG.fullmatch(word)
+        if module:  # `-m`, or `-m` joined with other flags (`-Im`, `-Imspecone`)
+            if module[1]:
+                return index + 1 if module[1] == "specone" else None
+            follows = words[index + 1] if index + 1 < len(words) else ""
+            return index + 2 if follows == "specone" else None
+        if not word.startswith("-"):
+            return None
+        index += 2 if word in PYTHON_VALUE_FLAGS else 1
+    return None
+
+
+def _command_start(words: list[str]) -> int | None:
+    """The index after the specone command word of a simple command, or None.
+
+    The command word comes after variable assignments and the wrappers;
+    a wrapper's option words and one value after each are skipped, and so is
+    the duration of `timeout`, failing closed. One pass (FIX-BATCH-FOUR-AC07).
+    """
+    index = 0
+    wrapped = after_option = duration = False
+    while index < len(words):
+        word = words[index]
+        name = word.replace("\\", "/").rsplit("/", 1)[-1]
+        if _cli_name(word):
+            return index + 1
+        if PYTHON.fullmatch(name):
+            return _python_module_start(words, index + 1)
+        if wrapped and word.startswith("-") and len(word) > 1:
+            after_option = True
+        elif ASSIGNMENT.fullmatch(word):
+            after_option = False
+        elif name in WRAPPERS:
+            wrapped, after_option, duration = True, False, name == "timeout"
+        elif name in RUN_WRAPPERS and index + 1 < len(words) and words[index + 1] == "run":
+            wrapped, after_option, duration = True, False, False
+            index += 1
+        elif wrapped and (after_option or duration):
+            duration = duration and after_option  # an option value comes before the duration
+            after_option = False
+        else:
+            return None
+        index += 1
+    return None
+
+
+@functools.cache
+def _command_names() -> frozenset[str]:
+    """The CLI's top-level command names, found in the source with no import (GUARD-GAPS-AC01)."""
+    return frozenset(
+        name for module in command_module_names() for name in registered_commands(module)
+    )
+
+
+def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, str]]:
+    """The first two words after a CLI start that are not global flags, with their indexes.
+
+    Any number of global flags is skipped (GUARD-GAPS review F1), but the scan
+    stops at `end`, the next CLI start, so the whole pass stays linear.
+    """
+    names: list[tuple[int, str]] = []
+    skip = False
+    for index in range(start, end):  # the command words come first
+        word = words[index]
+        if skip:
+            skip = False
+        elif word.startswith("-"):
+            skip = word in VALUE_FLAGS
+        else:
+            names.append((index, word))
+            if len(names) == 2:
+                break
+    return names
+
+
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
+    # Bash reads `$"approve"` as the plain word; shlex keeps the `$` (GUARD-GAPS
+    # review F2), so it is dropped before matching. `_ansi_c` already rewrote
+    # each closed `$'...'`.
+    words = [word[1:] if word.startswith("$") and len(word) > 1 else word for word in words]
     helps = [index for index, word in enumerate(words) if word in HELP_WORDS]
     last_help = helps[-1] if helps else -1
     forces = [i for i, w in enumerate(words) if w == "--force" or w.startswith("--force=")]
-    last_force = forces[-1] if forces else -1
-    for start in _cli_starts(words):
+    command = _command_start(words) if forces else None
+    if command is not None and forces[-1] >= command and last_help < command:
+        return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
+    starts = _cli_starts(words)
+    for position, start in enumerate(starts):
+        end = starts[position + 1] - 1 if position + 1 < len(starts) else len(words)
+        names = _command_words(words, start, end)
+        if forces and names and names[0][1] in _command_names():
+            # GUARD-GAPS-AC01: `specone <command> ... --force` after any prefix, unless
+            # a help word sits between the specone word and the force.
+            at = bisect.bisect_right(forces, names[0][0])
+            if at < len(forces):
+                help_at = bisect.bisect_left(helps, start)
+                if help_at == len(helps) or helps[help_at] > forces[at]:
+                    return "--force"
         if last_help >= start:
             continue
-        if last_force >= start:
-            return "--force"
-        rest = words[start : start + 8]  # the command words come first
-        names: list[str] = []
-        skip = False
-        for word in rest:
-            if skip:
-                skip = False
-            elif word.startswith("-"):
-                skip = word in VALUE_FLAGS
-            else:
-                names.append(word)
-        found = HUMAN_ONLY.get(tuple(names[:1])) or HUMAN_ONLY.get(tuple(names[:2]))
+        key = tuple(word for _index, word in names[:2])
+        found = HUMAN_ONLY.get(key[:1]) or HUMAN_ONLY.get(key)
         if found:
             return found
     return None
 
 
 def human_only(command: str) -> str | None:
+    """Fail-closed wrapper: an error while reading a specone command refuses it."""
+    try:
+        return _human_only(command)
+    except (ValueError, RecursionError, OverflowError, MemoryError):
+        if "specone" in command.lower() or _raw_gh_review(command):
+            return TOO_COMPLEX  # FIX-BATCH-FIVE-AC01: never let an error allow it
+        return None
+
+
+def _human_only(command: str) -> str | None:
     """Returns the human-only command a Bash command runs, or None (AC01, AC02).
 
     Each part (split at `;`, `&&`, `||`, `|`, `&` and newlines) and each
@@ -451,18 +767,34 @@ def human_only(command: str) -> str | None:
     if _gh_api_approves(command):
         return GH_API
     if len(command) > MAX_COMMAND:
-        if "specone" in command or _raw_gh_review(command):
+        if "specone" in command.lower() or _raw_gh_review(command):
             return "a command too long to check"
         return None
-    for part in _parts(command):
+    budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
+    for part in _parts(_ansi_c(command)):
         segments = _segments(part)
+        specone_part = SPECONE_WORD.search(part) is not None
+        if specone_part and RAW_ANSI_C.search(part):
+            # FIX-BATCH-FIVE-AC01: a `$'...'` with an escape left unread (its
+            # quote was taken for another one, or it cannot be split).
+            return TOO_COMPLEX
+        if specone_part and QUOTED_BRACE.search(part) and RAW_KEYWORD.search(part):
+            # FIX-BATCH-FIVE-AC01: a quoted or escaped `{`, `,` or `}` changes how
+            # bash pairs a list; read such a part on its raw text.
+            raw = _raw_human_only(part)
+            if raw:
+                return raw
         if segments is None:
             raw = _raw_human_only(part) or (GH_REVIEW if _raw_gh_review(part) else None)
             if raw:
                 return raw
             continue
         gh_in_part = RAW_GH.search(part) is not None
-        for words, _writes in segments:
+        for split, _writes in segments:
+            expanded = _expand_words(split, budget)
+            if expanded is None and specone_part:
+                return TOO_COMPLEX
+            words = split if expanded is None else expanded
             approves = gh_in_part and _gh_review_approves(words, gh_in_part)
             found = _human_only_words(words) or (GH_REVIEW if approves else None)
             if found:

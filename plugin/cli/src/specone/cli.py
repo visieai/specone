@@ -203,15 +203,6 @@ def _build(
     return parser, subparsers
 
 
-def build_parser() -> argparse.ArgumentParser:
-    """Builds the top-level argument parser.
-
-    Returns:
-        The parser with the global flags and every registered command.
-    """
-    return _build()[0]
-
-
 def command_names() -> list[str]:
     """Lists the registered subcommand names.
 

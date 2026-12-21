@@ -3,7 +3,8 @@
 Adds `specone new` (AC01), `specone lane` (AC02) and `specone testrun` (AC04), and
 registers three state guards: the plan guard and the done guard (AC03) and the
 red-before-green guard (AC05). Also holds small helpers later modules reuse:
-`load_design`, `app_for`, `config_int`, `git` and `changed_acs`.
+`load_design`, `config_int`, `git` and `changed_acs` (`app_for` and `spec_test`
+live in project.py).
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from specone import secrets
 from specone.approve import ac_hash
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
-from specone.project import Project
+from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
 from specone.spec import (
     SPEC_ID_MAX_LEN,
@@ -418,45 +419,6 @@ def config_int(project: Project, section: str, key: str, default: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise SpeconeError(f"[{section}] {key} in .specone/config.toml must be a whole number")
     return value
-
-
-def app_for(project: Project, spec: Spec) -> dict[str, Any] | None:
-    """Finds the `[[apps]]` entry of a spec.
-
-    Args:
-        project: The project.
-        spec: The spec.
-
-    Returns:
-        The first app named by the spec's `app` field; with no `app` field and
-        exactly one app configured, that app; else None.
-    """
-    apps = (
-        [a for a in project.config.get("apps", []) if isinstance(a, dict)]
-        if isinstance(project.config.get("apps"), list)
-        else []
-    )
-    names = spec.list_field("app")
-    for name in names:
-        for app in apps:
-            if app.get("name") == name:
-                return cast(dict[str, Any], app)
-    if not names and len(apps) == 1:
-        return cast(dict[str, Any], apps[0])
-    return None
-
-
-def spec_test(spec: Spec) -> str | None:
-    """Returns the spec's own `test` command from its front matter (AC04).
-
-    Args:
-        spec: The spec.
-
-    Returns:
-        The command, or None when `test` is missing, empty or not text.
-    """
-    value = spec.frontmatter.values.get("test") if spec.frontmatter else None
-    return value.strip() if isinstance(value, str) and value.strip() else None
 
 
 def app_check(project: Project, spec: Spec) -> str | None:
@@ -1871,6 +1833,19 @@ COLLECTION_SIGNATURES = (
     # GO-STACK-AC02: a Go package that did not build or set up.
     "[build failed]",
     "[setup failed]",
+    # FIX-BATCH-FOUR-AC04: unittest, jest and vitest runs that found no tests.
+    "NO TESTS RAN",
+    "No tests found",
+    "No test files found",
+)
+# FIX-BATCH-FOUR-AC04: the summary line of a runner that ran its tests: pytest,
+# unittest, jest or vitest, and a go package line; CRLF line ends allowed.
+RUNNER_SUMMARY_RE = re.compile(
+    r"^=+ [^\n]* in \d+(?:\.\d+)?s\b[^\n]*=\r?$"
+    r"|^Ran \d+ tests? in "
+    r"|^[ \t]*(?:Tests:|Test Files\b)"
+    r"|^(?:ok|FAIL)\t\S",
+    re.MULTILINE,
 )
 # GO-STACK-AC02: a failing Go run that found no tests is a collection error
 # unless some test ran and failed (`--- FAIL:`), as in a multi-package run.
@@ -1932,10 +1907,17 @@ def not_started(exit_code: int | None, output: str) -> bool:
         output: The kept output.
 
     Returns:
-        True for exit 126, 127 or 9009, or output naming a missing command or
-        folder.
+        True for exit 126, 127 or 9009, or a non-zero exit whose output names
+        a missing command or folder and has no runner summary line
+        (FIX-BATCH-FOUR-AC04).
     """
-    return exit_code in NOT_RUN_EXIT_CODES or bool(NOT_STARTED_RE.search(output))
+    if exit_code in NOT_RUN_EXIT_CODES:
+        return True
+    return (
+        exit_code != 0
+        and bool(NOT_STARTED_RE.search(output))
+        and not RUNNER_SUMMARY_RE.search(output)
+    )
 
 
 def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[str]:

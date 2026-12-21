@@ -13,6 +13,7 @@ import os
 from pathlib import PurePosixPath
 from typing import Any
 
+from specone.claims import Claims
 from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
 from specone.secrets import COMMIT_RE, git, git_text
@@ -125,6 +126,26 @@ def _is_fix(history: list[Any]) -> bool:
     return any(isinstance(e, dict) and str(e.get("note") or "").startswith("fix:") for e in since)
 
 
+def _mid_build(history: list[Any]) -> bool:
+    """Whether no move to `done` follows the last move to `planned` or `implementing`."""
+    building = False
+    for entry in history:
+        if isinstance(entry, dict) and entry.get("to") in ("planned", "implementing"):
+            building = True
+        elif isinstance(entry, dict) and entry.get("to") == "done":
+            building = False
+    return building
+
+
+def _merged(project: Project, name: str) -> bool:
+    """Whether the branch is merged into `main` or `master`."""
+    return any(
+        git(project.root, "merge-base", "--is-ancestor", name, f"refs/heads/{base}") is not None
+        for base in ("main", "master")
+        if git(project.root, "rev-parse", "--verify", "--quiet", f"refs/heads/{base}") is not None
+    )
+
+
 def _dirty_paths(project: Project) -> list[str]:
     """The paths `git status` lists: changed, staged and untracked."""
     out = git(project.root, "status", "--porcelain", "-z", "--untracked-files=all")
@@ -182,9 +203,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         action = "stay"
     elif name not in existing:
         action = "create"
-    elif git(root, "merge-base", "--is-ancestor", name, "HEAD") is not None:
-        action = "reset"  # already merged here (a fix after done): start from this code
-    else:
+    elif _merged(project, name) or (
+        not _mid_build(history)
+        and git(root, "merge-base", "--is-ancestor", name, "HEAD") is not None
+    ):
+        action = "reset"  # already merged (a fix after done): start from this code
+    else:  # FIX-BATCH-FOUR-AC06: mid-build, the branch is never recreated
         action = "switch"
     folder = PurePosixPath(spec.rel_path).parent.as_posix() + "/"
     dirty = _dirty_paths(project)
@@ -205,6 +229,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 state["branch_base"] = head
 
             update_state(project, spec_id, record)
+        Claims(project).move(spec_id)  # FIX-BATCH-FOUR-AC01
     stored = load_state(project, spec_id).get("branch_base")
     data = {
         "id": spec_id,
