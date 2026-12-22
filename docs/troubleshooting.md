@@ -36,8 +36,16 @@ files.
 ## "skill folder(s) exist and differ from specone's"
 
 `specone init --tools <tool>` never overwrites a skill folder that differs
-from the bundled one, because it may hold your changes. If you did not
-change it, remove that folder and run `specone init --tools <tool>` again.
+from the bundled one on its own, because it may hold your changes. The
+warning names the exact command that replaces it, for example
+`.specone/bin/specone init --tools codex --replace-skills`: each conflicting
+`specone-*` folder is moved whole to `.specone/backup/skills/<time>/` and the
+current skill is copied in, so nothing is lost. Delete the backup when you
+no longer need it. Add `--dry-run` first to see what would change. Or remove
+the folder by hand (after saving your changes) and run init again.
+
+A link, a plain file or a tool folder outside the project is never replaced;
+the warning says why and what to do by hand.
 
 ## The test command fails before any test runs
 

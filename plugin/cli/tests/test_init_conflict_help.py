@@ -60,7 +60,9 @@ class ConflictHelpTestCase(SkillUpgradeTestCase):
 
     def conflict(self, payload: Mapping[str, Any]) -> dict[str, Any]:
         """Returns the one `skills_conflict` warning."""
-        found = [w for w in payload["warnings"] if w["code"] == "skills_conflict"]
+        found: list[dict[str, Any]] = [
+            w for w in payload["warnings"] if w["code"] == "skills_conflict"
+        ]
         self.assertEqual(len(found), 1, payload["warnings"])
         return found[0]
 
@@ -417,7 +419,7 @@ class ConflictHelpAC04Test(ConflictHelpTestCase):
 
     def under_backup(self, *args: Any) -> bool:
         """Tells whether a call's path is under `.specone/backup`."""
-        path = os.fspath(args[-1] if len(args) > 1 else args[0])
+        path: str = os.fspath(args[-1] if len(args) > 1 else args[0])
         return path.startswith(str(self.root / ".specone" / "backup"))
 
     def assert_failed_before_move(self, code: int, text: str, failed: list[str]) -> None:

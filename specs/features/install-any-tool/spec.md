@@ -100,3 +100,4 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-05: Changed by the owner ("fix the Copilot names"): new AC06, the portable skills write `specone-<name>` themselves; Copilot CLI showed `/specone:spec` in a live check.
 - 2026-12-21: INSTALL-ANY-TOOL-AC04's test reads the `dist` push in `scripts/slim_tag.sh` (SLIM-TAG-AC01, owner approval of SLIM-TAG): the workflow pushes `dist` and the `dist-vX.Y.Z` tag in one atomic push after `make dist` and before the GitHub Release. AC text unchanged.
+- 2026-12-22: INSTALL-ANY-TOOL-AC03 amended by INIT-CONFLICT-HELP (owner approval): "no file is modified" holds only without `--replace-skills`; the `skills_conflict` text now names the exact `--replace-skills` command and each conflict's reason. AC text unchanged.

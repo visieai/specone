@@ -219,6 +219,8 @@ def _migrate_old_names(root: Path, write: bool) -> tuple[list[str], list[dict[st
 def register(subparsers: Subparsers) -> None:
     """Adds `specone init [--app NAME=PATH]... [--knowledge MODE] [--tools LIST] [--dry-run]`.
 
+    Also `--replace-skills` (INIT-CONFLICT-HELP) and the workflow flags.
+
     Args:
         subparsers: The CLI's subparsers object.
     """
@@ -269,6 +271,12 @@ def register(subparsers: Subparsers) -> None:
         "--no-pr-check",
         action="store_true",
         help="save the answer no: write [ci] pr_check = false in the config",
+    )
+    parser.add_argument(
+        "--replace-skills",
+        action="store_true",
+        help="replace each conflicting specone-* skill folder with the current skill; "
+        "the old copy is kept in .specone/backup/skills/",
     )
     parser.add_argument("--dry-run", action="store_true", help="list what would be written")
     parser.set_defaults(run=run)
@@ -1564,10 +1572,14 @@ def _report(
     rule_off: bool = False,
     prompts: Sequence[dict[str, str]] = (),
     completions: Sequence[dict[str, str]] = (),
+    replace_command: str | None = None,
+    replace_skills: bool = False,
 ) -> str:
     """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
 
-    `rule_off` adds the line saying `[init] rule = false` (INIT-NUDGE-AC03).
+    `rule_off` adds the line saying `[init] rule = false` (INIT-NUDGE-AC03);
+    `replace_command` is the exact `--replace-skills` command a conflict note
+    names (INIT-CONFLICT-HELP-AC01).
     """
     words = {"create": "created", "skip": "skipped", "update": "updated"}
     lines = []
@@ -1575,7 +1587,7 @@ def _report(
         words = {"create": "would create", "skip": "skipped", "update": "would update"}
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files]
-    lines += tools.report_lines(plan.tools, dry_run)
+    lines += tools.report_lines(plan.tools, dry_run, replace_command, replace_skills)
     for prompt in prompts:
         lines.append(f"{prompt['tool']}: {prompt['guidance']} {prompt['docs_url']}")
     if completions:
@@ -1694,6 +1706,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     given = tools.parse_tools(args.tools) if args.tools is not None else ()
     recorded = recorded_tools(project.config) if project.has_config else []
     tools_given = args.tools is not None
+    # INIT-CONFLICT-HELP-AC01: the exact command that replaces this run's conflicts.
+    tools_arg = f" --tools {','.join(given)}" if tools_given else ""
+    replace_command = f"{LAUNCHER_PATH} init{tools_arg} --replace-skills"
     wants_claude = "claude" in (given if tools_given else recorded)
     plugin_skills = wants_claude and claude_plugin_enabled(root)
     if plugin_skills:
@@ -1706,6 +1721,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     # FIX-BATCH-AC02: with --tools, only the given tools count.
     record = tools.order_tools([*recorded, *given]) if given else None
     names = tuple(given) if tools_given else tuple(recorded_names)
+    # INIT-CONFLICT-HELP-AC02: --replace-skills with no tools to check writes nothing.
+    no_tools = bool(args.replace_skills) and not names
+    dry_run = bool(args.dry_run) or no_tools
     refs = parse_app_args(args.app, root)
     appended: tuple[str, ...] = ()
     if project.has_config:
@@ -1741,7 +1759,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if project.has_config:
         unread = _unread_settings(project.config)
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unread))
-    items = tools.plan_tools(root, names, skills_source(root, plan.launcher)) if names else ()
+    items = (
+        tools.plan_tools(root, names, skills_source(root, plan.launcher), bool(args.replace_skills))
+        if names
+        else ()
+    )
     duplicated = tools.duplicate_warning(items)
     if duplicated is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, duplicated))
@@ -1759,7 +1781,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     claude_code = settings is not None or plan.launcher.mode == "plugin"
     skills = rule_uses_skills(root, record if record is not None else recorded)
     claude_md, claude_md_warning = claude_md_file(root, rule_on and claude_code, skills)
-    if not args.dry_run:
+    if not dry_run:
         apply_plan(root, plan)
         # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
         if claude_md is not None and claude_md.action != "skip":
@@ -1773,11 +1795,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         plan = dataclasses.replace(
             plan, files=(*plan.files, claude_md), warnings=(*plan.warnings, *md_warnings)
         )
-    migrated, unreadable = _migrate_old_names(root, write=not args.dry_run)
+    migrated, unreadable = _migrate_old_names(root, write=not dry_run)
     plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unreadable))
     if names:
         ignored = tools.ignored_warning(root, items, (".specone", AGENTS_PATH))
-        conflict = tools.conflict_warning(items)
+        conflict = tools.conflict_warning(items, replace_command)
         links = tools.symlinks_warning(root, items)
         extra = tuple(w for w in (ignored, conflict, links) if w is not None)
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, *extra))
@@ -1795,7 +1817,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     data = {
         "prompt_guidance": prompts,
         "completion_guidance": completions,
-        "dry_run": bool(args.dry_run),
+        "dry_run": dry_run,
         "apps": [
             {
                 "name": app.name,
@@ -1825,17 +1847,21 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         # FLOW-TRIM-AC02: the printed `git add` command; null on a dry run or outside git.
         "commit": (
             None
-            if args.dry_run or git(root, "rev-parse", "--is-inside-work-tree") is None
+            if dry_run or git(root, "rev-parse", "--is-inside-work-tree") is None
             else _commit_command(plan, root)
         ),
     }
     report = _report(
         plan,
-        bool(args.dry_run),
+        dry_run,
         detection.apps,
         root,
         rule_off=claude_code and not rule_on,
         prompts=prompts,
         completions=completions,
+        replace_command=replace_command,
+        replace_skills=bool(args.replace_skills),
     )
+    if no_tools:
+        report = "no tools to check; pass --tools <list>"
     return Result(SCHEMA, data, 0, report)

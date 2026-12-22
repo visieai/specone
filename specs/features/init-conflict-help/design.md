@@ -51,8 +51,8 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for INIT-CONFLICT-HELP-AC01 to AC04 (covers: INIT-CONFLICT-HELP-AC01, INIT-CONFLICT-HELP-AC02, INIT-CONFLICT-HELP-AC03, INIT-CONFLICT-HELP-AC04)
-- [ ] 1.2 Conflict reasons, exact command in warning and report (covers: INIT-CONFLICT-HELP-AC01, INIT-CONFLICT-HELP-AC03; reuse: conflict_warning (plugin/cli/src/specone/tools.py:1024), report_lines (plugin/cli/src/specone/tools.py:979))
-- [ ] 1.3 `--replace-skills` planning, backup path, `_replace` with staging and backup (covers: INIT-CONFLICT-HELP-AC02, INIT-CONFLICT-HELP-AC03; reuse: _update (plugin/cli/src/specone/tools.py:763))
-- [ ] 1.4 Failure handling, undo, double-failure restore line and follow-up (covers: INIT-CONFLICT-HELP-AC04; reuse: _update (plugin/cli/src/specone/tools.py:763), _restore_how (plugin/cli/src/specone/tools.py:657))
-- [ ] 1.5 Schema, cli-json, troubleshooting, History lines (covers: INIT-CONFLICT-HELP-AC02; new pattern: docs only)
+- [x] 1.1 Write failing tests for INIT-CONFLICT-HELP-AC01 to AC04 (covers: INIT-CONFLICT-HELP-AC01, INIT-CONFLICT-HELP-AC02, INIT-CONFLICT-HELP-AC03, INIT-CONFLICT-HELP-AC04)
+- [x] 1.2 Conflict reasons, exact command in warning and report (covers: INIT-CONFLICT-HELP-AC01, INIT-CONFLICT-HELP-AC03; reuse: conflict_warning (plugin/cli/src/specone/tools.py:1024), report_lines (plugin/cli/src/specone/tools.py:979))
+- [x] 1.3 `--replace-skills` planning, backup path, `_replace` with staging and backup (covers: INIT-CONFLICT-HELP-AC02, INIT-CONFLICT-HELP-AC03; reuse: _update (plugin/cli/src/specone/tools.py:763))
+- [x] 1.4 Failure handling, undo, double-failure restore line and follow-up (covers: INIT-CONFLICT-HELP-AC04; reuse: _update (plugin/cli/src/specone/tools.py:763), _restore_how (plugin/cli/src/specone/tools.py:657))
+- [x] 1.5 Schema, cli-json, troubleshooting, History lines (covers: INIT-CONFLICT-HELP-AC02; new pattern: docs only)
