@@ -20,6 +20,8 @@ from tests.test_flow_trim import section, skill_copies
 from tests.test_full_diff import SECRET_LINE, FullDiffCase
 from tests.test_workflow import SPEC
 
+SYNCED_CALL = "`specone findings scope <ID> --full --synced <diff_sha256> --json`"
+
 
 def own_part(diff_text: str, files: set[str]) -> str:
     """The sections of a unified diff that belong to the given files, in order."""
@@ -262,7 +264,7 @@ class ReviewSyncAC03Test(FullDiffCase):
             with self.subTest(copy=name):
                 for needle in (
                     '"spec sync deferred to verify: <error>"',
-                    "`specone findings scope <ID> --full --synced <diff_sha256> --json`",
+                    SYNCED_CALL,
                     "empty `mismatches` list",
                     "**Blocked and handoff**",
                     "records nothing",
@@ -282,13 +284,15 @@ class ReviewSyncAC03Test(FullDiffCase):
                     "change the code",
                     "change the spec",
                     "`spec_review`",
-                    "`/specone:spec <ID>`",
                     "`blocked`",
                     "review fixes <ids>; spec sync: <refs>",
                     "stay open findings",
                     "same file and line",
                 ):
                     self.assertIn(needle, text)
+                # The portable copy names the command as the skill `specone-spec`.
+                spec_cmd = "`/specone:spec <ID>`" if name == "plugin" else "`specone-spec <ID>`"
+                self.assertIn(spec_cmd, text)
 
 
 class VerifyReuseAC04Test(FullDiffCase):
@@ -302,7 +306,7 @@ class VerifyReuseAC04Test(FullDiffCase):
                 self.assertTrue(sync, "verify spec sync step missing")
                 self.assertIn("`sync_reuse`", sync)
                 self.assertIn('"spec sync reused (no change since the clean sync)"', sync)
-                self.assertIn("`specone findings scope <ID> --full --synced <diff_sha256> --json`", sync)
+                self.assertIn(SYNCED_CALL, sync)
                 # The old skip rule is gone: no `reuse`, `base_from` or open-findings test.
                 self.assertNotIn("`reuse` true", sync)
                 self.assertNotIn("base_from", sync)

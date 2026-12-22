@@ -86,3 +86,4 @@ Verify is the last check before a spec is done. It proves the change works: the 
 - 2026-12-07: Changed by FULL-DIFF (owner-approved, project review B1): AC02's spec sync diff comes from `specone findings scope <ID> --full` (no secret files), not a raw `git diff`.
 - 2026-12-13: CLI-HARDENING-AC08 masks local paths in the stored `command` and `output_tail` (`<project>`, `~`); AC text unchanged.
 - 2026-12-22: Amended by FLOW-TRIM-AC04 (AC01: the test command runs with `--skip-proven`) and FLOW-TRIM-AC05 (AC02: the spec sync is skipped when the end review covers the diff). AC text unchanged.
+- 2026-12-22: Amended by EARLY-SYNC-AC04: AC02's spec sync is skipped when `sync_reuse` is true (a clean sync of the same own-file diff and ACs is recorded). AC text unchanged.

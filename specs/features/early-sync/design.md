@@ -51,9 +51,9 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for EARLY-SYNC-AC01 to AC04 (covers: EARLY-SYNC-AC01, EARLY-SYNC-AC02, EARLY-SYNC-AC03, EARLY-SYNC-AC04)
-- [ ] 1.2 `diff_sha256` and `sync_reuse` in `findings scope` plus schema (covers: EARLY-SYNC-AC01; reuse: `_entry_matcher`, `_diff_text`, `spec_ac_sha256` (plugin/cli/src/specone/findings.py))
-- [ ] 1.3 `--synced` records `last_sync` plus state schema (covers: EARLY-SYNC-AC02; reuse: `update_state` (plugin/cli/src/specone/state.py:708))
-- [ ] 1.4 Review skill runs the sync after green (covers: EARLY-SYNC-AC03; reuse: **Blocked and handoff** (plugin/skills/review/findings.md:42), **Mismatches** (plugin/skills/verify/failures.md:26))
-- [ ] 1.5 Verify skill reuses a clean sync (covers: EARLY-SYNC-AC04; reuse: verify step 3 spec sync (plugin/skills/verify/SKILL.md:111))
-- [ ] 1.6 `docs/cli-json.md` and History lines of the amended specs (covers: EARLY-SYNC-AC01, EARLY-SYNC-AC02, EARLY-SYNC-AC03, EARLY-SYNC-AC04; reuse: `findings-scope/1` row (docs/cli-json.md:52))
+- [x] 1.1 Write failing tests for EARLY-SYNC-AC01 to AC04 (covers: EARLY-SYNC-AC01, EARLY-SYNC-AC02, EARLY-SYNC-AC03, EARLY-SYNC-AC04)
+- [x] 1.2 `diff_sha256` and `sync_reuse` in `findings scope` plus schema (covers: EARLY-SYNC-AC01; reuse: `_entry_matcher`, `_diff_text`, `spec_ac_sha256` (plugin/cli/src/specone/findings.py))
+- [x] 1.3 `--synced` records `last_sync` plus state schema (covers: EARLY-SYNC-AC02; reuse: `update_state` (plugin/cli/src/specone/state.py:708))
+- [x] 1.4 Review skill runs the sync after green (covers: EARLY-SYNC-AC03; reuse: **Blocked and handoff** (plugin/skills/review/findings.md:42), **Mismatches** (plugin/skills/verify/failures.md:26))
+- [x] 1.5 Verify skill reuses a clean sync (covers: EARLY-SYNC-AC04; reuse: verify step 3 spec sync (plugin/skills/verify/SKILL.md:111))
+- [x] 1.6 `docs/cli-json.md` and History lines of the amended specs (covers: EARLY-SYNC-AC01, EARLY-SYNC-AC02, EARLY-SYNC-AC03, EARLY-SYNC-AC04; reuse: `findings-scope/1` row (docs/cli-json.md:52))

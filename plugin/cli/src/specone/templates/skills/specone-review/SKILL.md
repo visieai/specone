@@ -100,6 +100,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      bullet) so zero findings are recorded, and go to step 5.
    - Otherwise the reviewers read `diff_file` (the CLI wrote it without the
      secret files).
+   - Then, also with `reuse` true, follow **Spec sync** in
+     [findings.md](findings.md).
 2. **Review.** Two lenses: spec-compliance and security.
    - In a tool with subagents, full lane: start
      `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one

@@ -102,3 +102,4 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 
 - 2026-12-22: Created (v0.32 plan item B2).
 - 2026-12-22: Spec review applied: done files exempt in own folder; outside git, --base, list changes, bad entries, per-lens commits, dirty tree and case named; import gap kept by owner.
+- 2026-12-22: Amended by EARLY-SYNC-AC04: the Constraints line on the verify sync skip no longer holds; verify skips only on `sync_reuse`. AC text unchanged.

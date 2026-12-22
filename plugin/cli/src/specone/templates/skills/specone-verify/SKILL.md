@@ -113,17 +113,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      failure. Any failed check: go to "When a check fails".
 3. **Spec sync.** Only when every check passed (a failing build makes every
    AC look unbuilt).
-   - Skip it, saying so in one line, when
-     `specone findings scope <ID> --json` gives `reuse` true, the end
-     review's base was the merge base (`last_review.base_from` starts
-     `merge_base:`; missing counts as no) and `open_findings` has
-     no open spec-compliance finding.
-   - Run `specone findings scope <ID> --full --json`. It writes the whole
-     final diff of the branch since it left the main branch (not only the
-     part since the last review), without secret files, and names it in
-     `diff_file`.
-     Never build this diff yourself with git. When `diff_file` is null,
-     report "no code change found for the ACs" as a mismatch (below).
+   - Run `specone findings scope <ID> --full --json`: it writes the whole
+     final diff of the branch since main, without secret files, to
+     `diff_file`. Never build it yourself with git. With `sync_reuse` true, start no sync agent, say
+     "spec sync reused (no change since the clean sync)" in one line and go
+     to step 4. When `diff_file` is null, report "no code change found for
+     the ACs" as a mismatch (below).
    - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync
      mode. Give it only the
      spec path, the ACs (`spec.acs` from step 1's `specone context <ID> --json`) and the
@@ -133,7 +128,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      - an AC whose Then clause the code does not do, as
        `<AC ID>: <what is missing>`.
      Without subagents, do the comparison yourself as its sync mode says.
-   - A mismatch is the owner's choice: read **Mismatches** in
+   - A clean sync (an empty `mismatches` list): run
+     `specone findings scope <ID> --full --synced <diff_sha256> --json`.
+     A mismatch is the owner's choice: read **Mismatches** in
      [failures.md](failures.md) and follow it.
 4. **Pass.** Every check passed or was skipped (lint and typecheck only,
    never with `app.check`) and there is no mismatch: the spec stays in `verifying`, ready for the

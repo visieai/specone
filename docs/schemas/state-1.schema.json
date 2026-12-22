@@ -309,6 +309,38 @@
       ],
       "additionalProperties": false
     },
+    "last_sync": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The last clean spec sync, written by `specone findings scope --full --synced` (EARLY-SYNC-AC02)",
+      "properties": {
+        "diff_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ac_sha256": {
+          "type": "string"
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "diff_sha256",
+        "ac_sha256",
+        "commit",
+        "at"
+      ],
+      "additionalProperties": false
+    },
     "verify_rounds": {
       "type": "integer",
       "minimum": 0,
