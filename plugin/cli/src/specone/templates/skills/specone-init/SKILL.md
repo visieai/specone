@@ -182,11 +182,12 @@ these changes, and ask at most one question in all:
 
 - Step 2: skip the GitHub Actions questions; never ask about CI.
 
-- Step 3: show the stack lines and ask one question that holds everything
-  to confirm, for example "Stack: proj, kind backend-api, Python 3.12,
-  tests `python3 -m pytest`. Right? Recommended: yes". With nothing to
-  confirm (a test command is set), ask nothing: the stack lines shown count
-  as confirmed, so run
+- Step 3: a missing test command is stated and written as in step 3
+  ("I'll use `<default>`; say no to change it."), never confirmed; with no
+  safe default, ask for it as in step 3. Show the stack lines and ask one
+  question that holds everything to confirm, for example "Stack: proj, kind
+  backend-api, Python 3.12. Right? Recommended: yes". With nothing to
+  confirm, ask nothing: the stack lines shown count as confirmed, so run
   `specone stack detect --app <app> --write --confirmed --json` for each
   app. On a yes, run the commands of step 3. On a no, write no stack for
   that app and go on.

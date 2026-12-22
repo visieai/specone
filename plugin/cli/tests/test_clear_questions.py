@@ -156,6 +156,20 @@ class LetteredAC02(RuleTest):
         self.assertIn(f'A message with more than one question ends with: "{CLOSING}"', text)
         self.assertIn("A message with one question has no such line.", text)
 
+    def test_CLEAR_QUESTIONS_AC02_readme_example_is_lettered(self) -> None:
+        # CLEAR-QUESTIONS-AC02: the README run example uses the lettered form.
+        readme = norm((REPO / "README.md").read_text(encoding="utf-8"))
+        self.has(
+            readme,
+            r"A\. Push `feat/pwreset` and open a PR\? Replies: `yes`, `no`\. Recommended: yes",
+        )
+
+    def test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended(self) -> None:
+        # CLEAR-QUESTIONS-AC02: a question ends with `Recommended:` or "No recommended answer".
+        text = norm((SKILLS / "security" / "SKILL.md").read_text(encoding="utf-8"))
+        when = text.split("## When to use", 1)[1].split("## ", 1)[0]
+        self.has(when, r"`Recommended:` and your answer, or \"No recommended answer\"")
+
     def test_CLEAR_QUESTIONS_AC02_no_skill_file_says_suggested(self) -> None:
         # CLEAR-QUESTIONS-AC02: no question ends with `Suggested:` (plugin and copies).
         for root in (SKILLS, PORTABLE):
@@ -267,6 +281,39 @@ class RunnersAC03(unittest.TestCase):
                 runner.main([str(path), "--json"], agent=agent)
         self.assertEqual(calls[:2], ["go", "A: yes\nB: no\nC: Use your suggested answer."])
 
+    def test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer(self) -> None:
+        # CLEAR-QUESTIONS-AC03: a scripted rule answer goes to the lettered
+        # question it matches; the rest get their recommendation, never a bare reply.
+        runner = load("cq_agent_runner3", REPO / "evals" / "agent" / "runner.py")
+        calls: list[str] = []
+        replies = [LETTERED, "Done."]
+
+        def agent(message: str, session: str | None, cwd: Path) -> tuple[str, str, list[Any]]:
+            calls.append(message)
+            return "s1", replies[min(len(calls) - 1, 1)], []
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "01-q.toml"
+            path.write_text(
+                textwrap.dedent(
+                    """\
+                    name = "01-q"
+                    fixture = "empty"
+                    runs = 1
+                    [user_script]
+                    say = ["go"]
+                    fallback = "Use your suggested answer."
+                    [[user_script.answers]]
+                    when = '(?i)weekly'
+                    answer = "Not now."
+                    """
+                ),
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                runner.main([str(path), "--json"], agent=agent)
+        self.assertEqual(calls[:2], ["go", "A: yes\nB: Not now.\nC: Use your suggested answer."])
+
     def test_CLEAR_QUESTIONS_AC03_ab_runner_answers_each_letter(self) -> None:
         # CLEAR-QUESTIONS-AC03: the A/B runner reads each lettered question and
         # answers it by letter (scripted rule, approval or default).
@@ -297,6 +344,14 @@ class DefaultAC04(RuleTest):
             r"no safe default \(no interpreter found, a new dependency needed\), ask as before",
             r"installs anything, pushes, approves, waives or changes a version is always asked",
         )
+
+    def test_CLEAR_QUESTIONS_AC04_init_auto_mode_states_the_test_command(self) -> None:
+        # CLEAR-QUESTIONS-AC04: the first-run (auto) setup states and writes a
+        # missing test command as in step 3; only the stack is confirmed.
+        text = (SKILLS / "init" / "SKILL.md").read_text(encoding="utf-8")
+        auto = norm(text.split("## Auto mode", 1)[1].split("\n## ", 1)[0])
+        self.has(auto, r"test command .{0,200}stated and written as in step 3")
+        self.assertNotRegex(auto, r"tests `python3 -m pytest`\. Right\?")
 
     def test_CLEAR_QUESTIONS_AC04_security_and_init_write_the_default_at_once(self) -> None:
         # CLEAR-QUESTIONS-AC04: security step 1 and init state the test command

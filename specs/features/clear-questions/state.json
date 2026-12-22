@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAR-QUESTIONS",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -90,6 +90,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 152 modules, 4187 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_clear_questions",
+      "command_sha256": "9478cca583ed079dccded6398fb6007732ff41b1c777337ebec47ccb86708afd",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "751fe319026726d3ae132a455d24dea526218e7d",
+      "dirty": true,
+      "duration_s": 0.782,
+      "started_at": "2026-12-22T15:45:02Z",
+      "output_tail": "d#weekly-dependency-check). **Pull request check:** `specone init --pr-check` (or yes when setup asks) adds a GitHub Actions workflow that runs `specone validate --require-tests` on each pull request. [Details](docs/install.md#pull-request-check). ## Versions The latest stable release is v0.31.0, and releases follow semantic versioning. The spec format, the CLI and its JSON output, the settings, the commands, the review Action and the Spec Kit and Superpowers integration are stable: none of them breaks without a notice one release ahead ([the full list](docs/contract.md)). Every change, with the step to take when one is needed, is in the [changelog](CHANGELOG.md). ## Learn more - [Guide](docs/guide.md): spec-driven development with AI agents, one page - [Install details](docs/install.md): team submodule, Windows, each AI tool, CI, Spec Kit and Superpowers - [Use cases](docs/USE_CASES.md): the seven jobs specone does - [Spec format](docs/spec-format.md): specone\\'s open spec format, version 1 - [Review Action](review/README.md) - [Troubleshooting](docs/troubleshooting.md): setup and upgrade problems - [All documentation](docs/README.md), including the developer docs - [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and the [Changelog](CHANGELOG.md) ## Contributing Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: setup, `make check` and the rules for changes. ## License [MIT](LICENSE) ' : A\\. Push `feat/pwreset` and open a PR\\? Replies: `yes`, `no`\\. Recommended: yes\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended (tests.test_clear_questions.LetteredAC02.test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 168, in test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended\n    self.has(when, r\"`Recommended:` and your answer, or \\\"No recommended answer\\\"\")\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 70, in has\n    self.assertRegex(text, re.compile(pattern, re.IGNORECASE | re.DOTALL), pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '`Recommended:` and your answer, or \\\\\"No recommended answer\\\\\"' not found in ' The user asks for a security check, audit or scan of the whole project (`/specone:security`) or of one folder (`/specone:security app/api`). Ask at most 4 questions per message, each ending with `Recommended:` and your answer, except a waiver reason, which only the user writes. ' : `Recommended:` and your answer, or \\\"No recommended answer\\\"\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer (tests.test_clear_questions.RunnersAC03.test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 312, in test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer\n    self.assertEqual(calls[:2], [\"go\", \"A: yes\\nB: Not now.\\nC: Use your suggested answer.\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['go', 'Not now.'] != ['go', 'A: yes\\nB: Not now.\\nC: Use your suggested answer.']\n\nFirst differing element 1:\n'Not now.'\n'A: yes\\nB: Not now.\\nC: Use your suggested answer.'\n\n- ['go', 'Not now.']\n+ ['go', 'A: yes\\nB: Not now.\\nC: Use your suggested answer.']\n\n----------------------------------------------------------------------\nRan 25 tests in 0.682s\n\nFAILED (failures=4)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -146,6 +162,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T15:44:29Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F5",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "751fe319026726d3ae132a455d24dea526218e7d",
+    "at": "2026-12-22T15:44:10Z"
+  }
 }

@@ -684,6 +684,7 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
                 run.before_answer.setdefault(str(rule["when"]), snapshot(root))
                 turn.answered_by = str(rule["when"])
                 message = str(rule["answer"])
+                message = lettered_reply(text, fallback, str(rule["when"]), message) or message
                 break
             if message:
                 continue
@@ -733,24 +734,35 @@ def lettered_questions(text: str) -> list[tuple[str, str]]:
     return out
 
 
-def lettered_reply(text: str, fallback: str) -> str:
+def lettered_reply(text: str, fallback: str, when: str | None = None, answer: str = "") -> str:
     """One `X: <answer>` line per lettered question (CLEAR-QUESTIONS-AC03).
 
-    Each question gets its `Recommended:` answer, else the fallback, so an
+    A question the scripted rule `when` matches gets the rule's answer; each
+    other question gets its `Recommended:` answer, else the fallback, so an
     eval never sends a bare reply the skill must re-ask.
 
     Args:
         text: The agent's message.
         fallback: The answer for a question with no recommended answer.
+        when: The matching rule's regex, if a rule answers this message.
+        answer: That rule's answer.
 
     Returns:
-        The reply lines, or "" when the message has no lettered question.
+        The reply lines, or "" when the message has no lettered question (or,
+        with a rule, when no lettered question matches it).
     """
     lines = []
+    hit = False
     for letter, question in lettered_questions(text):
+        if when is not None and re.search(when, question):
+            lines.append(f"{letter}: {answer}")
+            hit = True
+            continue
         match = RECOMMENDED_RE.search(question)
-        answer = match.group(1).strip("`*_. ") if match else ""
-        lines.append(f"{letter}: {answer or fallback}")
+        recommended = match.group(1).strip("`*_. ") if match else ""
+        lines.append(f"{letter}: {recommended or fallback}")
+    if when is not None and not hit:
+        return ""
     return "\n".join(lines)
 
 

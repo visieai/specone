@@ -101,7 +101,7 @@ implement done: red run (3 tests failed), green run (3 passed)
 review done: no blocker or major
 verify done: make check passed at commit 4f2a9c1
 done: PWRESET done; change note and PR text written
-specone: Push `feat/pwreset` and open a PR? Recommended: yes
+specone: A. Push `feat/pwreset` and open a PR? Replies: `yes`, `no`. Recommended: yes
 > yes
 ```
 
