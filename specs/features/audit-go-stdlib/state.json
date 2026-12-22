@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "AUDIT-GO-STDLIB",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T17:46:48Z",
+    "hash": "8b3cdaadf55b9a7985d12f7a8fad1b1f6a1aeaff589052306d4a18c741fd0a7f",
+    "ac_hashes": {
+      "AUDIT-GO-STDLIB-AC01": "f8e56ce473e76ca9d5f1716b311e0d77fc956ab343b4a6b45daa4d82aa3d3b10",
+      "AUDIT-GO-STDLIB-AC02": "51e3b6533ae938ebcb045a2df6f3acc7755c15d23fda254c4dda42959eb5ca8d",
+      "AUDIT-GO-STDLIB-AC03": "0cb72aae8aa1f6e4d817a41b963e11198b32128186473eb44c27864b6f0122f4",
+      "AUDIT-GO-STDLIB-AC04": "16bd6efe265d040a729a54d00b114031a1215cb663063422c3daec4b6aa2700e"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -42,6 +61,15 @@
       "by": "specone",
       "note": "Owner decision 2026-12-22: AUDIT-NO-FIX choices named by words mitigate and waive",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T17:46:48Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

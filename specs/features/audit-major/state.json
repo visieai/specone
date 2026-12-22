@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "AUDIT-MAJOR",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "quick",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T17:46:49Z",
+    "hash": "25647f081c564390bc10442786297bae0560a585c602d9e636ddc51a905c7351",
+    "ac_hashes": {
+      "AUDIT-MAJOR-AC01": "7df3e20c66eb16106c0ecc7f34548e8b4ac26a6071d395d6ba853fa9c573a421",
+      "AUDIT-MAJOR-AC02": "f5fed36fd7b4defd60587caa81db7f39a47f1324fc095567ab64239a54c42deb",
+      "AUDIT-MAJOR-AC03": "90bffe2992fbf877b834b3c98aa1360129970a803849feb69dc114bd7599f088",
+      "AUDIT-MAJOR-AC04": "d4851b5031320487162bf73dd6c06ce8612a8153dfb2bf1361da41eafdc24c85"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -525,6 +544,15 @@
       "at": "2026-12-22T17:44:05Z",
       "by": "specone",
       "note": "Owner decision 2026-12-22: CLEAR-QUESTIONS and SECURITY-CLARITY: recommended wording, non-major upgrades in one plan",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T17:46:49Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T17:46:51Z",
+    "hash": "5a098d50478fe87303d2b993ea79ddc9f01845f647ab3184a84c381e55751acd",
+    "ac_hashes": {
+      "PARALLEL-CHECK-AC01": "1964aa28103d56d3af5b91b6333ea6a008755f8375e2b3fe4df93100a726c550",
+      "PARALLEL-CHECK-AC02": "b8790c1380ec5fca442a68d445ac547126972cc03581f40cdf503a04023b7ada",
+      "PARALLEL-CHECK-AC03": "4d73cb400612b9cbad32cc88c0e66d3f2f62d631187cb74ae34f8bb8eaff2593"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -257,6 +275,15 @@
       "by": "specone",
       "note": "Owner decision 2026-12-22: Makefile mktemp -d and shell trap, no Python script",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T17:46:51Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

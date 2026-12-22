@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "AUDIT-NO-FIX",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T17:46:49Z",
+    "hash": "a4ecfe5d6f59da1d53d3d6658f250ca39f66b693241f51498d9cdeba680445cb",
+    "ac_hashes": {
+      "AUDIT-NO-FIX-AC01": "626d191cfca2001c56ef516d835ac9aed3c7cae504d3e67d2a1ec7bbffdd6b16",
+      "AUDIT-NO-FIX-AC02": "e450a0d1ea8e8612ba1d9e6a61e7214b5c364847c3a060b02cbe3b4f477cf172",
+      "AUDIT-NO-FIX-AC03": "2225ed2785d303dc7ae7991fc41f1e0881cfdc5f96f12829e2360007ef3ea8f9",
+      "AUDIT-NO-FIX-AC04": "c6168a64ea676a98b8f9727b440eb391bc5a9ed56dc4ffefcf57e302f2f10306"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -175,6 +194,15 @@
       "by": "specone",
       "note": "Owner decision 2026-12-22: choices are the words replace, mitigate, waive",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T17:46:49Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
