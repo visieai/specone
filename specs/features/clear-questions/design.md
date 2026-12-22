@@ -53,3 +53,5 @@ None.
 - [x] 1.4 State the safe test-command default in security step 1 and init (covers: CLEAR-QUESTIONS-AC04; reuse: `specone stack detect --test-command` (plugin/cli/src/specone/stack))
 - [x] 1.5 Eval runners answer lettered questions as `A: <answer>`; docs and eval comments (covers: CLEAR-QUESTIONS-AC03, CLEAR-QUESTIONS-AC02; reuse: QUESTION_RE (evals/agent/runner.py:120))
 - [x] 1.6 Update the tests that pinned `Suggested:`; run `make skills` (covers: CLEAR-QUESTIONS-AC02; reuse: write_skills (scripts/dist.py:590))
+- [x] 2.1 Change the AC03 tests: `recommended` is an accept word; tests read the shorter rule by meaning (covers: CLEAR-QUESTIONS-AC03, CLEAR-QUESTIONS-AC01, CLEAR-QUESTIONS-AC02, CLEAR-QUESTIONS-AC04, CLEAR-QUESTIONS-AC05; reuse: rule() (plugin/cli/tests/test_clear_questions.py:40))
+- [x] 2.2 Add `recommended` to the accept words and shorten the nine identical `questions.md` copies to about 30 lines, same rules (covers: CLEAR-QUESTIONS-AC03, CLEAR-QUESTIONS-AC01, CLEAR-QUESTIONS-AC02, CLEAR-QUESTIONS-AC04, CLEAR-QUESTIONS-AC05; reuse: questions.md (plugin/skills/spec/questions.md)); `make skills`

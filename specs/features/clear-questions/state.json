@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAR-QUESTIONS",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -170,6 +170,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 152 modules, 4191 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "33b0bf6e3be7a48def5a4cdf456e8c72fec75c71",
+      "dirty": true,
+      "duration_s": 274.49,
+      "started_at": "2026-12-22T17:50:46Z",
+      "output_tail": "n that message, and of no other message. It never answers a question with no recommended answer: that one stays open, and `B: yes` answers it. - `yes` with lettered answers (`yes, B: no`) takes the lettered answers and the recommendation for every other question. - Lettered answers alone (`A: yes B: no`) answer only those questions; ask the unanswered ones again. - With one question, a bare accepted reply (`no`, `F1 F3`) answers it. With more than one question, any bare reply other than `yes`, `y` or `ok` (such as `no` or `F1 F3`) is unclear. - IDs may be split by spaces, commas or `and`; a range `F1-F5` means every listed ID in it. - Keep the valid parts of a reply; re-ask only the unclear questions. - Unclear is also a letter answered twice (`A: yes A: no`), or a reply such as `1`, a letter that was not asked, or an ID not in the list. Ask once more, short, repeating the accepted replies. Never guess. - After a second unclear reply the question stays unanswered: its item stays `Not fixed: waiting for your choice` where the skill has that rule; otherwise stop and end with the one `Next:` step (D0023). ## Safe defaults - A choice with a safe default that needs no new dependency (such as a missing test command: `<interpreter> -m unittest`, `node --test`) is stated, not asked: say \"I\\'ll use `<default>`; say no to change it.\" and go on. - When that statement shares a message with lettered questions, it gets its own letter with the replies `ok` (Recommended) and `change`; a bare `yes` accepts it. In Claude Code it is one more picker question in the same AskUserQuestion call: \"Use `<default>` for tests?\" with \"Yes (Recommended)\" and \"Change it\". - A `no` (or `change`) asks for the value as an open question. - With no safe default (no interpreter found, a new dependency needed), ask as before. A choice that installs anything, pushes, approves, waives or changes a version is always asked. ## Free text and owner steps - A waiver reason is typed by the user and used word for word: no letter, no picker, no recommendation. Ask it by ID: \"Why not fix <id>? Type the reason.\"; the user answers `<ID>: <reason>`, and one reason may cover a group they name. - A bare `yes` or an empty reason is never a reason: re-ask once as above; after a second one the item stays `Not fixed: waiting for your choice`. - A human-only step (`approve`, `waive`, `accept`) is shown as the one `Next:` line with the owner command, never as a picker option. - Record each question the skill counts with `specone metrics add <ID> --question - --json` before the message that asks it, a re-ask included. ' : bare `yes`, `y`, `ok` or `recommended` takes the recommendation of every question in that message, and of no other message\n\n----------------------------------------------------------------------\nRan 26 tests in 1.899s\n\nFAILED (failures=18)\nFAILED: 1 of 169 modules failed (169 modules, 4553 tests, 10 workers)\n10 slowest tests:\n40.54s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n30.82s cli: tests.test_done_shared_files.OtherFilesStaleAC02Test.test_DONE_SHARED_FILES_AC02_other_files_make_review_stale\n25.64s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n25.05s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n24.95s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n21.15s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n18.24s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n17.00s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\n15.27s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n14.58s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -269,6 +285,24 @@
       "at": "2026-12-22T17:46:49Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T17:49:34Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T17:49:36Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }

@@ -97,10 +97,10 @@ class PickerAC01(RuleTest):
         # at most 4 questions per call, open questions stay text.
         self.has(
             rule(),
-            r"AskUserQuestion tool is present, ask every fixed-option question",
+            r"AskUserQuestion tool is present, ask each fixed-option question",
             r"2 to 4 options",
-            r"recommended option first, with \"\(Recommended\)\" at the end of its label",
-            r"at most 4 questions go in one AskUserQuestion call; the rest go in the next call",
+            r"recommended option first,? with \"\(Recommended\)\" at the end of its label",
+            r"at most 4 questions per call; the rest go in the next call",
             r"open questions \(what the feature should do, a version the owner types\) stay text",
             r"no recommended answer \(a major upgrade\) marks no option \"\(Recommended\)\"",
         )
@@ -111,8 +111,8 @@ class PickerAC01(RuleTest):
             rule(),
             r"0 items: do not ask; say \"Nothing to fix\.\" and go on",
             r"1 item: a yes/no question",
-            r"2 to 4 items: one multi-select question, one option per item; "
-            r"mark each suggested item \"\(Recommended\)\"",
+            r"2 to 4 items: one multi-select question, one option per item, "
+            r"each suggested item marked \"\(Recommended\)\"",
             r"picking none is typed as `none` under \"Other\"",
             r"more than 4 items: offer sets",
             r"leave out a set that is empty or the same as an earlier option",
@@ -144,18 +144,20 @@ class LetteredAC02(RuleTest):
         # CLEAR-QUESTIONS-AC02: letters, never numbers; replies named; Recommended.
         self.has(
             rule(),
-            r"start each question with a letter, `A\.`, `B\.`, \.\.\., never a number",
-            r"name the replies each question accepts",
-            r"end each question with `Recommended: <answer>`, or with \"No recommended answer\"",
-            r"at most 4 questions in one message; the rest wait for the next message, "
+            r"start each question with a letter,? `A\.`, `B\.`, \.\.\., never a number",
+            r"name the replies it accepts",
+            r"end it with `Recommended: <answer>`, or \"No recommended answer\"",
+            r"at most 4 questions per message; the rest wait for the next message, "
             r"where the letters start again at A",
         )
 
     def test_CLEAR_QUESTIONS_AC02_closing_line_only_with_several_questions(self) -> None:
         # CLEAR-QUESTIONS-AC02: the closing line, and none for one question.
-        text = rule()
-        self.assertIn(f'A message with more than one question ends with: "{CLOSING}"', text)
-        self.assertIn("A message with one question has no such line.", text)
+        self.has(
+            rule(),
+            r"a message with more than one question ends with \"" + re.escape(CLOSING) + '"',
+            r"a message with one question has no such line",
+        )
 
     def test_CLEAR_QUESTIONS_AC02_readme_example_is_lettered(self) -> None:
         # CLEAR-QUESTIONS-AC02: the README run example uses the lettered form.
@@ -195,23 +197,33 @@ class ReplyAC03(RuleTest):
         # CLEAR-QUESTIONS-AC03: latest message, case ignored; bare yes/y/ok.
         self.has(
             rule(),
-            r"only against the stated replies of the latest message, with case ignored",
-            r"bare `yes`, `y` or `ok` takes the recommendation of every question in that "
+            r"only against the stated replies of the latest message, (with )?case ignored",
+            r"bare `yes`, `y`, `ok` or `recommended` takes the recommendation of every "
+            r"question in that "
             r"message, and of no other message",
             r"never answers a question with no recommended answer: that one stays open, "
             r"and `B: yes` answers it",
         )
+
+    def test_CLEAR_QUESTIONS_AC03_recommended_is_an_accept_word(self) -> None:
+        # CLEAR-QUESTIONS-AC03: `recommended` accepts like `yes`, `y` and `ok`,
+        # in every asking skill's rule.
+        for skill in ASKING:
+            with self.subTest(skill=skill):
+                self.has(
+                    rule(skill), r"bare `yes`, `y`, `ok` or `recommended` takes the recommendation"
+                )
 
     def test_CLEAR_QUESTIONS_AC03_lettered_and_mixed_replies(self) -> None:
         # CLEAR-QUESTIONS-AC03: mixed yes, lettered only, bare replies.
         self.has(
             rule(),
             r"`yes` with lettered answers \(`yes, B: no`\) takes the lettered answers and "
-            r"the recommendation for every other question",
+            r"the recommendation for the rest",
             r"lettered answers alone \(`A: yes B: no`\) answer only those questions; "
-            r"ask the unanswered ones again",
+            r"ask the rest again",
             r"with one question, a bare accepted reply \(`no`, `F1 F3`\) answers it",
-            r"with more than one question, any bare reply other than `yes`, `y` or `ok` "
+            r"with more than one, any bare reply other than `yes`, `y`, `ok` or `recommended` "
             r"\(such as `no` or `F1 F3`\) is unclear",
         )
 
@@ -221,10 +233,10 @@ class ReplyAC03(RuleTest):
             rule(),
             r"IDs may be split by spaces, commas or `and`; a range `F1-F5` means every "
             r"listed ID in it",
-            r"keep the valid parts of a reply; re-ask only the unclear questions",
+            r"keep the valid parts and re-ask only the unclear questions",
             r"a letter answered twice \(`A: yes A: no`\)",
-            r"a reply such as `1`, a letter that was not asked, or an ID not in the list",
-            r"ask once more, short, repeating the accepted replies\. Never guess",
+            r"`1`, a letter that was not asked, an ID not in the list",
+            r"once, short, repeating their accepted replies\. Never guess",
             r"after a second unclear reply the question stays unanswered: its item stays "
             r"`Not fixed: waiting for your choice` where the skill has that rule; otherwise "
             r"stop and end with the one `Next:` step",
@@ -337,12 +349,12 @@ class DefaultAC04(RuleTest):
             rule(),
             r"safe default that needs no new dependency .* is stated, not asked: say "
             r"\"I'll use `<default>`; say no to change it\.\" and go on",
-            r"its own letter with the replies `ok` \(Recommended\) and `change`; "
+            r"its own letter with the replies `ok` \(Recommended\) and `change`, and "
             r"a bare `yes` accepts it",
-            r"one more picker question in the same AskUserQuestion call: \"Use `<default>` "
-            r"for tests\?\" with \"Yes \(Recommended\)\" and \"Change it\"",
+            r"one more picker question in the same call, \"Use `<default>` "
+            r"for tests\?\", with \"Yes \(Recommended\)\" and \"Change it\"",
             r"a `no` \(or `change`\) asks for the value as an open question",
-            r"no safe default \(no interpreter found, a new dependency needed\), ask as before",
+            r"no safe default \(no interpreter found, a new dependency needed\), ask",
             r"installs anything, pushes, approves, waives or changes a version is always asked",
         )
 
@@ -376,10 +388,10 @@ class FreeTextAC05(RuleTest):
         self.has(
             rule(),
             r"waiver reason is typed by the user and used word for word: no letter, "
-            r"no picker, no recommendation",
+            r"picker or recommendation",
             r"\"Why not fix <id>\? Type the reason\.\"; the user answers `<ID>: <reason>`, "
             r"and one reason may cover a group they name",
-            r"bare `yes` or an empty reason is never a reason: re-ask once as above; after a "
+            r"bare `yes` or an empty reason is no reason: re-ask once; after a "
             r"second one the item stays `Not fixed: waiting for your choice`",
         )
 
