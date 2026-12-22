@@ -153,6 +153,38 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n...............................................................F.....\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 12.695345209212974 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 28.978s\n\nFAILED (failures=1)\nFAILED: 1 of 169 modules failed (169 modules, 4549 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
+      "dirty": false,
+      "duration_s": 263.862,
+      "started_at": "2026-12-22T18:53:57Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n...............................................................F.....\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 12.012832041829824 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 31.742s\n\nFAILED (failures=1)\nFAILED: 1 of 169 modules failed (169 modules, 4550 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
+      "dirty": false,
+      "duration_s": 338.09,
+      "started_at": "2026-12-22T18:59:46Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.......................................F.......................F.....\n======================================================================\nFAIL: test_CLI_TRACE_AC02_long_line_linear_time (tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 788, in test_CLI_TRACE_AC02_long_line_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [0] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n0\n\n- [0]\n?  -\n\n+ [] : ratios per attempt: [[8.057230398741424, 7.978813558681324], [14.306400716240846, 3.003056055291721]]\n\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 16.86056016688235 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 33.852s\n\nFAILED (failures=2)\nFAILED: 1 of 169 modules failed (169 modules, 4550 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [

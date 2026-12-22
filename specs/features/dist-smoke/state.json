@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DIST-SMOKE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -136,6 +136,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n...............................................................F.....\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 12.647555832983926 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 32.776s\n\nFAILED (failures=1)\nFAILED: 1 of 169 modules failed (169 modules, 4549 tests, 10 workers)\nmake: *** [test] Error 1\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
+      "dirty": false,
+      "duration_s": 264.426,
+      "started_at": "2026-12-22T18:49:32Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 169 modules, 4550 tests, 10 workers\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -237,11 +253,29 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T18:54:46Z",
+      "by": "claude",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T18:54:49Z",
+      "by": "claude",
+      "note": "review: F1 F2 fixed, F3 nit open",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c150ae93e7e8feb5a151ad8c826999dacc30e952",
-    "at": "2026-12-22T16:30:22Z"
+    "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
+    "at": "2026-12-22T18:54:54Z"
   },
   "previous_ac_hashes": {
     "DIST-SMOKE-AC01": "a9de56011215fffa66e487f8daef0cb0817beea90ecfbdec5586cbc87420826e",
