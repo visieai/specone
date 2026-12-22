@@ -120,6 +120,54 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 152 modules, 4180 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "../../.venv/bin/python -m unittest tests.test_parallel_check tests.test_guard_coverage",
+      "command_sha256": "b913d8d48132613cb265ee39eaff545c17d0c5911f1aa30acbca867071eb1950",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d232ccc7630550224519d0be8f866bd13a8c87da",
+      "dirty": true,
+      "duration_s": 24.859,
+      "started_at": "2026-12-22T14:42:08Z",
+      "output_tail": ".............EFF................\n======================================================================\nERROR: test_PARALLEL_CHECK_AC03_failed_clean_up_is_reported (tests.test_parallel_check.SignalWindowTest.test_PARALLEL_CHECK_AC03_failed_clean_up_is_reported)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 456, in test_PARALLEL_CHECK_AC03_failed_clean_up_is_reported\n    self.mod.main([])\n    ~~~~~~~~~~~~~^^^^\n  File \"<project>/scripts/coverage_run.py\", line 153, in main\n    shutil.rmtree(folder, ignore_errors=True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py\", line 1241, in _execute_mock_call\n    raise effect\nOSError: folder busy\n\n======================================================================\nFAIL: test_PARALLEL_CHECK_AC03_term_cannot_stop_the_clean_up (tests.test_parallel_check.SignalWindowTest.test_PARALLEL_CHECK_AC03_term_cannot_stop_the_clean_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 442, in test_PARALLEL_CHECK_AC03_term_cannot_stop_the_clean_up\n    self.assertLessEqual({signal.SIGINT, signal.SIGTERM}, held[0])\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {<Signals.SIGINT: 2>, <Signals.SIGTERM: 15>} not less than or equal to set()\n\n======================================================================\nFAIL: test_PARALLEL_CHECK_AC03_term_while_making_the_folder_removes_it (tests.test_parallel_check.SignalWindowTest.test_PARALLEL_CHECK_AC03_term_while_making_the_folder_removes_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 421, in test_PARALLEL_CHECK_AC03_term_while_making_the_folder_removes_it\n    self.assertEqual(code, 128 + signal.SIGTERM, err.getvalue())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 143 : \n\n----------------------------------------------------------------------\nRan 32 tests in 24.582s\n\nFAILED (failures=2, errors=1)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "../../.venv/bin/python -m unittest tests.test_parallel_check tests.test_guard_coverage",
+      "command_sha256": "b913d8d48132613cb265ee39eaff545c17d0c5911f1aa30acbca867071eb1950",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bae34bd77b9f7fdd0485377849e5c109c5712df8",
+      "dirty": false,
+      "duration_s": 32.809,
+      "started_at": "2026-12-22T14:43:28Z",
+      "output_tail": "................................\n----------------------------------------------------------------------\nRan 32 tests in 32.442s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bae34bd77b9f7fdd0485377849e5c109c5712df8",
+      "dirty": true,
+      "duration_s": 209.125,
+      "started_at": "2026-12-22T14:44:11Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_parallel_check (exit 1) ====\nsssssssss....EFFs\n======================================================================\nERROR: test_PARALLEL_CHECK_AC03_failed_clean_up_is_reported (tests.test_parallel_check.SignalWindowTest.test_PARALLEL_CHECK_AC03_failed_clean_up_is_reported)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 455, in test_PARALLEL_CHECK_AC03_failed_clean_up_is_reported\n    self.mod.main([])\n    ~~~~~~~~~~~~~^^^^\n  File \"<project>/scripts/coverage_run.py\", line 153, in main\n    shutil.rmtree(folder, ignore_errors=True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/mock.py\", line 1241, in _execute_mock_call\n    raise effect\nOSError: folder busy\n\n======================================================================\nFAIL: test_PARALLEL_CHECK_AC03_term_cannot_stop_the_clean_up (tests.test_parallel_check.SignalWindowTest.test_PARALLEL_CHECK_AC03_term_cannot_stop_the_clean_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 441, in test_PARALLEL_CHECK_AC03_term_cannot_stop_the_clean_up\n    self.assertLessEqual({signal.SIGINT, signal.SIGTERM}, held[0])\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {<Signals.SIGINT: 2>, <Signals.SIGTERM: 15>} not less than or equal to set()\n\n======================================================================\nFAIL: test_PARALLEL_CHECK_AC03_term_while_making_the_folder_removes_it (tests.test_parallel_check.SignalWindowTest.test_PARALLEL_CHECK_AC03_term_while_making_the_folder_removes_it)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_parallel_check.py\", line 420, in test_PARALLEL_CHECK_AC03_term_while_making_the_folder_removes_it\n    self.assertEqual(code, 128 + signal.SIGTERM, err.getvalue())\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 143 : \n\n----------------------------------------------------------------------\nRan 17 tests in 0.100s\n\nFAILED (failures=2, errors=1, skipped=10)\nFAILED: 1 of 152 modules failed (152 modules, 4183 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -167,6 +215,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T14:24:02Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T14:41:46Z",
+      "by": "specone",
+      "note": "review fixes F1 F2",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "d232ccc7630550224519d0be8f866bd13a8c87da",
+    "at": "2026-12-22T14:41:13Z"
+  }
 }

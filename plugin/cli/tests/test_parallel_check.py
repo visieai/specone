@@ -18,6 +18,7 @@ import importlib.util
 import io
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -384,6 +385,76 @@ class CleanUpTest(FixtureRunCase):
             out, _ = proc.communicate(timeout=30)
         self.assertNotEqual(proc.returncode, 0, out)
         self.assert_temp_empty(out)
+
+
+class SignalWindowTest(unittest.TestCase):
+    """PARALLEL-CHECK-AC03: INT/TERM never leave the folder, and clean-up errors are told."""
+
+    def setUp(self) -> None:
+        self.mod = load("coverage_run")
+        self.base = Path(tempfile.mkdtemp(prefix="pc-window-"))
+        self.addCleanup(shutil.rmtree, self.base, True)
+        self.got: list[int] = []
+        old = signal.signal(signal.SIGTERM, lambda signum, _frame: self.got.append(signum))
+        self.addCleanup(signal.signal, signal.SIGTERM, old)
+        self.real_mkdtemp = tempfile.mkdtemp
+
+    def make_folder(self, **kwargs: str) -> str:
+        return self.real_mkdtemp(dir=self.base, **kwargs)
+
+    def test_PARALLEL_CHECK_AC03_term_while_making_the_folder_removes_it(self) -> None:
+        # PARALLEL-CHECK-AC03: TERM that comes while the folder is made still stops the run
+        # with 128 + TERM and deletes the folder.
+        def make_and_term(**kwargs: str) -> str:
+            folder = self.make_folder(**kwargs)
+            os.kill(os.getpid(), signal.SIGTERM)
+            return folder
+
+        err = io.StringIO()
+        with (
+            mock.patch.object(self.mod.tempfile, "mkdtemp", side_effect=make_and_term),
+            mock.patch.object(self.mod, "run", return_value=0),
+            contextlib.redirect_stderr(err),
+        ):
+            code = self.mod.main([])
+        self.assertEqual(code, 128 + signal.SIGTERM, err.getvalue())
+        self.assertEqual(list(self.base.iterdir()), [])
+        self.assertEqual(self.got, [])
+
+    def test_PARALLEL_CHECK_AC03_term_cannot_stop_the_clean_up(self) -> None:
+        # PARALLEL-CHECK-AC03: INT and TERM are held back while the folder is deleted.
+        held: list[set[int]] = []
+        real_rmtree = self.mod.shutil.rmtree
+
+        def rmtree(path: str, *args: object, **kwargs: object) -> None:
+            held.append(set(signal.pthread_sigmask(signal.SIG_BLOCK, [])))
+            real_rmtree(path, *args, **kwargs)
+
+        with (
+            mock.patch.object(self.mod.tempfile, "mkdtemp", side_effect=self.make_folder),
+            mock.patch.object(self.mod, "run", return_value=0),
+            mock.patch.object(self.mod.shutil, "rmtree", side_effect=rmtree),
+        ):
+            code = self.mod.main([])
+        self.assertEqual(code, 0)
+        self.assertEqual(len(held), 1)
+        self.assertLessEqual({signal.SIGINT, signal.SIGTERM}, held[0])
+        self.assertEqual(list(self.base.iterdir()), [])
+        self.assertNotIn(signal.SIGTERM, signal.pthread_sigmask(signal.SIG_BLOCK, []))
+
+    def test_PARALLEL_CHECK_AC03_failed_clean_up_is_reported(self) -> None:
+        # PARALLEL-CHECK-AC03 (convention: never swallow an error): a folder that cannot be
+        # deleted is named on stderr with the error.
+        err = io.StringIO()
+        with (
+            mock.patch.object(self.mod.tempfile, "mkdtemp", side_effect=self.make_folder),
+            mock.patch.object(self.mod, "run", return_value=0),
+            mock.patch.object(self.mod.shutil, "rmtree", side_effect=OSError("folder busy")),
+            contextlib.redirect_stderr(err),
+        ):
+            self.mod.main([])
+        self.assertIn("folder busy", err.getvalue())
+        self.assertIn(str(self.base), err.getvalue())
 
 
 if __name__ == "__main__":

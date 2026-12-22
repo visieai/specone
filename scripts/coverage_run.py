@@ -36,6 +36,7 @@ REPO = Path(__file__).resolve().parents[1]
 PAR_TESTS = Path(__file__).resolve().parent / "par_tests.py"
 DEFAULT_PARTS = ("plugin/cli=*/guard.py", "review")
 FILE_FLOOR = 90
+STOPS = (signal.SIGINT, signal.SIGTERM)
 
 
 @dataclass(frozen=True)
@@ -132,25 +133,42 @@ def _interrupt(signum: int, _frame: FrameType | None) -> None:
     raise SignalError(signum)
 
 
+def remove(folder: Path) -> None:
+    """Deletes the run's folder; a failure is printed with the folder, never hidden."""
+    try:
+        shutil.rmtree(folder)
+    except OSError as error:
+        print(f"coverage_run: cannot delete {folder}: {error}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Makes the run's folder, runs the parts, deletes the folder; returns the status."""
+    """Makes the run's folder, runs the parts, deletes the folder; returns the status.
+
+    INT and TERM are held back while the folder is made and while it is deleted,
+    so only SIGKILL can leave it behind.
+    """
     args = sys.argv[1:] if argv is None else argv
     parts = [parse_part(a, Path.cwd()) for a in args] or default_parts()
+    mask = signal.pthread_sigmask(signal.SIG_BLOCK, STOPS)
     try:
         folder = Path(tempfile.mkdtemp(prefix="specone-coverage-"))
     except OSError as error:
+        signal.pthread_sigmask(signal.SIG_SETMASK, mask)
         print(f"coverage_run: cannot make a temporary folder: {error}", file=sys.stderr)
         return 1
-    old = {s: signal.signal(s, _interrupt) for s in (signal.SIGINT, signal.SIGTERM)}
+    old = {s: signal.signal(s, _interrupt) for s in STOPS}
     try:
+        signal.pthread_sigmask(signal.SIG_SETMASK, mask)
         return run(parts, folder)
     except SignalError as stop:
         print(f"coverage_run: stopped by signal {stop.signum}", file=sys.stderr)
         return 128 + stop.signum
     finally:
+        signal.pthread_sigmask(signal.SIG_BLOCK, STOPS)
+        remove(folder)
         for signum, handler in old.items():
             signal.signal(signum, handler)
-        shutil.rmtree(folder, ignore_errors=True)
+        signal.pthread_sigmask(signal.SIG_SETMASK, mask)
 
 
 if __name__ == "__main__":
