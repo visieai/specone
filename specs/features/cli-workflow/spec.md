@@ -142,3 +142,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-13: CLI-HARDENING-AC08 masks local paths in the stored `command` and `output_tail` (`<project>`, `~`); AC text unchanged.
 - 2026-12-20: CLI-WORKFLOW-AC04 amended by FIX-BATCH-FOUR-AC04 (owner approval of FIX-BATCH-FOUR, D0034).
 - 2026-12-20: CLI-WORKFLOW-AC09 amended by FIX-BATCH-FOUR-AC06 (owner approval of FIX-BATCH-FOUR, D0034).
+- 2026-12-22: Amended by DONE-SHARED-FILES: AC03's "counts as at HEAD" also allows commits of only shared batch files, and the at-HEAD diff turns off rename detection (owner approval of DONE-SHARED-FILES, D0034). AC text unchanged.

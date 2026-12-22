@@ -105,7 +105,7 @@ class ReviewSide(ReviewHelpers):
         self.assertTrue(self.at_head(root))
         return root
 
-    def codes(self, root: Path) -> list[str]:
+    def done_refusals(self, root: Path) -> list[str]:
         """Requests `verifying -> done` and returns the refusal codes."""
         write_state(root, SPEC, state="verifying")
         _code, payload = self.cli(root, "state", "set", SPEC, "done")
@@ -121,7 +121,7 @@ class SharedKeepsReviewAC01Test(ReviewSide):
         root = self.reviewed_c()
         commit_files(root, shared_change())
         self.assertTrue(self.at_head(root), "shared batch files made the review stale")
-        self.assertNotIn("done_review_missing", self.codes(root))
+        self.assertNotIn("done_review_missing", self.done_refusals(root))
 
     def test_DONE_SHARED_FILES_AC01_added_deleted_and_renamed_shared_files(self) -> None:
         # DONE-SHARED-FILES-AC01: adds, deletes and shared-to-shared renames.
@@ -155,7 +155,7 @@ class OtherFilesStaleAC02Test(ReviewSide):
         # DONE-SHARED-FILES-AC02: the done move still raises done_review_missing.
         root = self.reviewed_c()
         commit_files(root, {**shared_change(), "src/x.py": "x = 3\n"})
-        self.assertIn("done_review_missing", self.codes(root))
+        self.assertIn("done_review_missing", self.done_refusals(root))
 
     def test_DONE_SHARED_FILES_AC02_renames_across_the_shared_line(self) -> None:
         # DONE-SHARED-FILES-AC02: shared to other, and other to shared, even

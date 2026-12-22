@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import IO, Any, cast
 
 from specone import secrets
-from specone.approve import ac_hash
+from specone.approve import ac_hash, ac_hashes, test_field_hashes
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test
@@ -38,6 +38,7 @@ from specone.spec import (
     SPEC_ID_RE,
     Spec,
     load_specs,
+    parse_spec,
     relative,
     root_id,
 )
@@ -620,7 +621,9 @@ def unchanged_since(
 
     A commit that touches only specone's own files, caches or `review.sarif`
     (the files `findings scope` leaves out, CLI-FINDINGS-AC05) keeps a review
-    or verify run current (recheck round 3).
+    or verify run current (recheck round 3), and so does one of only shared
+    batch files (DONE-SHARED-FILES-AC01). Rename detection is off, so a
+    rename lists both paths (DONE-SHARED-FILES-AC03).
 
     Args:
         project: The project.
@@ -629,17 +632,18 @@ def unchanged_since(
         head: The current HEAD commit.
         spec_file: Whether a change to the spec's own `spec.md` is allowed (the
             caller checked that its ACs and test fields are unchanged,
-            HARDENING-AC03), and to the other files the done step writes:
-            its `pr.md` and `changes/*.md` (DONE-LEAN-AC01).
+            HARDENING-AC03).
 
     Returns:
-        True when `commit` is HEAD, or every file changed since is not a feature file.
+        True when `commit` is HEAD, or every file changed since is allowed.
     """
     if not isinstance(commit, str) or not secrets.COMMIT_RE.fullmatch(commit):
         return False  # never pass a state-file value to git as an option
     if commit == head:
         return True
-    out = secrets.git(project.root, "diff", "--name-only", "-z", "--relative", commit, head)
+    out = secrets.git(
+        project.root, "diff", "--name-only", "-z", "--no-renames", "--relative", commit, head
+    )
     if out is None:
         return False
     sarif = relative(spec.path.parent / "review.sarif", project.root)
@@ -650,20 +654,55 @@ def unchanged_since(
     return all(
         name in (sarif, own)
         or not_proof_file(name, specs)
-        or (spec_file and _done_file(spec, name))
+        or _shared_file(project, spec, name, (commit, head))
         for name in names
     )
 
 
-def _done_file(spec: Spec, name: str) -> bool:
-    """Tells whether a path is the spec's `pr.md` or a `changes/*.md` note (DONE-LEAN-AC01)."""
-    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
-    if not name.startswith(folder):
+SHARED_DOCS = ("docs/PROGRESS.md",)
+"""Batch notes at fixed project-root paths (DONE-SHARED-FILES-AC01)."""
+
+
+def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, str]) -> bool:
+    """Tells whether a changed path is a shared batch file (DONE-SHARED-FILES-AC01, AC03).
+
+    Args:
+        project: The project.
+        spec: The spec whose proof is checked.
+        name: A project-relative POSIX path from `git diff`.
+        commits: The recorded commit and HEAD.
+
+    Returns:
+        True for `docs/PROGRESS.md`, any spec's `pr.md` or `changes/<name>.md`,
+        or another spec's `spec.md` with the same AC and test-field hashes at
+        both commits. Paths match by exact text only.
+    """
+    if name in SHARED_DOCS:
+        return True
+    specs = relative(project.specs_dir, project.root).strip("/")
+    prefix = f"{specs}/" if specs and specs != "." else ""
+    if not name.startswith(prefix):
         return False
-    rest = name[len(folder) :]
-    return rest == "pr.md" or (
-        rest.startswith("changes/") and rest.count("/") == 1 and rest.endswith(".md")
-    )
+    parts = name[len(prefix) :].split("/")
+    if len(parts) == 2 and parts[1] == "pr.md":
+        return True
+    if len(parts) == 3 and parts[1] == "changes" and parts[2].endswith(".md"):
+        return True
+    if len(parts) == 2 and parts[1] == "spec.md" and name != spec.rel_path:
+        before, after = (_spec_hashes(project, name, commit) for commit in commits)
+        return before is not None and before == after
+    return False
+
+
+def _spec_hashes(
+    project: Project, name: str, commit: str
+) -> tuple[dict[str, str], dict[str, str]] | None:
+    """The AC and test-field hashes of a `spec.md` at a commit, or None when absent."""
+    raw = secrets.git(project.root, "show", f"{commit}:./{name}")
+    if raw is None:
+        return None
+    parsed = parse_spec(raw.decode("utf-8", errors="replace"), project.root / name, project.root)
+    return (ac_hashes(parsed), test_field_hashes(parsed))
 
 
 def _verify_commands(project: Project, spec: Spec) -> list[tuple[str, str]]:

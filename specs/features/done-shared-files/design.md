@@ -41,6 +41,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03 (covers: DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03; reuse: `ReviewHelpers` (plugin/cli/tests/test_hardening_batch.py:211), `GitProject` (plugin/cli/tests/test_done_lean.py:86))
-- [ ] 1.2 Add the shared batch file rule and `--no-renames` to `unchanged_since` (covers: DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03; reuse: `ac_hashes`, `test_field_hashes` (approve.py:129, approve.py:203), `parse_spec` (spec.py:233))
-- [ ] 1.3 History lines in DONE-LEAN and CLI-WORKFLOW (covers: DONE-SHARED-FILES-AC01; new pattern: doc-only History lines, no code)
+- [x] 1.1 Write failing tests for DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03 (covers: DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03; reuse: `ReviewHelpers` (plugin/cli/tests/test_hardening_batch.py:211), `GitProject` (plugin/cli/tests/test_done_lean.py:86))
+- [x] 1.2 Add the shared batch file rule and `--no-renames` to `unchanged_since` (covers: DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03; reuse: `ac_hashes`, `test_field_hashes` (approve.py:129, approve.py:203), `parse_spec` (spec.py:233))
+- [x] 1.3 History lines in DONE-LEAN and CLI-WORKFLOW (covers: DONE-SHARED-FILES-AC01; new pattern: doc-only History lines, no code)
