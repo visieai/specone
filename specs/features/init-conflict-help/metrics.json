@@ -1,0 +1,104 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "INIT-CONFLICT-HELP",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 says the old folder is moved 'whole and unread'. AC04 says 'a copy changed since planning is left as it is, as SKILL-UPGRADE does', and SKILL-UPGRADE re-checks by hashing file bytes (_release_hashes, tools.py:795). Planning also reads the copy already (_same_copy, tools.py:618). A conflict may hold links or non-regular files, so it is unclear what is compared.",
+      "step": null,
+      "at": "2026-12-22T13:58:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: After a double failure the target is missing, the old copy is in the backup folder and staging holds only 'new'. _leftover_staging only matches a staging folder that holds 'old' (tools.py:650). So the next `specone init` plans a fresh link/copy and recreates the skill. The `mv` the error printed then fails because the target exists. The spec does not say what happens to staging or what the next run does.",
+      "step": null,
+      "at": "2026-12-22T13:58:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The backup location is not checked. If `.specone`, `.specone/backup` or `.specone/backup/skills` is a symlink that leads outside the project, or is a plain file, os.replace moves the user's old copy outside the project or fails half-way. AC03 guards only the tool folder.",
+      "step": null,
+      "at": "2026-12-22T13:58:23Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 tests only one conflicting copy. It does not say what happens when skill A is replaced and skill B then fails with a single failure: whether A stays replaced, and whether the error names A's backup. The 'already replaced' list is promised only for the double failure.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: 'A path shared by two tools is replaced once' dedupes by relative path only (plan_tools keys on rel, tools.py:704). Two tool folders can be different paths that resolve to the same real folder inside the project, for example `.agents -> .claude`. The second item then fails the 'changed since planning' re-check and init exits 1 after the first one succeeded.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 offers `--replace-skills` for every differing conflict. AC03 conflicts (symlink, plain file, outside the project) will never be replaced, so a user who follows the message gets the same conflict again.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The command is always `specone init --replace-skills`. After `specone init --tools codex --dry-run` no tools are recorded, so that command 'does nothing and says so' (Constraints). The command name may also not be on PATH; submodule users run `tools/specone/specone` or `.specone/bin/specone`.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 places the new skill 'as a fresh target would be (link inside a submodule, else copy)'. AC04 says 'the new copy is written into a hidden staging folder ... (as _update does)', and SKILL-UPGRADE updates always copy (tools.py:794). A link in staging and a copy are different flows, and the report method is fixed to `update`.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Constraints say the backup sits under `.specone/backup/skills/` 'so an AI tool never loads it as a second skill'. But AC02 keeps the original path: `.../<time>/.claude/skills/specone-<skill>/`. As far as I know (inference, not checked against the docs), Claude Code also finds skills in nested `.claude/skills/` folders, so the backup may be loaded as a duplicate `specone-<skill>`.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC02 adds a `backup` key to JSON items. The init item schema has `additionalProperties: false` (docs/schemas/init-1.schema.json:275), so output with the new key fails validation. The spec does not name the schema or docs/cli-json.md.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Windows is covered only by 'POSIX paths'. Two cases are not named: the backup path adds about 40 characters and can pass the 260-character MAX_PATH, and `mv` does not exist in cmd.exe (PowerShell has it as an alias).",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The spec does not say what happens when two inits run at once. Both could pick the same backup name or move the same folder.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'With no tools it does nothing and says so' (Constraints) is visible behavior with no AC, message or exit code. The time-stamp backup name also makes tests depend on the clock unless the time can be injected.",
+      "step": null,
+      "at": "2026-12-22T13:58:24Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 gives no exit code. It also does not say where the per-conflict reason appears (message, text line, JSON item).",
+      "step": null,
+      "at": "2026-12-22T13:58:25Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Purpose uses private code names (`plan_tools`, `apply_tools`, `_plan_one`, `conflict_warning`, `report_lines`) and runs over 25 words, so a newcomer cannot follow it. The Glossary is missing 'staging folder', 'leftover (of a failed update)' and 'release'.",
+      "step": null,
+      "at": "2026-12-22T13:58:25Z"
+    },
+    {
+      "kind": "question",
+      "value": "After a double failure, next init places the skill and names the backup? Answer: yes",
+      "step": null,
+      "at": "2026-12-22T14:00:59Z"
+    }
+  ],
+  "summary": null
+}

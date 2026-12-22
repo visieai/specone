@@ -1,0 +1,80 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "VERIFY-ONCE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The rule 'any spec has a run ... with `matched` false or `timed_out` true' does not name the phase. For `red` runs, `matched` false means the command exited 0, and `matched` true means it failed (workflow.py:2135-2137). So a red run can refuse reuse wrongly, and a red run whose command failed is missed. It is also unclear whether dirty failed runs count.",
+      "step": null,
+      "at": "2026-12-22T13:58:34Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The failure check runs only when the run is reused. Suppose spec C passed, B reused C's run, and then A's run of the same check at the same commit fails (a flaky test). B can still reach done, because AC03 only counts B's own later failures. This goes against Constraints: 'never makes a proof weaker'.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 says a state.json that cannot be read is skipped 'and a failed run in it is not seen'. So a corrupt or half-written file, for example one another process is writing at the same moment, can hide a failure and allow reuse. That contradicts Constraints: 'never makes a proof weaker'.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Re-runs are not defined. For `check`, the own-proof step (test_proven) only covers the spec's `test`, so it is skipped (workflow.py:2100-2107). Running the same `--skip-proven` call again therefore finds A again and appends another `proven_by` run each time. It is also unclear whether B's own earlier passing `check` run at HEAD stops the run.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Runs recorded by an older CLI may have no `command_sha256` (RUN-HASH-AC03) or no `cwd`. The spec does not say whether a failed run of that kind refuses reuse, so an old failure could be ignored.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The AC01 list of copied fields leaves out `ignored_loaders`. Constraints says: 'B's record copies that field so the warning stays visible'. The list also leaves out `timed_out`, `output_tail` and `collection_error`. And it does not say whether the result keeps DONE-LEAN's `proof` key next to `proven_by`.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: `proven_by` is a new field on the run record. RUN-HASH-AC01 set the precedent that a new run field goes into every schema that carries a run, and into docs/cli-json.md. This spec names no schema or doc update.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The owner asked for Windows/CRLF and failure part-way to be named. Constraints says nothing about them: cwd comparison form, a trailing `\\r` in `--cmd` (command_sha256 strips only space, tab and newline, workflow.py:2072), or a failed state.json write after the decision to reuse.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: The Purpose promises 'a batch runs `check` once per round'. But specone's own config runs root `make check` as `make -C ../.. check` from `plugin/cli` and as `make -C .. check` from `review` (VERIFY-CHECK Constraints). Both the command and the cwd differ, so under this spec a mixed batch still runs check once per app.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'the status skill shows `proven by <ID>`' does not say which CLI output carries it. Project rule 7 says display logic belongs in the CLI. The context run line (context.py:1491) is the likely place, but the spec does not say so.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Purpose uses code names a newcomer cannot follow (`test_proven`, `run_testrun`) and has sentences over 25 words. The Glossary lacks terms the ACs depend on: feature file, `dirty`, `matched`, HEAD, `move_index`. The cited `workflow.py:2100` is the `--skip-proven` branch; `run_testrun` starts at 2075. AC02's Then is one long sentence of five conditions.",
+      "step": null,
+      "at": "2026-12-22T13:58:35Z"
+    },
+    {
+      "kind": "question",
+      "value": "Refuse done when a later failure of the reused command at that commit is recorded? Answer: yes",
+      "step": null,
+      "at": "2026-12-22T14:00:58Z"
+    }
+  ],
+  "summary": null
+}

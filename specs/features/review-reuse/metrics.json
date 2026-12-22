@@ -1,0 +1,80 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "REVIEW-REUSE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 says reuse is false when 'a changed file is ... in B's folder (other than `review.sarif`)'. The done guard today allows B's own spec.md (same AC and test-field hash), pr.md and changes/*.md (workflow.py:648-652, :657-665; CLI-WORKFLOW-AC03 and DONE-LEAN-AC01). Status and History edits to spec.md, plus the files done writes, would block reuse for every spec, and AC03 says the guard must follow AC02.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: 'outside git ... `reuse` is false' does not match the code. `findings scope` raises 'needs a git repository' outside git (findings.py:1907-1908), so no `reuse` value is ever reported. CLI-WORKFLOW-AC03 also says that outside git the done guard needs only 'both lenses recorded'. AC03's 'raised in every case of AC02' would change that rule without saying so.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Folder matching uses `_folder_glob`. An entry with no trailing `/` counts as a folder only while that folder exists in the working tree (context.py:240-242). If the folder was deleted or renamed after C, its old files no longer match, and reuse is wrongly true. Entries that are empty, absolute or contain `..` are not handled either.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: `--base` is not covered. With `--base X`, `_base` (findings.py:1930) diffs from X, not from C, and `reuse_ok` stays true, so the rule's 'since C' no longer holds.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 counts uncommitted changes, but the done guard compares commits only (`unchanged_since` runs git diff C HEAD, workflow.py:641). CLI-WORKFLOW-AC03 refuses done while feature files have uncommitted changes. AC03 does not say whether that dirty-tree refusal stays, nor how one 'shared function' handles the working tree in one caller and not the other.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: 'both end-review lenses must still be recorded at C' is stricter than today. Each lens has its own commit in `last_review.lenses`, and each is checked on its own (workflow.py:927-931). The two lenses may be recorded at different commits.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Matching is case-sensitive. On macOS or Windows, a `code` entry written in a different case from git's path (`src/Foo.py` vs `src/foo.py`) names the same file but never matches, so reuse is wrongly true. The owner wants each such case covered, or named in Constraints with a reason.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: The new message replaces 'nothing changed since the last review; reuse its result' (findings.py:1994). AC01 does not say which text is shown when no file changed at all, so a test cannot pin the old case.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: AC02's Then is one sentence of about 80 words with seven conditions. Also, 'a secret file was renamed or changed' does not say whether it must be under B's entries or can be anywhere.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Re-runs, failure part-way and concurrency are not named. Two cases are missing: a scope run while another session writes review.sarif, and a re-run after the review commit C was rebased away.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: The Constraints and AC02 cite DONE-SHARED-FILES, VERIFY-ONCE, HARDENING-AC01 and PROOF-INPUTS-AC05. DONE-SHARED-FILES and VERIFY-ONCE are v0.32 drafts that are not in `depends_on`, and HARDENING is missing too.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Glossary defines only 'End review'. 'reuse', 'done guard', 'lens', 'dirty lens', 'proof input', the 'spec's folder' and 'front matter `code`/`tests`' are not explained for a newcomer (D0024).",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    }
+  ],
+  "summary": null
+}

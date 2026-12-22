@@ -1,0 +1,74 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SLOW-TESTS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The spec does not say how par_tests names the per-worker file. The suite starts its own nested runs: run_all at plugin/cli/tests/test_test_fast.py:203 and a strict_tests subprocess at plugin/cli/tests/test_test_hygiene.py:625. If the path is passed through an inherited environment variable, those nested runs write into the outer worker's file. The outer list then shows fake or duplicate tests, and two processes write to one file at once.",
+      "step": null,
+      "at": "2026-12-22T13:58:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Three failure cases are not covered. One: strict_tests.py runs without par_tests, as its docstring at scripts/strict_tests.py:9 allows, so no file is named. Two: the timing file cannot be opened or written (temp folder missing or full, file locked on Windows). Three: the spec does not say when lines are written. If they are written only at the end, a crash part-way loses every timing, and AC03 only counts 'before writing its timing file'.",
+      "step": null,
+      "at": "2026-12-22T13:58:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'Wall time' does not say what the timer covers. It could include or leave out setUp/tearDown and the gc.collect leak check that StrictResult.stopTest runs (scripts/strict_tests.py:50-58). Time spent in setUpClass, setUpModule and their teardowns is never attributed to any test. A slow class fixture would stay invisible, and this spec exists to make slow tests visible.",
+      "step": null,
+      "at": "2026-12-22T13:58:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The Requirement and AC02 promise one list of the 10 slowest tests across all test files. But `make check` and `make coverage` call par_tests.py once per suite: `cd $(CLI) && ... par_tests.py --coverage .` at Makefile:57 and `cd $(REVIEW) && ... par_tests.py --coverage .` at Makefile:62. Those runs give two lists of 10, one per suite, and their times include coverage overhead. Only `make test` (Makefile:19) and CI os-tests (.github/workflows/ci.yml:122) pass both suites to one run.",
+      "step": null,
+      "at": "2026-12-22T13:58:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: 'Timed out' has no meaning today: run_module calls subprocess.run with no timeout (scripts/par_tests.py:83-90). The only timeout is the CI job limit, and that kills par_tests itself, so no list is printed. The AC also does not separate a missing timing file from an empty one: a module whose tests are all skipped at class level, or that has zero tests, would be named as 'without timings'.",
+      "step": null,
+      "at": "2026-12-22T13:58:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Clean-up is only promised 'after a failure'. Nothing covers Ctrl-C (KeyboardInterrupt in the ThreadPoolExecutor) or a delete that fails on Windows when a file is still held. Reading on Windows is not stated either: CRLF line endings, and a broken last line from a worker killed mid-write.",
+      "step": null,
+      "at": "2026-12-22T13:58:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The AC does not say what is printed when no timing could be read, for example every worker crashing or a filter that ran zero tests. It also does not say where the list goes when a run fails: par_tests prints each failed module's output before the summary (scripts/par_tests.py:112-114).",
+      "step": null,
+      "at": "2026-12-22T13:58:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Constraints say 'no limit fails a test (warnings only, as with `make bench`)'. No AC prints a warning, and the Purpose speaks of tests 'close to a time limit' without defining a limit. A reader cannot tell whether a warning threshold is in scope.",
+      "step": null,
+      "at": "2026-12-22T13:58:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'Fix item (a spec, a fix, or a proposal)' is vague, and the AC does not say where in CONTRIBUTING.md the text goes. 'How changes are made' has items 1-6 (CONTRIBUTING.md:58-80), and testing is item 2 at CONTRIBUTING.md:64. A test cannot check the text without a fixed place and key words.",
+      "step": null,
+      "at": "2026-12-22T13:58:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Glossary defines only 'Re-run'. 'Worker', 'timing file', 'wall time', 'fix item' and 'test ID' are used without being explained (D0024).",
+      "step": null,
+      "at": "2026-12-22T13:58:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: The dirty-tree corner case is not named, although the owner asked for it. Changing par_tests output can also break existing tests that check its exact output (plugin/cli/tests/test_test_fast.py:203-247 call run_all and inspect its output). The spec does not say those tests stay valid.",
+      "step": null,
+      "at": "2026-12-22T13:58:43Z"
+    }
+  ],
+  "summary": null
+}

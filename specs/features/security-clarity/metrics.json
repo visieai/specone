@@ -1,0 +1,86 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECURITY-CLARITY",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Constraints limit the change to 'security steps 5, 6 \"Dependency advisory\" and 9'. But step 4 already says 'Show each item of `advisories[]`' (plugin/skills/security/SKILL.md:140). So the user still sees the advisory list before the step 5 summary line, which is the problem the Purpose names.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: On exit 1 the skill goes from step 4 straight to step 9 (SKILL.md:158-161), so step 5, where AC01 puts the summary, never runs. The AC also says 'exited 1 (offline)', but exit 1 also covers a bad `[audit] public_registries` or `GOPRIVATE` value and an unexpected OSV answer (docs/cli-json.md:444-447). It does not give the text for 0 code issues offline either.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: With nothing found, 'No code issues and no vulnerable packages found (<checked> dependencies checked).' can still read as safe when `not_checkable[]` has rows or `warnings` has `lock_tree_unreadable`, `go_graph_unavailable` or the direct-only line. The full sentence for `checked` 0 is also not given; the AC only says 'instead of a package count'.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'A package with several advisories counts once' does not say what a package is. `packages[]` has one row per package version (docs/cli-json.md:464), and npm can lock several versions of one package. A test could count either way.",
+      "step": null,
+      "at": "2026-12-22T13:58:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The AC does not say how 'unknown' fits the step 5 'Which should I fix?' sets. Today the suggested set is 'all blockers and majors' and unknown = major (SKILL.md:166-169). CLEAR-QUESTIONS-AC01 adds the picker option 'Only critical and high'. Whether unknown advisories are in that option and in the recommended set is undefined.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: 'Fix: Upgrade <package> to <upgrade_to>' is wrong for a transitive row: its fix is a parent upgrade or an override (AUDIT-TRANSITIVE-AC03), never a direct install. The AC also does not say which version the line shows when a package has several advisories, while AC04 uses `packages[].upgrade_to`.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The 'why it matters' line must come only from the finding or the advisory summary. OSV advisories can have an empty summary, and then the line has no source.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: 'At most 2 upgrade questions' is false when a package with several advisories has `packages[].upgrade_to` null: today's rule (SKILL.md:227-230) then asks which advisory's `upgrade_to` to install. 'One row per package' also breaks when the same direct package is at two versions in two apps, because each version is its own `packages[]` row.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The replies `yes`, `no` and `yes except <package> ...` have no picker form, although CLEAR-QUESTIONS-AC01 requires the picker for fixed-option questions. The AC also does not say what happens when an excepted name is not in the plan, or when every row is excepted.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Several installs now run after one `yes`, but nothing says what happens when one install command fails part way.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: The order of the major-upgrade questions and the transitive questions is not stated. AUDIT-MAJOR-AC02 says majors come 'after the other upgrade questions', but AC04 only says 'after the plan'.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 bundles three unrelated behaviours (copy equality, transitive questions, waiver wording) under a vague When ('they are compared and a transitive row or a waiver comes up'). Copy equality and verbatim waivers are already stated in CLEAR-QUESTIONS-AC02/AC05 and SKILL-SECURE-AC05.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Several terms are used without a Glossary entry: advisory, code issue/finding, non-major upgrade, direct package, transitive row, open item, 14-day release-age rule. AC01, AC03 and AC04 also have Then clauses of 60 or more words joined by semicolons.",
+      "step": null,
+      "at": "2026-12-22T13:58:32Z"
+    }
+  ],
+  "summary": null
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DONE-SHARED-FILES",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 says 'both old and new paths are shared files' for renames, and AC02 lists 'a rename from a shared file to any other path'. But unchanged_since runs `git diff --name-only -z --relative` (workflow.py:641) with no `--no-renames`, and secrets.git adds only `-c core.quotepath=off` (secrets.py:326). With rename detection, `--name-only` prints only the new path. So renaming `src/x.py` to `docs/PROGRESS.md` (or to `specs/features/a/state.json`, today) lists only a shared path, and the deleted code goes unseen.",
+      "step": null,
+      "at": "2026-12-22T13:58:21Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The Purpose and scenario say that after spec A's done commit, 'specs B to P keep their verify run and review'. But DONE-LEAN's Purpose says the done step writes 'the spec's status and History' into `spec.md`. AC02 then says 'another spec's `spec.md` ... make the proof stale'. So A's done commit, which includes A's `spec.md`, still makes B to P stale, and the stated goal is not reached.",
+      "step": null,
+      "at": "2026-12-22T13:58:21Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Dirty tree at record time is not addressed. dirty_feature_files (workflow.py:1635-1662) counts every uncommitted file outside the spec's own folder. A verify run or review recorded while `docs/PROGRESS.md` or another spec's `pr.md` is uncommitted gets `dirty: true` and never counts. The Constraint covers only the `done_uncommitted` refusal, not the `dirty` flag on runs, so this batch churn stays and nothing says so.",
+      "step": null,
+      "at": "2026-12-22T13:58:21Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Allowing `docs/PROGRESS.md` and other specs' `pr.md` and `changes/*.md` for the verify run weakens the proof when the app's `check` or `test` reads those files, for example a markdown lint or link check. A broken PROGRESS.md would then still pass done. The spec does not name this risk or why it is accepted.",
+      "step": null,
+      "at": "2026-12-22T13:58:21Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Another spec's `review.sarif` is not a shared file. unchanged_since allows only the spec's own (`sarif` at workflow.py:644). This repo ignores `*.sarif` (.gitignore:14), but a project that commits review.sarif would still see the churn when spec A's review is committed. The spec does not say whether that is intended.",
+      "step": null,
+      "at": "2026-12-22T13:58:22Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: The owner asked that every corner case be covered or named in Constraints with a reason. Part-way failure, re-runs, concurrency and Windows/CRLF are not mentioned. AC03 covers `/` separators only. All of these are harmless here, because the check only reads git, but the spec does not say so.",
+      "step": null,
+      "at": "2026-12-22T13:58:22Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The spec names amendments to DONE-LEAN-AC01 and CLI-WORKFLOW-AC03 only. But changing test_proven changes DONE-LEAN-AC02 ('passed at the current commit with `dirty` false') and `testrun --skip-proven`. It also conflicts with a DONE-LEAN Constraint: 'The review still covers every code, test and doc change; only the files the done step itself writes are exempt.' `docs/PROGRESS.md` is a doc not written by the done step.",
+      "step": null,
+      "at": "2026-12-22T13:58:22Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: It is not stated where the new rule lives. If it were added to `not_proof_file`, it would also change the dirty list (context.py:1387) and `findings scope` (findings.py:1362, 1926, 1942), which the Constraints say must not change.",
+      "step": null,
+      "at": "2026-12-22T13:58:22Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: '`test_proven` treats them the same way' names an internal function, not behavior a caller can see.",
+      "step": null,
+      "at": "2026-12-22T13:58:22Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Purpose's second sentence runs over 60 words of code references (function names, file:line, AC IDs), which a newcomer cannot follow. 'Only the five named file kinds are allowed' in Constraints reads as if review.sarif, init files and caches are no longer allowed. The Glossary defines only one term. 'Verify run', 'end review', 'stale proof', 'at HEAD' and `specs_dir` are not defined.",
+      "step": null,
+      "at": "2026-12-22T13:58:22Z"
+    }
+  ],
+  "summary": null
+}

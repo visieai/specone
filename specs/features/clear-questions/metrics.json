@@ -1,0 +1,92 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CLEAR-QUESTIONS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: SKILL-INIT-AC01 says the skill proposes a test command 'and, only after the user confirms, sets it with `specone stack detect ... --test-command`'. SKILL-INIT-AC05 says auto mode asks 'the stack and test command to confirm'. AC04 says 'I'll use `<default>`; say no to change it.' and goes on, with no confirmation first. The Constraints amend list does not name SKILL-INIT-AC01 or SKILL-INIT-AC05.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: security/SKILL.md:103-104 puts the test-command item 'in the same message as the step 5 question'. With AC04, a bare `no` in that message could mean 'change the default' or answer question A. In Claude Code the next input is the step 5 picker, so the user has no clear place to say `no` to the default.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: With several questions, a bare `no` (or a bare `F1 F3`) matches a stated reply of one question but names no letter. AC03 does not say whether this is 'no to all', an answer to one question, or unclear.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The rule for partly valid or conflicting replies is missing. Examples: `yes, B: maybe`; the same letter answered twice (`A: yes A: no`); `B: yes` on a question with no recommendation; IDs written as `F1, F3`, `F1 and F3` or a range `F1-F5`. It is also unclear what a second unclear reply leads to in skills that have no 'waiting for your choice' rule, such as spec, init and fix.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Sets are defined only for 'more items than 4'. Missing cases: 0 items (nothing to fix), 1 item, 2 to 4 items (one option per item, or multi-select?), a suggested set that is empty (only minors and nits), and a suggested set equal to 'Only critical and high', which would give two identical options.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Only a dismissed picker falls back to lettered text. A picker call that errors or is denied is not covered. evals/agent/runner.py:342-343 passes `--allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,Task,Skill`, so in eval runs AskUserQuestion is likely denied (inference; I did not run it). AC01 also does not say how many picker questions go in one call, or what happens with more than 4.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: The eval runners are not mentioned. evals/ab/runner.py:181-183 answers each question line and joins the unlettered replies with newlines (`yes\\nno`). Under AC03 this is unclear and gets re-asked, so eval runs can stall. evals/build/01-full-lane.toml:20 and evals/build/02-quick-lane.toml:20 still describe a question as one that 'ends with Suggested:'. 'No CLI change' does not say whether evals/ may change.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: 'Other tools' is covered only as 'no picker'. The spec does not say whether a tool's own ask or choice tool, in Codex, Copilot, Gemini or Cursor, is used or ignored. The owner asked for each corner case to be covered or named with a reason.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Some docs and amended behavior are missing from the change list. docs/guide.md:142 still shows `Suggested: yes`, but only the README is named. SKILL-SPEC-AC02 brainstorm 'picks or mixes options', and a picker cannot mix options except through 'Other'. SKILL-SPEC's Requirement 'each with a suggested answer' is also not on the amend list.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The option label 'Only critical and high' uses advisory severity words. security/SKILL.md:166-169 lists every item by report severity (blocker, major, minor, nit), and the suggested set is 'all blockers and majors'. The proposal says 'Only blockers and majors'.",
+      "step": null,
+      "at": "2026-12-22T13:58:19Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Waiver reasons are batched up to 4 per message with no letter, but the spec does not say how the user maps a reason to an ID. It says a bare `yes` 'never counts as a reason' but not what happens next.",
+      "step": null,
+      "at": "2026-12-22T13:58:20Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Then lines of AC01, AC02 and AC03 are each one sentence of more than 100 words joined by semicolons, which is far over the 25-word target (D0024). 'The shared question rule' names no file. Each skill has its own question line, for example plugin/skills/fix/SKILL.md:16 and plugin/skills/security/SKILL.md:18.",
+      "step": null,
+      "at": "2026-12-22T13:58:20Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Several terms used in the ACs are not in the Glossary: 'headless', 'recommendation / Recommended answer', 're-ask', 'finding ID' and 'choice question' (the Glossary has 'fixed-option question').",
+      "step": null,
+      "at": "2026-12-22T13:58:20Z"
+    },
+    {
+      "kind": "question",
+      "value": "Accept words yes, y, ok? Answer: yes",
+      "step": null,
+      "at": "2026-12-22T14:00:59Z"
+    }
+  ],
+  "summary": null
+}

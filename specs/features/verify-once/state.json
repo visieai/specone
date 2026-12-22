@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "VERIFY-ONCE",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-22T13:49:31Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-22T14:02:26Z",
+      "by": "specone",
+      "note": "spec review findings applied",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

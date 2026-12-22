@@ -1,0 +1,74 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "RELEASE-CHECK",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC02 says 'the output ends with one line per part (ok or FAILED, in a fixed order) followed by the failed parts' logs'. AC03 says the run 'ends with that warning in its summary'. Both cannot be the last thing printed, so a test cannot pin the ending.",
+      "step": null,
+      "at": "2026-12-22T13:58:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Interrupting the run (Ctrl-C or SIGTERM) partway through is not covered. AC02 only covers a re-run after a normal failure. A `mktemp -d` log folder, as in Makefile:69-76, would be left behind, and a backgrounded child could keep running. PARALLEL-CHECK-AC03 covers this case for coverage runs, so the gap stands out.",
+      "step": null,
+      "at": "2026-12-22T13:58:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 does not say where the logs go during the run or what happens to passing parts' output. 'Leaves no log or temp folder from the earlier run behind' could mean the logs are deleted right after printing, so the maintainer has no file to reopen. The Users and scenarios line says the maintainer 'sees ... its log'.",
+      "step": null,
+      "at": "2026-12-22T13:58:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: No timeout or hang behavior is stated. If a part hangs (for example `make mass` waiting on a subprocess), the command never ends and AC02's 'every other part still runs' never happens. CI has a 30-minute job timeout (ci.yml:135); the local run has none.",
+      "step": null,
+      "at": "2026-12-22T13:58:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 does not say when the tree is inspected. Some parts may write files during the run (eval output, `.coverage` before PARALLEL-CHECK), so a check after the parts could flag files the run made itself. It also does not cover `git` missing or the folder not being a git work tree.",
+      "step": null,
+      "at": "2026-12-22T13:58:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: The Purpose promises 'the release pull request's first CI run is green' and the title says 'everything CI runs'. Some CI jobs are not run and not named as non-goals: Python 3.15 typecheck and coverage (ci.yml:44-46), macOS and Windows test suites (ci.yml:72-122), and the release workflow's preflight `dist.py check-main` and tag-version checks (release.yml:30-37).",
+      "step": null,
+      "at": "2026-12-22T13:58:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The Purpose says 'the stale-file checks `make dist` would refuse later', but `make dist` runs only `dist.py releases --check` (Makefile:81-83). `skills --check` is not part of `make dist`.",
+      "step": null,
+      "at": "2026-12-22T13:58:29Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The concurrency reason in Constraints ('two parts writing `.coverage` ... would race') goes out of date once PARALLEL-CHECK, in the same batch, moves coverage to a temp folder. It also leaves unclear whether parallel parts become allowed after that change.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'Given the `Makefile`' is not a state, and the AC does not say how a test proves the order and the BIN/PY pass-through without running the full suite. The fixed order needed by AC02 is also only implied by AC01's list.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Windows and CRLF are excluded only because there is no `make` on Windows runners. The spec does not say what happens if a maintainer runs the target under Git Bash or MSYS make, or on a checkout with CRLF line endings, which could make the stale checks report false drift.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The rules do not say what to do when `make release-check` fails only on a dirty tree, or what to do after fixing a failure. Must the maintainer commit and re-run before pushing? Without that, the recorded result may not match the pushed commit.",
+      "step": null,
+      "at": "2026-12-22T13:58:30Z"
+    }
+  ],
+  "summary": null
+}

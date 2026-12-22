@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "PARALLEL-CHECK",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: The title and scenario promise that two `make check` runs both pass, but AC02 only proves two `make coverage` runs. The Constraint 'lint, typecheck and validate-specs only read' is wrong. ruff writes .ruff_cache, and mypy writes .mypy_cache in plugin/cli and review; no cache_dir is set in either pyproject.toml. Tests also write __pycache__.",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The spec says 'Amends GUARD-COVERAGE's fixed data file path and TEST-FAST-AC02's `check` recipe only where they name `.coverage`'. Neither spec names `.coverage`. The real conflict is GUARD-COVERAGE Constraint 'the review Action's coverage is unchanged' (guard-coverage/spec.md:51-52), because this spec changes the review recipe. The current tests enforce the old recipe: test_guard_coverage.py:32-37 (exact review lines), :38 (CLI_DATA_FILE_DEFAULT `$(CURDIR)/$(CLI)/.coverage`), :159 (COVERAGE_FILE must start with `$(CURDIR)/`) and :99/:104 (lines filtered by `cd $(CLI)` / `cd $(REVIEW)`). TEST-FAST's `check` recipe already uses its own `mktemp -d` and needs no change.",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The Constraint says 'Portable sh only (macOS, Linux, the Windows CI shell that runs make)'. But .github/workflows/ci.yml:75 says 'No make on Windows runners', and Windows CI calls `python scripts/par_tests.py` directly (ci.yml:122). So no Windows CI shell runs this recipe. Windows/CRLF behavior is not stated at all.",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: 'A new temporary folder ... for the CLI part and the review part' could mean one folder with one data file name. `coverage combine` merges every `.coverage.*` file next to the data file, so review data could mix with CLI data. The text does not say whether this is one folder or two, or which file names are used.",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Part-way failure is undefined. Today make stops at the first failing line, so a CLI test failure skips the review part. 'Exit status of the first failing step' does not say whether later steps (CLI report, review run) still run. It also does not cover `mktemp -d` itself failing (TMPDIR missing or full).",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'A run stopped by Ctrl-C leaves at most its own temporary folder' permits a leak and is hard to test as written. An `sh` trap on INT/TERM can delete the folder. SIGKILL cannot be handled at all and is not mentioned.",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'Start at the same moment' cannot be forced, so two runs may not overlap and the test could pass by luck. 'With the same target recipe' invites a copied recipe that drifts from the Makefile. 'The same total coverage as a run alone' gives no number. 'Given a clean checkout' leaves out the dirty-tree case the owner asked for.",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Re-runs and old state are not named. After the change, existing `plugin/cli/.coverage` and `.coverage.*` files from earlier versions stay behind, ignored by git (.gitignore:23-24). Developers can no longer run `coverage html` or `coverage report -m` after `make coverage`, because the data is deleted.",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: The 'And' line 'the 90% floors (D0025) and the guard.py floor apply as before' is a regression note, not visible behavior. It also leaves out child processes that do not inherit COVERAGE_FILE.",
+      "step": null,
+      "at": "2026-12-22T13:58:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: There is no Glossary. A newcomer meets 'COVERAGE_FILE', 'coverage combine', 'parallel-mode', 'floor' and 'worktree' without any explanation. The Purpose is one long technical paragraph.",
+      "step": null,
+      "at": "2026-12-22T13:58:27Z"
+    }
+  ],
+  "summary": null
+}
