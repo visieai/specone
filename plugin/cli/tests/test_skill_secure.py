@@ -1203,9 +1203,9 @@ class MajorUpgradeAC02Test(unittest.TestCase):
                 )
                 self.assertRegex(bullet, r"(?i)never (in a batch|batched|in one batch)")
 
-    def test_AUDIT_MAJOR_AC02_question_warns_and_has_no_suggestion(self) -> None:
+    def test_AUDIT_MAJOR_AC02_question_warns_and_has_no_recommendation(self) -> None:
         # AUDIT-MAJOR-AC02: the question says major-version upgrade that may break
-        # the project, points to release notes or changelog, and has no suggested answer.
+        # the project, points to release notes or changelog, and has no recommended answer.
         for name, text in copies().items():
             bullet = advisory_bullet(text)
             questions = major_questions(bullet)
@@ -1232,20 +1232,24 @@ class MajorUpgradeAC02Test(unittest.TestCase):
                     question,
                 )
 
-    def test_AUDIT_MAJOR_AC02_false_or_null_asked_as_before(self) -> None:
-        # AUDIT-MAJOR-AC02: `upgrade_major` `false` or `null` keeps the batched
-        # question with `Recommended: yes` (CLEAR-QUESTIONS-AC02).
+    def test_AUDIT_MAJOR_AC02_false_or_null_in_the_one_upgrade_plan(self) -> None:
+        # AUDIT-MAJOR-AC02: a fix with `upgrade_major` `false` or `null` is asked
+        # in the one upgrade plan (SECURITY-CLARITY-AC04), recommended yes; never
+        # one question per package.
         for name, text in copies().items():
             bullet = advisory_bullet(text)
             with self.subTest(copy=name):
-                self.assertRegex(bullet, r"`upgrade_major`[^.]{0,40}`false`[^.]{0,20}`null`")
-                self.assertIn("Upgrade <package> to <upgrade_to>?", bullet)
-                self.assertIn("Recommended: yes", bullet)
-                self.assertIn("up to 4 per message", bullet)
+                self.assertRegex(
+                    bullet,
+                    r"(?i)one (upgrade )?plan holds every picked upgrade whose `upgrade_major` "
+                    r"is not `true` \(`false` or `null`\)",
+                )
+                self.assertRegex(bullet, r"(?i)\"Install this upgrade plan\?\"")
+                self.assertRegex(bullet, r"Install this upgrade plan\?.{0,300}Recommended: yes")
 
-    def test_AUDIT_MAJOR_AC02_major_stays_in_which_to_fix_suggestion(self) -> None:
+    def test_AUDIT_MAJOR_AC02_major_stays_in_which_to_fix_recommendation(self) -> None:
         # AUDIT-MAJOR-AC02: a major upgrade stays in the "Which should I fix?"
-        # suggested set (every advisory with an `upgrade_to`, majors not left out).
+        # recommended set (every advisory with an `upgrade_to`, majors not left out).
         for name, text in copies().items():
             # CLEAR-QUESTIONS-AC01: the recommended set of the question.
             match = re.search(r"\"Which should I fix\?\".*?The recommended set is ([^.]*)\.", text)
