@@ -264,12 +264,13 @@
               "copy",
               "unchanged",
               "update",
-              "conflict"
+              "conflict",
+              "remove"
             ]
           },
           "backup": {
             "type": "string",
-            "description": "Only on an item replaced by `--replace-skills` (INIT-CONFLICT-HELP-AC02): where the old copy was moved, root-relative POSIX (`.specone/backup/skills/<UTC time>[-n]/<flattened tool folder>/specone-<skill>`); with `--dry-run`, where it would go."
+            "description": "Only on an item replaced by `--replace-skills` (INIT-CONFLICT-HELP-AC02), or a `remove` item it moved (SKILL-CLEANUP-AC02): where the old copy was moved, root-relative POSIX (`.specone/backup/skills/<UTC time>[-n]/<flattened tool folder>/specone-<skill>`); with `--dry-run`, where it would go."
           }
         },
         "required": [

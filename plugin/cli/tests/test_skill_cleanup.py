@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -54,6 +55,17 @@ CLEAN_RELEASES = {
 }
 NOT_SHIPPED = "no longer shipped by specone"
 DIFFERS = f": {NOT_SHIPPED}, and it differs from every release; left as is"
+
+
+def entries(folder: Path) -> list[tuple[str, int, int, int]]:
+    """Lists every entry below a folder by lstat (type, size, mtime); never opens one."""
+    found = []
+    for current, dirs, names in os.walk(folder, followlinks=False):
+        for name in dirs + names:
+            info = os.lstat(Path(current) / name)
+            rel = (Path(current) / name).relative_to(folder).as_posix()
+            found.append((rel, stat.S_IFMT(info.st_mode), info.st_size, info.st_mtime_ns))
+    return sorted(found)
 
 
 def unlock(*paths: Path) -> None:
@@ -239,7 +251,7 @@ class CleanupAC02Test(CleanupTestCase):
 
     def assert_kept(self, files: dict[str, bytes] | None = None) -> None:
         """Runs init and asserts OLD is a reported conflict left as it is."""
-        before = snapshot(self.root / OLD)
+        before = entries(self.root / OLD)
         payload = self.init_ok(self.root, "--tools", "codex")
         self.assertEqual(self.methods(payload).get(OLD), "conflict")
         warning = self.conflict(payload)
@@ -249,7 +261,7 @@ class CleanupAC02Test(CleanupTestCase):
         line = self.line(text, OLD)
         self.assertTrue(line.startswith(f"conflict {OLD} (codex)"), line)
         self.assertTrue(line.endswith(DIFFERS), line)
-        self.assertEqual(snapshot(self.root / OLD), before)
+        self.assertEqual(entries(self.root / OLD), before)
         if files is not None:
             self.assertEqual(folder_files(self.root / OLD), files)
 
