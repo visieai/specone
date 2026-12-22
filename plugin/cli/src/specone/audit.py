@@ -40,6 +40,7 @@ from specone.spec import SARIF_NAME
 from specone.stack import locks
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, find_up, list_files, pep503, read_text, root_rel
+from specone.stack.go import GO_MOD, GO_VERSION_MAX, directives
 from specone.stack.locks import LockTree, go_graph_via, transitive_packages
 from specone.stack.model import AppStack, Dependency, Detection
 from specone.stack.node import app_in_lock_folder
@@ -630,6 +631,91 @@ def _go_parents(
             parents.setdefault(query, [])
             parents[query] = sorted({*parents[query], *names})
     return parents, warnings
+
+
+STDLIB = "stdlib"
+STDLIB_REASON = "no released Go version in the go or toolchain line"
+GO_RELEASE_RE = re.compile(r"(\d+)\.(\d+)(?:\.(\d+))?")
+
+
+def _go_release(value: str) -> tuple[int, int, int] | None:
+    """Reads a Go release version, `1.22` or `1.22.3` in digits only (AUDIT-GO-STDLIB-AC01)."""
+    match = GO_RELEASE_RE.fullmatch(value) if len(value) <= GO_VERSION_MAX else None
+    if match is None:
+        return None
+    return int(match[1]), int(match[2]), int(match[3] or 0)
+
+
+def go_stdlib(
+    root: Path, detection: Detection
+) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Gives one OSV query for the Go standard library of each Go app.
+
+    Spec: AUDIT-GO-STDLIB-AC01, AC02. The version comes from the go.mod
+    `toolchain go<X>` line when `<X>` is a release version not lower than the
+    `go` line, else from the `go` line; `<major>.<minor>` is sent as
+    `<major>.<minor>.0`. go.mod is read as text (no Go command), only the
+    first `go` and `toolchain` lines count (`directives`), and `go.work` is
+    never read. `GOPRIVATE` never applies: `stdlib` is not a module path.
+
+    Args:
+        root: The project root.
+        detection: The stack detection result.
+
+    Returns:
+        The queries (each with every app's go.mod and line), the `go_stdlib`
+        items sorted by app, and one `not_checkable` row per Go app with no
+        usable version (or a go.mod that cannot be read).
+    """
+    queries: dict[Query, list[dict[str, Any]]] = {}
+    items: list[dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
+    for app in sorted(detection.apps, key=lambda a: a.name):
+        if "go" not in app.languages:
+            continue
+        source = GO_MOD if app.path == "." else f"{app.path}/{GO_MOD}"
+        try:
+            found = directives(read_text(root / source))
+        except ReadError:
+            found = {}
+        go = found.get("go")
+        go_version = _go_release(go[0]) if go else None
+        tool = found.get("toolchain")
+        tool_version = (
+            _go_release(tool[0].removeprefix("go")) if tool and tool[0].startswith("go") else None
+        )
+        if tool and tool_version and (go_version is None or tool_version >= go_version):
+            directive, (written, line), version = "toolchain", tool, tool_version
+        elif go and go_version:
+            directive, (written, line), version = "go", go, go_version
+        else:
+            rows.append(
+                {
+                    "app": app.name,
+                    "name": STDLIB,
+                    "ecosystem": "go",
+                    "constraint": None,
+                    "source": source,
+                    "line": None,
+                    "reason": STDLIB_REASON,
+                }
+            )
+            continue
+        sent = ".".join(str(part) for part in version)
+        items.append(
+            {
+                "app": app.name,
+                "version": sent,
+                "directive": directive,
+                "written": written,
+                "source": source,
+                "line": line,
+            }
+        )
+        queries.setdefault(Query("Go", STDLIB, sent), []).append(
+            {"app": app.name, "source": source, "line": line}
+        )
+    return queries, items, rows
 
 
 def _dep_query(dep: Dependency) -> Query | None:
@@ -1560,12 +1646,17 @@ def _payload(
     errors: Sequence[FieldError] = (),
     report_info: dict[str, Any] | None = None,
     tree_warnings: Sequence[dict[str, Any]] = (),
+    stdlib: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
-    """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings."""
+    """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings.
+
+    `stdlib` is the `go_stdlib` list (AUDIT-GO-STDLIB-AC01).
+    """
     return {
         "checked": checked,
         "advisories": advisories,
         "packages": packages(advisories),
+        "go_stdlib": list(stdlib),
         "not_checkable": not_checkable,
         "warnings": [
             *([w.to_dict() for w in detection.warnings] if detection else []),
@@ -1625,6 +1716,11 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
         f"fixed: {', '.join(a['fixed']) or 'none'}"
         + (f" (via {', '.join(a['via'])})" if a.get("via") else "")
         for a in data["advisories"]
+    ]
+    lines += [
+        f"Go standard library {item['version']} for {item['app']} "
+        f"(from the {item['directive']} line, {item['source']}:{item['line']})"
+        for item in data.get("go_stdlib", [])
     ]
     for dep in data["not_checkable"]:
         where = dep["source"] + (f":{dep['line']}" if dep["line"] else "")
@@ -1796,8 +1892,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     trees, tree_warnings, private = _trees(project.root, detection, public)
     tree_warnings = _lock_warnings(files, detection, tree_warnings)
     queries, not_checkable = collect(detection, trees, private, go_patterns)
+    stdlib_queries, stdlib_items, stdlib_rows = go_stdlib(project.root, detection)
+    for query, uses in stdlib_queries.items():  # AUDIT-GO-STDLIB-AC01
+        queries.setdefault(query, []).extend(uses)
+    not_checkable = sorted([*not_checkable, *stdlib_rows], key=lambda d: (d["app"], d["name"]))
     go_via, go_warnings = _go_parents(project.root, detection)
     marks = transitive_marks(detection, trees, go_via, private)
+    for query in stdlib_queries:
+        marks.setdefault(query, {"transitive": False, "via": []})
     try:
         found = lookup(list(queries))
     except OsvError as err:
@@ -1837,6 +1939,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         (),
         report_info,
         [*tree_warnings, *go_warnings],
+        stdlib_items,
     )
     data["next"] = next_step(project, advisories)
     if args.issue:

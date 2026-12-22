@@ -492,7 +492,22 @@ its module folder (no shell, `GOPROXY=off`, `GOWORK=off`, `GOFLAGS=`,
 `GONOPROXY`, `GONOSUMDB` and `GOINSECURE`, stderr discarded, 30 seconds); an `// indirect` module's `via` is the
 sorted direct modules whose `path@<go.mod version>` node reaches it by
 graph edges (`[]` when none does). The modules queried stay the go.mod
-`require` lines. Advisories are sorted by severity, package and ID; exit 0
+`require` lines.
+
+Go standard library (AUDIT-GO-STDLIB): each Go app adds one query for the
+package `stdlib` (ecosystem `Go`) with its Go version, read from go.mod as
+text (no Go command): the `toolchain go<X>` line when `<X>` is a release
+version (`1.22` or `1.22.3`, digits only) not lower than the `go` line,
+else the `go` line; `<major>.<minor>` is sent as `<major>.<minor>.0`.
+Apps on the same version share one query; `go.work` is not read and
+`GOPRIVATE` never applies to it. `go_stdlib` lists one item per such app,
+sorted by app: `app`, `version` (as sent), `directive` (`toolchain` or
+`go`), `written` (as in go.mod), `source` (the root-relative go.mod) and
+`line`; the text output prints "Go standard library <version> for <app>
+(from the <directive> line, <source>:<line>)". A stdlib advisory is a
+direct row at that line, like any Go row. An app with no usable version
+(or a go.mod that cannot be read) gets the `not_checkable` row `stdlib`
+with the reason `no released Go version in the go or toolchain line`. Advisories are sorted by severity, package and ID; exit 0
 whether or not there are any. `warnings` are the stack detection warnings,
 then one `lock_tree_unreadable` warning (files: the lockfile; message
 `<lockfile>: <reason>; checked direct dependencies only`, the reason cut to

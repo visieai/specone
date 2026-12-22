@@ -35,6 +35,21 @@ else lettered text.
   `git config user.name`, when empty the name asked once in step 5
   (asked here when not yet asked). A row left `Not fixed` is an open item.
 
+## Go standard library
+
+- After a yes, the only command for a `stdlib` row is
+  `go get toolchain@go<upgrade_to>`, run in the app's folder once per app
+  in `apps[]` (the folder of each `apps[].source`); never
+  `go get stdlib@...` and never `go mod tidy` for this row. Then say that
+  CI, Docker images and deploys must also build with Go <upgrade_to> or
+  later, because go.mod alone does not change the Go they use.
+- When `upgrade_to` is lower than 1.21.0, offer no `go get toolchain`
+  command, because Go before 1.21 ignores the `toolchain` line: the fix
+  line is "use Go <upgrade_to> or later" and the advisory stays an open
+  item with that text.
+- A failed `go get toolchain@...` (for example offline) shows its error and
+  leaves the advisory an open item with its fix command.
+
 ## Transitive package
 
 - **Transitive package:** a row with `transitive: true` and a non-empty

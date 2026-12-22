@@ -162,9 +162,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `lock_direct_only` warning with its message as the CLI gives it, never
    reworded and never left out, also when nothing was found; never read a
    lockfile yourself to decide this, use only the CLI's `warnings`. For Go, every go.mod
-   `require` is checked, also `// indirect`; when the `go` tool is
-   installed, `via` names the direct modules that pull in each
-   `// indirect` one. With a path, the step 5 list says in one line "The
+   `require` is checked, and the Go standard library at the version in
+   `go_stdlib`. Go `// indirect` requires are checked too; when the `go` tool
+   is installed, `via` names the direct modules that pull in each
+   `// indirect` one. Show each `go_stdlib` item ("Go standard library
+   <version> for <app>, from the <directive> line") and each stdlib
+   `not_checkable` row with its reason, also when there is no advisory. With a path, the step 5 list says in one line "The
    dependency check is project-wide." and still shows every advisory; never
    filter by path.
    Never add, drop or change an advisory, never compare versions yourself,
@@ -224,6 +227,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      (<via>) or pin <package> to <upgrade_to> with an override"; with
      `via: []`, "Pin <package> to <upgrade_to> with an override";
    - `upgrade_to: null`: "No fixed version published".
+   - a `stdlib` row: the item names the package "Go standard library
+     (stdlib)" and its fix is "use Go <upgrade_to> or later".
 
    `not_checkable[]` items, `warnings` and the project-wide note for a path
    scan are shown as before, after the items.
@@ -317,7 +322,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      the replies `yes` (recommended), `no` and `yes except <package> ...`,
      ending with `Recommended: yes`. In Claude Code the picker offers "Install
      all (Recommended)", "Skip some" (followed by one text question listing the
-     packages) and "None". An excepted name not in the plan gets the
+     packages) and "None". A stdlib row is one row of the upgrade plan per
+     app, with the package "Go standard library (stdlib)" and the command
+     `go get toolchain@go<upgrade_to>`; the 14-day release-age note does not
+     apply to it (see [upgrades.md](upgrades.md) "Go standard library").
+     An excepted name not in the plan gets the
      CLEAR-QUESTIONS-AC03 re-ask; excepting every row counts as `no`. On `no`,
      or for an excepted package, nothing is installed and its advisory stays an
      open item with its fix command (step 9). Run the plan's installs one by

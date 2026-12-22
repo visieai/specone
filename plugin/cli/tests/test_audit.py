@@ -1724,13 +1724,18 @@ def fake_for(keys: Any) -> FakeOsv:
 
 
 def sent_keys(fake: FakeOsv) -> set[tuple[str, str, str]]:
-    """Lists every `(ecosystem, name, version)` sent to the fake OSV."""
+    """Lists every package `(ecosystem, name, version)` sent to the fake OSV.
+
+    The Go standard library query each Go app adds (AUDIT-GO-STDLIB-AC01) is
+    left out: these tests name packages, and `test_audit_go_stdlib` checks it.
+    """
     keys: set[tuple[str, str, str]] = set()
     for body in fake.batch_calls():
         assert isinstance(body, dict)
         for query in body["queries"]:
             package = query["package"]
-            keys.add((package["ecosystem"], package["name"], query["version"]))
+            if (package["ecosystem"], package["name"]) != ("Go", "stdlib"):
+                keys.add((package["ecosystem"], package["name"], query["version"]))
     return keys
 
 
@@ -2081,7 +2086,7 @@ packages:
         self.assertEqual(code, 0, err)
         payload = json.loads(out)
         self.assertEqual(sent_keys(fake), keys)
-        self.assertEqual(payload["checked"], 2)
+        self.assertEqual(payload["checked"], 3)  # + one Go stdlib query (AUDIT-GO-STDLIB-AC01)
         by_name = {a["package"]: a for a in payload["advisories"]}
         rows = {r["name"]: r for r in payload["packages"]}
         for name, transitive, line in ((direct, False, 6), (indirect, True, 7)):
@@ -3435,7 +3440,9 @@ class TransitiveGoAC06Test(GoGraphTestCase):
         # go.mod lines, and go.mod and go.sum are byte-identical afterwards.
         payload, fake, _tmp, _bytes = self.run_go(FakeGo(GO_GRAPH))
         self.assertEqual(sent_keys(fake), GO_KEYS)
-        self.assertEqual(payload["checked"], len(GO_KEYS))
+        self.assertEqual(
+            payload["checked"], len(GO_KEYS) + 1
+        )  # + one Go stdlib query (AUDIT-GO-STDLIB-AC01)
         for item in payload["advisories"]:
             with self.subTest(module=item["package"]):
                 self.assertEqual([u["source"] for u in item["apps"]], ["svc/go.mod"])
@@ -3595,7 +3602,9 @@ class TransitiveGoAC07Test(GoGraphTestCase):
     def unavailable(self, payload: dict[str, Any], fake: FakeOsv) -> None:
         """Checks one warning, `via: []` everywhere and the same modules sent."""
         self.assertEqual(sent_keys(fake), GO_KEYS)
-        self.assertEqual(payload["checked"], len(GO_KEYS))
+        self.assertEqual(
+            payload["checked"], len(GO_KEYS) + 1
+        )  # + one Go stdlib query (AUDIT-GO-STDLIB-AC01)
         graph = [w for w in payload["warnings"] if w.get("code") == "go_graph_unavailable"]
         self.assertEqual(len(graph), 1, f"warnings: {payload['warnings']}")
         self.assertIn("svc", json.dumps(graph[0]))
@@ -3907,7 +3916,9 @@ class TransitiveReviewFixesTest(AuditTestCase):
         with temp_dir() as tmp, go_tool(go, present=False):
             code, out, err = self.cli(write(tmp, files), fake=fake_for(keys))
         self.assertEqual(code, 0, err)
-        self.assertIn(f"checked {len(keys)} dependency version(s)", out)
+        self.assertIn(
+            f"checked {len(keys) + 1} dependency version(s)", out
+        )  # + one Go stdlib query (AUDIT-GO-STDLIB-AC01)
         self.assertIn("go_graph_unavailable", out)
         self.assertNotIn("checked direct dependencies only", out)
 
