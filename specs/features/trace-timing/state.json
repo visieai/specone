@@ -231,6 +231,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T17:18:45Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T17:20:53Z",
+      "by": "specone",
+      "note": "review fixes duplicated-module-constants-helper, timing-module-import-wrapper",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "4540b49ba50692b51cdc976c23e0a24efb9259a4",
+    "at": "2026-12-22T17:20:47Z"
+  }
 }

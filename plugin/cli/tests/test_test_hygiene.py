@@ -118,9 +118,9 @@ def speed_test_functions() -> dict[str, ast.FunctionDef]:
     }
 
 
-def module_numbers() -> dict[str, float]:
-    """Returns module-level `NAME = <number>` constants of test_human_only.py."""
-    tree = ast.parse(HUMAN_ONLY_TESTS.read_text(encoding="utf-8"))
+def module_numbers(path: Path = HUMAN_ONLY_TESTS) -> dict[str, float]:
+    """Returns the module-level `NAME = <number>` constants of `path`."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
     numbers: dict[str, float] = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
