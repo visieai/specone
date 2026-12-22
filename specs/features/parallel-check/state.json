@@ -88,6 +88,38 @@
       "output_tail": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 10.100s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7bd2f8a4ba7a96e2e4631cf333b2c9d41880477f",
+      "dirty": true,
+      "duration_s": 120.118,
+      "started_at": "2026-12-22T14:20:06Z",
+      "output_tail": "01_run_sets_rcfile_as_absolute_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 123, in test_GUARD_COVERAGE_AC01_run_sets_rcfile_as_absolute_path\n    value = env_of(self.run_step(), \"COVERAGE_RCFILE\")\n                   ~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 99, in run_step\n    steps = [step for step in planned_steps(0) if RUN in \" \".join(step.argv)]\n                              ~~~~~~~~~~~~~^^^\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 64, in planned_steps\n    mod = load(\"coverage_run\")\n  File \"<project>/plugin/cli/tests/test_test_fast.py\", line 61, in load\n    raise AssertionError(f\"scripts/{name}.py missing\")\nAssertionError: scripts/coverage_run.py missing\n\n======================================================================\nFAIL: test_GUARD_COVERAGE_AC02_guard_floor_runs_after_combine (tests.test_guard_coverage.GuardFloorTest.test_GUARD_COVERAGE_AC02_guard_floor_runs_after_combine)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 255, in test_GUARD_COVERAGE_AC02_guard_floor_runs_after_combine\n    lines = cli_lines()\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 82, in cli_lines\n    return as_lines(planned_steps(0))\n                    ~~~~~~~~~~~~~^^^\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 64, in planned_steps\n    mod = load(\"coverage_run\")\n  File \"<project>/plugin/cli/tests/test_test_fast.py\", line 61, in load\n    raise AssertionError(f\"scripts/{name}.py missing\")\nAssertionError: scripts/coverage_run.py missing\n\n======================================================================\nFAIL: test_GUARD_COVERAGE_AC02_guard_has_its_own_floor (tests.test_guard_coverage.GuardFloorTest.test_GUARD_COVERAGE_AC02_guard_has_its_own_floor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 250, in test_GUARD_COVERAGE_AC02_guard_has_its_own_floor\n    floors = [line for line in cli_lines() if GUARD_FLOOR in line]\n                               ~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 82, in cli_lines\n    return as_lines(planned_steps(0))\n                    ~~~~~~~~~~~~~^^^\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 64, in planned_steps\n    mod = load(\"coverage_run\")\n  File \"<project>/plugin/cli/tests/test_test_fast.py\", line 61, in load\n    raise AssertionError(f\"scripts/{name}.py missing\")\nAssertionError: scripts/coverage_run.py missing\n\n======================================================================\nFAIL: test_GUARD_COVERAGE_AC02_review_has_no_guard_floor (tests.test_guard_coverage.GuardFloorTest.test_GUARD_COVERAGE_AC02_review_has_no_guard_floor)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 268, in test_GUARD_COVERAGE_AC02_review_has_no_guard_floor\n    for line in review_lines():\n                ~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 87, in review_lines\n    return as_lines(planned_steps(1))\n                    ~~~~~~~~~~~~~^^^\n  File \"<project>/plugin/cli/tests/test_guard_coverage.py\", line 64, in planned_steps\n    mod = load(\"coverage_run\")\n  File \"<project>/plugin/cli/tests/test_test_fast.py\", line 61, in load\n    raise AssertionError(f\"scripts/{name}.py missing\")\nAssertionError: scripts/coverage_run.py missing\n\n----------------------------------------------------------------------\nRan 15 tests in 0.096s\n\nFAILED (failures=11, skipped=1)\nFAILED: 4 of 152 modules failed (152 modules, 4180 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7bd2f8a4ba7a96e2e4631cf333b2c9d41880477f",
+      "dirty": false,
+      "duration_s": 108.225,
+      "started_at": "2026-12-22T14:22:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 152 modules, 4180 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
