@@ -1428,8 +1428,8 @@ def register(subparsers: Subparsers) -> None:
     testrun.add_argument(
         "--skip-proven",
         action="store_true",
-        help="verify only: when a clean passing green or verify run of the test command "
-        "(the spec's `test`, else the app's) is at HEAD, run and record nothing",
+        help="verify only: when a clean passing run of this command (the spec's own, or "
+        "another spec's that covers it) is at HEAD, run and record nothing",
     )
     testrun.set_defaults(run=run_testrun)
 

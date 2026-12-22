@@ -128,6 +128,8 @@ full CLI path. Show it whole, on one line, in a code span. No condition word ("i
 and nothing else on the line. Put prerequisites above that line.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
+A human-only step (approve, developer review, a waive) is shown this way;
+never offer to run it.
 When `specone next` has `update`, show its `text` as the line directly
 before the `Next:` line.
 
