@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-SAFE-INSTALL",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -153,6 +153,38 @@
       "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 1.542s\n\nOK\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "08cd97d4b2f1d3d0b0705a4fa10a042d0dcd5159",
+      "dirty": true,
+      "duration_s": 115.679,
+      "started_at": "2026-12-22T17:19:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_audit_safe_install (exit 1) ====\n.......F.................\n======================================================================\nFAIL: test_AUDIT_SAFE_INSTALL_AC02_unsupported_with_unused_supported_lock (tests.test_audit_safe_install.DirectOnlyAC02.test_AUDIT_SAFE_INSTALL_AC02_unsupported_with_unused_supported_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_safe_install.py\", line 395, in test_AUDIT_SAFE_INSTALL_AC02_unsupported_with_unused_supported_lock\n    self.assertEqual([w[\"files\"] for w in direct], [[\"web/package.json\"]])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [['web/package.json']]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n['web/package.json']\n\n- []\n+ [['web/package.json']]\n\n----------------------------------------------------------------------\nRan 25 tests in 0.709s\n\nFAILED (failures=1)\nFAILED: 1 of 155 modules failed (155 modules, 4263 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "08cd97d4b2f1d3d0b0705a4fa10a042d0dcd5159",
+      "dirty": false,
+      "duration_s": 192.68,
+      "started_at": "2026-12-22T17:21:01Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 155 modules, 4263 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -218,10 +250,28 @@
       "note": "review fixes F1 F2 F3",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T17:24:18Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T17:24:21Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a4ee915eb7f48ed7aa845b5af3bb7e43b5e0756b",
-    "at": "2026-12-22T17:17:02Z"
+    "commit": "08cd97d4b2f1d3d0b0705a4fa10a042d0dcd5159",
+    "at": "2026-12-22T17:24:20Z"
   }
 }
