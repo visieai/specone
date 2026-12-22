@@ -1,0 +1,68 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SKILL-CLEANUP",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC01 says two tool folders that 'resolve to the same real folder' are removed once. The Constraint says this works 'like plan_tools does for current skills'. But plan_tools only dedupes by the root-relative path string (`if rel not in planned`, plugin/cli/src/specone/tools.py:704). Two different rel paths pointing at one real folder would be planned twice. The second os.replace would then hit a missing target, and AC04 says that exits 1.",
+      "step": null,
+      "at": "2026-12-22T17:01:39Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Removal goes through a hidden staging folder next to the target, but the layout is not given. If it reuses `_update`'s `.<skill>-<suffix>/old` form and the staging removal fails, the leftover matches `_leftover_staging` (tools.py:623-654). If a later release ships that skill name again, init will report a SWAP-ROLLBACK-FAIL leftover with a restore step that brings back the retired copy.",
+      "step": null,
+      "at": "2026-12-22T17:01:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 covers only failures while removing untouched copies. Moving an edited retired copy to the backup with --replace-skills (AC02) has its own failure points: the backup folder cannot be made, the move to the backup fails, or the copy changed since planning. None of these are stated. AC02 cites INIT-CONFLICT-HELP-AC02 but not AC04.",
+      "step": null,
+      "at": "2026-12-22T17:01:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The Constraint 'Removals run after every link, copy and update of the run, so a failed write leaves the old skill in place for a rename' has no AC. Nothing tests that a failed copy of `specone-bar` stops the removal of `specone-foo`.",
+      "step": null,
+      "at": "2026-12-22T17:01:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'the tool no longer sees the skill' cannot be tested as written, because no test runs an AI tool. It depends on how each tool scans hidden folders, which is unknown.",
+      "step": null,
+      "at": "2026-12-22T17:01:40Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Several retired-name cases are not named: an empty `specone-<old>/` folder (_release_hashes gives {}, which matches no release, so it becomes a conflict), a folder that cannot be listed (None, so a conflict), and a folder holding a link or FIFO. The owner wants every corner case covered or named with a reason.",
+      "step": null,
+      "at": "2026-12-22T17:01:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The dangling-link case only matches when the link text equals the relative path from the current skills_dir. If the submodule or its templates folder moved between releases, the old link has different text and stays a conflict for good. No reason for this is given.",
+      "step": null,
+      "at": "2026-12-22T17:01:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The hash list only covers names under the current portable skills folder at each `v*` tag (scripts/dist.py:706-748). Leftovers from builds without a tag (pre-release copies, the INIT-CONFLICT-HELP pilot case) or with another name prefix are never cleaned or reported. The spec does not say so.",
+      "step": null,
+      "at": "2026-12-22T17:01:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: The order of `remove` items in the JSON items list and in the text report is not given. plan_tools today returns tool order, then skill order (tools.py:684), so tests cannot fix the expected output.",
+      "step": null,
+      "at": "2026-12-22T17:01:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Purpose names code identifiers (`TOOLS`, `plan_tools`, tools.py) that a newcomer does not need. The Glossary lacks 'submodule install' and 'link file' (a plain file git writes in place of a link when symlinks are off), which AC03 relies on.",
+      "step": null,
+      "at": "2026-12-22T17:01:42Z"
+    }
+  ],
+  "summary": null
+}

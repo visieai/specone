@@ -92,3 +92,4 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 
 - 2026-12-22: Spec review applied: refusal defined, launcher hand-over, JSON exit_code, commit null cases, self route only, CLI skip-proven without check, end review base, done rerun and amend cases, amendments named.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-flow-trim.md.
+- 2026-12-22: Changed by OWNER-NEXT (OWNER-NEXT-AC01): the `Next:` line after a refusal (FLOW-TRIM-AC01) is now the next step of the spec the owner step acted on, in the plugin form. AC text unchanged.

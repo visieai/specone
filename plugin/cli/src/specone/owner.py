@@ -4,7 +4,8 @@ The plugin skills `/specone:approve`, `/specone:waive` and `/specone:accept`
 pass the owner's words through a quoted heredoc, so no shell reads them. This
 module splits them on whitespace, checks them, and runs the matching CLI
 command (`specone approve`, `specone findings waive|accept`) through its own
-parser and run function, then adds the next step as `specone next` gives it.
+parser and run function, then adds the next step of the spec it acted on
+(OWNER-NEXT), in the plugin form `/specone:<name>`.
 """
 
 from __future__ import annotations
@@ -32,6 +33,8 @@ USAGES = {
 _DELEGATED = "SPECONE_OWNER_DELEGATED"
 _PLACEHOLDER_RE = re.compile(r"<[^<>\s][^<>]*>")
 _WAIVE_RE = re.compile(r"\s*(\S+)\s+(\S+)(?:\s+(.*))?", re.DOTALL)
+# OWNER-NEXT-AC02: a step written for other tools, shown as the plugin command.
+_SKILL_FORM_RE = re.compile(r"(?<![\w-])the skill specone-(\w[\w-]*)")
 
 
 def register(subparsers: Subparsers) -> None:
@@ -160,10 +163,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         SpeconeError: A refusal without `--exit-zero`.
     """
     exit_zero = bool(getattr(args, "exit_zero", False))
+    acted: list[str] = []
     try:
         if not project.has_config:
             load_project(getattr(args, "root", None))  # raises the no-config refusal
-        result = _run(args, project)
+        result = _run(args, project, acted)
     except SpeconeError as err:
         if not exit_zero:
             raise
@@ -171,7 +175,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         result = Result("specone.error/1", error, err.exit_code, f"specone: error: {err}")
     if not exit_zero or result.exit_code == 0:
         return result
-    shown = _shown(_next_step(project))
+    # OWNER-NEXT-AC01: a refusal shows the next step of the same spec.
+    shown = _shown(_next_step(project, acted))
     lines = [result.text, f"refused (exit {result.exit_code})"]
     if shown:
         lines.append(f"Next: {shown}")
@@ -179,13 +184,60 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     return Result(result.schema, data, 0, "\n".join(lines))
 
 
-def _next_step(project: Project) -> dict[str, object]:
-    """The next step as `specone next` gives it."""
+def _next_step(project: Project, acted: list[str]) -> dict[str, object]:
+    """The next step of the first acted-on spec that shows a command (OWNER-NEXT-AC01).
+
+    Args:
+        project: The project.
+        acted: The spec IDs the owner step acted on, in typed order.
+
+    Returns:
+        That spec's `specone next <ID>` step; when none shows a command (or
+        none can be read), the project's step as `specone next` gives it.
+    """
     from specone.context import run_next
 
     # UPDATE-NOTICE-AC02: only `specone next` itself checks for a newer release.
-    step: dict[str, object] = run_next(argparse.Namespace(id=None, update=False), project).data
-    return step
+    for spec_id in acted:
+        try:
+            step: dict[str, object] = run_next(
+                argparse.Namespace(id=spec_id, update=False), project
+            ).data
+        except SpeconeError:
+            continue
+        if _shown(step):
+            return step
+    project_step: dict[str, object] = run_next(
+        argparse.Namespace(id=None, update=False), project
+    ).data
+    return project_step
+
+
+def _acted_ids(data: dict[str, object]) -> list[str]:
+    """The spec IDs in an inner result, in typed order (OWNER-NEXT-AC01).
+
+    `data.results[].id` for several IDs, skipping those refused as
+    `unknown_spec`; else `data.id` (the picked spec when no ID was typed).
+    """
+    results = data.get("results")
+    if isinstance(results, list):
+        ids = []
+        for entry in results:
+            refusals = entry.get("refusals") or []
+            if any(r.get("code") == "unknown_spec" for r in refusals):
+                continue
+            if isinstance(entry.get("id"), str):
+                ids.append(entry["id"])
+        return ids
+    spec_id = data.get("id")
+    return [spec_id] if isinstance(spec_id, str) else []
+
+
+def _typed_ids(argv: list[str]) -> list[str]:
+    """The spec IDs the owner typed, from the inner argv (OWNER-NEXT-AC01)."""
+    if argv[0] == "approve":
+        return [word for word in argv[1:] if not word.startswith("--")]
+    return [argv[2]]  # findings waive|accept <ID> ...
 
 
 def _too_old(output: str) -> bool:
@@ -194,19 +246,25 @@ def _too_old(output: str) -> bool:
 
 
 def _shown(step: dict[str, object]) -> str | None:
-    """The command of the next step shown to the owner (OWNER-COMMANDS-AC04)."""
+    """The command of the next step shown to the owner (OWNER-COMMANDS-AC04).
+
+    A step written for other tools (`the skill specone-<name> ...`) is shown
+    as the plugin command `/specone:<name> ...` (OWNER-NEXT-AC02).
+    """
     # OWNER-COMMANDS-AC04: an open blocker keeps the build command, not the waive.
     owner_step = None if step.get("action") == "fix blockers" else step.get("owner_command")
     shown = owner_step or step.get("command") or step.get("cli_command")
-    return str(shown) if shown else None
+    return _SKILL_FORM_RE.sub(r"/specone:\1", str(shown)) if shown else None
 
 
-def _run(args: argparse.Namespace, project: Project) -> Result:
+def _run(args: argparse.Namespace, project: Project, acted: list[str]) -> Result:
     """Runs `specone owner <action>` (OWNER-COMMANDS-AC01).
 
     Args:
         args: The parsed arguments.
         project: The project.
+        acted: Filled with the spec IDs the inner command acted on
+            (OWNER-NEXT-AC01); left empty when it did not run.
 
     Returns:
         The CLI command's result; on success its text is followed by the next step.
@@ -221,11 +279,19 @@ def _run(args: argparse.Namespace, project: Project) -> Result:
     words = sys.stdin.read()
     if delegated := _delegate(project, action, words, bool(getattr(args, "json", False))):
         return delegated
-    inner = _parse(action, BUILDERS[action](words))
-    result: Result = inner.run(inner, project)
+    argv = BUILDERS[action](words)
+    inner = _parse(action, argv)
+    try:
+        result: Result = inner.run(inner, project)
+    except UsageError:
+        raise  # the inner command did not run: the project's step, as today
+    except SpeconeError:
+        acted.extend(_typed_ids(argv))  # OWNER-NEXT-AC01: a refusal with no result
+        raise
+    acted.extend(_acted_ids(result.data))
     if result.exit_code != 0:
         return result
-    step = _next_step(project)
+    step = _next_step(project, acted)
     shown = _shown(step)
     lines = [result.text, str(step.get("reason") or "")]
     if shown:

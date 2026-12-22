@@ -1,0 +1,62 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "OWNER-NEXT",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: --pr with no ID: the code picks the spec (_pick), never from the pull request",
+      "step": null,
+      "at": "2026-12-22T16:02:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'has a next step' vs 'no command' undefined; code picks owner_command, command, cli_command",
+      "step": null,
+      "at": "2026-12-22T16:02:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 did not say how each command form maps to the plugin form",
+      "step": null,
+      "at": "2026-12-22T16:02:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: copied .claude/skills projects and terminal use of specone owner not covered",
+      "step": null,
+      "at": "2026-12-22T16:02:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: refusal before any ID is read, and next failing, not covered",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: amends OWNER-COMMANDS-AC01 and FLOW-TRIM-AC01 without saying so",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: unknown vs found-but-refused IDs in a multi-ID approve unclear",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: waive of one of two blockers must keep the build command",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Purpose used real-looking spec IDs from a project report",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    }
+  ],
+  "summary": null
+}
