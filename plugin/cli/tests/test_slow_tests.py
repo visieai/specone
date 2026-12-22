@@ -210,6 +210,26 @@ class StrictTimingTest(unittest.TestCase):
         self.assertEqual(set(timings(self.out)), {"tests.test_leak.T.test_leak"})
 
 
+def slowest_tail(case: unittest.TestCase, out: str) -> list[str]:
+    """Returns the lines from `10 slowest tests:` to the end; the header must appear once."""
+    lines = out.rstrip("\n").splitlines()
+    heads = [i for i, line in enumerate(lines) if line.startswith("10 slowest tests:")]
+    case.assertEqual(len(heads), 1, out)
+    return lines[heads[0] :]
+
+
+def recording_mkdtemp(made: list[Path]) -> object:
+    """Returns a tempfile.mkdtemp stand-in that adds every folder it makes to `made`."""
+    real = tempfile.mkdtemp
+
+    def spy(*args: object, **kwargs: object) -> str:
+        folder = real(*args, **kwargs)  # type: ignore[call-overload]
+        made.append(Path(folder))
+        return str(folder)
+
+    return spy
+
+
 def slow_module(times: dict[str, float]) -> str:
     """Builds a test module whose tests sleep the given seconds."""
     lines = ["import time", "import unittest", "", "", "class T(unittest.TestCase):"]
@@ -227,13 +247,6 @@ class SlowestListTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
-    def tail(self, out: str) -> list[str]:
-        """Returns the lines from `10 slowest tests:` to the end."""
-        lines = out.rstrip("\n").splitlines()
-        heads = [i for i, line in enumerate(lines) if line.startswith("10 slowest tests:")]
-        self.assertEqual(len(heads), 1, out)
-        return lines[heads[0] :]
-
     def test_SLOW_TESTS_AC02_list_follows_a_failed_run_and_keeps_its_exit_code(self) -> None:
         # SLOW-TESTS-AC02: after failed output and the FAILED summary; failed and
         # skipped tests are listed; the exit code is unchanged.
@@ -242,7 +255,7 @@ class SlowestListTest(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertLess(out.index("FAILED: 1 of 2"), out.index("10 slowest tests:"))
         self.assertLess(out.index("MARKER"), out.index("10 slowest tests:"))
-        tail = self.tail(out)
+        tail = slowest_tail(self, out)
         self.assertEqual(tail[0], "10 slowest tests:")
         rows = tail[1:]
         self.assertEqual(len(rows), 6, out)
@@ -261,7 +274,7 @@ class SlowestListTest(unittest.TestCase):
         code, out = quiet(self.mod.run_all, [project], jobs=1, coverage=False)
         self.assertEqual(code, 0, out)
         self.assertLess(out.index("OK:"), out.index("10 slowest tests:"))
-        rows = self.tail(out)[1:]
+        rows = slowest_tail(self, out)[1:]
         self.assertEqual([r.rsplit(".", 1)[1] for r in rows], ["test_b", "test_c", "test_a"])
 
     def test_SLOW_TESTS_AC02_top_ten_slowest_first_ties_by_id(self) -> None:
@@ -274,7 +287,7 @@ class SlowestListTest(unittest.TestCase):
         project = self.root / "proj"
         code, out = quiet(self.mod.print_slowest, [(project, "tests.m", folder / "0.txt")])
         self.assertIsNone(code)
-        rows = self.tail(out)[1:]
+        rows = slowest_tail(self, out)[1:]
         self.assertEqual(len(rows), 10)
         self.assertEqual(rows[0], "1.10s proj: tests.m.T.test_11")
         self.assertEqual(rows[1], "1.10s proj: tests.m.T.test_aa")
@@ -294,7 +307,7 @@ class SlowestListTest(unittest.TestCase):
         ]
         _, out = quiet(self.mod.print_slowest, runs)
         self.assertEqual(
-            self.tail(out)[1:],
+            slowest_tail(self, out)[1:],
             ["0.70s review: tests.b.T.test_y", "0.50s cli: tests.a.T.test_x"],
         )
 
@@ -327,7 +340,7 @@ class SlowestListTest(unittest.TestCase):
         project = make_project(self.root, {"test_ok.py": PASSING})
         code, out = quiet(self.mod.run_all, [project], jobs=1, coverage=True)
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(self.tail(out)), 2, out)
+        self.assertEqual(len(slowest_tail(self, out)), 2, out)
 
 
 class MissingTimingTest(unittest.TestCase):
@@ -354,13 +367,7 @@ class MissingTimingTest(unittest.TestCase):
         named = [line for line in out.splitlines() if "tests.crashed" in line]
         self.assertEqual(len(named), 1, out)
         self.assertNotIn("tests.empty", out)
-        self.assertEqual(self.tail_rows(out), ["0.50s cli: tests.a.T.test_x"])
-
-    def tail_rows(self, out: str) -> list[str]:
-        """Returns the list lines after the header."""
-        lines = out.rstrip("\n").splitlines()
-        at = [i for i, line in enumerate(lines) if line.startswith("10 slowest tests:")]
-        return lines[at[0] + 1 :]
+        self.assertEqual(slowest_tail(self, out)[1:], ["0.50s cli: tests.a.T.test_x"])
 
     def test_SLOW_TESTS_AC03_broken_lines_and_any_line_ending(self) -> None:
         # SLOW-TESTS-AC03: CRLF, CR and LF all read; broken, non-UTF-8 and partial lines skipped.
@@ -393,18 +400,11 @@ class MissingTimingTest(unittest.TestCase):
         self.assertEqual(out.rstrip().splitlines()[-1], "10 slowest tests: none recorded")
         self.assertEqual(len([ln for ln in out.splitlines() if "tests.test_a" in ln]), 1, out)
 
-    def run_and_record(self, **patches: object) -> tuple[list[Path], int | None, str]:
+    def run_and_record(self) -> tuple[list[Path], int | None, str]:
         """Runs a one-module project, recording every temp folder the run made."""
         made: list[Path] = []
-        real = tempfile.mkdtemp
-
-        def spy(*args: object, **kwargs: object) -> str:
-            folder = real(*args, **kwargs)  # type: ignore[call-overload]
-            made.append(Path(folder))
-            return str(folder)
-
         project = make_project(self.root, {"test_a.py": PASSING})
-        with mock.patch.object(self.mod.tempfile, "mkdtemp", spy):
+        with mock.patch.object(self.mod.tempfile, "mkdtemp", recording_mkdtemp(made)):
             code, out = quiet(self.mod.run_all, [project], jobs=1, coverage=False)
         return made, code, out
 
@@ -424,19 +424,13 @@ class MissingTimingTest(unittest.TestCase):
     def test_SLOW_TESTS_AC03_ctrl_c_still_removes_the_folder(self) -> None:
         # SLOW-TESTS-AC03: an interrupted run removes its folder in a finally block.
         made: list[Path] = []
-        real = tempfile.mkdtemp
-
-        def spy(*args: object, **kwargs: object) -> str:
-            folder = real(*args, **kwargs)  # type: ignore[call-overload]
-            made.append(Path(folder))
-            return str(folder)
 
         def boom(*_: object) -> object:
             raise KeyboardInterrupt
 
         project = make_project(self.root, {"test_a.py": PASSING})
         with (
-            mock.patch.object(self.mod.tempfile, "mkdtemp", spy),
+            mock.patch.object(self.mod.tempfile, "mkdtemp", recording_mkdtemp(made)),
             mock.patch.object(self.mod, "run_module", boom),
             self.assertRaises(KeyboardInterrupt),
         ):
@@ -455,15 +449,8 @@ class MissingTimingTest(unittest.TestCase):
             real(path, *args, **kwargs)  # type: ignore[arg-type]
 
         made: list[Path] = []
-        real_mkdtemp = tempfile.mkdtemp
-
-        def spy(*args: object, **kwargs: object) -> str:
-            folder = real_mkdtemp(*args, **kwargs)  # type: ignore[call-overload]
-            made.append(Path(folder))
-            return str(folder)
-
         with (
-            mock.patch.object(self.mod.tempfile, "mkdtemp", spy),
+            mock.patch.object(self.mod.tempfile, "mkdtemp", recording_mkdtemp(made)),
             mock.patch("os.unlink", refuse),
             mock.patch("os.remove", refuse),
         ):

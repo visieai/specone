@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SLOW-TESTS",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -161,6 +161,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T15:54:21Z",
+      "by": "specone",
+      "note": "review fixes F1 F2",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "48ea17f12b0651d416dd0e0c10b22a70493a346d",
+    "at": "2026-12-22T15:45:49Z"
+  }
 }
