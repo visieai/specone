@@ -98,6 +98,12 @@
       "value": "After a double failure, next init places the skill and names the backup? Answer: yes",
       "step": null,
       "at": "2026-12-22T14:00:59Z"
+    },
+    {
+      "kind": "question",
+      "value": "Ignore .specone/backup/ via .specone/.gitignore? Answer: yes",
+      "step": null,
+      "at": "2026-12-22T17:07:50Z"
     }
   ],
   "summary": null
