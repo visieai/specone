@@ -187,9 +187,7 @@ class DocsFastAC02Test(TestCase):
 
     def test_CI_DOCS_FAST_AC02_comment_says_why(self) -> None:
         comments = " ".join(
-            line.strip().lstrip("#").strip()
-            for line in os_tests()
-            if line.strip().startswith("#")
+            line.strip().lstrip("#").strip() for line in os_tests() if line.strip().startswith("#")
         )
         lower = comments.lower()
         for word in ("docs-only", "linux", "fail closed"):

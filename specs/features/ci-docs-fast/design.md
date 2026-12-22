@@ -36,6 +36,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests in `plugin/cli/tests/test_ci_docs_fast.py` and update the CI-QUEUE-MACOS, CI-FAST, CI-CACHE `runs-on` tests (covers: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02; reuse: `job_block` (plugin/cli/tests/test_ci_tool_check.py), `step_if`/`job_keys` (plugin/cli/tests/test_ci_hygiene.py))
-- [ ] 2.1 Change the `os-tests` `runs-on` and comment in ci.yml (covers: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02; reuse: the CI-QUEUE-MACOS `runs-on` expression (.github/workflows/ci.yml:93))
-- [ ] 2.2 History lines in CI-QUEUE-MACOS, CI-FAST, CI-CACHE specs (covers: CI-DOCS-FAST-AC01; reuse: the CI-QUEUE-MACOS History line in specs/features/ci-fast/spec.md)
+- [x] 1.1 Write failing tests in `plugin/cli/tests/test_ci_docs_fast.py` and update the CI-QUEUE-MACOS, CI-FAST, CI-CACHE `runs-on` tests (covers: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02; reuse: `job_block` (plugin/cli/tests/test_ci_tool_check.py), `step_if`/`job_keys` (plugin/cli/tests/test_ci_hygiene.py))
+- [x] 2.1 Change the `os-tests` `runs-on` and comment in ci.yml (covers: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02; reuse: the CI-QUEUE-MACOS `runs-on` expression (.github/workflows/ci.yml:93))
+- [x] 2.2 History lines in CI-QUEUE-MACOS, CI-FAST, CI-CACHE specs (covers: CI-DOCS-FAST-AC01; reuse: the CI-QUEUE-MACOS History line in specs/features/ci-fast/spec.md)

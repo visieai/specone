@@ -88,9 +88,15 @@ jobs:
     # Residual risk: the merge-queue commit (the pull request on the latest
     # main and any queued ahead) is not tested on macOS; each pull request
     # run tested its own changes on macOS.
+    # A docs-only pull request also runs the macOS entry on Linux
+    # (CI-DOCS-FAST-AC01): its steps are skipped anyway, so the required
+    # check reports in seconds instead of waiting for a macOS runner. The
+    # runner uses the same comparison as the step conditions, so both fail
+    # closed together: only an explicit `false` moves it; `true` or an empty
+    # value (`changes` failed or was cancelled) keeps macOS.
     needs: changes
     if: ${{ !cancelled() }}
-    runs-on: ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group' || needs.changes.outputs.code == 'false') && 'ubuntu-latest' || matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

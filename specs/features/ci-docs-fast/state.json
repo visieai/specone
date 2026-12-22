@@ -39,6 +39,38 @@
       "output_tail": "    shell: bash\\n    steps:\\n      # Full history for the upgrade tests, as in check (UPGRADE-TEST-AC04).\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          persist-credentials: false\\n          fetch-depth: 0\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        if: needs.changes.outputs.code != \\'false\\'\\n        with:\\n          python-version: \"3.11\"\\n          cache: pip\\n          cache-dependency-path: requirements-dev.txt\\n      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\\n        if: needs.changes.outputs.code != \\'false\\'\\n        with:\\n          node-version: \"26\"\\n      - name: Install dev tools\\n        if: needs.changes.outputs.code != \\'false\\'\\n        run: python -m pip install --require-hashes -r requirements-dev.txt\\n      # Both suites run in parallel test modules, as `make test` does\\n      # (CI-FAST-AC01); par_tests.py sets each suite\\'s cwd and PYTHONPATH.\\n      # Windows starts processes slowly and the tests mostly wait on them, so\\n      # its job runs 8 workers on 4 cores (CI-WINDOWS-FAST-AC02).\\n      - name: CLI and review Action tests\\n        if: needs.changes.outputs.code != \\'false\\'\\n        run: python scripts/par_tests.py ${{ matrix.os == \\'windows-latest\\' && \\'--jobs 8\\' || \\'\\' }} plugin/cli review\\n'\n\n======================================================================\nFAIL: test_CI_CACHE_AC02_ci_cached_setups_are_derived (tests.test_ci_cache.CiCacheKeysTest.test_CI_CACHE_AC02_ci_cached_setups_are_derived)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 298, in test_CI_CACHE_AC02_ci_cached_setups_are_derived\n    found = all_cached_setups(CI.read_text(encoding=\"utf-8\"))\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 172, in all_cached_setups\n    return [setup for job in job_names(text) for setup in cached_setups(text, job)]\n                                                          ~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 159, in cached_setups\n    for runner in runners(runs_on or \"\", combo):\n                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 144, in runners\n    raise AssertionError(f\"unsupported runs-on: {runs_on}\")\nAssertionError: unsupported runs-on: ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}\n\n======================================================================\nFAIL: test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups (tests.test_ci_cache.CiCacheKeysTest.test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 305, in test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups\n    ci = set(all_cached_setups(CI.read_text(encoding=\"utf-8\")))\n             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 172, in all_cached_setups\n    return [setup for job in job_names(text) for setup in cached_setups(text, job)]\n                                                          ~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 159, in cached_setups\n    for runner in runners(runs_on or \"\", combo):\n                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 144, in runners\n    raise AssertionError(f\"unsupported runs-on: {runs_on}\")\nAssertionError: unsupported runs-on: ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}\n\n----------------------------------------------------------------------\nRan 29 tests in 0.009s\n\nFAILED (failures=10)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_ci_docs_fast tests.test_ci_queue_macos tests.test_ci_fast tests.test_ci_cache",
+      "command_sha256": "ed12a32cc4e040122b8a3c1d580845165a3e15913ee40e4dec16a78704770caf",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8e1952e29657d902edc7b072059c34c874f81498",
+      "dirty": true,
+      "duration_s": 0.176,
+      "started_at": "2026-12-22T16:43:47Z",
+      "output_tail": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.010s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_ci_docs_fast tests.test_ci_queue_macos tests.test_ci_fast tests.test_ci_cache",
+      "command_sha256": "ed12a32cc4e040122b8a3c1d580845165a3e15913ee40e4dec16a78704770caf",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8e1952e29657d902edc7b072059c34c874f81498",
+      "dirty": true,
+      "duration_s": 0.175,
+      "started_at": "2026-12-22T16:44:04Z",
+      "output_tail": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.015s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
