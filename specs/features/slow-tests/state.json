@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SLOW-TESTS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -73,6 +73,38 @@
       "output_tail": "..........................\n----------------------------------------------------------------------\nRan 26 tests in 2.888s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ef46ca4c3981282c28b2f57b0560c6df00927ae2",
+      "dirty": true,
+      "duration_s": 240.029,
+      "started_at": "2026-12-22T15:29:46Z",
+      "output_tail": ":\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 145, in test_SLOW_TESTS_AC01_lines_are_flushed_when_each_test_ends\n    self.assertEqual(done.returncode, 0, done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file\n\n\n======================================================================\nFAIL: test_SLOW_TESTS_AC01_lines_are_utf8 (tests.test_slow_tests.StrictTimingTest.test_SLOW_TESTS_AC01_lines_are_utf8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 154, in test_SLOW_TESTS_AC01_lines_are_utf8\n    self.assertEqual(done.returncode, 0, done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file\n\n\n======================================================================\nFAIL: test_SLOW_TESTS_AC01_never_an_environment_variable (tests.test_slow_tests.StrictTimingTest.test_SLOW_TESTS_AC01_never_an_environment_variable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 188, in test_SLOW_TESTS_AC01_never_an_environment_variable\n    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file\n\n\n======================================================================\nFAIL: test_SLOW_TESTS_AC01_option_form_with_equals_sign (tests.test_slow_tests.StrictTimingTest.test_SLOW_TESTS_AC01_option_form_with_equals_sign)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 168, in test_SLOW_TESTS_AC01_option_form_with_equals_sign\n    self.assertEqual(done.returncode, 0, done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file=/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmplaoeg2em/timing.txt\n\n\n======================================================================\nFAIL: test_SLOW_TESTS_AC01_unwritable_file_never_changes_results (tests.test_slow_tests.StrictTimingTest.test_SLOW_TESTS_AC01_unwritable_file_never_changes_results)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 196, in test_SLOW_TESTS_AC01_unwritable_file_never_changes_results\n    self.assertEqual(ok.returncode, 0, ok.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file\n\n\n----------------------------------------------------------------------\nRan 26 tests in 5.451s\n\nFAILED (failures=13, errors=12, skipped=1)\nFAILED: 1 of 153 modules failed (153 modules, 4209 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ef46ca4c3981282c28b2f57b0560c6df00927ae2",
+      "dirty": false,
+      "duration_s": 157.584,
+      "started_at": "2026-12-22T15:42:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 153 modules, 4209 tests, 10 workers\n10 slowest tests:\n22.46s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n22.32s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n13.90s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n13.19s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n11.66s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n10.90s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n8.96s cli: tests.test_skill_help.PortableSubmoduleTest.test_SKILL_HELP_AC01_dist_submodule_help_reaches_cli\n8.86s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n7.63s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\n7.38s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -118,6 +150,15 @@
       "at": "2026-12-22T14:59:04Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T15:44:44Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
