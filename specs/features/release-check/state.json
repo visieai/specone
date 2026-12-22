@@ -25,7 +25,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "../../.venv/bin/python -m unittest tests.test_release_check",
+      "command_sha256": "ae78c8f2d7bbea48bfe8d0586eda46b24b20dc1772aed30a09282052d3405a4f",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "882cbea5ee66a3065167e81f8d947160f911072c",
+      "dirty": true,
+      "duration_s": 0.301,
+      "started_at": "2026-12-22T16:03:12Z",
+      "output_tail": "\"scripts/release_check.py missing\")\nAssertionError: scripts/release_check.py missing\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC04_rules_say_run_rerun_clean_and_record (tests.test_release_check.ReleaseRules.test_RELEASE_CHECK_AC04_rules_say_run_rerun_clean_and_record)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 322, in test_RELEASE_CHECK_AC04_rules_say_run_rerun_clean_and_record\n    self.assertIn(\"make release-check\", section)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'make release-check' not found in \"Commits, versions and pull requests (D0013) - [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`. A commit for a spec uses the spec ID as the scope, the same format the flow writes in user projects: `test(<ID>): failing tests for <ID>-AC01`, `feat(<ID>): ...` ([spec format: commits](docs/spec-format.md#commits-and-pull-requests)). - [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https://keepachangelog.com/): add a line to `CHANGELOG.md` under Unreleased. - Prepare a release with `make release VERSION=X.Y.Z` (`scripts/release.py`). It refuses a dirty tree, a version that is not a higher `X.Y.Z` and an empty `## [Unreleased]`; it never commits, tags or pushes. Then commit what it changed as the release commit. - A release changes the version in every place together: `plugin/.claude-plugin/plugin.json`, `plugin/cli/pyproject.toml`, `specone.__version__` (`plugin/cli/src/specone/__init__.py`), `review/pyproject.toml`, `specone_review.__version__` and the Spec Kit extension (`plugin/integrations/speckit/extension.yml`); `make release` does it. Tests check that the CLI, plugin and Spec Kit versions are equal and that the two review ones are equal; the release workflow checks that the tag matches `specone --version`. A plugin user keeps the cached copy until the plugin version changes. - `make release` also runs `make skill-releases`; commit `plugin/cli/src/specone/templates/skill-releases.json` with it; `make dist` refuses a stale list. - `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow uses that section as the release notes. - Docs and examples name a release tag (`@v0.31.0`; plugin installs `#dist-v0.31.0`) or the release-only `dist` branch, never `main`. - `make release` updates the latest stable release named in `README.md` (Status and Versions) and the release tags in `README.md`, `docs/install.md` and the other docs and examples. - One logical change per pull request. CI must be green. The PR description has a summary, the ACs with their tests, red/green evidence and the review findings. - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist` branch and a GitHub Release with that version's CHANGELOG section. It also tags the `dist` commit `dist-vX.Y.Z` (`scripts/slim_tag.sh`) and pushes `dist` and that tag in one atomic push; plugin installs in the docs pin `#dist-vX.Y.Z`, so a pinned install holds no tests or docs. A re-run of the same build pushes nothing; a `dist-vX.Y.Z` of another build fails the release. - Release only from `main`. Merge the release pull request first, then tag the merge commit on `main`. The release workflow refuses a tag that is not on `main` (`scripts/dist.py check-main`). It runs `make check` and `make mass` before it publishes anything. In the repository settings, the owner set a tag rule and branch protection as rulesets: `release-tags` (no deleting, moving or force-pushing a `v*` or `dist-v*` tag) and `dist-branch` (no deleting or force-pushing `dist`); only repository admins can bypass them.\"\n\n----------------------------------------------------------------------\nRan 14 tests in 0.189s\n\nFAILED (failures=19)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
