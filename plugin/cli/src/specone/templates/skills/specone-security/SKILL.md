@@ -417,15 +417,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      plan, says once "Install scripts will not run. To run the scripts of <pkg>
      after checking it: <command>", with `npm rebuild <pkg>`,
      `pnpm rebuild <pkg>` or `yarn rebuild <pkg>` (yarn 2 or later), then "(new
-     packages it pulls in need `<manager> rebuild` with no name)"; for yarn 1:
-     "To run install scripts after checking: `yarn install --force` (re-runs
-     every package's scripts)". Never run that rebuild command yourself. When
-     an install fails part-way, its error is shown, the files it changed stay
-     as they are, no other command is run to undo them, and the advisory stays
-     an open item with "Not fixed: install failed"; a later run proposes the
-     same upgrade again. In the upgrade plan, a row that stops with "Not fixed:
-     yarn version unknown" or the no-command text is skipped like a failed
-     install, and the remaining rows still run.
+     packages it pulls in need `<manager> rebuild` with no name)". Never run
+     the rebuild command yourself; for yarn 1 the line is "To run install
+     scripts after checking: `yarn install --force` (re-runs every package's
+     scripts)". When an install fails part-way, its error is shown, the files
+     it changed stay as they are, no other command is run to undo them, and the
+     advisory stays an open item with "Not fixed: install failed"; a later run
+     proposes the same upgrade again. In the upgrade plan, a row that stops
+     with "Not fixed: yarn version unknown" or the no-command text is skipped
+     like a failed install, and the remaining rows still run.
 7. **Full test suite** on `fix/secure-<YYYYMMDD>`, after its fixes. Run the
    `test` of each changed app from `.specone/config.toml` (`[[apps]] test`;
    asked for in step 1 when missing). Still missing: say so and run nothing.

@@ -106,9 +106,9 @@ gets no install: say "specone has no upgrade command for <manager>; upgrade
 not run. To run the scripts of <pkg> after checking it: <command>", with
 `npm rebuild <pkg>`, `pnpm rebuild <pkg>` or `yarn rebuild <pkg>` (yarn 2 or
 later), then "(new packages it pulls in need `<manager> rebuild` with no
-name)"; for yarn 1: "To run install scripts after checking:
-`yarn install --force` (re-runs every package's scripts)". Never run that
-rebuild command yourself. Python and Go installs do not change.
+name)". Never run the rebuild command yourself; for yarn 1 the line is "To
+run install scripts after checking: `yarn install --force` (re-runs every
+package's scripts)". Python and Go installs do not change.
 
 ## Steps
 
