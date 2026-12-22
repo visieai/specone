@@ -303,6 +303,24 @@ class CleanupAC02Test(CleanupTestCase):
         self.assert_kept()
 
     @POSIX_ONLY
+    def test_SKILL_CLEANUP_AC02_replace_skills_moves_link_and_fifo_unopened(self) -> None:
+        # SKILL-CLEANUP-AC02: with --replace-skills a folder holding a link and a FIFO
+        # is moved whole to the backup; the link stays a link, the FIFO a FIFO, and
+        # neither is opened (opening the FIFO would block).
+        self.place(OLD, OLD_V1)
+        os.symlink("/nonexistent/secret", self.root / OLD / "link.md")
+        os.mkfifo(self.root / OLD / "pipe")
+        before = entries(self.root / OLD)
+        payload = self.init_ok(self.root, "--tools", "codex", "--replace-skills")
+        self.assertEqual(self.first(payload).get("method"), "remove")
+        self.assertEqual(self.first(payload).get("backup"), OLD_BACKUP)
+        self.assertFalse(os.path.lexists(self.root / OLD))
+        moved = self.root / OLD_BACKUP
+        self.assertEqual(entries(moved), before)
+        self.assertEqual(os.readlink(moved / "link.md"), "/nonexistent/secret")
+        self.assertTrue(stat.S_ISFIFO(os.lstat(moved / "pipe").st_mode))
+
+    @POSIX_ONLY
     def test_SKILL_CLEANUP_AC02_unlistable_folder_kept_and_moved(self) -> None:
         # SKILL-CLEANUP-AC02: a folder with a part that cannot be listed is a conflict;
         # --replace-skills moves it whole.
