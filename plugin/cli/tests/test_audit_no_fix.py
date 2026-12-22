@@ -13,9 +13,11 @@ import re
 import unittest
 from pathlib import Path
 
-from tests.flow_support import portable_skill_text
+from specone.tools import render_portable
+from tests.flow_support import portable_skill_text, with_linked_parts
 from tests.test_skill_wording import copies as skill_copies
 
+SKILLS = Path(__file__).resolve().parents[2] / "skills"
 # The fix command as each copy names it: the plugin form or the rendered skill.
 FIX = r"(?:/specone:fix|specone-fix)"
 
@@ -28,12 +30,15 @@ def norm(text: str) -> str:
 def texts(crlf: bool = False) -> dict[str, str]:
     """Both copies of the security skill, whitespace joined.
 
+    Step 6 reads the part `upgrades.md` for these rows, so its text is read
+    as part of step 6 (`with_linked_parts`).
+
     Args:
         crlf: Read each copy as a Windows checkout would (CRLF line ends).
     """
     out = {}
     for label, path in skill_copies("security").items():
-        raw = Path(path).read_text(encoding="utf-8")
+        raw = with_linked_parts(Path(path))
         if crlf:
             raw = raw.replace("\r\n", "\n").replace("\n", "\r\n")
         out[label] = norm(raw)
@@ -103,15 +108,17 @@ class ThreeChoicesAC01(NoFixCase):
         )
 
     def test_AUDIT_NO_FIX_AC01_three_choices_without_recommendation(self) -> None:
-        # AUDIT-NO-FIX-AC01: A, B and C, no recommended answer, in both forms.
+        # AUDIT-NO-FIX-AC01: the words replace, mitigate and waive, no option
+        # letters, no recommended answer, in both forms.
         self.each(
             6,
-            r'A "Replace or remove <package>"',
-            r'B "Mitigate in code"',
-            r'C "Waive"',
+            r'`replace` "Replace or remove <package>"',
+            r'`mitigate` "Mitigate in code"',
+            r'`waive` "Waive"',
             r"one picker question with (those|these) 3 options, none marked \"\(Recommended\)\"",
             r"lettered question with the replies `replace`, `mitigate` and `waive`",
             r'"No recommended answer"',
+            absent=(r'(^| )[ABC] "(Replace|Mitigate|Waive)', r"(^| )[ABC]: (load|ask)\b"),
         )
 
     def test_AUDIT_NO_FIX_AC01_unclear_reply_and_bare_yes(self) -> None:
@@ -135,14 +142,14 @@ class ThreeChoicesAC01(NoFixCase):
         )
 
     def test_AUDIT_NO_FIX_AC01_transitive_and_stdlib_rows(self) -> None:
-        # AUDIT-NO-FIX-AC01: a transitive row names its parents in A; a Go
-        # stdlib row has no A and says "no fixed Go version published".
+        # AUDIT-NO-FIX-AC01: a transitive row names its parents in `replace`; a
+        # Go stdlib row has no `replace` and says "no fixed Go version published".
         self.each(
             6,
             r'"Replace or remove the parent that pulls it in \(<via>\)"',
             r"with `via: \[\]` it names the package",
             r'Go `stdlib` row[^.]*"no fixed Go version published"',
-            r"`stdlib` row[^.]*(no A|A is not offered)[^.]*B and C only",
+            r"`stdlib` row[^.]*`replace` is not offered[^.]*`mitigate` and `waive` only",
         )
 
     def test_AUDIT_NO_FIX_AC01_mixed_row_keeps_upgrade_question(self) -> None:
@@ -169,12 +176,12 @@ class ChoicesCarriedOutAC02(NoFixCase):
     """AUDIT-NO-FIX-AC02: each choice is carried out safely."""
 
     def test_AUDIT_NO_FIX_AC02_replace_loads_fix_flow(self) -> None:
-        # AUDIT-NO-FIX-AC02: A loads the fix flow with the replace-or-remove bug,
+        # AUDIT-NO-FIX-AC02: `replace` loads the fix flow with the replace-or-remove bug,
         # every app's source and line and the summaries, secrets masked.
         self.each(
             6,
-            r"A: load `specone:fix` \(in other tools `specone-fix`; without a Skill tool, "
-            r"read that skill file and follow it\)",
+            r"On `replace`, load `specone:fix` \(in other tools `specone-fix`; "
+            r"without a Skill tool, read that skill file and follow it\)",
             re.escape(
                 '"Replace or remove <package> <version>: <advisory IDs> have no fixed version"'
             ),
@@ -183,10 +190,11 @@ class ChoicesCarriedOutAC02(NoFixCase):
         )
 
     def test_AUDIT_NO_FIX_AC02_mitigate_keeps_package(self) -> None:
-        # AUDIT-NO-FIX-AC02: B loads the fix flow with the mitigation bug, the
-        # summaries and urls, and the keep-the-package rule.
+        # AUDIT-NO-FIX-AC02: `mitigate` loads the fix flow with the mitigation
+        # bug, the summaries and urls, and the keep-the-package rule.
         self.each(
             6,
+            r"On `mitigate`, load the fix flow the same way",
             re.escape('"Mitigate <advisory IDs> in <package> <version>: no fixed version"'),
             r"summaries and `url`s",
             re.escape('"change only the code that uses this package; the package stays installed"'),
@@ -197,7 +205,7 @@ class ChoicesCarriedOutAC02(NoFixCase):
         # the code findings and before the audit branch, grouped per package.
         self.each(
             6,
-            r"A and B keep the code-finding rules",
+            r"`replace` and `mitigate` keep the code-finding rules",
             r"test locally only",
             r"skip the fix flow's Finish",
             r"`<advisory ID>: <status>` after each row",
@@ -225,11 +233,11 @@ class ChoicesCarriedOutAC02(NoFixCase):
         )
 
     def test_AUDIT_NO_FIX_AC02_waive_asks_reason(self) -> None:
-        # AUDIT-NO-FIX-AC02: C asks the reason and records one waiver per ID
+        # AUDIT-NO-FIX-AC02: `waive` asks the reason and records one waiver per ID
         # with the user's words and the user's name.
         self.each(
             6,
-            r'C: ask "Why not fix <advisory ID>\? Type the reason\."',
+            r'On `waive`, ask "Why not fix <advisory ID>\? Type the reason\."',
             r"one waiver per advisory ID[^.]*user's words",
             r"`git config user\.name`[^.]*name asked once in step 5",
         )
@@ -316,12 +324,17 @@ class BothCopiesAC04(NoFixCase):
         self.assertEqual(
             Path(portable).read_text(encoding="utf-8"), portable_skill_text("security")
         )
+        # The part step 6 reads is rendered next to it, the same bytes as `make skills`.
+        rendered = render_portable(SKILLS / "security")
+        for rel, data in rendered.items():
+            with self.subTest(file=rel):
+                self.assertEqual((Path(portable).parent / rel).read_bytes(), data)
 
     def test_AUDIT_NO_FIX_AC04_crlf_checkout_passes(self) -> None:
         # AUDIT-NO-FIX-AC04: a CRLF checkout reads the same AC01 to AC03 text.
         self.each(
             6,
-            r'A "Replace or remove <package>"',
+            r'`replace` "Replace or remove <package>"',
             re.escape('"Mitigate <advisory IDs> in <package> <version>: no fixed version"'),
             crlf=True,
         )

@@ -39,7 +39,7 @@ from unittest import mock
 import specone.audit as audit
 from specone.secrets import SECRET_VALUE_RE, is_secret
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import portable_skill_text
+from tests.flow_support import portable_skill_text, with_linked_parts
 from tests.osv_records import LODASH_ID, MODERATE_ID, REQUESTS_PYSEC, FakeOsv
 from tests.support import run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
@@ -129,7 +129,7 @@ def step(number: int) -> str:
     Returns:
         The normalized text from `<n>. ` up to the next numbered item.
     """
-    steps = section(read(SKILL), "Steps")
+    steps = section(with_linked_parts(SKILL), "Steps")
     match = re.search(rf"^{number}\. (.*?)(?=^\d+\. |\Z)", steps, re.M | re.S)
     assert match is not None, number
     return normalize(match.group(1))
@@ -1142,7 +1142,10 @@ def copies() -> dict[str, str]:
     Returns:
         Copy name to the normalized text: the plugin skill and its portable copy.
     """
-    return {label: normalize(read(path)) for label, path in skill_copies("security").items()}
+    return {
+        label: normalize(with_linked_parts(path))
+        for label, path in skill_copies("security").items()
+    }
 
 
 def advisory_bullet(text: str) -> str:
