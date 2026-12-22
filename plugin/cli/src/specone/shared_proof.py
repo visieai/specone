@@ -39,8 +39,8 @@ class AllRuns:
 
     Attributes:
         runs: `(spec ID, run)` pairs, in spec folder order.
-        unreadable: The root-relative path of the first state file that
-            cannot be read, or None.
+        unreadable: The root-relative path of the first state file (or the
+            specs folder) that cannot be read, or None.
     """
 
     runs: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
@@ -55,12 +55,15 @@ def all_runs(project: Project) -> AllRuns:
 
     Returns:
         The runs; `unreadable` names a state file that is a symlink, a
-        special file, or cannot be read or parsed.
+        special file, or cannot be read or parsed, or the specs folder when
+        it cannot be listed.
     """
     found = AllRuns()
     try:
         folders = sorted(p for p in project.specs_dir.iterdir() if p.is_dir())
     except OSError:
+        # The folder cannot be listed: it may hide a failed run (VERIFY-ONCE-AC03).
+        found.unreadable = relative(project.specs_dir, project.root)
         return found
     for folder in folders:
         path = folder / STATE_FILE

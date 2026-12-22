@@ -2241,15 +2241,19 @@ def _loader_warning(loaders: list[str]) -> str:
     )
 
 
-def _earlier_verify(state: StateData, digest: str, cwd: str, head: str) -> dict[str, Any] | None:
+def _earlier_verify(
+    state: StateData, masked: str, digest: str, cwd: str, head: str
+) -> dict[str, Any] | None:
     """Finds the spec's passing verify run of a command at HEAD (VERIFY-ONCE-AC01).
 
     Only verify runs since the spec last entered `verifying` count, own or
-    `proven_by`, recorded with a clean tree, with no later failed green or
-    verify run of the command.
+    `proven_by`, recorded with a clean tree in the same `cwd`, with no later
+    failed green or verify run of the command. A failed run matches as in
+    AC02: without `command_sha256` by masked text, without `cwd` in any folder.
 
     Args:
         state: The spec's state data, spoiled `proven_by` runs left out.
+        masked: The command's masked text.
         digest: The command's `command_sha256`.
         cwd: The root-relative folder.
         head: The HEAD commit.
@@ -2261,14 +2265,15 @@ def _earlier_verify(state: StateData, digest: str, cwd: str, head: str) -> dict[
     runs = [item for item in state.get("runs", []) if isinstance(item, dict)]
     found: dict[str, Any] | None = None
     for item in runs:
-        if item.get("command_sha256") != digest or item.get("cwd", cwd) != cwd:
-            continue
         if item.get("phase") in ("green", "verify") and (
             not item.get("matched") or item.get("timed_out")
         ):
-            found = None
+            if same_command(item, masked, digest) and item.get("cwd", cwd) == cwd:
+                found = None
         elif (
-            any(item is run for run in counted)
+            item.get("command_sha256") == digest
+            and item.get("cwd") == cwd
+            and any(item is run for run in counted)
             and item.get("dirty") is False
             and item.get("commit") == head
         ):
@@ -2297,7 +2302,8 @@ def _shared_proof(
     if not head:
         return None
     digest = command_sha256(command)
-    earlier = _earlier_verify(state, digest, cwd, head)
+    masked = cast(str, secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)))
+    earlier = _earlier_verify(state, masked, digest, cwd, head)
     if earlier is not None:
         data = {"id": spec_id, "skipped": "proven", "proof": earlier}
         text = (
@@ -2310,7 +2316,6 @@ def _shared_proof(
     every = all_runs(project)
     if every.unreadable is not None:
         return f"no reuse of another spec's run: state file {every.unreadable} cannot be read"
-    masked = cast(str, secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)))
     failed = failed_by(every, masked, digest, cwd, head, command)
     if failed is not None:
         return f"no reuse of another spec's run: {failed} has a failed run of it at this commit"

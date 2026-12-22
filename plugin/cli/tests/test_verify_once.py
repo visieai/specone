@@ -244,6 +244,32 @@ class ReuseTest(SharedProofCase):
                 self.assertEqual(payload.get("proof"), earlier, payload)
                 self.assertEqual(read_state(root, SPEC)["runs"], [earlier])
 
+    def test_VERIFY_ONCE_AC01_earlier_run_needs_same_cwd_and_no_later_failure(self) -> None:
+        # VERIFY-ONCE-AC01: an earlier verify run of B counts only with the same
+        # cwd (one with no cwd is not proof), and a later failed run of the
+        # command, also one with no command_sha256 (matched by masked text,
+        # RUN-HASH-AC03), resets it: the command runs.
+        root = self.committed()
+        head = self.head(root)
+        no_cwd = clean_run(self.cmd, head)
+        del no_cwd["cwd"]
+        from specone.secrets import mask_local_paths, mask_secret_values
+
+        masked = mask_secret_values(mask_local_paths(self.cmd, root))
+        failed = failed_run(self.cmd, head, started_at="2026-12-21T09:00:00Z")
+        failed["command"] = masked
+        del failed["command_sha256"]
+        for name, runs in (
+            ("no cwd", [no_cwd]),
+            ("later hash-less failure", [clean_run(self.cmd, head), failed]),
+        ):
+            with self.subTest(case=name):
+                self.marker.unlink(missing_ok=True)
+                self.verifying(root, runs)
+                code, payload = self.skip(root)
+                self.assertEqual(code, 0, payload)
+                self.assert_ran(root, len(runs), payload)
+
     def test_VERIFY_ONCE_AC01_newest_source_then_spec_id(self) -> None:
         # VERIFY-ONCE-AC01: the newest source by started_at is used; a tie is
         # broken by spec ID.
@@ -325,10 +351,38 @@ class RefuseTest(SharedProofCase):
         (root / "src.py").write_text("x = 2\n", encoding="utf-8")
         self.refused(root)
 
+    def test_VERIFY_ONCE_AC02_git_state_unknown(self) -> None:
+        # VERIFY-ONCE-AC02: the git state is unknown (DIRTY_UNKNOWN or
+        # DIRTY_OTHER_TREE): no reuse.
+        from specone.workflow import DIRTY_OTHER_TREE, DIRTY_UNKNOWN
+
+        root = self.committed()
+        self.other(root, [clean_run(self.cmd, self.head(root))])
+        for sentinel in (DIRTY_UNKNOWN, DIRTY_OTHER_TREE):
+            with self.subTest(sentinel=sentinel):
+                target = "specone.workflow.dirty_feature_files"
+                with mock.patch(target, return_value=[sentinel]):
+                    self.refused(root)
+
+    def test_VERIFY_ONCE_AC02_specs_folder_unlistable(self) -> None:
+        # VERIFY-ONCE-AC02, AC03: a specs folder that cannot be listed is
+        # unreadable, so it refuses reuse and spoils proven_by runs.
+        from specone.project import load_project
+        from specone.shared_proof import all_runs, spoiled
+
+        root = self.committed()
+        project = load_project(str(root))
+        with mock.patch.object(Path, "iterdir", side_effect=PermissionError("denied")):
+            found = all_runs(project)
+        self.assertEqual(found.unreadable, Path(spec_rel(OTHER)).parent.parent.as_posix(), found)
+        reason = spoiled(found, clean_run(CHECK, self.head(root), proven_by=OTHER))
+        self.assertIsNotNone(reason)
+        self.assertIn("cannot be read", str(reason))
+
     def test_VERIFY_ONCE_AC02_source_not_clean_or_not_same(self) -> None:
         # VERIFY-ONCE-AC02: A's run dirty true or null, another command, another
         # cwd: no reuse.
-        cases = {
+        cases: dict[str, dict[str, Any]] = {
             "dirty": {"dirty": True},
             "dirty_unknown": {"dirty": None},
             "other_command": {"command_sha256": sha("make other")},
@@ -523,6 +577,17 @@ class SkillAndContextTest(SharedProofCase):
             (PORTABLE / "SKILL.md").read_text(encoding="utf-8"), portable_skill_text("verify")
         )
         self.assertIn("--skip-proven --json", normalize(SKILL.read_text(encoding="utf-8")))
+
+    def test_VERIFY_ONCE_AC04_status_skill_shows_run_line_unchanged(self) -> None:
+        # VERIFY-ONCE-AC04: the status skill shows the context run line,
+        # `, proven by <ID>` included, unchanged.
+        skills = Path(__file__).resolve().parents[2] / "skills"
+        text = normalize((skills / "status" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("`specone context <ID>`", text)
+        self.assertIn("`, proven by <ID>`", text)
+        self.assertIn("unchanged", text)
+        portable = PORTABLE.parent / "specone-status" / "SKILL.md"
+        self.assertEqual(portable.read_text(encoding="utf-8"), portable_skill_text("status"))
 
     def test_VERIFY_ONCE_AC04_context_text_names_proven_by(self) -> None:
         # VERIFY-ONCE-AC04: `specone context` text adds `, proven by <ID>` to
