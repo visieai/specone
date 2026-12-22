@@ -86,8 +86,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      typecheck are not reported as `skipped`. A `check` must include the
      tests. A result with `"skipped": "proven"` counts as a pass:
      `--skip-proven` found a clean passing run of it at HEAD with no later
-     failed run; with `proven_by`, that run is another spec's, and the
-     check's one-line result names that spec (`pass, proven by <ID>`).
+     failed run; name its `proven_by` spec in the result.
      Verify passes only when every run passes. A run over the
      900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and
      `validate` apply. Any failed run: go to "When a check fails"; else go
