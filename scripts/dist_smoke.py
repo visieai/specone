@@ -1,7 +1,9 @@
 """Smoke-test the built `dist` branch before a release publishes it (DIST-SMOKE).
 
-Run with `make dist-smoke VERSION=X.Y.Z` after `make dist`; the release
-workflow runs the same command between `make dist` and the dist push. The
+Run `python scripts/dist_smoke.py --version X.Y.Z` after `make dist`; the
+release workflow runs the same command between `make dist` and the dist push
+(no Makefile target). It always tests the local `dist` branch, each command
+with a fixed 60-second limit; `--repo` names another repository. The
 script extracts the `dist` tip with `git archive` into its own temporary
 folder, makes an empty committed project beside it, and runs the copy's root
 launcher there with an isolated environment:
@@ -38,7 +40,11 @@ from pathlib import Path
 from typing import Any
 
 PROG = "dist-smoke"
-DEFAULT_TIMEOUT = 60
+DIST_REF = "dist"
+# Seconds per smoke command; fixed, no option (owner decision 2026-12-22).
+TIMEOUT = 60
+# Seconds per git command of the setup.
+GIT_TIMEOUT = 60
 TAIL_LINES = 200
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 INIT_FILE = "plugin/cli/src/specone/__init__.py"
@@ -89,14 +95,7 @@ def build_parser() -> argparse.ArgumentParser:
     """
     parser = argparse.ArgumentParser(prog=PROG, description=__doc__.splitlines()[0])
     parser.add_argument("--repo", default=".", help="the specone repository (default: .)")
-    parser.add_argument("--ref", default="dist", help="the built branch (default: dist)")
     parser.add_argument("--version", default=None, help="the expected version, X.Y.Z")
-    parser.add_argument(
-        "--timeout",
-        type=int,
-        default=DEFAULT_TIMEOUT,
-        help=f"seconds per command (default: {DEFAULT_TIMEOUT})",
-    )
     return parser
 
 
@@ -107,7 +106,7 @@ def _git(repo: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
             ["git", *args],  # noqa: S607 - git from PATH by design
             cwd=repo,
             capture_output=True,
-            timeout=DEFAULT_TIMEOUT,
+            timeout=GIT_TIMEOUT,
             check=False,
         )
     except FileNotFoundError as exc:
@@ -206,7 +205,7 @@ def make_project(project: Path, env: Mapping[str, str]) -> None:
             env=dict(env),
             capture_output=True,
             text=True,
-            timeout=DEFAULT_TIMEOUT,
+            timeout=GIT_TIMEOUT,
             check=False,
         )
         if proc.returncode != 0:
@@ -359,14 +358,12 @@ def check_manifests(copy: Path, version: str) -> None:
         raise SmokeError(f"{PLUGIN_JSON}: version {have}, want {version}")
 
 
-def smoke(repo: Path, ref: str, version: str, timeout: int, root: Path) -> str:
-    """Runs every smoke check on the `ref` tip inside `root`.
+def smoke(repo: Path, version: str, root: Path) -> str:
+    """Runs every smoke check on the `dist` tip inside `root`, `TIMEOUT` seconds per command.
 
     Args:
         repo: The specone repository.
-        ref: The built branch.
         version: The expected version.
-        timeout: Seconds per command.
         root: An empty temporary folder the smoke owns.
 
     Returns:
@@ -375,7 +372,7 @@ def smoke(repo: Path, ref: str, version: str, timeout: int, root: Path) -> str:
     Raises:
         SmokeError: At the first failed check.
     """
-    sha = resolve_tip(repo, ref)
+    sha = resolve_tip(repo, DIST_REF)
     copy = root / "specone"
     copy.mkdir()
     extract(repo, sha, copy)
@@ -390,7 +387,7 @@ def smoke(repo: Path, ref: str, version: str, timeout: int, root: Path) -> str:
         (["validate", "--json"], check_validate),
     ]
     for args, check in checks:
-        check(run_step(argv, args, project, env, timeout))
+        check(run_step(argv, args, project, env, TIMEOUT))
     check_manifests(copy, version)
     return sha
 
@@ -432,19 +429,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not VERSION_RE.match(args.version):
         print(f"{PROG}: version {args.version!r} is not X.Y.Z", file=sys.stderr)
         return 2
-    if args.timeout < 1:
-        print(f"{PROG}: --timeout must be at least 1 second", file=sys.stderr)
-        return 2
     repo = Path(args.repo).resolve()
     root = Path(tempfile.mkdtemp(prefix="specone-smoke-")).resolve()
     try:
-        sha = smoke(repo, args.ref, args.version, args.timeout, root)
+        sha = smoke(repo, args.version, root)
     except SmokeError as exc:
         report(exc)
         return exc.exit_code
     finally:
         _remove(root)
-    print(f"{PROG}: ok, specone {args.version} from {args.ref} {sha[:12]}")
+    print(f"{PROG}: ok, specone {args.version} from {DIST_REF} {sha[:12]}")
     return 0
 
 

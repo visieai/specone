@@ -29,7 +29,7 @@ make check        # lint, type check, tests with branch coverage: what CI runs
 | `make plugin-check` | Claude Code's own plugin validation (needs `claude` on PATH) |
 | `make tool-check` | `init` plus a spec plus `validate` for each AI tool (no model) |
 | `make bench` | Speed benchmark (slow results warn, never fail) |
-| `make dist` | Build the slim `dist` branch from `HEAD` (never pushes) |
+| `make dist` | Build the slim `dist` branch from `HEAD` (never pushes); then `python scripts/dist_smoke.py --version X.Y.Z` tries the built package as the release job does |
 
 ## Layout
 
