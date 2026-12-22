@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check
+.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist dist-smoke skills skill-releases release plugin-check mass bench tool-check release-check
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -72,6 +72,9 @@ validate-specs:   ## This repo's own specs, as docs/install.md tells users to ch
 dist:             ## Build build/dist/ and the slim dist branch from HEAD (D0029; never pushes)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --check --repo .
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py build --repo .
+
+dist-smoke:       ## Smoke-test the built dist branch tip: make dist-smoke VERSION=X.Y.Z (DIST-SMOKE)
+	$(PY) scripts/dist_smoke.py --repo . --ref dist --version "$(VERSION)"
 
 skills:           ## Regenerate the portable specone-* skills from plugin/skills (INSTALL-ANY-TOOL)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py skills --repo .
