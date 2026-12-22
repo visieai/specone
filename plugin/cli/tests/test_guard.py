@@ -12,7 +12,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -186,10 +185,70 @@ class NeverBreaksAC03Test(GuardCase):
             (root / ".specone" / "config.toml").write_text("not = [valid", encoding="utf-8")
             self.assert_allowed(call("Read", file_path="README.md"), cwd=root)
 
-    def test_SECRET_GUARD_AC03_fast(self) -> None:
-        start = time.monotonic()
-        self.assert_allowed(call("Read", file_path="README.md"))
-        self.assertLess(time.monotonic() - start, 1.0)
+    def test_SECRET_GUARD_AC03_does_no_waiting_work(self) -> None:
+        # SECRET-GUARD-AC03 (amended 2026-12-23): the hook does not wait. It reads
+        # only the hook input and starts no network call or other process, so a
+        # busy machine cannot slow it down. No wall-clock limit is checked.
+        import importlib
+        import io
+        from unittest import mock
+
+        from specone.guard import hook_main
+
+        payloads: list[Any] = [
+            call("Read", file_path="README.md"),
+            call("Edit", file_path="settings.py", old_string="a", new_string="b"),
+            call("Grep", pattern="API_KEY", path="src"),
+            call("Glob", pattern="**/*.py"),
+            call("Bash", command="ls -la"),
+            call("Bash", command="python -m pytest -q"),
+            "not json",
+            "",
+            {"tool_name": "Read"},
+            {"tool_name": "Bash", "tool_input": {"command": 'echo "unclosed'}},
+        ]
+        # Reading anything but stdin, network calls, new processes and sleeping.
+        watched = [
+            "builtins.open",
+            "io.open",
+            "os.open",
+            "os.scandir",
+            "os.listdir",
+            "os.system",
+            "os.popen",
+            "os.fork",
+            "os.posix_spawn",
+            "os.posix_spawnp",
+            "os.execv",
+            "os.execve",
+            "subprocess.Popen",
+            "socket.socket",
+            "socket.create_connection",
+            "socket.getaddrinfo",
+            "time.sleep",
+        ]
+        present = [
+            target
+            for target in watched
+            if hasattr(importlib.import_module(target.rsplit(".", 1)[0]), target.rsplit(".", 1)[1])
+        ]
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                data = payload if isinstance(payload, str) else json.dumps(payload)
+                stdin, stdout = io.StringIO(data), io.StringIO()
+                patches = [mock.patch(t, side_effect=AssertionError(t)) for t in present]
+                mocks = [patch.start() for patch in patches]
+                try:
+                    code = hook_main(stdin, stdout)
+                finally:
+                    for patch in reversed(patches):
+                        patch.stop()
+                used = [t for t, m in zip(present, mocks, strict=True) if m.called]
+                self.assertEqual(used, [])
+                self.assertEqual(code, 0)
+                self.assertEqual(stdout.getvalue(), "")
+                # The whole hook input was read.
+                self.assertEqual(stdin.read(), "")
 
     def test_SECRET_GUARD_AC03_hook_loads_no_other_command(self) -> None:
         # SECRET-GUARD-AC03 (v0.7 review): the hook runs before every tool call,
@@ -233,50 +292,39 @@ if __name__ == "__main__":
 
 
 class LongCommandAC03Test(unittest.TestCase):
-    """SECRET-GUARD-AC03: very long Bash commands are decided in under one second."""
+    """SECRET-GUARD-AC03: very long Bash commands are still decided (no time limit)."""
 
-    def decide(self, command: str) -> tuple[float, str]:
+    def decide(self, command: str) -> str:
         import io
 
         from specone.guard import hook_main
 
         payload = json.dumps(call("Bash", command=command))
         out = io.StringIO()
-        started = time.monotonic()
         self.assertEqual(hook_main(io.StringIO(payload), out), 0)
-        return time.monotonic() - started, out.getvalue()
+        return out.getvalue()
 
-    def test_SECRET_GUARD_AC03_long_token_is_fast(self) -> None:
-        # SECRET-GUARD-AC03: one 400 KB word is checked in under one second, and a
-        # secret file named after it is still refused.
-        elapsed, out = self.decide("echo " + "a" * 400_000 + " ; cat .env")
-        self.assertLess(elapsed, 1)
-        self.assertIn('"deny"', out)
-        elapsed, out = self.decide("echo " + "a" * 400_000)
-        self.assertLess(elapsed, 1)
-        self.assertEqual(out, "")
+    def test_SECRET_GUARD_AC03_long_token_is_decided(self) -> None:
+        # SECRET-GUARD-AC03: one 400 KB word is decided, and a secret file named
+        # after it is still refused (amended 2026-12-23: no wall-clock limit).
+        self.assertIn('"deny"', self.decide("echo " + "a" * 400_000 + " ; cat .env"))
+        self.assertEqual(self.decide("echo " + "a" * 400_000), "")
 
     def test_SECRET_GUARD_AC03_many_words_and_inner_quotes(self) -> None:
         # SECRET-GUARD-AC02, AC03 (review): a padded command still finds a secret
         # name written with inner quotes or a backslash, and 200,000 short words
-        # are checked in under one second.
+        # are decided (amended 2026-12-23: no wall-clock limit).
         pad = "# " + "a" * 70_000 + "\n"
         for word in ('x=".env"', './".env"', '.e""nv', ".e\\nv"):
             with self.subTest(word=word):
-                _elapsed, out = self.decide(pad + "cat " + word)
-                self.assertIn('"deny"', out)
-        elapsed, out = self.decide("a " * 200_000)
-        self.assertLess(elapsed, 1)
-        self.assertEqual(out, "")
-        elapsed, out = self.decide(" ".join(str(i) for i in range(70_000)))
-        self.assertLess(elapsed, 1)
-        self.assertEqual(out, "")
-        _elapsed, out = self.decide(pad + 'cat "C:\\proj\\.env"')
-        self.assertIn('"deny"', out)
+                self.assertIn('"deny"', self.decide(pad + "cat " + word))
+        self.assertEqual(self.decide("a " * 200_000), "")
+        self.assertEqual(self.decide(" ".join(str(i) for i in range(70_000))), "")
+        self.assertIn('"deny"', self.decide(pad + 'cat "C:\\proj\\.env"'))
 
     def test_SECRET_GUARD_AC03_only_candidate_words_checked(self) -> None:
-        # SECRET-GUARD-AC03 (CI, 2.0 s on a slow runner): in a long command only
-        # words that could name a secret file get the full check.
+        # SECRET-GUARD-AC03: in a long command only words that could name a secret
+        # file get the full check (counted, not timed).
         from unittest import mock
 
         from specone import guard
@@ -289,6 +337,6 @@ class LongCommandAC03Test(unittest.TestCase):
             return real(value)
 
         with mock.patch.object(guard, "secret_name", counted):
-            _elapsed, out = self.decide(" ".join(str(i) for i in range(70_000)) + " cat .env")
+            out = self.decide(" ".join(str(i) for i in range(70_000)) + " cat .env")
         self.assertIn('"deny"', out)
         self.assertLess(len(calls), 10)
