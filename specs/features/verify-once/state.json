@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "VERIFY-ONCE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -257,6 +257,15 @@
       "at": "2026-12-22T15:45:30Z",
       "by": "specone",
       "note": "review fixes F1 F4 F5 F6 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T15:45:39Z",
+      "by": "specone",
+      "note": "review clean",
       "rework": false,
       "forced": false
     }
