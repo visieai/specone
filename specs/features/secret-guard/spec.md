@@ -53,7 +53,7 @@ adds the same deny rules to the project's Claude Code settings.
 
 - **Given** a tool call on a non-secret file, or hook input that is not valid JSON or lacks the expected fields
 - **When** `specone guard` runs
-- **Then** it prints nothing and exits 0, so the call goes on; it never raises, and it finishes in under one second
+- **Then** it prints nothing and exits 0, so the call goes on; it never raises, and it does not wait: it reads only the hook input and starts no network call or other process
 
 ### SECRET-GUARD-AC04: init adds the deny rules for Claude Code
 
@@ -96,3 +96,5 @@ adds the same deny rules to the project's Claude Code settings.
 - 2026-12-05: Created.
 - 2026-12-06: Changed after the v0.7 security review (no high finding stays open): Constraints: "names a secret file" covers wildcards only a secret name matches, `NAME=value` words and links to secret files (no AC text change).
 - 2026-12-07: Owner: the front matter names the test command (`make check`) and the tests folder, so the build can reach done (no AC change).
+- 2026-12-23: Amended (owner decision 2026-12-23): AC03's one-second limit is replaced by a check that the hook does no waiting work, so a busy machine cannot fail it.
+- 2026-12-23: SECRET-GUARD-AC03 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line

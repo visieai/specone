@@ -56,7 +56,7 @@ last_reviewed: 2026-12-22
 
 - **Given** the timing helper the test uses, which takes the function, the start `n`, the cap `n`, the minimum small time and a timer (default `time.perf_counter`) as parameters
 - **When** it is called with a deliberately quadratic stand-in for `find_ac_refs` (one that rescans `line[:i]` at each character `i`), start `n = 500`, cap `n = 4_000` and a minimum small time of 5 ms
-- **Then** it reports a ratio of at least 8 in both attempts (the check fails) and finishes in under 10 seconds
+- **Then** it reports a ratio of at least 8 in both attempts (the check fails); the quadratic case uses a timer that counts the characters scanned, so it needs no wall-clock limit
 - **And** called with a linear stand-in and a timer that reports every duration 10 times longer (a slow machine), it reports a ratio below 8 (the check passes)
 - **And** called with a linear stand-in and a cap equal to the start `n`, it stops at the cap and reports a ratio below 8 (the cap branch)
 - **And** these tests run in `make test` and name CLI-TRACE-AC02 and TRACE-TIMING-AC03
@@ -90,3 +90,5 @@ last_reviewed: 2026-12-22
 
 - 2026-12-22: Created (v0.32 plan item C1).
 - 2026-12-22: Revised after spec review: per-shape ratio, alternating runs, gc off, one retry, 15 s budget, helper parameters and slow-timer and cap checks in AC03.
+- 2026-12-23: Amended (owner decision 2026-12-23): AC03's quadratic case uses a counting timer, not a 10-second wall-clock limit, so a busy machine cannot fail it.
+- 2026-12-23: TRACE-TIMING-AC03 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line

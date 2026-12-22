@@ -39,7 +39,7 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - **And** every `specone-*` folder of a skill `HEAD` still ships equals `HEAD`'s skill
 - **And** every key that was in `.specone/config.toml` keeps its value; new lines that `HEAD`'s init adds are allowed
 - **And** `specs/features/demo/` (spec.md and state.json) is byte-identical to before
-- **And** `git status --porcelain` lists changes only under the tools' skill folders and in `.specone/config.toml`
+- **And** `git status --porcelain` lists changes only under the tools' skill folders, in `.specone/config.toml` and in `.specone/.gitignore` (INIT-CONFLICT-HELP-AC02 adds `backup/`)
 - **And** a second `init` run right after reports only `unchanged` items (re-run is safe)
 
 ### UPGRADE-TEST-AC02: Old specs and state.json still read
@@ -108,3 +108,5 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-22: Created (v0.32 plan item E3).
 - 2026-12-22: Revised after spec review: `fetch-depth: 0`, non-default state, setup failures, Windows line ends, isolation, owner answers.
 - 2026-12-22: Changed by SKILL-CLEANUP (owner decision 2026-12-22): the Constraint "init never deletes" now reads that an untouched skill a release no longer ships is removed (method `remove`). AC text unchanged.
+- 2026-12-23: Amended (owner decision 2026-12-23): AC01 also allows `.specone/.gitignore`, which INIT-CONFLICT-HELP-AC02 changes on every init.
+- 2026-12-23: UPGRADE-TEST-AC01 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line
