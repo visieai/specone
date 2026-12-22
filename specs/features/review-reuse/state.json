@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-REUSE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -176,6 +176,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T16:39:14Z",
+      "by": "specone",
+      "note": "review fixes F1 F3 F4",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "84091d4cb9a7503e1c7ce343f364734a9fb7c899",
+    "at": "2026-12-22T16:39:05Z"
+  }
 }

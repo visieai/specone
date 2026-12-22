@@ -641,13 +641,34 @@ def unchanged_since(
         return False  # never pass a state-file value to git as an option
     if commit == head:
         return True
-    out = secrets.git(
-        project.root, "diff", "--name-only", "-z", "--no-renames", "--relative", commit, head
-    )
-    if out is None:
-        return False
+    from specone.findings import review_paths  # findings imports state guards
+
+    names = review_paths(project, commit, head)
+    return names is not None and _only_allowed(project, spec, commit, head, names, spec_file)
+
+
+def _only_allowed(
+    project: Project,
+    spec: Spec,
+    commit: str,
+    head: str,
+    names: list[str],
+    spec_file: bool = False,
+) -> bool:
+    """Tells whether every changed path is one `unchanged_since` allows (AC03).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        commit: The recorded commit.
+        head: The current HEAD commit.
+        names: The paths changed from `commit` to `head` (`review_paths`).
+        spec_file: Whether a change to the spec's own `spec.md` is allowed.
+
+    Returns:
+        True when every path is a runtime, `review.sarif` or shared batch file.
+    """
     sarif = relative(spec.path.parent / "review.sarif", project.root)
-    names = [os.fsdecode(raw) for raw in out.split(b"\0") if raw]
     specs = relative(project.specs_dir, project.root)
     # A config commit counts: its commands drive the runs (PROOF-INPUTS-AC05).
     own = spec.rel_path if spec_file else None
@@ -1001,11 +1022,14 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
             return True
         if head is None or not same_spec:
             return False
-        if unchanged_since(project, spec, commit, head, spec_file=True):
+        # One `git diff` per commit serves both rules (REVIEW-REUSE-AC03).
+        paths = review_paths(project, commit, head)
+        if paths is None:
+            return False
+        if _only_allowed(project, spec, str(commit), head, paths, spec_file=True):
             return True
         # REVIEW-REUSE-AC03: the rule `findings scope` reuses by, commit to HEAD.
-        paths = review_paths(project, commit, head)
-        return paths is not None and review_untouched(project, spec, str(commit), head, paths)
+        return review_untouched(project, spec, str(commit), head, paths)
 
     if head and not current(last.get("commit")):
         return False, "the last review is not at the current HEAD commit; run the review again"

@@ -181,14 +181,48 @@ class NoReuseAC02Test(ReuseCase):
         self.commit(root, {f"deploy/{SECRET_NAME}": "TOKEN=x\n"})
         self.assertIs(self.reuse(root), False)
 
+    def test_REVIEW_REUSE_AC02_secret_file_renamed_or_copied(self) -> None:
+        # REVIEW-REUSE-AC02: a secret file renamed or copied voids reuse.
+        for how in ("rename", "copy"):
+            with self.subTest(how=how):
+                root = self.branch()
+                self.commit(root, {f"deploy/{SECRET_NAME}": "TOKEN=x\n"}, "secret")
+                self.set_front(root, "code: [src/a.py]\n")
+                self.commit(root, {"lib/c.py": "c = 1\n"}, "entries")
+                self.add(root, [], lens="spec-compliance")
+                self.add(root, [], lens="security")
+                if how == "rename":
+                    git(root, "mv", f"deploy/{SECRET_NAME}", "deploy/kept.txt")
+                    git(root, "commit", "-q", "-m", "rename")
+                else:
+                    self.commit(root, {"deploy/kept.txt": "TOKEN=x\n"}, "copy")
+                self.assertIs(self.reuse(root), False)
+
     def test_REVIEW_REUSE_AC02_entry_list_changed(self) -> None:
-        # REVIEW-REUSE-AC02: `code` differs from the one at C (ACs unchanged).
-        root = self.reviewed_b()
-        path = root / spec_rel(SPEC)
-        text = path.read_text("utf-8").replace("code: [src/a.py]", "code: [src/a.py, src/z.py]")
-        self.commit(root, {spec_rel(SPEC): text, "src/b.py": "y = 2\n"})
-        self.assertIs(self.scope(root)["spec_changed"], False)
-        self.assertIs(self.reuse(root), False)
+        # REVIEW-REUSE-AC02: `code` or `tests` differs from the one at C (ACs
+        # unchanged). `tests` is a hashed test field, so it also reads as a
+        # spec change; `code` is not.
+        for old, new, spec_changed in (
+            ("code: [src/a.py]", "code: [src/a.py, src/z.py]", False),
+            ("tests: [tests/t.py]", "tests: [tests/t.py, tests/u.py]", True),
+        ):
+            with self.subTest(new=new):
+                root = self.reviewed_b()
+                path = root / spec_rel(SPEC)
+                text = path.read_text("utf-8").replace(old, new)
+                self.commit(root, {spec_rel(SPEC): text, "src/b.py": "y = 2\n"})
+                self.assertIs(self.scope(root)["spec_changed"], spec_changed)
+                self.assertIs(self.reuse(root), False)
+
+    def test_REVIEW_REUSE_AC02_uncommitted_change_under_entry(self) -> None:
+        # REVIEW-REUSE-AC02: an uncommitted change under an entry counts too.
+        for name in ("src/a.py", "tests/t.py"):
+            with self.subTest(name=name):
+                root = self.reviewed_b()
+                self.commit(root, {"src/b.py": "y = 2\n"})
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text("# changed\n", encoding="utf-8")
+                self.assertIs(self.reuse(root), False)
 
     def test_REVIEW_REUSE_AC02_ac_changed(self) -> None:
         # REVIEW-REUSE-AC02: B's ACs changed.
@@ -282,6 +316,18 @@ class DoneGuardAC03Test(ReuseCase):
         self.commit(root, {"lib/c.py": "c = 1\n"}, "entries")
         self.add(root, [], lens="security")
         self.commit(root, {"src/b.py": "y = 2\n"})
+        self.assertFalse(self.at_head(root))
+
+    def test_REVIEW_REUSE_AC03_dirty_lens_refused(self) -> None:
+        # REVIEW-REUSE-AC03: a lens in `dirty_lenses` does not count, even when
+        # the later change is outside the spec's files.
+        root = self.branch()
+        self.set_front(root, "code: [src/a.py]\n")
+        self.commit(root, {"lib/c.py": "c = 1\n"}, "entries")
+        self.add(root, [], lens="spec-compliance")
+        (root / "lib/c.py").write_text("c = 5\n", encoding="utf-8")
+        self.add(root, [], lens="security")
+        self.commit(root, {"lib/c.py": "c = 5\n"})
         self.assertFalse(self.at_head(root))
 
     def test_REVIEW_REUSE_AC03_uncommitted_feature_file_still_refused(self) -> None:
