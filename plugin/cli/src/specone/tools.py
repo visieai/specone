@@ -926,6 +926,67 @@ def _write(root: Path, item: ToolItem, symlink: Callable[..., None]) -> Method:
     return "copy"
 
 
+def _swap(
+    source: Path,
+    target: Path,
+    fail: Callable[[OSError], SpeconeError],
+    aside: Callable[[Path], Path],
+    both_failed: Callable[[OSError, Path, Path], SpeconeError],
+    undo: Callable[[], None] = lambda: None,
+) -> Path:
+    """Puts a new skill copy in place of `target`: the one staging, swap and undo flow.
+
+    Shared by `_update` (SKILL-UPGRADE-AC01) and `_replace`
+    (INIT-CONFLICT-HELP-AC04). The new copy is written into a hidden folder
+    next to the target first; `aside` checks the target again and moves the
+    old copy away; the new copy is moved into place. A failure before the
+    old copy moved leaves it in place; a failed move into place moves it
+    back. The staging folder is removed on every failure except a failed
+    undo, which `both_failed` reports.
+
+    Args:
+        source: The current skill folder.
+        target: The target folder, under its resolved parent.
+        fail: Builds the error for a failed step.
+        aside: Checks the target and moves the old copy; returns where it went.
+        both_failed: Builds the error when the move into place and the undo fail.
+        undo: Cleans up after a failure that left the old copy in place.
+
+    Returns:
+        The staging folder, still to be removed by the caller.
+
+    Raises:
+        SpeconeError: When a step fails (exit 1).
+    """
+    try:
+        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=target.parent))
+    except OSError as exc:
+        raise fail(exc) from exc
+    new = staging / "new"
+    try:
+        _copy_skill(source, new)
+        old = aside(staging)
+    except SpeconeError:
+        shutil.rmtree(staging, ignore_errors=True)
+        undo()
+        raise
+    except OSError as exc:
+        shutil.rmtree(staging, ignore_errors=True)
+        undo()
+        raise fail(exc) from exc
+    try:
+        os.replace(new, target)
+    except OSError as exc:
+        try:
+            os.replace(old, target)
+        except OSError:
+            raise both_failed(exc, staging, old) from exc
+        shutil.rmtree(staging, ignore_errors=True)
+        undo()
+        raise fail(exc) from exc
+    return staging
+
+
 def _update(root: Path, item: ToolItem, updated: Sequence[str] = ()) -> Method:
     """Replaces an untouched old copy with the current skill (SKILL-UPGRADE-AC01).
 
@@ -951,37 +1012,29 @@ def _update(root: Path, item: ToolItem, updated: Sequence[str] = ()) -> Method:
     """
     real_parent = _inside_parent(root, item)
     target = real_parent / Path(item.path).name
-    try:
-        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=real_parent))
-    except OSError as exc:
-        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
-    new, old = staging / "new", staging / "old"
-    try:
-        _copy_skill(item.source, new)
+
+    def fail(exc: OSError) -> SpeconeError:
+        return SpeconeError(f"cannot update {item.path}: {exc}")
+
+    def aside(staging: Path) -> Path:
         current = _release_hashes(target, strict=True)
         if item.planned is None or current != item.planned:
-            shutil.rmtree(staging, ignore_errors=True)
             raise SpeconeError(f"cannot update {item.path}: it changed since planning")
+        old = staging / "old"
         os.replace(target, old)
-    except OSError as exc:
-        shutil.rmtree(staging, ignore_errors=True)
-        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
-    try:
-        os.replace(new, target)
-    except OSError as exc:
-        try:
-            os.replace(old, target)
-        except OSError:
-            rel = f"{Path(item.path).parent.as_posix()}/{staging.name}"
-            raise SpeconeError(
-                f"cannot update {item.path}: {exc.strerror or exc}; putting the old copy "
-                f"back failed too; {rel} is kept with the old copy in {rel}/old and the "
-                f"new one in {rel}/new\n"
-                f"to restore: {_restore_how(item.path, rel)}\n"
-                f"already updated in this run: {', '.join(updated) or 'none'}"
-            ) from exc
-        shutil.rmtree(staging, ignore_errors=True)
-        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
+        return old
+
+    def both_failed(exc: OSError, staging: Path, old: Path) -> SpeconeError:
+        rel = f"{Path(item.path).parent.as_posix()}/{staging.name}"
+        return SpeconeError(
+            f"cannot update {item.path}: {exc.strerror or exc}; putting the old copy "
+            f"back failed too; {rel} is kept with the old copy in {rel}/old and the "
+            f"new one in {rel}/new\n"
+            f"to restore: {_restore_how(item.path, rel)}\n"
+            f"already updated in this run: {', '.join(updated) or 'none'}"
+        )
+
+    staging = _swap(item.source, target, fail, aside, both_failed)
     try:
         shutil.rmtree(staging)
     except OSError as exc:
@@ -1025,8 +1078,11 @@ class _Backups:
                 path = self.root.joinpath(*parts[:n])
                 if not os.path.lexists(path):
                     self._mkdir(path)
-            stamp = Path(planned).name
-            name, n = stamp, 1
+            # The planned name may already carry a suffix (`<stamp>-3`): count on
+            # from it, never stack a second one (`<stamp>-3-2`).
+            name = Path(planned).name
+            stamp, _, suffix = name.partition("-")
+            n = int(suffix) if suffix.isdigit() else 1
             while True:
                 try:
                     self._mkdir(self.root / BACKUP_DIR / name)
@@ -1081,46 +1137,34 @@ def _replace(
     planned = Path(backup_plan)
     flat = planned.parent.name
     so_far = f"\nalready replaced or updated in this run: {', '.join(done) or 'none'}"
-    try:
-        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=real_parent))
-    except OSError as exc:
-        raise SpeconeError(f"cannot replace {item.path}: {exc}{so_far}") from exc
-    new = staging / "new"
-    try:
-        _copy_skill(item.source, new)
+    made = ""
+
+    def fail(exc: OSError) -> SpeconeError:
+        return SpeconeError(f"cannot replace {item.path}: {exc}{so_far}")
+
+    def aside(staging: Path) -> Path:
+        nonlocal made
         if item.listing is None or _listing(target) != item.listing:
             raise SpeconeError(
                 f"cannot replace {item.path}: it changed since planning; it is left as it is"
                 + so_far
             )
         made = backups.folder(planned.parent.parent.as_posix(), flat)
-        backup = f"{made}/{flat}/{target.name}"
-        old = root / backup
+        old = root / made / flat / target.name
         os.replace(target, old)
-    except SpeconeError:
+        return old
+
+    def both_failed(exc: OSError, staging: Path, old: Path) -> SpeconeError:
         shutil.rmtree(staging, ignore_errors=True)
-        backups.clean()
-        raise
-    except OSError as exc:
-        shutil.rmtree(staging, ignore_errors=True)
-        backups.clean()
-        raise SpeconeError(f"cannot replace {item.path}: {exc}{so_far}") from exc
-    try:
-        os.replace(new, target)
-    except OSError as exc:
-        try:
-            os.replace(old, target)
-        except OSError:
-            shutil.rmtree(staging, ignore_errors=True)
-            raise SpeconeError(
-                f"cannot replace {item.path}: {exc.strerror or exc}; putting the old copy "
-                f"back failed too; the old copy is kept in {made}\n"
-                f"to restore: remove {item.path} if present, then run: mv {backup} {item.path}"
-                + so_far
-            ) from exc
-        shutil.rmtree(staging, ignore_errors=True)
-        backups.clean()
-        raise SpeconeError(f"cannot replace {item.path}: {exc}{so_far}") from exc
+        return SpeconeError(
+            f"cannot replace {item.path}: {exc.strerror or exc}; putting the old copy "
+            f"back failed too; the old copy is kept in {made}\n"
+            f"to restore: remove {item.path} if present, then run: "
+            f"mv {old.relative_to(root).as_posix()} {item.path}" + so_far
+        )
+
+    staging = _swap(item.source, target, fail, aside, both_failed, backups.clean)
+    backup = f"{made}/{flat}/{target.name}"
     try:
         shutil.rmtree(staging)
     except OSError as exc:

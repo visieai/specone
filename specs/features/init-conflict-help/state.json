@@ -89,6 +89,70 @@
       "output_tail": "........................\n----------------------------------------------------------------------\nRan 24 tests in 1.259s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19a0965e7f80cb73ace6b618e705b9b659bfbdc5",
+      "dirty": true,
+      "duration_s": 133.077,
+      "started_at": "2026-12-22T14:28:27Z",
+      "output_tail": "ails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 454, in test_INIT_CONFLICT_HELP_AC04_move_to_backup_fails\n    self.assert_failed_before_move(code, text, failed)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 427, in assert_failed_before_move\n    self.assertTrue(failed, \"the patched step never ran\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : the patched step never ran\n\n======================================================================\nFAIL: test_INIT_CONFLICT_HELP_AC04_new_copy_fails (tests.test_init_conflict_help.ConflictHelpAC04Test.test_INIT_CONFLICT_HELP_AC04_new_copy_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 447, in test_INIT_CONFLICT_HELP_AC04_new_copy_fails\n    self.assert_failed_before_move(code, text, failed)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 427, in assert_failed_before_move\n    self.assertTrue(failed, \"the patched step never ran\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [] is not true : the patched step never ran\n\n======================================================================\nFAIL: test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced (tests.test_init_conflict_help.ConflictHelpAC04Test.test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced) (step='copy')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 519, in test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced\n    self.assertTrue(failed)\n    ~~~~~~~~~~~~~~~^^^^^^^^\nAssertionError: [] is not true\n\n======================================================================\nFAIL: test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced (tests.test_init_conflict_help.ConflictHelpAC04Test.test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced) (step='backup move')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 519, in test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced\n    self.assertTrue(failed)\n    ~~~~~~~~~~~~~~~^^^^^^^^\nAssertionError: [] is not true\n\n======================================================================\nFAIL: test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced (tests.test_init_conflict_help.ConflictHelpAC04Test.test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced) (step='into place')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 519, in test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced\n    self.assertTrue(failed)\n    ~~~~~~~~~~~~~~~^^^^^^^^\nAssertionError: [] is not true\n\n----------------------------------------------------------------------\nRan 24 tests in 0.724s\n\nFAILED (failures=26)\n==== FAILED cli: tests.test_plugin_files (exit -15) ====\n........\n==== FAILED cli: tests.test_host_speckit (exit -15) ====\n...............s.....\n==== FAILED cli: tests.test_proof_inputs (exit -15) ====\n.\n==== FAILED cli: tests.test_owner_commands_cli (exit -15) ====\n......\n==== FAILED cli: tests.test_fast_status (exit -15) ====\n..\n==== FAILED cli: tests.test_step_knowledge (exit -15) ====\n..\n==== FAILED cli: tests.test_fix_batch (exit -15) ====\n....\nFAILED: 11 of 152 modules failed (152 modules, 3848 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19a0965e7f80cb73ace6b618e705b9b659bfbdc5",
+      "dirty": false,
+      "duration_s": 268.949,
+      "started_at": "2026-12-22T14:42:02Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 152 modules, 4190 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19a0965e7f80cb73ace6b618e705b9b659bfbdc5",
+      "dirty": true,
+      "duration_s": 131.23,
+      "started_at": "2026-12-22T14:56:04Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_init_conflict_help (exit 1) ====\n......F...F..............\n======================================================================\nFAIL: test_INIT_CONFLICT_HELP_AC02_no_tools_writes_nothing (tests.test_init_conflict_help.ConflictHelpAC02Test.test_INIT_CONFLICT_HELP_AC02_no_tools_writes_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 348, in test_INIT_CONFLICT_HELP_AC02_no_tools_writes_nothing\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        [w[\"message\"] for w in found], [\"no tools to check; pass --tools <list>\"]\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [] != ['no tools to check; pass --tools <list>']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'no tools to check; pass --tools <list>'\n\n- []\n+ ['no tools to check; pass --tools <list>']\n\n======================================================================\nFAIL: test_INIT_CONFLICT_HELP_AC02_suffix_taken_at_apply_counts_on (tests.test_init_conflict_help.ConflictHelpAC02Test.test_INIT_CONFLICT_HELP_AC02_suffix_taken_at_apply_counts_on)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 314, in test_INIT_CONFLICT_HELP_AC02_suffix_taken_at_apply_counts_on\n    self.assertEqual(self.items(payload, ALPHA)[0][\"backup\"], wanted)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.specone/backup/skills/20261222T120000Z-3-2/.agents__skills/specone-alpha' != '.specone/backup/skills/20261222T120000Z-4/.agents__skills/specone-alpha'\n- .specone/backup/skills/20261222T120000Z-3-2/.agents__skills/specone-alpha\n?                                         ^^^\n+ .specone/backup/skills/20261222T120000Z-4/.agents__skills/specone-alpha\n?                                         ^\n\n\n----------------------------------------------------------------------\nRan 25 tests in 2.551s\n\nFAILED (failures=2)\nFAILED: 1 of 152 modules failed (152 modules, 4191 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19a0965e7f80cb73ace6b618e705b9b659bfbdc5",
+      "dirty": true,
+      "duration_s": 99.121,
+      "started_at": "2026-12-22T14:59:14Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 152 modules, 4191 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -136,6 +200,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T14:52:41Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T14:55:25Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "19a0965e7f80cb73ace6b618e705b9b659bfbdc5",
+    "at": "2026-12-22T14:54:47Z"
+  }
 }

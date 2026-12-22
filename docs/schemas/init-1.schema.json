@@ -166,6 +166,7 @@
               "tools_ignored",
               "knowledge_mode_invalid",
               "skills_conflict",
+              "no_tools",
               "speckit_found",
               "symlinks_disabled",
               "claude_settings_invalid",

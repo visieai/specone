@@ -39,6 +39,8 @@ from specone.upgrade import migrate
 from specone.validate import APP_NAME_RE
 
 SCHEMA = "specone.init/1"
+# INIT-CONFLICT-HELP-AC02: `--replace-skills` with no tools to check.
+NO_TOOLS = "no tools to check; pass --tools <list>"
 TEMPLATES = Path(__file__).parent / "templates"
 KNOWLEDGE_FILES = (
     "product.md",
@@ -1803,6 +1805,15 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         links = tools.symlinks_warning(root, items)
         extra = tuple(w for w in (ignored, conflict, links) if w is not None)
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, *extra))
+    elif no_tools:
+        # INIT-CONFLICT-HELP-AC02: the JSON names the same message as the text.
+        no_tools_warning: dict[str, Any] = {
+            "code": "no_tools",
+            "app": None,
+            "files": [],
+            "message": NO_TOOLS,
+        }
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, no_tools_warning))
     plan = dataclasses.replace(plan, tools=items)
 
     def paths(action: Action) -> list[str]:
@@ -1863,5 +1874,5 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         replace_skills=bool(args.replace_skills),
     )
     if no_tools:
-        report = "no tools to check; pass --tools <list>"
+        report = NO_TOOLS
     return Result(SCHEMA, data, 0, report)

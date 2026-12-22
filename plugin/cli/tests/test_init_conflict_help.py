@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone import tools as tools_module
 from tests.support import POSIX_ONLY, run_cli
 from tests.test_tools import (
     AGENTS_DIR,
@@ -295,6 +296,25 @@ class ConflictHelpAC02Test(ConflictHelpTestCase):
         self.assertEqual(folder_files(self.root / BACKUP_ROOT), {"old.md": b"first\n"})
         self.assertEqual(folder_files(self.root / f"{BACKUP_ROOT}-2"), {"old.md": b"second\n"})
 
+    def test_INIT_CONFLICT_HELP_AC02_suffix_taken_at_apply_counts_on(self) -> None:
+        # INIT-CONFLICT-HELP-AC02: when the planned name (<stamp>-3) is taken by the time
+        # the old copy moves, the next free number is used (-4), not a stacked -3-2.
+        write_bytes(self.root / BACKUP_ROOT, {"old.md": b"first\n"})
+        write_bytes(self.root / f"{BACKUP_ROOT}-2", {"old.md": b"second\n"})
+        self.place(ALPHA, ALPHA_EDITED)
+        real_apply = tools_module.apply_tools
+
+        def apply_after_race(root: Path, *args: Any, **kwargs: Any) -> Any:
+            write_bytes(self.root / f"{BACKUP_ROOT}-3", {"old.md": b"third\n"})
+            return real_apply(root, *args, **kwargs)
+
+        with mock.patch("specone.tools.apply_tools", side_effect=apply_after_race):
+            payload = self.init_ok(self.root, "--tools", "codex", "--replace-skills")
+        wanted = f"{BACKUP_ROOT}-4/{FLAT}/specone-alpha"
+        self.assertEqual(self.items(payload, ALPHA)[0]["backup"], wanted)
+        self.assertEqual(folder_files(self.root / wanted), ALPHA_EDITED)
+        self.assertEqual(folder_files(self.root / f"{BACKUP_ROOT}-3"), {"old.md": b"third\n"})
+
     def test_INIT_CONFLICT_HELP_AC02_dry_run_names_backup_and_writes_nothing(self) -> None:
         # INIT-CONFLICT-HELP-AC02: --replace-skills --dry-run reports `would update` with
         # the backup path it would use and writes nothing (no backup folder).
@@ -323,6 +343,9 @@ class ConflictHelpAC02Test(ConflictHelpTestCase):
         code, payload, err = self.init(self.root, "--replace-skills")
         self.assertEqual(code, 0, (payload, err))
         self.assertEqual(payload["tools"], [])
+        # The JSON names the same message as a `no_tools` warning.
+        found = [w for w in payload["warnings"] if w["code"] == "no_tools"]
+        self.assertEqual([w["message"] for w in found], ["no tools to check; pass --tools <list>"])
         self.assertEqual(snapshot(self.root), before)
 
 
