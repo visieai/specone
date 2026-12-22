@@ -19,6 +19,9 @@ plugin/
     help/SKILL.md                 # /specone:help     (SKILL-HELP)
     security/SKILL.md             # /specone:security (SKILL-SECURE)
     init/SKILL.md                 # /specone:init     re-setup and settings (SKILL-INIT)
+    approve/SKILL.md              # /specone:approve  owner only: approve ACs (OWNER-COMMANDS)
+    waive/SKILL.md                # /specone:waive    owner only: waive a finding (OWNER-COMMANDS)
+    accept/SKILL.md               # /specone:accept   owner only: accept a finding's risk (OWNER-COMMANDS)
     plan/SKILL.md                 # hidden step     (SKILL-PLAN)
     implement/SKILL.md            # hidden step     (SKILL-IMPLEMENT)
     review/SKILL.md               # hidden step     (SKILL-REVIEW)
@@ -33,7 +36,8 @@ plugin/
     reviewer-security.md          # review lens (SKILL-REVIEW, SKILL-SECURE)
     knowledge-curator.md          # read-only knowledge drafting (SKILL-INIT, SKILL-DONE)
   hooks/
-    hooks.json                    # PreToolUse: `specone guard` refuses secret files (SECRET-GUARD) and agent runs of human-only commands (HUMAN-ONLY);
+    hooks.json                    # PreToolUse: `specone guard` refuses secret files (SECRET-GUARD); agent runs of human-only commands,
+                                  # `gh pr review --approve` and writes to state.json or review.sarif (HUMAN-ONLY);
                                   # PostToolUse Write|Edit: adopt Superpowers plans (HOST-SUPERPOWERS)
     superpowers-plan.sh           # POSIX wrapper: runs `specone superpowers hook`, always exits 0
   templates/                      # spec, design, change note, decision, AGENTS.md, knowledge starters
@@ -45,8 +49,11 @@ plugin/
 There is no `bin/` folder at the plugin root (claude.ai and Cowork refuse
 plugins with one), and no `engines` field (it
 breaks Claude Code before v2.1.323). Skills call
-`"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; the variable is substituted in the
-skill text, not set in the Bash environment.
+`"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`. Claude Code substitutes the
+variable inline in skill, command and agent Markdown bodies. It is not set
+in the environment of commands Claude runs with the Bash tool. Hook
+commands get it both ways (official plugins manifest reference,
+"Where each variable resolves").
 
 Folder names, the portable `specone-<name>` copies, how skills find the CLI
 (`${CLAUDE_PLUGIN_ROOT}`) and hidden internal steps are defined in

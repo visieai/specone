@@ -118,4 +118,5 @@ It works in Claude Code (verified), in OpenAI Codex and GitHub Copilot
 - Judging whether a test really checks its AC: the CLI checks that a test
   names each AC and was seen failing, then passing; the review step and you
   judge the rest.
-- Deploying, merging or pushing: specone never does these.
+- Deploying or merging: specone never does these. It never pushes without
+  your yes (`specone pr`).

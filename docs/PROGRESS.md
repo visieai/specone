@@ -173,7 +173,7 @@ only when you need the reason behind an old choice.
 Features under the freeze, kept only as ideas; revisit only when the owner
 asks: native plugins for other AI tools (2026-12-08-native-plugins),
 `testrun --check/--test` (run-matching-by-hash item 2), `out_of_diff`
-findings (2026-12-09-follow-ups item 2), `specone pr`, `scope check`,
+findings (2026-12-09-follow-ups item 2), `scope check`,
 finding IDs on resume and risk-based reviews (project-review B6, B7, B8, D9).
 
 ## Open follow-ups (owner)

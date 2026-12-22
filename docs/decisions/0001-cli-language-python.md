@@ -1,6 +1,7 @@
 # 0001: The CLI is written in Python, standard library only
 
-- Status: accepted
+- Status: accepted; the npm-to-PyPI note is overridden by D0049 (specone is
+  not published on PyPI)
 - Date: 2026-11-30
 - Decided by: product owner
 

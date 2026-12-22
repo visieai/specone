@@ -138,7 +138,9 @@ Source: CCD/skills.md.
   `ARGUMENTS: <value>`), `$ARGUMENTS[N]` / `$N` (0-based, shell-style quoting), `$name`.
 - `` !`cmd` `` (or a fenced ```` ```! ```` block) runs before the skill is sent to Claude
   and inlines the output.
-- `${CLAUDE_PLUGIN_ROOT}` is "Substituted only in plugin skills".
+- `${CLAUDE_PLUGIN_ROOT}` is substituted inline in skill, command and agent Markdown
+  bodies (CCD/plugins-reference.md, "Where each variable resolves", checked
+  2026-12-23). It is not set in the environment of Bash tool commands.
 - A plugin skill is invoked as `/plugin-name:skill-name`.
 
 ### 1e. Subagent (`agents/*.md`) frontmatter

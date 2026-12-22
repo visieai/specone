@@ -1,6 +1,7 @@
 # 0039: Install with uv (or pipx) from git; setuptools builds the package
 
-- Status: accepted; changes D0007 (build backend chosen at publish time)
+- Status: accepted; changes D0007 (build backend chosen at publish time);
+  item 5 (PyPI later) is overridden by D0049 (specone is not published on PyPI)
 - Date: 2026-12-02
 - Decided by: product owner ("well do that", after the lead recommended
   `uv tool install` from git first, pipx second, setuptools as the build

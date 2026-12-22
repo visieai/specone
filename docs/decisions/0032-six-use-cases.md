@@ -1,6 +1,6 @@
 # 0032: fspec is defined by six specific use cases
 
-- Status: accepted; amended 2026-12-01 (see Amendment); partly superseded by 0040 (the commands of owner plan 2026-12-02, B)
+- Status: accepted; amended 2026-12-01 (see Amendment); partly superseded by 0040 (the commands of owner plan 2026-12-02, B); amended: use case 7 (review Action, D0038)
 - Date: 2026-12-01
 - Decided by: product owner ("make it simple and specific use cases")
 

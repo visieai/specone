@@ -16,7 +16,7 @@ behaviour. A stable release with beta parts confused readers.
    first.
 2. The review Action, the Spec Kit and Superpowers integration and the
    build lanes and review rules (D0050) join the stable parts. `specone pr`
-   is not built, so it is not listed.
+   is not built, so it is not listed (superseded: built in v0.31.0, D0058).
 3. AI tools: Claude Code, OpenAI Codex and GitHub Copilot are verified. How
    a tool marked compatible behaves is not covered by the contract; its
    skills and commands are the same stable ones.
