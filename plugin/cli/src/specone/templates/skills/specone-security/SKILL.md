@@ -253,6 +253,55 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      each. After each finding show `F<n>: <status>` and the picked IDs left,
      and after an approval reply go on with the next one. A "stop" at a
      finding ends only that finding.
+   - **No fixed version:** a picked `packages[]` row (one package version)
+     where every picked advisory has `upgrade_to: null`. Say "no fixed
+     version published" for each (for a Go `stdlib` row, "no fixed Go version
+     published") and ask one question for the row, naming its advisory IDs
+     and every app in `apps[].app`: A "Replace or remove <package>", B
+     "Mitigate in code", C "Waive". In Claude Code it is one picker question
+     with those 3 options, none marked "(Recommended)"; elsewhere a lettered
+     question with the replies `replace`, `mitigate` and `waive`, ending "No
+     recommended answer". A bare `yes` never answers it; an unclear reply
+     gets the CLEAR-QUESTIONS-AC03 re-ask, and after a second one the row
+     stays `Not fixed: waiting for your choice`. Ask these after the
+     clean-tree check and before the first fix-flow run, up to 4 per message;
+     on a clean-tree "no", ask none: each such advisory is an open item. For
+     a row with `transitive: true` and a non-empty `via`, A reads "Replace or
+     remove the parent that pulls it in (<via>)" (with `via: []` it names the
+     package); a Go `stdlib` row has no A: B and C only. A row where some
+     picked advisories have an `upgrade_to` keeps only the upgrade or "which
+     advisory" question below; its picked advisories left unfixed, also
+     those with `upgrade_to: null`, are open items. An advisory with
+     `upgrade_to: null` is never in the upgrade plan, and nothing is
+     installed for it in step 6.
+     - A: load `specone:fix` (in other tools `specone-fix`; without a Skill
+       tool, read that skill file and follow it) with the bug "Replace or
+       remove <package> <version>: <advisory IDs> have no fixed version",
+       every app's `apps[].source` and `line`, and the advisory summaries,
+       secrets masked. A replacement package is a new dependency: the fix
+       flow names it and asks the owner before adding it, and the 14-day
+       release-age rule applies to it with no exception; declined, the row
+       stays `Not fixed: replacement not approved`.
+     - B: load the fix flow the same way with the bug "Mitigate <advisory
+       IDs> in <package> <version>: no fixed version", the advisory
+       summaries and `url`s, and the rule "change only the code that uses
+       this package; the package stays installed". When the fix flow cannot
+       write a failing test, the row stays `Not fixed: no local test
+       reproduces <advisory ID>`; no untested mitigation is made. A mitigated
+       advisory stays `open` in the report (the vulnerable version is still
+       installed) and gets no waiver question.
+     - A and B keep the code-finding rules above (test locally only, change
+       only what this item needs, skip the fix flow's Finish) and show
+       `<advisory ID>: <status>` after each row. They run after the picked
+       code findings and before the audit branch; rows of the same package
+       name with the same choice go in one fix-flow run. A run that fails or
+       is stopped ends only that row, which stays `Not fixed: <reason>`
+       (with its spec ID when it has one).
+     - C: ask "Why not fix <advisory ID>? Type the reason." as in step 5 and
+       record one waiver per advisory ID with the user's words; `by` is
+       `git config user.name`, when empty the name asked once in step 5
+       (asked here when not yet asked).
+     - A row left `Not fixed` is an open item (step 9).
    - **Audit branch.** When the code findings are done, switch to the start
      branch and, only when at least one picked item is an untested finding
      or an upgrade, run `git switch -c fix/secure-<YYYYMMDD>` (add `-2`, `-3`
@@ -283,7 +332,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      high one. With one non-major upgrade the plan has one row; with only
      major upgrades there is no plan question. An advisory with
      `upgrade_to: null` is not in the plan: say "no fixed version
-     published" and offer no upgrade. A package whose
+     published" and offer no upgrade (**No fixed version**, above). A package whose
      `packages[].upgrade_to` is null is not in the plan: say that no listed
      version fixes all of its advisories and ask which advisory's
      `upgrade_to` to install (Recommended: the most severe one's), asked
@@ -383,8 +432,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    shown severity word and one fix command: a code finding as `specone-fix <summary> (<file>:<line>)`; an
    advisory with an `upgrade_to` as
    `specone-fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an
-   advisory with none as "no fixed version yet: watch <advisory ID>", with no
-   command.
+   advisory with none (not picked and not waived, or picked but unanswered,
+   failed or stopped) as `specone-fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)`
+   (no line: the source alone). For a Go `stdlib` row it ends
+   `has no fixed version: mitigate (...)`; for a row with `transitive: true`
+   and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`.
+   `<version>` is the version installed after step 6 (a mixed row whose
+   upgrade ran), else the original one. Show a mitigated advisory as
+   "Mitigated by <SPEC-ID>-ACnn (still open in the report)", counted apart
+   from fixed items and from open items; it is not the `Next:` command.
 
 ## Blocked and handoff
 
@@ -424,10 +480,8 @@ finding and keep the ones you reproduce.
 ## Finish
 
 When open items remain (step 9), the one next step is the fix command of the
-most severe open item that has one, as the `Next:` line; do not run
-`specone next`. When no open item has a fix command (only advisories with
-no fixed version), the `Next:` line is "`specone-security` reviews them;
-no fixed version yet". With no open item:
+most severe open item, as the `Next:` line; do not run `specone next`.
+With no open item:
 when step 6 made fixes, do not run `specone next`. For each spec branch whose
 spec reached `done` in this run, ask "Push `<branch>` and open a PR?
 Recommended: yes" and run `specone pr <ID> --json` only on the user's yes and

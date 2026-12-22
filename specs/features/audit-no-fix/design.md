@@ -44,8 +44,8 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for AUDIT-NO-FIX-AC01 to AC04 (covers: AUDIT-NO-FIX-AC01, AUDIT-NO-FIX-AC02, AUDIT-NO-FIX-AC03, AUDIT-NO-FIX-AC04; reuse: copies (plugin/cli/tests/test_skill_wording.py:45), portable_skill_text (plugin/cli/tests/flow_support.py:269))
-- [ ] 1.2 Step 6 three-choice question for a row with no fixed version (covers: AUDIT-NO-FIX-AC01; reuse: Dependency advisory bullet (plugin/skills/security/SKILL.md:267))
-- [ ] 1.3 Step 6 choices A, B and C carried out through the fix flow or a waiver (covers: AUDIT-NO-FIX-AC02; reuse: Code finding bullet (plugin/skills/security/SKILL.md:242))
-- [ ] 1.4 Step 9 open item command and Finish without the fallback (covers: AUDIT-NO-FIX-AC03; reuse: step 9 Summary (plugin/skills/security/SKILL.md:376))
-- [ ] 1.5 `make skills` regenerates the portable copy (covers: AUDIT-NO-FIX-AC04; reuse: write_skills (scripts/dist.py))
+- [x] 1.1 Write failing tests for AUDIT-NO-FIX-AC01 to AC04 (covers: AUDIT-NO-FIX-AC01, AUDIT-NO-FIX-AC02, AUDIT-NO-FIX-AC03, AUDIT-NO-FIX-AC04; reuse: copies (plugin/cli/tests/test_skill_wording.py:45), portable_skill_text (plugin/cli/tests/flow_support.py:269))
+- [x] 1.2 Step 6 three-choice question for a row with no fixed version (covers: AUDIT-NO-FIX-AC01; reuse: Dependency advisory bullet (plugin/skills/security/SKILL.md:267))
+- [x] 1.3 Step 6 choices A, B and C carried out through the fix flow or a waiver (covers: AUDIT-NO-FIX-AC02; reuse: Code finding bullet (plugin/skills/security/SKILL.md:242))
+- [x] 1.4 Step 9 open item command and Finish without the fallback (covers: AUDIT-NO-FIX-AC03; reuse: step 9 Summary (plugin/skills/security/SKILL.md:376))
+- [x] 1.5 `make skills` regenerates the portable copy (covers: AUDIT-NO-FIX-AC04; reuse: write_skills (scripts/dist.py))
