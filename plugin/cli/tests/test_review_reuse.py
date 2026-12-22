@@ -20,7 +20,7 @@ from tests.test_workflow import SPEC
 
 REUSE_TEXT = "no change to this spec's files since the last review; reuse its result"
 NOTHING_TEXT = "nothing changed since the last review; reuse its result"
-SECRET_NAME = ".env.local"  # a fake secret file name, as in the HARDENING tests
+SECRET_NAME = ".env.local"  # noqa: S105 (a fake secret file name, as in HARDENING tests)
 
 
 class ReuseCase(ReviewHelpers):

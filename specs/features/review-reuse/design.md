@@ -45,8 +45,8 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for REVIEW-REUSE-AC01, REVIEW-REUSE-AC02 and REVIEW-REUSE-AC03 (covers: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02, REVIEW-REUSE-AC03)
-- [ ] 1.2 `review_untouched` and the paths helper (covers: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02; reuse: `_folder_glob` (plugin/cli/src/specone/context.py:232), `secret_renames` (plugin/cli/src/specone/context.py:1205), `_spec_hashes` pattern (plugin/cli/src/specone/workflow.py:700))
-- [ ] 1.3 `findings scope` reuse rule and text; `--base` turns reuse off (covers: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02; reuse: `_scope` (plugin/cli/src/specone/findings.py:1880))
-- [ ] 1.4 Done guard accepts a review `review_untouched` keeps, per lens (covers: REVIEW-REUSE-AC03; reuse: `review_at_head` (plugin/cli/src/specone/workflow.py:976))
-- [ ] 1.5 `docs/cli-json.md` and History lines of the amended specs (covers: REVIEW-REUSE-AC01, REVIEW-REUSE-AC03; reuse: `findings-scope/1` row (docs/cli-json.md:52))
+- [x] 1.1 Write failing tests for REVIEW-REUSE-AC01, REVIEW-REUSE-AC02 and REVIEW-REUSE-AC03 (covers: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02, REVIEW-REUSE-AC03)
+- [x] 1.2 `review_untouched` and the paths helper (covers: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02; reuse: `_folder_glob` (plugin/cli/src/specone/context.py:232), `secret_renames` (plugin/cli/src/specone/context.py:1205), `_spec_hashes` pattern (plugin/cli/src/specone/workflow.py:700))
+- [x] 1.3 `findings scope` reuse rule and text; `--base` turns reuse off (covers: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02; reuse: `_scope` (plugin/cli/src/specone/findings.py:1880))
+- [x] 1.4 Done guard accepts a review `review_untouched` keeps, per lens (covers: REVIEW-REUSE-AC03; reuse: `review_at_head` (plugin/cli/src/specone/workflow.py:976))
+- [x] 1.5 `docs/cli-json.md` and History lines of the amended specs (covers: REVIEW-REUSE-AC01, REVIEW-REUSE-AC03; reuse: `findings-scope/1` row (docs/cli-json.md:52))

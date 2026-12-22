@@ -989,7 +989,7 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
     last = load_last_review(spec)
     if last is None or "commit" not in last:  # task reviews alone are not the end review
         return False, "no review recorded in review.sarif; run the review step"
-    from specone.findings import same_review_spec
+    from specone.findings import review_paths, review_untouched, same_review_spec
 
     head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     # A commit of runtime files only (state, review.sarif, knowledge) keeps the
@@ -999,11 +999,13 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
     def current(commit: object) -> bool:
         if commit == head:
             return True
-        return (
-            head is not None
-            and same_spec
-            and unchanged_since(project, spec, commit, head, spec_file=True)
-        )
+        if head is None or not same_spec:
+            return False
+        if unchanged_since(project, spec, commit, head, spec_file=True):
+            return True
+        # REVIEW-REUSE-AC03: the rule `findings scope` reuses by, commit to HEAD.
+        paths = review_paths(project, commit, head)
+        return paths is not None and review_untouched(project, spec, str(commit), head, paths)
 
     if head and not current(last.get("commit")):
         return False, "the last review is not at the current HEAD commit; run the review again"

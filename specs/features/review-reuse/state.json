@@ -56,6 +56,38 @@
       "output_tail": "': []}, 'open_findings': []}\n\n======================================================================\nFAIL: test_REVIEW_REUSE_AC01_done_files_in_own_folder_do_not_count (tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_done_files_in_own_folder_do_not_count)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_reuse.py\", line 145, in test_REVIEW_REUSE_AC01_done_files_in_own_folder_do_not_count\n    self.assertIs(self.reuse(root), True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_REUSE_AC01_entry_matching (tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching) (code='[src/pkg]', change={'src/pkgx.py': 'x = 2\\n'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_reuse.py\", line 110, in test_REVIEW_REUSE_AC01_entry_matching\n    self.assertIs(self.reuse(root), reuse)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_REUSE_AC01_entry_matching (tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching) (code='[\"src/*.py\"]', change={'lib/c.py': 'c = 2\\n'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_reuse.py\", line 110, in test_REVIEW_REUSE_AC01_entry_matching\n    self.assertIs(self.reuse(root), reuse)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_REUSE_AC01_entry_matching (tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching) (code='[src/a.py]', change={'src/a.py.bak': 'x\\n'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_reuse.py\", line 110, in test_REVIEW_REUSE_AC01_entry_matching\n    self.assertIs(self.reuse(root), reuse)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_REUSE_AC01_uncommitted_and_untracked_elsewhere_reuse (tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_uncommitted_and_untracked_elsewhere_reuse)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_reuse.py\", line 81, in test_REVIEW_REUSE_AC01_uncommitted_and_untracked_elsewhere_reuse\n    self.assertIs(payload[\"reuse\"], True, payload)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True : {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '862622e2922c4e2327b98781a33299ee14c1bffa', 'base': '862622e2922c4e2327b98781a33299ee14c1bffa', 'base_from': 'last_review', 'task': None, 'end': '862622e2922c4e2327b98781a33299ee14c1bffa', 'changed_files': ['lib/new.py', 'src/b.py'], 'secret_files': [], 'diff_file': '.specone/state/DEMO.review.diff', 'spec_changed': False, 'reuse': False, 'last_review': {'commit': '862622e2922c4e2327b98781a33299ee14c1bffa', 'spec_sha256': '3ef19fb30bf1295b52183852f5091e860ed9e18203bf37f06dd992d3353b1f41', 'ac_sha256': '82b0ad408d51f26748494fe192cc8507d5cd2b8e10f3793bfc1487d936af35ac', 'at': '2026-12-22T16:22:03Z', 'lenses': {'spec-compliance': '862622e2922c4e2327b98781a33299ee14c1bffa', 'security': '862622e2922c4e2327b98781a33299ee14c1bffa'}, 'base_from': 'merge_base:main', 'dirty_lenses': []}, 'open_findings': []}\n\n----------------------------------------------------------------------\nRan 22 tests in 40.605s\n\nFAILED (failures=11)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_review_reuse",
+      "command_sha256": "9d2a9b786fee4086f93984bb3e47cfc86ec88c252c7877dc93eb6d061f57408e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3d15fc951ba18acb8a7ac7a73fae0c5ce1782597",
+      "dirty": true,
+      "duration_s": 75.19,
+      "started_at": "2026-12-22T16:24:52Z",
+      "output_tail": "......................\n----------------------------------------------------------------------\nRan 22 tests in 74.834s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_review_reuse",
+      "command_sha256": "9d2a9b786fee4086f93984bb3e47cfc86ec88c252c7877dc93eb6d061f57408e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3d15fc951ba18acb8a7ac7a73fae0c5ce1782597",
+      "dirty": true,
+      "duration_s": 25.802,
+      "started_at": "2026-12-22T16:30:27Z",
+      "output_tail": "......................\n----------------------------------------------------------------------\nRan 22 tests in 25.701s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [

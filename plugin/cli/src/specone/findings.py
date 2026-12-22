@@ -1877,6 +1877,127 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
+def review_paths(project: Project, commit: object, end: str | None = None) -> list[str] | None:
+    """Lists the paths changed since a review commit (REVIEW-REUSE-AC02).
+
+    Rename detection is off, so a rename lists its old and new path.
+
+    Args:
+        project: The project.
+        commit: The review commit.
+        end: The last commit (the done guard's HEAD), or None for the
+            working tree plus untracked files (`findings scope`).
+
+    Returns:
+        Sorted root-relative POSIX paths, or None for a bad commit or when
+        `git diff` fails (for example the commit is gone after a rebase).
+    """
+    from specone.context import _status_paths  # context imports this module
+
+    if not isinstance(commit, str) or not secrets.COMMIT_RE.fullmatch(commit):
+        return None  # never pass a state-file value to git as an option
+    args = ["diff", "--name-only", "-z", "--no-renames", "--relative", commit]
+    out = secrets.git(project.root, *args, *([end] if end is not None else []))
+    if out is None:
+        return None
+    found = {os.fsdecode(raw) for raw in out.split(b"\0") if raw}
+    if end is None:
+        prefix = os.fsdecode(secrets.git(project.root, "rev-parse", "--show-prefix") or b"")
+        status = _status_paths(project, prefix.strip())
+        if status is None:
+            return None
+        found |= status
+    return sorted(found)
+
+
+def _entry_matcher(project: Project, entry: str) -> Callable[[str], bool]:
+    """Matches paths under one `code` or `tests` entry (REVIEW-REUSE-AC01).
+
+    As `module_files`: a path exactly, a folder everything below it, a glob
+    by its pattern; a plain entry also matches everything below
+    `<entry>/`, whether or not that folder exists. Case-sensitive.
+    """
+    from specone.context import _folder_glob  # context imports this module
+    from specone.trace import compile_glob
+
+    glob = compile_glob(_folder_glob(project, entry))
+    if any(c in entry for c in "*?["):
+        return glob.fullmatch
+    plain = entry.rstrip("/")
+    return lambda name: name == plain or name.startswith(f"{plain}/") or glob.fullmatch(name)
+
+
+def _entries_at(project: Project, spec: Spec, commit: str) -> list[list[str]] | None:
+    """The spec's `code` and `tests` lists in its `spec.md` at a commit, or None."""
+    from specone.spec import parse_spec
+
+    raw = secrets.git(project.root, "show", f"{commit}:./{spec.rel_path}")
+    if raw is None:
+        return None
+    text = raw.decode("utf-8", errors="replace")
+    parsed = parse_spec(text, spec.path, project.root)
+    return [parsed.list_field("code"), parsed.list_field("tests")]
+
+
+def review_untouched(
+    project: Project, spec: Spec, commit: str, end: str | None, paths: Sequence[str]
+) -> bool:
+    """Tells whether changed paths leave a reviewed spec's files alone (REVIEW-REUSE).
+
+    `findings scope` (committed plus working-tree paths) and the done guard
+    (the review commit to HEAD) both ask this, so they never disagree
+    (REVIEW-REUSE-AC03). The caller has checked that the ACs and test fields
+    are unchanged (`same_review_spec`).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        commit: The review commit the paths start from.
+        end: The last commit, or None for the working tree.
+        paths: Every path changed since `commit` (`review_paths`).
+
+    Returns:
+        True when no path counts: none changed (besides runtime files and
+        `review.sarif`), or, for a spec with `code` or `tests` entries equal
+        to those at `commit`, none is a secret file, `.specone/config.toml`,
+        under an entry or in the spec's folder (other than `review.sarif`,
+        `spec.md`, `pr.md` and `changes/*.md`) (REVIEW-REUSE-AC01, AC02).
+    """
+    from specone.context import secret_renames  # context imports this module
+
+    specs = relative(project.specs_dir, project.root)
+    sarif = _sarif_rel(spec)
+    names = [p for p in paths if p != sarif and not not_proof_file(p, specs)]
+    if not names:
+        return True
+    code, tests = spec.list_field("code"), spec.list_field("tests")
+    if not code and not tests:
+        return False  # no entries: reuse only when nothing changed, as before
+    for entry in (*code, *tests):
+        posix = PurePosixPath(entry)
+        if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
+            return False
+    if CONFIG_FILE in names or _entries_at(project, spec, commit) != [code, tests]:
+        return False
+    if any(secrets.is_secret(PurePosixPath(p).name) for p in paths):
+        return False
+    if secret_renames(project, commit, end, paths):
+        return False
+    folder = relative(spec.path.parent, project.root).rstrip("/") + "/"
+    matchers = [_entry_matcher(project, entry) for entry in (*code, *tests)]
+    for name in names:
+        if name.startswith(folder):
+            rest = name[len(folder) :].split("/")
+            done_file = rest in (["spec.md"], ["pr.md"]) or (
+                len(rest) == 2 and rest[0] == "changes" and rest[1].endswith(".md")
+            )
+            if not done_file:
+                return False
+        if any(match(name) for match in matchers):
+            return False
+    return True
+
+
 def _scope(
     project: Project,
     spec: Spec,
@@ -1931,7 +2052,7 @@ def _scope(
         changed = [
             p for p in changed_files(project, base, include_config=True) or [] if p != sarif_rel
         ]
-        reuse_ok = True
+        reuse_ok = option is None  # REVIEW-REUSE-AC02: `--base` never reuses
         name = f"{spec_id}.review.diff"
     else:
         base, end = task_range(project, spec, task)
@@ -1949,7 +2070,13 @@ def _scope(
     changed = sorted(set(changed) | renamed)
     secret = [p for p in changed if p in renamed or secrets.is_secret(PurePosixPath(p).name)]
     shown = [p for p in changed if p not in secret]
-    reuse = reuse_ok and last is not None and not changed and not spec_changed
+    reuse = False
+    if reuse_ok and last is not None and not spec_changed:
+        # REVIEW-REUSE-AC01, AC02: every path since the review commit, renames
+        # with both paths; a failed `git diff` (commit gone) never reuses.
+        since = review_paths(project, last.get("commit"))
+        commit = cast(str, last.get("commit"))
+        reuse = since is not None and review_untouched(project, spec, commit, None, since)
     diff_path = local_file(project, name)
     diff_rel: str | None = None
     if shown:
@@ -1990,7 +2117,9 @@ def _scope(
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
     if base_from:
         lines[0] += f" ({base_from})"
-    if reuse:
+    if reuse and changed:
+        lines.append("no change to this spec's files since the last review; reuse its result")
+    elif reuse:
         lines.append("nothing changed since the last review; reuse its result")
     elif not changed:
         lines.append("nothing to review")
