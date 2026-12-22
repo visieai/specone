@@ -48,5 +48,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for UPGRADE-TEST-AC01, UPGRADE-TEST-AC02, UPGRADE-TEST-AC03 and UPGRADE-TEST-AC04 (covers: UPGRADE-TEST-AC01, UPGRADE-TEST-AC02, UPGRADE-TEST-AC03, UPGRADE-TEST-AC04)
-- [ ] 1.2 Set `fetch-depth: 0` on the `check` and `os-tests` checkouts (covers: UPGRADE-TEST-AC04; reuse: the `changes` job checkout (.github/workflows/ci.yml:57))
+- [x] 1.1 Write failing tests for UPGRADE-TEST-AC01, UPGRADE-TEST-AC02, UPGRADE-TEST-AC03 and UPGRADE-TEST-AC04 (covers: UPGRADE-TEST-AC01, UPGRADE-TEST-AC02, UPGRADE-TEST-AC03, UPGRADE-TEST-AC04)
+- [x] 1.2 Set `fetch-depth: 0` on the `check` and `os-tests` checkouts (covers: UPGRADE-TEST-AC04; reuse: the `changes` job checkout (.github/workflows/ci.yml:57))

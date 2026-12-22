@@ -20,9 +20,12 @@ jobs:
         python: ["3.11", "3.15"]   # oldest supported and newest stable
     steps:
       # Actions are pinned to commit SHAs; Dependabot proposes updates.
+      # Full history: the upgrade tests find the previous release with
+      # `git tag --merged HEAD` (UPGRADE-TEST-AC04).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
@@ -97,9 +100,11 @@ jobs:
       run:
         shell: bash
     steps:
+      # Full history for the upgrade tests, as in check (UPGRADE-TEST-AC04).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: needs.changes.outputs.code != 'false'
         with:

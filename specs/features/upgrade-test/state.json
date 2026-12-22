@@ -57,6 +57,22 @@
       "output_tail": ".FF......\n======================================================================\nFAIL: test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history (tests.test_upgrade_release.FailClosedTest.test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history) (job='check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_release.py\", line 360, in test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        any(re.fullmatch(r\"fetch-depth:\\s*0\", k) for k in self.checkout(job)),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"the {job} job checkout has no fetch-depth: 0\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : the check job checkout has no fetch-depth: 0\n\n======================================================================\nFAIL: test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history (tests.test_upgrade_release.FailClosedTest.test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history) (job='os-tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_release.py\", line 360, in test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        any(re.fullmatch(r\"fetch-depth:\\s*0\", k) for k in self.checkout(job)),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"the {job} job checkout has no fetch-depth: 0\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : the os-tests job checkout has no fetch-depth: 0\n\n----------------------------------------------------------------------\nRan 8 tests in 7.052s\n\nFAILED (failures=2)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release",
+      "command_sha256": "7d39e6190566080eccf9848c17b8b2b768709591ce640e2dc2d2988f36067a17",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6d3759ff4282cb79762bc22b28b18c13274d6ff3",
+      "dirty": true,
+      "duration_s": 6.515,
+      "started_at": "2026-12-22T16:36:26Z",
+      "output_tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 6.390s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
