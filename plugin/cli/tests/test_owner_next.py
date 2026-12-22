@@ -248,7 +248,7 @@ class OwnerNextFormAC02Test(ApproveCase):
         self.assertEqual(last_line(out), f"Next: /specone:spec {BETA}", out)
 
     def test_OWNER_NEXT_AC02_only_the_skill_form_is_rewritten(self) -> None:
-        cases = [
+        cases: list[tuple[dict[str, object], str]] = [
             ({"command": "the skill specone-verify X-1"}, "/specone:verify X-1"),
             ({"command": "the skill specone-spec <idea>"}, "/specone:spec <idea>"),
             ({"command": "/specone-spec X"}, "/specone-spec X"),

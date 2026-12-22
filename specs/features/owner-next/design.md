@@ -40,7 +40,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for OWNER-NEXT-AC01 and OWNER-NEXT-AC02 (covers: OWNER-NEXT-AC01, OWNER-NEXT-AC02)
-- [ ] 1.2 Note the acted-on IDs and show the first one's next step (covers: OWNER-NEXT-AC01; reuse: `run_next` (plugin/cli/src/specone/context.py:1719), `_shown` (plugin/cli/src/specone/owner.py))
-- [ ] 1.3 Show `the skill specone-<name>` steps as `/specone:<name>` (covers: OWNER-NEXT-AC02; reuse: `_shown` (plugin/cli/src/specone/owner.py))
-- [ ] 1.4 History lines in OWNER-COMMANDS and FLOW-TRIM (covers: OWNER-NEXT-AC01; reuse: the History line form of specs/features/owner-commands/spec.md)
+- [x] 1.1 Write failing tests for OWNER-NEXT-AC01 and OWNER-NEXT-AC02 (covers: OWNER-NEXT-AC01, OWNER-NEXT-AC02)
+- [x] 1.2 Note the acted-on IDs and show the first one's next step (covers: OWNER-NEXT-AC01; reuse: `run_next` (plugin/cli/src/specone/context.py:1719), `_shown` (plugin/cli/src/specone/owner.py))
+- [x] 1.3 Show `the skill specone-<name>` steps as `/specone:<name>` (covers: OWNER-NEXT-AC02; reuse: `_shown` (plugin/cli/src/specone/owner.py))
+- [x] 1.4 History lines in OWNER-COMMANDS and FLOW-TRIM (covers: OWNER-NEXT-AC01; reuse: the History line form of specs/features/owner-commands/spec.md)
