@@ -25,7 +25,40 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "sh -c 'cd plugin/cli && PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_slow_tests'",
+      "command_sha256": "c0cca32ad6105ee228b2dfd0fc14752b18e00d103910c99d447a16958992b2a0",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "a1ebd39b87765b4c2f224f652cddccb77d316164",
+      "dirty": true,
+      "duration_s": 0.018,
+      "started_at": "2026-12-22T15:00:38Z",
+      "output_tail": "sh: line 0: cd: plugin/cli: No such file or directory\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "../../.venv/bin/python -m unittest tests.test_slow_tests",
+      "command_sha256": "934324e58669b18b13ec6960ed381c4ca0dcb11294ce7834b3df46ebe236bbef",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a1ebd39b87765b4c2f224f652cddccb77d316164",
+      "dirty": true,
+      "duration_s": 1.982,
+      "started_at": "2026-12-22T15:00:41Z",
+      "output_tail": ")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 143, in test_SLOW_TESTS_AC01_lines_are_flushed_when_each_test_ends\n    self.assertEqual(done.returncode, 0, done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file\n\n\n======================================================================\nFAIL: test_SLOW_TESTS_AC01_lines_are_utf8 (tests.test_slow_tests.StrictTimingTest.test_SLOW_TESTS_AC01_lines_are_utf8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 152, in test_SLOW_TESTS_AC01_lines_are_utf8\n    self.assertEqual(done.returncode, 0, done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file\n\n\n======================================================================\nFAIL: test_SLOW_TESTS_AC01_never_an_environment_variable (tests.test_slow_tests.StrictTimingTest.test_SLOW_TESTS_AC01_never_an_environment_variable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 186, in test_SLOW_TESTS_AC01_never_an_environment_variable\n    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file\n\n\n======================================================================\nFAIL: test_SLOW_TESTS_AC01_option_form_with_equals_sign (tests.test_slow_tests.StrictTimingTest.test_SLOW_TESTS_AC01_option_form_with_equals_sign)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 166, in test_SLOW_TESTS_AC01_option_form_with_equals_sign\n    self.assertEqual(done.returncode, 0, done.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file=/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpaeggsjdr/timing.txt\n\n\n======================================================================\nFAIL: test_SLOW_TESTS_AC01_unwritable_file_never_changes_results (tests.test_slow_tests.StrictTimingTest.test_SLOW_TESTS_AC01_unwritable_file_never_changes_results)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 194, in test_SLOW_TESTS_AC01_unwritable_file_never_changes_results\n    self.assertEqual(ok.returncode, 0, ok.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : usage: strict_tests.py [-h] [-v] [-q] [--locals] [--durations N] [-f] [-c]\n                       [-b] [-k TESTNAMEPATTERNS]\n                       [tests ...]\nstrict_tests.py: error: unrecognized arguments: --timing-file\n\n\n----------------------------------------------------------------------\nRan 26 tests in 1.886s\n\nFAILED (failures=14, errors=12)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
