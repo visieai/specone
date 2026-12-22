@@ -1880,7 +1880,9 @@ EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 def review_paths(project: Project, commit: object, end: str | None = None) -> list[str] | None:
     """Lists the paths changed since a review commit (REVIEW-REUSE-AC02).
 
-    Rename detection is off, so a rename lists its old and new path.
+    Rename detection is off, so a rename lists its old and new path. The done
+    guard's runtime-file check and `review_untouched` share one list, so each
+    commit costs one `git diff` (REVIEW-REUSE-AC03).
 
     Args:
         project: The project.

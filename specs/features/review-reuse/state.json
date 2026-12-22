@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-REUSE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -120,6 +120,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 154 modules, 4230 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b846b67b2cffd41626eae7334174495e78f71fc2",
+      "dirty": false,
+      "duration_s": 163.919,
+      "started_at": "2026-12-22T16:43:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 154 modules, 4233 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -185,10 +201,20 @@
       "note": "review fixes F1 F3 F4",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:46:27Z",
+      "by": "specone",
+      "note": "review fixes F1 F3 F4: refactor and tests only",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
-    "commit": "84091d4cb9a7503e1c7ce343f364734a9fb7c899",
-    "at": "2026-12-22T16:39:05Z"
+    "commit": "b846b67b2cffd41626eae7334174495e78f71fc2",
+    "at": "2026-12-22T16:46:33Z"
   }
 }
