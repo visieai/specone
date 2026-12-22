@@ -107,3 +107,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 
 - 2026-12-22: Created (v0.32 plan item E3).
 - 2026-12-22: Revised after spec review: `fetch-depth: 0`, non-default state, setup failures, Windows line ends, isolation, owner answers.
+- 2026-12-22: Constraint amended by SKILL-CLEANUP (owner approval): init now removes an untouched skill folder of the previous release that `HEAD` no longer ships (method `remove`); an edited one stays as it is. AC text unchanged.

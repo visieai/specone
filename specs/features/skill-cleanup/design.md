@@ -66,4 +66,4 @@ None.
 - [x] 1.1 Write failing tests for SKILL-CLEANUP-AC01 to AC04 (covers: SKILL-CLEANUP-AC01, SKILL-CLEANUP-AC02, SKILL-CLEANUP-AC03, SKILL-CLEANUP-AC04)
 - [x] 1.2 Plan retired items: untouched, edited, links, dedupe, report and schema (covers: SKILL-CLEANUP-AC01, SKILL-CLEANUP-AC02, SKILL-CLEANUP-AC03; reuse: _release_hashes (plugin/cli/src/specone/tools.py:517), _is_link_file (plugin/cli/src/specone/tools.py:589), _listing (plugin/cli/src/specone/tools.py:752))
 - [x] 1.3 Remove after the writes, with staging, backup and failure handling (covers: SKILL-CLEANUP-AC01, SKILL-CLEANUP-AC02, SKILL-CLEANUP-AC04; reuse: _Backups (plugin/cli/src/specone/tools.py:1048), _inside_parent (plugin/cli/src/specone/tools.py:882))
-- [ ] 1.4 History lines on UPGRADE-TEST and INSTALL-ANY-TOOL (covers: SKILL-CLEANUP-AC01; new pattern: docs only)
+- [x] 1.4 History lines on UPGRADE-TEST and INSTALL-ANY-TOOL (covers: SKILL-CLEANUP-AC01; new pattern: docs only)
