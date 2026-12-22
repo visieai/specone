@@ -26,7 +26,13 @@ names each module with a missing file, then prints `10 slowest tests:` and
 up to 10 `<s.ss>s <project>: <test id>` lines, slowest first, ties by test
 ID, or `10 slowest tests: none recorded`.
 
-`CONTRIBUTING.md` item 2 gets the re-run rule (AC04).
+Amended (owner decision 2026-12-22): all of this happens only when the `CI`
+environment variable is set and non-empty, as GitHub Actions sets it. Without
+it `run_work` makes no folder, names no timing file and prints no list, so
+the output is exactly as before this spec.
+
+`CONTRIBUTING.md` item 2 gets the re-run rule (AC04), pointing to the list in
+the CI log or `CI=1 make test`.
 
 Rejected: an environment variable for the file (nested runs would inherit it);
 `unittest --durations` (Python 3.12+, and per process only).
@@ -56,3 +62,5 @@ None.
 - [x] 1.2 `--timing-file` in strict_tests.py (covers: SLOW-TESTS-AC01; reuse: StrictResult (scripts/strict_tests.py:48))
 - [x] 1.3 Timing folder, list and missing names in par_tests.py (covers: SLOW-TESTS-AC02, SLOW-TESTS-AC03; reuse: run_work (scripts/par_tests.py:107))
 - [x] 1.4 Re-run rule in CONTRIBUTING.md item 2 (covers: SLOW-TESTS-AC04; new pattern: rule text, no code)
+- [x] 2.1 Tests for the amended ACs: the list, the timing files and the timing folder only when `CI` is set and non-empty; with `CI` unset or empty the output is as before; CONTRIBUTING.md points to the CI log or `CI=1 make test` (covers: SLOW-TESTS-AC01, SLOW-TESTS-AC02, SLOW-TESTS-AC04)
+- [x] 2.2 `par_tests.py` names timing files and prints the list only with `CI` set; CONTRIBUTING.md item 2 text (covers: SLOW-TESTS-AC01, SLOW-TESTS-AC02, SLOW-TESTS-AC04; reuse: run_work (scripts/par_tests.py:107))

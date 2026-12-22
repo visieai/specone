@@ -8,9 +8,11 @@ fatal). The folder is the working directory and `src/` is on PYTHONPATH, as in
 the earlier one-process run. A failing file's output is printed after the run;
 the run exits 1 when any file fails. With `--coverage` each worker runs under
 `coverage run --parallel-mode`, so `coverage combine` merges the data.
-After the summary it prints the 10 slowest tests of the run (SLOW-TESTS): each
-worker writes its tests' times to its own file in one temp folder per run,
-removed at the end. Standard library only.
+With the `CI` environment variable set and non-empty (as GitHub Actions sets
+it), it prints the 10 slowest tests of the run after the summary (SLOW-TESTS):
+each worker writes its tests' times to its own file in one temp folder per
+run, removed at the end. Without `CI` nothing is measured or printed.
+Standard library only.
 """
 
 from __future__ import annotations
@@ -119,27 +121,37 @@ def run_modules(modules: dict[Path, list[str]], jobs: int, coverage: bool) -> in
 def run_work(work: list[tuple[Path, str]], jobs: int, coverage: bool) -> int:
     """Runs the (project, module) pairs in order in `jobs` workers; returns the exit code.
 
-    Each run keeps its timing files in its own temp folder, removed even on
-    a failure or Ctrl-C, so a re-run never reads old times (SLOW-TESTS-AC03).
+    Only with `CI` set and non-empty (SLOW-TESTS-AC02) the workers time their
+    tests and the run prints the slowest; the timing files live in the run's
+    own temp folder, removed even on a failure or Ctrl-C, so a re-run never
+    reads old times (SLOW-TESTS-AC03).
     """
+    if not os.environ.get("CI"):
+        return report(run_pool(work, jobs, coverage, None), jobs)
     folder = Path(tempfile.mkdtemp(prefix="par_tests-"))
     try:
         files = [folder / f"{i}.txt" for i in range(len(work))]
-
-        def task(i: int) -> Outcome:
-            _worker.timing = files[i]
-            try:
-                return run_module(work[i][0], work[i][1], coverage)
-            finally:
-                _worker.timing = None
-
-        with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-            outcomes = list(pool.map(task, range(len(work))))
-        code = report(outcomes, jobs)
+        code = report(run_pool(work, jobs, coverage, files), jobs)
         print_slowest([(p, m, f) for (p, m), f in zip(work, files, strict=True)])
         return code
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def run_pool(
+    work: list[tuple[Path, str]], jobs: int, coverage: bool, files: list[Path] | None
+) -> list[Outcome]:
+    """Runs the pairs in `jobs` workers; worker i writes its times to `files[i]`, if given."""
+
+    def task(i: int) -> Outcome:
+        _worker.timing = None if files is None else files[i]
+        try:
+            return run_module(work[i][0], work[i][1], coverage)
+        finally:
+            _worker.timing = None
+
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        return list(pool.map(task, range(len(work))))
 
 
 def report(outcomes: list[Outcome], jobs: int) -> int:

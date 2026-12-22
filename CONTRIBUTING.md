@@ -67,8 +67,8 @@ The full index of docs is [docs/README.md](docs/README.md).
    re-run silently (SLOW-TESTS): each re-run adds a `docs/PROGRESS.md` line
    with the test ID, the failure and the date, and gets a fix item: a draft
    spec, a fix commit or a `docs/proposals/` file. To find slow tests, read
-   the `10 slowest tests:` list that `scripts/par_tests.py` prints after
-   every run.
+   the `10 slowest tests:` list that `scripts/par_tests.py` prints in the CI
+   log (or locally with `CI=1 make test`).
 3. **Decisions are recorded** in `docs/decisions/NNNN-<title>.md` (ADR format,
    `plugin/templates/decision.md`). A newer decision overrides older text.
 4. **No new dependencies without approval** (D0003). The CLI and the review

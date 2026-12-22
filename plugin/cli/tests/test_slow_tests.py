@@ -1,7 +1,7 @@
 """Tests for SLOW-TESTS: the test run names its 10 slowest tests; re-runs are written down.
 
 AC01: strict_tests.py writes each test's wall time to the timing file named by an option.
-AC02: par_tests.py prints the 10 slowest tests after the summary.
+AC02: par_tests.py prints the 10 slowest tests after the summary when `CI` is set.
 AC03: missing or broken timings never hide the result; one temp folder per run.
 AC04: CONTRIBUTING.md item 2 holds the re-run rule.
 """
@@ -218,6 +218,16 @@ def slowest_tail(case: unittest.TestCase, out: str) -> list[str]:
     return lines[heads[0] :]
 
 
+def set_ci(case: unittest.TestCase, value: str | None) -> None:
+    """Sets (or, with None, removes) the CI variable for one test; par_tests.py reads it."""
+    env = mock.patch.dict(os.environ)
+    env.start()
+    case.addCleanup(env.stop)
+    os.environ.pop("CI", None)
+    if value is not None:
+        os.environ["CI"] = value
+
+
 def recording_mkdtemp(made: list[Path]) -> object:
     """Returns a tempfile.mkdtemp stand-in that adds every folder it makes to `made`."""
     real = tempfile.mkdtemp
@@ -246,6 +256,7 @@ class SlowestListTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        set_ci(self, "true")
 
     def test_SLOW_TESTS_AC02_list_follows_a_failed_run_and_keeps_its_exit_code(self) -> None:
         # SLOW-TESTS-AC02: after failed output and the FAILED summary; failed and
@@ -343,6 +354,60 @@ class SlowestListTest(unittest.TestCase):
         self.assertEqual(len(slowest_tail(self, out)), 2, out)
 
 
+class NoCiTest(unittest.TestCase):
+    """SLOW-TESTS-AC01, AC02: with `CI` unset or empty nothing is measured or printed."""
+
+    def setUp(self) -> None:
+        self.mod = load("par_tests")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def run_without_ci(self, value: str | None, files: dict[str, str]) -> tuple[int | None, str]:
+        """Runs a project with CI unset or empty; checks no timing file or folder was made."""
+        set_ci(self, value)
+        project = make_project(self.root / f"p{value!r}", files)
+        made: list[Path] = []
+        named: list[Path | None] = []
+        real = self.mod.worker_command
+
+        def spy(module: str, coverage: bool, timing: Path | None = None) -> list[str]:
+            named.append(timing)
+            return list(real(module, coverage, timing))
+
+        with (
+            mock.patch.object(self.mod.tempfile, "mkdtemp", recording_mkdtemp(made)),
+            mock.patch.object(self.mod, "worker_command", spy),
+        ):
+            code, out = quiet(self.mod.run_all, [project], jobs=1, coverage=False)
+        self.assertTrue(named, "no worker ran")
+        self.assertEqual(named, [None] * len(named), "a timing file was named without CI")
+        self.assertEqual(made, [], "a timing folder was made without CI")
+        return code, out
+
+    def test_SLOW_TESTS_AC02_without_ci_output_is_as_before(self) -> None:
+        # SLOW-TESTS-AC02: CI unset or empty: no list; the summary is the last output.
+        for value in (None, ""):
+            with self.subTest(CI=value):
+                code, out = self.run_without_ci(value, {"test_ok.py": PASSING})
+                self.assertEqual(code, 0, out)
+                self.assertNotIn("slowest", out)
+                self.assertTrue(out.rstrip().splitlines()[-1].startswith("OK:"), out)
+
+    def test_SLOW_TESTS_AC02_without_ci_failed_run_keeps_its_output(self) -> None:
+        # SLOW-TESTS-AC02: a failed run without CI ends with its FAILED summary, exit 1.
+        code, out = self.run_without_ci(None, {"test_bad.py": FAILING})
+        self.assertEqual(code, 1, out)
+        self.assertNotIn("slowest", out)
+        self.assertTrue(out.rstrip().splitlines()[-1].startswith("FAILED:"), out)
+
+    def test_SLOW_TESTS_AC01_without_ci_no_timing_is_written(self) -> None:
+        # SLOW-TESTS-AC01: par_tests.py run without CI names no timing file (checked in
+        # run_without_ci), so no worker writes one.
+        code, out = self.run_without_ci("", {"test_ok.py": PASSING})
+        self.assertEqual(code, 0, out)
+
+
 class MissingTimingTest(unittest.TestCase):
     """SLOW-TESTS-AC03: missing timings never hide the result; one temp folder per run."""
 
@@ -351,6 +416,7 @@ class MissingTimingTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        set_ci(self, "true")
 
     def test_SLOW_TESTS_AC03_missing_file_is_named_empty_file_is_not(self) -> None:
         # SLOW-TESTS-AC03: a missing timing file names its module; an empty one does not.
@@ -491,8 +557,12 @@ class ReRunRuleTest(unittest.TestCase):
             self.assertIn(kind, text)
 
     def test_SLOW_TESTS_AC04_points_to_the_slowest_list(self) -> None:
-        # SLOW-TESTS-AC04: the rule points to the `10 slowest tests:` list.
-        self.assertIn("10 slowest tests:", self.item_two())
+        # SLOW-TESTS-AC04: the rule points to the `10 slowest tests:` list in the CI log,
+        # or `CI=1 make test` locally.
+        text = self.item_two()
+        self.assertIn("10 slowest tests:", text)
+        self.assertRegex(text, r"\bCI log\b")
+        self.assertIn("CI=1 make test", text)
 
 
 if __name__ == "__main__":
