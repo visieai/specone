@@ -390,8 +390,8 @@ def _lock_warnings(
     Spec: AUDIT-SAFE-INSTALL-AC01, AC02. Per app and ecosystem with npm or
     Python dependencies: one `lock_unsupported` per unread lockfile found
     from the app folder up to the root; with no supported lockfile used, no
-    unread one and no detection warning on a supported one, one
-    `lock_direct_only` naming the manifests. `tree_warnings` (from `_trees`)
+    detection warning on a supported one, and a supported lockfile found or
+    no unread one, one `lock_direct_only` naming the manifests. `tree_warnings` (from `_trees`)
     join them, sorted by (app path, node then python, files, code).
 
     Args:
@@ -430,7 +430,12 @@ def _lock_warnings(
                 )
                 for f in unread
             ]
-            if not used and not unread and not failed & set(supported[ecosystem]):
+            has_supported = find_up(files, app.path, supported[ecosystem]) is not None
+            if (
+                not used
+                and (has_supported or not unread)
+                and not failed & set(supported[ecosystem])
+            ):
                 new.append(
                     _lock_warning(
                         "lock_direct_only",

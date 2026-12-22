@@ -121,6 +121,38 @@
       "output_tail": "........................\n----------------------------------------------------------------------\nRan 24 tests in 1.395s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_audit_safe_install",
+      "command_sha256": "df0ff547bb82064f9ef97b40a8af67c1844bb61ca5285fbe243513daf252f50b",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a4ee915eb7f48ed7aa845b5af3bb7e43b5e0756b",
+      "dirty": true,
+      "duration_s": 1.831,
+      "started_at": "2026-12-22T17:17:28Z",
+      "output_tail": ".......F.................\n======================================================================\nFAIL: test_AUDIT_SAFE_INSTALL_AC02_unsupported_with_unused_supported_lock (tests.test_audit_safe_install.DirectOnlyAC02.test_AUDIT_SAFE_INSTALL_AC02_unsupported_with_unused_supported_lock)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_safe_install.py\", line 395, in test_AUDIT_SAFE_INSTALL_AC02_unsupported_with_unused_supported_lock\n    self.assertEqual([w[\"files\"] for w in direct], [[\"web/package.json\"]])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [['web/package.json']]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n['web/package.json']\n\n- []\n+ [['web/package.json']]\n\n----------------------------------------------------------------------\nRan 25 tests in 1.397s\n\nFAILED (failures=1)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_audit_safe_install",
+      "command_sha256": "df0ff547bb82064f9ef97b40a8af67c1844bb61ca5285fbe243513daf252f50b",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a4ee915eb7f48ed7aa845b5af3bb7e43b5e0756b",
+      "dirty": true,
+      "duration_s": 1.801,
+      "started_at": "2026-12-22T17:17:47Z",
+      "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 1.542s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -168,6 +200,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T17:14:52Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T17:17:16Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "a4ee915eb7f48ed7aa845b5af3bb7e43b5e0756b",
+    "at": "2026-12-22T17:17:02Z"
+  }
 }

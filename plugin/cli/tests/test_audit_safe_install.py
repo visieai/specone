@@ -381,6 +381,20 @@ class DirectOnlyAC02(AuditCase):
         self.assertEqual(len(of_app(payload, "lock_unsupported", "web")), 1)
         self.assertEqual(of_app(payload, "lock_direct_only", "web"), [])
 
+    def test_AUDIT_SAFE_INSTALL_AC02_unsupported_with_unused_supported_lock(self) -> None:
+        # AUDIT-SAFE-INSTALL-AC02: an unread lockfile beside a supported one
+        # that no version came from still gives "no lockfile used".
+        files = {
+            "web/package.json": EXACT_PKG.replace("lodash", "left-pad").replace("4.17.20", "1.3.0"),
+            "web/package-lock.json": NPM_V3,
+            "web/bun.lock": "",
+        }
+        payload = self.run_audit(files, keys={LODASH})
+        self.assertEqual(len(of_app(payload, "lock_unsupported", "web")), 1)
+        direct = of_app(payload, "lock_direct_only", "web")
+        self.assertEqual([w["files"] for w in direct], [["web/package.json"]])
+        self.assertIn("no lockfile used", direct[0]["message"])
+
     def test_AUDIT_SAFE_INSTALL_AC02_text_line_as_today(self) -> None:
         # AUDIT-SAFE-INSTALL-AC02: "checked direct dependencies only" is
         # printed exactly when today: not with every tree read, yes with a

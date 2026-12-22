@@ -23,8 +23,8 @@ both warnings as given; step 6 gets one "Node install" rule (script flags
 per manager, the yarn major from `packageManager` or a bounded
 `yarn --version`, the rebuild sentence, no command for other managers,
 failed installs) that every Node install in step 6 points to; the fix
-skill's upgrade route uses the same rule. Existing step text is tightened
-so the security skill stays under 500 lines. Rejected: parsing bun,
+skill's upgrade route uses the same rule. The security skill grows from
+496 to about 525 lines; trimming it is left to a later pass. Rejected: parsing bun,
 shrinkwrap or `pylock.toml` (non-goal); a shared reference file (the fix
 and security skills render separately).
 
