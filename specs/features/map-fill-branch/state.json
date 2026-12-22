@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MAP-FILL-BRANCH",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -186,10 +186,29 @@
       "note": "review fixes F1",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T17:21:30Z",
+      "by": "specone",
+      "note": "review fix F1, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T17:21:38Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0e9037276accac35f04f5269576f9ce456a32db8",
-    "at": "2026-12-22T17:16:28Z"
+    "commit": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f",
+    "at": "2026-12-22T17:21:35Z"
   }
 }
