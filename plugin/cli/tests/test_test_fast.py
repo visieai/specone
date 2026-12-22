@@ -316,8 +316,11 @@ class MakefileTest(unittest.TestCase):
         self.assertIn("$(REVIEW)", recipe)
 
     def test_TEST_FAST_AC02_coverage_runs_both_suites_in_parallel_with_combine(self) -> None:
-        # TEST-FAST-AC02: coverage uses the runner with --coverage and still combines.
-        lines = make_recipe("coverage")
+        # TEST-FAST-AC02: coverage uses the runner with --coverage and still combines
+        # (the recipe lives in scripts/coverage_run.py since PARALLEL-CHECK).
+        mod = load("coverage_run")
+        folder = Path(tempfile.gettempdir())
+        lines = [" ".join(s.argv) for p in mod.default_parts() for s in mod.steps(p, folder)]
         runs = [line for line in lines if "par_tests.py" in line]
         self.assertEqual(len(runs), 2, "one parallel coverage run per suite")
         for line in runs:
