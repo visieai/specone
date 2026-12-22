@@ -11,9 +11,9 @@ from __future__ import annotations
 import re
 from unittest import TestCase
 
-from tests.test_ci_fast import ci_text
 from tests.test_ci_hygiene import STEP_IF, job_keys, step_if
-from tests.test_ci_tool_check import job_block, steps
+from tests.test_ci_queue_macos import os_tests, runs_on
+from tests.test_ci_tool_check import steps
 
 RUNS_ON = (
     "${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group'"
@@ -101,17 +101,6 @@ def evaluate(expr: str, context: dict[str, str]) -> str | bool:
     if pos != len(toks):
         raise AssertionError(f"trailing tokens: {toks[pos:]}")
     return value
-
-
-def os_tests() -> list[str]:
-    return job_block(ci_text(), "os-tests")
-
-
-def runs_on(block: list[str]) -> str:
-    found = [line.strip() for line in block if line.strip().startswith("runs-on:")]
-    if len(found) != 1:
-        raise AssertionError(f"os-tests needs one runs-on: {found}")
-    return " ".join(found[0].removeprefix("runs-on:").split())
 
 
 def ctx(os_name: str, event: str, code: str) -> dict[str, str]:

@@ -71,6 +71,38 @@
       "output_tail": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.015s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b4118ef617c1f5cd79f59afc17f222daa55ddb64",
+      "dirty": true,
+      "duration_s": 139.373,
+      "started_at": "2026-12-22T16:44:31Z",
+      "output_tail": "-FAST\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'CI-DOCS-FAST' not found in \"The CLI and review test suites on macOS and Windows (CLI-WINDOWS-AC03; it ends the D0041 waiver), on the oldest supported Python. Lint, types, coverage and Python 3.15 stay on the Linux job. No make on Windows runners, so the suites run with scripts/par_tests.py directly (CI-FAST-AC01). A docs-only pull request skips every step after checkout, but the job still runs, so its check names still report (CI-HYGIENE-AC02). Only an explicit `false` skips them, and the job runs even when `changes` fails, so the tests fail closed (CLI-HARDENING-AC09). In the merge queue, the macOS entry runs on Linux (CI-QUEUE-MACOS-AC01): a queued job could wait 15 minutes for a free macOS runner, be cancelled and drop the pull request from the merge queue, and branch protection requires the `os-tests (macos-latest)` check, so it must still report. Residual risk: the merge-queue commit (the pull request on the latest main and any queued ahead) is not tested on macOS; each pull request run tested its own changes on macOS. Full history for the upgrade tests, as in check (UPGRADE-TEST-AC04). Both suites run in parallel test modules, as `make test` does (CI-FAST-AC01); par_tests.py sets each suite's cwd and PYTHONPATH. Windows starts processes slowly and the tests mostly wait on them, so its job runs 8 workers on 4 cores (CI-WINDOWS-FAST-AC02).\" : comment does not name CI-DOCS-FAST\n\n----------------------------------------------------------------------\nRan 5 tests in 0.019s\n\nFAILED (failures=6)\n==== FAILED cli: tests.test_ci_queue_macos (exit 1) ====\n..F\n======================================================================\nFAIL: test_CI_QUEUE_MACOS_AC01_runs_on_linux_only_in_queue (tests.test_ci_queue_macos.QueueMacosAC01Test.test_CI_QUEUE_MACOS_AC01_runs_on_linux_only_in_queue)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_queue_macos.py\", line 40, in test_CI_QUEUE_MACOS_AC01_runs_on_linux_only_in_queue\n    self.assertEqual(value, RUNS_ON, \"runs-on is not the merge-queue expression\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"${{ github.event_name == 'merge_group' && mat[55 chars]s }}\" != \"${{ matrix.os == 'macos-latest' && (github.ev[98 chars]s }}\"\n- ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}\n+ ${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group' || needs.changes.outputs.code == 'false') && 'ubuntu-latest' || matrix.os }}\n : runs-on is not the merge-queue expression\n\n----------------------------------------------------------------------\nRan 3 tests in 0.010s\n\nFAILED (failures=1)\nFAILED: 4 of 157 modules failed (157 modules, 4253 tests, 10 workers)\n10 slowest tests:\n23.34s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n19.85s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n14.41s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n12.14s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n10.02s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n8.72s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n8.44s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n8.23s cli: tests.test_skill_implement.CliContractAC05Test.test_SKILL_IMPLEMENT_AC05_green_same_command\n8.04s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.39s cli: tests.test_dist.DistWithCommitTest.test_INSTALL_ANY_TOOL_AC05_dist_submodule_runs_init\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b4118ef617c1f5cd79f59afc17f222daa55ddb64",
+      "dirty": false,
+      "duration_s": 92.738,
+      "started_at": "2026-12-22T16:46:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 157 modules, 4253 tests, 10 workers\n10 slowest tests:\n14.07s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n10.41s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n9.91s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n7.19s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n7.10s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n6.13s cli: tests.test_hardening.TestrunLimitsTest.test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe\n6.00s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n5.43s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n4.51s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n4.48s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -118,6 +150,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:48:59Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T16:50:55Z",
+      "by": "specone",
+      "note": "review fixes F1, F2",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "b4118ef617c1f5cd79f59afc17f222daa55ddb64",
+    "at": "2026-12-22T16:49:54Z"
+  }
 }
