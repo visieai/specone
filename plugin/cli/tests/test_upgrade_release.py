@@ -278,8 +278,8 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
                 tree(HEAD_SKILLS / path.rsplit("/", 1)[1]),
                 f"{note}: {path} is not HEAD's skill",
             )
-        for path in gone:  # init never deletes a skill HEAD no longer ships
-            self.assertEqual(after.get(path), copies[path], f"{note}: left as it was: {gone}")
+        for path in gone:  # SKILL-CLEANUP: an untouched skill HEAD no longer ships is removed
+            self.assertIsNone(after.get(path), f"{note}: retired skill left in place: {path}")
 
         new_config = flat_config(p / ".specone/config.toml")
         for key, value in config.items():
