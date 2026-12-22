@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "SKILL-CLEANUP",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T17:02:45Z",
+    "hash": "3e79bda0f0bc3fc9b9d815a29baa21a142242ca5a2b4b77e64134abf7a04db90",
+    "ac_hashes": {
+      "SKILL-CLEANUP-AC01": "57d125a82f361f0b3495a80af7875e1e8720d4c073b1177091ee98e77e33fd43",
+      "SKILL-CLEANUP-AC02": "92a02eb2b8448fbb988c63b7a2e3f968547d0db614498760b4373f6a7f50f258",
+      "SKILL-CLEANUP-AC03": "ff3a3b4f9366ffbec87c7644c509df332255cfb77f491a7abf16053b97233377",
+      "SKILL-CLEANUP-AC04": "27ab15c061d10361403fa08907f5edd99bad7fbcfa8b53807a1415420f1a380a"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-22T17:01:44Z",
       "by": "specone",
       "note": "spec review findings applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T17:02:45Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
