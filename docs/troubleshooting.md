@@ -185,7 +185,7 @@ Uninstall and install the plugin again, and for the CLI run
 [install.md](install.md#claude-code-plugin) and
 [install.md](install.md#one-person-uv-or-pipx)). Then restart Claude Code.
 
-## `specone audit` lists every package as `private registry`
+## `specone audit` lists every package as `private registry` or warns `registry_unrecorded`
 
 Your lockfile resolves packages from a host that is not a public registry,
 often a company proxy (Artifactory, Nexus) that mirrors npm or PyPI. specone
@@ -198,6 +198,18 @@ public_registries = ["npm.acme.example"]
 ```
 
 Only the host name: no `https://`, path, port or `@`.
+
+The same goes for a `registry_unrecorded` warning: your project config
+names a registry or index that is not public, and your lockfile does not
+record where each package came from, so specone sends none of them. When
+that index is a trusted public one (for example `download.pytorch.org`)
+or a company proxy, add its host to `public_registries`. For packages that
+are truly private, name them instead, and the rest is checked again:
+
+```toml
+[audit]
+private_packages = ["@acme/*", "acme-core"]
+```
 
 ## Something else
 

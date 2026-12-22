@@ -257,6 +257,7 @@ and `[agents]` `max_context_tokens` and `stall_hours`; the skills read the rest 
 | `specs_dir` | `"specs/features"` | Where spec folders live |
 | `ignore_apps` | none (not written) | Folders that are not apps, for example `["examples/demo"]`: `specone validate` does not warn `stack_new_app` for them, `specone next` does not suggest adding them and `specone stack detect --write` does not add them to `[[apps]]` |
 | `[audit]` `public_registries` | `[]` | Extra hosts `specone audit` treats as public registries, such as a company proxy: `["npm.acme.example"]`; packages from any other non-public host are never sent to OSV |
+| `[audit]` `private_packages` | `[]` | Package names `specone audit` never sends to OSV, in every ecosystem: `["@acme/*", "acme-core"]` (`*` only at the end) |
 | `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
 | `[agents]` `stall_hours` | 6 (not written) | Hours of inactivity before a build is marked stalled. Use a positive number. |
 | `[agents]` `max_context_tokens`, `max_tool_calls` | 40000, 60 | The context budget per task and the tool-call limit per agent |

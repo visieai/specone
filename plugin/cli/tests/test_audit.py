@@ -129,6 +129,11 @@ class AuditTestCase(unittest.TestCase):
         patcher = mock.patch.object(audit(), "http_fetch", no_network)
         patcher.start()
         self.addCleanup(patcher.stop)
+        # `go env GOPRIVATE` answers "unset" (AUDIT-PRIVATE-AC03), so a Go
+        # project gives the same result with or without a real `go` installed.
+        go_env = mock.patch.object(audit(), "go_env_private", lambda: ("", None), create=True)
+        go_env.start()
+        self.addCleanup(go_env.stop)
 
     def cli(
         self, root: Path, *args: str, fake: Any = None, date: str = DATE

@@ -551,13 +551,13 @@ def transitive_packages(
     if name == "package-lock.json":
         return _npm_tree(text, app_rel, direct, private)
     if name == "pnpm-lock.yaml":
-        return _pnpm_tree(text, app_rel, direct)
+        return _pnpm_tree(text, app_rel, direct, private)
     if name == "yarn.lock":
         return _yarn_tree(text, resolved or {}, private)
     if name in ("uv.lock", "poetry.lock"):
         return _toml_tree(name, text, app_rel, direct, private)
     if name == "pdm.lock":
-        return _pdm_tree(text, direct, extras or {})
+        return _pdm_tree(text, direct, extras or {}, private)
     if name == "Pipfile.lock":
         return _pipfile_tree(text, direct, private)
     return None
@@ -869,8 +869,13 @@ def _pnpm_key(node: str) -> tuple[str, str] | None:
     return (spec[:at], version) if version else None
 
 
-def _pnpm_tree(text: str, app_rel: str, direct: set[str]) -> LockTree | None:
-    """Walks a `pnpm-lock.yaml` v6 or later; None below v6 (AUDIT-TRANSITIVE-AC02, AC04)."""
+def _pnpm_tree(
+    text: str, app_rel: str, direct: set[str], private: frozenset[tuple[str, str]] = frozenset()
+) -> LockTree | None:
+    """Walks a `pnpm-lock.yaml` v6 or later; None below v6 (AUDIT-TRANSITIVE-AC02, AC04).
+
+    `private` keys are neither listed nor walked through (AUDIT-PRIVATE-AC01, AC02).
+    """
     lines = text.splitlines()
     version = _pnpm_lock_version(lines)
     if version is None or version < 6:
@@ -888,6 +893,7 @@ def _pnpm_tree(text: str, app_rel: str, direct: set[str]) -> LockTree | None:
         starts,
         lambda n: [node(p, v) for p, v in sorted(entries[n].items())],
         lambda n: _pnpm_key(n) if n in entries else None,
+        private,
     )
 
 
@@ -997,7 +1003,12 @@ def _pdm_extras(item: dict[str, Any]) -> set[str]:
     return {pep503(e) for e in extras if isinstance(e, str)} if isinstance(extras, list) else set()
 
 
-def _pdm_tree(text: str, direct: set[str], extras: Mapping[str, set[str]]) -> LockTree:
+def _pdm_tree(
+    text: str,
+    direct: set[str],
+    extras: Mapping[str, set[str]],
+    private: frozenset[tuple[str, str]] = frozenset(),
+) -> LockTree:
     """Walks a `pdm.lock` from its PEP 508 `dependencies` lists.
 
     A requirement reaches the plain entries of its name and the entries
@@ -1039,7 +1050,7 @@ def _pdm_tree(text: str, direct: set[str], extras: Mapping[str, set[str]]) -> Lo
         return list(found)
 
     starts = {d: matches(pep503(d), frozenset(extras.get(pep503(d), ()))) for d in direct}
-    return _walk(starts, children, lambda node: _pdm_key(items[int(node)]))
+    return _walk(starts, children, lambda node: _pdm_key(items[int(node)]), private)
 
 
 def _pipfile_tree(
