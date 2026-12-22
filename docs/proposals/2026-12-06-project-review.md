@@ -4,7 +4,7 @@
 
 **Closed 2026-12-20 (proposals audit; owner decided the open items). Shipped: A1-A15 (D0051, v0.10.0 to v0.14.0, HARDENING), B1 (FULL-DIFF), B2-B5, B9, B11 (SKILL-WORDING, IMPLEMENTER-WORDING, v0.21.0), C4 (RELEASE-GUARD and the tag and `dist` rulesets), C5, C9, C10 (CI-HYGIENE), C7, C8, D1, D2, D4, D6, D10-D12. Superseded: B10 (SKILL-TRIM, DESC-TRIM). Rejected: C1, C2 (eval tiers), C6 (CI on non-main PRs), D3 (DOCS-SYNC). Next small batch: C3 (the review smoke job checks its output) and D5 (a repo-wide link check). Frozen ideas (PROGRESS): B6 `specone pr`, B7 `scope check`, B8 finding IDs on resume, D9 risk-based reviews.**
 
-**Status: group A accepted 2026-12-06 (D0051); groups B to D wait for the owner (D0034).** Source: four
+**Earlier status (closed, see the line above): group A accepted 2026-12-06 (D0051); groups B to D wait for the owner (D0034).** Source: four
 read-only reviews of `feat/lean-flow` (CLI core; skills and agents; product
 and docs; CI, release, evals and the review Action), plus what the
 SKILL-TICKET and VERIFY-CHECK builds showed. The owner asked for a full

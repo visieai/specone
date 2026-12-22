@@ -4,7 +4,7 @@
 
 **Closed 2026-12-20 (proposals audit). Item 1 shipped (RUN-HASH, v0.21.0, `command_sha256`). Item 2 (`testrun --check/--test`) is a frozen idea in PROGRESS.**
 
-**Status: proposed 2026-12-06; waits for the owner (D0034).** Source:
+**Earlier status (closed, see the line above): proposed 2026-12-06; waits for the owner (D0034).** Source:
 VERIFY-CHECK review findings F4 and F5, accepted by the owner for that spec
 with this proposal as the follow-up.
 

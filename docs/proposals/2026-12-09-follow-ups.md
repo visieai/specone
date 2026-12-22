@@ -4,7 +4,7 @@
 
 **Closed 2026-12-20 (proposals audit). Shipped: 1 (FINDING-SAME-AS), 3 (SWAP-ROLLBACK-FAIL), 4 (`patterns/` folder), 5 (TEST-FAST), 6 (CI-FAST). Item 2 (`out_of_diff` findings) is a frozen idea in PROGRESS.**
 
-**Status: proposed 2026-12-09 (release v0.16.0).** Decide at the next
+**Earlier status (closed, see the line above): proposed 2026-12-09 (release v0.16.0).** Decide at the next
 checkpoint (D0034). Nothing here changes an accepted decision or an approved
 AC until the owner accepts it.
 

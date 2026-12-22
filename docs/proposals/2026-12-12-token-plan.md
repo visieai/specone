@@ -1,6 +1,6 @@
 # Token plan: measure, then cut where the proof stays the same
 
-**Status: accepted 2026-12-12: steps 1 and 2 and the cheap wins go into v0.21.0 (specs H and D); step 3 (the paid D0050 A/B gate) and step 4 come after v0.21.0.** First proposed the same day (owner: "token optimization plan"). Builds on D0050 and
+**Status: accepted 2026-12-12: steps 1 and 2 and the cheap wins go into v0.21.0 (specs H and D); step 3 (the paid D0050 A/B gate) and step 4 come after v0.21.0.** Update 2026-12-22: steps 3 and 4 are not scheduled; per the owner's lean-testing rule a paid A/B run happens only when the owner asks (see also 2026-12-22-harness-measure.md). First proposed the same day (owner: "token optimization plan"). Builds on D0050 and
 `2026-12-06-leaner-standard-flow.md`. Under the feature freeze, steps 1
 and 2 are measurement and fixes; steps 3 and 4 change defaults and need the
 gate first.

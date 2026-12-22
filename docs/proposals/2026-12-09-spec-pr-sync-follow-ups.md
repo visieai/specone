@@ -4,7 +4,7 @@
 
 **Closed 2026-12-20 (proposals audit). Item 1: `pr_not_for_spec` shipped (APPROVE-PR-AC05); `pr_not_open` rejected 2026-12-12. Item 2 shipped (APPROVE-PR-AC06).**
 
-**Status: proposed 2026-12-09 (SPEC-PR-SYNC end review).** Decide at the
+**Earlier status (closed, see the line above): proposed 2026-12-09 (SPEC-PR-SYNC end review).** Decide at the
 next checkpoint (D0034). Nothing here changes an accepted decision or an
 approved AC until the owner accepts it.
 

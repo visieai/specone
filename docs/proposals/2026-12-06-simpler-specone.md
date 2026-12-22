@@ -2,7 +2,7 @@
 
 **Closed 2026-12-20 (proposals audit; owner decided the open items). Shipped: 2 (History section), 3 (Files to change lock, REPLAN-GUARD), 5 (`ticket:`), 6 (four stages, D0050), 7 (SKILL-TRIM), 8 (one install in the README). Partly: 1 (Purpose and scenarios in the template). Rejected: the "Where in the code" table of 1, and 4 (hotfix catch-up). Next small batch: 9 (explain `.specone/state/`).**
 
-**Status: proposed 2026-12-06; waits for the owner (D0034).** The owner
+**Earlier status (closed, see the line above): proposed 2026-12-06; waits for the owner (D0034).** The owner
 asked to compare specone with a prompt-only spec-driven setup used in a
 private codebase (one shared agent-context git submodule; a spec folder per
 ticket; notes kept in the repo; no CLI and no CI check on specs), and to
