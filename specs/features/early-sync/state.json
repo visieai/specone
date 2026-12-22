@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "EARLY-SYNC",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -89,6 +89,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 155 modules, 4250 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "baf3216089f2f9f1ee8624fd2067081570a6e2cc",
+      "dirty": true,
+      "duration_s": 273.88,
+      "started_at": "2026-12-22T17:05:16Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_early_sync (exit 1) ====\n...............F..\n======================================================================\nFAIL: test_EARLY_SYNC_AC02_text_says_recorded_not_reused (tests.test_early_sync.SyncedAC02Test.test_EARLY_SYNC_AC02_text_says_recorded_not_reused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_early_sync.py\", line 189, in test_EARLY_SYNC_AC02_text_says_recorded_not_reused\n    self.assertIn(\"clean spec sync recorded\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'clean spec sync recorded' not found in 'DEMO: review from 3be148d2d5bc6a7273652385b60b08bff10f7f2b (merge_base:main)\\n2 changed file(s); diff: .specone/state/DEMO.full.review.diff\\nspec sync reused (no change since the clean sync)\\n'\n\n----------------------------------------------------------------------\nRan 18 tests in 26.731s\n\nFAILED (failures=1)\nFAILED: 1 of 155 modules failed (155 modules, 4251 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -145,6 +161,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T17:05:09Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "baf3216089f2f9f1ee8624fd2067081570a6e2cc",
+    "at": "2026-12-22T17:04:48Z"
+  }
 }

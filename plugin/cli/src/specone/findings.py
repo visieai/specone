@@ -2228,7 +2228,9 @@ def _scope(
         lines.append(f"{len(changed)} changed file(s); diff: {diff_rel or 'none'}")
     if secret:
         lines.append(f"secret files (path only): {', '.join(secret)}")
-    if sync_reuse:
+    if synced is not None:
+        lines.append("clean spec sync recorded")
+    elif sync_reuse:
         lines.append("spec sync reused (no change since the clean sync)")
     if open_findings:
         lines.append(f"open findings: {', '.join(str(f['id']) for f in open_findings)}")

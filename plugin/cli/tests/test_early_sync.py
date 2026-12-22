@@ -16,6 +16,7 @@ from typing import Any
 from tests.flow_support import spec_rel, state_file
 from tests.git_support import git
 from tests.schema_check import check, load_schema
+from tests.support import run_cli
 from tests.test_flow_trim import section, skill_copies
 from tests.test_full_diff import SECRET_LINE, FullDiffCase
 from tests.test_workflow import SPEC
@@ -177,6 +178,19 @@ class SyncedAC02Test(SyncCase):
         code, state = self.cli(root, "state", "get", SPEC)
         self.assertEqual(code, 0, state)
         self.assertEqual(check(state, load_schema("state-1")), [], state)
+
+    def test_EARLY_SYNC_AC02_text_says_recorded_not_reused(self) -> None:
+        # EARLY-SYNC-AC02: the call that records the sync does not claim a reuse.
+        root = self.setup_branch()
+        sha = self.scope_ok(root)["diff_sha256"]
+        args = ["--root", str(root), "findings", "scope", SPEC, "--full"]
+        code, out, _err = run_cli([*args, "--synced", sha])
+        self.assertEqual(code, 0, out)
+        self.assertIn("clean spec sync recorded", out)
+        self.assertNotIn("spec sync reused", out)
+        code, out, _err = run_cli(args)
+        self.assertEqual(code, 0, out)
+        self.assertIn("spec sync reused (no change since the clean sync)", out)
 
     def test_EARLY_SYNC_AC02_refuses_stale_null_or_bad_hash(self) -> None:
         # EARLY-SYNC-AC02: exit 1 naming the reason; nothing written.
