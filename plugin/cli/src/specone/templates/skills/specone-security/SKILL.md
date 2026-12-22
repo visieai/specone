@@ -157,7 +157,14 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the direct dependencies that pull it in, shown as `(via <names>)` in
    the step 5 list when `via` is not empty (`Pipfile.lock` names no
    parents). Only direct dependencies are checked with an npm v1 lock, a
-   pnpm v5 lock or none; say so in the step 5 list. For Go, every go.mod
+   pnpm v5 lock or none: an npm lock with no v2 tree, a pnpm lock below v6
+   and no lockfile (for example `requirements.txt` only) give the
+   direct-only check; say so in the step 5 list. `bun.lock`, `bun.lockb`,
+   `npm-shrinkwrap.json`, `pylock.toml` and `pylock.<name>.toml` are not
+   read. Show every `lock_unsupported` and
+   `lock_direct_only` warning with its message as the CLI gives it, never
+   reworded and never left out, also when nothing was found; never read a
+   lockfile yourself to decide this, use only the CLI's `warnings`. For Go, every go.mod
    `require` is checked, also `// indirect`; when the `go` tool is
    installed, `via` names the direct modules that pull in each
    `// indirect` one. With a path, the step 5 list says in one line "The
@@ -316,87 +323,109 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      becomes a new finding in the report, not an extra fix.
    - Never pick a choice that is the owner's: an unanswered choice leaves
      that item `Not fixed: waiting for your choice`.
-   - **Dependency advisory:** propose the CLI's `upgrade_to`, never a
-     version you picked. Read the major flag from the CLI, never work it
-     out: `packages[].upgrade_major` for a package row,
-     `advisories[].upgrade_major` for one advisory. Ask in this order: the
-     upgrade plan, then the "which advisory" questions, then each
-     transitive question, up to 4 per message, then each major upgrade
-     alone.
-     **Upgrade plan.** One plan holds every picked upgrade whose
-     `upgrade_major` is not `true` (`false` or `null`) on a direct package:
-     a table with app, package, from, to and advisory IDs, one row per
-     `packages[]` row (package version) per app, the app taken from the
-     advisories' `apps[].app`. A package with several advisories uses
-     `packages[].upgrade_to`. An unknown-severity upgrade is in it like a
-     high one. With one non-major upgrade the plan has one row; with only
-     major upgrades there is no plan question. An advisory with
-     `upgrade_to: null` is not in the plan: say "no fixed version
-     published" and offer no upgrade (**No fixed version**, above). A package whose
-     `packages[].upgrade_to` is null is not in the plan: say that no listed
-     version fixes all of its advisories and ask which advisory's
-     `upgrade_to` to install (Recommended: the most severe one's), asked
-     after the plan. Say once, above the table, that these may skip the
-     14-day release-age rule only because they fix the listed advisories.
-     Ask one question, "Install this upgrade plan?", with the replies
-     `yes` (recommended), `no` and `yes except <package> ...`, ending with
-     `Recommended: yes`. In Claude Code the picker offers "Install all
-     (Recommended)", "Skip some" (followed by one text question listing
-     the packages) and "None". An excepted name not in the plan gets the
-     CLEAR-QUESTIONS-AC03 re-ask; excepting every row counts as `no`. On
-     `no`, or for an excepted package, nothing is installed and its
-     advisory stays an open item with its fix command (step 9). Run the
-     plan's installs one by one in table order; when one fails, its error
-     is shown and the remaining rows still run, and its advisory stays an
-     open item with "Not fixed: install failed" and its fix command.
-     A transitive row keeps its own question (**Transitive package**,
-     below) in the CLEAR-QUESTIONS format and is not in the plan.
-     **Major upgrade:** each upgrade with `upgrade_major` `true` is asked
-     after the plan and after all other upgrade questions (every
-     transitive question), in its own message, never in a batch:
-     "Upgrade <package> to <upgrade_to>? It may skip the 14-day
-     release-age rule only because it fixes <advisory ID>. This is a
-     major-version upgrade that may break the project. Check its release
-     notes or changelog first." End it with "No recommended answer".
-     After a yes only: Node, the
-     detected manager's own command (`npm install <pkg>@<v>`,
-     `pnpm add <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on
-     the manifest line the CLI names (`advisories[].apps[].source`, `line`),
-     then run the detected manager's install; Go,
-     `go get <module>@<upgrade_to>`, then `go mod tidy`. Install nothing
-     else.
+   - **Dependency advisory:** propose the CLI's `upgrade_to`, never a version
+     you picked. Read the major flag from the CLI, never work it out:
+     `packages[].upgrade_major` for a package row, `advisories[].upgrade_major`
+     for one advisory. Ask in this order: the upgrade plan, then the "which
+     advisory" questions, then each transitive question, up to 4 per message,
+     then each major upgrade alone. **Upgrade plan.** One plan holds every
+     picked upgrade whose `upgrade_major` is not `true` (`false` or `null`) on
+     a direct package: a table with app, package, from, to and advisory IDs,
+     one row per `packages[]` row (package version) per app, the app taken from
+     the advisories' `apps[].app`. A package with several advisories uses
+     `packages[].upgrade_to`. An unknown-severity upgrade is in it like a high
+     one. With one non-major upgrade the plan has one row; with only major
+     upgrades there is no plan question. An advisory with `upgrade_to: null` is
+     not in the plan: say "no fixed version published" and offer no upgrade
+     (**No fixed version**, above). A package whose `packages[].upgrade_to` is
+     null is not in the plan: say that no listed version fixes all of its
+     advisories and ask which advisory's `upgrade_to` to install (Recommended:
+     the most severe one's), asked after the plan. Say once, above the table,
+     that these may skip the 14-day release-age rule only because they fix the
+     listed advisories. Ask one question, "Install this upgrade plan?", with
+     the replies `yes` (recommended), `no` and `yes except <package> ...`,
+     ending with `Recommended: yes`. In Claude Code the picker offers "Install
+     all (Recommended)", "Skip some" (followed by one text question listing the
+     packages) and "None". An excepted name not in the plan gets the
+     CLEAR-QUESTIONS-AC03 re-ask; excepting every row counts as `no`. On `no`,
+     or for an excepted package, nothing is installed and its advisory stays an
+     open item with its fix command (step 9). Run the plan's installs one by
+     one in table order; when one fails, its error is shown and the remaining
+     rows still run, and its advisory stays an open item with "Not fixed:
+     install failed" and its fix command. A transitive row keeps its own
+     question (**Transitive package**, below) in the CLEAR-QUESTIONS format and
+     is not in the plan. **Major upgrade:** each upgrade with `upgrade_major`
+     `true` is asked after the plan and after all other upgrade questions
+     (every transitive question), in its own message, never in a batch:
+     "Upgrade <package> to <upgrade_to>? It may skip the 14-day release-age
+     rule only because it fixes <advisory ID>. This is a major-version upgrade
+     that may break the project. Check its release notes or changelog first."
+     End it with "No recommended answer". After a yes only: Node, the Node
+     install (below) with `<v>` the `upgrade_to`, for example
+     `npm install --ignore-scripts <pkg>@<v>`; Python, change the pin on the
+     manifest line the CLI names (`advisories[].apps[].source`, `line`), then
+     run the detected manager's install; Go, `go get <module>@<upgrade_to>`,
+     then `go mod tidy`. Install nothing else.
    - **Transitive package:** a row with `transitive: true` and a non-empty
-     `via` is pulled in by the names in `via`; say so. Never install it as
-     a new direct dependency, except as the Poetry or Pipfile second choice
-     below. Ask one question for that package with two choices. First: upgrade a
-     parent in `via` to a version the owner picks after checking that
-     parent's release notes; the owner types the parent and its version,
-     and you run the same upgrade command as for a direct package. The
-     typed parent must be one of the names in `via` and the version a
-     plain version (digits, dots, letters, `-` and `+`); otherwise ask
-     again. Second: pin `upgrade_to` with the detected manager's override,
-     in the manifest beside the lockfile, merged into an existing key: npm,
-     `"overrides": {"<package>": "<upgrade_to>"}` in `package.json`, then
-     `npm install`; pnpm, `overrides:` in `pnpm-workspace.yaml` when that
-     file exists, else
-     `"pnpm": {"overrides": {"<package>": "<upgrade_to>"}}` in
-     `package.json`, then `pnpm install`; yarn,
-     `"resolutions": {"<package>": "<upgrade_to>"}` in `package.json`, then
-     `yarn install`; uv,
-     `constraint-dependencies = ["<package>>=<upgrade_to>"]` under
-     `[tool.uv]` in `pyproject.toml`, then `uv lock`; PDM,
-     `<package> = ">=<upgrade_to>"` under `[tool.pdm.resolution.overrides]`
-     in `pyproject.toml`, then `pdm lock`; Poetry has no override, so
+     `via` is pulled in by the names in `via`; say so. Never install it as a
+     new direct dependency, except as the Poetry or Pipfile second choice
+     below. Ask one question for that package with two choices. First: upgrade
+     a parent in `via` to a version the owner picks after checking that
+     parent's release notes; the owner types the parent and its version, and
+     you run the same upgrade command as for a direct package. The typed parent
+     must be one of the names in `via` and the version a plain version (digits,
+     dots, letters, `-` and `+`); otherwise ask again. Second: pin `upgrade_to`
+     with the detected manager's override, in the manifest beside the lockfile,
+     merged into an existing key: npm,
+     `"overrides": {"<package>": "<upgrade_to>"}` in `package.json`, then the
+     Node install `npm install --ignore-scripts`; pnpm, `overrides:` in
+     `pnpm-workspace.yaml` when that file exists, else
+     `"pnpm": {"overrides": {"<package>": "<upgrade_to>"}}` in `package.json`,
+     then the Node install `pnpm install --ignore-scripts`; yarn,
+     `"resolutions": {"<package>": "<upgrade_to>"}` in `package.json`, then the
+     Node install `yarn install --ignore-scripts` (yarn 2 or later
+     `yarn install --mode=skip-build`); uv,
+     `constraint-dependencies = ["<package>>=<upgrade_to>"]` under `[tool.uv]`
+     in `pyproject.toml`, then `uv lock`; PDM, `<package> = ">=<upgrade_to>"`
+     under `[tool.pdm.resolution.overrides]` in `pyproject.toml`, then
+     `pdm lock`; Poetry has no override, so
      `poetry add "<package>>=<upgrade_to>"`; Pipfile has no override, so
      `pipenv install "<package>>=<upgrade_to>"`; Go,
      `go get <module>@<upgrade_to>`, then `go mod tidy`. A row with
-     `transitive: true` and `via: []` (a Go `// indirect` module without
-     its graph, or a `Pipfile.lock` package) gets one yes/no question with
-     the second choice only. The 14-day release-age exception applies to
-     every choice. Recommended: the first choice (yes for the yes/no
-     question). With `upgrade_major: true`, the major rules above apply:
-     its own message, no recommended answer. After the owner's choice, change
-     only that and run only that command.
+     `transitive: true` and `via: []` (a Go `// indirect` module without its
+     graph, or a `Pipfile.lock` package) gets one yes/no question with the
+     second choice only. The 14-day release-age exception applies to every
+     choice. Recommended: the first choice (yes for the yes/no question). With
+     `upgrade_major: true`, the major rules above apply: its own message, no
+     recommended answer. After the owner's choice, change only that and run
+     only that command.
+   - **Node install:** every npm, pnpm or yarn command of this step skips
+     install scripts: npm runs `npm install --ignore-scripts <pkg>@<v>` and
+     `npm install --ignore-scripts`, pnpm `pnpm add --ignore-scripts <pkg>@<v>`
+     and `pnpm install --ignore-scripts`, yarn 1
+     `yarn add --ignore-scripts <pkg>@<v>` and `yarn install --ignore-scripts`,
+     yarn 2 or later `yarn add --mode=skip-build <pkg>@<v>` and
+     `yarn install --mode=skip-build`. The yarn major comes from
+     `packageManager`'s `yarn@<v>`, else from `yarn --version` run in the app
+     folder with `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` and a 10-second limit;
+     when that fails or times out, the skill installs nothing for that package
+     and it stays an open item with "Not fixed: yarn version unknown". Another
+     manager (for example `bun` from `packageManager`) gets no install: say
+     "specone has no upgrade command for <manager>; upgrade <pkg> to <v> by
+     hand" and keep the advisory an open item with that text. Every Node
+     upgrade question, including the major-version question and the upgrade
+     plan, says once "Install scripts will not run. To run the scripts of <pkg>
+     after checking it: <command>", with `npm rebuild <pkg>`,
+     `pnpm rebuild <pkg>` or `yarn rebuild <pkg>` (yarn 2 or later), then "(new
+     packages it pulls in need `<manager> rebuild` with no name)"; for yarn 1:
+     "To run install scripts after checking: `yarn install --force` (re-runs
+     every package's scripts)". Never run that rebuild command yourself. When
+     an install fails part-way, its error is shown, the files it changed stay
+     as they are, no other command is run to undo them, and the advisory stays
+     an open item with "Not fixed: install failed"; a later run proposes the
+     same upgrade again. In the upgrade plan, a row that stops with "Not fixed:
+     yarn version unknown" or the no-command text is skipped like a failed
+     install, and the remaining rows still run.
 7. **Full test suite** on `fix/secure-<YYYYMMDD>`, after its fixes. Run the
    `test` of each changed app from `.specone/config.toml` (`[[apps]] test`;
    asked for in step 1 when missing). Still missing: say so and run nothing.

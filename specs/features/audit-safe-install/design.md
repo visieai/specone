@@ -41,6 +41,7 @@ and security skills render separately).
 | plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md | regenerated (`make skills`) | AC04 |
 | plugin/cli/src/specone/templates/skill-releases.json | regenerated if the generator updates it | AC03, AC04 |
 | plugin/cli/tests/test_audit_safe_install.py | new tests | AC01-AC04 |
+| plugin/cli/tests/test_skill_secure.py, plugin/cli/tests/test_security_clarity.py | needles of the amended ACs (SKILL-SECURE-AC05, AUDIT-TRANSITIVE-AC03, SECURITY-CLARITY-AC04) name the script-flag commands | AC04 |
 
 ## Stack check
 
@@ -55,9 +56,9 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for AUDIT-SAFE-INSTALL-AC01 to AC04 (covers: AUDIT-SAFE-INSTALL-AC01, AUDIT-SAFE-INSTALL-AC02, AUDIT-SAFE-INSTALL-AC03, AUDIT-SAFE-INSTALL-AC04)
-- [ ] 1.2 `lock_unsupported` warnings from unread lockfile names (covers: AUDIT-SAFE-INSTALL-AC01; reuse: find_up (plugin/cli/src/specone/stack/files.py:175))
-- [ ] 1.3 `lock_direct_only` warnings and the joint sort (covers: AUDIT-SAFE-INSTALL-AC02; reuse: _trees (plugin/cli/src/specone/audit.py:281))
-- [ ] 1.4 docs/cli-json.md names both codes (covers: AUDIT-SAFE-INSTALL-AC01, AUDIT-SAFE-INSTALL-AC02; reuse: Warning codes list (docs/cli-json.md:764))
-- [ ] 1.5 Security skill step 4 shows both warnings (covers: AUDIT-SAFE-INSTALL-AC03; reuse: step 4 Dependencies (plugin/skills/security/SKILL.md:143))
-- [ ] 1.6 Security and fix skills install Node packages without scripts; `make skills` (covers: AUDIT-SAFE-INSTALL-AC04; reuse: render_portable via make skills (scripts/dist.py:503))
+- [x] 1.1 Write failing tests for AUDIT-SAFE-INSTALL-AC01 to AC04 (covers: AUDIT-SAFE-INSTALL-AC01, AUDIT-SAFE-INSTALL-AC02, AUDIT-SAFE-INSTALL-AC03, AUDIT-SAFE-INSTALL-AC04)
+- [x] 1.2 `lock_unsupported` warnings from unread lockfile names (covers: AUDIT-SAFE-INSTALL-AC01; reuse: find_up (plugin/cli/src/specone/stack/files.py:175))
+- [x] 1.3 `lock_direct_only` warnings and the joint sort (covers: AUDIT-SAFE-INSTALL-AC02; reuse: _trees (plugin/cli/src/specone/audit.py:281))
+- [x] 1.4 docs/cli-json.md names both codes (covers: AUDIT-SAFE-INSTALL-AC01, AUDIT-SAFE-INSTALL-AC02; reuse: Warning codes list (docs/cli-json.md:764))
+- [x] 1.5 Security skill step 4 shows both warnings (covers: AUDIT-SAFE-INSTALL-AC03; reuse: step 4 Dependencies (plugin/skills/security/SKILL.md:143))
+- [x] 1.6 Security and fix skills install Node packages without scripts; `make skills` (covers: AUDIT-SAFE-INSTALL-AC04; reuse: render_portable via make skills (scripts/dist.py:503))

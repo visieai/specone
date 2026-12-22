@@ -103,9 +103,7 @@ def of_app(payload: dict[str, Any], code: str, app: str) -> list[dict[str, Any]]
 class AuditCase(AuditTestCase):
     """Runs `specone audit --json` on a written project."""
 
-    def run_audit(
-        self, files: dict[str, str], keys: Any = (LODASH, REQUESTS)
-    ) -> dict[str, Any]:
+    def run_audit(self, files: dict[str, str], keys: Any = (LODASH, REQUESTS)) -> dict[str, Any]:
         """Writes the files, runs the audit with a fake OSV and returns the payload."""
         with temp_dir() as tmp:
             code, out, err = self.cli(write(tmp, named(files)), "--json", fake=fake_for(set(keys)))
@@ -275,9 +273,7 @@ class DirectOnlyAC02(AuditCase):
             '"dependencies": {"lodash": "4.17.20"}}\n'
         ),
         "pnpmpm/package-lock.json": NPM_V3,
-        "stale/package.json": EXACT_PKG.replace("lodash", "left-pad").replace(
-            "4.17.20", "1.3.0"
-        ),
+        "stale/package.json": EXACT_PKG.replace("lodash", "left-pad").replace("4.17.20", "1.3.0"),
         "stale/package-lock.json": NPM_V3,
         "treed/package.json": RANGE_PKG,
         "treed/package-lock.json": NPM_V3,
@@ -355,7 +351,9 @@ class DirectOnlyAC02(AuditCase):
         lock = PNPM_V6_LOCK.replace("lockfileVersion: '6.0'", "lockfileVersion: 'abc'", 1)
         files = {"web/package.json": NODE_PACKAGE_JSON, "web/pnpm-lock.yaml": lock}
         payload = self.run_audit(files, keys=set())
-        self.assertEqual(len(of_app(payload, "lock_tree_unreadable", "web")), 1, payload["warnings"])
+        self.assertEqual(
+            len(of_app(payload, "lock_tree_unreadable", "web")), 1, payload["warnings"]
+        )
         self.assertEqual(of_app(payload, "lock_direct_only", "web"), [])
 
     def test_AUDIT_SAFE_INSTALL_AC02_detection_warning_gets_no_direct_only(self) -> None:
@@ -441,7 +439,9 @@ class DirectOnlyAC02(AuditCase):
         warnings = runs[0]
         codes = [w["code"] for w in warnings]
         lock_at = [i for i, c in enumerate(codes) if c in LOCK_CODES]
-        other_at = [i for i, c in enumerate(codes) if c not in (*LOCK_CODES, "go_graph_unavailable")]
+        other_at = [
+            i for i, c in enumerate(codes) if c not in (*LOCK_CODES, "go_graph_unavailable")
+        ]
         go_at = [i for i, c in enumerate(codes) if c == "go_graph_unavailable"]
         self.assertTrue(other_at, "no detection warning in the fixture")
         self.assertEqual(len(go_at), 1, codes)
@@ -450,7 +450,10 @@ class DirectOnlyAC02(AuditCase):
         lock = [warnings[i] for i in lock_at]
         self.assertIn("lock_tree_unreadable", codes)
 
-        python = re.compile(r"(requirements\.txt|pyproject\.toml|uv\.lock|poetry\.lock|pdm\.lock|Pipfile(\.lock)?|pylock[^/]*\.toml)$")
+        python = re.compile(
+            r"(requirements\.txt|pyproject\.toml|uv\.lock|poetry\.lock|pdm\.lock"
+            r"|Pipfile(\.lock)?|pylock[^/]*\.toml)$"
+        )
 
         def key(w: dict[str, Any]) -> tuple[Any, ...]:
             # The app folders here are top-level, so the app name is its path.
@@ -470,13 +473,17 @@ class DirectOnlyAC02(AuditCase):
 
 def skill_texts(name: str) -> dict[str, str]:
     """Both copies of one skill, whitespace joined."""
-    return {label: norm(Path(p).read_text(encoding="utf-8")) for label, p in skill_copies(name).items()}
+    return {
+        label: norm(Path(p).read_text(encoding="utf-8")) for label, p in skill_copies(name).items()
+    }
 
 
 class SkillCase(unittest.TestCase):
     """Runs one check on both copies of a skill."""
 
-    def each(self, skill: str, pick: int | None, *patterns: str, absent: tuple[str, ...] = ()) -> None:
+    def each(
+        self, skill: str, pick: int | None, *patterns: str, absent: tuple[str, ...] = ()
+    ) -> None:
         """Asserts the patterns are in (and `absent` out of) one step, or all, of both copies."""
         for label, text in skill_texts(skill).items():
             part = text if pick is None else step(text, pick)

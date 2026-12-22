@@ -26,6 +26,10 @@ from specone.stack.files import pep503
 
 PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock", "Pipfile.lock")
 NODE_LOCKS = {"package-lock.json": "npm", "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn"}
+# Lockfiles `specone audit` does not read; matched by name only, never opened
+# (AUDIT-SAFE-INSTALL-AC01). PEP 751 also names `pylock.<name>.toml`.
+UNREAD_NODE_LOCKS = ("bun.lock", "bun.lockb", "npm-shrinkwrap.json")
+PYLOCK_RE = re.compile(r"^pylock(\.[^.]+)?\.toml$")
 PNPM_SECTIONS = ("dependencies:", "devDependencies:", "optionalDependencies:")
 # Dependency edges one lockfile walk may visit; more raises ValueError, so the
 # app stays direct-only with a `lock_tree_unreadable` warning (AUDIT-TRANSITIVE-AC01).
@@ -798,6 +802,27 @@ def _pnpm_lock_version(lines: list[str]) -> float | None:
             except ValueError:
                 raise ValueError("pnpm-lock.yaml: lockfileVersion is not a number") from None
     return None
+
+
+def direct_only_reason(name: str, text: str) -> str | None:
+    """Says why a supported lockfile gave no tree (AUDIT-SAFE-INSTALL-AC02).
+
+    Args:
+        name: The lockfile name.
+        text: The lockfile text, for which `transitive_packages` gave None.
+
+    Returns:
+        The reason for an npm lock with no v2 `packages` tree or a pnpm lock
+        below v6 or with no `lockfileVersion`; None for another lockfile.
+    """
+    if name == "package-lock.json":
+        return "npm lockfile has no v2 packages tree"
+    if name != "pnpm-lock.yaml":
+        return None
+    for line in text.splitlines():
+        if line.startswith("lockfileVersion:"):
+            return f"pnpm lockfileVersion {_unquote(line.partition(':')[2])} (below 6)"
+    return "pnpm lockfileVersion unknown"
 
 
 def _pnpm_entries(lines: list[str], section: str) -> dict[str, dict[str, str]]:

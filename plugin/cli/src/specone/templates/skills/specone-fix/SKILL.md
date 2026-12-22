@@ -91,6 +91,28 @@ with `Recommended:`.
 
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
 
+## Package upgrades
+
+For an `upgrade <package> to <version>` fix (from `specone-security`), an
+npm, pnpm or yarn install skips install scripts: npm runs
+`npm install --ignore-scripts <pkg>@<v>` and `npm install --ignore-scripts`,
+pnpm `pnpm add --ignore-scripts <pkg>@<v>` and `pnpm install --ignore-scripts`,
+yarn 1 `yarn add --ignore-scripts <pkg>@<v>` and `yarn install --ignore-scripts`,
+yarn 2 or later `yarn add --mode=skip-build <pkg>@<v>` and
+`yarn install --mode=skip-build`. The yarn major comes from
+`packageManager`'s `yarn@<v>`, else from `yarn --version` run in the app
+folder with `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` and a 10-second limit; when
+that fails or times out, the skill installs nothing for that package and
+says "Not fixed: yarn version unknown". Another manager (for example `bun`)
+gets no install: say "specone has no upgrade command for <manager>; upgrade
+<pkg> to <v> by hand". Before the install, say once "Install scripts will
+not run. To run the scripts of <pkg> after checking it: <command>", with
+`npm rebuild <pkg>`, `pnpm rebuild <pkg>` or `yarn rebuild <pkg>` (yarn 2 or
+later), then "(new packages it pulls in need `<manager> rebuild` with no
+name)"; for yarn 1: "To run install scripts after checking:
+`yarn install --force` (re-runs every package's scripts)". Never run that
+rebuild command yourself. Python and Go installs do not change.
+
 ## Steps
 
 Codex: After recorded approval, continue automatically through verification

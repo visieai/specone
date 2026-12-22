@@ -756,9 +756,10 @@ class SkillTextAC05Test(unittest.TestCase):
             "propose the CLI's `upgrade_to`, never a version you picked",
             "14-day release-age rule only because it fixes <advisory ID>",
             "After a yes only",
-            "`npm install <pkg>@<v>`",
-            "`pnpm add <pkg>@<v>`",
-            "`yarn add <pkg>@<v>`",
+            # AUDIT-SAFE-INSTALL-AC04 amends this AC: installs skip install scripts.
+            "`npm install --ignore-scripts <pkg>@<v>`",
+            "`pnpm add --ignore-scripts <pkg>@<v>`",
+            "`yarn add --ignore-scripts <pkg>@<v>`",
             "Install nothing else.",
             '"no fixed version published"',
             # SECURE-VIA-SPEC-AC01: a testable code finding goes through the fix
@@ -1365,7 +1366,7 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                 self.assertTrue(part, "step 6 says nothing about transitive packages")
                 self.assertRegex(part, r'"overrides": \{ ?"<package>": "<upgrade_to>" ?\}')
                 self.assertIn("package.json", part)
-                self.assertIn("`npm install`", part)
+                self.assertIn("`npm install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertRegex(
                     part, r'constraint-dependencies = \[ ?"<package>>=<upgrade_to>" ?\]'
                 )
@@ -1545,9 +1546,9 @@ class TransitiveExtSkillAC03Test(unittest.TestCase):
                 self.assertRegex(
                     part, r'"pnpm": \{ ?"overrides": \{ ?"<package>": "<upgrade_to>" ?\} ?\}'
                 )
-                self.assertIn("`pnpm install`", part)
+                self.assertIn("`pnpm install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertRegex(part, r'"resolutions": \{ ?"<package>": "<upgrade_to>" ?\}')
-                self.assertIn("`yarn install`", part)
+                self.assertIn("`yarn install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertIn("[tool.pdm.resolution.overrides]", part)
                 self.assertIn('<package> = ">=<upgrade_to>"', part)
                 self.assertIn("`pdm lock`", part)

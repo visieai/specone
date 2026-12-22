@@ -348,12 +348,13 @@ class UpgradePlanAC04(ClarityCase):
         )
 
     def test_SECURITY_CLARITY_AC04_values_and_commands_from_cli(self) -> None:
-        # SECURITY-CLARITY-AC04: values only from the CLI; install commands unchanged;
+        # SECURITY-CLARITY-AC04: values only from the CLI; install commands change only by
+        # the script flag (AUDIT-SAFE-INSTALL-AC04);
         # the portable copy equals the rendered plugin skill.
         self.each(
             "advisory",
             r"never a version you picked",
-            r"`npm install <pkg>@<v>`",
+            r"`npm install --ignore-scripts <pkg>@<v>`",  # AUDIT-SAFE-INSTALL-AC04 amendment
             r"`go get <module>@<upgrade_to>`",
         )
         copies = skill_copies("security")

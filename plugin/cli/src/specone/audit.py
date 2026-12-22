@@ -39,7 +39,7 @@ from specone.secrets import find_program, is_secret, mask_secret_values
 from specone.spec import SARIF_NAME
 from specone.stack import locks
 from specone.stack.detect import apps_from_config, detect
-from specone.stack.files import ReadError, pep503, read_text, root_rel
+from specone.stack.files import ReadError, find_up, list_files, pep503, read_text, root_rel
 from specone.stack.locks import LockTree, go_graph_via, transitive_packages
 from specone.stack.model import AppStack, Dependency, Detection
 from specone.stack.node import app_in_lock_folder
@@ -345,7 +345,111 @@ def _trees(
                 continue
             if tree is not None:
                 trees[(app.name, ecosystem)] = (lock, tree)
+                continue
+            why = locks.direct_only_reason(name, text)
+            if why is not None:  # AUDIT-SAFE-INSTALL-AC02
+                warnings.append(
+                    _lock_warning(
+                        "lock_direct_only",
+                        app.name,
+                        [lock],
+                        f"{lock}: {why}; checked direct dependencies only",
+                    )
+                )
     return trees, warnings, private
+
+
+def _lock_warning(code: str, app: str, files: list[str], message: str) -> dict[str, Any]:
+    """Builds one lockfile warning in the `warnings` shape."""
+    return {"code": code, "app": app, "files": files, "message": message}
+
+
+def _used_lock(app: AppStack, deps: Sequence[Dependency]) -> str | None:
+    """Gives the root-relative supported lockfile any version came from, as `_trees` picks it."""
+    used = sorted(
+        {
+            d.resolved_from
+            for d in deps
+            if d.resolved_from and d.resolved_from.rsplit("/", 1)[-1] in TREE_LOCKS
+        }
+    )
+    return root_rel(app.path, used[0]) if used else None
+
+
+def _unread_locks(files: frozenset[str], app_path: str, names: Sequence[str]) -> list[str]:
+    """Finds each unread lockfile name with `find_up`, by name only (never opened)."""
+    found = (find_up(files, app_path, [name]) for name in names)
+    return sorted({hit[0] for hit in found if hit is not None})
+
+
+def _lock_warnings(
+    files: frozenset[str], detection: Detection, tree_warnings: Sequence[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Adds the `lock_unsupported` and "no lockfile used" warnings and sorts them.
+
+    Spec: AUDIT-SAFE-INSTALL-AC01, AC02. Per app and ecosystem with npm or
+    Python dependencies: one `lock_unsupported` per unread lockfile found
+    from the app folder up to the root; with no supported lockfile used, no
+    unread one and no detection warning on a supported one, one
+    `lock_direct_only` naming the manifests. `tree_warnings` (from `_trees`)
+    join them, sorted by (app path, node then python, files, code).
+
+    Args:
+        files: The project's files, as detection listed them.
+        detection: The stack detection result.
+        tree_warnings: The `lock_tree_unreadable` and `lock_direct_only`
+            warnings of `_trees`.
+
+    Returns:
+        The lockfile warnings in output order.
+    """
+    unread_names = {"node": locks.UNREAD_NODE_LOCKS, "python": tuple(_pylock_names(files))}
+    supported = {"node": tuple(locks.NODE_LOCKS), "python": locks.PYTHON_LOCKS}
+    paths = {app.name: app.path for app in detection.apps}
+    keyed: list[tuple[tuple[str, str], dict[str, Any]]] = []
+    for warning in tree_warnings:
+        node = warning["files"][0].rsplit("/", 1)[-1] in supported["node"]
+        keyed.append(((paths.get(warning["app"], ""), "node" if node else "python"), warning))
+    for app in detection.apps:
+        failed = {f.rsplit("/", 1)[-1] for w in app.warnings for f in w.files}
+        for ecosystem in ("node", "python"):
+            deps = [d for d in app.dependencies if d.ecosystem == ecosystem]
+            if not deps:
+                continue
+            manifests = sorted({root_rel(app.path, d.source) for d in deps})
+            used = _used_lock(app, deps)
+            unread = _unread_locks(files, app.path, unread_names[ecosystem])
+            tail = (
+                f"versions come from {used} and may differ"
+                if used
+                else f"only exact versions in {manifests[0]} are checked"
+            )
+            new = [
+                _lock_warning(
+                    "lock_unsupported", app.name, [f], f"{f}: this lockfile is not read; {tail}"
+                )
+                for f in unread
+            ]
+            if not used and not unread and not failed & set(supported[ecosystem]):
+                new.append(
+                    _lock_warning(
+                        "lock_direct_only",
+                        app.name,
+                        manifests,
+                        f"{manifests[0]}: no lockfile used; "
+                        f"only exact versions in {manifests[0]} are checked",
+                    )
+                )
+            keyed += [((app.path, ecosystem), w) for w in new]
+    order = {"node": 0, "python": 1}
+    keyed.sort(key=lambda kw: (kw[0][0], order[kw[0][1]], kw[1]["files"], kw[1]["code"]))
+    return [w for _key, w in keyed]
+
+
+def _pylock_names(files: frozenset[str]) -> list[str]:
+    """The sorted `pylock.toml` and `pylock.<name>.toml` file names in the project."""
+    names = {f.rsplit("/", 1)[-1] for f in files}
+    return sorted(name for name in names if locks.PYLOCK_RE.match(name))
 
 
 def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
@@ -1682,8 +1786,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     public = public_hosts(project.config)  # checked before detection and any OSV call
     go_patterns = go_private(os.environ)
     refs = apps_from_config(project.config) if project.has_config else None
-    detection = detect(project.root, refs)
+    files = list_files(project.root)
+    detection = detect(project.root, refs, files=files)
     trees, tree_warnings, private = _trees(project.root, detection, public)
+    tree_warnings = _lock_warnings(files, detection, tree_warnings)
     queries, not_checkable = collect(detection, trees, private, go_patterns)
     go_via, go_warnings = _go_parents(project.root, detection)
     marks = transitive_marks(detection, trees, go_via, private)

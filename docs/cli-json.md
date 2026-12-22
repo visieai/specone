@@ -498,7 +498,25 @@ then one `lock_tree_unreadable` warning (files: the lockfile; message
 `<lockfile>: <reason>; checked direct dependencies only`, the reason cut to
 200 characters) per lockfile
 above whose tree cannot be read or walked, or needs more than 200,000
-dependency edges; that app keeps the direct-only check. Then one
+dependency edges; that app keeps the direct-only check. Per app and
+ecosystem with npm or Python dependencies, one `lock_unsupported` warning
+(files: the one unread file) per lockfile `specone audit` does not read,
+found by name only from the app folder up to the root and never opened
+(`bun.lock`, `bun.lockb`, `npm-shrinkwrap.json`, `pylock.toml`,
+`pylock.<name>.toml`): `<file>: this lockfile is not read; only exact
+versions in <manifest> are checked`, or `...; versions come from <supported
+lockfile> and may differ` when a supported lockfile is used too; and one
+`lock_direct_only` warning when the app is checked direct-only: an npm lock
+with no v2 `packages` tree (`<lockfile>: npm lockfile has no v2 packages
+tree; checked direct dependencies only`), a pnpm lock below v6 (`<lockfile>:
+pnpm lockfileVersion <n> (below 6); ...`) or with no `lockfileVersion`
+(`<lockfile>: pnpm lockfileVersion unknown; ...`), or no lockfile any
+version came from (files: the manifests, in path order; `<manifest>: no
+lockfile used; only exact versions in <manifest> are checked`), never next
+to a `lock_unsupported` with no supported lockfile, a `lock_tree_unreadable`
+or a detection warning on the supported lockfile (AUDIT-SAFE-INSTALL). The
+`lock_tree_unreadable`, `lock_unsupported` and `lock_direct_only` warnings
+are sorted by app path, ecosystem (node, then python), files and code. Then one
 `go_graph_unavailable` warning (app: the Go app; files: its `go.mod`) per Go
 app whose graph cannot be listed (no `go` tool, a non-zero exit, the time
 limit, or more than 200,000 output lines or edges); its `// indirect` modules keep
@@ -801,6 +819,12 @@ or `files` entry when one file is to blame.
   `[[apps]]`), `file_over_budget` (a knowledge file is over
   `file_token_budget`), `module_paths_invalid` (a module file has no valid
   `paths` list), `knowledge_mode_invalid` (as for init).
+- `specone audit` (in `warnings`, after the stack detection warnings):
+  `lock_tree_unreadable` (a supported lockfile's tree cannot be read),
+  `lock_unsupported` (a lockfile the audit does not read, such as `bun.lock`
+  or `pylock.toml`), `lock_direct_only` (an npm or Python app checked
+  direct-only) and `go_graph_unavailable` (a Go app's module graph cannot
+  be listed); see the audit section above.
 - Module scan (`init`, `context`): `no_modules` (an app has no modules by its
   layout) and `modules_capped` (only the first modules by path are kept).
 
