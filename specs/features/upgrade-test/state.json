@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-TEST",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -73,6 +73,38 @@
       "output_tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 6.390s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release",
+      "command_sha256": "7d39e6190566080eccf9848c17b8b2b768709591ce640e2dc2d2988f36067a17",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "407611a64bd10bbf8dc559af26e3edb50e52dd36",
+      "dirty": false,
+      "duration_s": 5.902,
+      "started_at": "2026-12-22T16:38:26Z",
+      "output_tail": ".....previous release v0.31.0; it ships the same skills as HEAD, so every item is unchanged\n...\n----------------------------------------------------------------------\nRan 8 tests in 5.776s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "407611a64bd10bbf8dc559af26e3edb50e52dd36",
+      "dirty": false,
+      "duration_s": 137.482,
+      "started_at": "2026-12-22T16:39:06Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 156 modules, 4248 tests, 10 workers\n10 slowest tests:\n20.96s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n15.96s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n12.33s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n12.26s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n9.49s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n8.77s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n7.90s cli: tests.test_skill_implement.CliContractAC05Test.test_SKILL_IMPLEMENT_AC05_green_same_command\n7.71s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.28s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n7.20s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -120,10 +152,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:41:28Z",
+      "by": "specone",
+      "note": "review fix F1: test output only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:41:29Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0f71f7845eba58d6daea5010aa29f189188e0d62",
-    "at": "2026-12-22T16:38:15Z"
+    "commit": "407611a64bd10bbf8dc559af26e3edb50e52dd36",
+    "at": "2026-12-22T16:41:34Z"
   }
 }
