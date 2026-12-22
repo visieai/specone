@@ -1030,14 +1030,12 @@ def register(subparsers: Subparsers) -> None:
             "matched red run), without secret files; with no base it exits 1"
         ),
     )
-    scope.add_argument(
-        "--synced",
-        metavar="SHA",
-        help=(
-            "with --full: record a clean spec sync of the diff whose diff_sha256 is SHA "
-            "(EARLY-SYNC); a different, null or malformed hash exits 1"
-        ),
+    synced = actions.add_parser(
+        "synced",
+        parents=[global_flags()],
+        help="record a clean spec sync at HEAD (used by the review and verify steps)",
     )
+    synced.add_argument("id", metavar="ID", help="spec ID or folder name")
     parser.set_defaults(run=run)
 
 
@@ -1092,12 +1090,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             raise UsageError(f"--full and {other} cannot be used together")  # FULL-DIFF-AC03
         if task is not None and args.base is not None:
             raise UsageError("--task and --base cannot be used together")
-        if args.synced is not None and not args.full:
-            raise UsageError("--synced needs --full")  # EARLY-SYNC-AC02
-        if args.synced is not None:
-            spec = find_spec(project, args.id, writes=True)
-            return _scope(project, spec, None, None, full=True, synced=args.synced)
         return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
+    if action == "synced":
+        return _record_sync(project, find_spec(project, args.id, writes=True))
     by = _owner_name(args, project)
     if action == "accept":
         spec = find_spec(project, args.id, writes=True)
@@ -2013,69 +2008,57 @@ def review_untouched(
     return True
 
 
-SHA256_RE = re.compile(r"[0-9a-fA-F]{64}")
+def _sync_reuse(project: Project, spec: Spec, ac_sha: str) -> bool:
+    """Tells whether the recorded clean sync still holds (EARLY-SYNC-AC01).
 
-
-def _own_diff_sha256(
-    project: Project, spec: Spec, base: str | None, shown: Sequence[str], text: str, has_head: bool
-) -> str | None:
-    """Hashes the part of the full diff in the spec's own files (EARLY-SYNC-AC01).
-
-    Own files are those under the spec's `code` and `tests` entries, as
-    REVIEW-REUSE-AC01 matches them; the spec's folder is never in the full
-    diff. With no entries, or a bad one, the whole full diff counts.
+    REVIEW-REUSE's own-file rule (`review_untouched`), from `last_sync`'s
+    commit to the working tree, with the same AC hash.
 
     Args:
         project: The project.
         spec: The spec.
-        base: The full diff's base commit.
-        shown: The files in the full diff (no secret file).
-        text: The full diff text, as written.
-        has_head: Whether the repository has a commit.
+        ac_sha: The spec's current AC hash (`spec_ac_sha256`).
 
     Returns:
-        The SHA-256 hex digest, or None when no own file changed.
+        False with no `last_sync`, another AC hash, a failed `git diff`, or a
+        change in the spec's own files since that commit.
     """
-    entries = [*spec.list_field("code"), *spec.list_field("tests")]
-    bad = any(
-        not e.strip() or PurePosixPath(e).is_absolute() or ".." in PurePosixPath(e).parts
-        for e in entries
-    )
-    if entries and not bad:
-        matchers = [_entry_matcher(project, entry) for entry in entries]
-        own = [p for p in shown if any(match(p) for match in matchers)]
-        if not own:
-            return None
-        if len(own) < len(shown):
-            text = _mask_config_diff(_diff_text(project.root, base, own, has_head))
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    last = load_state(project, cast(str, spec.id)).get("last_sync")
+    if not isinstance(last, dict) or last.get("ac_sha256") != ac_sha:
+        return False
+    commit = last.get("commit")
+    paths = review_paths(project, commit)  # None for a bad or missing commit
+    return paths is not None and review_untouched(project, spec, cast(str, commit), None, paths)
 
 
-def _record_sync(
-    project: Project,
-    spec_id: str,
-    synced: str,
-    diff_sha: str | None,
-    ac_sha: str,
-    head: str | None,
-) -> None:
-    """Writes `last_sync` for a clean sync of the current diff (EARLY-SYNC-AC02).
+def _record_sync(project: Project, spec: Spec) -> Result:
+    """Writes `last_sync` for a clean spec sync at HEAD (EARLY-SYNC-AC02).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The `specone.findings-sync/1` result.
 
     Raises:
-        SpeconeError: When the current `diff_sha256` is null or differs; then
-            nothing is written.
+        SpeconeError: With no commit (also outside git), or with uncommitted
+            changes in the spec's own files; then nothing is written.
     """
-    if diff_sha is None:
+    spec_id = cast(str, spec.id)
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    if head is None:
+        raise SpeconeError("no commit yet: a clean sync is recorded at a commit; nothing recorded")
+    paths = review_paths(project, head)
+    if paths is None or not review_untouched(project, spec, head, None, paths):
         raise SpeconeError(
-            "diff_sha256 is null (no change in the spec's own files); nothing recorded"
+            "the spec's own files have uncommitted changes: commit them, then sync again; "
+            "nothing recorded"
         )
-    if diff_sha != synced:
-        raise SpeconeError(
-            f"--synced {synced} differs from the current diff_sha256 {diff_sha}: "
-            "the diff changed since the sync; nothing recorded"
-        )
-    record = {"diff_sha256": diff_sha, "ac_sha256": ac_sha, "commit": head, "at": now_iso()}
+    record = {"commit": head, "ac_sha256": spec_ac_sha256(spec), "at": now_iso()}
     update_state(project, spec_id, lambda s: s.update(last_sync=record))
+    data = {"id": spec_id, "last_sync": record}
+    return Result("specone.findings-sync/1", data, 0, f"{spec_id}: clean spec sync recorded")
 
 
 def _scope(
@@ -2085,7 +2068,6 @@ def _scope(
     task: str | None = None,
     *,
     full: bool = False,
-    synced: str | None = None,
 ) -> Result:
     """Decides what a review covers and writes the diff file (SKILL-REVIEW-AC01).
 
@@ -2096,23 +2078,18 @@ def _scope(
         task: The plan task of a per-task review (CLI-FINDINGS-AC05), or None.
         full: The whole branch since it left main, for verify's spec sync
             (FULL-DIFF-AC01, AC02).
-        synced: With `full`, the `diff_sha256` of a clean spec sync to record
-            as `last_sync` (EARLY-SYNC-AC02), or None.
 
     Returns:
         The `specone.findings-scope/1` result.
 
     Raises:
-        SpeconeError: Outside a git repository, for a bad `--base`, or for a
-            `synced` hash that is malformed, null or not the current one.
+        SpeconeError: Outside a git repository, or for a bad `--base`.
     """
     from specone.context import changed_files
 
     root = project.root
     if secrets.git(root, "rev-parse", "--is-inside-work-tree") is None:
         raise SpeconeError("specone findings scope needs a git repository; run `git init` first")
-    if synced is not None and not SHA256_RE.fullmatch(synced):
-        raise SpeconeError(f"--synced {synced!r} is not 64 hex characters; nothing recorded")
     spec_id = cast(str, spec.id)
     head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD")
     last = load_last_review(spec)
@@ -2165,7 +2142,6 @@ def _scope(
         reuse = since is not None and review_untouched(project, spec, commit, None, since)
     diff_path = local_file(project, name)
     diff_rel: str | None = None
-    diff_sha: str | None = None
     if shown:
         diff_path.parent.mkdir(parents=True, exist_ok=True)
         text = (
@@ -2180,20 +2156,10 @@ def _scope(
         text = _mask_config_diff(text)  # PROOF-INPUTS-AC04
         write_text_atomic(diff_path, text)  # replaces a symlink, never writes through it
         diff_rel = diff_path.relative_to(root).as_posix()
-        if full:
-            diff_sha = _own_diff_sha256(project, spec, base, shown, text, head is not None)
     elif diff_path.exists():
         diff_path.unlink()
-    ac_sha = spec_ac_sha256(spec) if full else None
-    if synced is not None:
-        _record_sync(project, spec_id, synced.lower(), diff_sha, cast(str, ac_sha), head)
-    last_sync = load_state(project, spec_id).get("last_sync") if diff_sha else None
-    # EARLY-SYNC-AC01: reuse a clean sync of the same own-file diff and ACs.
-    sync_reuse = (
-        isinstance(last_sync, dict)
-        and last_sync.get("diff_sha256") == diff_sha
-        and last_sync.get("ac_sha256") == ac_sha
-    )
+    # EARLY-SYNC-AC01: reuse a clean sync while no own file and no AC changed.
+    sync_reuse = full and _sync_reuse(project, spec, spec_ac_sha256(spec))
     keep = ("id", "lens", "severity", "slug", "file", "line", "summary")
     open_findings = [
         {key: f.get(key) for key in keep} for f in load_findings(spec) if f["status"] == "open"
@@ -2212,7 +2178,6 @@ def _scope(
         "reuse": reuse,
         "last_review": last,
         "open_findings": open_findings,
-        "diff_sha256": diff_sha,
         "sync_reuse": sync_reuse,
     }
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
@@ -2228,9 +2193,7 @@ def _scope(
         lines.append(f"{len(changed)} changed file(s); diff: {diff_rel or 'none'}")
     if secret:
         lines.append(f"secret files (path only): {', '.join(secret)}")
-    if synced is not None:
-        lines.append("clean spec sync recorded")
-    elif sync_reuse:
+    if sync_reuse:
         lines.append("spec sync reused (no change since the clean sync)")
     if open_findings:
         lines.append(f"open findings: {', '.join(str(f['id']) for f in open_findings)}")

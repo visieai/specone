@@ -170,16 +170,8 @@
         "additionalProperties": false
       }
     },
-    "diff_sha256": {
-      "description": "With `--full`: the SHA-256 of the part of the full diff in the spec's own files (its `code` and `tests` entries; the whole full diff with none); null without `--full`, with a null `diff_file` or an empty part (EARLY-SYNC-AC01).",
-      "type": [
-        "string",
-        "null"
-      ],
-      "pattern": "^[0-9a-f]{64}$"
-    },
     "sync_reuse": {
-      "description": "True only when `state.json` `last_sync` has this `diff_sha256` and the spec's current AC hash: the spec sync may be skipped (EARLY-SYNC-AC01).",
+      "description": "With `--full`: true only when `state.json` `last_sync` has the spec's current AC hash and no file in the spec's own files changed since its `commit` (REVIEW-REUSE's rule; committed or not): the spec sync may be skipped (EARLY-SYNC-AC01). False without `--full`.",
       "type": "boolean"
     }
   },
@@ -199,7 +191,6 @@
     "reuse",
     "last_review",
     "open_findings",
-    "diff_sha256",
     "sync_reuse"
   ],
   "additionalProperties": false
