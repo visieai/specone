@@ -1,10 +1,11 @@
 """Tests for shared batch files at the at-HEAD check (spec: DONE-SHARED-FILES).
 
-A commit of only shared batch notes (`docs/PROGRESS.md`, any spec's `pr.md`,
-`changes/*.md`, `state.json`, `metrics.json`, and another spec's `spec.md`
-with unchanged AC and test-field hashes) keeps a verify run and the end review
-at HEAD (AC01). Every other file still makes them stale (AC02). Paths match
-exactly, relative to the project root, with rename detection off (AC03).
+A commit of only shared batch files (any spec's `pr.md`, `changes/*.md`,
+`state.json`, `metrics.json`, and another spec's `spec.md` with unchanged AC
+and test-field hashes) keeps a verify run at HEAD (AC01). Every other file,
+docs included, still makes it stale, and the end review follows only
+REVIEW-REUSE-AC03 (AC02). Paths match exactly, relative to the project root,
+with rename detection off (AC03).
 """
 
 from __future__ import annotations
@@ -41,7 +42,6 @@ def shared_change() -> dict[str, str | None]:
     """A batch commit that changes only shared batch files (AC01)."""
     other = spec_md(OTHER, status="done") + "\n- 2026-12-22: Done.\n"
     return {
-        PROGRESS: "# Progress\n\nSpec A done.\n",
         spec_rel(OTHER): other,
         spec_rel(OTHER, "pr.md"): "# OTHER\n\nSummary.\n",
         spec_rel(OTHER, "changes/2026-12-22-other.md"): "# Change\n",
@@ -80,8 +80,7 @@ STALE: dict[str, dict[str, str | None]] = {
     "test": {"tests/test_new.py": "# covers nothing\n"},
     "roadmap": {"docs/ROADMAP.md": "# Roadmap\n\nmore\n"},
     "readme": {"README.md": "# Readme\n"},
-    "progress-bak": {"docs/PROGRESS.md.bak": "old\n"},
-    "nested-progress": {"docs/sub/PROGRESS.md": "# Sub\n"},
+    "progress": {PROGRESS: "# Progress\n\nSpec A done.\n"},
     "other-ac": {spec_rel(OTHER): OTHER_AC},
     "other-test-field": {spec_rel(OTHER): OTHER_TEST},
     "other-design": {spec_rel(OTHER, "design.md"): "# Design\n\nmore\n"},
@@ -112,75 +111,70 @@ class ReviewSide(ReviewHelpers):
         return [r["code"] for r in payload.get("refusals", [])]
 
 
-class SharedKeepsReviewAC01Test(ReviewSide):
-    """DONE-SHARED-FILES-AC01: shared batch files keep the end review at HEAD."""
+class ReviewFollowsReuseAC02Test(ReviewSide):
+    """DONE-SHARED-FILES-AC02: the end review follows REVIEW-REUSE-AC03 only."""
 
-    def test_DONE_SHARED_FILES_AC01_batch_commit_keeps_review(self) -> None:
-        # DONE-SHARED-FILES-AC01: PROGRESS, another spec's done files, its
-        # spec.md with only status and History changed, state and metrics.
+    def reuse(self, root: Path) -> bool:
+        """`findings scope DEMO` reuse, the rule the done guard must share."""
+        _code, payload = self.cli(root, "findings", "scope", SPEC)
+        return bool(payload["reuse"])
+
+    def with_entries(self) -> Path:
+        """DEMO lists `src/a.py` as its code, reviewed at commit C."""
+        root = self.branch()
+        text = (root / spec_rel(SPEC)).read_text("utf-8")
+        own = text.replace("owner: tester\n", "owner: tester\ncode: [src/a.py]\n", 1)
+        commit_files(root, {**other_base(), spec_rel(SPEC): own, "src/a.py": "a = 1\n"}, "base")
+        self.add(root, [], lens="spec-compliance")
+        self.add(root, [], lens="security")
+        self.assertTrue(self.at_head(root))
+        return root
+
+    def test_DONE_SHARED_FILES_AC02_shared_files_are_not_a_review_rule(self) -> None:
+        # DONE-SHARED-FILES-AC02: a spec with no code or tests entries reuses
+        # its review only when nothing changed (REVIEW-REUSE-AC02), so a
+        # commit of only shared batch files still raises done_review_missing.
         root = self.reviewed_c()
         commit_files(root, shared_change())
-        self.assertTrue(self.at_head(root), "shared batch files made the review stale")
-        self.assertNotIn("done_review_missing", self.done_refusals(root))
-
-    def test_DONE_SHARED_FILES_AC01_added_deleted_and_renamed_shared_files(self) -> None:
-        # DONE-SHARED-FILES-AC01: adds, deletes and shared-to-shared renames.
-        cases: dict[str, Any] = {
-            "added": {spec_rel(OTHER, "changes/new.md"): "# New\n"},
-            "deleted": {spec_rel(OTHER, "pr.md"): None, PROGRESS: None},
-            "renamed": (spec_rel(OTHER, "changes/a.md"), spec_rel(OTHER, "changes/b.md")),
-        }
-        for name, change in cases.items():
-            with self.subTest(case=name):
-                root = self.reviewed_c()
-                if isinstance(change, tuple):
-                    rename(root, *change)
-                else:
-                    commit_files(root, change)
-                self.assertTrue(self.at_head(root), name)
-
-
-class OtherFilesStaleAC02Test(ReviewSide):
-    """DONE-SHARED-FILES-AC02: every other file still makes the review stale."""
-
-    def test_DONE_SHARED_FILES_AC02_other_files_make_review_stale(self) -> None:
-        # DONE-SHARED-FILES-AC02: the shared change plus one other file.
-        for name, extra in STALE.items():
-            with self.subTest(case=name):
-                root = self.reviewed_c()
-                commit_files(root, {**shared_change(), **extra})
-                self.assertFalse(self.at_head(root), f"{name} kept the review current")
-
-    def test_DONE_SHARED_FILES_AC02_done_raises_review_missing(self) -> None:
-        # DONE-SHARED-FILES-AC02: the done move still raises done_review_missing.
-        root = self.reviewed_c()
-        commit_files(root, {**shared_change(), "src/x.py": "x = 3\n"})
+        self.assertFalse(self.at_head(root), "shared batch files kept the review current")
+        self.assertFalse(self.reuse(root))
         self.assertIn("done_review_missing", self.done_refusals(root))
 
-    def test_DONE_SHARED_FILES_AC02_renames_across_the_shared_line(self) -> None:
-        # DONE-SHARED-FILES-AC02: shared to other, and other to shared, even
-        # with the user's diff.renames on.
-        cases = (
-            ("src/x.py", "docs/PROGRESS2.md", PROGRESS),
-            (PROGRESS, "docs/other.md", None),
-        )
-        for old, new, then in cases:
-            with self.subTest(old=old, new=new):
-                root = self.reviewed_c()
-                git(root, "config", "diff.renames", "true")
-                if then is not None:  # free the shared path first, keeping the review fresh
-                    commit_files(root, {PROGRESS: None})
-                    self.assertTrue(self.at_head(root))
-                    rename(root, old, then)
-                else:
-                    rename(root, old, new)
-                self.assertFalse(self.at_head(root), f"rename {old} kept the review current")
+    def test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope(self) -> None:
+        # DONE-SHARED-FILES-AC02: with code entries, the done guard keeps the
+        # review exactly when `findings scope` reuses it (REVIEW-REUSE-AC03).
+        cases: dict[str, tuple[dict[str, str | None], bool]] = {
+            "shared files": (shared_change(), True),
+            "docs file": ({PROGRESS: "# Progress\n\nmore\n"}, True),
+            "own code": ({"src/a.py": "a = 2\n"}, False),
+            "config": ({".specone/config.toml": "# changed\n"}, False),
+            "own folder": ({spec_rel(SPEC, "notes.txt"): "x\n"}, False),
+        }
+        for name, (change, kept) in cases.items():
+            with self.subTest(case=name):
+                root = self.with_entries()
+                commit_files(root, change)
+                self.assertEqual(self.reuse(root), kept, name)
+                self.assertEqual(self.at_head(root), kept, name)
+
+    def test_DONE_SHARED_FILES_AC02_own_done_files_keep_review(self) -> None:
+        # DONE-SHARED-FILES-AC02: the spec's own done files still keep the
+        # end review (DONE-LEAN-AC01), with or without entries.
+        own: dict[str, str | None] = {
+            spec_rel(SPEC, "pr.md"): "# DEMO\n",
+            spec_rel(SPEC, "changes/x.md"): "# X\n",
+        }
+        for name, make in (("no entries", self.reviewed_c), ("entries", self.with_entries)):
+            with self.subTest(case=name):
+                root = make()
+                commit_files(root, own)
+                self.assertTrue(self.at_head(root), name)
 
     def test_DONE_SHARED_FILES_AC02_own_spec_ac_edit_still_stale(self) -> None:
         # DONE-SHARED-FILES-AC02: B's own spec.md counts only with unchanged ACs.
-        root = self.reviewed_c()
+        root = self.with_entries()
         own = (root / spec_rel(SPEC)).read_text("utf-8").replace("- **Then**", "- **Then** x", 1)
-        commit_files(root, {**shared_change(), spec_rel(SPEC): own})
+        commit_files(root, {spec_rel(SPEC): own})
         self.assertFalse(self.at_head(root))
 
 
@@ -227,6 +221,24 @@ class SharedKeepsVerifyAC01Test(VerifySide):
                 self.assertEqual(payload.get("skipped"), "proven", payload)
                 self.assertEqual(payload["proof"].get("commit"), c, payload)
 
+    def test_DONE_SHARED_FILES_AC01_added_deleted_and_renamed_shared_files(self) -> None:
+        # DONE-SHARED-FILES-AC01: adds, deletes and shared-to-shared renames.
+        cases: dict[str, Any] = {
+            "added": {spec_rel(OTHER, "changes/new.md"): "# New\n"},
+            "deleted": {spec_rel(OTHER, "pr.md"): None},
+            "renamed": (spec_rel(OTHER, "changes/a.md"), spec_rel(OTHER, "changes/b.md")),
+        }
+        for name, change in cases.items():
+            with self.subTest(case=name):
+                root, c = self.base()
+                self.verifying(root, [proof_run("verify", PASS, c)])
+                if isinstance(change, tuple):
+                    rename(root, *change)
+                else:
+                    commit_files(root, change)
+                _code, payload = self.skip_proven(root)
+                self.assertEqual(payload.get("skipped"), "proven", name)
+
     def test_DONE_SHARED_FILES_AC01_own_done_files_keep_verify(self) -> None:
         # DONE-SHARED-FILES-AC01: the spec's own pr.md and change note too.
         root, c = self.base()
@@ -237,18 +249,16 @@ class SharedKeepsVerifyAC01Test(VerifySide):
         self.assertEqual(payload.get("skipped"), "proven", payload)
 
     def test_DONE_SHARED_FILES_AC01_done_has_no_verify_refusal(self) -> None:
-        # DONE-SHARED-FILES-AC01: neither done_verify_missing nor done_review_missing.
-        codes = self.done_codes({})
-        self.assertNotIn("done_verify_missing", codes)
-        self.assertNotIn("done_review_missing", codes)
+        # DONE-SHARED-FILES-AC01: no done_verify_missing after shared files.
+        self.assertNotIn("done_verify_missing", self.done_codes({}))
 
 
 class OtherFilesStaleVerifyAC02Test(VerifySide):
     """DONE-SHARED-FILES-AC02: every other file still makes the verify run stale."""
 
     def test_DONE_SHARED_FILES_AC02_skip_proven_runs_again(self) -> None:
-        # DONE-SHARED-FILES-AC02: a code file or another doc: the test runs.
-        for name in ("code", "roadmap", "other-ac", "config"):
+        # DONE-SHARED-FILES-AC02: each other file with the shared change: the test runs.
+        for name in STALE:
             with self.subTest(case=name):
                 root, c = self.base()
                 self.verifying(root, [proof_run("verify", PASS, c)])
@@ -256,6 +266,21 @@ class OtherFilesStaleVerifyAC02Test(VerifySide):
                 code, payload = self.skip_proven(root)
                 self.assertEqual(code, 0, payload)
                 self.assertNotIn("skipped", payload)
+
+    def test_DONE_SHARED_FILES_AC02_renames_across_the_shared_line(self) -> None:
+        # DONE-SHARED-FILES-AC02: shared to other, and other to shared, even
+        # with the user's diff.renames on.
+        pr = spec_rel(OTHER, "pr.md")
+        for old, new in (("src/x.py", pr), (pr, "docs/other.md")):
+            with self.subTest(old=old, new=new):
+                root, c = self.base()
+                git(root, "config", "diff.renames", "true")
+                self.verifying(root, [proof_run("verify", PASS, c)])
+                if new == pr:  # free the shared path first
+                    commit_files(root, {pr: None})
+                rename(root, old, new)
+                _code, payload = self.skip_proven(root)
+                self.assertNotIn("skipped", payload, f"rename {old} kept the verify run")
 
     def test_DONE_SHARED_FILES_AC02_own_spec_md_does_not_keep_verify(self) -> None:
         # DONE-SHARED-FILES-AC02: B's own spec.md counts only for the review.
@@ -266,11 +291,12 @@ class OtherFilesStaleVerifyAC02Test(VerifySide):
         _code, payload = self.skip_proven(root)
         self.assertNotIn("skipped", payload)
 
-    def test_DONE_SHARED_FILES_AC02_done_raises_both_refusals(self) -> None:
-        # DONE-SHARED-FILES-AC02: done_verify_missing and done_review_missing.
-        codes = self.done_codes({"src/x.py": "x = 9\n"})
-        self.assertIn("done_verify_missing", codes)
-        self.assertIn("done_review_missing", codes)
+    def test_DONE_SHARED_FILES_AC02_done_raises_verify_missing(self) -> None:
+        # DONE-SHARED-FILES-AC02: a code file or a docs file: done_verify_missing.
+        extras: list[dict[str, str | None]] = [{"src/x.py": "x = 9\n"}, STALE["progress"]]
+        for extra in extras:
+            with self.subTest(extra=extra):
+                self.assertIn("done_verify_missing", self.done_codes(extra))
 
 
 class ExactPathsAC03Test(ReviewSide):
@@ -289,7 +315,9 @@ class ExactPathsAC03Test(ReviewSide):
     def test_DONE_SHARED_FILES_AC03_exact_paths_only(self) -> None:
         # DONE-SHARED-FILES-AC03: case and depth must match exactly.
         cases = {
-            PROGRESS: True,
+            spec_rel(OTHER, "pr.md"): True,
+            spec_rel(OTHER, "changes/y.md"): True,
+            PROGRESS: False,
             "docs/progress.md": False,
             "docs/PROGRESS.MD": False,
             "PROGRESS.md": False,
@@ -308,9 +336,10 @@ class ExactPathsAC03Test(ReviewSide):
                 self.assertEqual(self.fresh(root, c), expected, rel)
 
     def test_DONE_SHARED_FILES_AC03_project_in_a_sub_folder(self) -> None:
-        # DONE-SHARED-FILES-AC03: docs/PROGRESS.md of the project root counts;
-        # the same name deeper in the project does not.
-        for rel, expected in (("app/docs/PROGRESS.md", True), ("app/x/docs/PROGRESS.md", False)):
+        # DONE-SHARED-FILES-AC03: a pr.md one folder below the project's
+        # specs_dir counts; the same path deeper in the project does not.
+        pr = spec_rel(OTHER, "pr.md")
+        for rel, expected in ((f"app/{pr}", True), (f"app/x/{pr}", False)):
             with self.subTest(path=rel):
                 top = self.tmp()
                 root = make_project(top / "app", {spec_rel(SPEC): spec_md(SPEC)})
@@ -322,7 +351,7 @@ class ExactPathsAC03Test(ReviewSide):
     def test_DONE_SHARED_FILES_AC03_bad_commit_or_failed_diff_is_stale(self) -> None:
         # DONE-SHARED-FILES-AC03: not a commit ID, or git diff fails.
         root = self.branch()
-        commit_files(root, {PROGRESS: "# P\n"})
+        commit_files(root, {spec_rel(OTHER, "pr.md"): "# P\n"})
         for commit in ("HEAD~1", "--output=x", None, "0" * 40):
             with self.subTest(commit=commit):
                 self.assertFalse(self.fresh(root, commit))
