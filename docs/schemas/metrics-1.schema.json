@@ -10,6 +10,11 @@
     "ok": {
       "type": "boolean"
     },
+    "review_text": {
+      "description": "Output of `specone metrics record` only, never stored in the file: the exact Review line for `pr.md` and the change note, built from `summary.findings` (PR-TEXT-FROM-METRICS-AC01).",
+      "type": "string",
+      "pattern": "^Review: "
+    },
     "schema_version": {
       "const": 1
     },

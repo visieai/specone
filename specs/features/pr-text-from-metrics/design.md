@@ -46,5 +46,5 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for PR-TEXT-FROM-METRICS-AC01 and PR-TEXT-FROM-METRICS-AC02 (covers: PR-TEXT-FROM-METRICS-AC01, PR-TEXT-FROM-METRICS-AC02; reuse: `DoneCase` (plugin/cli/tests/test_skill_done.py), `skill_copies` (plugin/cli/tests/test_flow_trim.py))
-- [ ] 1.2 `review_text` in `metrics record`, schema and `docs/cli-json.md` (covers: PR-TEXT-FROM-METRICS-AC01; reuse: `summarize` (plugin/cli/src/specone/metrics.py), `SEVERITIES`, `STATUSES` (plugin/cli/src/specone/findings.py))
+- [x] 1.2 `review_text` in `metrics record`, schema and `docs/cli-json.md` (covers: PR-TEXT-FROM-METRICS-AC01; reuse: `summarize` (plugin/cli/src/specone/metrics.py), `SEVERITIES`, `STATUSES` (plugin/cli/src/specone/findings.py))
 - [ ] 1.3 Done skill and change-note template copy `review_text`; History lines in SKILL-DONE and CLI-METRICS (covers: PR-TEXT-FROM-METRICS-AC02; reuse: done step 2 **Change note** (plugin/skills/done/SKILL.md))

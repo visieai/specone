@@ -296,6 +296,28 @@ def summarize(
     }
 
 
+def review_text(summary: dict[str, Any]) -> str:
+    """Builds the exact Review line of `pr.md` and the change note (PR-TEXT-FROM-METRICS-AC01).
+
+    Args:
+        summary: A metrics summary (`summarize`).
+
+    Returns:
+        `Review: no findings.`, or the counts by severity, by lens (above 0,
+        sorted by code point) and by status, every severity and status shown.
+    """
+    findings = summary["findings"]
+    severity, lens, status = (findings[key] for key in ("by_severity", "by_lens", "by_status"))
+    total = sum(severity.values())
+    if not total:
+        return "Review: no findings."
+    word = "finding" if total == 1 else "findings"
+    by_severity = ", ".join(f"{name} {severity[name]}" for name in SEVERITIES)
+    by_lens = ", ".join(f"{name} {count}" for name, count in sorted(lens.items()) if count > 0)
+    by_status = ", ".join(f"{name} {status[name]}" for name in STATUSES)
+    return f"Review: {total} {word}; by severity: {by_severity}; by lens: {by_lens}; {by_status}."
+
+
 def _same_summary(old: object, new: dict[str, Any]) -> bool:
     """Tells whether two summaries differ only in `recorded_at`.
 
@@ -559,4 +581,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             f"{summary['acs']} ACs tested, {summary['rework_loops']} rework loops"
         )
     data = {key: value for key, value in doc.items() if key != "schema"}
+    if args.metrics_action == "record":  # computed, never stored (PR-TEXT-FROM-METRICS-AC01)
+        data["review_text"] = review_text(doc["summary"])
     return Result(SCHEMA, data, 0, text)
