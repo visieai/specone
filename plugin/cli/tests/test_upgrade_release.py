@@ -286,7 +286,10 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
             self.assertEqual(new_config.get(key), value, f"{note}: config key {key}")
         self.assertEqual(tree(p / SPEC_DIR), spec_before, f"{note}: {SPEC_DIR} changed")
 
-        changed = [line.split(None, 1)[1] for line in git(p, "status", "--porcelain", env=up.env).splitlines()]
+        changed = [
+            line.split(None, 1)[1]
+            for line in git(p, "status", "--porcelain", env=up.env).splitlines()
+        ]
         allowed = re.compile(r"^(\.claude/skills/|\.agents/skills/|\.specone/config\.toml$)")
         stray = [path for path in changed if not allowed.match(path.strip('"'))]
         self.assertEqual(stray, [], f"{note}: init changed more than skills and config")
