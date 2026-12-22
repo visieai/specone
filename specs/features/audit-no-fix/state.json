@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-NO-FIX",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -166,6 +166,15 @@
       "at": "2026-12-22T16:28:35Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:40:48Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
