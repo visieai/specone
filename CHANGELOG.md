@@ -9,6 +9,51 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- `specone init --replace-skills`: a skill copy you edited is moved to
+  `.specone/backup/` and the release's skill is placed; init names the
+  backup. `backup/` is in `.specone/.gitignore` (INIT-CONFLICT-HELP).
+- `specone init` removes an untouched `specone-*` skill that the release no
+  longer ships; an edited one is kept and reported (SKILL-CLEANUP).
+- `[audit] private_packages`: package names that are never sent to OSV.
+  GOPRIVATE (from `go env`) is read too, and an app with a private registry
+  setting never sends packages whose lockfile does not record their source
+  (AUDIT-PRIVATE).
+- `specone audit` checks the Go standard library against the toolchain or
+  `go` version (AUDIT-GO-STDLIB).
+- An advisory with no fixed version offers three choices: replace, mitigate
+  or waive with a reason (AUDIT-NO-FIX).
+- `make release-check` runs every release check in one command
+  (RELEASE-CHECK); CI tests the built `dist` copy before publishing
+  (DIST-SMOKE) and upgrades a project from the previous release
+  (UPGRADE-TEST).
+
+### Changed
+
+- Questions use the tool's picker, or lettered text with `Recommended:`;
+  `yes`, `y`, `ok` or `recommended` accepts every recommendation
+  (CLEAR-QUESTIONS).
+- The security report uses critical, high, medium and low, and says what
+  each item means for you (SECURITY-CLARITY, README-SECURITY).
+- Node fixes install with `--ignore-scripts`; unsupported or missing
+  lockfiles get a warning (AUDIT-SAFE-INSTALL).
+- A passing check run proves every spec it covers at that commit, so verify
+  runs it once per round (VERIFY-ONCE). A review, the verify run and the
+  spec sync stay current while only other specs' files change
+  (REVIEW-REUSE, DONE-SHARED-FILES, EARLY-SYNC).
+- After `/specone:approve`, the `Next:` line names the spec just acted on
+  (OWNER-NEXT).
+- `pr.md` takes its review counts from the recorded metrics
+  (PR-TEXT-FROM-METRICS).
+- `specone map --fill` refuses a branch that is behind the main branch
+  (MAP-FILL-BRANCH); `specone trace` stays fast on long files (TRACE-TIMING).
+- CI: docs-only changes skip the slow jobs (CI-DOCS-FAST); `make check` can
+  run twice at once (PARALLEL-CHECK); CI lists the 10 slowest tests
+  (SLOW-TESTS).
+- Docs: specone pushes only after your yes and never merges or deploys
+  (D0058); the owner commands are recorded in D0059.
+
 ## [0.31.0] - 2026-12-22
 
 ### Added
