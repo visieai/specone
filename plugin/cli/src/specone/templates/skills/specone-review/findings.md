@@ -68,8 +68,8 @@ Step 1 runs it in both lanes, right after the green run (EARLY-SYNC).
   the same message as the reviewers when they run, else alone. Without
   subagents, do the sync inline after the two lenses, by its sync mode.
 - Only a returned empty `mismatches` list is clean: run
-  `specone findings scope <ID> --full --synced <diff_sha256> --json` with
-  that scope's `diff_sha256`. When it exits 1, show the reason in one line,
+  `specone findings synced <ID> --json` right away, before any review fix
+  is written. When it exits 1, show the reason in one line,
   record nothing and go on; the sync is not repeated in this round, so the
   next review round or verify runs it again. A sync agent that returns
   blocked, handoff or no `mismatches` list records nothing: follow

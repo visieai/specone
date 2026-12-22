@@ -603,7 +603,7 @@ class SkillTextAC04Test(unittest.TestCase):
                 self.assertIn(f"`## {name}`", text)
         for needle in (
             '"Waivers: none"',
-            '"Review: no findings"',
+            "`review_text`",  # PR-TEXT-FROM-METRICS-AC02: the CLI's line, not a count
             "`suppressions`",
             "`review.sarif`",
             "`feat(<ID>): <title>`",

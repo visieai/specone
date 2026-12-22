@@ -100,7 +100,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    covers it): show each path in `fill.tests_left_out` and say it can be
    added only with a new approval. If it exits 1 (outside git, no merge base with the main
    branch, or an old branch), say its message and go on.
-2. **Change note.** Write `changes/<YYYY-MM-DD>-<slug>.md` next to
+2. **Change note.** First run `specone metrics record <ID> --json` (step
+   5) and keep its `review_text`. Write `changes/<YYYY-MM-DD>-<slug>.md` next to
    `spec.md` (slug = the spec folder name) from the change-note template
    (`${CLAUDE_PLUGIN_ROOT}/templates/change-note.md`, or
    `references/change-note.md` in this skill's folder). Fill
@@ -135,9 +136,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Otherwise, or with no `stack.md` yet (`changed` is null), run
    `specone stack detect --app <app> --write --confirmed --json` (it
    rewrites `stack.md` and `stack-deps.md` from the project's files).
-5. **Metrics.** Run `specone metrics record <ID> --json`. It writes
-   `<spec folder>/metrics.json`; its `summary` gives the finding counts for
-   the PR text.
+5. **Metrics.** Run in step 2; it writes `<spec folder>/metrics.json`.
 6. **PR text.** Write `pr.md` next to `spec.md`. First line, a
    Conventional Commit title: `feat(<ID>): <title>` (`fix(<ID>): ...` for a
    fix). With a ticket from step 2, the next line is `Ticket: <value>`,
@@ -147,9 +146,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `trace` of step 0).
    - `## Red and green`: the red run and the green run of `runs` in
      `specone state get <ID> --json`: phase, command, exit code, time.
-   - `## Review`: findings by severity and by lens (metrics `summary`) and
-     open, fixed and waived counts; "Review: no findings" when there are
-     none.
+   - `## Review`: its first non-empty line is `review_text` exactly; never
+     count findings yourself.
    - `## Waivers`: every waived finding from `review.sarif` with its ID,
      slug, reason and who waived it (its `suppressions` and `waiver`);
      "Waivers: none" when there are none.

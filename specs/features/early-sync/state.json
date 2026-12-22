@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "EARLY-SYNC",
-  "state": "approved",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -121,6 +121,70 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 155 modules, 4251 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ed394886f8a5817f235418201e2d62f9c6da8397",
+      "dirty": true,
+      "duration_s": 251.708,
+      "started_at": "2026-12-22T18:20:36Z",
+      "output_tail": ". With `sync_reuse` true, start no sync agent, say \"spec sync reused (no change since the clean sync)\" in one line and go to step 4. When `diff_file` is null, report \"no code change found for the ACs\" as a mismatch (below). - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync mode. Give it only the spec path, the ACs (`spec.acs` from step 1\\'s `specone context <ID> --json`) and the `diff_file`. It returns `mismatches`, each on its own line: - behavior in the diff that no AC describes, as `<file>:<line>: <what it does>`; - an AC whose Then clause the code does not do, as `<AC ID>: <what is missing>`. Without subagents, do the comparison yourself as its sync mode says. - A clean sync (an empty `mismatches` list): run `specone findings scope <ID> --full --synced <diff_sha256> --json`. A mismatch is the owner\\'s choice: read **Mismatches** in [failures.md](failures.md) and follow it. 4. '\n\n======================================================================\nFAIL: test_EARLY_SYNC_AC04_skip_only_on_sync_reuse (tests.test_early_sync.VerifyReuseAC04Test.test_EARLY_SYNC_AC04_skip_only_on_sync_reuse) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_early_sync.py\", line 299, in test_EARLY_SYNC_AC04_skip_only_on_sync_reuse\n    self.assertIn(SYNCED_CALL, sync)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: '`specone findings synced <ID> --json`' not found in '**Spec sync.** Only when every check passed (a failing build makes every AC look unbuilt). - Run `specone findings scope <ID> --full --json`: it writes the whole final diff of the branch since main, without secret files, to `diff_file`. Never build it yourself with git. With `sync_reuse` true, start no sync agent, say \"spec sync reused (no change since the clean sync)\" in one line and go to step 4. When `diff_file` is null, report \"no code change found for the ACs\" as a mismatch (below). - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync mode. Give it only the spec path, the ACs (`spec.acs` from step 1\\'s `specone context <ID> --json`) and the `diff_file`. It returns `mismatches`, each on its own line: - behavior in the diff that no AC describes, as `<file>:<line>: <what it does>`; - an AC whose Then clause the code does not do, as `<AC ID>: <what is missing>`. Without subagents, do the comparison yourself as its sync mode says. - A clean sync (an empty `mismatches` list): run `specone findings scope <ID> --full --synced <diff_sha256> --json`. A mismatch is the owner\\'s choice: read **Mismatches** in [failures.md](failures.md) and follow it. 4. '\n\n----------------------------------------------------------------------\nRan 18 tests in 11.598s\n\nFAILED (failures=21)\nFAILED: 1 of 169 modules failed (169 modules, 4552 tests, 10 workers)\n10 slowest tests:\n38.94s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n26.86s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n25.34s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n19.67s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n19.28s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n19.20s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n18.76s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n17.62s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n14.80s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\n14.48s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
+      "dirty": false,
+      "duration_s": 376.184,
+      "started_at": "2026-12-22T18:28:21Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.......................................F.......................F.....\n======================================================================\nFAIL: test_CLI_TRACE_AC02_long_line_linear_time (tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 788, in test_CLI_TRACE_AC02_long_line_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [1] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n1\n\n- [1]\n?  -\n\n+ [] : ratios per attempt: [[14.0372994099668, 9.05746942432812], [3.9783472776046995, 15.506515989364992]]\n\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 16.937700459035113 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 33.771s\n\nFAILED (failures=2)\nFAILED: 1 of 169 modules failed (169 modules, 4552 tests, 10 workers)\n10 slowest tests:\n49.06s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n48.89s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n33.54s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n32.46s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n31.94s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n29.34s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n27.99s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n24.96s cli: tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching\n21.39s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\n20.53s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
+      "dirty": false,
+      "duration_s": 413.513,
+      "started_at": "2026-12-22T18:34:50Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.......................................F.............................\n======================================================================\nFAIL: test_CLI_TRACE_AC02_long_line_linear_time (tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 788, in test_CLI_TRACE_AC02_long_line_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [0] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n0\n\n- [0]\n?  -\n\n+ [] : ratios per attempt: [[14.324095531832828, 1.5745574754006892], [16.315836003322936, 28.119639090381778]]\n\n----------------------------------------------------------------------\nRan 69 tests in 27.672s\n\nFAILED (failures=1)\nFAILED: 1 of 169 modules failed (169 modules, 4552 tests, 10 workers)\n10 slowest tests:\n67.29s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n48.06s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n43.95s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n35.84s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n28.40s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n27.55s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n26.59s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n20.06s cli: tests.test_skill_help.PortableSubmoduleTest.test_SKILL_HELP_AC01_dist_submodule_help_reaches_cli\n20.03s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n19.77s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
+      "dirty": false,
+      "duration_s": 180.913,
+      "started_at": "2026-12-22T18:46:33Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 169 modules, 4552 tests, 10 workers\n10 slowest tests:\n18.30s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\n16.77s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n15.87s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n15.63s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n15.30s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n15.20s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n14.43s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n13.70s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n12.68s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC07_failed_review_keeps_the_suite_and_marks_it_incomplete\n10.79s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC07_case_the_cap_stopped_has_no_posts_entry\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -222,16 +286,57 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T18:19:39Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T18:19:39Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T18:49:45Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T18:49:59Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "1ff5a57c55c4d86e0d3ff0d78e0897ca8008aa42",
-    "at": "2026-12-22T17:15:52Z"
+    "commit": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
+    "at": "2026-12-22T18:49:58Z"
   },
   "previous_ac_hashes": {
     "EARLY-SYNC-AC01": "93ba83036fcb98926c2e0b6b593d665275308275127670c936b87ec9d4ad3b6a",
     "EARLY-SYNC-AC02": "45b91076a5efac162680180eef1afc320a0874fe9ff3fbcd99ed85d7e6ef4581",
     "EARLY-SYNC-AC03": "74c0a542f4d086c0bfae67aef7a82ae826cedeb393dd94aabd1a4336860f06fe",
     "EARLY-SYNC-AC04": "3144ba2ce8f6ff0ac03ec4dbe8c1cb38bf09107412120688d753a90d82c58e4b"
+  },
+  "last_sync": {
+    "commit": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
+    "ac_sha256": "dac0ef87f381f10415e367439244a46567abba24e4e92ce3b847410e4c46ed6a",
+    "at": "2026-12-22T18:49:59Z"
   }
 }

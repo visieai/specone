@@ -129,7 +129,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
        `<AC ID>: <what is missing>`.
      Without subagents, do the comparison yourself as its sync mode says.
    - A clean sync (an empty `mismatches` list): run
-     `specone findings scope <ID> --full --synced <diff_sha256> --json`.
+     `specone findings synced <ID> --json`.
      A mismatch is the owner's choice: read **Mismatches** in
      [failures.md](failures.md) and follow it.
 4. **Pass.** Every check passed or was skipped (lint and typecheck only,

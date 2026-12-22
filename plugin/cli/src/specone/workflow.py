@@ -614,25 +614,20 @@ def entered_at(state: StateData, target: str) -> int:
     return start
 
 
-def unchanged_since(
-    project: Project, spec: Spec, commit: object, head: str, *, spec_file: bool = False
-) -> bool:
+def unchanged_since(project: Project, spec: Spec, commit: object, head: str) -> bool:
     """Tells whether only runtime files changed between a commit and HEAD (AC03).
 
     A commit that touches only specone's own files, caches or `review.sarif`
-    (the files `findings scope` leaves out, CLI-FINDINGS-AC05) keeps a review
-    or verify run current (recheck round 3), and so does one of only shared
-    batch files (DONE-SHARED-FILES-AC01). Rename detection is off, so a
-    rename lists both paths (DONE-SHARED-FILES-AC03).
+    (the files `findings scope` leaves out, CLI-FINDINGS-AC05) keeps a verify
+    run current (recheck round 3), and so does one of only shared batch files
+    (DONE-SHARED-FILES-AC01). Rename detection is off, so a rename lists both
+    paths (DONE-SHARED-FILES-AC03).
 
     Args:
         project: The project.
         spec: The spec.
         commit: The recorded commit.
         head: The current HEAD commit.
-        spec_file: Whether a change to the spec's own `spec.md` is allowed (the
-            caller checked that its ACs and test fields are unchanged,
-            HARDENING-AC03).
 
     Returns:
         True when `commit` is HEAD, or every file changed since is allowed.
@@ -644,44 +639,17 @@ def unchanged_since(
     from specone.findings import review_paths  # findings imports state guards
 
     names = review_paths(project, commit, head)
-    return names is not None and _only_allowed(project, spec, commit, head, names, spec_file)
-
-
-def _only_allowed(
-    project: Project,
-    spec: Spec,
-    commit: str,
-    head: str,
-    names: list[str],
-    spec_file: bool = False,
-) -> bool:
-    """Tells whether every changed path is one `unchanged_since` allows (AC03).
-
-    Args:
-        project: The project.
-        spec: The spec.
-        commit: The recorded commit.
-        head: The current HEAD commit.
-        names: The paths changed from `commit` to `head` (`review_paths`).
-        spec_file: Whether a change to the spec's own `spec.md` is allowed.
-
-    Returns:
-        True when every path is a runtime, `review.sarif` or shared batch file.
-    """
+    if names is None:
+        return False
     sarif = relative(spec.path.parent / "review.sarif", project.root)
     specs = relative(project.specs_dir, project.root)
     # A config commit counts: its commands drive the runs (PROOF-INPUTS-AC05).
-    own = spec.rel_path if spec_file else None
     return all(
-        name in (sarif, own)
+        name == sarif
         or not_proof_file(name, specs)
         or _shared_file(project, spec, name, (commit, head))
         for name in names
     )
-
-
-SHARED_DOCS = ("docs/PROGRESS.md",)
-"""Batch notes at fixed project-root paths (DONE-SHARED-FILES-AC01)."""
 
 
 def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, str]) -> bool:
@@ -694,12 +662,10 @@ def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, st
         commits: The recorded commit and HEAD.
 
     Returns:
-        True for `docs/PROGRESS.md`, any spec's `pr.md` or `changes/<name>.md`,
-        or another spec's `spec.md` with the same AC and test-field hashes at
-        both commits. Paths match by exact text only.
+        True for any spec's `pr.md` or `changes/<name>.md`, or another
+        spec's `spec.md` with the same AC and test-field hashes at both
+        commits. Paths match by exact text only.
     """
-    if name in SHARED_DOCS:
-        return True
     specs = relative(project.specs_dir, project.root).strip("/")
     prefix = f"{specs}/" if specs and specs != "." else ""
     if not name.startswith(prefix):
@@ -1022,14 +988,13 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
             return True
         if head is None or not same_spec:
             return False
-        # One `git diff` per commit serves both rules (REVIEW-REUSE-AC03).
         paths = review_paths(project, commit, head)
         if paths is None:
             return False
-        if _only_allowed(project, spec, str(commit), head, paths, spec_file=True):
-            return True
-        # REVIEW-REUSE-AC03: the rule `findings scope` reuses by, commit to HEAD.
-        return review_untouched(project, spec, str(commit), head, paths)
+        # One rule: the one `findings scope` reuses by (REVIEW-REUSE-AC03,
+        # DONE-SHARED-FILES-AC02), after the spec's own done files (DONE-LEAN-AC01).
+        rest = [path for path in paths if not _own_done_file(spec, path)]
+        return review_untouched(project, spec, str(commit), head, rest)
 
     if head and not current(last.get("commit")):
         return False, "the last review is not at the current HEAD commit; run the review again"
@@ -1048,6 +1013,21 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
             "commit with no uncommitted feature files; the end review runs both lenses"
         )
     return True, ""
+
+
+def _own_done_file(spec: Spec, name: str) -> bool:
+    """Tells whether a path is the spec's `spec.md`, `pr.md` or a `changes/*.md` (DONE-LEAN-AC01).
+
+    The caller has checked that the ACs and test fields are unchanged
+    (`same_review_spec`), so the spec's own `spec.md` holds only done edits.
+    """
+    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
+    if not name.startswith(folder):
+        return False
+    rest = name[len(folder) :].split("/")
+    return rest in (["spec.md"], ["pr.md"]) or (
+        len(rest) == 2 and rest[0] == "changes" and rest[1].endswith(".md")
+    )
 
 
 def _plan_guard(move: Move) -> list[Refusal]:

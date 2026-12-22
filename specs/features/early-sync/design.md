@@ -24,6 +24,16 @@ Rejected: hashing the whole full diff (another spec's commit on a shared
 branch would force a new sync). Risk: route size budget (SKILL-TRIM), so the
 detail lives in the parts files.
 
+Amendment (owner decision 2026-12-22): no diff hash. `last_sync` is
+`{commit, ac_sha256, at}`. `sync_reuse` (with `--full`) is true when its
+`ac_sha256` equals `spec_ac_sha256` and `review_untouched` (REVIEW-REUSE's
+shared function) holds for `review_paths` from its `commit` to the working
+tree. The internal action `specone findings synced <ID>` writes `last_sync`
+with `commit` = HEAD; it exits 1 with no commit or when the same rule finds
+an uncommitted change in the spec's own files. `diff_sha256`,
+`_own_diff_sha256`, `_record_sync` and `--synced` go; schemas,
+`docs/cli-json.md` and the review and verify skills follow.
+
 ## Files to change
 
 | File | Change | ACs |
@@ -57,3 +67,6 @@ None.
 - [x] 1.4 Review skill runs the sync after green (covers: EARLY-SYNC-AC03; reuse: **Blocked and handoff** (plugin/skills/review/findings.md:42), **Mismatches** (plugin/skills/verify/failures.md:26))
 - [x] 1.5 Verify skill reuses a clean sync (covers: EARLY-SYNC-AC04; reuse: verify step 3 spec sync (plugin/skills/verify/SKILL.md:111))
 - [x] 1.6 `docs/cli-json.md` and History lines of the amended specs (covers: EARLY-SYNC-AC01, EARLY-SYNC-AC02, EARLY-SYNC-AC03, EARLY-SYNC-AC04; reuse: `findings-scope/1` row (docs/cli-json.md:52))
+- [x] 2.1 Change the tests for amended AC01 to AC03 (and AC04's record call): commit-based `sync_reuse`, `findings synced` (covers: EARLY-SYNC-AC01, EARLY-SYNC-AC02, EARLY-SYNC-AC03, EARLY-SYNC-AC04; reuse: `SyncCase` (plugin/cli/tests/test_early_sync.py))
+- [x] 2.2 `sync_reuse` from `last_sync.commit` by `review_untouched`; `findings synced`; drop `diff_sha256`, `_own_diff_sha256` and `--synced`; schemas and `docs/cli-json.md` (covers: EARLY-SYNC-AC01, EARLY-SYNC-AC02; reuse: `review_untouched`, `review_paths` (plugin/cli/src/specone/findings.py))
+- [x] 2.3 Review and verify skills call `specone findings synced <ID> --json` (covers: EARLY-SYNC-AC03, EARLY-SYNC-AC04; reuse: **Spec sync** (plugin/skills/review/findings.md))

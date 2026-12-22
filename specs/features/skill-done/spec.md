@@ -92,3 +92,4 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
 - 2026-12-12: Changed by SKILL-WORDING-AC04 (owner, v0.21.0 plan): done step 0 also reads `specone findings list <ID> --json` and stops with `refused` on an open major finding, before it writes anything (AC text unchanged).
 - 2026-12-22: Amended by FLOW-TRIM-AC06 (commit while `verifying`, then the move, then amend or a new commit) and FLOW-SHIP-AC02 (the done step never pushes; the spec and fix skills offer `specone pr <ID>`). AC text unchanged.
+- 2026-12-23: Amended by PR-TEXT-FROM-METRICS-AC02: the `## Review` section of `pr.md` and the change note copy `review_text` from `specone metrics record`, which now runs before the change note. AC text unchanged.

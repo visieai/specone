@@ -74,3 +74,4 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-12: Changed by METRICS-BASELINE (owner-approved): AC01 tokens entries gain `agents` (`--agents`); AC02 the summary gains lane, tokens_by_step, agent_runs, build_seconds, findings.by_status and verify_rounds_total; `specone metrics summary` gives medians per lane (the project summary is no longer deferred).
 - 2026-12-13: CLI-HARDENING-AC02 makes a non-object history or runs item a clean error (exit 1 naming the file); AC text unchanged.
 - 2026-12-20: CLI-METRICS-AC01 amended by FIX-BATCH-FOUR-AC02 (owner approval of FIX-BATCH-FOUR, D0034).
+- 2026-12-23: Amended by PR-TEXT-FROM-METRICS-AC01: the `metrics record` result adds `review_text` (not stored in the file). AC text unchanged.

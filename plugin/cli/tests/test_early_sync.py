@@ -1,39 +1,26 @@
 """Tests for EARLY-SYNC: the spec sync runs right after green and is reused.
 
-AC01: `findings scope --full` gives `diff_sha256` (the own-file part of the
-full diff) and `sync_reuse`. AC02: `--synced <sha>` records a clean sync.
-AC03: the review step starts the sync agent. AC04: verify reuses a clean
-sync.
+AC01: `findings scope --full` gives `sync_reuse`, true while no own file and
+no AC changed since the recorded clean sync's commit (REVIEW-REUSE's rule).
+AC02: `findings synced` records a clean sync (`last_sync`). AC03: the review
+step starts the sync agent. AC04: verify reuses a clean sync.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
 
-from tests.flow_support import spec_rel, state_file
+from tests.flow_support import spec_md, spec_rel, state_file, write_state
 from tests.git_support import git
 from tests.schema_check import check, load_schema
-from tests.support import run_cli
+from tests.support import make_project, run_cli
 from tests.test_flow_trim import section, skill_copies
-from tests.test_full_diff import SECRET_LINE, FullDiffCase
+from tests.test_full_diff import FullDiffCase
 from tests.test_workflow import SPEC
 
-SYNCED_CALL = "`specone findings scope <ID> --full --synced <diff_sha256> --json`"
-
-
-def own_part(diff_text: str, files: set[str]) -> str:
-    """The sections of a unified diff that belong to the given files, in order."""
-    chunks = diff_text.split("diff --git ")
-    kept = []
-    for chunk in chunks[1:]:
-        header = chunk.split("\n", 1)[0]
-        name = header.split(" b/", 1)[-1]
-        if name in files:
-            kept.append("diff --git " + chunk)
-    return "".join(kept)
+SYNCED_CALL = "`specone findings synced <ID> --json`"
 
 
 class SyncCase(FullDiffCase):
@@ -54,10 +41,9 @@ class SyncCase(FullDiffCase):
         self.commit(root, {"src/a.py": "x = 10\n", "src/b.py": "y = 10\n"}, "feat(DEMO): work")
         return root
 
-    def scope_ok(self, root: Path, *extra: str) -> dict[str, Any]:
-        code, payload = self.full(root, *extra)
+    def scope_ok(self, root: Path) -> dict[str, Any]:
+        code, payload = self.full(root)
         self.assertEqual(code, 0, payload)
-        self.assertIn("diff_sha256", payload)
         self.assertIn("sync_reuse", payload)
         return payload
 
@@ -66,57 +52,29 @@ class SyncCase(FullDiffCase):
         return path.read_bytes() if path.exists() else None
 
     def synced(self, root: Path) -> dict[str, Any]:
-        sha = self.scope_ok(root)["diff_sha256"]
-        self.assertIsNotNone(sha)
-        return self.scope_ok(root, "--synced", sha)
+        code, payload = self.cli(root, "findings", "synced", SPEC)
+        self.assertEqual(code, 0, payload)
+        return payload
 
-
-class DiffHashAC01Test(SyncCase):
-    """EARLY-SYNC-AC01: `diff_sha256` is the hash of the own-file part."""
-
-    def test_EARLY_SYNC_AC01_hash_of_own_file_part(self) -> None:
-        # EARLY-SYNC-AC01: only src/a.py (a `code` entry) counts, not src/b.py.
-        root = self.setup_branch()
-        payload = self.scope_ok(root)
-        text = (root / payload["diff_file"]).read_text("utf-8")
-        self.assertIn("src/b.py", text)
-        part = own_part(text, {"src/a.py"})
-        self.assertIn("x = 10", part)
-        self.assertNotIn("y = 10", part)
-        self.assertEqual(payload["diff_sha256"], hashlib.sha256(part.encode()).hexdigest())
-        self.assertIs(payload["sync_reuse"], False)  # no last_sync yet
-        self.assertEqual(check(payload, load_schema("findings-scope-1")), [], payload)
-
-    def test_EARLY_SYNC_AC01_no_entries_hash_whole_diff(self) -> None:
-        # EARLY-SYNC-AC01, Constraints: no `code` and no `tests` hashes the whole full diff.
-        root = self.setup_branch("")
-        payload = self.scope_ok(root)
-        text = (root / payload["diff_file"]).read_bytes()
-        self.assertEqual(payload["diff_sha256"], hashlib.sha256(text).hexdigest())
-
-    def test_EARLY_SYNC_AC01_null_without_diff_or_own_part(self) -> None:
-        # EARLY-SYNC-AC01: null when `diff_file` is null or the own part is empty.
-        root = self.branch()
-        self.entries(root)
-        self.commit(root, {".env.local": SECRET_LINE + "\n"})
-        payload = self.scope_ok(root)
-        self.assertIsNone(payload["diff_file"])
-        self.assertIsNone(payload["diff_sha256"])
-        self.assertIs(payload["sync_reuse"], False)
-        self.commit(root, {"src/b.py": "y = 11\n"})
-        payload = self.scope_ok(root)
-        self.assertIsNotNone(payload["diff_file"])
-        self.assertIsNone(payload["diff_sha256"])
-        self.assertIs(payload["sync_reuse"], False)
+    def last_sync(self, root: Path) -> dict[str, Any]:
+        last: dict[str, Any] = json.loads(state_file(root, SPEC).read_text("utf-8"))["last_sync"]
+        return last
 
 
 class SyncReuseAC01Test(SyncCase):
     """EARLY-SYNC-AC01: when `sync_reuse` is true."""
 
+    def test_EARLY_SYNC_AC01_false_without_last_sync(self) -> None:
+        # EARLY-SYNC-AC01: no recorded clean sync, no reuse; the result follows the schema.
+        root = self.setup_branch()
+        payload = self.scope_ok(root)
+        self.assertIs(payload["sync_reuse"], False)
+        self.assertEqual(check(payload, load_schema("findings-scope-1")), [], payload)
+
     def test_EARLY_SYNC_AC01_reuse_survives_other_spec_commit(self) -> None:
         # EARLY-SYNC-AC01: another spec's commit on the shared branch keeps reuse.
         root = self.setup_branch()
-        self.assertIs(self.synced(root)["sync_reuse"], True)
+        self.synced(root)
         self.assertIs(self.scope_ok(root)["sync_reuse"], True)
         self.commit(
             root,
@@ -126,11 +84,21 @@ class SyncReuseAC01Test(SyncCase):
         self.assertIs(self.scope_ok(root)["sync_reuse"], True)
 
     def test_EARLY_SYNC_AC01_own_file_change_clears_reuse(self) -> None:
-        # EARLY-SYNC-AC01: any change in the spec's own files.
-        root = self.setup_branch()
-        self.synced(root)
-        (root / "src" / "a.py").write_text("x = 13\n", encoding="utf-8")  # uncommitted counts
-        self.assertIs(self.scope_ok(root)["sync_reuse"], False)
+        # EARLY-SYNC-AC01: any change in the spec's own files, committed or not.
+        cases = {
+            "uncommitted code": ("src/a.py", False),
+            "committed test": ("tests/t.py", True),
+            "own folder": (spec_rel(SPEC, "notes.txt"), True),
+        }
+        for name, (rel, commit) in cases.items():
+            with self.subTest(case=name):
+                root = self.setup_branch()
+                self.synced(root)
+                if commit:
+                    self.commit(root, {rel: "changed = 1\n"})
+                else:
+                    (root / rel).write_text("x = 13\n", encoding="utf-8")
+                self.assertIs(self.scope_ok(root)["sync_reuse"], False, name)
 
     def test_EARLY_SYNC_AC01_ac_change_clears_reuse(self) -> None:
         # EARLY-SYNC-AC01: an AC change (an amend after a mismatch).
@@ -152,95 +120,105 @@ class SyncReuseAC01Test(SyncCase):
         self.commit(root, {}, "docs(DEMO): purpose")
         self.assertIs(self.scope_ok(root)["sync_reuse"], True)
 
-    def test_EARLY_SYNC_AC01_schema_has_both_fields(self) -> None:
-        # EARLY-SYNC-AC01: the schema names both fields and requires them.
+    def test_EARLY_SYNC_AC01_no_entries_reuse_only_when_nothing_changed(self) -> None:
+        # EARLY-SYNC-AC01, Constraints: no `code` and no `tests`: as REVIEW-REUSE.
+        root = self.setup_branch("")
+        self.synced(root)
+        self.assertIs(self.scope_ok(root)["sync_reuse"], True)
+        self.commit(root, {"src/b.py": "y = 20\n"})
+        self.assertIs(self.scope_ok(root)["sync_reuse"], False)
+
+    def test_EARLY_SYNC_AC01_failed_diff_clears_reuse(self) -> None:
+        # EARLY-SYNC-AC01: a `last_sync` commit git cannot diff from never reuses.
+        root = self.setup_branch()
+        self.synced(root)
+        record = self.last_sync(root)
+        for commit in ("0" * 40, "--output=x"):
+            with self.subTest(commit=commit):
+                state = json.loads(state_file(root, SPEC).read_text("utf-8"))
+                state["last_sync"] = {**record, "commit": commit}
+                state_file(root, SPEC).write_text(json.dumps(state), "utf-8")
+                self.assertIs(self.scope_ok(root)["sync_reuse"], False)
+
+    def test_EARLY_SYNC_AC01_schema_has_sync_reuse_and_no_hash(self) -> None:
+        # EARLY-SYNC-AC01: the schema requires `sync_reuse`; no diff hash is reported.
         schema = load_schema("findings-scope-1")
-        for name in ("diff_sha256", "sync_reuse"):
-            with self.subTest(field=name):
-                self.assertIn(name, schema["properties"])
-                self.assertIn(name, schema["required"])
+        self.assertIn("sync_reuse", schema["properties"])
+        self.assertIn("sync_reuse", schema["required"])
+        self.assertNotIn("diff_sha256", schema["properties"])
 
 
 class SyncedAC02Test(SyncCase):
-    """EARLY-SYNC-AC02: `--synced` records only a clean sync of the current diff."""
+    """EARLY-SYNC-AC02: `findings synced` records only a clean sync."""
 
     def test_EARLY_SYNC_AC02_records_last_sync(self) -> None:
-        # EARLY-SYNC-AC02
+        # EARLY-SYNC-AC02: commit = HEAD, the AC hash and the time; review.sarif untouched.
         root = self.setup_branch()
-        sha = self.scope_ok(root)["diff_sha256"]
-        payload = self.scope_ok(root, "--synced", sha)
-        self.assertIs(payload["sync_reuse"], True)
-        last = json.loads(state_file(root, SPEC).read_text("utf-8"))["last_sync"]
-        self.assertEqual(last["diff_sha256"], sha)
+        sarif = root / spec_rel(SPEC, "review.sarif")
+        before = sarif.read_bytes() if sarif.exists() else None
+        payload = self.synced(root)
+        last = self.last_sync(root)
         self.assertEqual(last["commit"], git(root, "rev-parse", "HEAD").strip())
         self.assertRegex(last["ac_sha256"], r"^[0-9a-f]{64}$")
         self.assertRegex(last["at"], r"^\d{4}-\d{2}-\d{2}T")
+        self.assertNotIn("diff_sha256", last)
+        self.assertEqual(sarif.read_bytes() if sarif.exists() else None, before)
+        self.assertIs(self.scope_ok(root)["sync_reuse"], True)
+        self.assertEqual(payload["last_sync"], last)
+        self.assertEqual(check(payload, load_schema("findings-sync-1")), [], payload)
         code, state = self.cli(root, "state", "get", SPEC)
         self.assertEqual(code, 0, state)
         self.assertEqual(check(state, load_schema("state-1")), [], state)
 
-    def test_EARLY_SYNC_AC02_text_says_recorded_not_reused(self) -> None:
-        # EARLY-SYNC-AC02: the call that records the sync does not claim a reuse.
+    def test_EARLY_SYNC_AC02_text_says_recorded(self) -> None:
+        # EARLY-SYNC-AC02: the record says so; the next full scope says reused.
         root = self.setup_branch()
-        sha = self.scope_ok(root)["diff_sha256"]
-        args = ["--root", str(root), "findings", "scope", SPEC, "--full"]
-        code, out, _err = run_cli([*args, "--synced", sha])
+        code, out, _err = run_cli(["--root", str(root), "findings", "synced", SPEC])
         self.assertEqual(code, 0, out)
         self.assertIn("clean spec sync recorded", out)
-        self.assertNotIn("spec sync reused", out)
-        code, out, _err = run_cli(args)
+        code, out, _err = run_cli(["--root", str(root), "findings", "scope", SPEC, "--full"])
         self.assertEqual(code, 0, out)
         self.assertIn("spec sync reused (no change since the clean sync)", out)
 
-    def test_EARLY_SYNC_AC02_refuses_stale_null_or_bad_hash(self) -> None:
+    def test_EARLY_SYNC_AC02_refuses_uncommitted_own_files(self) -> None:
         # EARLY-SYNC-AC02: exit 1 naming the reason; nothing written.
-        root = self.setup_branch()
-        sha = self.scope_ok(root)["diff_sha256"]
-        (root / "src" / "a.py").write_text("x = 14\n", encoding="utf-8")  # the diff moved on
-        for given, reason in ((sha, "differs"), ("zz" * 32, "64 hex"), ("abc", "64 hex")):
-            with self.subTest(given=given):
+        cases = {"code": "src/a.py", "test": "tests/t.py", "own folder": spec_rel(SPEC, "x.txt")}
+        for name, rel in cases.items():
+            with self.subTest(case=name):
+                root = self.setup_branch()
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text("x = 14\n", encoding="utf-8")
                 before = self.state_bytes(root)
-                code, payload = self.full(root, "--synced", given)
+                code, payload = self.cli(root, "findings", "synced", SPEC)
                 self.assertEqual(code, 1, payload)
-                self.assertIn(reason, json.dumps(payload))
+                self.assertIn("uncommitted", json.dumps(payload))
                 self.assertEqual(self.state_bytes(root), before)
 
-    def test_EARLY_SYNC_AC02_refuses_null_hash(self) -> None:
-        # EARLY-SYNC-AC02: a null `diff_sha256` records nothing.
-        root = self.branch()
-        self.entries(root)
-        self.commit(root, {"src/b.py": "y = 15\n"})
-        before = self.state_bytes(root)
-        code, payload = self.full(root, "--synced", "a" * 64)
-        self.assertEqual(code, 1, payload)
-        self.assertIn("null", json.dumps(payload))
-        self.assertEqual(self.state_bytes(root), before)
-
-    def test_EARLY_SYNC_AC02_usage_errors(self) -> None:
-        # EARLY-SYNC-AC02: without --full exit 2 naming both; with --base or
-        # --task, FULL-DIFF-AC03.
+    def test_EARLY_SYNC_AC02_other_uncommitted_file_still_records(self) -> None:
+        # EARLY-SYNC-AC02: an uncommitted file outside the spec's own files does not block.
         root = self.setup_branch()
+        (root / "src" / "b.py").write_text("y = 30\n", encoding="utf-8")
+        self.synced(root)
+        self.assertIn("last_sync", json.loads(state_file(root, SPEC).read_text("utf-8")))
+
+    def test_EARLY_SYNC_AC02_refuses_without_a_commit(self) -> None:
+        # EARLY-SYNC-AC02: no commit: exit 1 naming the reason; nothing written.
+        root = make_project(self.tmp(), {spec_rel(SPEC): spec_md(SPEC)})
+        git(root, "init", "-q", "-b", "main")
+        write_state(root, SPEC, state="reviewing")
         before = self.state_bytes(root)
-        code, payload = self.cli(root, "findings", "scope", SPEC, "--synced", "a" * 64)
-        self.assertEqual(code, 2, payload)
-        text = json.dumps(payload)
-        self.assertIn("--synced", text)
-        self.assertIn("--full", text)
-        for extra in (("--base", "main"), ("--task", "1.1")):
-            with self.subTest(extra=extra):
-                code, payload = self.full(root, "--synced", "a" * 64, *extra)
-                self.assertEqual(code, 2, payload)
-                self.assertIn(extra[0], json.dumps(payload))
+        code, payload = self.cli(root, "findings", "synced", SPEC)
+        self.assertEqual(code, 1, payload)
+        self.assertIn("no commit", json.dumps(payload))
         self.assertEqual(self.state_bytes(root), before)
 
     def test_EARLY_SYNC_AC02_state_schema_has_last_sync(self) -> None:
-        # EARLY-SYNC-AC02: `last_sync` follows state-1.
-        props = load_schema("state-1")["properties"]
-        self.assertIn("last_sync", props)
-        prop = props["last_sync"]
-        for name in ("diff_sha256", "ac_sha256", "commit", "at"):
+        # EARLY-SYNC-AC02: `last_sync` follows state-1, with no diff hash.
+        prop = load_schema("state-1")["properties"]["last_sync"]
+        for name in ("ac_sha256", "commit", "at"):
             with self.subTest(field=name):
                 self.assertIn(name, prop["properties"])
+        self.assertNotIn("diff_sha256", prop["properties"])
 
 
 def review_text() -> dict[str, str]:
@@ -273,7 +251,7 @@ class ReviewSyncAC03Test(FullDiffCase):
                 self.assertIn("one line", low)
 
     def test_EARLY_SYNC_AC03_failure_paths(self) -> None:
-        # EARLY-SYNC-AC03: no base, a non-clean result, a refused --synced.
+        # EARLY-SYNC-AC03: no base, a non-clean result, a refused record.
         for name, text in review_text().items():
             with self.subTest(copy=name):
                 for needle in (
@@ -316,7 +294,7 @@ class VerifyReuseAC04Test(FullDiffCase):
         # EARLY-SYNC-AC04
         for name, text in skill_copies("verify").items():
             with self.subTest(copy=name):
-                sync = section(text, "3. **Spec sync", "4. **Pass")
+                sync = section(text, "**Spec sync", "**Pass")
                 self.assertTrue(sync, "verify spec sync step missing")
                 self.assertIn("`sync_reuse`", sync)
                 self.assertIn('"spec sync reused (no change since the clean sync)"', sync)

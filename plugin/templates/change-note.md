@@ -4,6 +4,7 @@
 - Date: {{DATE}}
 - Spec: `{{SPEC_PATH}}`
 - Commit range: <!-- base..head -->
+- Review: {{REVIEW}}
 
 ## What changed
 
