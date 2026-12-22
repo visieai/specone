@@ -35,5 +35,5 @@ None.
 - [x] 1.1 Write failing tests: the linear-time test has no fixed limit (via `absolute_limits`), the helper alternates runs, disables gc and retries once (covers: TRACE-TIMING-AC01)
 - [x] 1.2 Write failing tests: start 25_000, doubling to 50 ms, cap 1M, small runs reused, zero time counts as 1 microsecond, budget under 15 s (covers: TRACE-TIMING-AC02)
 - [x] 1.3 Write failing tests: quadratic stand-in fails in both attempts under 10 s; linear stand-in with a 10x slow timer and with cap equal to start passes (covers: TRACE-TIMING-AC03)
-- [ ] 2.1 Add plugin/cli/tests/timing.py and point the linear-time test at it (covers: TRACE-TIMING-AC01, TRACE-TIMING-AC02, TRACE-TIMING-AC03; reuse: absolute_limits (plugin/cli/tests/test_test_hygiene.py:155); new pattern: no ratio timing helper exists yet)
-- [ ] 2.2 CLI-TRACE History line (covers: TRACE-TIMING-AC01; reuse: History list (specs/features/cli-trace/spec.md:86))
+- [x] 2.1 Add plugin/cli/tests/timing.py and point the linear-time test at it (covers: TRACE-TIMING-AC01, TRACE-TIMING-AC02, TRACE-TIMING-AC03; reuse: absolute_limits (plugin/cli/tests/test_test_hygiene.py:155); new pattern: no ratio timing helper exists yet)
+- [x] 2.2 CLI-TRACE History line (covers: TRACE-TIMING-AC01; reuse: History list (specs/features/cli-trace/spec.md:86))

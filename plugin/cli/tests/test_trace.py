@@ -1335,6 +1335,11 @@ def linear(rate: float) -> Callable[[int, int], float]:
     return lambda length, _call: rate * length
 
 
+def one_slow_call(slow: int) -> Callable[[int, int], float]:
+    """Returns a linear fake cost whose call number `slow` takes 50 times longer."""
+    return lambda length, call: 2e-6 * length * (50 if call == slow else 1)
+
+
 def quadratic(rate: float) -> Callable[[int, int], float]:
     """Returns a fake cost that grows with the square of the line length."""
     return lambda length, _call: rate * length * length
@@ -1428,9 +1433,7 @@ class TraceTimingAC01Test(unittest.TestCase):
         timing = timing_module(self)
         for slow_call in range(1, 13):
             with self.subTest(slow_call=slow_call):
-                clock = FakeClock(
-                    lambda length, call, slow=slow_call: 2e-6 * length * (50 if call == slow else 1)
-                )
+                clock = FakeClock(one_slow_call(slow_call))
                 attempts = timing.size_ratios(clock.func, timer=clock.timer)
                 self.assertEqual(len(attempts), 1, attempts)
                 for ratio in attempts[0]:
@@ -1597,7 +1600,7 @@ class TraceTimingAC03Test(unittest.TestCase):
         self.assertEqual(params["min_small"].default, 0.05)
         self.assertIs(params["timer"].default, time.perf_counter)
 
-    def test_CLI_TRACE_AC02_TRACE_TIMING_AC03_quadratic_scan_fails(self) -> None:
+    def test_TRACE_TIMING_AC03_quadratic_scan_fails(self) -> None:
         # CLI-TRACE-AC02, TRACE-TIMING-AC03: a rescanning stand-in reports 8 or
         # more in both attempts, within 10 seconds.
         import time
@@ -1612,7 +1615,7 @@ class TraceTimingAC03Test(unittest.TestCase):
         self.assertEqual(timing.quadratic_shapes(attempts), [0, 1])
         self.assertLess(spent, 10.0)
 
-    def test_CLI_TRACE_AC02_TRACE_TIMING_AC03_slow_machine_passes(self) -> None:
+    def test_TRACE_TIMING_AC03_slow_machine_passes(self) -> None:
         # CLI-TRACE-AC02, TRACE-TIMING-AC03: a timer reporting every duration 10
         # times longer does not fail linear code.
         import time
@@ -1620,15 +1623,14 @@ class TraceTimingAC03Test(unittest.TestCase):
         timing = timing_module(self)
         attempts = timing.size_ratios(
             scan_once,
-            start_n=500,
-            cap_n=64_000,
-            min_small=0.005,
+            start_n=2_000,
+            min_small=0.2,  # 20 ms of real time: long enough that load stays small
             timer=lambda: 10 * time.perf_counter(),
         )
         self.assertTrue(all(r < 8 for r in attempts[-1]), attempts)
         self.assertEqual(timing.quadratic_shapes(attempts), [])
 
-    def test_CLI_TRACE_AC02_TRACE_TIMING_AC03_cap_equal_to_start(self) -> None:
+    def test_TRACE_TIMING_AC03_cap_equal_to_start(self) -> None:
         # CLI-TRACE-AC02, TRACE-TIMING-AC03: with cap n = start n it stops at the cap.
         timing = timing_module(self)
         seen: list[int] = []
@@ -1637,9 +1639,9 @@ class TraceTimingAC03Test(unittest.TestCase):
             seen.append(len(line))
             return scan_once(line)
 
-        attempts = timing.size_ratios(recorded, start_n=20_000, cap_n=20_000, min_small=5.0)
-        self.assertLessEqual(max(seen), 8 * 20_000 + 1)
-        self.assertEqual(sorted(set(seen)), [40_000, 40_001, 160_000, 160_001])
+        attempts = timing.size_ratios(recorded, start_n=200_000, cap_n=200_000, min_small=5.0)
+        self.assertLessEqual(max(seen), 8 * 200_000 + 1)
+        self.assertEqual(sorted(set(seen)), [400_000, 400_001, 1_600_000, 1_600_001])
         self.assertTrue(all(r < 8 for r in attempts[-1]), attempts)
         self.assertEqual(timing.quadratic_shapes(attempts), [])
 

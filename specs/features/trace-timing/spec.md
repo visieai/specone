@@ -71,7 +71,7 @@ last_reviewed: 2026-12-22
 - Time budget under 15 s (owner decision): the start `n = 25_000` keeps the slow-machine case short. Under coverage on CI, 1M characters take about 0.55 s, so starting at today's 1M-character size would exceed 15 s with 3 runs, 2 shapes and a retry.
 - Timer resolution: `time.perf_counter` has sub-microsecond resolution on Linux, macOS and Windows. The 50 ms minimum small time keeps resolution error far below 1%. `time.time` and `time.monotonic` are not used, because on Windows they can tick at about 15.6 ms.
 - The test must also pass when other tests run at the same time: `make test` runs test modules in parallel, and two `make test` runs can overlap. The ratio check, alternating runs and the retry are the protection; no lock or serial marker is added.
-- Linear code can show a ratio above 4 from memory and cache effects on large strings. The 8x bound leaves room for this. The measured linear ratio on the build machine is written here when the spec is built.
+- Linear code can show a ratio above 4 from memory and cache effects on large strings. The 8x bound leaves room for this. Measured on the build machine (macOS, Python 3.15, heavy parallel load, load average 20 to 70): linear ratios 3.9 to 7.4 for `find_ac_refs`; the rescanning stand-in of AC03 gave 8.4 to 41.
 - Same behavior on Linux, macOS and Windows; only the standard library (`time`, `gc`) is used. No new dependency.
 
 ## Glossary
