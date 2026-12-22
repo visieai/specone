@@ -129,11 +129,12 @@ class PickerAC01(RuleTest):
         )
 
     def test_CLEAR_QUESTIONS_AC01_which_should_i_fix_sets(self) -> None:
-        # CLEAR-QUESTIONS-AC01: the four sets of security step 5, in order.
+        # CLEAR-QUESTIONS-AC01: the four sets of security step 5, in order; the
+        # second set is shown as "Only critical, high and unknown" (SECURITY-CLARITY-AC02).
         text = norm((SKILLS / "security" / "SKILL.md").read_text(encoding="utf-8"))
         self.has(
             text,
-            r"\"Fix the suggested set \(Recommended\)\", \"Only blockers and majors\", "
+            r"\"Fix the suggested set \(Recommended\)\", \"Only critical, high and unknown\", "
             r"\"Choose items\" and \"None\"",
         )
 
