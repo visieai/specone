@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DIST-SMOKE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -72,6 +72,38 @@
       "output_tail": ".....................\n----------------------------------------------------------------------\nRan 21 tests in 17.911s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f4aaff78ce03d7cdd2e57db4e41057805813c252",
+      "dirty": true,
+      "duration_s": 202.765,
+      "started_at": "2026-12-22T16:22:53Z",
+      "output_tail": "or: 2 != 0 : /opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '<project>/scripts/dist_smoke.py': [Errno 2] No such file or directory\n\n\n======================================================================\nFAIL: test_DIST_SMOKE_AC01_make_target_runs_the_same_command_and_dist_is_unchanged (tests.test_dist_smoke.SmokeRunsBuiltCliAC01Test.test_DIST_SMOKE_AC01_make_target_runs_the_same_command_and_dist_is_unchanged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_smoke.py\", line 218, in test_DIST_SMOKE_AC01_make_target_runs_the_same_command_and_dist_is_unchanged\n    self.assertIn(\"dist-smoke\", text.split(\".PHONY:\", 1)[1].splitlines()[0])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'dist-smoke' not found in ' setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check'\n\n======================================================================\nFAIL: test_DIST_SMOKE_AC01_real_copy_of_this_checkout_passes (tests.test_dist_smoke.SmokeRunsBuiltCliAC01Test.test_DIST_SMOKE_AC01_real_copy_of_this_checkout_passes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_smoke.py\", line 206, in test_DIST_SMOKE_AC01_real_copy_of_this_checkout_passes\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : /opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '<project>/scripts/dist_smoke.py': [Errno 2] No such file or directory\n\n\n======================================================================\nFAIL: test_DIST_SMOKE_AC01_tip_files_come_from_the_dist_commit_not_the_worktree (tests.test_dist_smoke.SmokeRunsBuiltCliAC01Test.test_DIST_SMOKE_AC01_tip_files_come_from_the_dist_commit_not_the_worktree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_dist_smoke.py\", line 196, in test_DIST_SMOKE_AC01_tip_files_come_from_the_dist_commit_not_the_worktree\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : /opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/Resources/Python.app/Contents/MacOS/Python: can't open file '<project>/scripts/dist_smoke.py': [Errno 2] No such file or directory\n\n\n----------------------------------------------------------------------\nRan 17 tests in 8.027s\n\nFAILED (failures=22)\nFAILED: 3 of 155 modules failed (155 modules, 4240 tests, 10 workers)\n10 slowest tests:\n45.76s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n32.22s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n27.71s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n19.62s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n18.04s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n13.35s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n13.11s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n11.56s cli: tests.test_skill_implement.CliContractAC05Test.test_SKILL_IMPLEMENT_AC05_green_same_command\n10.34s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n10.22s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f4aaff78ce03d7cdd2e57db4e41057805813c252",
+      "dirty": false,
+      "duration_s": 128.262,
+      "started_at": "2026-12-22T16:26:24Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 155 modules, 4240 tests, 10 workers\n10 slowest tests:\n15.66s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n14.74s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n11.41s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n9.05s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n8.95s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n8.67s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n6.37s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n6.20s cli: tests.test_hardening.TestrunLimitsTest.test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe\n5.66s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n5.55s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -117,6 +149,15 @@
       "at": "2026-12-22T16:17:59Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:28:36Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
