@@ -26,7 +26,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_clear_questions",
+      "command_sha256": "9478cca583ed079dccded6398fb6007732ff41b1c777337ebec47ccb86708afd",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5be34f4f423270986b3d67a0df0340019f0db878",
+      "dirty": true,
+      "duration_s": 0.244,
+      "started_at": "2026-12-22T14:17:45Z",
+      "output_tail": "(pattern, re.IGNORECASE | re.DOTALL), pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '`yes` with lettered answers \\\\(`yes, B: no`\\\\) takes the lettered answers and the recommendation for every other question' not found in '' : `yes` with lettered answers \\(`yes, B: no`\\) takes the lettered answers and the recommendation for every other question\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC03_yes_accepts_the_latest_message_only (tests.test_clear_questions.ReplyAC03.test_CLEAR_QUESTIONS_AC03_yes_accepts_the_latest_message_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 181, in test_CLEAR_QUESTIONS_AC03_yes_accepts_the_latest_message_only\n    self.has(\n    ~~~~~~~~^\n        rule(),\n        ^^^^^^^\n    ...<4 lines>...\n        r\"and `B: yes` answers it\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 70, in has\n    self.assertRegex(text, re.compile(pattern, re.IGNORECASE | re.DOTALL), pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'only against the stated replies of the latest message, with case ignored' not found in '' : only against the stated replies of the latest message, with case ignored\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC03_ab_runner_answers_each_letter (tests.test_clear_questions.RunnersAC03.test_CLEAR_QUESTIONS_AC03_ab_runner_answers_each_letter)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 275, in test_CLEAR_QUESTIONS_AC03_ab_runner_answers_each_letter\n    self.assertEqual([q[:2] for q in asked], [\"A.\", \"B.\", \"C.\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['A.', 'B.'] != ['A.', 'B.', 'C.']\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\n'C.'\n\n- ['A.', 'B.']\n+ ['A.', 'B.', 'C.']\n?            ++++++\n\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC03_agent_runner_answers_each_letter (tests.test_clear_questions.RunnersAC03.test_CLEAR_QUESTIONS_AC03_agent_runner_answers_each_letter)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 234, in test_CLEAR_QUESTIONS_AC03_agent_runner_answers_each_letter\n    self.assertTrue(hasattr(runner, \"lettered_reply\"))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC03_agent_runner_loop_sends_lettered_reply (tests.test_clear_questions.RunnersAC03.test_CLEAR_QUESTIONS_AC03_agent_runner_loop_sends_lettered_reply)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 268, in test_CLEAR_QUESTIONS_AC03_agent_runner_loop_sends_lettered_reply\n    self.assertEqual(calls[:2], [\"go\", \"A: yes\\nB: no\\nC: Use your suggested answer.\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['go'] != ['go', 'A: yes\\nB: no\\nC: Use your suggested answer.']\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n'A: yes\\nB: no\\nC: Use your suggested answer.'\n\n- ['go']\n+ ['go', 'A: yes\\nB: no\\nC: Use your suggested answer.']\n\n----------------------------------------------------------------------\nRan 21 tests in 0.173s\n\nFAILED (failures=75)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
