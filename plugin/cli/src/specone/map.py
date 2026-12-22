@@ -273,6 +273,86 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
     return "".join(lines)
 
 
+def _not_usable(project: Project, branch: str) -> tuple[str, str] | None:
+    """Tells why a spec branch is not used by `--fill` (MAP-FILL-BRANCH-AC01, AC02).
+
+    The base is the first of `main`, `master` that exists and shares history
+    with the branch (as `branch_start` picks it). The branch is used when it
+    holds the local base tip or the `origin/<base>` tip.
+
+    Args:
+        project: The project.
+        branch: The local spec branch name.
+
+    Returns:
+        None when the branch is used, or when neither `main` nor `master`
+        exists (no base tip to check; `branch_base` decides then); else
+        `(base, reason)`.
+    """
+    root = project.root
+    ref = f"refs/heads/{branch}"
+    bases = [
+        n
+        for n in ("main", "master")
+        if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
+    ]
+    if not bases:
+        return None
+    base = next(
+        (n for n in bases if git(root, "merge-base", ref, f"refs/heads/{n}") is not None), None
+    )
+    if base is None:
+        return bases[0], f"{branch} has no merge base with {bases[0]}"
+    tips = [f"refs/heads/{base}", f"refs/remotes/origin/{base}"]
+    if any(
+        git(root, "rev-parse", "--verify", "--quiet", tip) is not None
+        and git(root, "merge-base", "--is-ancestor", tip, ref) is not None
+        for tip in tips
+    ):
+        return None
+    return base, f"{branch} is not based on the current {base}"
+
+
+def _usable_branch(project: Project, spec_id: str) -> str:
+    """Picks the first spec branch that holds the base tip (MAP-FILL-BRANCH-AC04).
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+
+    Returns:
+        The branch name; `feat/<id>` when none exists (`_branch_files` then
+        says "no branch").
+
+    Raises:
+        SpeconeError: Outside git, or when every existing spec branch is old
+            or unrelated to the base (exit 1); the message names each one.
+    """
+    root = project.root
+    if git(root, "rev-parse", "--is-inside-work-tree") is None:
+        raise SpeconeError("specone map --fill needs a git repository")
+    names = spec_branches(spec_id)  # feat/, fix/ or the older specone/ (CLI-WORKFLOW-AC09)
+    existing = [
+        n
+        for n in names
+        if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
+    ]
+    refused: list[tuple[str, str]] = []
+    for name in existing:
+        why = _not_usable(project, name)
+        if why is None:
+            return name
+        refused.append(why)
+    if not refused:
+        return names[0]
+    base = refused[0][0]
+    reasons = "; ".join(reason for _base, reason in refused)
+    raise SpeconeError(
+        f"{spec_id}: no spec branch to fill from: {reasons}. Fix: run `git rebase {base}` "
+        f"on the branch, then `specone map --fill {spec_id}`, or delete the branch"
+    )
+
+
 def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     """Adds the branch's unmatched changed files to a spec (CLI-MAP-AC05).
 
@@ -286,20 +366,13 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         FILL-KEEPS-APPROVAL-AC01): its new test files go to `tests_left_out`.
 
     Raises:
-        SpeconeError: Outside git, without the branch or merge base, or when
-            `spec.md` cannot be read (exit 1); nothing is written then.
+        SpeconeError: Outside git, without the branch or merge base, when no
+            spec branch holds the current base tip (MAP-FILL-BRANCH-AC01), or
+            when `spec.md` cannot be read (exit 1); nothing is written then.
     """
     spec = find_spec(project, spec_arg)
     spec_id = str(spec.id)
-    names = spec_branches(spec_id)  # feat/, fix/ or the older specone/ (CLI-WORKFLOW-AC09)
-    branch = next(
-        (
-            n
-            for n in names
-            if git(project.root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
-        ),
-        names[0],
-    )
+    branch = _usable_branch(project, spec_id)
     changed = _branch_files(project, spec_id, branch)
     specs, _failures = load_specs(project)
     test_globs = trace._test_globs(specs)

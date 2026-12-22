@@ -43,7 +43,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for MAP-FILL-BRANCH-AC01..AC04 (covers: MAP-FILL-BRANCH-AC01, MAP-FILL-BRANCH-AC02, MAP-FILL-BRANCH-AC03, MAP-FILL-BRANCH-AC04)
-- [ ] 1.2 Choose the usable branch and refuse old ones in `fill` (covers: MAP-FILL-BRANCH-AC01, MAP-FILL-BRANCH-AC02, MAP-FILL-BRANCH-AC04; reuse: `git` (plugin/cli/src/specone/secrets.py:313), `spec_branches` (plugin/cli/src/specone/branch.py:40))
-- [ ] 1.3 Keep fresh branches and the no-main `branch_base` path as today (covers: MAP-FILL-BRANCH-AC02, MAP-FILL-BRANCH-AC03; reuse: `_branch_files` (plugin/cli/src/specone/map.py:151), `branch_start` (plugin/cli/src/specone/branch.py:65))
-- [ ] 1.4 Done skill wording, regenerated copy, CLI-MAP History line (covers: MAP-FILL-BRANCH-AC01; reuse: `make skills` (Makefile:85))
+- [x] 1.1 Write failing tests for MAP-FILL-BRANCH-AC01..AC04 (covers: MAP-FILL-BRANCH-AC01, MAP-FILL-BRANCH-AC02, MAP-FILL-BRANCH-AC03, MAP-FILL-BRANCH-AC04)
+- [x] 1.2 Choose the usable branch and refuse old ones in `fill` (covers: MAP-FILL-BRANCH-AC01, MAP-FILL-BRANCH-AC02, MAP-FILL-BRANCH-AC04; reuse: `git` (plugin/cli/src/specone/secrets.py:313), `spec_branches` (plugin/cli/src/specone/branch.py:40))
+- [x] 1.3 Keep fresh branches and the no-main `branch_base` path as today (covers: MAP-FILL-BRANCH-AC02, MAP-FILL-BRANCH-AC03; reuse: `_branch_files` (plugin/cli/src/specone/map.py:151), `branch_start` (plugin/cli/src/specone/branch.py:65))
+- [x] 1.4 Done skill wording, regenerated copy, CLI-MAP History line (covers: MAP-FILL-BRANCH-AC01; reuse: `make skills` (Makefile:85))

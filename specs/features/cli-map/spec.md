@@ -90,3 +90,4 @@ same every time (D0011) and no model has to guess it.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Constraint added, no AC text changed (recheck round 1, bug 4; owner plan 2026-12-02 (PROGRESS section H)): `--fill` adds a file whose path a front matter list cannot hold as its safe parent folder instead of dropping it.
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
+- 2026-12-22: Amended by MAP-FILL-BRANCH (approved): AC05 gains one exit-1 case, a spec branch that holds neither the local nor the `origin/` base tip is not used and nothing is written; every other part of AC05 stays.
