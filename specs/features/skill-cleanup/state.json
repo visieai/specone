@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-CLEANUP",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -156,6 +156,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-22T17:59:25Z",
+      "by": "specone",
+      "note": "verify fix message, no behavior change: retired-skill conflict text",
+      "rework": true,
       "forced": false
     }
   ],
