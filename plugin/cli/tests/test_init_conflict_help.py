@@ -348,6 +348,26 @@ class ConflictHelpAC02Test(ConflictHelpTestCase):
         self.assertEqual([w["message"] for w in found], ["no tools to check; pass --tools <list>"])
         self.assertEqual(snapshot(self.root), before)
 
+    def test_INIT_CONFLICT_HELP_AC02_backups_are_git_ignored(self) -> None:
+        # INIT-CONFLICT-HELP-AC02: every init lists `backup/` in `.specone/.gitignore`
+        # (a new file, and an older file without it); the project's own
+        # `.gitignore` is never touched.
+        project_ignore = b"node_modules/\n"
+        (self.root / ".gitignore").write_bytes(project_ignore)
+        ignore = self.root / ".specone/.gitignore"
+
+        def patterns() -> list[str]:
+            return [ln.strip() for ln in ignore.read_text("utf-8").splitlines()]
+
+        self.init_ok(self.root, "--tools", "codex")
+        self.assertIn("backup/", patterns())
+        ignore.write_text("# mine\n*.lock\nstate/\n", "utf-8")
+        payload = self.init_ok(self.root, "--tools", "codex", "--replace-skills")
+        self.assertIn(".specone/.gitignore", payload["updated"])
+        self.assertIn("backup/", patterns())
+        self.assertIn("# mine", patterns())
+        self.assertEqual((self.root / ".gitignore").read_bytes(), project_ignore)
+
 
 class ConflictHelpAC03Test(ConflictHelpTestCase):
     """INIT-CONFLICT-HELP-AC03: only specone's own real folders inside the project."""
