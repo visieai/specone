@@ -20,9 +20,12 @@ jobs:
         python: ["3.11", "3.15"]   # oldest supported and newest stable
     steps:
       # Actions are pinned to commit SHAs; Dependabot proposes updates.
+      # Full history: the upgrade tests find the previous release with
+      # `git tag --merged HEAD` (UPGRADE-TEST-AC04).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
@@ -85,9 +88,15 @@ jobs:
     # Residual risk: the merge-queue commit (the pull request on the latest
     # main and any queued ahead) is not tested on macOS; each pull request
     # run tested its own changes on macOS.
+    # A docs-only pull request also runs the macOS entry on Linux
+    # (CI-DOCS-FAST-AC01): its steps are skipped anyway, so the required
+    # check reports in seconds instead of waiting for a macOS runner. The
+    # runner uses the same comparison as the step conditions, so both fail
+    # closed together: only an explicit `false` moves it; `true` or an empty
+    # value (`changes` failed or was cancelled) keeps macOS.
     needs: changes
     if: ${{ !cancelled() }}
-    runs-on: ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group' || needs.changes.outputs.code == 'false') && 'ubuntu-latest' || matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -97,9 +106,11 @@ jobs:
       run:
         shell: bash
     steps:
+      # Full history for the upgrade tests, as in check (UPGRADE-TEST-AC04).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: needs.changes.outputs.code != 'false'
         with:

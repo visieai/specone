@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-DOCS-FAST",
-  "state": "approved",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -23,7 +23,104 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_ci_docs_fast tests.test_ci_queue_macos tests.test_ci_fast tests.test_ci_cache",
+      "command_sha256": "ed12a32cc4e040122b8a3c1d580845165a3e15913ee40e4dec16a78704770caf",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bed824c446d995fa35e9a64397eb7656e110f2a5",
+      "dirty": true,
+      "duration_s": 0.124,
+      "started_at": "2026-12-22T16:43:21Z",
+      "output_tail": "    shell: bash\\n    steps:\\n      # Full history for the upgrade tests, as in check (UPGRADE-TEST-AC04).\\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\\n        with:\\n          persist-credentials: false\\n          fetch-depth: 0\\n      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0\\n        if: needs.changes.outputs.code != \\'false\\'\\n        with:\\n          python-version: \"3.11\"\\n          cache: pip\\n          cache-dependency-path: requirements-dev.txt\\n      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\\n        if: needs.changes.outputs.code != \\'false\\'\\n        with:\\n          node-version: \"26\"\\n      - name: Install dev tools\\n        if: needs.changes.outputs.code != \\'false\\'\\n        run: python -m pip install --require-hashes -r requirements-dev.txt\\n      # Both suites run in parallel test modules, as `make test` does\\n      # (CI-FAST-AC01); par_tests.py sets each suite\\'s cwd and PYTHONPATH.\\n      # Windows starts processes slowly and the tests mostly wait on them, so\\n      # its job runs 8 workers on 4 cores (CI-WINDOWS-FAST-AC02).\\n      - name: CLI and review Action tests\\n        if: needs.changes.outputs.code != \\'false\\'\\n        run: python scripts/par_tests.py ${{ matrix.os == \\'windows-latest\\' && \\'--jobs 8\\' || \\'\\' }} plugin/cli review\\n'\n\n======================================================================\nFAIL: test_CI_CACHE_AC02_ci_cached_setups_are_derived (tests.test_ci_cache.CiCacheKeysTest.test_CI_CACHE_AC02_ci_cached_setups_are_derived)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 298, in test_CI_CACHE_AC02_ci_cached_setups_are_derived\n    found = all_cached_setups(CI.read_text(encoding=\"utf-8\"))\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 172, in all_cached_setups\n    return [setup for job in job_names(text) for setup in cached_setups(text, job)]\n                                                          ~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 159, in cached_setups\n    for runner in runners(runs_on or \"\", combo):\n                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 144, in runners\n    raise AssertionError(f\"unsupported runs-on: {runs_on}\")\nAssertionError: unsupported runs-on: ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}\n\n======================================================================\nFAIL: test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups (tests.test_ci_cache.CiCacheKeysTest.test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 305, in test_CI_CACHE_AC02_warm_entries_match_ci_cached_setups\n    ci = set(all_cached_setups(CI.read_text(encoding=\"utf-8\")))\n             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 172, in all_cached_setups\n    return [setup for job in job_names(text) for setup in cached_setups(text, job)]\n                                                          ~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 159, in cached_setups\n    for runner in runners(runs_on or \"\", combo):\n                  ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_ci_cache.py\", line 144, in runners\n    raise AssertionError(f\"unsupported runs-on: {runs_on}\")\nAssertionError: unsupported runs-on: ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}\n\n----------------------------------------------------------------------\nRan 29 tests in 0.009s\n\nFAILED (failures=10)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_ci_docs_fast tests.test_ci_queue_macos tests.test_ci_fast tests.test_ci_cache",
+      "command_sha256": "ed12a32cc4e040122b8a3c1d580845165a3e15913ee40e4dec16a78704770caf",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8e1952e29657d902edc7b072059c34c874f81498",
+      "dirty": true,
+      "duration_s": 0.176,
+      "started_at": "2026-12-22T16:43:47Z",
+      "output_tail": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.010s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_ci_docs_fast tests.test_ci_queue_macos tests.test_ci_fast tests.test_ci_cache",
+      "command_sha256": "ed12a32cc4e040122b8a3c1d580845165a3e15913ee40e4dec16a78704770caf",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8e1952e29657d902edc7b072059c34c874f81498",
+      "dirty": true,
+      "duration_s": 0.175,
+      "started_at": "2026-12-22T16:44:04Z",
+      "output_tail": ".............................\n----------------------------------------------------------------------\nRan 29 tests in 0.015s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b4118ef617c1f5cd79f59afc17f222daa55ddb64",
+      "dirty": true,
+      "duration_s": 139.373,
+      "started_at": "2026-12-22T16:44:31Z",
+      "output_tail": "-FAST\")\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'CI-DOCS-FAST' not found in \"The CLI and review test suites on macOS and Windows (CLI-WINDOWS-AC03; it ends the D0041 waiver), on the oldest supported Python. Lint, types, coverage and Python 3.15 stay on the Linux job. No make on Windows runners, so the suites run with scripts/par_tests.py directly (CI-FAST-AC01). A docs-only pull request skips every step after checkout, but the job still runs, so its check names still report (CI-HYGIENE-AC02). Only an explicit `false` skips them, and the job runs even when `changes` fails, so the tests fail closed (CLI-HARDENING-AC09). In the merge queue, the macOS entry runs on Linux (CI-QUEUE-MACOS-AC01): a queued job could wait 15 minutes for a free macOS runner, be cancelled and drop the pull request from the merge queue, and branch protection requires the `os-tests (macos-latest)` check, so it must still report. Residual risk: the merge-queue commit (the pull request on the latest main and any queued ahead) is not tested on macOS; each pull request run tested its own changes on macOS. Full history for the upgrade tests, as in check (UPGRADE-TEST-AC04). Both suites run in parallel test modules, as `make test` does (CI-FAST-AC01); par_tests.py sets each suite's cwd and PYTHONPATH. Windows starts processes slowly and the tests mostly wait on them, so its job runs 8 workers on 4 cores (CI-WINDOWS-FAST-AC02).\" : comment does not name CI-DOCS-FAST\n\n----------------------------------------------------------------------\nRan 5 tests in 0.019s\n\nFAILED (failures=6)\n==== FAILED cli: tests.test_ci_queue_macos (exit 1) ====\n..F\n======================================================================\nFAIL: test_CI_QUEUE_MACOS_AC01_runs_on_linux_only_in_queue (tests.test_ci_queue_macos.QueueMacosAC01Test.test_CI_QUEUE_MACOS_AC01_runs_on_linux_only_in_queue)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ci_queue_macos.py\", line 40, in test_CI_QUEUE_MACOS_AC01_runs_on_linux_only_in_queue\n    self.assertEqual(value, RUNS_ON, \"runs-on is not the merge-queue expression\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"${{ github.event_name == 'merge_group' && mat[55 chars]s }}\" != \"${{ matrix.os == 'macos-latest' && (github.ev[98 chars]s }}\"\n- ${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest' && 'ubuntu-latest' || matrix.os }}\n+ ${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group' || needs.changes.outputs.code == 'false') && 'ubuntu-latest' || matrix.os }}\n : runs-on is not the merge-queue expression\n\n----------------------------------------------------------------------\nRan 3 tests in 0.010s\n\nFAILED (failures=1)\nFAILED: 4 of 157 modules failed (157 modules, 4253 tests, 10 workers)\n10 slowest tests:\n23.34s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n19.85s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n14.41s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n12.14s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n10.02s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n8.72s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n8.44s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n8.23s cli: tests.test_skill_implement.CliContractAC05Test.test_SKILL_IMPLEMENT_AC05_green_same_command\n8.04s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.39s cli: tests.test_dist.DistWithCommitTest.test_INSTALL_ANY_TOOL_AC05_dist_submodule_runs_init\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b4118ef617c1f5cd79f59afc17f222daa55ddb64",
+      "dirty": false,
+      "duration_s": 92.738,
+      "started_at": "2026-12-22T16:46:55Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 157 modules, 4253 tests, 10 workers\n10 slowest tests:\n14.07s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n10.41s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n9.91s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n7.19s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n7.10s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n6.13s cli: tests.test_hardening.TestrunLimitsTest.test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe\n6.00s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n5.43s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n4.51s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n4.48s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "302467bb85ad44f810dcbd605bcba277e7bb0b20",
+      "dirty": false,
+      "duration_s": 103.937,
+      "started_at": "2026-12-22T16:51:01Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 157 modules, 4253 tests, 10 workers\n10 slowest tests:\n14.09s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n10.13s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n9.99s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n9.54s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.18s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n6.81s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n6.63s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n6.16s cli: tests.test_hardening.TestrunLimitsTest.test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe\n5.95s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n5.91s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -51,6 +148,65 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T16:42:26Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T16:42:26Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:48:59Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-22T16:50:55Z",
+      "by": "specone",
+      "note": "review fixes F1, F2",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:52:48Z",
+      "by": "specone",
+      "note": "review fixes F1, F2: test-only refactor and message, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:52:53Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "302467bb85ad44f810dcbd605bcba277e7bb0b20",
+    "at": "2026-12-22T16:52:53Z"
+  }
 }

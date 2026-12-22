@@ -121,24 +121,26 @@ def field(lines: list[str], key: str) -> str | None:
     return None
 
 
-# A runner chosen by event (CI-QUEUE-MACOS-AC01): in the merge queue the
+# A runner chosen by event or change kind (CI-QUEUE-MACOS-AC01,
+# CI-DOCS-FAST-AC01): in the merge queue or on a docs-only pull request the
 # matched matrix OS runs on another runner, so both runners cache.
 EVENT_RUNNER = re.compile(
-    r"\$\{\{\s*github\.event_name == 'merge_group' && matrix\.os == '([\w.-]+)'"
-    r" && '([\w.-]+)' \|\| matrix\.os\s*\}\}"
+    r"\$\{\{\s*matrix\.os == '([\w.-]+)' && \(github\.event_name == 'merge_group'"
+    r" \|\| needs\.changes\.outputs\.code == 'false'\) && '([\w.-]+)' \|\| matrix\.os\s*\}\}"
 )
 
 
 def runners(runs_on: str, combo: dict[str, str]) -> list[str]:
     """The runners one matrix entry uses: `runs-on`, or both sides of the event choice.
 
-    Any other expression with `github.` fails the test, so it is never misread.
+    Any other expression with `github.` or `needs.` fails the test, so it is
+    never misread.
     """
     found = EVENT_RUNNER.fullmatch(unquote(runs_on))
     if found:
         os_name = combo.get("os", "")
         return [os_name, found.group(2)] if os_name == found.group(1) else [os_name]
-    if "github." in runs_on:
+    if "github." in runs_on or "needs." in runs_on:
         raise AssertionError(f"unsupported runs-on: {runs_on}")
     return [resolve(runs_on, combo)]
 

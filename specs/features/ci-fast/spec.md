@@ -129,3 +129,4 @@ run on `main`.
 - 2026-12-21: The AC01 test also accepts the CI-QUEUE-MACOS `runs-on` (the macOS entry runs on Linux in the merge queue only). AC text unchanged.
 - 2026-12-22: CI-WINDOWS-FAST-AC02 replaces the default worker count for the Windows os-tests job (8 workers); the other jobs keep the default.
 - 2026-12-22: Changed by CI-DEDUP: the `check` job runs `make check BIN=` on 3.11 and typecheck and coverage in parallel on 3.15, so lint and validate-specs run once (CI-DEDUP-AC01). AC text unchanged.
+- 2026-12-22: The AC01 test accepts the CI-DOCS-FAST `runs-on` instead of the CI-QUEUE-MACOS one (the macOS entry also runs on Linux on a docs-only pull request). AC text unchanged.

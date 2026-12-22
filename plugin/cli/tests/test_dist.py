@@ -965,6 +965,8 @@ class ReleaseWorkflowTest(unittest.TestCase):
             "make mass",
             "Release notes from CHANGELOG.md",
             "make dist",
+            # DIST-SMOKE-AC03: the built tip is smoke-tested before anything is pushed.
+            "Smoke-test the built package",
             "Push the dist branch",
             "Create the GitHub Release",
         ]

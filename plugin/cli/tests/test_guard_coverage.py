@@ -1,41 +1,37 @@
 """Coverage counts the guard hook run as a separate process (spec: GUARD-COVERAGE).
 
 AC01: `make coverage` (what `make check` runs) counts code run in child
-`specone` processes: coverage patches `subprocess`, the Makefile gives child
-processes the config and data file as absolute paths, erases stale data, and
-combines the parallel data files (without `--keep`) before the report.
+`specone` processes: coverage patches `subprocess`, scripts/coverage_run.py
+(PARALLEL-CHECK) gives child processes the config and data file as absolute
+paths, erases stale data, and combines the parallel data files (without
+`--keep`) before the report.
 AC02: after combining, `guard.py` has its own 90% branch floor.
 
-The checks read `Makefile` and the `pyproject.toml` files; the review Action's
-coverage stays as it is.
+The checks read the steps scripts/coverage_run.py plans and the
+`pyproject.toml` files. PARALLEL-CHECK moved both parts' data files into the
+run's temporary folder; the review part's steps stay erase, run, combine, report.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import os
-import re
 import subprocess
 import sys
 import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from typing import Any
 
-from tests.test_test_hygiene import MAKEFILE, REPO, make_recipe
+from tests.test_test_fast import load
+from tests.test_test_hygiene import REPO
 
 CLI_PYPROJECT = REPO / "plugin/cli/pyproject.toml"
 REVIEW_PYPROJECT = REPO / "review/pyproject.toml"
-GUARD_FLOOR = "coverage report --include=*/guard.py --fail-under=90"
+GUARD_FLOOR = "report --include=*/guard.py --fail-under=90"
 # TEST-FAST-AC02: the measured run is the parallel runner, whose workers run under `coverage run`.
 RUN = "par_tests.py --coverage"
-REVIEW_COVERAGE_LINES = [
-    "cd $(REVIEW) && $(BIN)coverage erase",
-    "cd $(REVIEW) && $(BIN)python ../scripts/par_tests.py --coverage .",
-    "cd $(REVIEW) && $(BIN)coverage combine -q",
-    "cd $(REVIEW) && $(BIN)coverage report",
-]
-CLI_DATA_FILE_DEFAULT = "$(CURDIR)/$(CLI)/.coverage"
 CLI_DIR = REPO / "plugin/cli"
 HAS_COVERAGE = importlib.util.find_spec("coverage") is not None
 CHILD_SCRIPT = """\
@@ -63,51 +59,32 @@ def coverage_run_config(path: Path) -> dict[str, object]:
     return run if isinstance(run, dict) else {}
 
 
-def make_variables() -> dict[str, str]:
-    """Returns the simple `NAME := value` (or `=`, `?=`) assignments in the Makefile."""
-    if not MAKEFILE.is_file():
-        return {}
-    found: dict[str, str] = {}
-    for line in MAKEFILE.read_text(encoding="utf-8").splitlines():
-        match = re.match(
-            r"^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*(?::=|\?=|=)\s*(.*?)\s*$", line
-        )
-        if match:
-            found[match.group(1)] = match.group(2)
-    return found
+def planned_steps(index: int) -> list[Any]:
+    """Returns the steps scripts/coverage_run.py plans for one default part (0 CLI, 1 review)."""
+    mod = load("coverage_run")
+    folder = Path(tempfile.gettempdir()) / "guard-coverage-example"
+    return list(mod.steps(mod.default_parts()[index], folder))
 
 
-def expand(text: str, keep: tuple[str, ...] = ("CURDIR", "CLI", "REVIEW", "BIN", "PY")) -> str:
-    """Expands Makefile variables in `text`, leaving the names in `keep` as written."""
-    variables = make_variables()
-    for _ in range(10):
-        changed = False
-        for name, value in variables.items():
-            if name in keep:
-                continue
-            ref = f"$({name})"
-            if ref in text:
-                text = text.replace(ref, value)
-                changed = True
-        if not changed:
-            break
-    return text
+def env_of(step: Any, name: str) -> str | None:
+    """Returns the value a step sets for an environment variable, or None."""
+    value = dict(step.env).get(name)
+    return None if value is None else str(value)
+
+
+def as_lines(steps: list[Any]) -> list[str]:
+    """Returns each step's command as one line, for order and text checks."""
+    return [" ".join(step.argv) for step in steps]
 
 
 def cli_lines() -> list[str]:
-    """Returns the `make coverage` recipe lines for the CLI suite, variables expanded."""
-    return [expand(line) for line in make_recipe("coverage") if "cd $(CLI)" in line]
+    """Returns the CLI part's `make coverage` commands."""
+    return as_lines(planned_steps(0))
 
 
 def review_lines() -> list[str]:
-    """Returns the `make coverage` recipe lines for the review suite, as written."""
-    return [line for line in make_recipe("coverage") if "cd $(REVIEW)" in line]
-
-
-def env_value(line: str, name: str) -> str | None:
-    """Returns the value given to `name=` on a recipe line, or None."""
-    match = re.search(rf"(?:^|\s|&&\s*){re.escape(name)}=(\S+)", line)
-    return match.group(1).strip("'\"") if match else None
+    """Returns the review part's `make coverage` commands."""
+    return as_lines(planned_steps(1))
 
 
 def first_index(lines: list[str], needle: str) -> int:
@@ -118,12 +95,12 @@ def first_index(lines: list[str], needle: str) -> int:
 class ChildProcessesCountTest(unittest.TestCase):
     """GUARD-COVERAGE-AC01: child `specone` processes count toward coverage."""
 
-    def run_line(self) -> str:
-        lines = [line for line in cli_lines() if RUN in line]
+    def run_step(self) -> Any:
+        steps = [step for step in planned_steps(0) if RUN in " ".join(step.argv)]
         self.assertEqual(
-            len(lines), 1, "`make coverage` must run the CLI suite once under coverage"
+            len(steps), 1, "`make coverage` must run the CLI suite once under coverage"
         )
-        return lines[0]
+        return steps[0]
 
     def test_GUARD_COVERAGE_AC01_pyproject_patches_subprocess(self) -> None:
         # GUARD-COVERAGE-AC01: coverage measures child processes (`patch = ["subprocess"]`).
@@ -143,32 +120,33 @@ class ChildProcessesCountTest(unittest.TestCase):
 
     def test_GUARD_COVERAGE_AC01_run_sets_rcfile_as_absolute_path(self) -> None:
         # GUARD-COVERAGE-AC01: a child process finds the config through an absolute path.
-        value = env_value(self.run_line(), "COVERAGE_RCFILE")
+        value = env_of(self.run_step(), "COVERAGE_RCFILE")
         self.assertIsNotNone(value, "the CLI coverage run does not set COVERAGE_RCFILE")
         assert value is not None
-        self.assertTrue(value.startswith("$(CURDIR)/"), f"COVERAGE_RCFILE is not absolute: {value}")
+        self.assertTrue(Path(value).is_absolute(), f"COVERAGE_RCFILE is not absolute: {value}")
         self.assertTrue(
             value.endswith("pyproject.toml"), f"COVERAGE_RCFILE is not the pyproject: {value}"
         )
 
     def test_GUARD_COVERAGE_AC01_run_sets_data_file_as_absolute_path(self) -> None:
         # GUARD-COVERAGE-AC01: every child process writes to one data file location.
-        value = env_value(self.run_line(), "COVERAGE_FILE")
+        value = env_of(self.run_step(), "COVERAGE_FILE")
         self.assertIsNotNone(value, "the CLI coverage run does not set COVERAGE_FILE")
         assert value is not None
-        self.assertTrue(value.startswith("$(CURDIR)/"), f"COVERAGE_FILE is not absolute: {value}")
+        self.assertTrue(Path(value).is_absolute(), f"COVERAGE_FILE is not absolute: {value}")
 
     def test_GUARD_COVERAGE_AC01_combine_and_report_read_the_same_data_file(self) -> None:
         # GUARD-COVERAGE-AC01: combine and report see the data the run wrote.
-        run_file = env_value(self.run_line(), "COVERAGE_FILE")
+        run_file = env_of(self.run_step(), "COVERAGE_FILE")
         self.assertIsNotNone(run_file, "the CLI coverage run does not set COVERAGE_FILE")
-        for line in cli_lines():
+        for step in planned_steps(0):
+            line = " ".join(step.argv)
             if "coverage combine" not in line and "coverage report" not in line:
                 continue
             with self.subTest(line=line):
-                own = env_value(line, "COVERAGE_FILE")
-                effective = own if own is not None else CLI_DATA_FILE_DEFAULT
-                self.assertEqual(effective, run_file, "combine/report read another data file")
+                self.assertEqual(
+                    env_of(step, "COVERAGE_FILE"), run_file, "combine/report read another data file"
+                )
 
     def test_GUARD_COVERAGE_AC01_erases_stale_data_before_the_run(self) -> None:
         # GUARD-COVERAGE-AC01: old .coverage.* files from an earlier run are not combined.
@@ -209,8 +187,14 @@ class ChildProcessesCountTest(unittest.TestCase):
         self.assertTrue(reports, "`make coverage` no longer runs the overall CLI report")
 
     def test_GUARD_COVERAGE_AC01_review_coverage_unchanged(self) -> None:
-        # GUARD-COVERAGE-AC01: the review Action's coverage is unchanged.
-        self.assertEqual(review_lines(), REVIEW_COVERAGE_LINES)
+        # GUARD-COVERAGE-AC01: the review Action's steps are unchanged (erase, run, combine,
+        # report); only its data file moved to the run's folder (PARALLEL-CHECK).
+        lines = review_lines()
+        order = ["coverage erase", RUN, "coverage combine -q", "coverage report"]
+        self.assertEqual(len(lines), len(order), lines)
+        for line, needle in zip(lines, order, strict=True):
+            with self.subTest(step=needle):
+                self.assertIn(needle, line)
         self.assertNotIn("patch", coverage_run_config(REVIEW_PYPROJECT))
 
 

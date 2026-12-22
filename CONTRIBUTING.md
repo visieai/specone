@@ -63,7 +63,12 @@ The full index of docs is [docs/README.md](docs/README.md).
    `docs/proposals/<date>-<slug>.md` (D0034).
 2. **Tests first.** Every test names the AC it covers, in the name
    (`test_CLI_VALIDATE_AC02_...`) or a comment (`covers: CLI-VALIDATE-AC02`).
-   `specone validate --require-tests` checks this.
+   `specone validate --require-tests` checks this. A failed test is never
+   re-run silently (SLOW-TESTS): each re-run adds a `docs/PROGRESS.md` line
+   with the test ID, the failure and the date, and gets a fix item: a draft
+   spec, a fix commit or a `docs/proposals/` file. To find slow tests, read
+   the `10 slowest tests:` list that `scripts/par_tests.py` prints after
+   every run.
 3. **Decisions are recorded** in `docs/decisions/NNNN-<title>.md` (ADR format,
    `plugin/templates/decision.md`). A newer decision overrides older text.
 4. **No new dependencies without approval** (D0003). The CLI and the review
@@ -99,6 +104,13 @@ The full index of docs is [docs/README.md](docs/README.md).
   It refuses a dirty tree, a version that is not a higher `X.Y.Z` and an
   empty `## [Unreleased]`; it never commits, tags or pushes. Then commit
   what it changed as the release commit.
+- After `make release VERSION=X.Y.Z` and before pushing the release pull
+  request, run `make release-check` (RELEASE-CHECK): `make check`, `make
+  mass`, `make tool-check` and the two stale checks of `scripts/dist.py`,
+  with every part's result. Commit every fix, then re-run `make
+  release-check` on a clean tree before the push, and record the result of
+  that last clean run (pass, or what failed and was fixed) in
+  `docs/PROGRESS.md`.
 - A release changes the version in every place together:
   `plugin/.claude-plugin/plugin.json`, `plugin/cli/pyproject.toml`,
   `specone.__version__` (`plugin/cli/src/specone/__init__.py`),

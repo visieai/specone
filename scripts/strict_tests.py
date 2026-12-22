@@ -7,6 +7,12 @@ works). After each test it runs `gc.collect()`; anything reported through
 A leak reported after the last test (class or module teardown) fails the run.
 Only ResourceWarnings are recorded; other unraisables print as usual.
 Run it as `python -X dev -W error::ResourceWarning scripts/strict_tests.py ...`.
+
+`--timing-file PATH` (SLOW-TESTS-AC01, given by par_tests.py) appends one
+`<test id> <seconds>` line per test, in UTF-8, when the test ends: wall time
+from startTest to the end of stopTest. It is an option, not an environment
+variable, so a test that starts its own run never writes into this file. A
+file that cannot be written is ignored; it never changes a result.
 """
 
 from __future__ import annotations
@@ -14,12 +20,15 @@ from __future__ import annotations
 import gc
 import os
 import sys
+import time
 import unittest
 import warnings
 from typing import Any
 
 _reported: list[str] = []
 _default_hook = sys.unraisablehook
+_timing_file: str | None = None
+TIMING_OPTION = "--timing-file"
 
 
 def _hook(args: Any) -> None:
@@ -44,11 +53,45 @@ def _leaks() -> str:
     return found
 
 
+def _write_timing(line: str) -> None:
+    """Appends one line to the timing file, if one was named; write errors are ignored."""
+    if _timing_file is None:
+        return
+    try:
+        with open(_timing_file, "a", encoding="utf-8", newline="\n") as out:
+            out.write(line)
+    except (OSError, ValueError):
+        pass
+
+
+def take_timing_option(argv: list[str]) -> tuple[list[str], str | None]:
+    """Removes `--timing-file PATH` (or `--timing-file=PATH`) from argv; returns both."""
+    rest: list[str] = []
+    found: str | None = None
+    args = iter(argv)
+    for arg in args:
+        if arg == TIMING_OPTION:
+            found = next(args, None)
+        elif arg.startswith(TIMING_OPTION + "="):
+            found = arg.split("=", 1)[1]
+        else:
+            rest.append(arg)
+    return rest, found
+
+
 class StrictResult(unittest.TextTestResult):
     """Fails a test when a leak was reported during it or the collection after it."""
 
+    _started: dict[str, float]
+
+    def startTest(self, test: unittest.TestCase) -> None:  # noqa: N802 (unittest's name)
+        """Notes when the test starts (SLOW-TESTS-AC01)."""
+        self._started = getattr(self, "_started", {})
+        self._started[test.id()] = time.perf_counter()
+        super().startTest(test)
+
     def stopTest(self, test: unittest.TestCase) -> None:  # noqa: N802 (unittest's name)
-        """Collects garbage, then fails the test if anything was reported."""
+        """Collects garbage, fails the test if anything was reported, then writes its time."""
         found = _leaks()
         if found:
             try:
@@ -56,6 +99,9 @@ class StrictResult(unittest.TextTestResult):
             except AssertionError:
                 self.addFailure(test, sys.exc_info())
         super().stopTest(test)
+        started = getattr(self, "_started", {}).pop(test.id(), None)
+        if started is not None:
+            _write_timing(f"{test.id()} {time.perf_counter() - started:.6f}\n")
 
 
 def _result(stream: Any, descriptions: bool, verbosity: int) -> StrictResult:
@@ -68,6 +114,9 @@ def main() -> None:
     # Naming a test module (par_tests.py, TEST-FAST) needs the folder on the path, as `-t .` did.
     if os.getcwd() not in sys.path:
         sys.path.insert(0, os.getcwd())
+    global _timing_file
+    sys.argv, _timing_file = take_timing_option(sys.argv)
+    _write_timing("")  # an empty file: the worker ran, maybe with no test (SLOW-TESTS-AC03)
     sys.unraisablehook = _hook
     runner = unittest.TextTestRunner(resultclass=_result)
     try:

@@ -10,13 +10,15 @@ that tracing this repository does not count them as mentions of real ACs
 
 from __future__ import annotations
 
+import ast
 import fnmatch
+import gc
 import io
 import json
 import os
 import tempfile
 import unittest
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -24,6 +26,7 @@ from unittest import mock
 
 from specone.project import load_project
 from specone.spec import load_specs
+from tests import timing
 from tests.schema_check import check, load_schema
 from tests.support import POSIX_ONLY, make_project, run_cli
 
@@ -776,16 +779,15 @@ class TraceRobustnessTest(TraceCase):
                     self.assertEqual(is_test_file(path, glob_set), want)
 
     def test_CLI_TRACE_AC02_long_line_linear_time(self) -> None:
-        import time
-
+        # CLI-TRACE-AC02, TRACE-TIMING-AC01: a 4 times longer line takes under
+        # 8 times as long (linear is about 4, quadratic about 16), so the test
+        # measures the code, not the machine.
         from specone.trace import find_ac_refs
 
-        start = time.perf_counter()
+        attempts = timing.size_ratios(find_ac_refs)
+        self.assertEqual(timing.quadratic_shapes(attempts), [], f"ratios per attempt: {attempts}")
         self.assertEqual(find_ac_refs("A_" * 500_000), [])
         self.assertEqual(find_ac_refs("A-" * 500_000 + "x"), [])
-        # Linear time is ~0.3 s here; Python 3.11 under coverage on a CI
-        # runner is ~1.1 s. A quadratic scan of 1M characters takes hours.
-        self.assertLess(time.perf_counter() - start, 5.0)
         login3 = ac_id("LOGIN", 3)
         self.assertEqual(find_ac_refs("A_" * 1000 + login3), ["A-" * 1000 + login3])
 
@@ -1281,6 +1283,322 @@ class NotTestsAC01Test(TraceCase):
             {(m.ac_id, m.file, m.line) for m in scan.mentions},
             {(ac_id("ALPHA", 2), "tests/test_alpha.py", 1)},
         )
+
+
+class FakeClock:
+    """A clock that only moves when the stand-in function runs (TRACE-TIMING tests).
+
+    Each call of `func` records the line it got and advances the clock by
+    `cost(length, call_number)` seconds, so timing tests need no real time.
+    """
+
+    def __init__(self, cost: Callable[[int, int], float]) -> None:
+        self.now = 0.0
+        self.cost = cost
+        self.calls: list[tuple[str, int, bool]] = []
+
+    def timer(self) -> float:
+        return self.now
+
+    def func(self, line: str) -> list[str]:
+        self.calls.append((line[:4] + line[-1:], len(line), gc.isenabled()))
+        self.now += self.cost(len(line), len(self.calls))
+        return []
+
+    def lengths(self, tag: str) -> list[int]:
+        """Returns the line lengths of one shape's calls, in order (tag: first 4 + last char)."""
+        return [length for got, length, _gc in self.calls if got == tag]
+
+
+UNDER = "A_A__"  # first 4 and last character of "A_" * n
+DASH = "A-A-x"  # first 4 and last character of "A-" * n + "x"
+
+
+def linear(rate: float) -> Callable[[int, int], float]:
+    """Returns a fake cost of `rate` seconds per character."""
+    return lambda length, _call: rate * length
+
+
+def one_slow_call(slow: int) -> Callable[[int, int], float]:
+    """Returns a linear fake cost whose call number `slow` takes 50 times longer."""
+    return lambda length, call: 2e-6 * length * (50 if call == slow else 1)
+
+
+def quadratic(rate: float) -> Callable[[int, int], float]:
+    """Returns a fake cost that grows with the square of the line length."""
+    return lambda length, _call: rate * length * length
+
+
+def scan_rescanning(line: str) -> int:
+    """A deliberately quadratic stand-in: rescans `line[:i]` at each character i."""
+    total = 0
+    for i in range(len(line)):
+        total += line[:i].count("A")
+    return total
+
+
+def function_defs(path: Path) -> dict[str, ast.FunctionDef]:
+    """Returns every function in a Python file, parsed with ast, by name."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    return {node.name: node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
+
+
+TESTS_DIR = Path(__file__).resolve().parent
+
+
+class TraceTimingAC01Test(unittest.TestCase):
+    """The linear-time test compares two input sizes, with no fixed limit (TRACE-TIMING-AC01)."""
+
+    def test_TRACE_TIMING_AC01_no_fixed_limit_in_test_or_helper(self) -> None:
+        # TRACE-TIMING-AC01: absolute_limits finds no fixed limit in the test or its helper.
+        from tests import test_test_hygiene as hygiene
+
+        test = function_defs(TESTS_DIR / "test_trace.py")[
+            "test_CLI_TRACE_AC02_long_line_linear_time"
+        ]
+        self.assertEqual(
+            hygiene.absolute_limits(test, hygiene.module_numbers(TESTS_DIR / "test_trace.py")), []
+        )
+        helper_file = TESTS_DIR / "timing.py"
+        self.assertTrue(helper_file.is_file(), "plugin/cli/tests/timing.py is missing")
+        helpers = function_defs(helper_file)
+        self.assertIn("size_ratios", helpers)
+        called = {
+            node.attr
+            for node in ast.walk(test)
+            if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)
+        }
+        self.assertIn("size_ratios", called, "the linear-time test does not use the helper")
+        names = hygiene.module_numbers(helper_file)
+        self.assertTrue(any(hygiene.uses_clock(f) for f in helpers.values()), "nothing is timed")
+        for name, func in helpers.items():
+            with self.subTest(function=name):
+                self.assertEqual(hygiene.absolute_limits(func, names), [])
+
+    def test_TRACE_TIMING_AC01_times_both_line_shapes_small_and_4_times_larger(self) -> None:
+        # TRACE-TIMING-AC01: "A_" * n and "A-" * n + "x", each at n and 4 * n.
+        clock = FakeClock(linear(2e-6))
+        timing.size_ratios(clock.func, timer=clock.timer)
+        n = 25_000
+        self.assertEqual(sorted(set(clock.lengths(UNDER))), [2 * n, 8 * n])
+        self.assertEqual(sorted(set(clock.lengths(DASH))), [2 * n + 1, 8 * n + 1])
+        self.assertEqual({tag for tag, _len, _gc in clock.calls}, {UNDER, DASH})
+
+    def test_TRACE_TIMING_AC01_small_and_large_runs_alternate_3_each(self) -> None:
+        # TRACE-TIMING-AC01: per shape: small, large, small, large, small, large.
+        clock = FakeClock(linear(2e-6))
+        timing.size_ratios(clock.func, timer=clock.timer)
+        n = 25_000
+        self.assertEqual(clock.lengths(UNDER), [2 * n, 8 * n] * 3)
+        self.assertEqual(clock.lengths(DASH), [2 * n + 1, 8 * n + 1] * 3)
+
+    def test_TRACE_TIMING_AC01_fastest_of_3_runs_counts(self) -> None:
+        # TRACE-TIMING-AC01: one slow run of either size does not change the ratio.
+        for slow_call in range(1, 13):
+            with self.subTest(slow_call=slow_call):
+                clock = FakeClock(one_slow_call(slow_call))
+                attempts = timing.size_ratios(clock.func, timer=clock.timer)
+                self.assertEqual(len(attempts), 1, attempts)
+                for ratio in attempts[0]:
+                    self.assertAlmostEqual(ratio, 4.0, places=3)
+
+    def test_TRACE_TIMING_AC01_gc_off_while_timing_and_on_after(self) -> None:
+        # TRACE-TIMING-AC01: gc.disable while timing, re-enabled in a finally block.
+        self.assertTrue(gc.isenabled())
+        clock = FakeClock(linear(2e-6))
+        timing.size_ratios(clock.func, timer=clock.timer)
+        self.assertTrue(clock.calls)
+        self.assertEqual({enabled for _tag, _len, enabled in clock.calls}, {False})
+        self.assertTrue(gc.isenabled())
+
+        def broken(line: str) -> list[str]:
+            raise RuntimeError("stand-in failed")
+
+        with self.assertRaises(RuntimeError):
+            timing.size_ratios(broken)
+        self.assertTrue(gc.isenabled(), "gc stays off after an error")
+
+    def test_TRACE_TIMING_AC01_ratio_is_checked_per_shape(self) -> None:
+        # TRACE-TIMING-AC01: a quadratic shape fails even when the other is linear.
+        clock = FakeClock(
+            lambda length, _call: (1e-11 * length * length) if length % 2 else 2e-6 * length
+        )
+        attempts = timing.size_ratios(clock.func, timer=clock.timer)
+        self.assertEqual(len(attempts), 2, attempts)
+        for ratios in attempts:
+            self.assertLess(ratios[0], 8)
+            self.assertGreaterEqual(ratios[1], 8)
+        self.assertEqual(timing.quadratic_shapes(attempts), [1])
+
+    def test_TRACE_TIMING_AC01_linear_needs_one_attempt(self) -> None:
+        # TRACE-TIMING-AC01: no retry when every ratio is below 8.
+        clock = FakeClock(linear(2e-6))
+        attempts = timing.size_ratios(clock.func, timer=clock.timer)
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(timing.quadratic_shapes(attempts), [])
+
+    def test_TRACE_TIMING_AC01_one_bad_attempt_is_retried_and_passes(self) -> None:
+        # TRACE-TIMING-AC01: a ratio of 8 or more repeats the measurement once;
+        # load that went away in the second attempt does not fail the test.
+        clock = FakeClock(linear(2e-6))
+        timing.size_ratios(clock.func, timer=clock.timer)
+        per_attempt = len(clock.calls)
+        loaded = FakeClock(
+            lambda length, call: (
+                2e-6 * length * (10 if call <= per_attempt and length > 100_000 else 1)
+            )
+        )
+        attempts = timing.size_ratios(loaded.func, timer=loaded.timer)
+        self.assertEqual(len(attempts), 2, attempts)
+        self.assertTrue(all(r >= 8 for r in attempts[0]), attempts)
+        self.assertEqual(timing.quadratic_shapes(attempts), [])
+        self.assertEqual(len(loaded.calls), 2 * per_attempt)
+
+    def test_TRACE_TIMING_AC01_retried_only_once(self) -> None:
+        # TRACE-TIMING-AC01: quadratic in both attempts fails; no third attempt.
+        clock = FakeClock(quadratic(1e-11))
+        attempts = timing.size_ratios(clock.func, timer=clock.timer)
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(timing.quadratic_shapes(attempts), [0, 1])
+
+
+class TraceTimingAC02Test(unittest.TestCase):
+    """Too-fast runs are made long enough to measure (TRACE-TIMING-AC02)."""
+
+    def small_lengths(self, clock: FakeClock, tag: str) -> list[int]:
+        lengths = clock.lengths(tag)
+        large = max(lengths)
+        return [length for length in lengths if length != large]
+
+    def test_TRACE_TIMING_AC02_starts_at_25000(self) -> None:
+        # TRACE-TIMING-AC02: the first run is at n = 25_000.
+        clock = FakeClock(linear(2e-6))
+        timing.size_ratios(clock.func, timer=clock.timer)
+        self.assertEqual(clock.calls[0][1], 2 * 25_000)
+
+    def test_TRACE_TIMING_AC02_doubles_until_each_shape_takes_50_ms(self) -> None:
+        # TRACE-TIMING-AC02: n doubles until the fastest small run of each shape is >= 50 ms.
+        clock = FakeClock(linear(1e-7))  # 50 ms needs 500_000 characters: n = 400_000
+        attempts = timing.size_ratios(clock.func, timer=clock.timer)
+        steps = [25_000, 50_000, 100_000, 200_000, 400_000]
+        self.assertEqual(sorted(set(self.small_lengths(clock, UNDER))), [2 * n for n in steps])
+        self.assertEqual(max(clock.lengths(UNDER)), 8 * 400_000)
+        self.assertEqual(len(attempts), 1)
+
+    def test_TRACE_TIMING_AC02_the_slower_shape_does_not_stop_doubling(self) -> None:
+        # TRACE-TIMING-AC02: each shape must reach 50 ms, so the faster one decides.
+        clock = FakeClock(lambda length, _call: (1e-6 if length % 2 else 1e-7) * length)
+        timing.size_ratios(clock.func, timer=clock.timer)
+        self.assertEqual(max(clock.lengths(UNDER)), 8 * 400_000)
+        self.assertEqual(max(clock.lengths(DASH)), 8 * 400_000 + 1)
+
+    def test_TRACE_TIMING_AC02_stops_doubling_at_1_million(self) -> None:
+        # TRACE-TIMING-AC02: on a very fast machine n stops at 1_000_000 and the sizes are compared.
+        clock = FakeClock(linear(1e-12))
+        attempts = timing.size_ratios(clock.func, timer=clock.timer)
+        small = sorted(set(self.small_lengths(clock, UNDER)))
+        self.assertEqual(max(small), 2 * 1_000_000)
+        self.assertTrue(all(length <= 2 * 1_000_000 for length in small))
+        self.assertEqual(max(clock.lengths(UNDER)), 8 * 1_000_000)
+        self.assertEqual(len(attempts), 1)
+        for ratio in attempts[0]:
+            self.assertAlmostEqual(ratio, 4.0, places=3)
+
+    def test_TRACE_TIMING_AC02_small_runs_are_reused(self) -> None:
+        # TRACE-TIMING-AC02: the last doubling run is one of the 3 small runs.
+        clock = FakeClock(linear(1e-7))
+        timing.size_ratios(clock.func, timer=clock.timer)
+        lengths = clock.lengths(UNDER)
+        self.assertEqual(lengths.count(2 * 400_000), 3)
+        self.assertEqual(lengths.count(8 * 400_000), 3)
+        self.assertEqual(lengths[-6:], [2 * 400_000, 8 * 400_000] * 3)
+
+    def test_TRACE_TIMING_AC02_zero_time_counts_as_1_microsecond(self) -> None:
+        # TRACE-TIMING-AC02: a time of 0 never divides by zero.
+        clock = FakeClock(lambda _length, _call: 0.0)
+        attempts = timing.size_ratios(clock.func, timer=clock.timer)
+        self.assertEqual(attempts, [[1.0, 1.0]])
+        clock = FakeClock(lambda length, _call: 0.0 if length < 100_000 else 4e-6)
+        attempts = timing.size_ratios(clock.func, timer=clock.timer, cap_n=25_000)
+        self.assertEqual(len(attempts), 1)
+        for ratio in attempts[0]:
+            self.assertAlmostEqual(ratio, 4.0)
+
+    def test_TRACE_TIMING_AC02_whole_test_fits_15_seconds_on_ci(self) -> None:
+        # TRACE-TIMING-AC02: retry included, under 15 s at CI-under-coverage speed
+        # (about 0.55 s per 1M characters), and on slower and faster machines.
+        for rate in (2.2e-6, 5.5e-7, 5.5e-8, 5.5e-9, 1e-10):
+            with self.subTest(seconds_per_char=rate):
+                clock = FakeClock(linear(rate))
+                timing.size_ratios(clock.func, timer=clock.timer)
+                self.assertLess(2 * clock.now, 15.0)
+
+
+class TraceTimingAC03Test(unittest.TestCase):
+    """A quadratic scan fails and a slow machine does not (TRACE-TIMING-AC03)."""
+
+    def test_TRACE_TIMING_AC03_helper_takes_its_settings_as_parameters(self) -> None:
+        # TRACE-TIMING-AC03: function, start n, cap n, minimum small time and timer.
+        import inspect
+        import time
+
+        params = inspect.signature(timing.size_ratios).parameters
+        for name in ("func", "start_n", "cap_n", "min_small", "timer"):
+            self.assertIn(name, params)
+        self.assertEqual(params["start_n"].default, 25_000)
+        self.assertEqual(params["cap_n"].default, 1_000_000)
+        self.assertEqual(params["min_small"].default, 0.05)
+        self.assertIs(params["timer"].default, time.perf_counter)
+
+    def test_TRACE_TIMING_AC03_quadratic_scan_fails(self) -> None:
+        # CLI-TRACE-AC02, TRACE-TIMING-AC03: a rescanning stand-in reports 8 or
+        # more in both attempts, within 10 seconds.
+        import time
+
+        began = time.perf_counter()
+        attempts = timing.size_ratios(scan_rescanning, start_n=500, cap_n=4_000, min_small=0.005)
+        spent = time.perf_counter() - began
+        # The check fails: a shape reports 8 or more in both attempts. Both
+        # shapes are quadratic, but one noisy shape under heavy load must not
+        # fail this test, so one failing shape is enough.
+        self.assertEqual(len(attempts), 2, attempts)
+        failing = timing.quadratic_shapes(attempts)
+        self.assertTrue(failing, attempts)
+        for index in failing:
+            self.assertTrue(all(ratios[index] >= 8 for ratios in attempts), attempts)
+        self.assertLess(spent, 10.0)
+
+    def test_TRACE_TIMING_AC03_slow_machine_passes(self) -> None:
+        # CLI-TRACE-AC02, TRACE-TIMING-AC03: a timer reporting every duration 10
+        # times longer does not fail linear code. A fake clock keeps the ratio
+        # free of real load, so the test cannot fail when other tests run.
+        clock = FakeClock(linear(2e-6))
+        attempts = timing.size_ratios(
+            clock.func,
+            start_n=2_000,
+            min_small=0.2,
+            timer=lambda: 10 * clock.timer(),
+        )
+        self.assertTrue(all(r < 8 for r in attempts[-1]), attempts)
+        self.assertEqual(timing.quadratic_shapes(attempts), [])
+
+    def test_TRACE_TIMING_AC03_cap_equal_to_start(self) -> None:
+        # CLI-TRACE-AC02, TRACE-TIMING-AC03: with cap n = start n it stops at the cap.
+        # A fake clock keeps the ratio free of real load.
+        clock = FakeClock(linear(2e-6))
+        seen: list[int] = []
+
+        def recorded(line: str) -> list[str]:
+            seen.append(len(line))
+            return clock.func(line)
+
+        attempts = timing.size_ratios(
+            recorded, start_n=200_000, cap_n=200_000, min_small=5.0, timer=clock.timer
+        )
+        self.assertLessEqual(max(seen), 8 * 200_000 + 1)
+        self.assertEqual(sorted(set(seen)), [400_000, 400_001, 1_600_000, 1_600_001])
+        self.assertTrue(all(r < 8 for r in attempts[-1]), attempts)
+        self.assertEqual(timing.quadratic_shapes(attempts), [])
 
 
 if __name__ == "__main__":

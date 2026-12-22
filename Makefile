@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check
+.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist dist-smoke skills skill-releases release plugin-check mass bench tool-check release-check
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -47,21 +47,12 @@ typecheck:        ## Strict type check
 	cd $(CLI) && $(BIN)mypy
 	cd $(REVIEW) && $(BIN)mypy
 
-# GUARD-COVERAGE: the CLI run also measures child `specone` processes (patch =
-# ["subprocess"]); they find the config and data file through absolute paths,
-# `combine` merges (and deletes) their .coverage.* files, and guard.py has its own floor.
-CLI_COV := COVERAGE_RCFILE=$(CURDIR)/$(CLI)/pyproject.toml COVERAGE_FILE=$(CURDIR)/$(CLI)/.coverage
-
+# PARALLEL-CHECK: scripts/coverage_run.py holds the whole recipe. Each run keeps its
+# coverage data in its own temporary folder (deleted at the end), so two runs in one
+# folder do not touch each other. The CLI part measures child `specone` processes
+# (GUARD-COVERAGE) and has a 90% floor for guard.py.
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage erase
-	cd $(CLI) && $(CLI_COV) $(BIN)python ../../scripts/par_tests.py --coverage .
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage combine -q
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage report
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage report --include=*/guard.py --fail-under=90
-	cd $(REVIEW) && $(BIN)coverage erase
-	cd $(REVIEW) && $(BIN)python ../scripts/par_tests.py --coverage .
-	cd $(REVIEW) && $(BIN)coverage combine -q
-	cd $(REVIEW) && $(BIN)coverage report
+	$(BIN)python scripts/coverage_run.py
 
 # TEST-FAST-AC02: lint, type checks, the tests and the spec check run at the same time
 # (portable sh jobs); each log is printed when its job ends and the target fails if any job failed.
@@ -81,6 +72,9 @@ validate-specs:   ## This repo's own specs, as docs/install.md tells users to ch
 dist:             ## Build build/dist/ and the slim dist branch from HEAD (D0029; never pushes)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py releases --check --repo .
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py build --repo .
+
+dist-smoke:       ## Smoke-test the built dist branch tip: make dist-smoke VERSION=X.Y.Z (DIST-SMOKE)
+	$(PY) scripts/dist_smoke.py --repo . --ref dist --version "$(VERSION)"
 
 skills:           ## Regenerate the portable specone-* skills from plugin/skills (INSTALL-ANY-TOOL)
 	PYTHONPATH=$(CLI)/src $(PY) scripts/dist.py skills --repo .
@@ -107,3 +101,8 @@ bench:            ## Speed benchmark (QA-MASS-AC05); slow medians warn, never fa
 
 tool-check:       ## init + hand-written spec + validate for each AI tool (no model)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_check.py
+
+# RELEASE-CHECK: before the release push, run every CI check that can run locally,
+# one after another; scripts/release_check.py prints failed logs and a summary.
+release-check:    ## check, mass, tool-check and the two stale checks: make release-check
+	$(PY) scripts/release_check.py --bin "$(BIN)" --py "$(PY)"

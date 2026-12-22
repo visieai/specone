@@ -8,7 +8,9 @@ fatal). The folder is the working directory and `src/` is on PYTHONPATH, as in
 the earlier one-process run. A failing file's output is printed after the run;
 the run exits 1 when any file fails. With `--coverage` each worker runs under
 `coverage run --parallel-mode`, so `coverage combine` merges the data.
-Standard library only.
+After the summary it prints the 10 slowest tests of the run (SLOW-TESTS): each
+worker writes its tests' times to its own file in one temp folder per run,
+removed at the end. Standard library only.
 """
 
 from __future__ import annotations
@@ -16,8 +18,11 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +30,9 @@ from pathlib import Path
 STRICT = Path(__file__).resolve().parent / "strict_tests.py"
 STRICT_FLAGS = ["-X", "dev", "-W", "error::ResourceWarning"]
 RAN = re.compile(r"^Ran (\d+) tests?", re.MULTILINE)
+SLOWEST = 10
+# The timing file of the worker this pool thread runs (run_module keeps its 3 arguments).
+_worker = threading.local()
 
 
 @dataclass
@@ -65,12 +73,16 @@ def work_list(projects: list[Path]) -> list[tuple[Path, str]]:
     return [(project, module) for _, _, project, module in work]
 
 
-def worker_command(module: str, coverage: bool) -> list[str]:
-    """Returns the command for one test module: the strict runner, optionally measured."""
+def worker_command(module: str, coverage: bool, timing: Path | None = None) -> list[str]:
+    """Returns the command for one test module: the strict runner, optionally measured.
+
+    `timing` names the file the worker writes its tests' times to (SLOW-TESTS-AC01).
+    """
     cmd = [sys.executable, *STRICT_FLAGS]
     if coverage:
         cmd += ["-m", "coverage", "run", "--parallel-mode"]
-    return [*cmd, str(STRICT), module, "-q"]
+    option = ["--timing-file", str(timing)] if timing is not None else []
+    return [*cmd, str(STRICT), *option, module, "-q"]
 
 
 def run_module(project: Path, module: str, coverage: bool) -> Outcome:
@@ -81,7 +93,7 @@ def run_module(project: Path, module: str, coverage: bool) -> Outcome:
         paths.append(env["PYTHONPATH"])
     env["PYTHONPATH"] = os.pathsep.join(paths)
     result = subprocess.run(  # noqa: S603 (fixed argv, no shell)
-        worker_command(module, coverage),
+        worker_command(module, coverage, getattr(_worker, "timing", None)),
         cwd=project,
         env=env,
         capture_output=True,
@@ -105,9 +117,33 @@ def run_modules(modules: dict[Path, list[str]], jobs: int, coverage: bool) -> in
 
 
 def run_work(work: list[tuple[Path, str]], jobs: int, coverage: bool) -> int:
-    """Runs the (project, module) pairs in order in `jobs` workers; returns the exit code."""
-    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        outcomes = list(pool.map(lambda w: run_module(w[0], w[1], coverage), work))
+    """Runs the (project, module) pairs in order in `jobs` workers; returns the exit code.
+
+    Each run keeps its timing files in its own temp folder, removed even on
+    a failure or Ctrl-C, so a re-run never reads old times (SLOW-TESTS-AC03).
+    """
+    folder = Path(tempfile.mkdtemp(prefix="par_tests-"))
+    try:
+        files = [folder / f"{i}.txt" for i in range(len(work))]
+
+        def task(i: int) -> Outcome:
+            _worker.timing = files[i]
+            try:
+                return run_module(work[i][0], work[i][1], coverage)
+            finally:
+                _worker.timing = None
+
+        with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+            outcomes = list(pool.map(task, range(len(work))))
+        code = report(outcomes, jobs)
+        print_slowest([(p, m, f) for (p, m), f in zip(work, files, strict=True)])
+        return code
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def report(outcomes: list[Outcome], jobs: int) -> int:
+    """Prints each failed module's output and the summary; returns the exit code."""
     failed = [o for o in outcomes if o.code != 0]
     for o in failed:
         print(f"==== FAILED {o.project.name}: {o.module} (exit {o.code}) ====")
@@ -119,6 +155,49 @@ def run_work(work: list[tuple[Path, str]], jobs: int, coverage: bool) -> int:
         return 1
     print(f"OK: {summary}")
     return 0
+
+
+def timing_lines(data: bytes) -> list[tuple[str, float]]:
+    """Parses a timing file: `<test id> <seconds>` lines, any line ending.
+
+    A broken line, one that is not UTF-8, or a last line with no line end
+    (a worker killed while writing) is skipped (SLOW-TESTS-AC03).
+    """
+    lines = data.replace(b"\r\n", b"\n").replace(b"\r", b"\n").split(b"\n")
+    found = []
+    for raw in lines[:-1]:  # the part after the last line end is empty or partial
+        try:
+            test_id, seconds = raw.decode("utf-8").rsplit(" ", 1)
+            value = float(seconds)
+        except ValueError:  # UnicodeDecodeError is a ValueError too
+            continue
+        if test_id and not any(c.isspace() for c in test_id) and 0 <= value < float("inf"):
+            found.append((test_id, value))
+    return found
+
+
+def print_slowest(runs: list[tuple[Path, str, Path]]) -> None:
+    """Prints the slowest tests of the (project, module, timing file) runs (SLOW-TESTS-AC02).
+
+    A module whose timing file is missing or unreadable is named on its own
+    line; an empty file means the module ran no test.
+    """
+    rows: list[tuple[float, str, str]] = []
+    for project, module, path in runs:
+        try:
+            data = path.read_bytes()
+        except OSError:
+            print(f"no timing recorded for {project.name}: {module}")
+            continue
+        for test_id, seconds in timing_lines(data):
+            rows.append((round(seconds, 2), test_id, project.name))
+    rows.sort(key=lambda r: (-r[0], r[1], r[2]))
+    if not rows:
+        print(f"{SLOWEST} slowest tests: none recorded")
+        return
+    print(f"{SLOWEST} slowest tests:")
+    for seconds, test_id, name in rows[:SLOWEST]:
+        print(f"{seconds:.2f}s {name}: {test_id}")
 
 
 def main(argv: list[str] | None = None) -> int:

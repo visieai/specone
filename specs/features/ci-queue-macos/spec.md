@@ -49,3 +49,4 @@ The merge queue re-runs CI before it merges a pull request. Twice during the v0.
 - 2026-12-21: Created.
 - 2026-12-21: Review F2: branch protection requires `os-tests (macos-latest)`, so AC01 changed from excluding the macOS job in the merge queue to running it on a Linux runner there (owner's choice).
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-ci-queue-macos.md.
+- 2026-12-22: Changed by CI-DOCS-FAST (owner-approved, docs/proposals/2026-12-22-v032-plan.md C3): a docs-only pull request also runs the macOS entry on ubuntu-latest; test_ci_queue_macos.py now expects the CI-DOCS-FAST expression.

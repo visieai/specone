@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-CHECK",
-  "state": "approved",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,72 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "../../.venv/bin/python -m unittest tests.test_release_check",
+      "command_sha256": "ae78c8f2d7bbea48bfe8d0586eda46b24b20dc1772aed30a09282052d3405a4f",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "882cbea5ee66a3065167e81f8d947160f911072c",
+      "dirty": true,
+      "duration_s": 0.301,
+      "started_at": "2026-12-22T16:03:12Z",
+      "output_tail": "\"scripts/release_check.py missing\")\nAssertionError: scripts/release_check.py missing\n\n======================================================================\nFAIL: test_RELEASE_CHECK_AC04_rules_say_run_rerun_clean_and_record (tests.test_release_check.ReleaseRules.test_RELEASE_CHECK_AC04_rules_say_run_rerun_clean_and_record)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 322, in test_RELEASE_CHECK_AC04_rules_say_run_rerun_clean_and_record\n    self.assertIn(\"make release-check\", section)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'make release-check' not found in \"Commits, versions and pull requests (D0013) - [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`. A commit for a spec uses the spec ID as the scope, the same format the flow writes in user projects: `test(<ID>): failing tests for <ID>-AC01`, `feat(<ID>): ...` ([spec format: commits](docs/spec-format.md#commits-and-pull-requests)). - [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https://keepachangelog.com/): add a line to `CHANGELOG.md` under Unreleased. - Prepare a release with `make release VERSION=X.Y.Z` (`scripts/release.py`). It refuses a dirty tree, a version that is not a higher `X.Y.Z` and an empty `## [Unreleased]`; it never commits, tags or pushes. Then commit what it changed as the release commit. - A release changes the version in every place together: `plugin/.claude-plugin/plugin.json`, `plugin/cli/pyproject.toml`, `specone.__version__` (`plugin/cli/src/specone/__init__.py`), `review/pyproject.toml`, `specone_review.__version__` and the Spec Kit extension (`plugin/integrations/speckit/extension.yml`); `make release` does it. Tests check that the CLI, plugin and Spec Kit versions are equal and that the two review ones are equal; the release workflow checks that the tag matches `specone --version`. A plugin user keeps the cached copy until the plugin version changes. - `make release` also runs `make skill-releases`; commit `plugin/cli/src/specone/templates/skill-releases.json` with it; `make dist` refuses a stale list. - `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow uses that section as the release notes. - Docs and examples name a release tag (`@v0.31.0`; plugin installs `#dist-v0.31.0`) or the release-only `dist` branch, never `main`. - `make release` updates the latest stable release named in `README.md` (Status and Versions) and the release tags in `README.md`, `docs/install.md` and the other docs and examples. - One logical change per pull request. CI must be green. The PR description has a summary, the ACs with their tests, red/green evidence and the review findings. - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist` branch and a GitHub Release with that version's CHANGELOG section. It also tags the `dist` commit `dist-vX.Y.Z` (`scripts/slim_tag.sh`) and pushes `dist` and that tag in one atomic push; plugin installs in the docs pin `#dist-vX.Y.Z`, so a pinned install holds no tests or docs. A re-run of the same build pushes nothing; a `dist-vX.Y.Z` of another build fails the release. - Release only from `main`. Merge the release pull request first, then tag the merge commit on `main`. The release workflow refuses a tag that is not on `main` (`scripts/dist.py check-main`). It runs `make check` and `make mass` before it publishes anything. In the repository settings, the owner set a tag rule and branch protection as rulesets: `release-tags` (no deleting, moving or force-pushing a `v*` or `dist-v*` tag) and `dist-branch` (no deleting or force-pushing `dist`); only repository admins can bypass them.\"\n\n----------------------------------------------------------------------\nRan 14 tests in 0.189s\n\nFAILED (failures=19)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "../../.venv/bin/python -m unittest tests.test_release_check",
+      "command_sha256": "ae78c8f2d7bbea48bfe8d0586eda46b24b20dc1772aed30a09282052d3405a4f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "356bb1e4b1fac5263c68ff3c82f7d44fdd107c7d",
+      "dirty": true,
+      "duration_s": 4.46,
+      "started_at": "2026-12-22T16:04:10Z",
+      "output_tail": "..............\n----------------------------------------------------------------------\nRan 14 tests in 4.366s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1b816cbdf756f50b585abbe676f346eb5eaabd7a",
+      "dirty": true,
+      "duration_s": 180.916,
+      "started_at": "2026-12-22T16:07:28Z",
+      "output_tail": "ioning](https://semver.org/) and [Keep a Changelog](https://keepachangelog.com/): add a line to `CHANGELOG.md` under Unreleased. - Prepare a release with `make release VERSION=X.Y.Z` (`scripts/release.py`). It refuses a dirty tree, a version that is not a higher `X.Y.Z` and an empty `## [Unreleased]`; it never commits, tags or pushes. Then commit what it changed as the release commit. - A release changes the version in every place together: `plugin/.claude-plugin/plugin.json`, `plugin/cli/pyproject.toml`, `specone.__version__` (`plugin/cli/src/specone/__init__.py`), `review/pyproject.toml`, `specone_review.__version__` and the Spec Kit extension (`plugin/integrations/speckit/extension.yml`); `make release` does it. Tests check that the CLI, plugin and Spec Kit versions are equal and that the two review ones are equal; the release workflow checks that the tag matches `specone --version`. A plugin user keeps the cached copy until the plugin version changes. - `make release` also runs `make skill-releases`; commit `plugin/cli/src/specone/templates/skill-releases.json` with it; `make dist` refuses a stale list. - `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow uses that section as the release notes. - Docs and examples name a release tag (`@v0.31.0`; plugin installs `#dist-v0.31.0`) or the release-only `dist` branch, never `main`. - `make release` updates the latest stable release named in `README.md` (Status and Versions) and the release tags in `README.md`, `docs/install.md` and the other docs and examples. - One logical change per pull request. CI must be green. The PR description has a summary, the ACs with their tests, red/green evidence and the review findings. - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist` branch and a GitHub Release with that version's CHANGELOG section. It also tags the `dist` commit `dist-vX.Y.Z` (`scripts/slim_tag.sh`) and pushes `dist` and that tag in one atomic push; plugin installs in the docs pin `#dist-vX.Y.Z`, so a pinned install holds no tests or docs. A re-run of the same build pushes nothing; a `dist-vX.Y.Z` of another build fails the release. - Release only from `main`. Merge the release pull request first, then tag the merge commit on `main`. The release workflow refuses a tag that is not on `main` (`scripts/dist.py check-main`). It runs `make check` and `make mass` before it publishes anything. In the repository settings, the owner set a tag rule and branch protection as rulesets: `release-tags` (no deleting, moving or force-pushing a `v*` or `dist-v*` tag) and `dist-branch` (no deleting or force-pushing `dist`); only repository admins can bypass them.\"\n\n----------------------------------------------------------------------\nRan 14 tests in 0.407s\n\nFAILED (failures=19)\nFAILED: 1 of 154 modules failed (154 modules, 4223 tests, 10 workers)\n10 slowest tests:\n41.54s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n31.63s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n25.39s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n20.82s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n17.71s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n14.27s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n14.14s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n10.97s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n10.11s cli: tests.test_skill_plan.CliContractAC01Test.test_SKILL_PLAN_AC01_context_gives_lane_and_state\n9.57s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1b816cbdf756f50b585abbe676f346eb5eaabd7a",
+      "dirty": false,
+      "duration_s": 291.871,
+      "started_at": "2026-12-22T16:10:37Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 154 modules, 4223 tests, 10 workers\n10 slowest tests:\n64.65s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n38.81s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n36.93s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n30.21s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n24.32s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n23.99s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n22.01s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n19.99s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n18.67s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n18.14s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -53,6 +118,46 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T16:02:00Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T16:02:00Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:15:35Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:16:24Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "444496811d067c8e40b5296e1213e5aed4ce627b",
+    "at": "2026-12-22T16:16:22Z"
+  }
 }
