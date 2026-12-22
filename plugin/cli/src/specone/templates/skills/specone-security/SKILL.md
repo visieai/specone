@@ -202,8 +202,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    empty, the line ends with "; <k> dependencies not checked, <w> warnings
    (listed below)", and those items are listed, also when nothing was found.
    Then the items, ordered critical, high, unknown, medium, low. Each keeps
-   its first line `<F-number or advisory ID> <severity> <file>:<line>
-   <summary>`, secrets masked; an advisory sits at `apps[0].source:line` (no
+   its first line
+   `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets
+   masked; an advisory sits at `apps[0].source:line` (no
    line: the source alone), with `(via <names>)` when its `via` is not
    empty. Each item adds one line "Why it matters: <plain words>" and one
    line "Fix: <what the fix changes>". Take the words only from the finding
