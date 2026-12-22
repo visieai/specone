@@ -95,3 +95,4 @@ removes both repeats without weakening the proof.
   and window, skip output, Glossary, Constraints.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-done-lean.md.
 - 2026-12-22: Amended by FLOW-TRIM-AC04: `testrun --skip-proven` reuses a proven run also when the app sets no `check`; the proof rules stay. AC text unchanged.
+- 2026-12-22: Amended by VERIFY-ONCE: AC02 `testrun --skip-proven` records a `proven_by` verify run when the proof comes from another spec's clean run of the same command and `cwd` at HEAD (owner approval of VERIFY-ONCE, D0034). AC text unchanged.

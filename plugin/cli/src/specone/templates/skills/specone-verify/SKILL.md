@@ -79,14 +79,16 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    test command is the spec's front matter `test` when it is set
    (`spec.frontmatter.test`), else `app.test`.
    - When `app.check` is set, run exactly one
-     `specone testrun <ID> --phase verify --cmd "<check>" --json`, plus
+     `specone testrun <ID> --phase verify --cmd "<check>" --skip-proven --json`, plus
      the spec's front matter `test` with `--phase verify --skip-proven` when
      it is set (both calls in one message), then the `validate` call of step
      2. Run no other test, lint or typecheck command; unset lint and
      typecheck are not reported as `skipped`. A `check` must include the
      tests. A result with `"skipped": "proven"` counts as a pass:
      `--skip-proven` found a clean passing run of it at HEAD with no later
-     failed run. Verify passes only when every run passes. A run over the
+     failed run; with `proven_by`, that run is another spec's, and the
+     check's one-line result names that spec (`pass, proven by <ID>`).
+     Verify passes only when every run passes. A run over the
      900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and
      `validate` apply. Any failed run: go to "When a check fails"; else go
      on with step 3.

@@ -475,7 +475,8 @@ class SkillTextAC01Test(unittest.TestCase):
 
 # --- VERIFY-CHECK-AC02: verify runs the app's check command ------------------
 
-CHECK_CALL = '`specone testrun <ID> --phase verify --cmd "<check>" --json`'
+# VERIFY-ONCE-AC04 amends VERIFY-CHECK-AC02: the check call passes --skip-proven.
+CHECK_CALL = '`specone testrun <ID> --phase verify --cmd "<check>" --skip-proven --json`'
 
 
 class SkillTextCheckTest(unittest.TestCase):

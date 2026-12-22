@@ -10,7 +10,6 @@ at done. The verify skill passes `--skip-proven` with `check`.
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 from typing import Any
@@ -99,7 +98,7 @@ class SharedProofCase(GuardHelpers):
         self.enterContext(mock.patch.dict(os.environ, git_env(), clear=True))
         self.marker = self.tmp() / "ran"
         # A command that leaves a mark outside the project when it runs.
-        self.cmd = f'{PY} -c "import pathlib; pathlib.Path(r\'{self.marker}\').touch()"'
+        self.cmd = f"{PY} -c \"import pathlib; pathlib.Path(r'{self.marker}').touch()\""
 
     def committed(self, config: str = APP_CONFIG, others: tuple[str, ...] = (OTHER,)) -> Path:
         """Writes DEMO and other specs, commits them all and returns the root.
@@ -179,7 +178,8 @@ class ReuseTest(SharedProofCase):
                 for key in COPIED:
                     self.assertEqual(record[key], source[key], key)
                 self.assertEqual(check(payload, load_schema("testrun-1")), [], payload)
-                state = json.loads(state_file(root, SPEC).read_text(encoding="utf-8"))
+                code, state = self.cli(root, "state", "get", SPEC)
+                self.assertEqual(code, 0, state)
                 self.assertEqual(check(state, load_schema("state-1")), [], state)
 
     def test_VERIFY_ONCE_AC01_text_names_source_and_loader_warning(self) -> None:
