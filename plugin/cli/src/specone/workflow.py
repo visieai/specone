@@ -26,17 +26,19 @@ from pathlib import Path
 from typing import IO, Any, cast
 
 from specone import secrets
-from specone.approve import ac_hash
+from specone.approve import ac_hash, ac_hashes, test_field_hashes
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
+from specone.shared_proof import all_runs, failed_by, reused_record, source_run, spoiled
 from specone.spec import (
     SPEC_ID_MAX_LEN,
     SPEC_ID_MIN_LEN,
     SPEC_ID_RE,
     Spec,
     load_specs,
+    parse_spec,
     relative,
     root_id,
 )
@@ -619,7 +621,9 @@ def unchanged_since(
 
     A commit that touches only specone's own files, caches or `review.sarif`
     (the files `findings scope` leaves out, CLI-FINDINGS-AC05) keeps a review
-    or verify run current (recheck round 3).
+    or verify run current (recheck round 3), and so does one of only shared
+    batch files (DONE-SHARED-FILES-AC01). Rename detection is off, so a
+    rename lists both paths (DONE-SHARED-FILES-AC03).
 
     Args:
         project: The project.
@@ -628,41 +632,98 @@ def unchanged_since(
         head: The current HEAD commit.
         spec_file: Whether a change to the spec's own `spec.md` is allowed (the
             caller checked that its ACs and test fields are unchanged,
-            HARDENING-AC03), and to the other files the done step writes:
-            its `pr.md` and `changes/*.md` (DONE-LEAN-AC01).
+            HARDENING-AC03).
 
     Returns:
-        True when `commit` is HEAD, or every file changed since is not a feature file.
+        True when `commit` is HEAD, or every file changed since is allowed.
     """
     if not isinstance(commit, str) or not secrets.COMMIT_RE.fullmatch(commit):
         return False  # never pass a state-file value to git as an option
     if commit == head:
         return True
-    out = secrets.git(project.root, "diff", "--name-only", "-z", "--relative", commit, head)
-    if out is None:
-        return False
+    from specone.findings import review_paths  # findings imports state guards
+
+    names = review_paths(project, commit, head)
+    return names is not None and _only_allowed(project, spec, commit, head, names, spec_file)
+
+
+def _only_allowed(
+    project: Project,
+    spec: Spec,
+    commit: str,
+    head: str,
+    names: list[str],
+    spec_file: bool = False,
+) -> bool:
+    """Tells whether every changed path is one `unchanged_since` allows (AC03).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        commit: The recorded commit.
+        head: The current HEAD commit.
+        names: The paths changed from `commit` to `head` (`review_paths`).
+        spec_file: Whether a change to the spec's own `spec.md` is allowed.
+
+    Returns:
+        True when every path is a runtime, `review.sarif` or shared batch file.
+    """
     sarif = relative(spec.path.parent / "review.sarif", project.root)
-    names = [os.fsdecode(raw) for raw in out.split(b"\0") if raw]
     specs = relative(project.specs_dir, project.root)
     # A config commit counts: its commands drive the runs (PROOF-INPUTS-AC05).
     own = spec.rel_path if spec_file else None
     return all(
         name in (sarif, own)
         or not_proof_file(name, specs)
-        or (spec_file and _done_file(spec, name))
+        or _shared_file(project, spec, name, (commit, head))
         for name in names
     )
 
 
-def _done_file(spec: Spec, name: str) -> bool:
-    """Tells whether a path is the spec's `pr.md` or a `changes/*.md` note (DONE-LEAN-AC01)."""
-    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
-    if not name.startswith(folder):
+SHARED_DOCS = ("docs/PROGRESS.md",)
+"""Batch notes at fixed project-root paths (DONE-SHARED-FILES-AC01)."""
+
+
+def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, str]) -> bool:
+    """Tells whether a changed path is a shared batch file (DONE-SHARED-FILES-AC01, AC03).
+
+    Args:
+        project: The project.
+        spec: The spec whose proof is checked.
+        name: A project-relative POSIX path from `git diff`.
+        commits: The recorded commit and HEAD.
+
+    Returns:
+        True for `docs/PROGRESS.md`, any spec's `pr.md` or `changes/<name>.md`,
+        or another spec's `spec.md` with the same AC and test-field hashes at
+        both commits. Paths match by exact text only.
+    """
+    if name in SHARED_DOCS:
+        return True
+    specs = relative(project.specs_dir, project.root).strip("/")
+    prefix = f"{specs}/" if specs and specs != "." else ""
+    if not name.startswith(prefix):
         return False
-    rest = name[len(folder) :]
-    return rest == "pr.md" or (
-        rest.startswith("changes/") and rest.count("/") == 1 and rest.endswith(".md")
-    )
+    parts = name[len(prefix) :].split("/")
+    if len(parts) == 2 and parts[1] == "pr.md":
+        return True
+    if len(parts) == 3 and parts[1] == "changes" and parts[2].endswith(".md"):
+        return True
+    if len(parts) == 2 and parts[1] == "spec.md" and name != spec.rel_path:
+        before, after = (_spec_hashes(project, name, commit) for commit in commits)
+        return before is not None and before == after
+    return False
+
+
+def _spec_hashes(
+    project: Project, name: str, commit: str
+) -> tuple[dict[str, str], dict[str, str]] | None:
+    """The AC and test-field hashes of a `spec.md` at a commit, or None when absent."""
+    raw = secrets.git(project.root, "show", f"{commit}:./{name}")
+    if raw is None:
+        return None
+    parsed = parse_spec(raw.decode("utf-8", errors="replace"), project.root / name, project.root)
+    return (ac_hashes(parsed), test_field_hashes(parsed))
 
 
 def _verify_commands(project: Project, spec: Spec) -> list[tuple[str, str]]:
@@ -678,6 +739,53 @@ NO_TEST_COMMAND = (
 
 
 def verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]:
+    """Lists what the verify step still misses; see `_verify_problems`.
+
+    A `proven_by` run that a failed run or an unreadable state file spoils
+    counts for nothing, and the problems name why (VERIFY-ONCE-AC03).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        One short text per missing item; empty when verify passed.
+    """
+    counted, notes = drop_spoiled(project, state)
+    problems = _verify_problems(project, spec, counted)
+    if not problems or problems == [NO_TEST_COMMAND]:
+        return problems
+    return [*problems, *notes]
+
+
+def drop_spoiled(project: Project, state: StateData) -> tuple[StateData, list[str]]:
+    """Leaves out the `proven_by` runs that no longer count (VERIFY-ONCE-AC03).
+
+    Args:
+        project: The project.
+        state: The spec's state data.
+
+    Returns:
+        The state with only the runs that count, and one reason per run left
+        out (it names the spec with a failed run, or the unreadable file).
+    """
+    runs = state.get("runs", [])
+    if not any(isinstance(item, dict) and "proven_by" in item for item in runs):
+        return state, []
+    every = all_runs(project)
+    kept: list[Any] = []
+    notes: list[str] = []
+    for item in runs:
+        why = spoiled(every, item) if isinstance(item, dict) and "proven_by" in item else None
+        if why is None:
+            kept.append(item)
+        elif why not in notes:
+            notes.append(why)
+    return {**state, "runs": kept}, notes
+
+
+def _verify_problems(project: Project, spec: Spec, state: StateData) -> list[str]:
     """Lists what the verify step still misses since the spec last entered `verifying`.
 
     A passing `verify` run of a configured test command (the spec's or the
@@ -902,7 +1010,7 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
     last = load_last_review(spec)
     if last is None or "commit" not in last:  # task reviews alone are not the end review
         return False, "no review recorded in review.sarif; run the review step"
-    from specone.findings import same_review_spec
+    from specone.findings import review_paths, review_untouched, same_review_spec
 
     head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     # A commit of runtime files only (state, review.sarif, knowledge) keeps the
@@ -912,11 +1020,16 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
     def current(commit: object) -> bool:
         if commit == head:
             return True
-        return (
-            head is not None
-            and same_spec
-            and unchanged_since(project, spec, commit, head, spec_file=True)
-        )
+        if head is None or not same_spec:
+            return False
+        # One `git diff` per commit serves both rules (REVIEW-REUSE-AC03).
+        paths = review_paths(project, commit, head)
+        if paths is None:
+            return False
+        if _only_allowed(project, spec, str(commit), head, paths, spec_file=True):
+            return True
+        # REVIEW-REUSE-AC03: the rule `findings scope` reuses by, commit to HEAD.
+        return review_untouched(project, spec, str(commit), head, paths)
 
     if head and not current(last.get("commit")):
         return False, "the last review is not at the current HEAD commit; run the review again"
@@ -2097,11 +2210,18 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
             f"no test command for app '{name}': set `test:` in the spec, [[apps]].test in "
             ".specone/config.toml, or pass --cmd"
         )
+    app_path = app.get("path") if app else None
+    cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
+    if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
+        raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
+    reuse_note: str | None = None
     if args.skip_proven:
+        # VERIFY-ONCE-AC03: a spoiled `proven_by` run is no proof here either.
+        counted, _notes = drop_spoiled(project, load_state(project, spec_id))
         # FLOW-TRIM-AC04: the spec's `test`, else the app's, with or without `check`.
         own = spec_test(spec) or (app.get("test") if app else None)
         proof = (
-            test_proven(project, spec, load_state(project, spec_id), own)
+            test_proven(project, spec, counted, own)
             if isinstance(own, str) and command_sha256(command) == command_sha256(own)
             else None
         )
@@ -2112,10 +2232,10 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
                 f"`{proof.get('command')}` is at the current commit"
             )
             return Result("specone.testrun/1", data, 0, text)
-    app_path = app.get("path") if app else None
-    cwd = project.root / app_path if isinstance(app_path, str) and app_path else project.root
-    if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
-        raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
+        shared = _shared_proof(project, spec, command, relative(cwd, project.root), counted)
+        if isinstance(shared, Result):
+            return shared
+        reuse_note = shared
     commit = secrets.git_text(project.root, "rev-parse", "HEAD")
     # specone's own runtime files are left out, so `dirty` reflects the code only.
     dirty = dirty_feature_files(project, spec)
@@ -2162,12 +2282,9 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     result = "timed out" if timed_out else f"exit {exit_code}"
     text = f"{spec_id}: {phase} run {result}, {'matched' if matched else 'not matched'}"
     text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
-    if loaders:
-        text += (
-            "\nwarning: git-ignored files a test runner loads: "
-            f"{', '.join(n.encode('unicode_escape').decode() for n in loaders)}; "
-            "they can change this run without showing in git"
-        )
+    if reuse_note:
+        text += f"\nnote: {reuse_note}"
+    text += _loader_warning(loaders)
     if not matched:
         text += "\n" + tail
     result_data: dict[str, Any] = {"id": spec_id, "run": record}
@@ -2176,3 +2293,120 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if message := claims.describe(spec_id, result_data, claim):
         text += "\n" + message
     return Result("specone.testrun/1", result_data, 0 if matched else 1, text)
+
+
+def _loader_warning(loaders: list[str]) -> str:
+    """Returns the `ignored_loaders` warning line, or "" when there are none (HARDENING-AC02)."""
+    if not loaders:
+        return ""
+    return (
+        "\nwarning: git-ignored files a test runner loads: "
+        f"{', '.join(n.encode('unicode_escape').decode() for n in loaders)}; "
+        "they can change this run without showing in git"
+    )
+
+
+def _earlier_verify(
+    state: StateData, masked: str, digest: str, cwd: str, head: str
+) -> dict[str, Any] | None:
+    """Finds the spec's passing verify run of a command at HEAD (VERIFY-ONCE-AC01).
+
+    Only verify runs since the spec last entered `verifying` count, own or
+    `proven_by`, recorded with a clean tree in the same `cwd`, with no later
+    failed green or verify run of the command. A failed run matches as in
+    AC02: without `command_sha256` by masked text, without `cwd` in any folder.
+
+    Args:
+        state: The spec's state data, spoiled `proven_by` runs left out.
+        masked: The command's masked text.
+        digest: The command's `command_sha256`.
+        cwd: The root-relative folder.
+        head: The HEAD commit.
+
+    Returns:
+        The latest such run, or None.
+    """
+    counted = verify_runs(state)
+    runs = [item for item in state.get("runs", []) if isinstance(item, dict)]
+    found: dict[str, Any] | None = None
+    for item in runs:
+        if item.get("phase") in ("green", "verify") and (
+            not item.get("matched") or item.get("timed_out")
+        ):
+            if same_command(item, masked, digest) and item.get("cwd", cwd) == cwd:
+                found = None
+        elif (
+            item.get("command_sha256") == digest
+            and item.get("cwd") == cwd
+            and any(item is run for run in counted)
+            and item.get("dirty") is False
+            and item.get("commit") == head
+        ):
+            found = item
+    return found
+
+
+def _shared_proof(
+    project: Project, spec: Spec, command: str, cwd: str, state: StateData
+) -> Result | str | None:
+    """Reuses a clean passing run of the command at HEAD (VERIFY-ONCE-AC01, AC02).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        command: The raw command.
+        cwd: The root-relative folder the command runs in.
+        state: The spec's state data, spoiled `proven_by` runs left out.
+
+    Returns:
+        The `specone.testrun/1` result when nothing needs to run; else why
+        reuse was refused, for a note (or None when there is nothing to say).
+    """
+    spec_id = cast(str, spec.id)
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    if not head:
+        return None
+    digest = command_sha256(command)
+    masked = cast(str, secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)))
+    earlier = _earlier_verify(state, masked, digest, cwd, head)
+    if earlier is not None:
+        data = {"id": spec_id, "skipped": "proven", "proof": earlier}
+        text = (
+            f"{spec_id}: verify run skipped: a passing verify run of "
+            f"`{earlier.get('command')}` is at the current commit"
+        )
+        return Result("specone.testrun/1", data, 0, text)
+    if dirty_feature_files(project, spec) != []:
+        return None
+    every = all_runs(project)
+    if every.unreadable is not None:
+        return f"no reuse of another spec's run: state file {every.unreadable} cannot be read"
+    failed = failed_by(every, masked, digest, cwd, head, command)
+    if failed is not None:
+        return f"no reuse of another spec's run: {failed} has a failed run of it at this commit"
+    found = source_run(every, spec_id, digest, cwd, head)
+    if found is None:
+        return None
+    other, source = found
+    holder: dict[str, Any] = {}
+
+    def append(data: StateData) -> None:
+        holder["run"] = reused_record(source, other, len(data["history"]))
+        data["runs"].append(holder["run"])
+
+    update_state(project, spec_id, append)
+    record = holder["run"]
+    result = {
+        "id": spec_id,
+        "skipped": "proven",
+        "proven_by": other,
+        "run": record,
+        "proof": source,
+    }
+    text = (
+        f"{spec_id}: verify run of `{record.get('command')}` reused from {other}: a clean "
+        f"passing {source.get('phase')} run of it is at the current commit"
+    )
+    loaders = record.get("ignored_loaders")
+    text += _loader_warning(loaders if isinstance(loaders, list) else [])
+    return Result("specone.testrun/1", result, 0, text)

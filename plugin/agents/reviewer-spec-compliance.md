@@ -94,7 +94,7 @@ When the caller says "task", the diff file covers one plan task. Check
 items 1, 2 and 5 for the ACs the task covers, plus any obvious security
 problem. Use `"lens": "task"` in every finding.
 
-## Sync mode (verify step)
+## Sync mode (review and verify steps)
 
 When the caller says "sync", it gives the ACs and the whole diff of the
 branch. List each mismatch: behavior in the diff that no AC describes

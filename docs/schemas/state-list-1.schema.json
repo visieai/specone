@@ -188,6 +188,10 @@
                 "collection_error": {
                   "type": "boolean"
                 },
+                "proven_by": {
+                  "description": "The spec whose clean passing run this reused verify run copies (VERIFY-ONCE-AC01).",
+                  "type": "string"
+                },
                 "ignored_loaders": {
                   "description": "Git-ignored files a test runner loads (HARDENING-AC02).",
                   "type": "array",

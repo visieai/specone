@@ -48,3 +48,42 @@ a suggested answer, except the waiver reason, which only the user writes.
   (stdin: <its notes>), then a fresh reviewer for the same lens starts from
   `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.
 - One lens per agent. Keep only its summary and findings.
+
+## Spec sync
+
+Step 1 runs it in both lanes, right after the green run (EARLY-SYNC).
+
+- Run `specone findings scope <ID> --full --json`. With `sync_reuse` true,
+  start no sync agent and say "spec sync reused (no change since the clean
+  sync)" in one line. `reuse` true never skips the sync.
+- Exit 1 (no base): start no sync agent, say "spec sync deferred to verify:
+  <error>" in one line and go on; verify handles the error.
+- A null `diff_file` is the mismatch "no code change found for the ACs", as
+  in verify.
+- Else start a fresh read-only `specone:reviewer-spec-compliance` agent in
+  sync mode with only the spec path, the ACs and the full `diff_file`, in
+  the same message as the reviewers when they run, else alone. Without
+  subagents, do the sync inline after the two lenses, by its sync mode.
+- Only a returned empty `mismatches` list is clean: run
+  `specone findings scope <ID> --full --synced <diff_sha256> --json` with
+  that scope's `diff_sha256`. When it exits 1, show the reason in one line,
+  record nothing and go on; the sync is not repeated in this round, so the
+  next review round or verify runs it again. A sync agent that returns
+  blocked, handoff or no `mismatches` list records nothing: follow
+  **Blocked and handoff** above.
+- Each mismatch is the owner's choice, as in **Mismatches** of the verify
+  step's `failures.md`: ask it together with the review's own questions
+  (**Decide**), recording each with `specone metrics add <ID> --question -
+  --step review --json` (stdin: <text>). The choices:
+  - change the code: rework to `implementing`, then the implement step's
+    "Fix mode" (a failing test first);
+  - change the spec: the current state (`reviewing` or `verifying`) moves
+    to `spec_review` through `/specone:spec <ID>`; never edit `spec.md`
+    yourself;
+  - no answer: `blocked`, as in **Blocked and handoff**.
+- A mismatch at the same file and line as a blocker or major being fixed is
+  not asked; the next round's sync checks it again.
+- A round with both review fixes and mismatches: a "change the spec" answer
+  wins; the spec reopens and the pending review fixes stay open findings.
+  Otherwise one move to `implementing` carries both, with the note
+  `review fixes <ids>; spec sync: <refs>` (on stdin).

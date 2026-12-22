@@ -125,3 +125,4 @@ flow (D0050).
 - 2026-12-06: Owner confirmed: the spec's own `test` also runs in verify; `check` keeps the 900 s timeout. ACs approved with the SKILL-VERIFY-AC01 and CLI-WORKFLOW-AC03 pointers.
 - 2026-12-06: Done (full lane); change note changes/2026-12-06-verify-check.md.
 - 2026-12-12: Changed by RUN-HASH (owner-approved): AC03 matches `check` and `test` runs by `command_sha256`, and by masked text only for runs recorded before it.
+- 2026-12-22: Amended by VERIFY-ONCE: AC02 the verify skill passes `--skip-proven` with `check` (owner approval of VERIFY-ONCE, D0034). AC text unchanged.

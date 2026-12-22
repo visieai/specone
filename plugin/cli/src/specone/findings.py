@@ -1030,6 +1030,14 @@ def register(subparsers: Subparsers) -> None:
             "matched red run), without secret files; with no base it exits 1"
         ),
     )
+    scope.add_argument(
+        "--synced",
+        metavar="SHA",
+        help=(
+            "with --full: record a clean spec sync of the diff whose diff_sha256 is SHA "
+            "(EARLY-SYNC); a different, null or malformed hash exits 1"
+        ),
+    )
     parser.set_defaults(run=run)
 
 
@@ -1084,6 +1092,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             raise UsageError(f"--full and {other} cannot be used together")  # FULL-DIFF-AC03
         if task is not None and args.base is not None:
             raise UsageError("--task and --base cannot be used together")
+        if args.synced is not None and not args.full:
+            raise UsageError("--synced needs --full")  # EARLY-SYNC-AC02
+        if args.synced is not None:
+            spec = find_spec(project, args.id, writes=True)
+            return _scope(project, spec, None, None, full=True, synced=args.synced)
         return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
     by = _owner_name(args, project)
     if action == "accept":
@@ -1877,6 +1890,194 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
+def review_paths(project: Project, commit: object, end: str | None = None) -> list[str] | None:
+    """Lists the paths changed since a review commit (REVIEW-REUSE-AC02).
+
+    Rename detection is off, so a rename lists its old and new path. The done
+    guard's runtime-file check and `review_untouched` share one list, so each
+    commit costs one `git diff` (REVIEW-REUSE-AC03).
+
+    Args:
+        project: The project.
+        commit: The review commit.
+        end: The last commit (the done guard's HEAD), or None for the
+            working tree plus untracked files (`findings scope`).
+
+    Returns:
+        Sorted root-relative POSIX paths, or None for a bad commit or when
+        `git diff` fails (for example the commit is gone after a rebase).
+    """
+    from specone.context import _status_paths  # context imports this module
+
+    if not isinstance(commit, str) or not secrets.COMMIT_RE.fullmatch(commit):
+        return None  # never pass a state-file value to git as an option
+    args = ["diff", "--name-only", "-z", "--no-renames", "--relative", commit]
+    out = secrets.git(project.root, *args, *([end] if end is not None else []))
+    if out is None:
+        return None
+    found = {os.fsdecode(raw) for raw in out.split(b"\0") if raw}
+    if end is None:
+        prefix = os.fsdecode(secrets.git(project.root, "rev-parse", "--show-prefix") or b"")
+        status = _status_paths(project, prefix.strip())
+        if status is None:
+            return None
+        found |= status
+    return sorted(found)
+
+
+def _entry_matcher(project: Project, entry: str) -> Callable[[str], bool]:
+    """Matches paths under one `code` or `tests` entry (REVIEW-REUSE-AC01).
+
+    As `module_files`: a path exactly, a folder everything below it, a glob
+    by its pattern; a plain entry also matches everything below
+    `<entry>/`, whether or not that folder exists. Case-sensitive.
+    """
+    from specone.context import _folder_glob  # context imports this module
+    from specone.trace import compile_glob
+
+    glob = compile_glob(_folder_glob(project, entry))
+    if any(c in entry for c in "*?["):
+        return glob.fullmatch
+    plain = entry.rstrip("/")
+    return lambda name: name == plain or name.startswith(f"{plain}/") or glob.fullmatch(name)
+
+
+def _entries_at(project: Project, spec: Spec, commit: str) -> list[list[str]] | None:
+    """The spec's `code` and `tests` lists in its `spec.md` at a commit, or None."""
+    from specone.spec import parse_spec
+
+    raw = secrets.git(project.root, "show", f"{commit}:./{spec.rel_path}")
+    if raw is None:
+        return None
+    text = raw.decode("utf-8", errors="replace")
+    parsed = parse_spec(text, spec.path, project.root)
+    return [parsed.list_field("code"), parsed.list_field("tests")]
+
+
+def review_untouched(
+    project: Project, spec: Spec, commit: str, end: str | None, paths: Sequence[str]
+) -> bool:
+    """Tells whether changed paths leave a reviewed spec's files alone (REVIEW-REUSE).
+
+    `findings scope` (committed plus working-tree paths) and the done guard
+    (the review commit to HEAD) both ask this, so they never disagree
+    (REVIEW-REUSE-AC03). The caller has checked that the ACs and test fields
+    are unchanged (`same_review_spec`).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        commit: The review commit the paths start from.
+        end: The last commit, or None for the working tree.
+        paths: Every path changed since `commit` (`review_paths`).
+
+    Returns:
+        True when no path counts: none changed (besides runtime files and
+        `review.sarif`), or, for a spec with `code` or `tests` entries equal
+        to those at `commit`, none is a secret file, `.specone/config.toml`,
+        under an entry or in the spec's folder (other than `review.sarif`,
+        `spec.md`, `pr.md` and `changes/*.md`) (REVIEW-REUSE-AC01, AC02).
+    """
+    from specone.context import secret_renames  # context imports this module
+
+    specs = relative(project.specs_dir, project.root)
+    sarif = _sarif_rel(spec)
+    names = [p for p in paths if p != sarif and not not_proof_file(p, specs)]
+    if not names:
+        return True
+    code, tests = spec.list_field("code"), spec.list_field("tests")
+    if not code and not tests:
+        return False  # no entries: reuse only when nothing changed, as before
+    for entry in (*code, *tests):
+        posix = PurePosixPath(entry)
+        if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
+            return False
+    if CONFIG_FILE in names or _entries_at(project, spec, commit) != [code, tests]:
+        return False
+    if any(secrets.is_secret(PurePosixPath(p).name) for p in paths):
+        return False
+    if secret_renames(project, commit, end, paths):
+        return False
+    folder = relative(spec.path.parent, project.root).rstrip("/") + "/"
+    matchers = [_entry_matcher(project, entry) for entry in (*code, *tests)]
+    for name in names:
+        if name.startswith(folder):
+            rest = name[len(folder) :].split("/")
+            done_file = rest in (["spec.md"], ["pr.md"]) or (
+                len(rest) == 2 and rest[0] == "changes" and rest[1].endswith(".md")
+            )
+            if not done_file:
+                return False
+        if any(match(name) for match in matchers):
+            return False
+    return True
+
+
+SHA256_RE = re.compile(r"[0-9a-fA-F]{64}")
+
+
+def _own_diff_sha256(
+    project: Project, spec: Spec, base: str | None, shown: Sequence[str], text: str, has_head: bool
+) -> str | None:
+    """Hashes the part of the full diff in the spec's own files (EARLY-SYNC-AC01).
+
+    Own files are those under the spec's `code` and `tests` entries, as
+    REVIEW-REUSE-AC01 matches them; the spec's folder is never in the full
+    diff. With no entries, or a bad one, the whole full diff counts.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        base: The full diff's base commit.
+        shown: The files in the full diff (no secret file).
+        text: The full diff text, as written.
+        has_head: Whether the repository has a commit.
+
+    Returns:
+        The SHA-256 hex digest, or None when no own file changed.
+    """
+    entries = [*spec.list_field("code"), *spec.list_field("tests")]
+    bad = any(
+        not e.strip() or PurePosixPath(e).is_absolute() or ".." in PurePosixPath(e).parts
+        for e in entries
+    )
+    if entries and not bad:
+        matchers = [_entry_matcher(project, entry) for entry in entries]
+        own = [p for p in shown if any(match(p) for match in matchers)]
+        if not own:
+            return None
+        if len(own) < len(shown):
+            text = _mask_config_diff(_diff_text(project.root, base, own, has_head))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _record_sync(
+    project: Project,
+    spec_id: str,
+    synced: str,
+    diff_sha: str | None,
+    ac_sha: str,
+    head: str | None,
+) -> None:
+    """Writes `last_sync` for a clean sync of the current diff (EARLY-SYNC-AC02).
+
+    Raises:
+        SpeconeError: When the current `diff_sha256` is null or differs; then
+            nothing is written.
+    """
+    if diff_sha is None:
+        raise SpeconeError(
+            "diff_sha256 is null (no change in the spec's own files); nothing recorded"
+        )
+    if diff_sha != synced:
+        raise SpeconeError(
+            f"--synced {synced} differs from the current diff_sha256 {diff_sha}: "
+            "the diff changed since the sync; nothing recorded"
+        )
+    record = {"diff_sha256": diff_sha, "ac_sha256": ac_sha, "commit": head, "at": now_iso()}
+    update_state(project, spec_id, lambda s: s.update(last_sync=record))
+
+
 def _scope(
     project: Project,
     spec: Spec,
@@ -1884,6 +2085,7 @@ def _scope(
     task: str | None = None,
     *,
     full: bool = False,
+    synced: str | None = None,
 ) -> Result:
     """Decides what a review covers and writes the diff file (SKILL-REVIEW-AC01).
 
@@ -1894,18 +2096,23 @@ def _scope(
         task: The plan task of a per-task review (CLI-FINDINGS-AC05), or None.
         full: The whole branch since it left main, for verify's spec sync
             (FULL-DIFF-AC01, AC02).
+        synced: With `full`, the `diff_sha256` of a clean spec sync to record
+            as `last_sync` (EARLY-SYNC-AC02), or None.
 
     Returns:
         The `specone.findings-scope/1` result.
 
     Raises:
-        SpeconeError: Outside a git repository, or for a bad `--base`.
+        SpeconeError: Outside a git repository, for a bad `--base`, or for a
+            `synced` hash that is malformed, null or not the current one.
     """
     from specone.context import changed_files
 
     root = project.root
     if secrets.git(root, "rev-parse", "--is-inside-work-tree") is None:
         raise SpeconeError("specone findings scope needs a git repository; run `git init` first")
+    if synced is not None and not SHA256_RE.fullmatch(synced):
+        raise SpeconeError(f"--synced {synced!r} is not 64 hex characters; nothing recorded")
     spec_id = cast(str, spec.id)
     head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD")
     last = load_last_review(spec)
@@ -1931,7 +2138,7 @@ def _scope(
         changed = [
             p for p in changed_files(project, base, include_config=True) or [] if p != sarif_rel
         ]
-        reuse_ok = True
+        reuse_ok = option is None  # REVIEW-REUSE-AC02: `--base` never reuses
         name = f"{spec_id}.review.diff"
     else:
         base, end = task_range(project, spec, task)
@@ -1949,9 +2156,16 @@ def _scope(
     changed = sorted(set(changed) | renamed)
     secret = [p for p in changed if p in renamed or secrets.is_secret(PurePosixPath(p).name)]
     shown = [p for p in changed if p not in secret]
-    reuse = reuse_ok and last is not None and not changed and not spec_changed
+    reuse = False
+    if reuse_ok and last is not None and not spec_changed:
+        # REVIEW-REUSE-AC01, AC02: every path since the review commit, renames
+        # with both paths; a failed `git diff` (commit gone) never reuses.
+        since = review_paths(project, last.get("commit"))
+        commit = cast(str, last.get("commit"))
+        reuse = since is not None and review_untouched(project, spec, commit, None, since)
     diff_path = local_file(project, name)
     diff_rel: str | None = None
+    diff_sha: str | None = None
     if shown:
         diff_path.parent.mkdir(parents=True, exist_ok=True)
         text = (
@@ -1966,8 +2180,20 @@ def _scope(
         text = _mask_config_diff(text)  # PROOF-INPUTS-AC04
         write_text_atomic(diff_path, text)  # replaces a symlink, never writes through it
         diff_rel = diff_path.relative_to(root).as_posix()
+        if full:
+            diff_sha = _own_diff_sha256(project, spec, base, shown, text, head is not None)
     elif diff_path.exists():
         diff_path.unlink()
+    ac_sha = spec_ac_sha256(spec) if full else None
+    if synced is not None:
+        _record_sync(project, spec_id, synced.lower(), diff_sha, cast(str, ac_sha), head)
+    last_sync = load_state(project, spec_id).get("last_sync") if diff_sha else None
+    # EARLY-SYNC-AC01: reuse a clean sync of the same own-file diff and ACs.
+    sync_reuse = (
+        isinstance(last_sync, dict)
+        and last_sync.get("diff_sha256") == diff_sha
+        and last_sync.get("ac_sha256") == ac_sha
+    )
     keep = ("id", "lens", "severity", "slug", "file", "line", "summary")
     open_findings = [
         {key: f.get(key) for key in keep} for f in load_findings(spec) if f["status"] == "open"
@@ -1986,11 +2212,15 @@ def _scope(
         "reuse": reuse,
         "last_review": last,
         "open_findings": open_findings,
+        "diff_sha256": diff_sha,
+        "sync_reuse": sync_reuse,
     }
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
     if base_from:
         lines[0] += f" ({base_from})"
-    if reuse:
+    if reuse and changed:
+        lines.append("no change to this spec's files since the last review; reuse its result")
+    elif reuse:
         lines.append("nothing changed since the last review; reuse its result")
     elif not changed:
         lines.append("nothing to review")
@@ -1998,6 +2228,10 @@ def _scope(
         lines.append(f"{len(changed)} changed file(s); diff: {diff_rel or 'none'}")
     if secret:
         lines.append(f"secret files (path only): {', '.join(secret)}")
+    if synced is not None:
+        lines.append("clean spec sync recorded")
+    elif sync_reuse:
+        lines.append("spec sync reused (no change since the clean sync)")
     if open_findings:
         lines.append(f"open findings: {', '.join(str(f['id']) for f in open_findings)}")
     return Result("specone.findings-scope/1", data, 0, "\n".join(lines))

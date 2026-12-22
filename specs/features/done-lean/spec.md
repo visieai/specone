@@ -95,3 +95,6 @@ removes both repeats without weakening the proof.
   and window, skip output, Glossary, Constraints.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-done-lean.md.
 - 2026-12-22: Amended by FLOW-TRIM-AC04: `testrun --skip-proven` reuses a proven run also when the app sets no `check`; the proof rules stay. AC text unchanged.
+- 2026-12-22: Amended by VERIFY-ONCE: AC02 `testrun --skip-proven` records a `proven_by` verify run when the proof comes from another spec's clean run of the same command and `cwd` at HEAD (owner approval of VERIFY-ONCE, D0034). AC text unchanged.
+- 2026-12-22: Amended by DONE-SHARED-FILES: shared batch files (`docs/PROGRESS.md`, any spec's `pr.md`, `changes/*.md`, state and metrics, another spec's `spec.md` with unchanged AC and test-field hashes) keep the verify run and end review at HEAD; this replaces the Constraint "only the files the done step itself writes are exempt" (owner approval of DONE-SHARED-FILES, D0034). AC text unchanged.
+- 2026-12-22: Amended by REVIEW-REUSE: AC01's end review counts at HEAD also when no file changed since each lens's commit is under the spec's `code`, `tests` or folder (owner approval of REVIEW-REUSE, D0034). AC text unchanged.

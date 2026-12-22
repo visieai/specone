@@ -1483,14 +1483,26 @@ def _run_line(run: dict[str, Any] | None) -> str:
     Returns:
         One Markdown list line.
     """
-    if run is None:
-        return "- none"
+    return f"- {run_summary(run)}" if run is not None else "- none"
+
+
+def run_summary(run: dict[str, Any]) -> str:
+    """Describes a test run in one line.
+
+    Args:
+        run: The run record.
+
+    Returns:
+        Phase, exit, match, start and command; a reused verify run adds
+        `, proven by <ID>` (VERIFY-ONCE-AC04).
+    """
     code = "timed out" if run.get("timed_out") else run.get("exit_code")
     match = "matched" if run.get("matched") else "not matched"
-    return (
-        f"- {run.get('phase')}, exit {code}, {match}, {run.get('started_at')}, "
-        f"`{run.get('command')}`"
-    )
+    text = f"{run.get('phase')}, exit {code}, {match}, {run.get('started_at')}, "
+    text += f"`{run.get('command')}`"
+    if isinstance(run.get("proven_by"), str):
+        text += f", proven by {run['proven_by']}"
+    return text
 
 
 def write_handoff(
@@ -1709,6 +1721,9 @@ def run_context(args: argparse.Namespace, project: Project) -> Result:
         f"estimated tokens: {data['estimated_tokens']} of {data['max_context_tokens']}"
         + (" (over budget)" if data["over_budget"] else "")
     )
+    last_run = data["state"]["last_run"]
+    if isinstance(last_run, dict):  # VERIFY-ONCE-AC04
+        text.append(f"last run: {run_summary(last_run)}")
     text += [f"warning: {w['code']}: {w['message']}" for w in data["warnings"]]
     no_app = not any(w["code"] == "app_unknown" for w in data["warnings"])
     if no_app and data["app"] is None and len(project.config.get("apps") or []) > 1:

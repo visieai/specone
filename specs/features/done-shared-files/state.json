@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DONE-SHARED-FILES",
-  "state": "approved",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,104 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make test-spec SPEC=DONE-SHARED-FILES",
+      "command_sha256": "fa1a2c5a0c2991cb12cf56bd879200c994d541b32585d6cffce0fb69f89351ca",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68c8eac3625444eacd7458e19b55a535d1120a0c",
+      "dirty": true,
+      "duration_s": 0.03,
+      "started_at": "2026-12-22T16:01:31Z",
+      "output_tail": "make: *** No rule to make target `test-spec'.  Stop.\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DONE-SHARED-FILES",
+      "command_sha256": "5d3cdc1f55d43cdc579ce6800f0cb97d8b41662804e1b050d4b44931083873bd",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68c8eac3625444eacd7458e19b55a535d1120a0c",
+      "dirty": true,
+      "duration_s": 18.286,
+      "started_at": "2026-12-22T16:01:40Z",
+      "output_tail": "back (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_shared_files.py\", line 237, in test_DONE_SHARED_FILES_AC01_own_done_files_keep_verify\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'e808dcdb3484f0decbb2a2326a2fdc88c30e91d2', 'dirty': False, 'duration_s': 0.02, 'started_at': '2026-12-22T16:01:57Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmprrovdsb2', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-22T16:01:57Z', 'history': [], 'stalled': False}}\n\n======================================================================\nFAIL: test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit (tests.test_done_shared_files.SharedKeepsVerifyAC01Test.test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit) (phase='green')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_shared_files.py\", line 227, in test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'a0ec397d5e81ea67e9ce89f3461fcbbfa9a4b4d5', 'dirty': False, 'duration_s': 0.022, 'started_at': '2026-12-22T16:01:58Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpwm9xsmx_', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-22T16:01:58Z', 'history': [], 'stalled': False}}\n\n======================================================================\nFAIL: test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit (tests.test_done_shared_files.SharedKeepsVerifyAC01Test.test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit) (phase='verify')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_shared_files.py\", line 227, in test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '073c60ca956f7d123c398c3ecc5d0867155dde64', 'dirty': False, 'duration_s': 0.019, 'started_at': '2026-12-22T16:01:58Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpxelup2p6', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-22T16:01:58Z', 'history': [], 'stalled': False}}\n\n----------------------------------------------------------------------\nRan 15 tests in 17.573s\n\nFAILED (failures=11)\nFAILED: 2 of 2 modules failed (2 modules, 44 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DONE-SHARED-FILES",
+      "command_sha256": "5d3cdc1f55d43cdc579ce6800f0cb97d8b41662804e1b050d4b44931083873bd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "832eb0f226ae8bf0a71f7fd86ade054e53772e9b",
+      "dirty": true,
+      "duration_s": 18.175,
+      "started_at": "2026-12-22T16:03:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"DONE-SHARED-FILES\"\nOK: 2 modules, 44 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DONE-SHARED-FILES",
+      "command_sha256": "5d3cdc1f55d43cdc579ce6800f0cb97d8b41662804e1b050d4b44931083873bd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "832eb0f226ae8bf0a71f7fd86ade054e53772e9b",
+      "dirty": true,
+      "duration_s": 34.718,
+      "started_at": "2026-12-22T16:04:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"DONE-SHARED-FILES\"\nOK: 2 modules, 44 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "88f889d92b9f0be4b22af6ccc4778d4c50871bb1",
+      "dirty": true,
+      "duration_s": 193.518,
+      "started_at": "2026-12-22T16:07:59Z",
+      "output_tail": "ck (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_shared_files.py\", line 237, in test_DONE_SHARED_FILES_AC01_own_done_files_keep_verify\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'c8e722072611548fcc22684fbd6f3aa47d3bfebd', 'dirty': False, 'duration_s': 0.038, 'started_at': '2026-12-22T16:10:50Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpecrp4dqp', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-22T16:10:50Z', 'history': [], 'stalled': False}}\n\n======================================================================\nFAIL: test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit (tests.test_done_shared_files.SharedKeepsVerifyAC01Test.test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit) (phase='green')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_shared_files.py\", line 227, in test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '042cfad2d04fb45eb66eed7e140e6308e7e7aac2', 'dirty': False, 'duration_s': 0.035, 'started_at': '2026-12-22T16:10:51Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpdhr5kqak', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-22T16:10:51Z', 'history': [], 'stalled': False}}\n\n======================================================================\nFAIL: test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit (tests.test_done_shared_files.SharedKeepsVerifyAC01Test.test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit) (phase='verify')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_shared_files.py\", line 227, in test_DONE_SHARED_FILES_AC01_skip_proven_after_batch_commit\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': 'cced98b0371e1a65e8d36d0f428493be4d497e8a', 'dirty': False, 'duration_s': 0.039, 'started_at': '2026-12-22T16:10:52Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpoxkqbyir', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-22T16:10:52Z', 'history': [], 'stalled': False}}\n\n----------------------------------------------------------------------\nRan 15 tests in 36.082s\n\nFAILED (failures=11)\nFAILED: 2 of 153 modules failed (153 modules, 4208 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "88f889d92b9f0be4b22af6ccc4778d4c50871bb1",
+      "dirty": false,
+      "duration_s": 300.789,
+      "started_at": "2026-12-22T16:11:18Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 153 modules, 4208 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +149,46 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T15:59:29Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T15:59:30Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:16:26Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:17:40Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "d50ecb33cbf1bc74e84ac1e1587121b220c8b96b",
+    "at": "2026-12-22T16:17:39Z"
+  }
 }
