@@ -263,7 +263,16 @@ class SecuritySkillSummaryTests(unittest.TestCase):
             ),
             f"{path}: no advisory fix command",
         )
-        self.assertIn("no fixed version yet: watch", step, f"{path}: no watch text")
+        # SECURITY-NEXT-AC01 as amended by AUDIT-NO-FIX-AC03: an advisory with no
+        # fixed version now has a fix command too; the "watch" line is gone.
+        self.assertTrue(
+            any(
+                f"{form} <advisory ID> in <package> <version> has no fixed version" in flat(step)
+                for form in fix_forms
+            ),
+            f"{path}: no fix command for an advisory with no fixed version",
+        )
+        self.assertNotIn("no fixed version yet: watch", step, f"{path}: watch text kept")
         whole = flat(text)
         self.assertRegex(
             whole,
@@ -287,12 +296,14 @@ if __name__ == "__main__":
 class FinishNoFixCommandTests(unittest.TestCase):
     """SECURITY-NEXT-AC01, AC02: open items with no fix command still get one Next."""
 
-    def test_SECURITY_NEXT_AC02_finish_names_security_without_fix_command(self) -> None:
+    def test_SECURITY_NEXT_AC01_finish_has_no_no_fix_command_fallback(self) -> None:
+        # SECURITY-NEXT-AC01 as amended by AUDIT-NO-FIX-AC03: every open item has a
+        # fix command, so the Finish has no "no fix command" fallback.
         for path in (SKILL, PORTABLE):
             finish = flat(path.read_text("utf-8")).split("## Finish", 1)[1]
             with self.subTest(path=str(path)):
-                self.assertIn("When no open item has a fix command", finish)
-                self.assertIn("reviews them; no fixed version yet", finish)
+                self.assertNotIn("When no open item has a fix command", finish)
+                self.assertNotIn("reviews them; no fixed version yet", finish)
 
     def test_SECURITY_NEXT_AC01_no_open_item_after_fixes_asks_push_and_pr(self) -> None:
         # SECURITY-NEXT-AC01: no open item and step 6 made fixes: FLOW-SHIP's push and PR question.
