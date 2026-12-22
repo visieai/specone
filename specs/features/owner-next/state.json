@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_owner_next",
+      "command_sha256": "6239bdfbf5691ee023915f68e6372d3c47068c7fd6b34ea7a84dd8e39fb3b355",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5cb29f21367cb5b22d98965ec791d257151b71ad",
+      "dirty": true,
+      "duration_s": 8.516,
+      "started_at": "2026-12-22T16:08:48Z",
+      "output_tail": "ceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_next.py\", line 200, in test_OWNER_NEXT_AC01_waive_last_blocker_names_that_spec\n    self.assertEqual(last_line(out), f\"Next: {owner_mod._shown(step)}\", out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Next: /specone:approve' != 'Next: /specone:spec DEMO'\n- Next: /specone:approve\n?                ^ ----\n+ Next: /specone:spec DEMO\n?                ^  ++++++\n : DEMO: F1 waived by Owner Name\nDEMO: 0 open finding(s)\nthe spec waits for review and approval\nNext: /specone:approve\n\n\n======================================================================\nFAIL: test_OWNER_NEXT_AC02_only_the_skill_form_is_rewritten (tests.test_owner_next.OwnerNextFormAC02Test.test_OWNER_NEXT_AC02_only_the_skill_form_is_rewritten) (step={'command': 'the skill specone-verify X-1'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_next.py\", line 265, in test_OWNER_NEXT_AC02_only_the_skill_form_is_rewritten\n    self.assertEqual(owner_mod._shown(step), shown)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the skill specone-verify X-1' != '/specone:verify X-1'\n- the skill specone-verify X-1\n+ /specone:verify X-1\n\n\n======================================================================\nFAIL: test_OWNER_NEXT_AC02_only_the_skill_form_is_rewritten (tests.test_owner_next.OwnerNextFormAC02Test.test_OWNER_NEXT_AC02_only_the_skill_form_is_rewritten) (step={'command': 'the skill specone-spec <idea>'})\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_next.py\", line 265, in test_OWNER_NEXT_AC02_only_the_skill_form_is_rewritten\n    self.assertEqual(owner_mod._shown(step), shown)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'the skill specone-spec <idea>' != '/specone:spec <idea>'\n- the skill specone-spec <idea>\n+ /specone:spec <idea>\n\n\n======================================================================\nFAIL: test_OWNER_NEXT_AC02_other_tool_skills_get_the_plugin_form (tests.test_owner_next.OwnerNextFormAC02Test.test_OWNER_NEXT_AC02_other_tool_skills_get_the_plugin_form)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_next.py\", line 237, in test_OWNER_NEXT_AC02_other_tool_skills_get_the_plugin_form\n    self.assertEqual(last_line(out), f\"Next: /specone:spec {DEMO}\", out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Next: the skill specone-spec BETA' != 'Next: /specone:spec DEMO'\n- Next: the skill specone-spec BETA\n+ Next: /specone:spec DEMO\n : DEMO: approved by Owner Name\ncontinue from reviewing\nNext: the skill specone-spec BETA\n\n\n======================================================================\nFAIL: test_OWNER_NEXT_AC02_project_step_gets_the_plugin_form (tests.test_owner_next.OwnerNextFormAC02Test.test_OWNER_NEXT_AC02_project_step_gets_the_plugin_form)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_owner_next.py\", line 248, in test_OWNER_NEXT_AC02_project_step_gets_the_plugin_form\n    self.assertEqual(last_line(out), f\"Next: /specone:spec {BETA}\", out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'Next: the skill specone-spec BETA' != 'Next: /specone:spec BETA'\n- Next: the skill specone-spec BETA\n?       ^^^^^^^^^^       ^\n+ Next: /specone:spec BETA\n?       ^       ^\n : nothing approved\nrefused (no_spec_waiting): no spec is waiting for approval\nrefused (exit 1)\nNext: the skill specone-spec BETA\n\n\n----------------------------------------------------------------------\nRan 18 tests in 8.233s\n\nFAILED (failures=14)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
