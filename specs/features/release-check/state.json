@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-CHECK",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -145,6 +145,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:16:24Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "444496811d067c8e40b5296e1213e5aed4ce627b",
+    "at": "2026-12-22T16:16:22Z"
+  }
 }
