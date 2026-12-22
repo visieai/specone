@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAR-QUESTIONS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -385,11 +385,29 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T19:27:58Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T19:28:33Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
-    "at": "2026-12-22T16:06:22Z"
+    "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
+    "at": "2026-12-22T19:28:25Z"
   },
   "previous_ac_hashes": {
     "CLEAR-QUESTIONS-AC01": "d5b9a920d3ae9c75bd7c88e2d8d571136eee8a44fb82489d848de83577aa5584",

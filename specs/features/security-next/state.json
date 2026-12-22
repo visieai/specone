@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-NEXT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -409,6 +409,24 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T19:28:00Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T19:28:35Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -417,8 +435,8 @@
     "SECURITY-NEXT-AC03": "f02528d032c487bfda9ffd4c187fbc0194a68af9e2174709f3608883de13b167"
   },
   "last_review": {
-    "commit": "a113783cad3ceb1d32c06982b90c8d6f5005c516",
-    "at": "2026-12-22T11:49:05Z"
+    "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
+    "at": "2026-12-22T19:28:30Z"
   },
   "knowledge": {
     "at": "2026-12-22T11:03:41Z",
