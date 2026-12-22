@@ -121,5 +121,9 @@
       "rework": false,
       "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "0f71f7845eba58d6daea5010aa29f189188e0d62",
+    "at": "2026-12-22T16:38:15Z"
+  }
 }

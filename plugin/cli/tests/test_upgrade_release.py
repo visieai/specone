@@ -260,6 +260,9 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
             "; it ships the same skills as HEAD, so every item is unchanged" if same else ""
         )
 
+        gone = sorted(set(copies) - set(expected))
+        print(note + (f"; HEAD no longer ships: {gone}" if gone else ""), file=sys.stderr)
+
         code, out = self.head(up, "init", "--tools", TOOLS)
         self.assertEqual(code, 0, f"{note}: HEAD init failed: {out}")
         methods = {item["path"]: item["method"] for item in out["tools"]}
@@ -268,7 +271,6 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
         self.assertNotIn("skills_conflict", codes, note)
         self.assertEqual(methods, expected, note)
 
-        gone = sorted(set(copies) - set(expected))
         after = skill_copies(p)
         for path in expected:
             self.assertEqual(
