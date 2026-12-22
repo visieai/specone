@@ -115,3 +115,4 @@ When several specs close together, each one runs the same app `check` at the sam
 
 - 2026-12-22: Created (v0.32 plan item B1).
 - 2026-12-22: Spec review applied: failed runs by any spec (also after reuse) refuse reuse and done; unreadable state.json refuses reuse; red runs excluded; re-runs, old runs, schemas and Windows named.
+- 2026-12-22: Owner decision: `specone context` shows a `last run:` line for every spec; AC04 appends `, proven by <ID>` to it. AC text unchanged.
