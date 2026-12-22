@@ -336,13 +336,16 @@ def sarif_result(finding: dict[str, Any]) -> dict[str, Any]:
 
     Returns:
         The result with `ruleId`, `level`, `message`, `locations` (when a
-        file is set), `suppressions` (when waived) and `properties`.
+        file is set), `suppressions` (when waived) and `properties`; a fixed
+        finding has `kind` `pass` and `level` `none` (FLOW-SHIP-AC04).
     """
-    result: dict[str, Any] = {
-        "ruleId": f"{finding['lens']}/{finding['slug']}",
-        "level": LEVELS[finding["severity"]],
-        "message": {"text": finding["summary"]},
-    }
+    result: dict[str, Any] = {"ruleId": f"{finding['lens']}/{finding['slug']}"}
+    if finding.get("status") == "fixed":
+        result["kind"] = "pass"
+        result["level"] = "none"
+    else:
+        result["level"] = LEVELS[finding["severity"]]
+    result["message"] = {"text": finding["summary"]}
     if finding.get("file"):
         location: dict[str, Any] = {"artifactLocation": {"uri": finding["file"]}}
         if finding.get("line") is not None:
@@ -1470,6 +1473,13 @@ def _add(
             lenses = previous.get("lenses") if previous else None
             kept = dict(lenses) if isinstance(lenses, dict) else {}
             last_review = {**cast(dict[str, Any], last_review), "lenses": {**kept, lens: head}}
+            # Where this review's diff started, so verify can tell a review from
+            # the merge base (FLOW-TRIM-AC05); a lens of the same round keeps it.
+            same_round = previous is not None and previous.get("commit") == head
+            if same_round and previous and "base_from" in previous:
+                last_review["base_from"] = previous["base_from"]
+            elif project is not None:
+                last_review["base_from"] = _base(project, spec, None, previous)[1]
             old = previous.get("dirty_lenses") if previous else None
             dirty_lenses = {str(x) for x in old} - {lens} if isinstance(old, list) else set()
             last_review["dirty_lenses"] = sorted(dirty_lenses | ({lens} if dirty else set()))

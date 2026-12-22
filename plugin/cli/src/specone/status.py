@@ -11,7 +11,7 @@ from specone.command import Result, Subparsers, add_command
 from specone.findings import open_blockers
 from specone.project import Project, skill_ref
 from specone.spec import Spec, load_specs
-from specone.state import StateData, load_state, lost_state, state_path
+from specone.state import StateData, cli_launcher, load_state, lost_state, state_path
 from specone.trace import scan_tests
 from specone.workflow import load_design
 
@@ -146,8 +146,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     ]
     if not rows:
         text = (
-            'no specs; write the first one: specone new <ID> --title "<title>" '
-            f"(or {skill_ref(project, 'spec')})"
+            f"no specs; write the first one: {skill_ref(project, 'spec')} "
+            f'(or {cli_launcher(project)} new <ID> --title "<title>")'
         )
     else:
         for row in rows:

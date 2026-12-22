@@ -43,7 +43,7 @@ from specone.spec import (
     root_id,
     select,
 )
-from specone.state import StateData, load_state, state_path
+from specone.state import StateData, cli_launcher, load_state, state_path
 
 Severity = Literal["error", "warning"]
 
@@ -857,8 +857,8 @@ def validate(
                 relative(project.specs_dir, project.root),
                 None,
                 "no specs found",
-                'Create one with `specone new <ID> --title "<title>"` '
-                f"(or {skill_ref(project, 'spec')}), "
+                f"Create one with {skill_ref(project, 'spec')} "
+                f'(or `{cli_launcher(project)} new <ID> --title "<title>"`), '
                 "or fix `specs_dir` in .specone/config.toml.",
             )
         )

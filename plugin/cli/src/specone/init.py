@@ -24,12 +24,12 @@ from pathlib import Path
 from typing import Any, Literal
 
 import specone
-from specone import __version__, tools
+from specone import __version__, tools, update
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
 from specone.project import DEFAULT_CONFIG, Project, load_config
-from specone.secrets import MAX_TEXT_BYTES, is_regular_file, read_bounded, read_text_bounded
+from specone.secrets import MAX_TEXT_BYTES, git, is_regular_file, read_bounded, read_text_bounded
 from specone.stack.apps import AppRef
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
@@ -58,6 +58,9 @@ WINDOWS_LAUNCHER_PATH = f"{LAUNCHER_PATH}.cmd"
 LAUNCHER_MARKER = "# specone-launcher: 1"
 GITIGNORE_PATH = ".specone/.gitignore"
 SPECIFY_DIR = ".specify"
+AUDIT_WORKFLOW_PATH = ".github/workflows/specone-audit.yml"
+CHECK_WORKFLOW_PATH = ".github/workflows/specone-check.yml"
+AUDIT_FIRST_LINE_RE = re.compile(r"^# written by specone (\S+)\s*$")
 GITIGNORE_TEXT = (
     "# specone runtime files (written by `specone init`)\n*.lock\nstate/\n*.handoff.md\nreports/\n"
 )
@@ -82,6 +85,10 @@ ENV_ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 _KNOWLEDGE_TABLE_RE = re.compile(r"^\s*\[\s*knowledge\s*\]\s*(#.*)?$")
 _MODE_KEY_RE = re.compile(r"^\s*mode\s*=")
 _TOOLS_KEY_RE = re.compile(r"^\s*tools\s*=")
+_AUDIT_TABLE_RE = re.compile(r"^\s*\[\s*audit\s*\]\s*(#.*)?$")
+_SCHEDULE_KEY_RE = re.compile(r"^\s*schedule\s*=")
+_CI_TABLE_RE = re.compile(r"^\s*\[\s*ci\s*\]\s*(#.*)?$")
+_PR_CHECK_KEY_RE = re.compile(r"^\s*pr_check\s*=")
 TARGET_RE = re.compile(r'^TARGET = (".*")$', re.MULTILINE)
 GITMODULES_PATH_RE = re.compile(r'^\s*path\s*=\s*("?)(.+?)\1\s*$', re.MULTILINE)
 SUBMODULE_CLI = ("plugin", "cli", "bin", "specone")
@@ -240,6 +247,28 @@ def register(subparsers: Subparsers) -> None:
         metavar="LIST",
         help="place the specone skills for these AI tools, comma-separated: "
         + ", ".join(tools.TOOL_NAMES),
+    )
+    schedule = parser.add_mutually_exclusive_group()
+    schedule.add_argument(
+        "--audit-schedule",
+        action="store_true",
+        help=f"add the weekly dependency check workflow ({AUDIT_WORKFLOW_PATH})",
+    )
+    schedule.add_argument(
+        "--no-audit-schedule",
+        action="store_true",
+        help="save the answer no: write [audit] schedule = false in the config",
+    )
+    pr_check = parser.add_mutually_exclusive_group()
+    pr_check.add_argument(
+        "--pr-check",
+        action="store_true",
+        help=f"add the pull request check workflow ({CHECK_WORKFLOW_PATH})",
+    )
+    pr_check.add_argument(
+        "--no-pr-check",
+        action="store_true",
+        help="save the answer no: write [ci] pr_check = false in the config",
     )
     parser.add_argument("--dry-run", action="store_true", help="list what would be written")
     parser.set_defaults(run=run)
@@ -494,6 +523,54 @@ _UNREAD_SETTINGS = (
 )
 
 
+def set_audit_schedule_off(text: str) -> str:
+    """Sets `[audit] schedule = false` in a config's text (SCHEDULED-AUDIT-AC04).
+
+    Only that line changes: it is replaced when present, added right after
+    the `[audit]` header when missing, and an `[audit]` table is appended
+    when the config has none.
+
+    Args:
+        text: The config text.
+
+    Returns:
+        The new text; equal to `text` when nothing needs to change.
+    """
+    return _set_false(text, "audit", _AUDIT_TABLE_RE, "schedule", _SCHEDULE_KEY_RE)
+
+
+def set_pr_check_off(text: str) -> str:
+    """Sets `[ci] pr_check = false` in a config's text (FLOW-SHIP-AC03).
+
+    Args:
+        text: The config text.
+
+    Returns:
+        The new text; equal to `text` when nothing needs to change.
+    """
+    return _set_false(text, "ci", _CI_TABLE_RE, "pr_check", _PR_CHECK_KEY_RE)
+
+
+def _set_false(
+    text: str, table: str, table_re: re.Pattern[str], key: str, key_re: re.Pattern[str]
+) -> str:
+    """Sets `[<table>] <key> = false`; only that line changes."""
+    line = f"{key} = false"
+    lines = text.splitlines()
+    header = next((i for i, ln in enumerate(lines) if table_re.match(ln)), None)
+    if header is None:
+        return text.rstrip("\n") + f"\n\n[{table}]\n{line}\n"
+    end = next((i for i in range(header + 1, len(lines)) if _TABLE_RE.match(lines[i])), len(lines))
+    found = next((i for i in range(header + 1, end) if key_re.match(lines[i])), None)
+    if found is None:
+        lines.insert(header + 1, line)
+    elif lines[found] == line:
+        return text
+    else:
+        lines[found] = line
+    return "\n".join(lines) + "\n"
+
+
 def _unread_settings(config: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Warns about each setting in the config that specone does not read yet.
 
@@ -607,41 +684,9 @@ def choose_launcher(root: Path, cli_bin: Path, env: Mapping[str, str]) -> Launch
     submodule = submodule_cli(root)
     if submodule is not None:
         return _relative_launcher(base, submodule)
-    if _in_plugin(cli, env):
+    if update.in_plugin(cli, env):
         return Launcher("plugin", "specone")
     return Launcher("absolute", str(cli))
-
-
-def _in_plugin(cli: Path, env: Mapping[str, str]) -> bool:
-    """Tells whether a CLI runs from an installed Claude Code plugin.
-
-    Plugins are copied to `<plugins root>/cache/<marketplace>/<plugin>/<version>/`;
-    the root is `~/.claude/plugins` unless `CLAUDE_CODE_PLUGIN_CACHE_DIR` moves
-    it (code.claude.com plugins loading reference, read 2026-12-01).
-    `CLAUDE_PLUGIN_ROOT` is not set in the Bash tool, so the cache layout
-    itself is checked too: the version folder holds a specone manifest.
-
-    Args:
-        cli: The resolved `cli/bin/specone` path.
-        env: The environment.
-
-    Returns:
-        True for a plugin install, False for a checkout or a copy.
-    """
-    if "/.claude/plugins/" in cli.as_posix():
-        return True
-    for name in ("CLAUDE_PLUGIN_ROOT", "CLAUDE_CODE_PLUGIN_CACHE_DIR"):
-        value = env.get(name)
-        if value and cli.is_relative_to(Path(value).resolve()):
-            return True
-    parents = cli.parents
-    if len(parents) < 6 or parents[5].name != "cache" or parents[3].name != "specone":
-        return False
-    try:
-        manifest = json.loads((parents[2] / ".claude-plugin" / "plugin.json").read_bytes())
-    except (OSError, ValueError):
-        return False
-    return isinstance(manifest, dict) and manifest.get("name") == "specone"
 
 
 def _relative_launcher(base: Path, cli: Path) -> Launcher:
@@ -1081,6 +1126,53 @@ def _launcher_file(root: Path, launcher: Launcher) -> PlannedFile:
     return PlannedFile(LAUNCHER_PATH, "skip", None, None)
 
 
+def _audit_workflow_file(root: Path) -> tuple[PlannedFile, dict[str, Any] | None]:
+    """Plans the audit workflow (SCHEDULED-AUDIT-AC01): create, or skip with a warning.
+
+    An existing file is never changed: without specone's first line it gets
+    `audit_workflow_exists`, written by an older specone
+    version `audit_workflow_outdated`; a newer one is left without a warning.
+    """
+    return _workflow_file(root, AUDIT_WORKFLOW_PATH, "specone-audit", "audit_workflow")
+
+
+def _check_workflow_file(root: Path) -> tuple[PlannedFile, dict[str, Any] | None]:
+    """Plans the PR check workflow (FLOW-SHIP-AC03) as the audit workflow.
+
+    Its warnings are `pr_check_workflow_exists` and `pr_check_workflow_outdated`.
+    """
+    return _workflow_file(root, CHECK_WORKFLOW_PATH, "specone-check", "pr_check_workflow")
+
+
+def _workflow_file(
+    root: Path, path: str, name: str, code_prefix: str
+) -> tuple[PlannedFile, dict[str, Any] | None]:
+    """Plans a workflow from `<name>.yml.tmpl`: create, or skip with a warning."""
+    flag = {"audit_workflow": "--audit-schedule", "pr_check_workflow": "--pr-check"}[code_prefix]
+    text = (TEMPLATES / f"{name}.yml.tmpl").read_text(encoding="utf-8")
+    planned = _file(root, path, text.replace("{{VERSION}}", __version__))
+    if planned.action == "create":
+        return planned, None
+    try:
+        first = (read_text(root / path).splitlines() or [""])[0]
+    except ReadError:
+        first = ""
+    match = AUDIT_FIRST_LINE_RE.match(first)
+    if match is None:
+        code = f"{code_prefix}_exists"
+        message = f"{path} exists and was not written by specone; it is left as it is"
+    elif (update.parse(match.group(1)) or (0,)) < (update.parse(__version__) or (0,)):
+        code = f"{code_prefix}_outdated"
+        message = (
+            f"{path} was written by specone {match.group(1)}; it is left as it "
+            f"is: delete it and run `specone init {flag}` again to write the one "
+            f"for {__version__}"
+        )
+    else:
+        return planned, None
+    return planned, {"code": code, "app": None, "files": [path], "message": message}
+
+
 def _windows_launcher_file(root: Path) -> PlannedFile:
     """Plans the Windows wrapper that runs the hybrid project launcher."""
     content = (TEMPLATES / "launcher.cmd.tmpl").read_text(encoding="utf-8")
@@ -1094,15 +1186,24 @@ def _config_file(
     set_mode: bool,
     tool_names: Sequence[str] | None = None,
     new_apps: Sequence[AppStack] = (),
+    schedule_off: bool = False,
+    pr_check_off: bool = False,
 ) -> PlannedFile:
     """Plans the config: create, update or skip.
 
     An existing config gets only its mode line (AC06), its `tools` line
-    (INSTALL-ANY-TOOL-AC03) or new `[[apps]]` blocks at its end (`--app`,
-    AC03) changed; every other line stays as it is.
+    (INSTALL-ANY-TOOL-AC03), new `[[apps]]` blocks at its end (`--app`,
+    AC03) or `[audit] schedule = false` (`--no-audit-schedule`,
+    SCHEDULED-AUDIT-AC04) or `[ci] pr_check = false` (`--no-pr-check`,
+    FLOW-SHIP-AC03) changed; every other line stays as it is.
     """
     planned = _file(root, CONFIG_PATH, render_config(apps, mode, tool_names or ()))
-    if planned.action == "create" or not (set_mode or tool_names or new_apps):
+    if planned.action == "create":
+        content = planned.content or ""
+        content = set_audit_schedule_off(content) if schedule_off else content
+        content = set_pr_check_off(content) if pr_check_off else content
+        return dataclasses.replace(planned, content=content)
+    if not (set_mode or tool_names or new_apps or schedule_off or pr_check_off):
         return planned
     try:
         text = read_text(root / CONFIG_PATH)
@@ -1114,6 +1215,10 @@ def _config_file(
     if new_apps:
         sep = "" if not new or new.endswith("\n") else "\n"
         new += sep + "".join("\n" + app_block(app) for app in new_apps)
+    if schedule_off:
+        new = set_audit_schedule_off(new)
+    if pr_check_off:
+        new = set_pr_check_off(new)
     return planned if new == text else PlannedFile(CONFIG_PATH, "update", new, None)
 
 
@@ -1200,6 +1305,8 @@ def plan_init(
     set_mode: bool = False,
     tool_names: Sequence[str] | None = None,
     append_apps: Sequence[str] = (),
+    audit_schedule: str | None = None,
+    pr_check: str | None = None,
 ) -> InitPlan:
     """Plans what init writes, without writing anything (CLI-INIT-AC02 to AC06).
 
@@ -1216,13 +1323,28 @@ def plan_init(
             (with `--tools`), or None to leave it.
         append_apps: Names of apps (`--app`) to append to an existing
             config as new `[[apps]]` blocks (CLI-INIT-AC03).
+        audit_schedule: `on` plans the audit workflow, `off` writes
+            `[audit] schedule = false`; None does neither (SCHEDULED-AUDIT).
+        pr_check: `on` plans the PR check workflow, `off` writes
+            `[ci] pr_check = false`; None does neither (FLOW-SHIP-AC03).
 
     Returns:
         The plan: config, app knowledge files, module files (`apps` mode),
         common knowledge starter files, folders, AGENTS.md, launcher.
     """
     new_apps = [app for app in detection.apps if app.name in append_apps]
-    files = [_config_file(root, detection.apps, mode, set_mode, tool_names, new_apps)]
+    files = [
+        _config_file(
+            root,
+            detection.apps,
+            mode,
+            set_mode,
+            tool_names,
+            new_apps,
+            audit_schedule == "off",
+            pr_check == "off",
+        )
+    ]
     for app in detection.apps:
         for name in KNOWLEDGE_FILES:
             rel = f".specone/knowledge/apps/{app.name}/{name}"
@@ -1255,6 +1377,14 @@ def plan_init(
     warnings = [w.to_dict() for w in detection.warnings]
     warnings += scan.warnings if scan else ()
     warnings += _command_warnings(detection.apps, env)
+    if audit_schedule == "on":
+        workflow, workflow_warning = _audit_workflow_file(root)
+        files.append(workflow)
+        warnings += [workflow_warning] if workflow_warning else []
+    if pr_check == "on":
+        check, check_warning = _check_workflow_file(root)
+        files.append(check)
+        warnings += [check_warning] if check_warning else []
     if launcher.mode == "absolute":
         message = (
             f"the launcher runs specone from {launcher.target}, outside this project; "
@@ -1329,6 +1459,36 @@ def _app_lines(apps: Sequence[AppStack], plan: InitPlan) -> list[str]:
     return lines
 
 
+def _commit_command(plan: InitPlan, root: Path) -> str:
+    """The `git add ...` command for the files init wrote (FLOW-TRIM-AC02).
+
+    It names only paths that exist.
+    """
+    # Only the specone skills: the tool folders may hold the user's own skills.
+    folders = sorted(
+        {f"{i.path.rsplit('/', 1)[0]}/specone-*" for i in plan.tools if i.method != "conflict"}
+    )
+    add = [".specone"]
+    if plan.launcher.mode == "absolute":
+        # launcher_absolute says to keep the launcher out of git (it works only here).
+        add.append(f"':(exclude){LAUNCHER_PATH}'")
+        add.append(f"':(exclude){WINDOWS_LAUNCHER_PATH}'")
+    add += [AGENTS_PATH]
+    # INIT-NUDGE-AC01: name the rule file when init created or updated it.
+    add += [
+        f.path
+        for f in plan.files
+        if f.path in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH) and f.action != "skip"
+    ]
+    add += folders
+    # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
+    written = {f.path for f in plan.files if f.action != "skip"}
+    add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
+    if (root / ".gitmodules").is_file():
+        add.append(".gitmodules")
+    return f"git add {' '.join(add)}"
+
+
 def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[str]:
     """Builds the "next" block printed after init: commands that run as printed.
 
@@ -1341,39 +1501,31 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
     cli = LAUNCHER_PATH
     placed = sorted({i.tool for i in plan.tools if i.method != "conflict"})
     others = [t for t in placed if t != "claude"]
+    # COMMAND-CONSISTENCY-AC02: one skill form per tool.
     hints: list[str] = []
     if "claude" in placed:
         hints.append("/{skill} in Claude Code")
-    if others:
-        hints.append(f"skill {{skill}} in {', '.join(others)}")
+    if "codex" in placed:
+        hints.append("${skill} in Codex")
+    rest = [t for t in others if t != "codex"]
+    if rest:
+        hints.append(f"the skill {{skill}} in {', '.join(rest)}")
     hint = "; ".join(hints) if hints else "/specone:{plugin} with the Claude Code plugin"
-    # Only the specone skills: the tool folders may hold the user's own skills.
-    folders = sorted(
-        {f"{i.path.rsplit('/', 1)[0]}/specone-*" for i in plan.tools if i.method != "conflict"}
-    )
-    add = [".specone"]
-    if plan.launcher.mode == "absolute":
-        # launcher_absolute says to keep the launcher out of git (it works only here).
-        add.append(f"':(exclude){LAUNCHER_PATH}'")
-    add += [AGENTS_PATH]
-    # INIT-NUDGE-AC01: name the rule file when init created or updated it.
-    add += [
-        f.path
-        for f in plan.files
-        if f.path in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH) and f.action != "skip"
-    ]
-    add += folders
-    if (root / ".gitmodules").is_file():
-        add.append(".gitmodules")
     spec_hint = hint.format(skill="specone-spec", plugin="spec <idea>")
+    new_spec = f'{spec_hint} (or {cli} new <ID> --title "<title>")'
+    has_specs = any(root.glob(f"{SPECS_DIR}*/spec.md")) or any(root.glob(f"{SPECS_DIR}*/*/spec.md"))
+    first = (
+        f"{cli} next shows the next step; start a new spec with {new_spec}"
+        if has_specs
+        else f"write the first spec: {new_spec}; {cli} next shows the next step"
+    )
     steps = [
-        f'write the first spec: {spec_hint} (or {cli} new <ID> --title "<title>"); '
-        f"{cli} next shows the next step",
+        first,
         f"check the detected stack: {review}; confirm it with "
         f"{cli} stack detect --write --confirmed",
         "fill the TODO notes in .specone/knowledge/ "
         f"({hint.format(skill='specone-init', plugin='init')})",
-        f"commit: git add {' '.join(add)}",
+        f"commit: {_commit_command(plan, root)}",
     ]
     if any(w.get("code") == "speckit_found" for w in plan.warnings):
         steps.insert(
@@ -1526,7 +1678,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone init` (CLI-INIT-AC01 to AC06).
 
     Args:
-        args: Parsed arguments (`app`, `knowledge`, `tools`, `dry_run`).
+        args: Parsed arguments (`app`, `knowledge`, `tools`, `audit_schedule`,
+            `no_audit_schedule`, `pr_check`, `no_pr_check`, `dry_run`).
         project: The project (a config is not required).
 
     Returns:
@@ -1577,6 +1730,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         set_mode=args.knowledge is not None,
         tool_names=record,
         append_apps=appended,
+        audit_schedule="on" if args.audit_schedule else "off" if args.no_audit_schedule else None,
+        pr_check="on" if args.pr_check else "off" if args.no_pr_check else None,
     )
     bad_mode = _invalid_mode(args.knowledge, project.config)
     if bad_mode is not None:
@@ -1667,6 +1822,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         },
         "tools": [item.to_dict() for item in plan.tools],
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
+        # FLOW-TRIM-AC02: the printed `git add` command; null on a dry run or outside git.
+        "commit": (
+            None
+            if args.dry_run or git(root, "rev-parse", "--is-inside-work-tree") is None
+            else _commit_command(plan, root)
+        ),
     }
     report = _report(
         plan,

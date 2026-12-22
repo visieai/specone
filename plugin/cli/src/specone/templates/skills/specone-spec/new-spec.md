@@ -68,6 +68,9 @@ brainstorm pick included). Ask every question yourself, in this session.
 5. **Write `spec.md`** in the file `specone new` created. Replace every
    template line and keep the History line.
    - Plain words, sentences under 25 words, terms in `## Glossary`.
+   - Never copy real personal data (names, emails, phone numbers,
+     addresses, account or customer IDs) into the spec; use made-up
+     examples.
    - Purpose explains the feature to someone new to the project.
    - Each AC is `### <ID>-ACnn: <title>` with Given, When and Then lines.
      ACs describe what a user or caller can see, not how the code works.

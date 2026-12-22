@@ -11,14 +11,16 @@ metadata:
 
 Finish the feature so the project learns from it. The CLI checks the state,
 the trace, the stack, the metrics, the knowledge record and the done
-guard; you write prose. Never push and never open the PR; the user does that.
+guard; you write prose. Never push and never open the PR.
 
 Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>` with this tool's prefix:
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -27,8 +29,8 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in commands you run, never in a variable; show
+the user the `cli_command` from `specone next`, not this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and
@@ -76,9 +78,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 ## Steps
 
 0. **Preflight.** Write nothing in this step.
-   - Run `specone state get <ID> --json`: the state must be `verifying`. Any
-     other state: write nothing, say the state, and stop (status
-     `stopped`). Read the lane from the same call.
+   - Run `specone context <ID> --json` once and keep it (state, lane and
+     `trace` come from it): the state must be `verifying`. Any other: write nothing, say
+     it and stop (status `stopped`).
    - Run `specone next <ID> --json`. Action `fix blockers` means open review
      blockers: write nothing, name each finding ID from `reason`, say they
      must be fixed or waived in the review step, name `specone-spec <ID>`,
@@ -87,8 +89,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      A finding with `severity` `major` and `status` `open` stops done;
      accepted and waived ones do not. Then write nothing, name each open
      major's ID, say to fix it in the review step (`specone-spec <ID>`) or
-     that the owner closes it with `findings accept` or `findings waive`,
-     and return status `refused`.
+     that the owner closes it: with the plugin's accept or waive command,
+     else `specone findings accept` or `specone findings waive` in a
+     terminal, and return status `refused`.
 1. **Spec.** In the `spec.md` front matter set `status: active` and
    `last_reviewed: <today>` (`YYYY-MM-DD`). Add one History line
    `- <today>: Done (<lane> lane); change note changes/<file>.` These are
@@ -113,9 +116,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    value is `inherit` or missing; other tools ignore it), in the
    background, right after step 1, and write steps 2, 5 and 6 while it
    works: knowledge, change note and PR text are made in parallel. Give it
-   only the spec path, the files the branch changed
+   only the app name, its path (`app.path`), the token budget (below), the spec path, the files the branch changed
    (`git diff --name-only <merge-base>..HEAD`) and the app's knowledge
-   file paths (`knowledge[].path` from `specone context <ID> --json`). It
+   file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
    - Write each `app` item into `.specone/knowledge/apps/<app>/` (in `apps`
@@ -123,25 +126,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
      goes into `patterns/<spec-id-lower>.md` in that folder (make the
      folder and file when needed, same `## ` entry format); never edit
-     the app's `patterns.md`, so two specs built at the same time never
-     change the same file. In each entry,
+     the app's `patterns.md`. In each entry,
      `Paths` lists only the files the pattern is about, never a whole
      folder tree (`specone validate` warns `pattern_paths_broad` above 10
      files).
-   - Show `common` items as a proposal only, for the project owner to copy
-     by hand, under the line "Common knowledge proposal (not written):".
-     Write nothing in `.specone/knowledge/common`.
-   - Run `specone validate --json`. For each `knowledge_source_missing`,
-     correct the source from the code or drop the entry: the CLI refuses
-     the knowledge record and done while one is open.
-     A `file_over_budget` warning from `specone context <ID> --json` for a
-     file you wrote: shorten that file (budget 1,500 tokens unless
-     `[knowledge] file_token_budget` says otherwise).
-   - Record the step: `specone knowledge record <ID> --summary - --json`
-     with one line per entry written; with no items,
-     `specone knowledge record <ID> --nothing-new --reason - --json` with
-     the curator's reason, and print exactly "no knowledge updates". The
-     CLI refuses done without this record.
+   - For the rest, read [knowledge.md](knowledge.md) and follow it
+     (common items, checks, record).
 4. **Stack.** Run `specone stack detect --app <app> --json` (no `--write`).
    Show each entry of the app's `changed` list as one line
    `<name>: <old> -> <new> (<source>)`. Empty `changed`: write nothing.
@@ -156,8 +146,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    fix). With a ticket from step 2, the next line is `Ticket: <value>`,
    right below the title. Then these sections, always all of them:
    - `## What changed`: from the change note.
-   - `## Acceptance criteria`: a table of AC ID, title and test files (from
-     `specone trace <ID> --json`).
+   - `## Acceptance criteria`: a table of AC ID, title and test files (the
+     `trace` of step 0).
    - `## Red and green`: the red run and the green run of `runs` in
      `specone state get <ID> --json`: phase, command, exit code, time.
    - `## Review`: findings by severity and by lens (metrics `summary`) and
@@ -167,29 +157,32 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      slug, reason and who waived it (its `suppressions` and `waiver`);
      "Waivers: none" when there are none.
    - `## Change note`: a link to the change note.
-7. **Move to done.** First run `specone branch <ID> --dry-run --json` and
-   keep its `branch` (the spec's branch, for step 8; it switches nothing).
-   Then run
+7. **Move to done.** Run `specone branch <ID> --dry-run --json` and keep
+   its `branch` (it switches nothing). Outside git, skip both commits.
+   Commit first, still in `verifying`: check `git branch --show-current` is
+   that `branch`, stage the files this step wrote (spec, change note,
+   `pr.md`, knowledge files, `stack.md`, `stack-deps.md`),
+   `<spec folder>/state.json`, `<spec folder>/metrics.json` and
+   `review.sarif`, and commit with
+   `docs(<ID>): done, change note and knowledge`; "nothing to commit" is
+   not a failure. When the first commit fails, the spec stays in
+   `verifying`: show the error and stop with status `refused`. Then run
    `specone state set <ID> done --by specone --note "done" --json`. Never
-   pass `--force`: a forced done would break the proof. This step's own
-   files (the spec's `spec.md` with unchanged ACs, `pr.md`, `changes/*.md`,
-   `state.json`, `metrics.json` and its pattern file) keep the end review
-   current; no new review is needed. If the guard refuses, the spec stays
-   in `verifying`: show each refusal `code` and `message` (for
+   pass `--force`: a forced done would break the proof. Its own files keep
+   the end review current. If the guard refuses, the spec stays in
+   `verifying`: show each refusal `code` and `message` (for
    `open_blockers` also the finding IDs and `specone-spec <ID>`), say the
-   files written above stay and the next run rewrites them, and stop with
-   status `refused`; the next `specone-spec <ID>` runs verify again.
-8. **Commit.** Only after the move to done: check `git branch --show-current`
-   is the `branch` from step 7's `specone branch <ID> --dry-run --json`
-   (never the base branch), stage the files this
-   step wrote (spec, change note, `pr.md`, knowledge files, `stack.md`,
-   `stack-deps.md`) and `<spec folder>/state.json`,
-   `<spec folder>/metrics.json` and `review.sarif`, and commit them with
-   `docs(<ID>): done, change note and knowledge`. Never stage another path.
-   Outside git, skip this step.
+   files stay and the next run rewrites them, and stop with status
+   `refused`; the next `specone-spec <ID>` runs verify again.
+8. **Commit.** Check `git branch --show-current` is still that `branch`
+   and stage the same three state files. When HEAD is step 7's
+   commit, run `git commit --amend --no-edit`; else make a new commit
+   `docs(<ID>): done`. When the amend or the new commit fails, show the
+   error and the exact `git add` and `git commit` lines to run, and stop
+   with status `refused`. Never stage another path.
 
 Never run `git push`, `gh pr create` or any other command that opens a PR.
-Commit only in step 8. A blocked spec is never moved by this step.
+Commit only in steps 7 and 8. A blocked spec is never moved by this step.
 
 ## Blocked and handoff
 
@@ -197,8 +190,7 @@ Commit only in step 8. A blocked spec is never moved by this step.
   line with the question in the file it names, then go on.
 - `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
   (stdin: <its notes>) and start a fresh curator from
-  `specone context <ID> --json` and `.specone/state/<ID>.handoff.md` only.
-- Keep only the `items` and a summary of at most about 300 words.
+  step 0's context and `.specone/state/<ID>.handoff.md` only.
 
 ## Without subagents or hooks
 
@@ -212,8 +204,8 @@ write and record rules apply.
 
 List the files this step wrote and committed. Then say one line:
 "Branch `<branch>` is ready (the spec's branch, such as
-`feat/<id-lower>`): push it and open a PR with
-`specs/features/<id-lower>/pr.md` as the description."
+`feat/<id-lower>`): push it and open a PR titled with the first line of
+`specs/features/<id-lower>/pr.md`, the rest as the description."
 
 When `specone-spec` runs this step, return to it only:
 `{"step": "done", "status": "ok" | "refused" | "stopped", "summary": "<= 300 words", "next": "<from specone next>"}`
@@ -221,4 +213,5 @@ When `specone-spec` runs this step, return to it only:
 `verifying`).
 
 When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it.
+step, and offer to run it. A human-only step is only shown, as in the spec
+skill's **Tell the human the next step**.

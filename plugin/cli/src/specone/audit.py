@@ -34,7 +34,7 @@ from specone import __version__
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import FieldError
 from specone.metrics import METRICS_FILE
-from specone.project import Project
+from specone.project import Project, skill_ref
 from specone.secrets import find_program, is_secret, mask_secret_values
 from specone.spec import SARIF_NAME
 from specone.stack import locks
@@ -1186,6 +1186,37 @@ def _waiver_target(
     return advisory_ids[value]
 
 
+# FLOW-SHIP-AC04: the statuses a code finding may have in the `--sarif` input.
+CODE_STATUSES = ("open", "fixed")
+
+
+def split_statuses(
+    items: Sequence[object],
+) -> tuple[list[object], list[str], list[FieldError]]:
+    """Takes the optional `status` (`open` or `fixed`, default `open`) off each code finding.
+
+    Args:
+        items: The findings from the input.
+
+    Returns:
+        The findings without `status`, the status of each, and one error per
+        finding whose status is another value.
+    """
+    rest: list[object] = []
+    statuses: list[str] = []
+    errors: list[FieldError] = []
+    for index, item in enumerate(items):
+        status: object = "open"
+        if isinstance(item, dict) and "status" in item:
+            status = item["status"]
+            item = {k: v for k, v in item.items() if k != "status"}
+        if status not in CODE_STATUSES:
+            errors.append(FieldError(index, "status", "must be `open` or `fixed`"))
+        rest.append(item)
+        statuses.append(status if isinstance(status, str) else "open")
+    return rest, statuses, errors
+
+
 def _slug(advisory_id: str) -> str:
     """Turns an advisory ID into a finding slug (lower-case, at most 64)."""
     slug = re.sub(r"[^a-z0-9]+", "-", advisory_id.lower()).strip("-")[: findings.SLUG_MAX]
@@ -1259,7 +1290,8 @@ def report(
         }
     stored: list[dict[str, Any]] = []
     for number, item in enumerate(code, start=1):
-        stored.append({"id": f"F{number}", **item, "status": "open", "waiver": None})
+        status = item.get("status") or "open"  # FLOW-SHIP-AC04: `fixed` or `open`
+        stored.append({"id": f"F{number}", **item, "status": status, "waiver": None})
     for item in advisories:
         stored += advisory_findings(item)
     for finding in stored:
@@ -1293,8 +1325,13 @@ def register(subparsers: Subparsers) -> None:
         help=(
             'with --sarif: JSON {"findings": [...], "waivers": [{"id": "F1", "by": "...", '
             '"reason": "..."}]} (`-` reads stdin); findings use the `specone findings add` '
-            "format with lens security"
+            'format with lens security and an optional "status": "open" (default) or "fixed"'
         ),
+    )
+    parser.add_argument(
+        "--issue",
+        action="store_true",
+        help="print the advisories as Markdown for a GitHub issue (with --json: the `issue` field)",
     )
     parser.set_defaults(run=run)
 
@@ -1427,6 +1464,7 @@ def _payload(
         ],
         "errors": [e.to_dict() for e in errors],
         "report": report_info,
+        "next": None,
     }
 
 
@@ -1508,6 +1546,97 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
             f"report: {info['path']} ({info['results']} result(s): {info['code_findings']} code "
             f"finding(s), {info['advisories']} advisory finding(s), {info['waived']} waived)"
         )
+    if data["next"]:
+        lines.append(f"next: {data['next']}")
+    return "\n".join(lines)
+
+
+def fix_text(item: dict[str, Any]) -> str | None:
+    """The fix skill's bug text for an advisory, or None without a fixed version."""
+    if not item.get("upgrade_to"):
+        return None
+    return f"upgrade {item['package']} to {item['upgrade_to']} ({item['id']})"
+
+
+def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | None:
+    """The `next` text (SECURITY-NEXT-AC02), or None.
+
+    Names the security skill and the fix command of the most severe advisory
+    with a fixed version (`advisories` come sorted by severity), the way
+    `specone next` names skills; with advisories but none with a fixed
+    version, names only the security skill; None with no advisory.
+    """
+    if not advisories:
+        return None
+    first = next((text for item in advisories if (text := fix_text(item))), None)
+    if first is None:
+        return f"{skill_ref(project, 'security')} reviews them; no fixed version yet"
+    return (
+        f"{skill_ref(project, 'security')} fixes them with tests, "
+        f"or {skill_ref(project, 'fix')} {first} for one"
+    )
+
+
+ISSUE_LIMIT = 60_000
+
+
+def _cell(value: object) -> str:
+    """One table cell: `|` escaped and line breaks replaced by spaces (SCHEDULED-AUDIT-AC03)."""
+    return " ".join(str(value).replace("|", "\\|").splitlines())
+
+
+def issue_text(data: dict[str, Any]) -> str:
+    """Builds the Markdown for the audit issue (SCHEDULED-AUDIT-AC03).
+
+    Args:
+        data: The `specone.audit/1` payload.
+
+    Returns:
+        The counts line, then one table row per advisory and a "How to fix"
+        section with one fix command per shown row with a fixed version
+        (SECURITY-NEXT-AC03; rows and commands cut above 60,000
+        characters), or `No known advisories.`.
+    """
+    lines = [
+        f"Checked {data['checked']} package(s); {len(data['not_checkable'])} could not be checked."
+    ]
+    advisories = data["advisories"]
+    if not advisories:
+        return "\n".join([*lines, "", "No known advisories."])
+    lines += ["", "| Package | Version | Advisory | Fixed |", "| --- | --- | --- | --- |"]
+    commands: list[str] = []
+    size = len("\n".join(lines))
+    for shown, item in enumerate(advisories):
+        fixed = ", ".join(item["fixed"]) or "none"
+        row = (
+            f"| `{_cell(item['package'])}` | {_cell(item['version'])} | "
+            f"`{_cell(item['id'])}` | {_cell(fixed)} |"
+        )
+        text = fix_text(item)
+        command = f"- `/specone:fix {_cell(text)}`" if text else ""
+        extra = len(command) + 1 if command else 0
+        if size + len(row) + extra + 2 > ISSUE_LIMIT:  # row, command, line breaks, cut line
+            lines.append(f"... and {len(advisories) - shown} more; run specone audit locally")
+            break
+        lines.append(row)
+        size += 1 + len(row) + extra
+        if command:
+            commands.append(command)
+    lines += [
+        "",
+        "## How to fix",
+        "",
+        "Run `/specone:security` in Claude Code (or the skill `specone-security` in other "
+        "tools): it fixes each advisory you pick with a test, on its own branch.",
+    ]
+    if commands:
+        lines += [
+            "",
+            "Or fix one advisory with its fix command (in other tools, the skill "
+            "`specone-fix` with the same text):",
+            "",
+            *commands,
+        ]
     return "\n".join(lines)
 
 
@@ -1515,26 +1644,36 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone audit`.
 
     Args:
-        args: The parsed arguments (`sarif`, `input`).
+        args: The parsed arguments (`sarif`, `input`, `issue`).
         project: The project.
 
     Returns:
-        The `specone.audit/1` result: exit 0 with or without advisories; exit 1
+        The `specone.audit/1` result (with `--issue`: the issue Markdown as
+        text and in `issue`): exit 0 with or without advisories; exit 1
         for invalid report input (nothing written).
 
     Raises:
-        UsageError: For `--sarif` without `--input` or the reverse.
+        UsageError: For `--sarif` without `--input` or the reverse, or
+            `--issue` with `--sarif`.
         SpeconeError: When OSV cannot be reached, or for a refused path.
     """
     if (args.sarif is None) != (args.input is None):
         raise UsageError("--sarif and --input go together")
+    if args.issue and args.sarif is not None:
+        raise UsageError(
+            "--issue and --sarif do not go together: --issue prints the issue text, "
+            "--sarif writes the security report; run them separately"
+        )
     code: list[dict[str, Any]] = []
     raw_waivers: object = []
     target: tuple[Path, str] | None = None
     if args.sarif is not None:
         target = _sarif_target(project, args.sarif)
         items, raw_waivers = _read_report_input(args.input)
+        items, statuses, status_errors = split_statuses(items)
         code, errors = findings.check_findings(items, lens="security", ac_ids=())
+        errors = status_errors + errors
+        code = [{**item, "status": status} for item, status in zip(code, statuses, strict=False)]
         if not errors:  # findings name real files and lines (owner plan C.3)
             errors = findings.check_locations(project.root, code)
         errors += check_waivers(raw_waivers, len(items), None)
@@ -1588,4 +1727,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         report_info,
         [*tree_warnings, *go_warnings],
     )
+    data["next"] = next_step(project, advisories)
+    if args.issue:
+        data["issue"] = issue_text(data)
+        return Result(SCHEMA, data, 0, data["issue"])
     return Result(SCHEMA, data, 0, _text(data, _direct_only(detection, trees)))

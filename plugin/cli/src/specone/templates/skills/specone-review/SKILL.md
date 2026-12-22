@@ -20,8 +20,10 @@ Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>` with this tool's prefix:
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -30,8 +32,8 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in commands you run, never in a variable; show
+the user the `cli_command` from `specone next`, not this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and
@@ -73,8 +75,7 @@ question on stdin as above (CLI-METRICS-AC01).
 
 `specone-spec` runs this step for a full-lane spec in `reviewing`, and for a
 quick-lane spec in `verifying` right after the implement step. It runs again
-after fix mode. Users do not call it
-directly.
+after fix mode.
 
 ## Evidence and outcomes
 
@@ -194,4 +195,5 @@ When `specone-spec` runs this step, return to it only:
 `{"step": "review", "status": "ok" | "fixes" | "blocked" | "stopped", "summary": "<= 300 words", "next": "verify" | "implement" | "spec"}`.
 
 When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it.
+step, and offer to run it. A human-only step is only shown, as in the spec
+skill's **Tell the human the next step**.

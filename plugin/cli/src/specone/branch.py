@@ -118,12 +118,19 @@ def branch_start(project: Project, spec_id: str, tip: str = "HEAD") -> tuple[str
     return merge_base
 
 
-def _is_fix(history: list[Any]) -> bool:
-    """Whether a move since the last `done` has a note starting with `fix:`."""
-    since: list[Any] = []
+def is_fix(history: list[Any]) -> bool:
+    """Whether a move of the current round has a note starting with `fix:`.
+
+    The round is the moves since the last `done`; for a spec whose last move
+    is to `done`, it is the round that move ended (FLOW-SHIP-AC02).
+    """
+    rounds: list[list[Any]] = [[]]
     for entry in history:
-        since = [] if isinstance(entry, dict) and entry.get("to") == "done" else [*since, entry]
-    return any(isinstance(e, dict) and str(e.get("note") or "").startswith("fix:") for e in since)
+        rounds[-1].append(entry)
+        if isinstance(entry, dict) and entry.get("to") == "done":
+            rounds.append([])
+    current = rounds[-1] if rounds[-1] or len(rounds) == 1 else rounds[-2]
+    return any(isinstance(e, dict) and str(e.get("note") or "").startswith("fix:") for e in current)
 
 
 def _mid_build(history: list[Any]) -> bool:
@@ -187,7 +194,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}") is not None
     ]
     history = load_state(project, spec_id).get("history") or []
-    kind = "fix" if _is_fix(history) else "feat"
+    kind = "fix" if is_fix(history) else "feat"
     current = git_text(root, "branch", "--show-current") or ""
     preferred = f"{kind}/{spec_id.lower()}"
     legacy = f"specone/{spec_id.lower()}"

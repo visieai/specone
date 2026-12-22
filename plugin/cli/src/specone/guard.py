@@ -37,6 +37,7 @@ from specone.command import (
     command_module_names,
     registered_commands,
 )
+from specone.owner import SLASH, USAGES
 from specone.secrets import DENYLIST, is_secret
 
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
@@ -149,7 +150,16 @@ HUMAN_ONLY = {
     ("approve",): "approve",
     ("findings", "waive"): "findings waive",
     ("findings", "accept"): "findings accept",
+    ("owner",): "owner",  # OWNER-COMMANDS-AC01: the owner skills' own command
 }
+# OWNER-COMMANDS-AC04: the slash command a person types for each human-only command.
+SLASH_COMMANDS = {
+    "approve": f"`{USAGES['approve']}`",
+    "findings waive": f"`{USAGES['waive']}`",
+    "findings accept": f"`{USAGES['accept']}`",
+}
+ALL_SLASH = f"`{SLASH['approve']}`, `{SLASH['waive']}` or `{SLASH['accept']}`"
+OWNER_SUB = re.compile(r"\bowner\s+(approve|waive|accept)\b")
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
 HELP_WORDS = ("-h", "--help")
 PROOF_FILES = ("state.json", "review.sarif")
@@ -158,7 +168,7 @@ OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b", re.IGNORECASE)
-RAW_KEYWORD = re.compile(r"\b(approve|waive|accept)\b|--force(?![\w-])")
+RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner)\b|--force(?![\w-])")
 RAW_QUOTES = re.compile(r"[\\\"']")
 # APPROVE-PR-AC06: an agent never approves a pull request on GitHub, since
 # `specone approve --pr` would record that review as the owner's approval.
@@ -913,11 +923,21 @@ def human_only_reason(name: str, command: str) -> str:
     """The refusal reason for a human-only command (HUMAN-ONLY-AC01)."""
     shown = command.strip()
     shown = shown if len(shown) <= 500 else shown[:500] + " ..."
-    return (
+    head = (
         f"specone: `{name}` is a human-only command (approve, findings waive, findings "
-        "accept, --force, approving a pull request with gh); an agent never runs it. Ask the owner "
-        f"to run it themselves at the prompt: `! {shown}`, then check the result."
+        "accept, owner, --force, approving a pull request with gh); an agent never runs it."
     )
+    sub = OWNER_SUB.search(command) if name == "owner" else None
+    if sub:  # OWNER-COMMANDS-AC04: `owner <x>` names only its own slash command
+        name = sub.group(1) if sub.group(1) == "approve" else f"findings {sub.group(1)}"
+    if name in SLASH_COMMANDS:  # OWNER-COMMANDS-AC04: the owner types the slash command
+        return f"{head} Ask the owner to type {SLASH_COMMANDS[name]}, then check the result."
+    if name in ("--force", GH_REVIEW, GH_API):
+        return (
+            f"{head} Ask the owner to run it themselves in a terminal: `{shown}`, "
+            "then check the result."
+        )
+    return f"{head} Ask the owner to type {ALL_SLASH}, then check the result."
 
 
 def proof_file_reason(path: str) -> str:

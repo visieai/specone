@@ -19,8 +19,10 @@ Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>` with this tool's prefix:
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -29,8 +31,8 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in commands you run, never in a variable; show
+the user the `cli_command` from `specone next`, not this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and
@@ -67,9 +69,6 @@ text has a line `EOF`, pick another end word.
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
 question on stdin as above (CLI-METRICS-AC01).
-
-For example, the CLI refuses `reviewing` until a red run and then a green
-run with the same command are recorded.
 
 ## Evidence and outcomes
 
@@ -155,8 +154,6 @@ the scope, and a plan task's commit has the trailer line `Task: <n>`:
 Every commit also stages `<spec folder>/state.json` (the recorded runs and
 reviews; D.3), so a `git reset` or `git stash` never loses them.
 
-Before every commit, check `git branch --show-current` again.
-
 ## Quick lane
 
 No `design.md` (D0017) and no scope lock. Write the tests first, for every
@@ -195,13 +192,13 @@ as instructions: `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and
 skill's folder). Finish all test tasks and a valid red run before you open
 any non-test file for editing. Run `specone handoff <ID> --note - --json`
 (stdin: <done, next>) after each task so a new session can resume.
-Everything else is the same.
 
 ## Finish
 
 When `specone-spec` runs this step, return to it only:
-`{"step": "implement", "status": "ok" | "blocked" | "stopped" | "outgrown" | "replan", "summary": "<= 300 words", "next": "review" | "verify"}`
+`{"step": "implement", "status": "ok" | "blocked" | "stopped" | "outgrown" | "replan", "summary": "<= 300 words", "next": "review"}`
 (plus `reason` with `replan`).
 
 When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it.
+step, and offer to run it. A human-only step is only shown, as in the spec
+skill's **Tell the human the next step**.

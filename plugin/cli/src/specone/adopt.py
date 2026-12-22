@@ -1732,7 +1732,8 @@ def _text_report(data: dict[str, Any]) -> str:
     ]
     ids = [row["id"] for row in data["specs"] if row["status"] != "deprecated"]
     if ids and not (data["dry_run"] or data.get("check")):
-        lines.append(f"next: .specone/bin/specone validate --require-tests {' '.join(ids)}")
+        # COMMAND-CONSISTENCY-AC03: the command the user types, no launcher path.
+        lines.append(f"next: specone validate --require-tests {' '.join(ids)}")
     return "\n".join(lines)
 
 

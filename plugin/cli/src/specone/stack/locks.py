@@ -21,6 +21,7 @@ from dataclasses import field as dataclass_field
 from typing import Any
 from urllib.parse import urlsplit
 
+from specone.frontmatter import _unquote
 from specone.stack.files import pep503
 
 PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock", "Pipfile.lock")
@@ -195,14 +196,6 @@ def read_package_lock(text: str, app_rel: str) -> dict[str, str]:
 def _indent(line: str) -> int:
     """Counts a line's leading spaces."""
     return len(line) - len(line.lstrip(" "))
-
-
-def _unquote(value: str) -> str:
-    """Strips one pair of matching outer quotes."""
-    value = value.strip()
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
-        return value[1:-1]
-    return value
 
 
 def _pnpm_block(lines: list[str], importer: str) -> tuple[list[str], int]:

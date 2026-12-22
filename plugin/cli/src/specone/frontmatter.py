@@ -56,14 +56,15 @@ _LIST_COMMENT = re.compile(r"(\[[^\]]*\])\s+#.*")
 
 
 def _unquote(value: str) -> str:
-    """Removes matching outer quotes from a value.
+    """Removes matching outer quotes from a value (also used by stack/locks.py and map.py).
 
     Args:
-        value: The stripped value.
+        value: The value; outer whitespace is stripped first.
 
     Returns:
         The value without one pair of matching outer quotes.
     """
+    value = value.strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
         return value[1:-1]
     return value

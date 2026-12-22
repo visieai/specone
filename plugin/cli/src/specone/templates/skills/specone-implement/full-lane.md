@@ -25,7 +25,7 @@ they go to a fresh `specone:test-writer` agent; code tasks go to a fresh
   so every AC stays covered, and run `context --task` again for each.
 - Start the agent in a fresh context. Give it only: the spec ID, the task
   number, the `[agents] max_tool_calls` value (default 60) from
-  `.specone/config.toml`, and the path `.specone/state/<ID>.handoff.md` if it
+  `.specone/config.toml` (pass at most 60), and the path `.specone/state/<ID>.handoff.md` if it
   exists. It reads `specone context <ID> --task <n> --role <role> --json` itself.
   `<role>` is `test` for a test task and `implement` for a code task. Never
   pass the conversation. It returns the agent envelope with a summary of

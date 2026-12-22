@@ -147,11 +147,6 @@ def hook_output(text: str) -> str:
     return json.dumps({"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": text}})
 
 
-def _one_line(text: str) -> str:
-    """Collapses whitespace so an error message stays on one line."""
-    return " ".join(text.split())
-
-
 def hook_context(stdin_text: str) -> tuple[Path | None, str | None]:
     """Decides what the hook says for one input (design steps 1 to 6).
 
@@ -187,7 +182,7 @@ def hook_context(stdin_text: str) -> tuple[Path | None, str | None]:
             "or ask the user which app the plan belongs to."
         )
     except Exception as err:  # the hook must never block (AC02)
-        message = _one_line(str(err)) or type(err).__name__
+        message = adopt._one_line(str(err)) or type(err).__name__
         return plan, (
             f"specone could not adopt {rel}: {message}. Run `specone adopt {rel}` to see the error."
         )

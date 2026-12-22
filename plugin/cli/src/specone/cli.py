@@ -108,6 +108,8 @@ COMMANDS: tuple[Callable[[Subparsers], None], ...] | None = None
 
 # The commands a person runs; the rest are used by the skills (CLI-CORE-AC05).
 USER_COMMANDS = ("init", "status", "next", "validate", "audit")
+# COMMAND-CONSISTENCY-AC04: the owner's decision; findings stays with the skills.
+OWNER_COMMANDS = ("approve",)
 
 
 class _Parser(argparse.ArgumentParser):
@@ -136,10 +138,10 @@ class _Parser(argparse.ArgumentParser):
 
 
 class _TopParser(_Parser):
-    """The top-level parser: its help lists the commands in two groups (AC05)."""
+    """The top-level parser: its help lists the commands in three groups."""
 
     def format_help(self) -> str:
-        """Formats the help with "you use" and "used by the skills" groups.
+        """Formats the help with "you use", "you decide" and "used by the skills" groups.
 
         Returns:
             The help text.
@@ -152,8 +154,11 @@ class _TopParser(_Parser):
             if isinstance(action, argparse._SubParsersAction):
                 rows = {a.dest: a for a in action._get_subactions()}
         user = [rows[n] for n in USER_COMMANDS if n in rows]
-        skills = [a for n, a in sorted(rows.items()) if n not in USER_COMMANDS]
-        for title, actions in (("you use", user), ("used by the skills", skills)):
+        decide = [rows[n] for n in OWNER_COMMANDS if n in rows]
+        skills = [a for n, a in sorted(rows.items()) if n not in (*USER_COMMANDS, *OWNER_COMMANDS)]
+        # COMMAND-CONSISTENCY-AC04: "you decide" holds the owner's approve.
+        groups = (("you use", user), ("you decide", decide), ("used by the skills", skills))
+        for title, actions in groups:
             formatter.start_section(title)
             formatter.add_arguments(actions)
             formatter.end_section()
@@ -179,9 +184,11 @@ def _build(
         prog="specone",
         description="Feature-spec driven development for AI coding agents.",
         epilog=(
-            "getting started: run `/specone:spec <idea>` in Claude Code, or the skill "
-            "`specone-spec <idea>` in other AI tools (it sets specone up on first use); "
-            "`specone next` shows the next step"
+            "getting started: run `/specone:spec <idea>` in Claude Code, `$specone-spec "
+            "<idea>` in Codex, or the skill `specone-spec <idea>` in other AI tools (it sets "
+            "specone up on first use); `specone next` shows the next step. You also decide "
+            "on review findings: `specone findings waive` and `specone findings accept` "
+            "(`/specone:waive`, `/specone:accept` in Claude Code)"
         ),
         parents=[global_flags()],
     )

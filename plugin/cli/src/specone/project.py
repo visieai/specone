@@ -113,13 +113,16 @@ def load_project(root: str | None, *, need_config: bool = True, cwd: Path | None
         found = find_root(base)
         start = base
     if found is None:
+        bare = Project(root=start, config=dict(DEFAULT_CONFIG), has_config=False)
         if need_config:
+            # COMMAND-CONSISTENCY-AC03: the spec skill sets specone up on first use.
             raise UsageError(
                 f"no {CONFIG_PATH.as_posix()} found in {start}"
                 + ("" if root is not None else " or any parent folder")
-                + "; run `specone init` first"
+                + f"; start with {skill_ref(bare, 'spec')} <idea>, "
+                "or `specone init` in a terminal"
             )
-        return Project(root=start, config=dict(DEFAULT_CONFIG), has_config=False)
+        return bare
     return Project(root=found, config=load_config(found / CONFIG_PATH), has_config=True)
 
 

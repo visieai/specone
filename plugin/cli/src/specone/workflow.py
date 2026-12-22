@@ -3,7 +3,7 @@
 Adds `specone new` (AC01), `specone lane` (AC02) and `specone testrun` (AC04), and
 registers three state guards: the plan guard and the done guard (AC03) and the
 red-before-green guard (AC05). Also holds small helpers later modules reuse:
-`load_design`, `config_int`, `git` and `changed_acs` (`app_for` and `spec_test`
+`load_design`, `config_int`, `git` and `acs_to_approve` (`app_for` and `spec_test`
 live in project.py).
 """
 
@@ -45,6 +45,7 @@ from specone.state import (
     Refusal,
     StateData,
     apply_move,
+    cli_launcher,
     create_state,
     find_spec,
     load_state,
@@ -552,7 +553,7 @@ def _named(commands: list[str]) -> str:
     return " or ".join(f"`{c}`" for c in commands)
 
 
-def changed_acs(spec: Spec, state: StateData) -> list[str]:
+def acs_to_approve(spec: Spec, state: StateData) -> list[str]:
     """Lists the ACs added or changed since the last approval.
 
     Args:
@@ -770,7 +771,9 @@ def masked_mismatch(runs: list[dict[str, Any]], commands: list[tuple[str, str]])
     )
 
 
-def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any] | None:
+def test_proven(
+    project: Project, spec: Spec, state: StateData, command: str | None = None
+) -> dict[str, Any] | None:
     """Finds an earlier passing run of the spec's `test` at HEAD (DONE-LEAN-AC02).
 
     A green run of this implementing round or a verify run since entering
@@ -782,11 +785,13 @@ def test_proven(project: Project, spec: Spec, state: StateData) -> dict[str, Any
         project: The project.
         spec: The spec.
         state: The spec's state data.
+        command: The test command to look for; default the spec's `test`
+            (FLOW-TRIM-AC04 passes the app's `test` when the spec has none).
 
     Returns:
         The latest such run, or None.
     """
-    own = _command_pairs([spec_test(spec)])
+    own = _command_pairs([command if command is not None else spec_test(spec)])
     head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
     if not own or not head:
         return None
@@ -958,7 +963,7 @@ def _plan_guard(move: Move) -> list[Refusal]:
 _STATE_ERRORS = frozenset({"approval_stale", "untested_ac"})
 
 
-def _review_ready_guard(move: Move) -> list[Refusal]:
+def review_ready_guard(move: Move) -> list[Refusal]:
     """Refuses a move into spec_review while the spec has validation errors.
 
     SPEC-REVIEW-GUARD-AC01: a template-only or broken draft never reaches spec
@@ -1207,7 +1212,7 @@ def _done_guard(move: Move) -> list[Refusal]:
 
 
 register_guard(_plan_guard)
-register_guard(_review_ready_guard)
+register_guard(review_ready_guard)
 register_guard(_red_green_guard)
 register_guard(_done_guard)
 
@@ -1330,8 +1335,8 @@ def register(subparsers: Subparsers) -> None:
     testrun.add_argument(
         "--skip-proven",
         action="store_true",
-        help="verify only: when the app sets `check` and a clean passing green or verify run "
-        "of the spec's `test` is at HEAD, run and record nothing",
+        help="verify only: when a clean passing green or verify run of the test command "
+        "(the spec's `test`, else the app's) is at HEAD, run and record nothing",
     )
     testrun.set_defaults(run=run_testrun)
 
@@ -1414,7 +1419,8 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     }
     text = f"created {data['file']} (draft, full lane)"
     text += note or (
-        f"\nnext: fill in the ACs, then `specone state set {spec_id} spec_review --by <name>`"
+        f"\nnext: fill in the ACs, then "
+        f"`{cli_launcher(project)} state set {spec_id} spec_review --by <name>`"
     )
     return Result("specone.new/1", data, 0, text)
 
@@ -1453,7 +1459,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     previous = state["lane"]
-    changed = changed_acs(spec, state)
+    changed = acs_to_approve(spec, state)
     data: dict[str, Any] = {
         "id": spec_id,
         "lane": previous,
@@ -2092,10 +2098,11 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
             ".specone/config.toml, or pass --cmd"
         )
     if args.skip_proven:
-        own = spec_test(spec)
+        # FLOW-TRIM-AC04: the spec's `test`, else the app's, with or without `check`.
+        own = spec_test(spec) or (app.get("test") if app else None)
         proof = (
-            test_proven(project, spec, load_state(project, spec_id))
-            if own and command_sha256(command) == command_sha256(own) and app_check(project, spec)
+            test_proven(project, spec, load_state(project, spec_id), own)
+            if isinstance(own, str) and command_sha256(command) == command_sha256(own)
             else None
         )
         if proof is not None:

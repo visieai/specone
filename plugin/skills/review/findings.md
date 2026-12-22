@@ -18,13 +18,13 @@ Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:
 fix it, change the spec, or waive it? Suggested: <one, with a reason>".
 A waiver needs a reason the user typed in this session, and the owner
-runs it: ask them to run, at the prompt,
-`! specone findings waive <ID> <id> --reason "<their reason>"`
-(the name comes from `git config user.name`): show the `cli_command` from
-`specone next <ID> --json` when it is this waive command, with their reason
-for `<text>`; otherwise build it with the launcher `.specone/bin/specone`.
-If this skill is named `specone-review`,
-show the command without `! `, to run in a terminal. Never run `specone
+runs it. Only once the owner chooses to waive, show the plugin's waive
+command with `<ID> <id> <their reason>` (the `owner_command` from `specone
+next <ID> --json` is it only when `<id>` is the first open blocker; the
+name comes from `git config user.name`). If this skill is named `specone-review`, show
+instead `specone findings waive <ID> <id> --reason "<their reason>"`, the
+`cli_command` from `specone next` when it is this waive command, else built
+with the launcher `.specone/bin/specone`, to run in a terminal. Never run `specone
 findings waive` yourself (the plugin's hook refuses it). Never write, shorten or improve the reason yourself.
 When the owner says it ran, run `specone findings list <ID> --json`;
 the finding still open: say so, show the command again and do not go

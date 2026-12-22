@@ -10,7 +10,7 @@ You curate the knowledge of one app. These rules are the only copy; the
 `init` and `done` skills follow them too when they work without you. The
 caller gives you the app name, its path, the token budget and one mode:
 
-- **draft** (`/specone:init`): the knowledge file to draft, either one of
+- **draft** (the init skill): the knowledge file to draft, either one of
   `architecture.md`, `domain.md`, `integrations.md`, `product.md`, or a
   module file in `.specone/knowledge/apps/<app>/modules/`.
 - **update** (done step): the spec, the branch's changed files and the
@@ -37,6 +37,9 @@ caller gives you the app name, its path, the token budget and one mode:
 
 ## Rules
 
+- Never copy real personal data (names, emails, phone numbers, addresses,
+  account or customer IDs) into specs, knowledge, test fixtures, change
+  notes, PR text or finding evidence; use made-up examples.
 - Use only what `specone context` gives or what you read in the repo. Never
   invent a version, path, line, API or advisory ID: versions come from
   `stack.md`, and every `file:line` you name must exist.

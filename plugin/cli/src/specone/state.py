@@ -34,7 +34,7 @@ from specone.command import (
     global_flags,
     import_command_modules,
 )
-from specone.project import Project
+from specone.project import Project, skill_ref
 from specone.secrets import is_regular_file, read_bounded, read_text_bounded
 from specone.spec import (
     MAX_SPEC_BYTES,
@@ -196,20 +196,35 @@ def now_iso() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def approve_hint(spec_id: str, purpose: str = "", bare: bool = False) -> str:
+def approve_hint(spec_id: str, purpose: str = "") -> str:
     """Names the approve command for a spec (APPROVE-BY-DEFAULT-AC01).
 
     Args:
         spec_id: The spec ID.
         purpose: Text put between the command and the `--by` note, such as
             " to approve".
-        bare: Leave the ID out (APPROVE-NO-ID-AC01: it is the only spec waiting).
 
     Returns:
         The command, with the `--by` flag for approving under another name.
     """
-    command = "specone approve" if bare else f"specone approve {spec_id}"
-    return f'`{command}`{purpose} (`--by "<name>"` for another name)'
+    return f'`specone approve {spec_id}`{purpose} (`--by "<name>"` for another name)'
+
+
+LAUNCHER = ".specone/bin/specone"
+
+
+def cli_launcher(project: Project) -> str:
+    """Names the CLI the way a user runs it in this project (CLI-CONTEXT Constraints).
+
+    Bare `specone` is not on PATH in a project that has the launcher.
+
+    Args:
+        project: The project.
+
+    Returns:
+        `.specone/bin/specone` when the project has it, else `specone`.
+    """
+    return LAUNCHER if (project.root / LAUNCHER).is_file() else "specone"
 
 
 def find_spec(
@@ -513,7 +528,8 @@ def load_state(
     if state["state"] == "po_review":  # renamed in 0.6 (D0048, CLI-INIT-AC07)
         raise SpeconeError(
             f"state file {rel}: state 'po_review' is from specone before 0.6; "
-            "run `specone init` to update it"
+            f"run {skill_ref(project, 'init')}, or `specone init` in a terminal, "
+            "to update it"  # COMMAND-CONSISTENCY-AC03
         )
     if state["state"] not in STATES:
         raise SpeconeError(f"state file {rel}: unknown state {state['state']!r}")
@@ -1116,19 +1132,16 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
         lines = [f"refused: {r.message}" for r in outcome.refusals]
         not_allowed = any(r.code == "not_allowed" for r in outcome.refusals)
         if not_allowed and (outcome.allowed or outcome.frm == "cancelled"):
-            launcher = (
-                ".specone/bin/specone"
-                if (project.root / ".specone/bin/specone").is_file()
-                else "specone"
-            )
+            launcher = cli_launcher(project)
             if outcome.allowed:
                 lines.append(
                     f"next: {launcher} state set {spec_id} {outcome.allowed[0]} --by <name>"
                 )
             else:  # HUMAN-COMMANDS-AC03: no move leaves cancelled
                 lines.append(f"next: {launcher}{CANCELLED_CLI.removeprefix('specone')}")
-        if not any(r.code == "not_allowed" for r in outcome.refusals):
-            lines.append(f"allowed by the transition table: {', '.join(outcome.allowed) or 'none'}")
+        if not not_allowed and outcome.to not in outcome.allowed:
+            moves = ", ".join(outcome.allowed) or "none"
+            lines.append(f"allowed moves from {outcome.frm}: {moves}")
         if (
             outcome.refusals
             and all(r.forceable for r in outcome.refusals)

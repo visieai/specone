@@ -249,12 +249,13 @@ def find_apps(root: Path, files: frozenset[str]) -> list[AppRef]:
 
     Returns:
         The apps, sorted by path with the root first. An app is named after
-        its package.json `name` (as a slug) or else its folder (the root
-        after the root folder); when names clash, every
+        its folder (the root after the project folder), or in a sub-folder
+        after its package.json `name` (as a slug); when names clash, every
         clashing app is named after its path with `/` turned into `-`.
     """
     submodules = submodule_paths(root, files)
     folders: set[str] = set()
+    python_apps: set[str] = set()
     for rel in files:
         path = PurePosixPath(rel)
         if not is_marker(path.name):
@@ -263,13 +264,20 @@ def find_apps(root: Path, files: frozenset[str]) -> list[AppRef]:
         depth = 0 if folder == "." else len(path.parent.parts)
         if depth <= MAX_DEPTH and not is_skipped(root, folder, submodules):
             folders.add(folder)
+            if is_python_marker(path.name):
+                python_apps.add(folder)
     for folder in stdlib_packages(files):
         depth = 0 if folder == "." else len(PurePosixPath(folder).parts)
-        if depth <= MAX_DEPTH and not is_skipped(root, folder, submodules):
+        held = folder not in folders and any(
+            app == "." or PurePosixPath(folder).is_relative_to(app) for app in python_apps
+        )  # CLI-INIT-AC08: a package folder inside a Python app is part of that app
+        if depth <= MAX_DEPTH and not held and not is_skipped(root, folder, submodules):
             folders.add(folder)
     ordered = sorted(folders, key=lambda f: (f != ".", f))
     names = {
-        f: package_name(root, f, files) or (root.name if f == "." else PurePosixPath(f).name)
+        # CLI-INIT-AC01: the root app takes the project folder's name, never a
+        # root package.json `name` (often a template default such as `my-app`).
+        f: root.name if f == "." else (package_name(root, f, files) or PurePosixPath(f).name)
         for f in ordered
     }
     counts: dict[str, int] = {}

@@ -24,19 +24,18 @@ An ID resumes the spec where it is, or reopens it for a change.
    - `cancelled`: make no move. Run `specone context <ID> --json`, show the
      state and its `allowed_next` moves, and go to **Finish**.
 3. **Reopen for a change** (the user asks for one, or a step returns
-   `next: "spec"`). Move it by its state, before any edit (the history then
-   shows the reopen before the change):
-   - `done`: `specone state set <ID> draft --by specone --note "reopened" --json`.
-   - `approved`, `planned`, `implementing`, `reviewing`, `verifying`:
-     `specone state set <ID> spec_review --by specone --note "reopened" --json`.
-     The CLI clears the approval.
-   - `draft`, `spec_review`: leave it.
+   `next: "spec"`). By its state:
+   - `approved` to `verifying`, or `done`: edit the ACs, run
+     `specone validate <ID> --json` and fix its errors (at most 3 rounds),
+     then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the
+     History line and moves the spec to `spec_review` (`done` through
+     `draft`); the CLI clears the approval. Never show `specone amend` to
+     the user; show the changed ACs. If it fails, show its `error`
+     and go to **Finish**.
+   - `draft`, `spec_review`: leave it. Edit the spec.
    - `blocked`, `cancelled`: make no move; as in step 2.
 
-   If a move is refused, show each `refusals[].message` and go to
-   **Finish**. Never edit the state file.
-4. Edit the spec, then run steps 6 to 8 of **New spec** (validate, lane
-   and size, move to review; a spec already in `spec_review` stays) and all
-   of **Review and approval**. `specone approve` is required again. A spec
-   reopened from `done` reports `approval_stale` until the move to
-   `spec_review`: expected; do not edit to fix it.
+   Never edit the state file.
+4. Run steps 6 to 8 of **New spec** (validate, lane and size, move to
+   review; a spec already in `spec_review` stays) and all of **Review and
+   approval**. `specone approve` is required again.

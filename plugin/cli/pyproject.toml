@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "specone"
-version = "0.30.0"
+version = "0.31.0"
 description = "Spec-driven development for AI coding agents: checks by code that every acceptance criterion has a test that failed first and passes now."
 readme = "README.md"
 license = "MIT"

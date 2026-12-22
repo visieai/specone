@@ -1,6 +1,6 @@
 ---
 name: specone-security
-description: Audit the whole project, or one folder, for security problems without needing a spec. Scans the code with the read-only security reviewer, checks every dependency version for known vulnerabilities with specone audit (OSV), lets the user pick what to fix, fixes it on a branch with a regression test, and writes a SARIF report through the CLI. Use when the user asks for a security check, audit or scan.
+description: Audit the whole project, or one folder, for security problems without needing a spec. Scans the code with the read-only security reviewer, checks every dependency version for known vulnerabilities with specone audit (OSV), lets the user pick what to fix, fixes code findings through the fix flow, and writes a SARIF report through the CLI. Use when the user asks for a security check, audit or scan.
 argument-hint: "[folder]"
 license: MIT
 metadata:
@@ -10,7 +10,7 @@ metadata:
 # specone security
 
 A project-wide security audit. It needs no spec ID and creates no spec and
-no pipeline state. Advisories, fixed versions, finding checks, waiver
+no pipeline state itself; a picked code finding gets one through the fix flow. Advisories, fixed versions, finding checks, waiver
 checks and the SARIF file come only from the CLI; you scan the code through
 the reviewer, ask, fix and show.
 
@@ -18,8 +18,10 @@ Work in one go. End your reply only to ask a question or at **Finish**. Put
 the question last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>` with this tool's prefix:
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -28,8 +30,8 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in commands you run, never in a variable; show
+the user the `cli_command` from `specone next`, not this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and
@@ -73,8 +75,9 @@ a normal tracked file by path and line only, with its value masked (for
 example `sk_live_****`). Never quote, copy or write a secret value
 anywhere: not in messages, prompts, findings, tests or the report.
 
-This skill never runs `specone new`, `specone state`, `specone approve`,
-`specone findings`, `specone testrun` or `specone handoff`: they need a spec.
+Outside the fix flow of step 6, this skill never runs `specone new`,
+`specone state`, `specone approve`, `specone findings`, `specone testrun` or
+`specone handoff`: they need a spec. Inside it, `specone:fix` handles them.
 
 ## Set up on first use
 
@@ -123,7 +126,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - "audit mode" and the path to audit;
    - `.specone/knowledge/common/security.md` as the checklist;
    - the tool-call limit, `[agents] max_tool_calls` from
-     `.specone/config.toml` (default 60);
+     `.specone/config.toml` (default 60; pass at most 60);
    - this rule, word for word: "Always pass a `glob` or a narrow path to
      Grep; never search the whole project." (so a search never shows the
      content of a secret file);
@@ -132,8 +135,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Each returns `{"status", "summary", "findings"}`; keep only that. `ac`
    is always `null` here.
 3. **Second pass** (D0034 item 2). With findings: start a fresh
-   `specone:reviewer-security` in verify mode. Give it, per first-pass
-   finding, only `file`, `line` and `summary`. Keep only the findings it
+   `specone:reviewer-security` in verify mode. Give it "audit mode", the
+   audited path, the tool-call limit and the Grep rule of step 2, and, per
+   first-pass finding, only `file`, `line` and `summary`. Keep only the findings it
    reproduced. Tell the user how many were dropped.
 4. **Dependencies.** Run `specone audit --json` (schema `specone.audit/1`).
    Show each item of `advisories[]`: `package`, `version`, `id`,
@@ -162,7 +166,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the order you will send them to the CLI; advisories keep their `id`.
    Highest severity first, one line each:
    `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets
-   masked. Ask one question: "Which should I fix? Suggested: <all blockers
+   masked. An advisory shows the report's severity (critical = blocker,
+   high = major, medium = minor, low = nit, unknown = major) at
+   `apps[0].source:line` (no line: the source alone). Ask one question: "Which should I fix? Suggested: <all blockers
    and majors, and every advisory with an `upgrade_to`>". Then ask, for each
    item not picked, "Why not fix <id>? Type the reason." in one batch (at
    most 4 per message). One typed reason may cover a group the user names
@@ -170,26 +176,36 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the same words. Use only the reason the user typed, word for word; never
    write, shorten or improve it. The waiver's `by` is
    `git config user.name`; when that is empty, ask the name once.
-6. **Fix on a branch**, only when something was picked. Run
-   `git status --porcelain`. With uncommitted changes, ask first: "There are
-   uncommitted changes. Stop so you can commit or stash them? Suggested:
-   yes". Yes: stop (step 9). No: continue on the new branch; the changes
-   come along, uncommitted, and are named in the summary. Create the branch
-   with `git switch -c fix/secure-<YYYYMMDD>` from the current branch (add
-   `-2`, `-3` when it exists). Never commit, never push, never touch the
-   base branch; the changes stay uncommitted on the branch for the user.
+6. **Fix**, only when something was picked. Run `git status --porcelain`.
+   With uncommitted changes, ask: "There are uncommitted changes; please
+   commit or stash them. Done? Suggested: yes"; start no fix while it
+   is not clean. On "no", make no fix and go to step 8 (report) and step 9.
+   Record the start branch (`git branch --show-current`).
+   - **Code finding** that a local test can reproduce or that changes
+     behavior: switch to the start branch and load `specone:fix` (in other
+     tools `specone-fix`; without a Skill tool, read that skill file and
+     follow it) with the finding as the bug: `file:line`, summary, CWE,
+     secrets masked, and the rules "test locally only, never contact a
+     running system; change only what this finding needs; report a related
+     problem as a new finding". Skip the fix flow's Finish. Fix findings
+     with the same owning spec in one fix-flow run on that spec, one AC
+     each. After each finding show `F<n>: <status>` and the picked IDs left,
+     and after an approval reply go on with the next one. A "stop" at a
+     finding ends only that finding.
+   - **Audit branch.** When the code findings are done, switch to the start
+     branch and, only when at least one picked item is an untested finding
+     or an upgrade, run `git switch -c fix/secure-<YYYYMMDD>` (add `-2`, `-3`
+     when it exists). There, never commit or push; the changes stay
+     uncommitted for the user. Fix each picked finding that no local test
+     can reproduce and that changes no behavior (deploy, CI, server config,
+     docs) directly, with `Untested: <reason>` in its `fix` text, then the
+     picked dependency upgrades below.
    - **Scope of a fix:** Change only what that finding needs. Never change
      the behavior of other routes, endpoints or files that no picked finding
      names, even to make them safer: a related problem you see while fixing
      becomes a new finding in the report, not an extra fix.
-   - **Code finding:** write a regression test that reproduces the risk
-     locally (for example: the injection payload reaches the query as a
-     parameter, not as SQL text). Run it with the app's test command and
-     show it failing. Then fix the code, run it again and show it passing.
-     Write no source fix before the failing run. Use local tests only;
-     never contact or attack a running system. If it cannot be tested
-     (config-only fix, committed secret, no test runner), say why and put
-     `Untested: <reason>` in that finding's `fix` text for the report.
+   - Never pick a choice that is the owner's: an unanswered choice leaves
+     that item `Not fixed: waiting for your choice`.
    - **Dependency advisory:** propose the CLI's `upgrade_to`, never a
      version you picked. Ask one question per package, up to 4 per message
      (independent questions in one batch): "Upgrade <package> to
@@ -247,13 +263,19 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      question). With `upgrade_major: true`, the major rules above apply:
      its own message, no suggested answer. After the owner's choice, change
      only that and run only that command.
-7. **Full test suite**, after the fixes. Run the `test` of each changed app
-   from `.specone/config.toml` (`[[apps]] test`; asked for in step 1 when
-   missing). Still missing: say so and run nothing. Show pass or fail. A failure is reported, not hidden, and no fix is undone
-   without asking.
+7. **Full test suite** on `fix/secure-<YYYYMMDD>`, after its fixes. Run the
+   `test` of each changed app from `.specone/config.toml` (`[[apps]] test`;
+   asked for in step 1 when missing). Still missing: say so and run nothing.
+   Show pass or fail. A failure is reported, not hidden, and no fix is
+   undone without asking.
 8. **Report**, once, at the end. Build
    `{"findings": [...], "waivers": [...]}`: the findings in `F1`..`Fn` order
-   with lens `security`, `cwe` and `fix`; the waivers as
+   with lens `security`, `cwe` and `fix`, built also when the run stops
+   before every picked item is done. A code finding fixed through the fix
+   flow has a `fix` that starts with `Fixed by <SPEC-ID>-ACnn` and
+   `"status": "fixed"` (others leave `status` out: `open`), an
+   unfinished one `Not fixed: <reason>` (with its spec ID when it has one),
+   an untested one `Untested: <reason>`. The waivers as
    `{"id": "F2" or "<advisory ID>", "by": "<name>", "reason": "<the user's words>"}`.
    Pipe it on stdin to
    `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json`
@@ -269,8 +291,14 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
    Never write or edit a `.sarif` file yourself.
 9. **Summary.** Counts of found (code findings and advisories), fixed and
-   waived; the report path, or why there is none; the branch name; the
-   test result.
+   waived; the report path, or why there is none; each spec branch and the
+   `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item
+   (found, not fixed or waived in this run), most severe first, with one fix
+   command: a code finding as `specone-fix <summary> (<file>:<line>)`; an
+   advisory with an `upgrade_to` as
+   `specone-fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an
+   advisory with none as "no fixed version yet: watch <advisory ID>", with no
+   command.
 
 ## Blocked and handoff
 
@@ -289,10 +317,12 @@ Only for a command handoff, end every reply with exactly one `Next:` line
 as the last line: `Next: <text>`, the step `specone next` gives,
 using exactly what the user types: show its `command` (the skill
 `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
-the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code
-and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span
-(`! ` (a space after `!`) in Claude Code). No condition word ("if", "first", "after")
+its `owner_command` in Claude Code (`command` for an open blocker) and
+elsewhere the exact `cli_command` from `specone next`, bare, never your own
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
 and nothing else on the line. Put prerequisites above that line.
+Ask for at most one command per reply, in that `Next:` line; ask for the next
+one in a later reply. Batched questions (D0023) stay allowed.
 
 ## Without subagents or hooks
 
@@ -307,9 +337,23 @@ finding and keep the ones you reproduce.
 
 ## Finish
 
-When step 6 made fixes, the one next step is "Review and commit the branch
-`fix/secure-<YYYYMMDD>`" (its real name); do not run `specone next`.
+When open items remain (step 9), the one next step is the fix command of the
+most severe open item that has one, as the `Next:` line; do not run
+`specone next`. When no open item has a fix command (only advisories with
+no fixed version), the `Next:` line is "`specone-security` reviews them;
+no fixed version yet". With no open item:
+when step 6 made fixes, do not run `specone next`. For each spec branch whose
+spec reached `done` in this run, ask "Push `<branch>` and open a PR?
+Suggested: yes" and run `specone pr <ID> --json` only on the user's yes and
+show its output; on a no, say "Branch `<branch>` is ready: push it and open a
+PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest
+as the description." Then, only with the branch `fix/secure-<YYYYMMDD>` when
+step 6 made it, end with "Look over each spec branch, then commit the branch
+`fix/secure-<YYYYMMDD>`" (its real name).
 Otherwise:
+
+A human-only step (approve, developer review, a waive) is shown as in
+**Tell the human the next step**; never offer to run it.
 
 Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.

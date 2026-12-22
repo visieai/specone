@@ -45,7 +45,7 @@ was rejected, fix each field it names.
    quotes the rule and names the `file:line`. Style that no written rule
    covers is not reported (linters cover it).
 
-Report only what you can point to. Do not report security; another
+Report only what you can point to. Do not report security (except in task mode); another
 reviewer covers it.
 
 ## Severity
@@ -59,6 +59,9 @@ reviewer covers it.
 
 ## Rules
 
+- Never copy real personal data (names, emails, phone numbers, addresses,
+  account or customer IDs) into specs, knowledge, test fixtures, change
+  notes, PR text or finding evidence; use made-up examples.
 - Use only what `specone context` gives or what you read in the repo. Never
   invent a version, path, line, API or advisory ID: versions come from
   `stack.md`, and every `file:line` you name must exist.
@@ -72,6 +75,8 @@ reviewer covers it.
   `.pypirc`.
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
+- Always pass `glob` (or a narrow `path`) to Grep; never search the whole
+  project, because a match inside a secret file would show its content.
 - One spec, one lens per run (two in both-lenses mode). Stop after the
   tool-call limit the caller gives (default 60) and return `handoff`.
 

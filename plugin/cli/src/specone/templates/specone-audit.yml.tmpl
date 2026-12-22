@@ -1,0 +1,58 @@
+# written by specone {{VERSION}}
+# Weekly dependency check (SCHEDULED-AUDIT): `specone audit` asks OSV about
+# every dependency version and keeps one open issue (label specone-audit)
+# that lists the advisories; with none, that issue is closed.
+# Written by `specone init --audit-schedule`. To update it, delete this file
+# and run that command again.
+name: specone audit
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: specone-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install specone {{VERSION}}
+        run: pip install "git+https://github.com/visieai/specone.git@v{{VERSION}}#subdirectory=plugin/cli"
+      # A Go project with private modules: add `env:` with `GOPRIVATE: <your module
+      # paths>` to this step, so Go does not ask the public proxy for them.
+      - name: Check dependencies
+        run: specone audit --issue --json > audit.json
+      - name: Update the audit issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          count=$(python3 -c 'import json; d = json.load(open("audit.json", encoding="utf-8")); open("issue.md", "w", encoding="utf-8").write(d["issue"]); print(len(d["advisories"]))')
+          checked=$(python3 -c 'import json; print(json.load(open("audit.json", encoding="utf-8"))["checked"])')
+          counts=$(head -n 1 issue.md)
+          number=$(gh issue list --label specone-audit --author "app/github-actions" --state open --json number --jq '.[0].number // empty')
+          if [ "$count" -gt 0 ]; then
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file issue.md
+            else
+              gh label create specone-audit --color d73a4a --description "Dependency advisories found by specone audit" || true
+              gh issue create --label specone-audit --title "specone: dependency advisories" --body-file issue.md
+            fi
+          elif [ "$checked" -gt 0 ] && [ -n "$number" ]; then
+            # Close only after a real check: with nothing checked, the issue stays open.
+            gh issue close "$number" --comment "specone audit finds no known advisories now. $counts"
+          fi

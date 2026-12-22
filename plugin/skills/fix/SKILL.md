@@ -25,8 +25,8 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in commands you run, never in a variable; show
+the user the `cli_command` from `specone next`, not this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and
@@ -120,22 +120,11 @@ changed criteria require fresh approval.
      `specone new <ID> --title - --app <app> --json` (stdin: <title>) (leave out
      `--app` only when no app is configured) and set `code` in its front
      matter to the involved files. If the ID is taken, pick another.
-2. **Reopen.** Run `specone state get <ID> --json` and move the spec by its
-   state before you edit `spec.md`. The first move of a fix always has a
-   note that starts with `fix:`, which keeps the change type for the done
-   step:
-   - `done`: `specone state set <ID> draft --by specone --note - --json` (stdin: fix: <bug>).
-   - `approved`, `planned`, `implementing`, `reviewing`, `verifying`:
-     `specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>).
-     The CLI clears the approval but keeps `previous_ac_hashes`.
-   - `blocked`: show `state.question` from `specone context <ID> --json` and
-     ask it. Then run
-     `specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>; answer: <the user's answer, word for word>).
-     Never leave `blocked` without `--note`.
-   - `draft`, `spec_review`: no move.
-   - The CLI refuses: show each `refusals[].message`, change nothing, and
-     go to Finish.
-
+2. **Reopen.** Run `specone state get <ID> --json`. Only a `blocked` spec
+   moves before the edit: show `state.question` from
+   `specone context <ID> --json` and ask it. Then run
+   `specone state set <ID> spec_review --by specone --note - --json` (stdin: fix: <bug>; answer: <the user's answer, word for word>).
+   Never leave `blocked` without `--note`. `draft`, `spec_review`: no move.
    `<bug>` is the bug in a few words.
 3. **Write the AC.** Add a new AC with the next free number, or correct
    the AC that describes the behavior, in plain Given/When/Then. Change no
@@ -143,8 +132,12 @@ changed criteria require fresh approval.
    `<ID>-AC01` in place of the template AC, and replace the template
    Requirements line and Purpose with one sentence each about the bug. Run `specone validate <ID> --json` and fix format errors, at
    most 3 rounds; then show the errors and stop before approval (Finish).
-   After a `done` reopen, `approval_stale` is expected: never edit the spec
-   to make it go away.
+   Before the amend, `approval_stale` is expected: never edit the spec to
+   make it go away. When it is valid and the spec is in `approved` to
+   `verifying`, or `done`, run `specone amend <ID> --note - --json` (stdin: fix: <bug>). It adds the
+   History line and moves the spec back for approval (`done` through
+   `draft`). Never show `specone amend` to the user. If it fails, show its
+   `error`, change nothing more, and go to Finish.
 4. **Lane, before approval.** Estimate how many files the fix changes
    (tests included) and run
    `specone lane <ID> quick --estimated-files <n> --json` now. Name the four D0017 `[quick]` limits with their values from
@@ -161,16 +154,17 @@ changed criteria require fresh approval.
    Say one line: the lane and why.
 5. **Approval.** A spec in `draft`: run
    `specone state set <ID> spec_review --by specone --note "fix: AC ready for approval" --json`.
-   Show the AC and ask "Approve <ID>-ACnn? Suggested: yes". Yes: ask the
-   owner to run, at the prompt, `! specone approve <ID>`: show the
-   `cli_command` from `specone next <ID> --json`; when it gives no approve
-   command, build it with the launcher `.specone/bin/specone` (the approver
+   Show the AC, then ask the owner to approve: show the `owner_command` from
+   `specone next <ID> --json`, or its `cli_command` when that is null, as one
+   `Next:` line; ask no separate approval question. If this skill is named `specone-fix`, show
+   instead its `cli_command`, `specone approve <ID>`, to run in a terminal;
+   when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver
    name comes from `git config user.name`; add `--by "<name>"` only to approve
-   under another name). If this skill is named `specone-fix`, show the
-   command without `! `, to run in a terminal. Never run `specone approve`
-   yourself, with or without `--pr` (the plugin's hook refuses it). When the owner says it ran,
+   under another name). Never run `specone approve`
+   yourself, with or without `--pr` (the plugin's hook refuses it). In Claude Code a
+   successful approve command goes on with the build. Otherwise, at the owner's next message,
    run `specone state get <ID> --json`; still not `approved`: say so, show the command again and do not go on.
-   No: change the AC with the user and ask again. "Stop": end the run; the
+   The owner asks for a change: change the AC with the user and show the step again. "Stop": end the run; the
    spec stays in `spec_review` (Finish). Write no test before the state is
    `approved`.
 6. **Get to `implementing`.** Write no code in this step.
@@ -188,7 +182,7 @@ changed criteria require fresh approval.
    (agent file `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, or
    `${CLAUDE_SKILL_DIR}/references/test-writer.md`; in other tools:
    `references/test-writer.md` in this skill's folder) writes it from
-   `specone context <ID> --role test --json` and the bug in a few words; without
+   `specone context <ID> --role test --json`, the fix AC ID and the bug in a few words; without
    subagents, write it yourself. Change no other file. Run
    `specone testrun <ID> --phase red --json` before any code change. It
    runs the spec's own `test` command when its front matter sets one, else
@@ -244,10 +238,12 @@ Only for a command handoff, end every reply with exactly one `Next:` line
 as the last line: `Next: <text>`, the step `specone next` gives,
 using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
-the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code
-and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span
-(`! ` (a space after `!`) in Claude Code). No condition word ("if", "first", "after")
+its `owner_command` in Claude Code (`command` for an open blocker) and
+elsewhere the exact `cli_command` from `specone next`, bare, never your own
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
 and nothing else on the line. Put prerequisites above that line.
+Ask for at most one command per reply, in that `Next:` line; ask for the next
+one in a later reply. Batched questions (D0023) stay allowed.
 
 ## Without subagents or hooks
 
@@ -257,6 +253,9 @@ reviews inline. Everything else is the same.
 
 ## Finish
 
+A human-only step (approve, developer review, a waive) is shown as in
+**Tell the human the next step**; never offer to run it.
+
 Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.
 
@@ -264,3 +263,9 @@ Once the run has a spec (the one picked, or the one `specone new` made), run
 `specone next <ID> --json` instead, so another spec that waits cannot take
 the step. Before that, or when that result has no `command` (the spec is
 `done`), use `specone next --json`. Copy the command word for word.
+
+When the spec reached `done` in this run, ask "Push `<branch>` and open a
+PR? Suggested: yes" (`<branch>` from `specone branch <ID> --dry-run --json`).
+Run `specone pr <ID> --json` only on the user's yes in this run, then show
+its PR link, or its error and the commands to run by hand. On a no, end with
+the branch line of the done step. Never push or open a PR any other way.

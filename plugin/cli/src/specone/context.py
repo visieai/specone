@@ -15,11 +15,13 @@ from typing import Any, TypeGuard, cast
 
 from specone.adopt import PLANS_DIR, SPECIFY_DIR, generated_tool
 from specone.adopt import adopt as run_adopt
-from specone.approve import changed_acs, is_stale, only_waiting, open_questions, reapprove_hint
+from specone.approve import changed_acs, is_stale, only_waiting, open_questions
+from specone.branch import is_fix
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.knowledge import is_patterns_file, matching_patterns
+from specone.owner import SLASH
 from specone.project import Project, app_for, skill_ref
 from specone.secrets import (
     COMMIT_RE,
@@ -35,10 +37,10 @@ from specone.spec import Spec, SpecLoadError, load_specs, relative
 from specone.state import (
     ACTIVE,
     CANCELLED_CLI,
+    LAUNCHER,
     STATE_DIR,
     StateData,
     allowed_moves,
-    approve_hint,
     find_spec,
     load_state,
     locked,
@@ -198,9 +200,9 @@ def _md_files(project: Project, folder: Path, skip: str | None = None) -> list[d
 
 def knowledge_mode(project: Project) -> str:
     """Returns the config's `[knowledge] mode`: `apps`, else `common` (D0036)."""
-    table = project.config.get("knowledge")
-    mode = table.get("mode") if isinstance(table, dict) else None
-    return "apps" if mode == "apps" else "common"
+    from specone import init  # lazy: init sits above context; one rule for both
+
+    return init.knowledge_mode(None, project.config)
 
 
 def _module_globs(text: str) -> list[Glob] | None:
@@ -731,6 +733,13 @@ def build_context(
             "blocked_from": state["blocked_from"],
             "question": state["question"],
             "last_run": last_run,
+            # COMMAND-CONSISTENCY-AC05: the done step reads these here, not from `state get`.
+            "change_type": "fix" if is_fix(state.get("history", [])) else "feature",
+            "forced_moves": [
+                {k: h.get(k) for k in ("from", "to", "by", "at", "note")}
+                for h in state.get("history", [])
+                if isinstance(h, dict) and h.get("forced") is True
+            ],
         },
         "allowed_next": allowed_moves(state),
         "trace": trace,
@@ -764,6 +773,7 @@ def _step(
     command: str | None,
     cli: str | None = None,
     step: str | None = None,
+    owner: str | None = None,
 ) -> dict[str, Any]:
     """Builds one `specone.next/1` payload.
 
@@ -775,6 +785,7 @@ def _step(
         cli: The plain CLI command for the same step, for any AI tool or a
             terminal; defaults to `command` when that is already a CLI command.
         step: The build step `/specone:spec <ID>` starts with (CLI-CONTEXT-AC06), or None.
+        owner: The owner's slash command for an owner step (OWNER-COMMANDS-AC03), or None.
 
     Returns:
         The payload fields.
@@ -788,7 +799,20 @@ def _step(
         "command": command,
         "cli_command": cli,
         "step": step,
+        "owner_command": owner,
     }
+
+
+def owner_ref(project: Project, command: str) -> str | None:
+    """The owner's slash command, or None with copied Claude Code skills (OWNER-COMMANDS-AC03).
+
+    The owner skills come only with the Claude Code plugin. Only Claude Code
+    skills read `owner_command`, so it is None only when copied Claude Code
+    skills (`.claude/skills/specone-spec`) exist; copies for other tools
+    (`.agents/skills`) leave the plugin's slash command in place.
+    """
+    copied = (project.root / ".claude" / "skills" / "specone-spec").is_dir()
+    return None if copied else command
 
 
 def start_step(project: Project, spec: Spec, state: StateData) -> str | None:
@@ -897,41 +921,50 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 f"open review blockers: {', '.join(blockers)}",
                 build,
                 f"specone findings waive {spec_id} {blockers[0]} --reason <text>",
+                owner=owner_ref(project, f"{SLASH['waive']} {spec_id} {blockers[0]} <reason>"),
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
         changed = ", ".join(changed_acs(spec, state)) or "the ACs"
         if current == "done":
             # CLI-STATE-AC02: done allows only draft, which the stale guard refuses.
+            # OWNER-COMMANDS-AC03: the reason names no CLI approve command.
             return _step(
                 spec_id,
                 "re-approve",
-                f"{changed} changed after approval; {reapprove_hint(spec_id, state)}",
+                f"{changed} changed after approval; a done spec reopens through draft, "
+                "then spec review and approval",
                 f"specone state set {spec_id} draft --by <name>",
             )
+        # COMMAND-CONSISTENCY-AC03: the spec skill moves an active spec to spec_review.
         return _step(
             spec_id,
             "re-approve",
             f"{changed} changed after approval; the spec must be approved again",
+            spec_command,
             to_review,
         )
     if current == "spec_review":
         bare = only_waiting(project, spec_id)  # APPROVE-NO-ID-AC01: no ID when it is alone
         approve = "specone approve" if bare else approve
+        # OWNER-COMMANDS-AC03: the owner's slash command; the reason names no CLI command.
+        slash = SLASH["approve"]
+        owner = owner_ref(project, slash if bare else f"{slash} {spec_id}")
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,
                 "developer review",
-                "the spec waits for a developer to review and approve it with "
-                + approve_hint(spec_id, bare=bare),
+                "the spec waits for a developer to review and approve it",
                 approve,
+                owner=owner,
             )
         # The spec review and open questions come before approval.
         return _step(
             spec_id,
             "approve",
-            "the spec waits for review and approval with " + approve_hint(spec_id, bare=bare),
+            "the spec waits for review and approval",
             spec_command,
             approve,
+            owner=owner,
         )
     if current == "draft":
         return _step(spec_id, "review spec", "the spec is a draft", spec_command, to_review)
@@ -1053,7 +1086,8 @@ def next_for_project(project: Project) -> dict[str, Any]:
             None,
             "init",
             f"specone was upgraded: {len(old)} spec record(s) still use names from "
-            "before 0.6; run `specone init` to update them",
+            f"before 0.6; run {skill_ref(project, 'init')}, or `specone init` in a "
+            "terminal, to update them",  # COMMAND-CONSISTENCY-AC03
             skill_ref(project, "init"),
             "specone init",
         )
@@ -1709,7 +1743,15 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
         data = next_for_project(project)
     if project.has_config and (project.root / LAUNCHER).is_file():
         data = with_launcher(data, LAUNCHER)
+    from specone import update
+
+    # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.
+    want = getattr(args, "update", True)
+    data["update"] = update.check(project.config, project.root) if want else None
     text = next_text(data)
+    if data["update"] is not None:
+        lines = text.split("\n")
+        text = "\n".join([*lines[:-1], data["update"]["text"], lines[-1]])
     if sid := data.get("spec_id"):
         from specone.claims import Claims
 
@@ -1719,7 +1761,6 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
     return Result(NEXT_SCHEMA, data, 0, text)
 
 
-LAUNCHER = ".specone/bin/specone"
 _BARE_SPECONE_RE = re.compile(r"(?<![\w./-])specone(?= [a-z])")
 
 
@@ -1746,28 +1787,36 @@ def with_launcher(data: Mapping[str, Any], launcher: str) -> dict[str, Any]:
 HUMAN_ONLY_ACTIONS = ("approve", "re-approve", "developer review")
 
 
+def human_step(data: Mapping[str, Any]) -> bool:
+    """Tells whether a `specone.next/1` step is the human's alone (HUMAN-NEXT-STEP-AC01).
+
+    A `re-approve` whose `command` is a skill (an active spec, which the agent
+    moves back to spec_review) is not (COMMAND-CONSISTENCY-AC03); a done
+    spec's move to draft is.
+    """
+    if not data["cli_command"] or data["action"] not in HUMAN_ONLY_ACTIONS:
+        return False
+    return data["action"] != "re-approve" or bool(data["command"] == data["cli_command"])
+
+
 def next_text(data: Mapping[str, Any]) -> str:
-    """Renders `specone next` as text: the CLI command first, as it runs everywhere.
+    """Renders `specone next` as text: the reason and one command line.
 
     Args:
         data: The `specone.next/1` payload.
 
     Returns:
-        The reason line, then `cli:` and `run:` lines (a human-only step prints
-        one `you run:` line instead, HUMAN-NEXT-STEP-AC01); a `/specone:<name>` command
-        also names the portable skill `specone-<name>` for other tools.
+        The reason line, then one command line (SIMPLE-NEXT-AC01): `you run:
+        <cli_command>` for a human-only step (HUMAN-NEXT-STEP-AC01), else `run:
+        <command>`, or `run: <cli_command>` when `command` is null; only the
+        reason line when both are null.
     """
     text = f"{data['action']}: {data['reason']}"
-    if data["action"] in HUMAN_ONLY_ACTIONS and data["cli_command"]:
+    if human_step(data):
         return f"{text}\n  you run: {data['cli_command']}"
-    command = data["command"]
-    if data["cli_command"] and data["cli_command"] != command:
-        text += f"\n  cli: {data['cli_command']}"
+    command = data["command"] or data["cli_command"]
     if command:
         text += f"\n  run: {command}"
-        if command.startswith("/specone:"):
-            name = command.split()[0][len("/specone:") :]
-            text += f" (Claude Code; other tools: skill specone-{name})"
     return text
 
 

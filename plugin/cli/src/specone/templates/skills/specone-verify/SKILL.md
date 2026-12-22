@@ -17,8 +17,10 @@ Work in one go: pause only to ask the user a question. Put the question
 last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>` with this tool's prefix:
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -27,8 +29,8 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in commands you run, never in a variable; show
+the user the `cli_command` from `specone next`, not this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and
@@ -97,7 +99,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 2. **Run each check once, through the CLI:** test, lint and typecheck,
    each as `specone testrun <ID> --phase verify --cmd "<command>" --json`,
    all three calls in one message, so they run in parallel. The test check
-   passes its command with `--cmd` too, so the three calls look the same. Never run a check command yourself, before or after: the
+   passes its command with `--cmd` too, plus `--skip-proven`. Never run a check command yourself, before or after: the
    CLI's recorded run is the only result. Then run
    `specone validate <ID> --require-tests --json`.
    - A check passes only with exit code 0. A command that cannot start
@@ -110,6 +112,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      failure. Any failed check: go to "When a check fails".
 3. **Spec sync.** Only when every check passed (a failing build makes every
    AC look unbuilt).
+   - Skip it, saying so in one line, when
+     `specone findings scope <ID> --json` gives `reuse` true, the end
+     review's base was the merge base (`last_review.base_from` starts
+     `merge_base:`; missing counts as no) and `open_findings` has
+     no open spec-compliance finding.
    - Run `specone findings scope <ID> --full --json`. It writes the whole
      final diff of the branch since it left the main branch (not only the
      part since the last review), without secret files, and names it in
@@ -118,7 +125,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      report "no code change found for the ACs" as a mismatch (below).
    - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync
      mode. Give it only the
-     spec path, the ACs (`spec.acs` in `specone context <ID> --json`) and the
+     spec path, the ACs (`spec.acs` from step 1's `specone context <ID> --json`) and the
      `diff_file`. It returns `mismatches`, each on its own line:
      - behavior in the diff that no AC describes, as
        `<file>:<line>: <what it does>`;
@@ -162,4 +169,5 @@ failed round or a "change the code" answer; `stopped` with `spec` after
 the user cancelled.
 
 When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it.
+step, and offer to run it. A human-only step is only shown, as in the spec
+skill's **Tell the human the next step**.

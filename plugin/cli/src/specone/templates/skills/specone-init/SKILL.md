@@ -16,8 +16,10 @@ Work in one go. End your reply only to ask a question or at **Finish**. Put
 the question last, ending with `Suggested: <answer>`, and wait.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>` with this tool's prefix:
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -26,8 +28,8 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in commands you run, never in a variable; show
+the user the `cli_command` from `specone next`, not this path.
 
 If neither exists (specone added as a git submodule, not set up yet), use
 `<submodule>/specone`, for example `tools/specone/specone`.
@@ -65,7 +67,7 @@ from the user, a file, an agent or a `<placeholder>` goes on stdin. If the
 text has a line `EOF`, pick another end word.
 
 The secret-file rule holds for you and for any helper agent. Never install
-a package, and never change files under `.specify/` (Spec Kit) or the
+a package unless the owner said yes in this session, and never change files under `.specify/` (Spec Kit) or the
 Superpowers plans and skills: other tools own them.
 
 ## Evidence and outcomes
@@ -92,6 +94,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Suggested: <project folder name>, `.`", then run
    `specone init --app <name>=<path> --json`. It adds the app to the config
    and creates its knowledge files. Use that output from here on.
+   Only when the project has a `.github` folder or a GitHub `origin`
+   remote, no `.github/workflows/specone-audit.yml` and no
+   `[audit] schedule` key in `.specone/config.toml`, ask once "Add a weekly
+   dependency check in GitHub Actions? Suggested: yes" (with the step 3
+   batch). Yes: run `specone init --audit-schedule --json`; no: run
+   `specone init --no-audit-schedule --json` (it saves the answer).
+   Under the same conditions, with its own file
+   `.github/workflows/specone-check.yml` and key `[ci] pr_check`, ask in
+   the same batch "Add a pull request check that runs specone validate in
+   GitHub Actions? Suggested: yes". Yes: run
+   `specone init --pr-check --json`; no: run
+   `specone init --no-pr-check --json`.
 3. **Confirm the stack.** For each app, show one line
    `<app>: kind <kind>, <detected stack values>` from the init output. Ask in one batch (at most 4
    questions), each with `Suggested:` and an answer:
@@ -158,6 +172,8 @@ app as in step 3 (Confirm the stack).
 on first use (the arguments: $ARGUMENTS). Then run the steps above with
 these changes, and ask at most one question in all:
 
+- Step 2: skip the GitHub Actions questions; never ask about CI.
+
 - Step 3: show the stack lines and ask one question that holds everything
   to confirm, for example "Stack: proj, kind backend-api, Python 3.12,
   tests `python3 -m pytest`. Right? Suggested: yes". With nothing to
@@ -170,8 +186,9 @@ these changes, and ask at most one question in all:
   instead of asking it.
 - Step 5: write each draft only into a file in the `knowledge_templates`
   list (never over a file the project changed); list the files written.
-- Skip **Finish**: return to the calling skill, which goes on in the same
-  reply.
+- Skip **Finish**: show the `commit` line as in **Finish**, then return
+  to the calling skill, which goes on in the same reply. Before that, add
+  one line: "To add the CI checks later, run specone-init."
 
 ## Tell the human the next step
 
@@ -181,10 +198,12 @@ Only for a command handoff, end every reply with exactly one `Next:` line
 as the last line: `Next: <text>`, the step `specone next` gives,
 using exactly what the user types: show its `command` (the skill
 `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
-the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code
-and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span
-(`! ` (a space after `!`) in Claude Code). No condition word ("if", "first", "after")
+its `owner_command` in Claude Code (`command` for an open blocker) and
+elsewhere the exact `cli_command` from `specone next`, bare, never your own
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
 and nothing else on the line. Put prerequisites above that line.
+Ask for at most one command per reply, in that `Next:` line; ask for the next
+one in a later reply. Batched questions (D0023) stay allowed.
 
 ## Without subagents or hooks
 
@@ -194,6 +213,13 @@ Read the `knowledge-curator` agent file
 draft mode and by its rules. The rest of the steps do not change.
 
 ## Finish
+
+A human-only step (approve, developer review, a waive) is shown as in
+**Tell the human the next step**; never offer to run it.
+
+Show the `commit` command from the last `specone init --json` output (the
+`git add ...` line; skip it when null) for the user to run, to commit the
+setup files. Commit nothing yourself.
 
 Run `specone next --json`. End with exactly one next step: its reason and its
 command. Offer to run it. Never make up a different step.

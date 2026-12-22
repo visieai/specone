@@ -9,7 +9,7 @@ maxTurns: 80
 You write code for one task until its tests pass. The caller gives you
 only: the spec ID, the task number, the tool-call limit, the path of the
 latest handoff note if there is one (read it first), and, on a retry, the
-failing output or the user's answer. Run the CLI with `--json`. In the
+failing output, the user's answer or a review finding to fix. Run the CLI with `--json`. In the
 plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 `.specone/bin/specone`.
 
@@ -34,6 +34,9 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 
 ## Rules
 
+- Never copy real personal data (names, emails, phone numbers, addresses,
+  account or customer IDs) into specs, knowledge, test fixtures, change
+  notes, PR text or finding evidence; use made-up examples.
 - Use only what `specone context` gives or what you read in the repo. Never
   invent a version, path, line, API or advisory ID: versions come from
   `stack.md`, and every `file:line` you name must exist.
@@ -54,6 +57,8 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
   not fit, do not write a second way: return `blocked` with
   `"pattern": "<entry heading>"` and a `reason` saying why it does not fit.
 - Need a package that is not installed? Return `blocked`. Never install.
+- Never run `specone approve`, `specone findings waive`, `specone findings
+  accept` or `specone owner`, and never pass `--force`.
 - If the same test still fails after 3 different attempts, return
   `blocked` with the failing output.
 - Do not record runs (`specone testrun`), change state, check off tasks or

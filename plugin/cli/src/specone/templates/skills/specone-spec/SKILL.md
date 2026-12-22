@@ -16,8 +16,10 @@ Work in one go. Never ask "continue?". End your reply only to ask a
 question (put it last, ending with `Suggested: <answer>`) or at **Finish**.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
-form); in this tool always write it as `specone-<name>`.
-Codex chat (including Next): `$specone-<name>`. Never prefix CLI commands.
+form), `/specone-<name>` or the skill `specone-<name>`; in this tool
+always write it as `specone-<name>` with this tool's prefix:
+Claude Code: `/specone-<name>`. Codex chat (including Next): `$specone-<name>`.
+Other tools: the skill `specone-<name>`. Never prefix CLI commands.
 
 ## Find the CLI
 
@@ -26,8 +28,8 @@ Code plugin; skip it when the text `${CLAUDE_PLUGIN_ROOT}` was not
 replaced), else `.specone/bin/specone`. Below, `specone` means that path.
 Always pass `--json` and read the JSON. Never re-check by hand what the CLI
 checks.
-Write that path out in full in every command; never keep it in a shell
-variable.
+Write that path out in full in commands you run, never in a variable; show
+the user the `cli_command` from `specone next`, not this path.
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and
@@ -109,7 +111,7 @@ do not offer to run it. Execute it now.
 Keep the same spec ID. If blocked, ask the blocking question;
 changed criteria require fresh approval.
 
-Follow the lane in order. Keep only step summaries.
+Follow the lane in order.
 
 ### Where to start
 
@@ -180,8 +182,7 @@ only that. By `status`:
    Add `--agents <k>` with the number of agents the step ran; leave it out
    when the host does not show that number.
    When no number was shown, record nothing; never estimate.
-4. Run `specone handoff <ID> --note - --json` (stdin: <step> done; next <next step>),
-   so a new session can resume.
+4. Run `specone handoff <ID> --note - --json` (stdin: <step> done; next <next step>).
 5. Start the next step right away, in the same reply.
 
 ### When to stop and ask
@@ -193,13 +194,13 @@ Stop only for:
 2. the owner's AC approval;
 3. a finding that needs the owner's choice (a step returns it as
    `blocked` with its question);
-4. verify still failing after 3 rounds (`verify_rounds` from
-   `specone state get <ID> --json`; the CLI counts them), and the other
+4. verify still failing after 3 rounds (`verify_rounds` from the brief
+   `specone context` call above), and the other
    retry limits a step returns as `stopped`: 3 red attempts, 3 green
    failures;
 5. anything that would install a package, push or touch secrets.
 
-Otherwise continue without asking. Never ask "continue?". Ask a step's
+Otherwise continue without asking. Ask a step's
 question as the step wrote it, with its `Suggested:` answer; independent
 questions go in one message, at most 4. A stopped run resumes with the
 same command.
@@ -227,7 +228,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 - Never write code, tests or `design.md` yourself in this skill; the steps
   do.
-- Never push, never merge into the base branch, never open the PR.
+- Never push, never merge into the base branch, never open the PR. Only
+  `specone pr <ID>` after a yes (Finish) may.
 - Never change an approved AC without the owner's new approval.
 - Never pass `--force`; a fix with no behavior change uses `--no-behavior-change` instead.
 
@@ -239,10 +241,12 @@ Only for a command handoff, end every reply with exactly one `Next:` line
 as the last line: `Next: <text>`, the step `specone next` gives,
 using exactly what the user types: show its `command` (the skill
 `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
-the exact `cli_command` from `specone next`, prefixed with `!` in Claude Code
-and bare elsewhere, never your own full CLI path. Show it whole, on one line, in a code span
-(`! ` (a space after `!`) in Claude Code). No condition word ("if", "first", "after")
+its `owner_command` in Claude Code (`command` for an open blocker) and
+elsewhere the exact `cli_command` from `specone next`, bare, never your own
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
 and nothing else on the line. Put prerequisites above that line.
+Ask for at most one command per reply, in that `Next:` line; ask for the next
+one in a later reply. Batched questions (D0023) stay allowed.
 
 ## Without subagents or hooks
 
@@ -263,13 +267,14 @@ command. Offer to run it. Never make up a different step.
 
 For an existing spec run `specone next <ID> --json` instead. Use global next
 for an unknown ID or no `command` (`done`). For a `cancelled` spec,
-`specone next <ID>` gives `specone-spec <idea>`: start a new spec. When its `action` is `developer review`,
-the command is the one the developer runs to approve: show it that way and
-never offer to run it yourself.
+`specone next <ID>` gives `specone-spec <idea>`: start a new spec. A human-only step (developer review too) is
+shown as in **Tell the human the next step**; never offer to run it. Show
+`update.text`, when set, right above `Next:`.
 
-When the spec reached `done` in this run, end instead with the done step's
-line: "Branch `<branch>` is ready (the spec's branch, such as
-`feat/<id-lower>`): push it and open a PR with
-`specs/features/<id-lower>/pr.md` as the description." Offer nothing else.
+When the spec reached `done` in this run, ask "Push `<branch>` and open a
+PR? Suggested: yes". Run `specone pr <ID> --json` only on the user's yes and
+show its output. On a no, end with the done step's line: "Branch `<branch>` is ready (the spec's branch, such as
+`feat/<id-lower>`): push it and open a PR titled with the first line of
+`specs/features/<id-lower>/pr.md`, the rest as the description." Offer nothing else.
 
 Every run ends here, also when the user stops before approval.

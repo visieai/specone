@@ -50,8 +50,8 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 1. **Print** each failed check from its recorded run (the `specone testrun`
    JSON): `command`, `exit_code` and the last lines of `output_tail`. Never
    run a command again to get its output.
-2. **Round count.** Read `verify_rounds` from `specone context <ID> --brief
-   --json`; never count rounds yourself. The CLI counts the
+2. **Round count.** After the move in step 3, read once `verify_rounds`
+   from `specone context <ID> --brief --json`; never count rounds yourself. The CLI counts the
    `verifying -> implementing` moves whose note starts `verify failed:`,
    after the last move into `approved` and after the latest verify question
    recorded with `specone metrics add ... --step verify` (the user's last
@@ -61,8 +61,7 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
    --json` (stdin: verify failed: <check>[, <check>]) (rework; `<check>` is `check`,
    `test`, `lint`, `typecheck` or `validate`). With `app.check`, a failed
    run is named `check` or `test`. This move is counted too.
-4. **At 3** (3 failed rounds: `verify_rounds` read again after the move
-   in step 3), **stop** and ask, recording the question with `specone metrics add
+4. **At 3** (3 failed rounds: `verify_rounds` of step 2), **stop** and ask, recording the question with `specone metrics add
    <ID> --question - --step verify --json` (stdin: <text>) (this resets the count):
    "Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel?
    Suggested: <one, with a reason>".
