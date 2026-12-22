@@ -15,3 +15,17 @@ Sources: https://google.github.io/osv-scanner/configuration/,
 https://trivy.dev/latest/docs/coverage/language/golang/,
 https://google.github.io/osv-scanner/supported-languages-and-lockfiles/,
 https://docs.npmjs.com/cli/v10/configuring-npm/npm-shrinkwrap-json
+
+## Added after the v0.32 redundancy check (2026-12-22)
+
+- **S5: one severity scale.** The security skill shows critical/high/medium/low
+  (SECURITY-CLARITY-AC02); status, SARIF and code review use
+  blocker/major/minor/nit. Outcome: users see one scale, or a stated mapping
+  in one place. Measure: no screen shows both scales without the mapping.
+- **S6: lighter `--replace-skills` backup.** INIT-CONFLICT-HELP added about
+  550 lines to `tools.py` (backup class, swap checks). Common tools use a
+  plain rename to `.bak`. Outcome: the same safety with less code. Measure:
+  `tools.py` line count, with every INIT-CONFLICT-HELP and SKILL-CLEANUP
+  test still passing.
+- **S7: fetch only tags in CI.** UPGRADE-TEST uses `fetch-depth: 0` in two
+  jobs; fetching tags only is lighter. Measure: checkout time in those jobs.
