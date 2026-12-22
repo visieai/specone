@@ -127,7 +127,15 @@ only when you need the reason behind an old choice.
   `dist-v*` (SLIM-TAG F6, done 2026-12-21). Checkpoint proposal:
   docs/proposals/2026-12-21-v030-followups.md (all items done).
 
-## v0.31.0 batch (in progress, 2026-12-22)
+## v0.32.0 batch (in progress, 2026-12-22)
+
+- Plan: docs/proposals/2026-12-22-v032-plan.md (owner accepted A1, A2, B1-B4, C1-C4, E1-E6, F1-F3; SPEC-CLAIM deferred). Owner added four security specs on 2026-12-22 after a code check found real gaps: AUDIT-PRIVATE, AUDIT-NO-FIX, AUDIT-GO-STDLIB, AUDIT-SAFE-INSTALL.
+- 21 specs written, spec-reviewed (191 + 47 findings, all applied) and approved by the owner (commit `5e8e3236` on `v032`, worktree `.claude/worktrees/v032`).
+- Build: four parallel worktree tracks from `v032` (`~/specone-wt/v032-<track>`, branches `track/core`, `track/security`, `track/release`, `track/initmap`), grouped so no two tracks edit the same files; merged into `v032` afterwards. Each spec: plan, red, green, two-lens review, fixes, to `verifying`.
+- Batch rules (E4, E5): a mid-batch review once half the specs are built; after the first full verify round the batch is frozen (only fixes for its findings, no new scope).
+- Owner answers 2026-12-22: VERIFY-ONCE refuses done after a later failure of the reused command; EARLY-SYNC counts only the spec's own files; INIT-CONFLICT-HELP's next init places the skill and names the backup; CLEAR-QUESTIONS accepts `yes`, `y`, `ok`.
+
+## v0.31.0 batch (released, 2026-12-22)
 
 - SIMPLE-NEXT done (PR #148, with the `chore(release): v0.31.0` bump; the tag waits): `specone next` prints one command line; skills ask for one command per reply. Owner choices: keep the launcher, `/specone:spec <ID>` for AI steps, batched questions stay. Built by a workflow in two parallel worktree tracks; the separate verify spec sync was skipped (each track's reviewer checked its AC).
 - Owner 2026-12-22: three more items go into v0.31.0 before the tag: security fixes through the spec flow (docs/proposals/2026-12-22-security-fix-via-spec.md), faster Windows CI (test step 558 s with 4 workers against about 200 s on macOS; measuring per-module times), and the skill size trim (route skills 183 bytes under the SKILL-TRIM budget).
