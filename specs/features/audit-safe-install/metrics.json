@@ -1,0 +1,86 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AUDIT-SAFE-INSTALL",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Constraints say \"a malformed supported lockfile keeps today's lock_tree_unreadable path and gets no lock_direct_only\". The code does not do that. When stack detection cannot parse a supported lockfile, it calls app.fail (stack/node.py:241-243, stack/python.py:381-383, files.py:257-264), sets lock to None, and resolves versions from the manifest only. _trees then sees no resolved_from in TREE_LOCKS and skips the app (audit.py:309-317), so no lock_tree_unreadable warning is raised. Under AC02 as written, this app would get a second warning, \"<manifest>: no lockfile; ...\", which is false because a lockfile exists and the detection warning already names it.",
+      "step": null,
+      "at": "2026-12-22T14:11:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: An app can have a supported lockfile that no version was resolved from, and AC02 does not cover this. Two examples: packageManager names pnpm but only package-lock.json exists, because find_up looks only for the named manager's lockfile (node.py:165-166). Or the lockfile is stale and lists none of the declared packages (node.py:254-263, python.py:399-405). In both cases the app is direct-only and the lockfile is present, so the \"no lockfile\" message would be wrong.",
+      "step": null,
+      "at": "2026-12-22T14:11:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The npm and pnpm messages assume a known version number. _npm_tree also returns None for lockfileVersion 2 or 3 with no \"packages\" object, and for a non-integer version (locks.py:645-647). _pnpm_tree returns None when lockfileVersion is missing (locks.py:842-844). In those cases \"npm lockfileVersion 1\" is false, and \"pnpm lockfileVersion <n> (below 6)\" has no <n>.",
+      "step": null,
+      "at": "2026-12-22T14:11:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Two gaps in the no-lockfile message. (1) A compiled requirements.txt (pip-compile, uv pip compile) pins every transitive package, and all of them are checked, so \"only exact versions of direct dependencies are checked\" is wrong for it. (2) A Python app can have several manifests (pyproject.toml, requirements.txt, Pipfile), and AC02 does not say which one goes in `files` and the message.",
+      "step": null,
+      "at": "2026-12-22T14:11:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: The order rule \"the new warnings ... come with the lock_tree_unreadable warnings, in app path order, then by file\" is ambiguous. It does not say whether today's lock_tree_unreadable entries are re-sorted (today they follow detection.apps order, then node before python; audit.py:306-307). It also gives no tie-break between ecosystems or codes for one app. AC02 also leaves out the no-dependencies rule, which AC01 gives only for lock_unsupported.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The list of unread lockfile names is incomplete, and the missing names are not named as non-goals. PEP 751 allows named lockfiles (pylock.<name>.toml), which an exact match on pylock.toml misses. Other Node and Python lockfiles, such as deno.lock, pixi.lock, conda-lock.yml and requirements.lock, would also stay silent. The owner wants every corner either covered or named with a reason.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: \"files the file's root-relative path\" does not match the shape of the existing warnings, where `files` is a list (audit.py:341). It also does not say what `files` holds when a supported lockfile is used too.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The yarn major is read from `yarn --version`. Under Corepack this can download yarn or wait on a download prompt, which breaks the \"no network call\" spirit and can hang. No timeout is stated. The version is often already known from packageManager (node.py:156-161), and .yarnrc.yml marks yarn 2 or later.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The rebuild hint does not match what was skipped. `npm rebuild <pkg>` and `pnpm rebuild <pkg>` run only that package's scripts, not those of new transitive packages the upgrade pulled in. For yarn 1, `yarn install --force` re-fetches and re-runs scripts for every package, not just <pkg>. The sentence \"To run them after checking the package\" suggests a narrower effect than the command has.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: SECURITY-NEXT-AC01 makes the open item's fix command `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`. Neither the Requirements nor the non-goals say whether the fix skill's upgrade path must also skip install scripts. A failed or skipped install sent through that route could still run scripts.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: The draft SECURITY-CLARITY-AC04 says the plan's installs \"run one by one ... when one fails, its error is shown and the remaining rows still run\", and its Constraints say \"the install commands per manager do not change\". AUDIT-SAFE-INSTALL only amends the second line. It does not say whether a row that stops with \"yarn version unknown\" or \"no upgrade command for <manager>\" counts as a failed row and lets the remaining rows run.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Requirement 1 says \"upgrade, override or reinstall\", but no AC names a reinstall case. AC04's When lists only the direct upgrade, the parent upgrade and the override install.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Purpose has sentences over 25 words (\"An app with a bun.lock, ... is checked direct-only or not at all, and today nothing in warnings says so.\"). Several terms are used but not in the Glossary: \"release-age rule\", \"open item\", \"manager\", \"find_up\". \"Not at all\" is also unclear, since a bun app is still checked on its exact pins.",
+      "step": null,
+      "at": "2026-12-22T14:11:18Z"
+    }
+  ],
+  "summary": null
+}
