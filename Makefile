@@ -47,12 +47,31 @@ typecheck:        ## Strict type check
 	cd $(CLI) && $(BIN)mypy
 	cd $(REVIEW) && $(BIN)mypy
 
-# PARALLEL-CHECK: scripts/coverage_run.py holds the whole recipe. Each run keeps its
-# coverage data in its own temporary folder (deleted at the end), so two runs in one
-# folder do not touch each other. The CLI part measures child `specone` processes
-# (GUARD-COVERAGE) and has a 90% floor for guard.py.
+# PARALLEL-CHECK: one shell command. Each run keeps its coverage data in its own
+# `mktemp -d` folder, which the trap deletes on every exit (INT and TERM included),
+# so two runs in one folder do not touch each other. The `&&` chain stops at the
+# first failing step, whose status is the target's. GUARD-COVERAGE: the CLI run also
+# measures child `specone` processes (patch = ["subprocess"]); they find the config
+# and data file through absolute paths, `combine` merges (and deletes) their
+# .coverage.* files, and guard.py has its own floor.
+CLI_COV = COVERAGE_RCFILE=$(abspath $(CLI))/pyproject.toml COVERAGE_FILE="$$dir/cli/.coverage"
+REVIEW_COV = COVERAGE_FILE="$$dir/review/.coverage"
+
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
-	$(BIN)python scripts/coverage_run.py
+	@dir=$$(mktemp -d "$${TMPDIR:-/tmp}/specone-coverage.XXXXXX") || exit 1; \
+	trap 'rm -rf "$$dir"' EXIT; trap 'rm -rf "$$dir"; exit 130' INT; trap 'rm -rf "$$dir"; exit 143' TERM; \
+	mkdir "$$dir/cli" "$$dir/review" && \
+	cd $(abspath $(CLI)) && \
+	$(CLI_COV) $(BIN)coverage erase && \
+	$(CLI_COV) $(BIN)python $(CURDIR)/scripts/par_tests.py --coverage . && \
+	$(CLI_COV) $(BIN)coverage combine -q && \
+	$(CLI_COV) $(BIN)coverage report && \
+	$(CLI_COV) $(BIN)coverage report --include=*/guard.py --fail-under=90 && \
+	cd $(abspath $(REVIEW)) && \
+	$(REVIEW_COV) $(BIN)coverage erase && \
+	$(REVIEW_COV) $(BIN)python $(CURDIR)/scripts/par_tests.py --coverage . && \
+	$(REVIEW_COV) $(BIN)coverage combine -q && \
+	$(REVIEW_COV) $(BIN)coverage report
 
 # TEST-FAST-AC02: lint, type checks, the tests and the spec check run at the same time
 # (portable sh jobs); each log is printed when its job ends and the target fails if any job failed.

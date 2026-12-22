@@ -427,25 +427,15 @@ class StrictTestRunTest(unittest.TestCase):
         self.assert_parallel_runner_is_strict()
 
     def test_TEST_HYGIENE_AC04_make_coverage_runs_both_suites_strictly(self) -> None:
-        # TEST-HYGIENE-AC04: `make coverage` (what `make check` runs) does the same, through
-        # scripts/coverage_run.py (PARALLEL-CHECK), which runs each suite with the runner.
-        from tests.test_test_fast import load
-
-        self.assertIn("scripts/coverage_run.py", " ".join(make_recipe("coverage")))
-        mod = load("coverage_run")
-        parts = mod.default_parts()
-        self.assertEqual({p.path for p in parts}, {REPO / "plugin/cli", REPO / "review"})
-        for part in parts:
-            with self.subTest(part=part.name):
-                runs = [
-                    " ".join(s.argv)
-                    for s in mod.steps(part, Path(tempfile.gettempdir()))
-                    if "par_tests.py" in " ".join(s.argv)
-                ]
-                self.assertEqual(len(runs), 1, "each suite runs once through the strict runner")
-                self.assertIn("--coverage", runs[0], "coverage target no longer measures coverage")
-                self.assertNotIn("-m unittest", runs[0])
+        # TEST-HYGIENE-AC04: `make coverage` (what `make check` runs) does the same.
+        self.assert_target_is_strict("coverage")
         self.assert_parallel_runner_is_strict()
+        text = " ".join(line.rstrip("\\") for line in make_recipe("coverage"))
+        runs = [c for c in re.split(r"&&|;", text) if "par_tests.py" in c]
+        self.assertEqual(len(runs), 2, "each suite runs once through the strict runner")
+        for line in runs:
+            with self.subTest(line=line):
+                self.assertIn("--coverage", line, "coverage target no longer measures coverage")
 
     def test_TEST_HYGIENE_AC04_runner_fails_a_test_leaking_a_file_in_a_cycle(self) -> None:
         # TEST-HYGIENE-AC04: a leak only a forced gc finds fails the leaking test.
