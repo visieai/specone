@@ -283,8 +283,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
        IDs> in <package> <version>: no fixed version", the advisory
        summaries and `url`s, and the rule "change only the code that uses
        this package; the package stays installed". When the fix flow cannot
-       write a failing test, the row stays `Not fixed: no local test
-       reproduces <advisory ID>`; no untested mitigation is made. A mitigated
+       write a failing test, the row stays
+       `Not fixed: no local test reproduces <advisory ID>`; no untested
+       mitigation is made. A mitigated
        advisory stays `open` in the report (the vulnerable version is still
        installed) and gets no waiver question.
      - A and B keep the code-finding rules above (test locally only, change
@@ -297,8 +298,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      - C: ask "Why not fix <advisory ID>? Type the reason." as in step 5 and
        record one waiver per advisory ID with the user's words; `by` is
        `git config user.name`, when empty the name asked once in step 5
-       (asked here when not yet asked).
-     - A row left `Not fixed` is an open item (step 9).
+       (asked here when not yet asked). A row left `Not fixed` is an open item.
    - **Audit branch.** When the code findings are done, switch to the start
      branch and, only when at least one picked item is an untested finding
      or an upgrade, run `git switch -c fix/secure-<YYYYMMDD>` (add `-2`, `-3`
