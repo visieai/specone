@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "README-SECURITY",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T14:12:09Z",
+    "hash": "48630595b2e8e31d53d29c7f2c31f5083b4646efd0a5c85a759ab8397de9d5a6",
+    "ac_hashes": {
+      "README-SECURITY-AC01": "ecf374d19345e0886d221695fdab0f43084357f656f112293ea2a5079719dde5",
+      "README-SECURITY-AC02": "3ce7cd857bc49bf8f97f7fa93310895523eb94ba00a8e8088620a57cb3fa4529",
+      "README-SECURITY-AC03": "044a25e082a02a3e827c14b3bf0182dfe159067b2fd0305d6b2acbfafbd19b53",
+      "README-SECURITY-AC04": "bcbd0b244e31720d3d1c75b991c1ac18c511b4d65042cc0415e3a205508fc0bb"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-22T14:02:28Z",
       "by": "specone",
       "note": "spec review findings applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T14:12:09Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

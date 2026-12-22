@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "CI-DOCS-FAST",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T14:12:10Z",
+    "hash": "38ee3a36616e28d14e705a39354ccc6decc9867607a1007edc0dba1d4be8f709",
+    "ac_hashes": {
+      "CI-DOCS-FAST-AC01": "191ccf699a0404a7a39d29229129bee003823e2c54848ba8c50efe8db84e10fb",
+      "CI-DOCS-FAST-AC02": "2913e0609292fe666d9e5793dcee13d81f69da2d6f3abef4ed767a9b65cc306d"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +40,15 @@
       "at": "2026-12-22T14:02:29Z",
       "by": "specone",
       "note": "spec review findings applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T14:12:10Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

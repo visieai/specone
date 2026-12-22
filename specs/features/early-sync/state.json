@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "EARLY-SYNC",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-22T14:12:10Z",
+    "hash": "6c0dc6fced1f6da8dff449fd02bb1196b293c4882edb2046fce205bf7e1e8fdf",
+    "ac_hashes": {
+      "EARLY-SYNC-AC01": "93ba83036fcb98926c2e0b6b593d665275308275127670c936b87ec9d4ad3b6a",
+      "EARLY-SYNC-AC02": "45b91076a5efac162680180eef1afc320a0874fe9ff3fbcd99ed85d7e6ef4581",
+      "EARLY-SYNC-AC03": "74c0a542f4d086c0bfae67aef7a82ae826cedeb393dd94aabd1a4336860f06fe",
+      "EARLY-SYNC-AC04": "3144ba2ce8f6ff0ac03ec4dbe8c1cb38bf09107412120688d753a90d82c58e4b"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-22T14:02:30Z",
       "by": "specone",
       "note": "spec review findings applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T14:12:10Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
