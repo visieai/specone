@@ -64,10 +64,12 @@ AUDIT_WORKFLOW_PATH = ".github/workflows/specone-audit.yml"
 CHECK_WORKFLOW_PATH = ".github/workflows/specone-check.yml"
 AUDIT_FIRST_LINE_RE = re.compile(r"^# written by specone (\S+)\s*$")
 GITIGNORE_TEXT = (
-    "# specone runtime files (written by `specone init`)\n*.lock\nstate/\n*.handoff.md\nreports/\n"
+    "# specone runtime files (written by `specone init`)\n"
+    "*.lock\nstate/\n*.handoff.md\nreports/\nbackup/\n"
 )
-# `state/` holds only local working files since 0.2.0 (D0045).
-GITIGNORE_LINES = ("*.lock", "state/", "*.handoff.md", "reports/")
+# `state/` holds only local working files since 0.2.0 (D0045); `backup/` holds
+# skill copies replaced by `--replace-skills` (INIT-CONFLICT-HELP-AC02).
+GITIGNORE_LINES = ("*.lock", "state/", "*.handoff.md", "reports/", "backup/")
 AGENTS_MARKERS = ("## specone", ".specone/bin/specone", "<!-- specone -->")
 COMMON_PATH = ".specone/knowledge/common"
 COMMON_FILES = (

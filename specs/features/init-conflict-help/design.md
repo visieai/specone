@@ -56,3 +56,5 @@ None.
 - [x] 1.3 `--replace-skills` planning, backup path, `_replace` with staging and backup (covers: INIT-CONFLICT-HELP-AC02, INIT-CONFLICT-HELP-AC03; reuse: _update (plugin/cli/src/specone/tools.py:763))
 - [x] 1.4 Failure handling, undo, double-failure restore line and follow-up (covers: INIT-CONFLICT-HELP-AC04; reuse: _update (plugin/cli/src/specone/tools.py:763), _restore_how (plugin/cli/src/specone/tools.py:657))
 - [x] 1.5 Schema, cli-json, troubleshooting, History lines (covers: INIT-CONFLICT-HELP-AC02; new pattern: docs only)
+- [x] 2.1 Write failing test: every init adds `backup/` to `.specone/.gitignore`, never to the project `.gitignore` (covers: INIT-CONFLICT-HELP-AC02)
+- [x] 2.2 Add `backup/` to `GITIGNORE_LINES` in init.py; docs name the ignored backup (covers: INIT-CONFLICT-HELP-AC02; reuse: _gitignore_file (plugin/cli/src/specone/init.py:788))
