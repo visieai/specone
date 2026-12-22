@@ -48,7 +48,8 @@ user's own skills).
 | plugin/cli/tests/test_skill_cleanup.py | new tests | AC01-AC04 |
 | docs/schemas/init-1.schema.json | `remove` in the method enum | AC01 |
 | docs/cli-json.md | `remove` method | AC01 |
-| specs/features/upgrade-test/spec.md, specs/features/install-any-tool/spec.md | History line (amended by this spec) | AC01 |
+| specs/features/upgrade-test/spec.md | History line (amended by this spec) | AC01 |
+| specs/features/install-any-tool/spec.md | History line (amended by this spec) | AC01 |
 
 ## Stack check
 
