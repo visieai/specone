@@ -30,6 +30,9 @@ behavior in plain words. The AC table: one row per AC from the `trace` of
 step 0, with its test files. "Decisions made during the work":
 each waiver from `review.sarif` and each entry of `state.forced_moves` in
 step 0's context, with who and why.
+`{{REVIEW}}`: the `review_text` of `specone metrics record` (step 2)
+minus its leading `Review: `, copied unchanged; never count findings
+yourself.
 - **Re-run.** After a refused guard the next run starts here again: a
   History line of today that starts with "Done" is replaced, not added
   again; a change note for this slug written since the spec's last
