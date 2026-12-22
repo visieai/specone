@@ -42,8 +42,8 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for SECURITY-CLARITY-AC01 to AC04 (covers: SECURITY-CLARITY-AC01, SECURITY-CLARITY-AC02, SECURITY-CLARITY-AC03, SECURITY-CLARITY-AC04; reuse: copies (plugin/cli/tests/test_skill_wording.py:45), portable_skill_text (plugin/cli/tests/flow_support.py:269))
-- [ ] 1.2 Step 4 collects only; summary line and error-path line (covers: SECURITY-CLARITY-AC01; reuse: step 4 error path (plugin/skills/security/SKILL.md:163))
-- [ ] 1.3 Step 5 and 9 shown severity words, order and picker sets (covers: SECURITY-CLARITY-AC02; reuse: step 5 picker sets (plugin/skills/security/SKILL.md:175))
-- [ ] 1.4 Step 5 "Why it matters:" and "Fix:" lines (covers: SECURITY-CLARITY-AC03; reuse: step 5 item line (plugin/skills/security/SKILL.md:169))
-- [ ] 1.5 Step 6 upgrade plan, transitive questions, majors alone; `make skills` (covers: SECURITY-CLARITY-AC04; reuse: Dependency advisory bullet (plugin/skills/security/SKILL.md:216), write_skills (scripts/dist.py:590))
+- [x] 1.1 Write failing tests for SECURITY-CLARITY-AC01 to AC04 (covers: SECURITY-CLARITY-AC01, SECURITY-CLARITY-AC02, SECURITY-CLARITY-AC03, SECURITY-CLARITY-AC04; reuse: copies (plugin/cli/tests/test_skill_wording.py:45), portable_skill_text (plugin/cli/tests/flow_support.py:269))
+- [x] 1.2 Step 4 collects only; summary line and error-path line (covers: SECURITY-CLARITY-AC01; reuse: step 4 error path (plugin/skills/security/SKILL.md:163))
+- [x] 1.3 Step 5 and 9 shown severity words, order and picker sets (covers: SECURITY-CLARITY-AC02; reuse: step 5 picker sets (plugin/skills/security/SKILL.md:175))
+- [x] 1.4 Step 5 "Why it matters:" and "Fix:" lines (covers: SECURITY-CLARITY-AC03; reuse: step 5 item line (plugin/skills/security/SKILL.md:169))
+- [x] 1.5 Step 6 upgrade plan, transitive questions, majors alone; `make skills` (covers: SECURITY-CLARITY-AC04; reuse: Dependency advisory bullet (plugin/skills/security/SKILL.md:216), write_skills (scripts/dist.py:590))

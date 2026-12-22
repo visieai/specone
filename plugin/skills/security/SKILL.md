@@ -142,39 +142,89 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    first-pass finding, only `file`, `line` and `summary`. Keep only the findings it
    reproduced. Tell the user how many were dropped.
 4. **Dependencies.** Run `specone audit --json` (schema `specone.audit/1`).
-   Show each item of `advisories[]`: `package`, `version`, `id`,
-   `severity.level`, `fixed` and `upgrade_to`. List each `not_checkable[]`
-   dependency with its `reason`. Show the `checked` count and every
-   `warnings` message. With `checked` 0, say "No dependency manifest was
-   checked." so an empty list is never read as safe. Transitive packages
+   This step shows no advisory line: it only collects the result, and every
+   advisory is first shown in the step 5 list, after the summary line.
+   Collect each item of `advisories[]` (`package`, `version`, `id`,
+   `severity.level`, `fixed` and `upgrade_to`), each `not_checkable[]`
+   dependency with its `reason`, the `checked` count and every `warnings`
+   message. Transitive packages
    are checked for an npm v2 or v3 `package-lock.json`, a `pnpm-lock.yaml`
    v6 or later, a `yarn.lock`, a `uv.lock`, a `poetry.lock`, a `pdm.lock`
    and a `Pipfile.lock`. Such an advisory has `transitive` true and `via`,
-   the direct dependencies that pull it in; show `(via <names>)` after it
-   when `via` is not empty (`Pipfile.lock` names no parents). Only direct
-   dependencies are checked with an npm v1 lock, a pnpm v5 lock or none;
-   say so. For Go, every go.mod `require` is checked, also `// indirect`;
-   when the `go` tool is installed, `via` names the direct modules that
-   pull in each `// indirect` one. With a path, say in one line "The
-   dependency check is project-wide." and still show every advisory; never
+   the direct dependencies that pull it in, shown as `(via <names>)` in
+   the step 5 list when `via` is not empty (`Pipfile.lock` names no
+   parents). Only direct dependencies are checked with an npm v1 lock, a
+   pnpm v5 lock or none; say so in the step 5 list. For Go, every go.mod
+   `require` is checked, also `// indirect`; when the `go` tool is
+   installed, `via` names the direct modules that pull in each
+   `// indirect` one. With a path, the step 5 list says in one line "The
+   dependency check is project-wide." and still shows every advisory; never
    filter by path.
    Never add, drop or change an advisory, never compare versions yourself,
    and never use WebFetch or WebSearch for an advisory.
-   - Exit 1 with `specone.error/1` (for example OSV cannot be reached): show
-     its `error` message as is. The report needs the network, so show the
-     code findings, write no report, fix nothing, say "The report needs
-     the network; run `/specone:security` again when online." and go to step 9.
+   - Exit 1 with `specone.error/1`: `specone audit` exits 1 for any reason
+     (offline, a bad `[audit] public_registries` or `GOPRIVATE` value, an
+     unexpected OSV answer). First show the summary line "<n> code issues
+     (<counts>); the dependency check could not run: <the CLI's error>",
+     counted as in step 5; with no code issue, "No code issues; the
+     dependency check could not run: <the CLI's error>". So show its
+     `error` message as is; the line never says "no vulnerable packages".
+     Then list the code findings as step 5 shows them, ask no "Which should
+     I fix?" question, write no report, fix nothing and go to step 9. When
+     OSV cannot be reached, say "The report needs the network; run
+     `/specone:security` again when online."
 5. **One list, user picks.** Number the code findings `F1`, `F2`, ... in
    the order you will send them to the CLI; advisories keep their `id`.
-   Highest severity first, one line each:
-   `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets
-   masked. An advisory shows the report's severity (critical = blocker,
-   high = major, medium = minor, low = nit, unknown = major) at
-   `apps[0].source:line` (no line: the source alone). Ask one question, "Which should I fix?", by questions.md. The
-   recommended set is all blockers and majors, and every advisory with an
-   `upgrade_to`. With the picker and more than 4 items, the options are
-   "Fix the suggested set (Recommended)", "Only blockers and majors",
-   "Choose items" and "None". As lettered text, the replies are IDs like
+   Shown severity is the standard word alone: a code finding shows blocker
+   as critical, major as high, minor as medium and nit as low; an advisory
+   shows its own `severity.level` (critical, high, medium, low), and a
+   missing or `unknown` level shows as "unknown", ordered and counted next
+   to high. specone's level is not shown next to the word. The report (step
+   8) keeps the stored levels blocker, major, minor and nit, and
+   `/specone:status` and code review keep specone's levels.
+   The first line of the list counts code findings and vulnerable packages
+   by shown severity, in the form "3 code issues (1 critical, 2 high) and 4
+   vulnerable packages (2 high, 2 medium)." The vulnerable-package count is
+   the number of `packages[]` rows (one per package version); each row is
+   counted at the highest shown severity of its advisories, in the order
+   critical, high, unknown, medium, low. A severity with count 0 is left
+   out of the brackets. With none of one kind, say "no code issues" or "no
+   vulnerable packages (<checked> dependencies checked)". With nothing
+   found, the line is "No code issues and no vulnerable packages found
+   (<checked> dependencies checked)." When nothing is found, ask no "Which
+   should I fix?" question and go to step 9. With `checked` 0 and no code
+   issue the line is "No code issues found. No dependency manifest was
+   checked."; with code issues, "No dependency manifest was checked."
+   replaces the package count. When `not_checkable[]` or `warnings` is not
+   empty, the line ends with "; <k> dependencies not checked, <w> warnings
+   (listed below)", and those items are listed, also when nothing was found.
+   Then the items, ordered critical, high, unknown, medium, low. Each keeps
+   its first line `<F-number or advisory ID> <severity> <file>:<line>
+   <summary>`, secrets masked; an advisory sits at `apps[0].source:line` (no
+   line: the source alone), with `(via <names>)` when its `via` is not
+   empty. Each item adds one line "Why it matters: <plain words>" and one
+   line "Fix: <what the fix changes>". Take the words only from the finding
+   and the advisory summary: never a new claim, and never quote a secret
+   value. When the advisory has no summary, the line is "Why it matters:
+   see <url>" with the advisory's `url`. The fix line of an advisory:
+   - a direct advisory with an `upgrade_to`: "Upgrade <package> to
+     <upgrade_to>", marked "(major)" when `upgrade_major` is `true`;
+   - a package with several advisories: the same with
+     `packages[].upgrade_to`; when that is null, "No single version fixes
+     all; each advisory's own fix is asked in step 6";
+   - a row with `transitive` true and a non-empty `via`: "Upgrade a parent
+     (<via>) or pin <package> to <upgrade_to> with an override"; with
+     `via: []`, "Pin <package> to <upgrade_to> with an override";
+   - `upgrade_to: null`: "No fixed version published".
+
+   `not_checkable[]` items, `warnings` and the project-wide note for a path
+   scan are shown as before, after the items.
+
+   Ask one question, "Which should I fix?", by questions.md. The
+   recommended set is every critical, high and unknown item plus every
+   advisory with an `upgrade_to`. With the picker and more than 4 items,
+   the options are "Fix the suggested set (Recommended)", "Only critical,
+   high and unknown", "Choose items" and "None". As lettered text, the replies are IDs like
    `F1 F3` or `none`, ending with `Recommended: <the recommended set>`.
    Then ask, for each item not picked, "Why not fix <id>? Type the
    reason." in one batch (at most 4 per message); the user answers
@@ -214,30 +264,54 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Never pick a choice that is the owner's: an unanswered choice leaves
      that item `Not fixed: waiting for your choice`.
    - **Dependency advisory:** propose the CLI's `upgrade_to`, never a
-     version you picked. Ask one question per package, up to 4 per message
-     (independent questions in one batch): "Upgrade <package> to
-     <upgrade_to>? It may skip the 14-day release-age rule only because it
-     fixes <advisory ID>. Recommended: yes". Read the major flag from the CLI,
-     never work it out: `packages[].upgrade_major` for a package question,
-     `advisories[].upgrade_major` for one advisory. With `upgrade_major`
-     `false` or `null`, ask as above. With `true`, ask it in its own
-     message, after all other upgrade questions, never in a batch:
+     version you picked. Read the major flag from the CLI, never work it
+     out: `packages[].upgrade_major` for a package row,
+     `advisories[].upgrade_major` for one advisory. Ask in this order: the
+     upgrade plan, then the "which advisory" questions, then each
+     transitive question, up to 4 per message, then each major upgrade
+     alone.
+     **Upgrade plan.** One plan holds every picked upgrade whose
+     `upgrade_major` is not `true` (`false` or `null`) on a direct package:
+     a table with app, package, from, to and advisory IDs, one row per
+     `packages[]` row (package version) per app, the app taken from the
+     advisories' `apps[].app`. A package with several advisories uses
+     `packages[].upgrade_to`. An unknown-severity upgrade is in it like a
+     high one. With one non-major upgrade the plan has one row; with only
+     major upgrades there is no plan question. An advisory with
+     `upgrade_to: null` is not in the plan: say "no fixed version
+     published" and offer no upgrade. A package whose
+     `packages[].upgrade_to` is null is not in the plan: say that no listed
+     version fixes all of its advisories and ask which advisory's
+     `upgrade_to` to install (Recommended: the most severe one's), asked
+     after the plan. Say once, above the table, that these may skip the
+     14-day release-age rule only because they fix the listed advisories.
+     Ask one question, "Install this upgrade plan?", with the replies
+     `yes` (recommended), `no` and `yes except <package> ...`, ending with
+     `Recommended: yes`. In Claude Code the picker offers "Install all
+     (Recommended)", "Skip some" (followed by one text question listing
+     the packages) and "None". An excepted name not in the plan gets the
+     CLEAR-QUESTIONS-AC03 re-ask; excepting every row counts as `no`. On
+     `no`, or for an excepted package, nothing is installed and its
+     advisory stays an open item with its fix command (step 9). Run the
+     plan's installs one by one in table order; when one fails, its error
+     is shown and the remaining rows still run, and its advisory stays an
+     open item with "Not fixed: install failed" and its fix command.
+     A transitive row keeps its own question (**Transitive package**,
+     below) in the CLEAR-QUESTIONS format and is not in the plan.
+     **Major upgrade:** each upgrade with `upgrade_major` `true` is asked
+     after the plan and after all other upgrade questions (every
+     transitive question), in its own message, never in a batch:
      "Upgrade <package> to <upgrade_to>? It may skip the 14-day
      release-age rule only because it fixes <advisory ID>. This is a
      major-version upgrade that may break the project. Check its release
-     notes or changelog first." End it with "No recommended answer". After a yes only: Node, the
+     notes or changelog first." End it with "No recommended answer".
+     After a yes only: Node, the
      detected manager's own command (`npm install <pkg>@<v>`,
      `pnpm add <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on
      the manifest line the CLI names (`advisories[].apps[].source`, `line`),
      then run the detected manager's install; Go,
      `go get <module>@<upgrade_to>`, then `go mod tidy`. Install nothing
-     else. With `upgrade_to: null`, say "no fixed version published" and
-     offer no upgrade. Several picked advisories on one package: propose the
-     package's `packages[].upgrade_to` from the same `specone audit` output
-     (the lowest version that fixes all of them), in one question for that
-     package; when it is null, say that no listed version fixes all of them
-     and ask which advisory's `upgrade_to` to install (Recommended: the most
-     severe one's).
+     else.
    - **Transitive package:** a row with `transitive: true` and a non-empty
      `via` is pulled in by the names in `via`; say so. Never install it as
      a new direct dependency, except as the Poetry or Pipfile second choice
@@ -300,8 +374,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 9. **Summary.** Counts of found (code findings and advisories), fixed and
    waived; the report path, or why there is none; each spec branch and the
    `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item
-   (found, not fixed or waived in this run), most severe first, with one fix
-   command: a code finding as `/specone:fix <summary> (<file>:<line>)`; an
+   (found, not fixed or waived in this run), most severe first by shown
+   severity (critical, high, unknown, medium, low, as in step 5), with its
+   shown severity word and one fix command: a code finding as `/specone:fix <summary> (<file>:<line>)`; an
    advisory with an `upgrade_to` as
    `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an
    advisory with none as "no fixed version yet: watch <advisory ID>", with no

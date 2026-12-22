@@ -113,7 +113,8 @@ class SummaryFirstAC01(ClarityCase):
             r'"no code issues"',
             re.escape('"no vulnerable packages (<checked> dependencies checked)"'),
             re.escape(
-                '"No code issues and no vulnerable packages found (<checked> dependencies checked)."'
+                '"No code issues and no vulnerable packages found '
+                '(<checked> dependencies checked)."'
             ),
             r"nothing (is )?found[^.]*asks? no \"Which should I fix\?\" question",
         )
@@ -123,7 +124,8 @@ class SummaryFirstAC01(ClarityCase):
         self.each(
             5,
             re.escape('"No code issues found. No dependency manifest was checked."'),
-            r"with code issues, \"No dependency manifest was checked\.\" replaces the package count",
+            r"with code issues, \"No dependency manifest was checked\.\" "
+            r"replaces the package count",
         )
 
     def test_SECURITY_CLARITY_AC01_not_checked_and_warnings_suffix(self) -> None:
@@ -147,7 +149,8 @@ class SummaryFirstAC01(ClarityCase):
             r"`GOPRIVATE`",
             r"unexpected OSV answer",
             re.escape(
-                '"<n> code issues (<counts>); the dependency check could not run: <the CLI\'s error>"'
+                '"<n> code issues (<counts>); '
+                "the dependency check could not run: <the CLI's error>\""
             ),
             re.escape('"No code issues; the dependency check could not run: <the CLI\'s error>"'),
             r"never says \"no vulnerable packages\"",
@@ -201,8 +204,9 @@ class SeverityWordsAC02(ClarityCase):
         self.each(
             5,
             r"report[^.]*keeps? the stored levels? (blocker, major, minor(,)? (and )?nit)",
-            r"`/specone:status`[^.]*code review[^.]*specone's levels"
-            r"|code review[^.]*`/specone:status`[^.]*specone's levels",
+            # The portable copy names the skill `specone-status` (INSTALL-ANY-TOOL-AC06).
+            r"`(/specone:|specone-)status`[^.]*code review[^.]*specone's levels"
+            r"|code review[^.]*`(/specone:|specone-)status`[^.]*specone's levels",
         )
 
 
@@ -240,9 +244,7 @@ class WhyAndFixAC03(ClarityCase):
             re.escape('"Upgrade <package> to <upgrade_to>"'),
             r"\"\(major\)\" when `upgrade_major` is `true`",
             r"`packages\[\]\.upgrade_to`",
-            re.escape(
-                "\"No single version fixes all; each advisory's own fix is asked in step 6\""
-            ),
+            re.escape('"No single version fixes all; each advisory\'s own fix is asked in step 6"'),
             re.escape(
                 '"Upgrade a parent (<via>) or pin <package> to <upgrade_to> with an override"'
             ),
@@ -256,7 +258,8 @@ class WhyAndFixAC03(ClarityCase):
         # project-wide note keep their form.
         self.each(
             5,
-            r"`not_checkable\[\]` items, `warnings` and the project-wide note[^.]*as (before|today)",
+            r"`not_checkable\[\]` items, `warnings` and the project-wide note"
+            r"[^.]*as (before|today)",
         )
         self.each(4, r"\"The dependency check is project-wide\.\"", r"`reason`")
 
