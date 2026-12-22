@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PR-TEXT-FROM-METRICS",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -23,7 +23,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
+      "dirty": true,
+      "duration_s": 305.522,
+      "started_at": "2026-12-22T18:51:52Z",
+      "output_tail": "(line))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'by lens: Zeta 1, ac-tested 1, spec-compliance 1, task 2;' not found in 'None'\n\n======================================================================\nFAIL: test_PR_TEXT_FROM_METRICS_AC01_no_findings (tests.test_pr_text_from_metrics.ReviewTextLineAC01Test.test_PR_TEXT_FROM_METRICS_AC01_no_findings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_pr_text_from_metrics.py\", line 54, in test_PR_TEXT_FROM_METRICS_AC01_no_findings\n    self.assertEqual(self.text(summary({}, {}, {})), NONE)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'Review: no findings.'\n\n======================================================================\nFAIL: test_PR_TEXT_FROM_METRICS_AC01_one_finding_singular (tests.test_pr_text_from_metrics.ReviewTextLineAC01Test.test_PR_TEXT_FROM_METRICS_AC01_one_finding_singular)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_pr_text_from_metrics.py\", line 59, in test_PR_TEXT_FROM_METRICS_AC01_one_finding_singular\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        line,\n        ^^^^^\n        \"Review: 1 finding; by severity: blocker 0, major 0, minor 0, nit 1; \"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"by lens: spec-compliance 1; open 0, fixed 1, waived 0, accepted 0.\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: None != 'Review: 1 finding; by severity: blocker [90 chars]d 0.'\n\n======================================================================\nFAIL: test_PR_TEXT_FROM_METRICS_AC01_spec_example (tests.test_pr_text_from_metrics.ReviewTextLineAC01Test.test_PR_TEXT_FROM_METRICS_AC01_spec_example)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_pr_text_from_metrics.py\", line 46, in test_PR_TEXT_FROM_METRICS_AC01_spec_example\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        self.text(data),\n        ^^^^^^^^^^^^^^^^\n        \"Review: 2 findings; by severity: blocker 0, major 1, minor 1, nit 0; \"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"by lens: security 1, task 1; open 0, fixed 0, waived 1, accepted 1.\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: None != 'Review: 2 findings; by severity: blocker[92 chars]d 1.'\n\n----------------------------------------------------------------------\nRan 11 tests in 5.072s\n\nFAILED (failures=14)\nFAILED: 2 of 170 modules failed (170 modules, 4563 tests, 10 workers)\n10 slowest tests:\n39.99s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n34.54s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n22.48s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n17.77s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n17.10s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n16.21s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n16.18s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n15.90s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n15.41s cli: tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching\n15.19s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -67,6 +84,24 @@
       "at": "2026-12-22T17:46:51Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T18:50:43Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T18:50:44Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }
