@@ -48,8 +48,8 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for DIST-SMOKE-AC01, DIST-SMOKE-AC02, DIST-SMOKE-AC03 (covers: DIST-SMOKE-AC01, DIST-SMOKE-AC02, DIST-SMOKE-AC03)
-- [ ] 1.2 `scripts/dist_smoke.py`: extract the `dist` tip, isolated project and env, the five checks, time limit, cleanup (covers: DIST-SMOKE-AC01; reuse: exit-code and one-line error style of `scripts/dist.py` (scripts/dist.py:96))
-- [ ] 1.3 Failure report: one line naming the command or file and exit code or reason, last 200 lines, stop at first failure, exit 2 setup errors (covers: DIST-SMOKE-AC02; reuse: `DistError` exit-code pattern (scripts/dist.py:96))
-- [ ] 1.4 `make dist-smoke VERSION=X.Y.Z` target, `make dist` unchanged (covers: DIST-SMOKE-AC01; reuse: `dist:` target pattern (Makefile:72))
-- [ ] 1.5 release.yml `Smoke-test the built package` step after `make dist`, before the dist push and the release (covers: DIST-SMOKE-AC03; reuse: `make dist` step (.github/workflows/release.yml:98))
+- [x] 1.1 Write failing tests for DIST-SMOKE-AC01, DIST-SMOKE-AC02, DIST-SMOKE-AC03 (covers: DIST-SMOKE-AC01, DIST-SMOKE-AC02, DIST-SMOKE-AC03)
+- [x] 1.2 `scripts/dist_smoke.py`: extract the `dist` tip, isolated project and env, the five checks, time limit, cleanup (covers: DIST-SMOKE-AC01; reuse: exit-code and one-line error style of `scripts/dist.py` (scripts/dist.py:96))
+- [x] 1.3 Failure report: one line naming the command or file and exit code or reason, last 200 lines, stop at first failure, exit 2 setup errors (covers: DIST-SMOKE-AC02; reuse: `DistError` exit-code pattern (scripts/dist.py:96))
+- [x] 1.4 `make dist-smoke VERSION=X.Y.Z` target, `make dist` unchanged (covers: DIST-SMOKE-AC01; reuse: `dist:` target pattern (Makefile:72))
+- [x] 1.5 release.yml `Smoke-test the built package` step after `make dist`, before the dist push and the release (covers: DIST-SMOKE-AC03; reuse: `make dist` step (.github/workflows/release.yml:98))
