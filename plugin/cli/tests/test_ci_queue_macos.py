@@ -12,9 +12,11 @@ from unittest import TestCase
 from tests.test_ci_fast import ci_text
 from tests.test_ci_tool_check import job_block
 
+# CI-DOCS-FAST-AC01 extends this expression: a docs-only pull request also
+# runs the macOS entry on Linux; the merge queue still does.
 RUNS_ON = (
-    "${{ github.event_name == 'merge_group' && matrix.os == 'macos-latest'"
-    " && 'ubuntu-latest' || matrix.os }}"
+    "${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group'"
+    " || needs.changes.outputs.code == 'false') && 'ubuntu-latest' || matrix.os }}"
 )
 
 
