@@ -47,7 +47,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for PARALLEL-CHECK-AC01, AC02, AC03 (covers: PARALLEL-CHECK-AC01, PARALLEL-CHECK-AC02, PARALLEL-CHECK-AC03)
-- [ ] 1.2 Add `scripts/coverage_run.py` (covers: PARALLEL-CHECK-AC01, PARALLEL-CHECK-AC02, PARALLEL-CHECK-AC03; reuse: `run_all` (scripts/par_tests.py:96) as the measured run)
-- [ ] 1.3 Makefile `coverage` target calls the script (covers: PARALLEL-CHECK-AC01; new pattern: the target's recipe moves into the new script)
-- [ ] 1.4 Point the GUARD-COVERAGE, TEST-HYGIENE and TEST-FAST recipe checks at the script; GUARD-COVERAGE History line (covers: PARALLEL-CHECK-AC01; reuse: `make_recipe` (plugin/cli/tests/test_test_hygiene.py:285))
+- [x] 1.1 Write failing tests for PARALLEL-CHECK-AC01, AC02, AC03 (covers: PARALLEL-CHECK-AC01, PARALLEL-CHECK-AC02, PARALLEL-CHECK-AC03)
+- [x] 1.2 Add `scripts/coverage_run.py` (covers: PARALLEL-CHECK-AC01, PARALLEL-CHECK-AC02, PARALLEL-CHECK-AC03; reuse: `run_all` (scripts/par_tests.py:94) as the measured run)
+- [x] 1.3 Makefile `coverage` target calls the script (covers: PARALLEL-CHECK-AC01; new pattern: the target's recipe moves into the new script)
+- [x] 1.4 Point the GUARD-COVERAGE, TEST-HYGIENE and TEST-FAST recipe checks at the script; GUARD-COVERAGE History line (covers: PARALLEL-CHECK-AC01; reuse: `make_recipe` (plugin/cli/tests/test_test_hygiene.py:285))

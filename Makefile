@@ -47,21 +47,12 @@ typecheck:        ## Strict type check
 	cd $(CLI) && $(BIN)mypy
 	cd $(REVIEW) && $(BIN)mypy
 
-# GUARD-COVERAGE: the CLI run also measures child `specone` processes (patch =
-# ["subprocess"]); they find the config and data file through absolute paths,
-# `combine` merges (and deletes) their .coverage.* files, and guard.py has its own floor.
-CLI_COV := COVERAGE_RCFILE=$(CURDIR)/$(CLI)/pyproject.toml COVERAGE_FILE=$(CURDIR)/$(CLI)/.coverage
-
+# PARALLEL-CHECK: scripts/coverage_run.py holds the whole recipe. Each run keeps its
+# coverage data in its own temporary folder (deleted at the end), so two runs in one
+# folder do not touch each other. The CLI part measures child `specone` processes
+# (GUARD-COVERAGE) and has a 90% floor for guard.py.
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage erase
-	cd $(CLI) && $(CLI_COV) $(BIN)python ../../scripts/par_tests.py --coverage .
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage combine -q
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage report
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage report --include=*/guard.py --fail-under=90
-	cd $(REVIEW) && $(BIN)coverage erase
-	cd $(REVIEW) && $(BIN)python ../scripts/par_tests.py --coverage .
-	cd $(REVIEW) && $(BIN)coverage combine -q
-	cd $(REVIEW) && $(BIN)coverage report
+	$(BIN)python scripts/coverage_run.py
 
 # TEST-FAST-AC02: lint, type checks, the tests and the spec check run at the same time
 # (portable sh jobs); each log is printed when its job ends and the target fails if any job failed.

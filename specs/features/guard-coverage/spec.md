@@ -56,3 +56,4 @@ uncovered.
 - 2026-12-09: Created (owner: "also other fixes do"; follow-ups from the 2026-12-09 audits).
 - 2026-12-09: Spec review applied: a stated guard.py minimum and a per-file floor in make check, combine step, no stray files, version check.
 - 2026-12-09: Done (quick lane); change note changes/2026-12-09-guard-coverage.md.
+- 2026-12-22: PARALLEL-CHECK moved the `make coverage` recipe into `scripts/coverage_run.py`; both parts' data files now live in the run's temporary folder, which amends the Constraint "the review Action's coverage is unchanged" (its steps are unchanged).
