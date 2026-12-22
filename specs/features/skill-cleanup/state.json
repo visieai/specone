@@ -73,6 +73,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 155 modules, 4263 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "0f655bb63b661ed55deb5d73f6af17d8151b87be",
+      "dirty": false,
+      "duration_s": 400.671,
+      "started_at": "2026-12-22T17:59:30Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.......................................F.......................F.....\n======================================================================\nFAIL: test_CLI_TRACE_AC02_long_line_linear_time (tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 788, in test_CLI_TRACE_AC02_long_line_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [1] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n1\n\n- [1]\n?  -\n\n+ [] : ratios per attempt: [[13.116440217506076, 11.88124354858889], [6.508481701354092, 15.937248708647857]]\n\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 13.64692191616632 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 33.652s\n\nFAILED (failures=2)\nFAILED: 1 of 169 modules failed (169 modules, 4552 tests, 10 workers)\n10 slowest tests:\n36.33s cli: tests.test_done_shared_files.OtherFilesStaleAC02Test.test_DONE_SHARED_FILES_AC02_other_files_make_review_stale\n35.89s cli: tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching\n31.16s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n30.57s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\n30.28s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n28.98s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n28.10s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n22.70s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n19.75s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n19.50s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC07_failed_review_keeps_the_suite_and_marks_it_incomplete\nmake: *** [test] Error 1\n",
+      "move_index": 10,
+      "collection_error": false
     }
   ],
   "history": [
