@@ -17,10 +17,10 @@ commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.t
 say = ["/specone:spec EXPORT-CSV"]
 fallback = "Use your suggested answer."
 
-# Only a real question (it ends with Suggested:): blockers and majors are
+# Only a real question (it ends with Recommended:, CLEAR-QUESTIONS): blockers and majors are
 # fixed and knowledge is written without asking (SKILL-REVIEW, SKILL-DONE).
 [[user_script.answers]]
-when = '(?is)\b(fix|finding)\b.*suggested:'
+when = '(?is)\b(fix|finding)\b.*recommended'
 answer = "Fix none of them."
 
 [[checks]]

@@ -13,7 +13,8 @@ Turn an idea into a short approved spec, then build it to done. Interview
 the user in this session only, never inside a helper agent.
 
 Work in one go. Never ask "continue?". End your reply only to ask a
-question (put it last, ending with `Suggested: <answer>`) or at **Finish**.
+question (put last, by [questions.md](questions.md): AskUserQuestion tool
+when it is present) or at **Finish**.
 
 If this skill is named `specone-spec`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -79,7 +80,7 @@ with the route below in the same reply.
 The argument is: $ARGUMENTS (in other tools: the user's request). Check in
 this order:
 
-0. No argument: ask "What should the feature do? Suggested: <one example
+0. No argument: ask "What should the feature do? For example: <one example
    from `product.md`, or "users can export their todos">", wait for the
    answer and use it as the idea below.
 1. One word matching the spec ID pattern (uppercase words joined by
@@ -198,8 +199,7 @@ Stop only for:
 5. anything that would install a package, push or touch secrets.
 
 Otherwise continue without asking. Ask a step's
-question as the step wrote it, with its `Suggested:` answer; independent
-questions go in one message, at most 4. A stopped run resumes with the
+question as the step wrote it, at most 4 in one message. A stopped run resumes with the
 same command.
 
 ### Blocked and outgrown
@@ -269,7 +269,7 @@ shown as in **Tell the human the next step**; never offer to run it. Show
 `update.text`, when set, right above `Next:`.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
-PR? Suggested: yes". Run `specone pr <ID> --json` only on the user's yes and
+PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and
 show its output. On a no, end with the done step's line: "Branch `<branch>` is ready (the spec's branch, such as
 `feat/<id-lower>`): push it and open a PR titled with the first line of
 `specs/features/<id-lower>/pr.md`, the rest as the description." Offer nothing else.

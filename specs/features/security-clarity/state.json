@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CLARITY",
-  "state": "approved",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,104 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_security_clarity",
+      "command_sha256": "d3330546b9214a8bb56558aacd67e8cb2c6e9fb193faf677bd0db91a77dfeb7c",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8ab5c94f89c4782bb9a1f2024fb6d27beb4bafbd",
+      "dirty": true,
+      "duration_s": 0.598,
+      "started_at": "2026-12-22T16:09:04Z",
+      "output_tail": "me once.'\n\n======================================================================\nFAIL: test_SECURITY_CLARITY_AC03_why_and_fix_lines (tests.test_security_clarity.WhyAndFixAC03.test_SECURITY_CLARITY_AC03_why_and_fix_lines) (copy='portable', pattern='\"Why\\\\ it\\\\ matters:\\\\ see\\\\ <url>\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_clarity.py\", line 67, in each\n    self.assertRegex(part, re.compile(pattern, re.I))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '\"Why\\\\ it\\\\ matters:\\\\ see\\\\ <url>\"' not found in 'One list, user picks.** Number the code findings `F1`, `F2`, ... in the order you will send them to the CLI; advisories keep their `id`. Highest severity first, one line each: `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets masked. An advisory shows the report\\'s severity (critical = blocker, high = major, medium = minor, low = nit, unknown = major) at `apps[0].source:line` (no line: the source alone). Ask one question, \"Which should I fix?\", by questions.md. The recommended set is all blockers and majors, and every advisory with an `upgrade_to`. With the picker and more than 4 items, the options are \"Fix the suggested set (Recommended)\", \"Only blockers and majors\", \"Choose items\" and \"None\". As lettered text, the replies are IDs like `F1 F3` or `none`, ending with `Recommended: <the recommended set>`. Then ask, for each item not picked, \"Why not fix <id>? Type the reason.\" in one batch (at most 4 per message); the user answers `<ID>: <reason>`. One typed reason may cover a group the user names (for example \"all lows: F7-F30\"); each waiver still lists its own ID with the same words. Use only the reason the user typed, word for word; never write, shorten or improve it. The waiver\\'s `by` is `git config user.name`; when that is empty, ask the name once.'\n\n======================================================================\nFAIL: test_SECURITY_CLARITY_AC03_why_and_fix_lines (tests.test_security_clarity.WhyAndFixAC03.test_SECURITY_CLARITY_AC03_why_and_fix_lines) (copy='portable', pattern=\"advisory's `url`\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_clarity.py\", line 67, in each\n    self.assertRegex(part, re.compile(pattern, re.I))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: \"advisory's `url`\" not found in 'One list, user picks.** Number the code findings `F1`, `F2`, ... in the order you will send them to the CLI; advisories keep their `id`. Highest severity first, one line each: `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets masked. An advisory shows the report\\'s severity (critical = blocker, high = major, medium = minor, low = nit, unknown = major) at `apps[0].source:line` (no line: the source alone). Ask one question, \"Which should I fix?\", by questions.md. The recommended set is all blockers and majors, and every advisory with an `upgrade_to`. With the picker and more than 4 items, the options are \"Fix the suggested set (Recommended)\", \"Only blockers and majors\", \"Choose items\" and \"None\". As lettered text, the replies are IDs like `F1 F3` or `none`, ending with `Recommended: <the recommended set>`. Then ask, for each item not picked, \"Why not fix <id>? Type the reason.\" in one batch (at most 4 per message); the user answers `<ID>: <reason>`. One typed reason may cover a group the user names (for example \"all lows: F7-F30\"); each waiver still lists its own ID with the same words. Use only the reason the user typed, word for word; never write, shorten or improve it. The waiver\\'s `by` is `git config user.name`; when that is empty, ask the name once.'\n\n----------------------------------------------------------------------\nRan 25 tests in 0.313s\n\nFAILED (failures=166)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_security_clarity",
+      "command_sha256": "d3330546b9214a8bb56558aacd67e8cb2c6e9fb193faf677bd0db91a77dfeb7c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4c738f2d66076576024209a194aa439da9a7ba0d",
+      "dirty": true,
+      "duration_s": 0.917,
+      "started_at": "2026-12-22T16:15:26Z",
+      "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 0.174s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "adbafe9bda9c7c8c38da064e83ae150c51098590",
+      "dirty": true,
+      "duration_s": 135.253,
+      "started_at": "2026-12-22T16:15:53Z",
+      "output_tail": "CURITY_CLARITY_AC03_why_and_fix_lines (tests.test_security_clarity.WhyAndFixAC03.test_SECURITY_CLARITY_AC03_why_and_fix_lines) (copy='portable', pattern='\"Why\\\\ it\\\\ matters:\\\\ see\\\\ <url>\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_clarity.py\", line 67, in each\n    self.assertRegex(part, re.compile(pattern, re.I))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '\"Why\\\\ it\\\\ matters:\\\\ see\\\\ <url>\"' not found in 'One list, user picks.** Number the code findings `F1`, `F2`, ... in the order you will send them to the CLI; advisories keep their `id`. Highest severity first, one line each: `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets masked. An advisory shows the report\\'s severity (critical = blocker, high = major, medium = minor, low = nit, unknown = major) at `apps[0].source:line` (no line: the source alone). Ask one question, \"Which should I fix?\", by questions.md. The recommended set is all blockers and majors, and every advisory with an `upgrade_to`. With the picker and more than 4 items, the options are \"Fix the suggested set (Recommended)\", \"Only blockers and majors\", \"Choose items\" and \"None\". As lettered text, the replies are IDs like `F1 F3` or `none`, ending with `Recommended: <the recommended set>`. Then ask, for each item not picked, \"Why not fix <id>? Type the reason.\" in one batch (at most 4 per message); the user answers `<ID>: <reason>`. One typed reason may cover a group the user names (for example \"all lows: F7-F30\"); each waiver still lists its own ID with the same words. Use only the reason the user typed, word for word; never write, shorten or improve it. The waiver\\'s `by` is `git config user.name`; when that is empty, ask the name once.'\n\n======================================================================\nFAIL: test_SECURITY_CLARITY_AC03_why_and_fix_lines (tests.test_security_clarity.WhyAndFixAC03.test_SECURITY_CLARITY_AC03_why_and_fix_lines) (copy='portable', pattern=\"advisory's `url`\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_clarity.py\", line 67, in each\n    self.assertRegex(part, re.compile(pattern, re.I))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: \"advisory's `url`\" not found in 'One list, user picks.** Number the code findings `F1`, `F2`, ... in the order you will send them to the CLI; advisories keep their `id`. Highest severity first, one line each: `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets masked. An advisory shows the report\\'s severity (critical = blocker, high = major, medium = minor, low = nit, unknown = major) at `apps[0].source:line` (no line: the source alone). Ask one question, \"Which should I fix?\", by questions.md. The recommended set is all blockers and majors, and every advisory with an `upgrade_to`. With the picker and more than 4 items, the options are \"Fix the suggested set (Recommended)\", \"Only blockers and majors\", \"Choose items\" and \"None\". As lettered text, the replies are IDs like `F1 F3` or `none`, ending with `Recommended: <the recommended set>`. Then ask, for each item not picked, \"Why not fix <id>? Type the reason.\" in one batch (at most 4 per message); the user answers `<ID>: <reason>`. One typed reason may cover a group the user names (for example \"all lows: F7-F30\"); each waiver still lists its own ID with the same words. Use only the reason the user typed, word for word; never write, shorten or improve it. The waiver\\'s `by` is `git config user.name`; when that is empty, ask the name once.'\n\n----------------------------------------------------------------------\nRan 25 tests in 0.835s\n\nFAILED (failures=166)\nFAILED: 2 of 153 modules failed (153 modules, 4216 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "adbafe9bda9c7c8c38da064e83ae150c51098590",
+      "dirty": false,
+      "duration_s": 103.035,
+      "started_at": "2026-12-22T16:20:43Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_fix_batch_two (exit 1) ====\n..FF............\n======================================================================\nFAIL: test_FIX_BATCH_TWO_AC02_no_split_code_span_in_any_skill (tests.test_fix_batch_two.OneLineSpansAC02Test.test_FIX_BATCH_TWO_AC02_no_split_code_span_in_any_skill) (skill='plugin/skills/security/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_two.py\", line 247, in test_FIX_BATCH_TWO_AC02_no_split_code_span_in_any_skill\n    self.assertEqual(lines, [], f\"{rel}: split code span opens on lines {lines}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [202] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n202\n\n- [202]\n+ [] : plugin/skills/security/SKILL.md: split code span opens on lines [202]\n\n======================================================================\nFAIL: test_FIX_BATCH_TWO_AC02_no_split_code_span_in_any_skill (tests.test_fix_batch_two.OneLineSpansAC02Test.test_FIX_BATCH_TWO_AC02_no_split_code_span_in_any_skill) (skill='plugin/cli/src/specone/templates/skills/specone-security/SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fix_batch_two.py\", line 247, in test_FIX_BATCH_TWO_AC02_no_split_code_span_in_any_skill\n    self.assertEqual(lines, [], f\"{rel}: split code span opens on lines {lines}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [205] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n205\n\n- [205]\n+ [] : plugin/cli/src/specone/templates/skills/specone-security/SKILL.md: split code span opens on lines [205]\n\n----------------------------------------------------------------------\nRan 15 tests in 0.082s\n\nFAILED (failures=2)\nFAILED: 1 of 153 modules failed (153 modules, 4216 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "316688915f240008c396150f573dc094ee28e33d",
+      "dirty": false,
+      "duration_s": 206.906,
+      "started_at": "2026-12-22T16:22:36Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 153 modules, 4216 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_security_clarity",
+      "command_sha256": "d3330546b9214a8bb56558aacd67e8cb2c6e9fb193faf677bd0db91a77dfeb7c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "316688915f240008c396150f573dc094ee28e33d",
+      "dirty": false,
+      "duration_s": 0.143,
+      "started_at": "2026-12-22T16:26:08Z",
+      "output_tail": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 0.031s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -53,6 +150,46 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T16:07:40Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T16:07:41Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:26:08Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:27:17Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "57e995e66d718bc08de62b89e508739acd15417c",
+    "at": "2026-12-22T16:27:16Z"
+  }
 }

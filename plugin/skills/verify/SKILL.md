@@ -13,8 +13,8 @@ The last check before done. Every check must pass, and the spec must still
 describe the code. The CLI runs and records every check and guards every
 move; you read its JSON, compare the diff with the ACs, ask, and report.
 
-Work in one go: pause only to ask the user a question. Put the question
-last, ending with `Suggested: <answer>`, and wait.
+Work in one go: pause only to ask a question, put last, by
+[questions.md](questions.md) (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-verify`, write each `/specone:<name>` command as
 the skill `specone-<name>`.

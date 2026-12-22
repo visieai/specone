@@ -344,7 +344,7 @@ class SkillTextAC01Test(unittest.TestCase):
             flat(),
         )
         self.assertIn("at most 4", part("When to use"))
-        self.assertIn("`Suggested:`", part("When to use"))
+        self.assertIn("`Recommended:`", part("When to use"))
         self.assertEqual(
             read(PORTABLE / "SKILL.md"),
             portable_skill_text("security"),
@@ -379,7 +379,7 @@ class SkillTextAC01Test(unittest.TestCase):
         for needle in (
             "only when something was picked",
             "`git status --porcelain`",
-            "Suggested: yes",
+            "Recommended: yes",
             "`git switch -c fix/secure-<YYYYMMDD>`",
             "add `-2`, `-3` when it exists",
             # SECURE-VIA-SPEC-AC02: the audit branch only; the fix flow commits on
@@ -738,7 +738,7 @@ class SkillTextAC05Test(unittest.TestCase):
         for needle in (
             "`F1`, `F2`, ...",
             "in the order you will send them to the CLI",
-            '"Which should I fix? Suggested:',
+            '"Which should I fix?", by questions.md',  # CLEAR-QUESTIONS-AC01
             "every advisory with an `upgrade_to`",
             "at most 4 per message",
             "Use only the reason the user typed, word for word",
@@ -756,9 +756,10 @@ class SkillTextAC05Test(unittest.TestCase):
             "propose the CLI's `upgrade_to`, never a version you picked",
             "14-day release-age rule only because it fixes <advisory ID>",
             "After a yes only",
-            "`npm install <pkg>@<v>`",
-            "`pnpm add <pkg>@<v>`",
-            "`yarn add <pkg>@<v>`",
+            # AUDIT-SAFE-INSTALL-AC04 amends this AC: installs skip install scripts.
+            "`npm install --ignore-scripts <pkg>@<v>`",
+            "`pnpm add --ignore-scripts <pkg>@<v>`",
+            "`yarn add --ignore-scripts <pkg>@<v>`",
             "Install nothing else.",
             '"no fixed version published"',
             # SECURE-VIA-SPEC-AC01: a testable code finding goes through the fix
@@ -772,8 +773,11 @@ class SkillTextAC05Test(unittest.TestCase):
         self.assertIn("not hidden", suite)
         # A missing test command is asked in step 1, with the step 5 pick.
         scope = step(1)
-        self.assertIn('`specone stack detect --app <name> --test-command "<cmd>" --json`', scope)
-        self.assertIn("only after a yes", scope)
+        # CLEAR-QUESTIONS-AC04: a safe default is stated and written at once.
+        self.assertIn(
+            '`specone stack detect --app <name> --test-command "<default>" --json`', scope
+        )
+        self.assertIn("say no to change it", scope)
 
 
 class CliAC05Test(SeededCase):
@@ -1208,12 +1212,9 @@ class MajorUpgradeAC02Test(unittest.TestCase):
                 self.assertRegex(question, r"(?i)major[- ]version upgrade")
                 self.assertRegex(question, r"(?i)may break")
                 self.assertRegex(question, r"(?i)release notes|changelog")
-                self.assertNotIn("Suggested", question)
-                self.assertRegex(
-                    bullet,
-                    r"(?i)no (`Suggested:`|suggested answer)|without (a )?"
-                    r"(`Suggested:`|suggested answer)",
-                )
+                self.assertNotIn("Recommended:", question)
+                # CLEAR-QUESTIONS-AC02: "No recommended answer" marks the major question.
+                self.assertRegex(bullet, r"(?i)no recommended answer")
 
     def test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception(self) -> None:
         # AUDIT-MAJOR-AC02: the major-upgrade question still carries what the
@@ -1230,20 +1231,21 @@ class MajorUpgradeAC02Test(unittest.TestCase):
 
     def test_AUDIT_MAJOR_AC02_false_or_null_asked_as_before(self) -> None:
         # AUDIT-MAJOR-AC02: `upgrade_major` `false` or `null` keeps the batched
-        # question with `Suggested: yes`.
+        # question with `Recommended: yes` (CLEAR-QUESTIONS-AC02).
         for name, text in copies().items():
             bullet = advisory_bullet(text)
             with self.subTest(copy=name):
                 self.assertRegex(bullet, r"`upgrade_major`[^.]{0,40}`false`[^.]{0,20}`null`")
                 self.assertIn("Upgrade <package> to <upgrade_to>?", bullet)
-                self.assertIn("Suggested: yes", bullet)
+                self.assertIn("Recommended: yes", bullet)
                 self.assertIn("up to 4 per message", bullet)
 
     def test_AUDIT_MAJOR_AC02_major_stays_in_which_to_fix_suggestion(self) -> None:
         # AUDIT-MAJOR-AC02: a major upgrade stays in the "Which should I fix?"
         # suggested set (every advisory with an `upgrade_to`, majors not left out).
         for name, text in copies().items():
-            match = re.search(r'"Which should I fix\? Suggested: ([^"]*)"', text)
+            # CLEAR-QUESTIONS-AC01: the recommended set of the question.
+            match = re.search(r"\"Which should I fix\?\".*?The recommended set is ([^.]*)\.", text)
             with self.subTest(copy=name):
                 self.assertIsNotNone(match)
                 assert match is not None
@@ -1350,8 +1352,8 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                 self.assertRegex(part, r"(?i)same[^.]{0,30}command")
                 self.assertRegex(
                     part,
-                    r"(?i)suggested:? (1\b|one\b|the first|first|upgrad|the parent)"
-                    r"|suggested[^.]{0,80}(first|parent)|(first|parent)[^.]{0,80}suggested",
+                    r"(?i)recommended:? (1\b|one\b|the first|first|upgrad|the parent)"
+                    r"|recommended[^.]{0,80}(first|parent)|(first|parent)[^.]{0,80}recommended",
                 )
 
     def test_AUDIT_TRANSITIVE_AC03_override_per_manager(self) -> None:
@@ -1364,7 +1366,7 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                 self.assertTrue(part, "step 6 says nothing about transitive packages")
                 self.assertRegex(part, r'"overrides": \{ ?"<package>": "<upgrade_to>" ?\}')
                 self.assertIn("package.json", part)
-                self.assertIn("`npm install`", part)
+                self.assertIn("`npm install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertRegex(
                     part, r'constraint-dependencies = \[ ?"<package>>=<upgrade_to>" ?\]'
                 )
@@ -1388,9 +1390,7 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                     r"(?i)14-day release-age[^.]{0,120}\b(every|each|all)\b[^.]{0,10}choices?\b",
                 )
                 self.assertIn("upgrade_major", part)
-                self.assertRegex(
-                    part, r"(?i)own message|no (`Suggested:`|suggested answer)|AUDIT-MAJOR"
-                )
+                self.assertRegex(part, r"(?i)own message|no recommended answer|AUDIT-MAJOR")
 
     def test_AUDIT_TRANSITIVE_AC03_changes_only_the_choice(self) -> None:
         # AUDIT-TRANSITIVE-AC03: after the owner's choice it changes only that and
@@ -1546,9 +1546,9 @@ class TransitiveExtSkillAC03Test(unittest.TestCase):
                 self.assertRegex(
                     part, r'"pnpm": \{ ?"overrides": \{ ?"<package>": "<upgrade_to>" ?\} ?\}'
                 )
-                self.assertIn("`pnpm install`", part)
+                self.assertIn("`pnpm install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertRegex(part, r'"resolutions": \{ ?"<package>": "<upgrade_to>" ?\}')
-                self.assertIn("`yarn install`", part)
+                self.assertIn("`yarn install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertIn("[tool.pdm.resolution.overrides]", part)
                 self.assertIn('<package> = ">=<upgrade_to>"', part)
                 self.assertIn("`pdm lock`", part)
@@ -1573,7 +1573,7 @@ class TransitiveExtSkillAC03Test(unittest.TestCase):
                 self.assertRegex(rule, r"(?i)second choice|override")
                 self.assertRegex(rule, r"(?i)\bonly\b")
                 self.assertRegex(
-                    part, r"(?i)suggested:? yes|yes for (a|the) yes/no|yes/no[^.]{0,80}yes\b"
+                    part, r"(?i)recommended:? yes|yes for (a|the) yes/no|yes/no[^.]{0,80}yes\b"
                 )
 
 

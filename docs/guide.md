@@ -49,7 +49,10 @@ quick lane skips `planned` and `reviewing`.
 ```
 
 specone asks only the questions the code cannot answer. Each question comes
-with a recommended answer. Then you approve the ACs. That is your main job:
+with a recommended answer. In Claude Code you pick in a picker, the
+recommended option first. Elsewhere the questions are lettered `A.`, `B.`,
+...; reply `yes` to accept every recommendation, or answer each by letter
+(`A: F1`, `B: no`). Then you approve the ACs. That is your main job:
 the ACs are the contract. You run the approval yourself: in Claude Code
 type the command the agent shows, `/specone:approve CHECKOUT` (only a person
 can start it; the approver name comes from git `user.name`; the ID can be
@@ -139,7 +142,7 @@ It stops only for:
 - anything that would install a package, push or touch secrets.
 
 When the spec is done, the agent asks "Push `<branch>` and open a PR?
-Suggested: yes" and runs `specone pr <ID>` only on your yes.
+Recommended: yes" and runs `specone pr <ID>` only on your yes.
 
 Resume with `$specone-spec <ID>` in Codex or `/specone:spec <ID>` in Claude Code.
 Use `specone next <ID>` in a terminal to see the current step.

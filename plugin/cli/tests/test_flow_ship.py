@@ -366,7 +366,7 @@ class PrCommandTests(unittest.TestCase):
 class ShipSkillTests(unittest.TestCase):
     """FLOW-SHIP-AC02: the spec and fix skills ask before `specone pr`."""
 
-    QUESTION = "Push `<branch>` and open a PR? Suggested: yes"
+    QUESTION = "Push `<branch>` and open a PR? Recommended: yes"  # CLEAR-QUESTIONS
 
     def test_FLOW_SHIP_AC02_spec_and_fix_ask_then_run_specone_pr_done_never_pushes(self) -> None:
         # FLOW-SHIP-AC02: the question, and `specone pr <ID>` only on yes.
@@ -387,7 +387,7 @@ class ShipSkillTests(unittest.TestCase):
 
 CHECK = ".github/workflows/specone-check.yml"
 CHECK_QUESTION = (
-    "Add a pull request check that runs specone validate in GitHub Actions? Suggested: yes"
+    "Add a pull request check that runs specone validate in GitHub Actions? Recommended: yes"
 )
 
 

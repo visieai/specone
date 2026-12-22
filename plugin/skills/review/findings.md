@@ -3,6 +3,9 @@
 Read by the review skill at the point it names. Follow it as if it were
 written there.
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 ## Decide
 
 Show the open findings, blockers first, one line each:
@@ -16,7 +19,7 @@ AC). Then, without asking:
 
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:
-fix it, change the spec, or waive it? Suggested: <one, with a reason>".
+fix it, change the spec, or waive it? Recommended: <one, with a reason>".
 A waiver needs a reason the user typed in this session, and the owner
 runs it. Only once the owner chooses to waive, show the plugin's waive
 command with `<ID> <id> <their reason>` (the `owner_command` from `specone
@@ -37,7 +40,7 @@ with `next: "spec"`.
 Only: a finding that needs the owner's choice (step 4), a reason for each
 blocker the user does not want fixed, what to do outside git, and what to do after two rejected reviewer
 outputs. Each question ends with
-a suggested answer, except the waiver reason, which only the user writes.
+a recommended answer, except the waiver reason, which only the user writes.
 
 ## Blocked and handoff
 

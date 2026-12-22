@@ -2,14 +2,17 @@
 
 ## Reopen (`/specone:spec <ID>`)
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 An ID resumes the spec where it is, or reopens it for a change.
 
 1. Run `specone state get <ID> --json`. If it prints `specone.error/1` (an
    unknown ID): say no spec with that ID exists, change no file, and
    offer to start a new spec with that ID in one line, for example "No spec
    with the ID NOPE exists; nothing was changed. Start a new spec with the
-   ID NOPE? Suggested: yes." Wait for the answer. On yes, ask for the idea
-   ("What should NOPE do? Suggested: <a guess from the ID>") and run **New
+   ID NOPE? Recommended: yes." Wait for the answer. On yes, ask for the idea
+   ("What should NOPE do? For example: <a guess from the ID>") and run **New
    spec** with that ID. On no, go to **Finish**.
 2. **Resume** by the state, when the user asked for no change:
    - `approved` to `verifying`, or `blocked`: run **Build**.
@@ -19,7 +22,7 @@ An ID resumes the spec where it is, or reopens it for a change.
      to **Review and approval**.
    - `draft`: run `specone validate <ID> --json` first and show its errors,
      then go on with step 4.
-   - `done`: ask "What should change? Suggested: <a guess from the
+   - `done`: ask "What should change? For example: <a guess from the
      request>", then step 3.
    - `cancelled`: make no move. Run `specone context <ID> --json`, show the
      state and its `allowed_next` moves, and go to **Finish**.

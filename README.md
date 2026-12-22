@@ -82,8 +82,12 @@ the project's knowledge notes and finishes.
 ```text
 > /specone:spec Users can reset their password by email
 
-specone: Should a reset link expire? Suggested: after 30 minutes
-> yes, 30 minutes
+specone:
+A. Should a reset link expire? Replies: `no`, or a time. Recommended: after 30 minutes
+B. Same answer for an unknown email? Replies: `yes`, `no`. Recommended: yes
+
+Reply `yes` to accept every recommendation, or answer each by letter (`A: F1`, `B: no`).
+> yes
 
 specone: PWRESET has 3 ACs, full lane:
   PWRESET-AC01  Request a reset link by email
@@ -97,11 +101,12 @@ implement done: red run (3 tests failed), green run (3 passed)
 review done: no blocker or major
 verify done: make check passed at commit 4f2a9c1
 done: PWRESET done; change note and PR text written
-specone: Push `feat/pwreset` and open a PR? Suggested: yes
+specone: A. Push `feat/pwreset` and open a PR? Replies: `yes`, `no`. Recommended: yes
 > yes
 ```
 
-Your part is the answer and the approval. The CLI records each run in the
+In Claude Code the same questions come as a picker with the recommended
+option first. Your part is the answer and the approval. The CLI records each run in the
 spec's `state.json`, so the evidence stays in the repository.
 
 </details>

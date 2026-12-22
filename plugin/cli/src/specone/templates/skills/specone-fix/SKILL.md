@@ -13,7 +13,8 @@ First the right behavior goes into the spec. Then a test proves the bug.
 Only then does the code change. Change nothing unrelated to the bug.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last, ending with `Suggested: <answer>`, and wait.
+the question last and wait. Ask by [questions.md](questions.md): the
+AskUserQuestion tool when it is present, else lettered text.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
@@ -84,11 +85,33 @@ tools: the user's request)
 
 If the description is empty or too vague to test, ask what happens, what
 should happen and how to trigger it: one batch, at most 4 questions, each
-with `Suggested:`.
+with `Recommended:`.
 
 ## Evidence and outcomes
 
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
+## Package upgrades
+
+For an `upgrade <package> to <version>` fix (from `specone-security`), an
+npm, pnpm or yarn install skips install scripts: npm runs
+`npm install --ignore-scripts <pkg>@<v>` and `npm install --ignore-scripts`,
+pnpm `pnpm add --ignore-scripts <pkg>@<v>` and `pnpm install --ignore-scripts`,
+yarn 1 `yarn add --ignore-scripts <pkg>@<v>` and `yarn install --ignore-scripts`,
+yarn 2 or later `yarn add --mode=skip-build <pkg>@<v>` and
+`yarn install --mode=skip-build`. The yarn major comes from
+`packageManager`'s `yarn@<v>`, else from `yarn --version` run in the app
+folder with `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` and a 10-second limit; when
+that fails or times out, the skill installs nothing for that package and
+says "Not fixed: yarn version unknown". Another manager (for example `bun`)
+gets no install: say "specone has no upgrade command for <manager>; upgrade
+<pkg> to <v> by hand". Before the install, say once "Install scripts will
+not run. To run the scripts of <pkg> after checking it: <command>", with
+`npm rebuild <pkg>`, `pnpm rebuild <pkg>` or `yarn rebuild <pkg>` (yarn 2 or
+later), then "(new packages it pulls in need `<manager> rebuild` with no
+name)". Never run the rebuild command yourself; for yarn 1 the line is "To
+run install scripts after checking: `yarn install --force` (re-runs every
+package's scripts)". Python and Go installs do not change.
 
 ## Steps
 
@@ -112,8 +135,8 @@ changed criteria require fresh approval.
      (the file is only shared with it): it does not own the bug; use the
      None route below and say why, in one line.
    - Several specs: list each ID with its title and the file that matched,
-     ask "Which spec owns this? Suggested: <the one whose ACs mention the
-     behavior>", and wait. "Stop" ends the run with nothing changed
+     ask "Which spec owns this? Replies: the listed IDs. Recommended: <the one
+     whose ACs mention the behavior>", and wait. "Stop" ends the run with nothing changed
      (Finish).
    - None (only `unmapped`, or only `cancelled` specs): pick a short ID
      yourself (uppercase words from the bug, such as `CART-QUANTITY`) and
@@ -205,7 +228,7 @@ changed criteria require fresh approval.
      test task (`- [ ]` to `- [x]`) in `design.md`.
    - specone exits 1 with `run.exit_code` 0 (the tests passed on the current
      code): say "Bug not reproduced", show what the test checks, and ask
-     for exact steps or input (Suggested: the input the test used), and
+     for exact steps or input (Recommended: the input the test used), and
      name the evidence that would reproduce it: the exact request or input,
      the logs from when it happened, the data involved, with secrets and
      personal data removed, and the version or commit that ran. Change
@@ -268,7 +291,7 @@ the step. Before that, or when that result has no `command` (the spec is
 `done`), use `specone next --json`. Copy the command word for word.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
-PR? Suggested: yes" (`<branch>` from `specone branch <ID> --dry-run --json`).
+PR? Recommended: yes" (`<branch>` from `specone branch <ID> --dry-run --json`).
 Run `specone pr <ID> --json` only on the user's yes in this run, then show
 its PR link, or its error and the commands to run by hand. On a no, end with
 the branch line of the done step. Never push or open a PR any other way.

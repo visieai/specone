@@ -2,6 +2,9 @@
 
 Read by the done skill in step 2. Follow it as if it were written there.
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 ## Fill the note
 
 Never copy real personal data (names, emails, phone numbers, addresses,
