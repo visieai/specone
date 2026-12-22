@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PR-TEXT-FROM-METRICS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -37,6 +37,54 @@
       "duration_s": 305.522,
       "started_at": "2026-12-22T18:51:52Z",
       "output_tail": "(line))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'by lens: Zeta 1, ac-tested 1, spec-compliance 1, task 2;' not found in 'None'\n\n======================================================================\nFAIL: test_PR_TEXT_FROM_METRICS_AC01_no_findings (tests.test_pr_text_from_metrics.ReviewTextLineAC01Test.test_PR_TEXT_FROM_METRICS_AC01_no_findings)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_pr_text_from_metrics.py\", line 54, in test_PR_TEXT_FROM_METRICS_AC01_no_findings\n    self.assertEqual(self.text(summary({}, {}, {})), NONE)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'Review: no findings.'\n\n======================================================================\nFAIL: test_PR_TEXT_FROM_METRICS_AC01_one_finding_singular (tests.test_pr_text_from_metrics.ReviewTextLineAC01Test.test_PR_TEXT_FROM_METRICS_AC01_one_finding_singular)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_pr_text_from_metrics.py\", line 59, in test_PR_TEXT_FROM_METRICS_AC01_one_finding_singular\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        line,\n        ^^^^^\n        \"Review: 1 finding; by severity: blocker 0, major 0, minor 0, nit 1; \"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"by lens: spec-compliance 1; open 0, fixed 1, waived 0, accepted 0.\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: None != 'Review: 1 finding; by severity: blocker [90 chars]d 0.'\n\n======================================================================\nFAIL: test_PR_TEXT_FROM_METRICS_AC01_spec_example (tests.test_pr_text_from_metrics.ReviewTextLineAC01Test.test_PR_TEXT_FROM_METRICS_AC01_spec_example)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_pr_text_from_metrics.py\", line 46, in test_PR_TEXT_FROM_METRICS_AC01_spec_example\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        self.text(data),\n        ^^^^^^^^^^^^^^^^\n        \"Review: 2 findings; by severity: blocker 0, major 1, minor 1, nit 0; \"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"by lens: security 1, task 1; open 0, fixed 0, waived 1, accepted 1.\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: None != 'Review: 2 findings; by severity: blocker[92 chars]d 1.'\n\n----------------------------------------------------------------------\nRan 11 tests in 5.072s\n\nFAILED (failures=14)\nFAILED: 2 of 170 modules failed (170 modules, 4563 tests, 10 workers)\n10 slowest tests:\n39.99s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n34.54s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n22.48s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n17.77s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n17.10s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n16.21s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n16.18s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n15.90s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n15.41s cli: tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching\n15.19s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af",
+      "dirty": false,
+      "duration_s": 234.759,
+      "started_at": "2026-12-22T19:06:53Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n...............................................................F.....\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 10.266804750077426 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 29.979s\n\nFAILED (failures=1)\nFAILED: 1 of 170 modules failed (170 modules, 4563 tests, 10 workers)\n10 slowest tests:\n44.40s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n28.27s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n27.66s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n19.48s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n16.59s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n16.18s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n15.54s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n15.51s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n15.16s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n14.11s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af",
+      "dirty": false,
+      "duration_s": 225.383,
+      "started_at": "2026-12-22T19:10:58Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.......................................F.......................F.....\n======================================================================\nFAIL: test_CLI_TRACE_AC02_long_line_linear_time (tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 788, in test_CLI_TRACE_AC02_long_line_linear_time\n    self.assertEqual(timing.quadratic_shapes(attempts), [], f\"ratios per attempt: {attempts}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [1] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n1\n\n- [1]\n?  -\n\n+ [] : ratios per attempt: [[6.864140945802018, 10.37486571906952], [8.786497539916652, 15.155044263033172]]\n\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 16.22076925006695 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 36.748s\n\nFAILED (failures=2)\nFAILED: 1 of 170 modules failed (170 modules, 4563 tests, 10 workers)\n10 slowest tests:\n38.12s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n25.42s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n25.24s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n16.81s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n16.34s cli: tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails\n16.22s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n16.09s cli: tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time\n16.05s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n15.48s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n15.35s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af",
+      "dirty": false,
+      "duration_s": 336.176,
+      "started_at": "2026-12-22T19:14:54Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 170 modules, 4563 tests, 10 workers\n10 slowest tests:\n55.32s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n39.18s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n35.13s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n26.59s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n25.39s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n25.06s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n24.91s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n21.63s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n20.12s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n16.94s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n",
       "move_index": 7,
       "collection_error": false
     }
@@ -104,11 +152,38 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T19:20:38Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T19:20:46Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "PR-TEXT-FROM-METRICS-AC01": "2fc28798aa33048653de4a19576c49eb16ea4490a739d08452b456f2d93a7c5f",
     "PR-TEXT-FROM-METRICS-AC02": "ff17cd78d0156ed4616ed7162eb23bbf3bc1dc8a855c972791f99bfecfb463db",
     "PR-TEXT-FROM-METRICS-AC03": "8d0a8c597d8844e7d02f6b7c4dff5f30f8c1c7561a7fc5f6010000ed10d3f3d4"
+  },
+  "last_review": {
+    "commit": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af",
+    "at": "2026-12-22T19:20:45Z"
+  },
+  "last_sync": {
+    "commit": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af",
+    "ac_sha256": "2b69cd9d11da5015d135dba23d800fe9c1160a33f86fe6082876e1885e0d6afa",
+    "at": "2026-12-22T19:20:46Z"
   }
 }
