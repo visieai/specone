@@ -1329,12 +1329,29 @@ def quadratic(rate: float) -> Callable[[int, int], float]:
     return lambda length, _call: rate * length * length
 
 
-def scan_rescanning(line: str) -> int:
-    """A deliberately quadratic stand-in: rescans `line[:i]` at each character i."""
-    total = 0
-    for i in range(len(line)):
-        total += line[:i].count("A")
-    return total
+class RescanCounter:
+    """A deliberately quadratic stand-in and a timer that counts its work (TRACE-TIMING-AC03).
+
+    `scan` rescans `line[:i]` at each character i and adds the i characters it
+    scanned to `scanned`. `timer` reports the characters scanned so far as
+    seconds (one nanosecond each), so the ratio depends only on the work done,
+    never on the machine's speed or load.
+    """
+
+    SECONDS_PER_CHAR = 1e-9
+
+    def __init__(self) -> None:
+        self.scanned = 0
+
+    def scan(self, line: str) -> int:
+        total = 0
+        for i in range(len(line)):
+            total += line[:i].count("A")
+            self.scanned += i
+        return total
+
+    def timer(self) -> float:
+        return self.scanned * self.SECONDS_PER_CHAR
 
 
 def function_defs(path: Path) -> dict[str, ast.FunctionDef]:
@@ -1551,22 +1568,19 @@ class TraceTimingAC03Test(unittest.TestCase):
         self.assertIs(params["timer"].default, time.perf_counter)
 
     def test_TRACE_TIMING_AC03_quadratic_scan_fails(self) -> None:
-        # CLI-TRACE-AC02, TRACE-TIMING-AC03: a rescanning stand-in reports 8 or
-        # more in both attempts, within 10 seconds.
-        import time
-
-        began = time.perf_counter()
-        attempts = timing.size_ratios(scan_rescanning, start_n=500, cap_n=4_000, min_small=0.005)
-        spent = time.perf_counter() - began
-        # The check fails: a shape reports 8 or more in both attempts. Both
-        # shapes are quadratic, but one noisy shape under heavy load must not
-        # fail this test, so one failing shape is enough.
+        # CLI-TRACE-AC02, TRACE-TIMING-AC03 (amended 2026-12-23): a rescanning
+        # stand-in reports 8 or more in both attempts. Its timer counts the
+        # characters scanned, so no wall-clock limit is needed and load cannot
+        # change the result.
+        counter = RescanCounter()
+        attempts = timing.size_ratios(
+            counter.scan, start_n=500, cap_n=4_000, min_small=0.005, timer=counter.timer
+        )
+        # The check fails: every shape reports 8 or more in both attempts.
         self.assertEqual(len(attempts), 2, attempts)
-        failing = timing.quadratic_shapes(attempts)
-        self.assertTrue(failing, attempts)
-        for index in failing:
-            self.assertTrue(all(ratios[index] >= 8 for ratios in attempts), attempts)
-        self.assertLess(spent, 10.0)
+        self.assertEqual(timing.quadratic_shapes(attempts), [0, 1], attempts)
+        for ratios in attempts:
+            self.assertTrue(all(ratio >= 8 for ratio in ratios), attempts)
 
     def test_TRACE_TIMING_AC03_slow_machine_passes(self) -> None:
         # CLI-TRACE-AC02, TRACE-TIMING-AC03: a timer reporting every duration 10

@@ -50,3 +50,4 @@ None.
 
 - [x] 1.1 Write failing tests for UPGRADE-TEST-AC01, UPGRADE-TEST-AC02, UPGRADE-TEST-AC03 and UPGRADE-TEST-AC04 (covers: UPGRADE-TEST-AC01, UPGRADE-TEST-AC02, UPGRADE-TEST-AC03, UPGRADE-TEST-AC04)
 - [x] 1.2 Set `fetch-depth: 0` on the `check` and `os-tests` checkouts (covers: UPGRADE-TEST-AC04; reuse: the `changes` job checkout (.github/workflows/ci.yml:57))
+- [ ] 2.1 Amended AC01 (owner decision 2026-12-23): the `git status --porcelain` check also allows `.specone/.gitignore`, which INIT-CONFLICT-HELP-AC02 changes (adds `backup/`) (covers: UPGRADE-TEST-AC01; reuse: the allowed-paths pattern (plugin/cli/tests/test_upgrade_release.py:293)). A test-only change.
