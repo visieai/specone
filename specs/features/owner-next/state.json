@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "OWNER-NEXT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -143,6 +143,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:23:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "bcbaa1eb40d4972f895b42015411ecce4f03221a",
+    "at": "2026-12-22T16:23:09Z"
+  }
 }
