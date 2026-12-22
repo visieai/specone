@@ -14,8 +14,10 @@ runs the copy's root launcher there with an isolated environment: `--version`
 (plus the copy's `__init__.py`), `init --tools claude,codex --json`, `next`,
 `validate --json`, then parses the two manifests. It stops at the first
 failure with one line plus the last 200 output lines, and removes its temp
-folder in a `finally`. `make dist-smoke VERSION=X.Y.Z` runs the same command;
-`make dist` is unchanged. `release.yml` gains the step `Smoke-test the built
+folder in a `finally`. It has only `--repo` and `--version`: it always tests
+the `dist` branch, with a fixed 60-second limit per command (owner decision
+2026-12-22: no `--ref`, no `--timeout`, no `make dist-smoke` target; CI runs
+the script and a maintainer may run it by hand). `make dist` is unchanged. `release.yml` gains the step `Smoke-test the built
 package` between `make dist` and `Push the dist branch`.
 
 Rejected: smoking `build/dist/` (owner: the `dist` commit is what ships);
@@ -30,7 +32,7 @@ seconds; the broken-tip cases use tiny fake launchers so they stay fast.
 | File | Change | ACs |
 |---|---|---|
 | scripts/dist_smoke.py | new smoke script | DIST-SMOKE-AC01, DIST-SMOKE-AC02 |
-| Makefile | new `dist-smoke` target (`make dist` unchanged) | DIST-SMOKE-AC01 |
+| Makefile | no `dist-smoke` target (`make dist` unchanged) | DIST-SMOKE-AC01 |
 | .github/workflows/release.yml | new `Smoke-test the built package` step | DIST-SMOKE-AC03 |
 | plugin/cli/tests/test_dist_smoke.py | new tests | DIST-SMOKE-AC01, DIST-SMOKE-AC02, DIST-SMOKE-AC03 |
 | plugin/cli/tests/test_dist.py | release step list gains the new step | DIST-SMOKE-AC03 |
@@ -53,3 +55,5 @@ None.
 - [x] 1.3 Failure report: one line naming the command or file and exit code or reason, last 200 lines, stop at first failure, exit 2 setup errors (covers: DIST-SMOKE-AC02; reuse: `DistError` exit-code pattern (scripts/dist.py:96))
 - [x] 1.4 `make dist-smoke VERSION=X.Y.Z` target, `make dist` unchanged (covers: DIST-SMOKE-AC01; reuse: `dist:` target pattern (Makefile:72))
 - [x] 1.5 release.yml `Smoke-test the built package` step after `make dist`, before the dist push and the release (covers: DIST-SMOKE-AC03; reuse: `make dist` step (.github/workflows/release.yml:98))
+- [x] 2.1 Tests for the amended ACs: only `--repo` and `--version`, the `dist` branch always, a fixed 60-second limit, no `dist-smoke` Makefile target, the workflow step runs `python scripts/dist_smoke.py --version "${TAG#v}"` (covers: DIST-SMOKE-AC01, DIST-SMOKE-AC03)
+- [x] 2.2 Drop `--ref` and `--timeout` from `scripts/dist_smoke.py`, remove the `dist-smoke` Makefile target, update the release.yml step (covers: DIST-SMOKE-AC01, DIST-SMOKE-AC03; reuse: `DEFAULT_TIMEOUT` (scripts/dist_smoke.py:41))

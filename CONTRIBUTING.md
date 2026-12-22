@@ -29,7 +29,7 @@ make check        # lint, type check, tests with branch coverage: what CI runs
 | `make plugin-check` | Claude Code's own plugin validation (needs `claude` on PATH) |
 | `make tool-check` | `init` plus a spec plus `validate` for each AI tool (no model) |
 | `make bench` | Speed benchmark (slow results warn, never fail) |
-| `make dist` | Build the slim `dist` branch from `HEAD` (never pushes) |
+| `make dist` | Build the slim `dist` branch from `HEAD` (never pushes); then `python scripts/dist_smoke.py --version X.Y.Z` tries the built package as the release job does |
 
 ## Layout
 
@@ -67,8 +67,8 @@ The full index of docs is [docs/README.md](docs/README.md).
    re-run silently (SLOW-TESTS): each re-run adds a `docs/PROGRESS.md` line
    with the test ID, the failure and the date, and gets a fix item: a draft
    spec, a fix commit or a `docs/proposals/` file. To find slow tests, read
-   the `10 slowest tests:` list that `scripts/par_tests.py` prints after
-   every run.
+   the `10 slowest tests:` list that `scripts/par_tests.py` prints in the CI
+   log (or locally with `CI=1 make test`).
 3. **Decisions are recorded** in `docs/decisions/NNNN-<title>.md` (ADR format,
    `plugin/templates/decision.md`). A newer decision overrides older text.
 4. **No new dependencies without approval** (D0003). The CLI and the review

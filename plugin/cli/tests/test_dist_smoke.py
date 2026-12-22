@@ -10,7 +10,9 @@ stays fast; one case smokes a real copy of this checkout.
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -145,9 +147,7 @@ class FakeDist:
         return [json.loads(line) for line in lines if line.strip()]
 
     def smoke(self, *extra: str, version: str = VERSION) -> tuple[int, str]:
-        return run_smoke(
-            self.tmp, "--repo", str(self.repo), "--ref", "dist", "--version", version, *extra
-        )
+        return run_smoke(self.tmp, "--repo", str(self.repo), "--version", version, *extra)
 
 
 def first_line(out: str) -> str:
@@ -187,6 +187,21 @@ class SmokeRunsBuiltCliAC01Test(unittest.TestCase):
                 self.assertEqual(env.get("SPECONE_NO_UPDATE_CHECK"), "1")
                 self.assertNotIn("PYTHONPATH", env)
 
+    def test_DIST_SMOKE_AC01_copy_never_sees_another_cli_plugin_or_index(self) -> None:
+        # DIST-SMOKE-AC01: the isolated environment also drops variables that would point
+        # the copy at another CLI, plugin or git index, so only the dist copy runs.
+        dist = FakeDist(self.tmp)
+        env = script_env(self.tmp)
+        env["SPECONE_CLI"] = str(self.tmp / "other-cli")
+        env["CLAUDE_PLUGIN_ROOT"] = str(self.tmp / "other-plugin")
+        env["GIT_INDEX_FILE"] = str(self.tmp / "other-index")
+        code, out = run_smoke(self.tmp, "--repo", str(dist.repo), "--version", VERSION, env=env)
+        self.assertEqual(code, 0, out)
+        for call in dist.calls():
+            with self.subTest(args=call["args"]):
+                for key in ("SPECONE_CLI", "CLAUDE_PLUGIN_ROOT", "GIT_INDEX_FILE", "PYTHONPATH"):
+                    self.assertNotIn(key, call["env"])
+
     def test_DIST_SMOKE_AC01_tip_files_come_from_the_dist_commit_not_the_worktree(self) -> None:
         dist = FakeDist(self.tmp)
         # A broken working tree and a dirty index do not change the result: only `dist` counts.
@@ -200,29 +215,30 @@ class SmokeRunsBuiltCliAC01Test(unittest.TestCase):
         git(source, "init", "-q")
         commit_all(source, "dist build")
         git(source, "branch", "-f", "dist", "HEAD")
-        code, out = run_smoke(
-            self.tmp, "--repo", str(source), "--ref", "dist", "--version", __version__
-        )
+        code, out = run_smoke(self.tmp, "--repo", str(source), "--version", __version__)
         self.assertEqual(code, 0, out)
 
-    def test_DIST_SMOKE_AC01_default_time_limit_is_60_seconds(self) -> None:
+    def test_DIST_SMOKE_AC01_only_repo_and_version_options(self) -> None:
+        # DIST-SMOKE-AC01: the script takes only --repo and --version; it always tests the
+        # `dist` branch with a fixed 60-second limit, so --ref and --timeout are refused.
         self.assertTrue(SCRIPT.is_file(), f"{SCRIPT} is missing")
-        args = smoke_module().build_parser().parse_args(["--version", VERSION])
-        self.assertEqual(args.timeout, 60)
-        self.assertEqual(args.ref, "dist")
+        module = smoke_module()
+        args = module.build_parser().parse_args(["--version", VERSION])
+        self.assertEqual(sorted(vars(args)), ["repo", "version"])
+        self.assertEqual(args.repo, ".")
+        self.assertEqual(module.TIMEOUT, 60)
+        for extra in (["--ref", "main"], ["--timeout", "5"]):
+            with self.subTest(option=extra[0]):
+                code, out = run_smoke(self.tmp, "--version", VERSION, *extra)
+                self.assertEqual(code, 2, out)
+                self.assertIn(extra[0], out)
 
-    def test_DIST_SMOKE_AC01_make_target_runs_the_same_command_and_dist_is_unchanged(
-        self,
-    ) -> None:
+    def test_DIST_SMOKE_AC01_no_make_target_and_dist_is_unchanged(self) -> None:
+        # DIST-SMOKE-AC01: no Makefile target runs the smoke; `make dist` does not run it.
         text = MAKEFILE.read_text(encoding="utf-8")
-        self.assertIn("dist-smoke", text.split(".PHONY:", 1)[1].splitlines()[0])
         targets = dict(re.findall(r"(?m)^([\w-]+):[^\n]*\n((?:\t[^\n]*\n)*)", text))
-        self.assertIn("dist-smoke", targets)
-        recipe = " ".join(targets["dist-smoke"].split())
-        self.assertRegex(
-            recipe, r"scripts/dist_smoke\.py --repo \. --ref dist --version \"?\$\(VERSION\)\"?"
-        )
-        self.assertNotIn("dist_smoke", targets["dist"])
+        self.assertNotIn("dist-smoke", targets)
+        self.assertNotIn("dist_smoke", text)
 
 
 class SmokeFailuresAC02Test(unittest.TestCase):
@@ -317,7 +333,13 @@ class SmokeFailuresAC02Test(unittest.TestCase):
         self.dist.plan["--version"] = {"out": f"specone {VERSION}\n", "sleep": 30}
         self.dist.write_launcher()
         self.dist.commit()
-        self.assert_fails(self.dist.smoke("--timeout", "1"), "--version", "timed out after 1s")
+        # The limit is fixed (60 s); the test shortens it in-process to keep the case fast.
+        module = smoke_module()
+        module.TIMEOUT = 1
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(err):
+            code = module.main(["--repo", str(self.dist.repo), "--version", VERSION])
+        self.assert_fails((code, err.getvalue()), "--version", "timed out after 1s")
 
     def test_DIST_SMOKE_AC02_missing_template_in_real_copy_fails_init(self) -> None:
         source = copy_specone(self.tmp / "real")
@@ -325,9 +347,7 @@ class SmokeFailuresAC02Test(unittest.TestCase):
         git(source, "init", "-q")
         commit_all(source, "dist build")
         git(source, "branch", "-f", "dist", "HEAD")
-        code, out = run_smoke(
-            self.tmp, "--repo", str(source), "--ref", "dist", "--version", __version__
-        )
+        code, out = run_smoke(self.tmp, "--repo", str(source), "--version", __version__)
         self.assertEqual(code, 1, out)
         self.assertIn("init", first_line(out))
 
@@ -335,12 +355,13 @@ class SmokeFailuresAC02Test(unittest.TestCase):
         plain = self.tmp / "plain"
         plain.mkdir()
         no_git_path = str(python_dir(self.tmp))
+        no_dist = self.tmp / "no-dist"
+        no_dist.mkdir()
+        git(no_dist, "init", "-q")
+        (no_dist / "a.txt").write_text("a\n", encoding="utf-8")
+        commit_all(no_dist, "no dist branch")
         cases = {
-            "missing ref": (
-                ["--repo", str(self.dist.repo), "--ref", "nope", "--version", VERSION],
-                None,
-                "nope",
-            ),
+            "missing ref": (["--repo", str(no_dist), "--version", VERSION], None, "dist"),
             "not a repo": (
                 ["--repo", str(plain), "--version", VERSION],
                 None,
@@ -378,9 +399,9 @@ class ReleaseWorkflowSmokeAC03Test(unittest.TestCase):
         smoke = by_name.get("Smoke-test the built package")
         self.assertIsNotNone(smoke, "no smoke step in the publish job")
         assert smoke is not None
-        self.assertIn(
-            'python scripts/dist_smoke.py --repo . --ref dist --version "${TAG#v}"', smoke
-        )
+        run = re.search(r"(?m)^\s*run: (.+)$", smoke)
+        assert run is not None, "the smoke step has no run line"
+        self.assertEqual(run.group(1).strip(), 'python scripts/dist_smoke.py --version "${TAG#v}"')
         self.assertNotRegex(smoke, r"(?m)^\s*(if|continue-on-error):")
         order = [
             publish.index("name: " + name)

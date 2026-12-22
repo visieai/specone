@@ -110,7 +110,7 @@ jobs:
       - name: Smoke-test the built package
         # DIST-SMOKE-AC03: run the built dist tip in an empty project; a failure
         # stops the job before the dist push and the release.
-        run: python scripts/dist_smoke.py --repo . --ref dist --version "${TAG#v}"
+        run: python scripts/dist_smoke.py --version "${TAG#v}"
       - name: Push the dist branch
         env:
           GH_TOKEN: ${{ github.token }}
