@@ -11,7 +11,7 @@ only when you need the reason behind an old choice.
 
 ## Current state (2026-12-22)
 
-- **Release:** v0.30.0 (2026-12-21; #146, tag on the merge commit `2a124cdc`; ten specs, see the v0.30.0 section; the release workflow pushed `dist` and `dist-v0.30.0`). Before it: v0.29.0 (2026-12-20; FIX-BATCH-THREE, #139: the 29 real
+- **Release:** v0.31.0 (2026-12-22; #149, tag on the merge commit `b8ca660a`; sixteen specs, see the v0.31.0 section; the release workflow pushed `dist` and the `dist-v0.31.0` tag). Before it: v0.30.0 (2026-12-21; #146, tag on `2a124cdc`). Before it: v0.29.0 (2026-12-20; FIX-BATCH-THREE, #139: the 29 real
   open findings of older specs fixed; tag on the merge of the
   `release/v0.29.0` PR). Before it: v0.28.0 (2026-12-20; tag on `d9bb40b4`,
   the merge of #136, after the two re-tags below), v0.27.0 (2026-12-19, #116, tag on
@@ -76,11 +76,9 @@ only when you need the reason behind an old choice.
   (#106), STEP-KNOWLEDGE (#107), CODEX-SPEC-WORKFLOW (docs only), and a docs-standards pass (see the
   CHANGELOG).
 - **v0.24.0 contents:** LEGACY-SPECS (#102).
-- **Follow-ups:** none open for AUDIT-TRANSITIVE.
-- **Installs:** done 2026-12-20: the user and project-scope plugin installs
-  and the `specone` on PATH run the final v0.28.0 (`dist` `79a2691a`); the
-  pilot skill copies are current. A re-tag keeps the version, so `plugin
-  update` says "already latest": uninstall and install again.
+- **Installs:** the user and project-scope plugin installs and the
+  `specone` on PATH run v0.31.0 (2026-12-22). A re-tag keeps the version,
+  so `plugin update` says "already latest": uninstall and install again.
 - **Feature freeze:** lifted by the owner on 2026-12-14 for the approved
   feature specs; after v0.25.0, new features only when the owner asks.
 
@@ -137,7 +135,7 @@ only when you need the reason behind an old choice.
 - Batch rules (E4, E5): a mid-batch review once half the specs are built; after the first full verify round the batch is frozen (only fixes for its findings, no new scope).
 - Owner answers 2026-12-22: VERIFY-ONCE refuses done after a later failure of the reused command; EARLY-SYNC counts only the spec's own files; INIT-CONFLICT-HELP's next init places the skill and names the backup; CLEAR-QUESTIONS accepts `yes`, `y`, `ok`.
 
-## v0.31.0 batch (released, 2026-12-22)
+## v0.31.0 (released 2026-12-22, #149)
 
 - SIMPLE-NEXT done (PR #148, with the `chore(release): v0.31.0` bump; the tag waits): `specone next` prints one command line; skills ask for one command per reply. Owner choices: keep the launcher, `/specone:spec <ID>` for AI steps, batched questions stay. Built by a workflow in two parallel worktree tracks; the separate verify spec sync was skipped (each track's reviewer checked its AC).
 - Owner 2026-12-22: three more items go into v0.31.0 before the tag: security fixes through the spec flow (docs/proposals/2026-12-22-security-fix-via-spec.md), faster Windows CI (test step 558 s with 4 workers against about 200 s on macOS; measuring per-module times), and the skill size trim (route skills 183 bytes under the SKILL-TRIM budget).
@@ -145,7 +143,10 @@ only when you need the reason behind an old choice.
 - Built on the `v031` integration branch, all specs to done in one release PR: SPEC-AMEND (internal `specone amend`), CLI-APPROVE-AC06 (several IDs in one approve), SKILL-FIX and SKILL-SPEC-REVIEW (skills edit the AC, then amend), SECURE-VIA-SPEC, SECURITY-NEXT (fix command per open item; `audit` `next`), COMMAND-CONSISTENCY, UPDATE-NOTICE (daily release check in `specone next` only), SCHEDULED-AUDIT (`init --audit-schedule`), FLOW-TRIM, FLOW-SHIP (`specone pr`, optional PR check), CLI-INIT (root app named after the folder), REVIEW-HARDEN-AC08 (no secret goes to the model provider), OWNER-COMMANDS (`/specone:approve`, `waive`, `accept`), CI-DEDUP and CI-WINDOWS-FAST.
 - Owner 2026-12-22: dropped RED-AT-COMMIT, AFFECTED-TESTS and UPDATE-PR; `specone amend` stays internal; `/specone:security` runs the dependency check and the code review with no question; the user surface stays /specone:spec, fix, security, status (plus init and help) and the owner's approve/waive/accept.
 - Verify spec sync found 15 mismatches: 10 ACs amended to the verified behavior (owner re-approved 9 specs), 4 code fixes with red/green. The final batch review (Fable) found 4 more, all fixed: `specone pr` refused fix branches (`branch.is_fix` now reads the round a `done` move ended), the older-launcher fallback with `--json`, owner steps no longer run the update check, and docs/cli-json.md names `specone pr`.
-- Still to measure after the push: the Windows CI test step against the 558 s baseline (CI-WINDOWS-FAST).
+- Windows CI test step after CI-WINDOWS-FAST: 421 s and 428 s on the PR runs, 541 s on the merge-queue run, against the 558 s baseline (about 24% faster on PR runs).
+- Late additions before the tag: `/specone:approve` takes several IDs (CLI-APPROVE F1; OWNER-COMMANDS-AC01 amended and re-approved); the A/B eval setup specs use the root app's folder name (the `mass` check failed on the first PR run).
+- After the release: installs updated; the pilot projects got update PRs. Skill copies made by a pre-release build match no release and show as `conflict`: regenerate them, never hand-merge.
+- The v0.32 proposal "one verify at a commit counts for every spec at that commit" became VERIFY-ONCE (v0.32).
 
 ## After v0.30.0 (2026-12-22, PR #147, in v0.31.0)
 
@@ -156,13 +157,13 @@ only when you need the reason behind an old choice.
 
 ## Next (owner decides at a checkpoint)
 
-- Open proposals: none (docs/proposals/2026-12-21-v030-followups.md is all done). The proposals audit on 2026-12-20 closed the 11
+- Open proposals (after v0.32): docs/proposals/2026-12-22-harness-measure.md (H1, H2) and docs/proposals/2026-12-22-standards-followups.md (S1-S4). The proposals audit on 2026-12-20 closed the 11
   older proposals (shipped, superseded or rejected; each file says which).
   Rejected by the owner that day: the moving `v0` tag, CI on PRs into
   non-main branches, paid eval tiers, the spec template's "Where in the
   code" table and a hotfix catch-up path. The owner ran the FIX-BATCH-THREE
   close-out script; no review finding is open.
-- Real use of v0.30.0 in the pilot projects is the next source of fixes. The next release ships HUMAN-NEXT-STEP-AC04.
+- Real use in the pilot projects stays the main source of fixes (OWNER-NEXT came from it).
 
 ## Frozen ideas (owner, 2026-12-20)
 
@@ -209,7 +210,8 @@ finding IDs on resume and risk-based reviews (project-review B6, B7, B8, D9).
 3. Check the in-flight PRs above (merged, or still waiting). After a
    release PR merges, tag its merge commit on `main` (`vX.Y.Z`) and let
    the release workflow publish.
-4. Pick work only from fixes and real-use evidence (feature freeze).
+4. Pick work from the current batch's specs, fixes and real-use evidence;
+   new features only when the owner asks.
    Update this file after every step: phase, done, next, open questions.
 
 ## Links
