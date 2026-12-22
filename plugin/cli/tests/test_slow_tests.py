@@ -86,7 +86,9 @@ class T(unittest.TestCase):
 """
 
 
-def strict(project: Path, module: str, *extra: str, env: dict[str, str] | None = None):
+def strict(
+    project: Path, module: str, *extra: str, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     """Runs scripts/strict_tests.py on one module of a scratch project."""
     argv = [sys.executable, *STRICT_FLAGS, str(STRICT_RUNNER), *extra, module, "-q"]
     return subprocess.run(

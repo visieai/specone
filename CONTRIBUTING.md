@@ -63,7 +63,12 @@ The full index of docs is [docs/README.md](docs/README.md).
    `docs/proposals/<date>-<slug>.md` (D0034).
 2. **Tests first.** Every test names the AC it covers, in the name
    (`test_CLI_VALIDATE_AC02_...`) or a comment (`covers: CLI-VALIDATE-AC02`).
-   `specone validate --require-tests` checks this.
+   `specone validate --require-tests` checks this. A failed test is never
+   re-run silently (SLOW-TESTS): each re-run adds a `docs/PROGRESS.md` line
+   with the test ID, the failure and the date, and gets a fix item: a draft
+   spec, a fix commit or a `docs/proposals/` file. To find slow tests, read
+   the `10 slowest tests:` list that `scripts/par_tests.py` prints after
+   every run.
 3. **Decisions are recorded** in `docs/decisions/NNNN-<title>.md` (ADR format,
    `plugin/templates/decision.md`). A newer decision overrides older text.
 4. **No new dependencies without approval** (D0003). The CLI and the review

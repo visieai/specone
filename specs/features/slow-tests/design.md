@@ -52,7 +52,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for SLOW-TESTS-AC01..AC04 (covers: SLOW-TESTS-AC01, SLOW-TESTS-AC02, SLOW-TESTS-AC03, SLOW-TESTS-AC04; reuse: load, make_project, quiet (plugin/cli/tests/test_test_fast.py:57))
-- [ ] 1.2 `--timing-file` in strict_tests.py (covers: SLOW-TESTS-AC01; reuse: StrictResult (scripts/strict_tests.py:48))
-- [ ] 1.3 Timing folder, list and missing names in par_tests.py (covers: SLOW-TESTS-AC02, SLOW-TESTS-AC03; reuse: run_work (scripts/par_tests.py:107))
-- [ ] 1.4 Re-run rule in CONTRIBUTING.md item 2 (covers: SLOW-TESTS-AC04; new pattern: rule text, no code)
+- [x] 1.1 Write failing tests for SLOW-TESTS-AC01..AC04 (covers: SLOW-TESTS-AC01, SLOW-TESTS-AC02, SLOW-TESTS-AC03, SLOW-TESTS-AC04; reuse: load, make_project, quiet (plugin/cli/tests/test_test_fast.py:57))
+- [x] 1.2 `--timing-file` in strict_tests.py (covers: SLOW-TESTS-AC01; reuse: StrictResult (scripts/strict_tests.py:48))
+- [x] 1.3 Timing folder, list and missing names in par_tests.py (covers: SLOW-TESTS-AC02, SLOW-TESTS-AC03; reuse: run_work (scripts/par_tests.py:107))
+- [x] 1.4 Re-run rule in CONTRIBUTING.md item 2 (covers: SLOW-TESTS-AC04; new pattern: rule text, no code)
