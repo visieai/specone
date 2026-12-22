@@ -1661,11 +1661,17 @@ def conflict_warning(
             if command
             else ""
         )
+        # SKILL-CLEANUP: init never puts back a skill specone no longer ships.
+        retired = any(i.retired for i in conflicts if i.path in differ)
+        after = (
+            "and run init again (a skill specone no longer ships is not put back)"
+            if retired
+            else "and run init again to replace it"
+        )
         fixes.insert(
             0,
             f"{len(differ)} skill folder(s) exist and differ from specone's, so they were "
-            f"left as they are; {how}remove one (after saving your changes) and run init "
-            "again to replace it",
+            f"left as they are; {how}remove one (after saving your changes) {after}",
         )
     message = "\n".join([*fixes, *steps])
     return {"code": "skills_conflict", "app": None, "files": paths, "message": message}
