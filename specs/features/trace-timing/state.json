@@ -184,6 +184,38 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 157 modules, 4273 tests, 10 workers\n10 slowest tests:\n18.53s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n16.44s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n15.39s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n14.08s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n13.16s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n11.66s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n10.21s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n9.77s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\n8.79s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n8.68s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "437e223877e3f67c1ef1fa4302ba571a2c64bf61",
+      "dirty": false,
+      "duration_s": 210.569,
+      "started_at": "2026-12-22T17:21:38Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n...............................................................F.....\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1574, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 14.456498416839167 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 35.714s\n\nFAILED (failures=1)\nFAILED: 1 of 157 modules failed (157 modules, 4273 tests, 10 workers)\n10 slowest tests:\n37.29s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n23.88s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n22.18s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n16.20s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n15.18s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n14.46s cli: tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails\n14.38s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n13.61s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n13.56s cli: tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time\n13.50s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "437e223877e3f67c1ef1fa4302ba571a2c64bf61",
+      "dirty": false,
+      "duration_s": 137.789,
+      "started_at": "2026-12-22T17:25:14Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n.............................................................F.F.....\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_cap_equal_to_start (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_cap_equal_to_start)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1601, in test_TRACE_TIMING_AC03_cap_equal_to_start\n    self.assertTrue(all(r < 8 for r in attempts[-1]), attempts)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : [[9.10061028379379, 11.873100798066693], [9.296207800902987, 10.26061704594079]]\n\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1574, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 19.03889354201965 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 37.293s\n\nFAILED (failures=2)\nFAILED: 1 of 157 modules failed (157 modules, 4273 tests, 10 workers)\n10 slowest tests:\n25.37s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n19.14s cli: tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails\n16.29s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n15.24s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n12.84s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n9.40s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n9.23s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n8.20s cli: tests.test_trace.TraceRobustnessTest.test_CLI_TRACE_AC02_long_line_linear_time\n7.87s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n7.70s cli: tests.test_tools.RootLauncherAC01Test.test_INSTALL_ANY_TOOL_AC01_root_launcher_ignores_cdpath_and_symlinked_path\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [

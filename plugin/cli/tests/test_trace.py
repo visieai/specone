@@ -1337,11 +1337,6 @@ def scan_rescanning(line: str) -> int:
     return total
 
 
-def scan_once(line: str) -> int:
-    """A linear stand-in: looks at each character once."""
-    return sum(1 for char in line if char == "A")
-
-
 def function_defs(path: Path) -> dict[str, ast.FunctionDef]:
     """Returns every function in a Python file, parsed with ast, by name."""
     tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -1575,27 +1570,31 @@ class TraceTimingAC03Test(unittest.TestCase):
 
     def test_TRACE_TIMING_AC03_slow_machine_passes(self) -> None:
         # CLI-TRACE-AC02, TRACE-TIMING-AC03: a timer reporting every duration 10
-        # times longer does not fail linear code.
-        import time
-
+        # times longer does not fail linear code. A fake clock keeps the ratio
+        # free of real load, so the test cannot fail when other tests run.
+        clock = FakeClock(linear(2e-6))
         attempts = timing.size_ratios(
-            scan_once,
+            clock.func,
             start_n=2_000,
-            min_small=0.2,  # 20 ms of real time: long enough that load stays small
-            timer=lambda: 10 * time.perf_counter(),
+            min_small=0.2,
+            timer=lambda: 10 * clock.timer(),
         )
         self.assertTrue(all(r < 8 for r in attempts[-1]), attempts)
         self.assertEqual(timing.quadratic_shapes(attempts), [])
 
     def test_TRACE_TIMING_AC03_cap_equal_to_start(self) -> None:
         # CLI-TRACE-AC02, TRACE-TIMING-AC03: with cap n = start n it stops at the cap.
+        # A fake clock keeps the ratio free of real load.
+        clock = FakeClock(linear(2e-6))
         seen: list[int] = []
 
-        def recorded(line: str) -> int:
+        def recorded(line: str) -> list[str]:
             seen.append(len(line))
-            return scan_once(line)
+            return clock.func(line)
 
-        attempts = timing.size_ratios(recorded, start_n=200_000, cap_n=200_000, min_small=5.0)
+        attempts = timing.size_ratios(
+            recorded, start_n=200_000, cap_n=200_000, min_small=5.0, timer=clock.timer
+        )
         self.assertLessEqual(max(seen), 8 * 200_000 + 1)
         self.assertEqual(sorted(set(seen)), [400_000, 400_001, 1_600_000, 1_600_001])
         self.assertTrue(all(r < 8 for r in attempts[-1]), attempts)
