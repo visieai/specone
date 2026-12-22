@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "EARLY-SYNC",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,38 @@
       "output_tail": "......................................\n----------------------------------------------------------------------\nRan 38 tests in 9.264s\n\nOK\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "57c29e3a28af694b3c3e2105ff9f116294d2668b",
+      "dirty": true,
+      "duration_s": 143.473,
+      "started_at": "2026-12-22T16:57:05Z",
+      "output_tail": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}'\n\n======================================================================\nFAIL: test_EARLY_SYNC_AC04_skip_only_on_sync_reuse (tests.test_early_sync.VerifyReuseAC04Test.test_EARLY_SYNC_AC04_skip_only_on_sync_reuse) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_early_sync.py\", line 307, in test_EARLY_SYNC_AC04_skip_only_on_sync_reuse\n    self.assertIn(\"`sync_reuse`\", sync)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`sync_reuse`' not found in '3. **Spec sync.** Only when every check passed (a failing build makes every AC look unbuilt). - Skip it, saying so in one line, when `specone findings scope <ID> --json` gives `reuse` true, the end review\\'s base was the merge base (`last_review.base_from` starts `merge_base:`; missing counts as no) and `open_findings` has no open spec-compliance finding. - Run `specone findings scope <ID> --full --json`. It writes the whole final diff of the branch since it left the main branch (not only the part since the last review), without secret files, and names it in `diff_file`. Never build this diff yourself with git. When `diff_file` is null, report \"no code change found for the ACs\" as a mismatch (below). - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync mode. Give it only the spec path, the ACs (`spec.acs` from step 1\\'s `specone context <ID> --json`) and the `diff_file`. It returns `mismatches`, each on its own line: - behavior in the diff that no AC describes, as `<file>:<line>: <what it does>`; - an AC whose Then clause the code does not do, as `<AC ID>: <what is missing>`. Without subagents, do the comparison yourself as its sync mode says. - A mismatch is the owner\\'s choice: read **Mismatches** in [failures.md](failures.md) and follow it. '\n\n======================================================================\nFAIL: test_EARLY_SYNC_AC04_skip_only_on_sync_reuse (tests.test_early_sync.VerifyReuseAC04Test.test_EARLY_SYNC_AC04_skip_only_on_sync_reuse) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_early_sync.py\", line 307, in test_EARLY_SYNC_AC04_skip_only_on_sync_reuse\n    self.assertIn(\"`sync_reuse`\", sync)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`sync_reuse`' not found in '3. **Spec sync.** Only when every check passed (a failing build makes every AC look unbuilt). - Skip it, saying so in one line, when `specone findings scope <ID> --json` gives `reuse` true, the end review\\'s base was the merge base (`last_review.base_from` starts `merge_base:`; missing counts as no) and `open_findings` has no open spec-compliance finding. - Run `specone findings scope <ID> --full --json`. It writes the whole final diff of the branch since it left the main branch (not only the part since the last review), without secret files, and names it in `diff_file`. Never build this diff yourself with git. When `diff_file` is null, report \"no code change found for the ACs\" as a mismatch (below). - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync mode. Give it only the spec path, the ACs (`spec.acs` from step 1\\'s `specone context <ID> --json`) and the `diff_file`. It returns `mismatches`, each on its own line: - behavior in the diff that no AC describes, as `<file>:<line>: <what it does>`; - an AC whose Then clause the code does not do, as `<AC ID>: <what is missing>`. Without subagents, do the comparison yourself as its sync mode says. - A mismatch is the owner\\'s choice: read **Mismatches** in [failures.md](failures.md) and follow it. '\n\n----------------------------------------------------------------------\nRan 17 tests in 6.857s\n\nFAILED (failures=22)\nFAILED: 2 of 155 modules failed (155 modules, 4250 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "57c29e3a28af694b3c3e2105ff9f116294d2668b",
+      "dirty": false,
+      "duration_s": 218.669,
+      "started_at": "2026-12-22T16:59:33Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 155 modules, 4250 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -102,6 +134,15 @@
       "at": "2026-12-22T16:49:06Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T17:03:16Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
