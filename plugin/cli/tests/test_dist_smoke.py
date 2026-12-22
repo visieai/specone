@@ -187,6 +187,21 @@ class SmokeRunsBuiltCliAC01Test(unittest.TestCase):
                 self.assertEqual(env.get("SPECONE_NO_UPDATE_CHECK"), "1")
                 self.assertNotIn("PYTHONPATH", env)
 
+    def test_DIST_SMOKE_AC01_copy_never_sees_another_cli_plugin_or_index(self) -> None:
+        # DIST-SMOKE-AC01: the isolated environment also drops variables that would point
+        # the copy at another CLI, plugin or git index, so only the dist copy runs.
+        dist = FakeDist(self.tmp)
+        env = script_env(self.tmp)
+        env["SPECONE_CLI"] = str(self.tmp / "other-cli")
+        env["CLAUDE_PLUGIN_ROOT"] = str(self.tmp / "other-plugin")
+        env["GIT_INDEX_FILE"] = str(self.tmp / "other-index")
+        code, out = run_smoke(self.tmp, "--repo", str(dist.repo), "--version", VERSION, env=env)
+        self.assertEqual(code, 0, out)
+        for call in dist.calls():
+            with self.subTest(args=call["args"]):
+                for key in ("SPECONE_CLI", "CLAUDE_PLUGIN_ROOT", "GIT_INDEX_FILE", "PYTHONPATH"):
+                    self.assertNotIn(key, call["env"])
+
     def test_DIST_SMOKE_AC01_tip_files_come_from_the_dist_commit_not_the_worktree(self) -> None:
         dist = FakeDist(self.tmp)
         # A broken working tree and a dirty index do not change the result: only `dist` counts.
