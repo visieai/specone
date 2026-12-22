@@ -183,9 +183,11 @@ class FailuresNeverHide(unittest.TestCase):
             if name != "mass":
                 self.assertNotIn(f"OUTPUT-OF-{name}", proc.stdout + proc.stderr)
         expected = [f"{name}: {'FAILED' if name == 'mass' else 'ok'}" for name in NAMES]
-        self.assertEqual(out[-5:], expected)
+        self.assertEqual(summary(proc), expected)
+        first_summary = out.index(expected[0])
+        self.assertEqual(out[first_summary : first_summary + 5], expected)
         log_at = max(i for i, line in enumerate(out) if "OUTPUT-OF-mass" in line)
-        self.assertLess(log_at, len(out) - 5)
+        self.assertLess(log_at, first_summary)
 
     def test_RELEASE_CHECK_AC02_part_that_cannot_start_is_failed(self) -> None:
         run = Run(self)

@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check
+.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -98,3 +98,8 @@ bench:            ## Speed benchmark (QA-MASS-AC05); slow medians warn, never fa
 
 tool-check:       ## init + hand-written spec + validate for each AI tool (no model)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_check.py
+
+# RELEASE-CHECK: before the release push, run every CI check that can run locally,
+# one after another; scripts/release_check.py prints failed logs and a summary.
+release-check:    ## check, mass, tool-check and the two stale checks: make release-check
+	$(PY) scripts/release_check.py --bin "$(BIN)" --py "$(PY)"
