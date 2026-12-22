@@ -321,16 +321,14 @@ def _usable_branch(project: Project, spec_id: str) -> str:
         spec_id: The spec ID.
 
     Returns:
-        The branch name; `feat/<id>` when none exists (`_branch_files` then
-        says "no branch").
+        The branch name; `feat/<id>` when none exists, also outside git
+        (`_branch_files` then says "no branch" or "needs a git repository").
 
     Raises:
-        SpeconeError: Outside git, or when every existing spec branch is old
-            or unrelated to the base (exit 1); the message names each one.
+        SpeconeError: When every existing spec branch is old or unrelated to
+            the base (exit 1); the message names each one.
     """
     root = project.root
-    if git(root, "rev-parse", "--is-inside-work-tree") is None:
-        raise SpeconeError("specone map --fill needs a git repository")
     names = spec_branches(spec_id)  # feat/, fix/ or the older specone/ (CLI-WORKFLOW-AC09)
     existing = [
         n
