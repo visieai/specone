@@ -240,10 +240,11 @@ text, into the change note (`- Ticket: PROJ-123`) and the PR text.
 
 **All settings.** `specone init` writes `.specone/config.toml` with these
 defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
-`max_files`, `[size]`, `specs_dir`, `ignore_apps`, `[knowledge]`, `[init] rule`
-and `[agents]` `max_context_tokens` and `stall_hours`; the skills read the rest (`[quick]`
-`allow_new_dependencies`, `[reviewers] spec`, `[models]` and `[agents]`
-`max_tool_calls`).
+`max_files`, `[size]`, `specs_dir`, `ignore_apps`, `[knowledge]`, `[init] rule`,
+`[audit] public_registries`, `[updates] check`, `tools` and `[agents]`
+`max_context_tokens` and `stall_hours`; the skills read the rest (`[quick]`
+`allow_new_dependencies`, `[reviewers] spec`, `[models]`, `[audit] schedule`,
+`[ci] pr_check` and `[agents]` `max_tool_calls`).
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -257,6 +258,10 @@ and `[agents]` `max_context_tokens` and `stall_hours`; the skills read the rest 
 | `specs_dir` | `"specs/features"` | Where spec folders live |
 | `ignore_apps` | none (not written) | Folders that are not apps, for example `["examples/demo"]`: `specone validate` does not warn `stack_new_app` for them, `specone next` does not suggest adding them and `specone stack detect --write` does not add them to `[[apps]]` |
 | `[audit]` `public_registries` | `[]` | Extra hosts `specone audit` treats as public registries, such as a company proxy: `["npm.acme.example"]`; packages from any other non-public host are never sent to OSV |
+| `[audit]` `schedule` | not written | `false` records the answer no to the weekly dependency check workflow (`specone init --no-audit-schedule`), so `/specone:init` does not ask again |
+| `[ci]` `pr_check` | not written | `false` records the answer no to the pull request check workflow (`specone init --no-pr-check`), so `/specone:init` does not ask again |
+| `[updates]` `check` | on (not written) | `false` stops the daily new-release notice in `specone next` (also off with `SPECONE_NO_UPDATE_CHECK=1` and in CI) |
+| `tools` | written by `specone init --tools` | The AI tools that got skill copies, for example `["claude", "codex"]`; a later `specone init` re-checks their copies |
 | `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
 | `[agents]` `stall_hours` | 6 (not written) | Hours of inactivity before a build is marked stalled. Use a positive number. |
 | `[agents]` `max_context_tokens`, `max_tool_calls` | 40000, 60 | The context budget per task and the tool-call limit per agent |

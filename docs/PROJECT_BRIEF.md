@@ -309,7 +309,7 @@ CLI (Python, D0001), all with `--json`:
 | `specone map [files] [--fill]`, `specone superpowers hook/newest` | 1 |
 | `specone metrics add (--question, --tokens, --spec-finding)`, `specone metrics record` | 1 |
 | `specone adopt [--app] [--check]` (read specs from other spec tools, use case 3) | 1 |
-| `specone verify [ids]` (one proof gate: adopt, validate, trace, open blockers; use cases 3 and 6; spec CLI-VERIFY) | 2 |
+| `specone verify [ids]` (planned, not built, no spec yet: one proof gate for adopt, validate, trace and open blockers; use cases 3 and 6) | 2 |
 | `specone deps check/approve` | 2 |
 | `specone conflicts` | 2 |
 | `/specone:status --metrics` (trends) | 3 |
@@ -429,7 +429,7 @@ allow_new_dependencies = false
 
 [reviewers]
 spec = "self"                    # self | developer
-code = "self"                    # not read by specone yet
+code = "self"                    # not read yet; init warns if it is not "self"
 
 [size]                           # "too large" warning (section 5, Stage 3)
 max_acs = 7
