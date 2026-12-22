@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAR-QUESTIONS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -106,6 +106,70 @@
       "output_tail": "d#weekly-dependency-check). **Pull request check:** `specone init --pr-check` (or yes when setup asks) adds a GitHub Actions workflow that runs `specone validate --require-tests` on each pull request. [Details](docs/install.md#pull-request-check). ## Versions The latest stable release is v0.31.0, and releases follow semantic versioning. The spec format, the CLI and its JSON output, the settings, the commands, the review Action and the Spec Kit and Superpowers integration are stable: none of them breaks without a notice one release ahead ([the full list](docs/contract.md)). Every change, with the step to take when one is needed, is in the [changelog](CHANGELOG.md). ## Learn more - [Guide](docs/guide.md): spec-driven development with AI agents, one page - [Install details](docs/install.md): team submodule, Windows, each AI tool, CI, Spec Kit and Superpowers - [Use cases](docs/USE_CASES.md): the seven jobs specone does - [Spec format](docs/spec-format.md): specone\\'s open spec format, version 1 - [Review Action](review/README.md) - [Troubleshooting](docs/troubleshooting.md): setup and upgrade problems - [All documentation](docs/README.md), including the developer docs - [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and the [Changelog](CHANGELOG.md) ## Contributing Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: setup, `make check` and the rules for changes. ## License [MIT](LICENSE) ' : A\\. Push `feat/pwreset` and open a PR\\? Replies: `yes`, `no`\\. Recommended: yes\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended (tests.test_clear_questions.LetteredAC02.test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 168, in test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended\n    self.has(when, r\"`Recommended:` and your answer, or \\\"No recommended answer\\\"\")\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 70, in has\n    self.assertRegex(text, re.compile(pattern, re.IGNORECASE | re.DOTALL), pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '`Recommended:` and your answer, or \\\\\"No recommended answer\\\\\"' not found in ' The user asks for a security check, audit or scan of the whole project (`/specone:security`) or of one folder (`/specone:security app/api`). Ask at most 4 questions per message, each ending with `Recommended:` and your answer, except a waiver reason, which only the user writes. ' : `Recommended:` and your answer, or \\\"No recommended answer\\\"\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer (tests.test_clear_questions.RunnersAC03.test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 312, in test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer\n    self.assertEqual(calls[:2], [\"go\", \"A: yes\\nB: Not now.\\nC: Use your suggested answer.\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['go', 'Not now.'] != ['go', 'A: yes\\nB: Not now.\\nC: Use your suggested answer.']\n\nFirst differing element 1:\n'Not now.'\n'A: yes\\nB: Not now.\\nC: Use your suggested answer.'\n\n- ['go', 'Not now.']\n+ ['go', 'A: yes\\nB: Not now.\\nC: Use your suggested answer.']\n\n----------------------------------------------------------------------\nRan 25 tests in 0.682s\n\nFAILED (failures=4)\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src python3 -m unittest tests.test_clear_questions",
+      "command_sha256": "9478cca583ed079dccded6398fb6007732ff41b1c777337ebec47ccb86708afd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+      "dirty": false,
+      "duration_s": 0.866,
+      "started_at": "2026-12-22T15:59:46Z",
+      "output_tail": ".......................{\"progress\": {\"name\": \"01-q\", \"runs\": 1, \"passed\": 1, \"pass_rate\": 1.0, \"accepted\": true, \"failed_checks\": {}, \"skipped\": []}}\n.{\"progress\": {\"name\": \"01-q\", \"runs\": 1, \"passed\": 1, \"pass_rate\": 1.0, \"accepted\": true, \"failed_checks\": {}, \"skipped\": []}}\n.\n----------------------------------------------------------------------\nRan 25 tests in 0.758s\n\nOK\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+      "dirty": false,
+      "duration_s": 116.963,
+      "started_at": "2026-12-22T15:59:58Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 152 modules, 4191 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+      "dirty": true,
+      "duration_s": 103.873,
+      "started_at": "2026-12-22T16:02:04Z",
+      "output_tail": "p asks) adds a GitHub Actions workflow that runs `specone validate --require-tests` on each pull request. [Details](docs/install.md#pull-request-check). ## Versions The latest stable release is v0.31.0, and releases follow semantic versioning. The spec format, the CLI and its JSON output, the settings, the commands, the review Action and the Spec Kit and Superpowers integration are stable: none of them breaks without a notice one release ahead ([the full list](docs/contract.md)). Every change, with the step to take when one is needed, is in the [changelog](CHANGELOG.md). ## Learn more - [Guide](docs/guide.md): spec-driven development with AI agents, one page - [Install details](docs/install.md): team submodule, Windows, each AI tool, CI, Spec Kit and Superpowers - [Use cases](docs/USE_CASES.md): the seven jobs specone does - [Spec format](docs/spec-format.md): specone\\'s open spec format, version 1 - [Review Action](review/README.md) - [Troubleshooting](docs/troubleshooting.md): setup and upgrade problems - [All documentation](docs/README.md), including the developer docs - [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and the [Changelog](CHANGELOG.md) ## Contributing Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: setup, `make check` and the rules for changes. ## License [MIT](LICENSE) ' : A\\. Push `feat/pwreset` and open a PR\\? Replies: `yes`, `no`\\. Recommended: yes\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended (tests.test_clear_questions.LetteredAC02.test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 171, in test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended\n    self.has(when, r\"`Recommended:` and your answer, or \\\"No recommended answer\\\"\")\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 70, in has\n    self.assertRegex(text, re.compile(pattern, re.IGNORECASE | re.DOTALL), pattern)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: '`Recommended:` and your answer, or \\\\\"No recommended answer\\\\\"' not found in ' The user asks for a security check, audit or scan of the whole project (`/specone:security`) or of one folder (`/specone:security app/api`). Ask at most 4 questions per message, each ending with `Recommended:` and your answer, except a waiver reason, which only the user writes. ' : `Recommended:` and your answer, or \\\"No recommended answer\\\"\n\n======================================================================\nFAIL: test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer (tests.test_clear_questions.RunnersAC03.test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_clear_questions.py\", line 315, in test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer\n    self.assertEqual(calls[:2], [\"go\", \"A: yes\\nB: Not now.\\nC: Use your suggested answer.\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['go', 'Not now.'] != ['go', 'A: yes\\nB: Not now.\\nC: Use your suggested answer.']\n\nFirst differing element 1:\n'Not now.'\n'A: yes\\nB: Not now.\\nC: Use your suggested answer.'\n\n- ['go', 'Not now.']\n+ ['go', 'A: yes\\nB: Not now.\\nC: Use your suggested answer.']\n\n----------------------------------------------------------------------\nRan 25 tests in 0.714s\n\nFAILED (failures=4)\nFAILED: 1 of 152 modules failed (152 modules, 4191 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+      "dirty": false,
+      "duration_s": 137.93,
+      "started_at": "2026-12-22T16:03:54Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 152 modules, 4191 tests, 10 workers\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -171,10 +235,28 @@
       "note": "review fixes F1 F2 F3 F5",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:06:16Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 F3 F5 done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:06:25Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "751fe319026726d3ae132a455d24dea526218e7d",
-    "at": "2026-12-22T15:44:10Z"
+    "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+    "at": "2026-12-22T16:06:22Z"
   }
 }
