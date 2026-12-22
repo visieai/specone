@@ -19,6 +19,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from typing import Any
 
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / "scripts" / "release_check.py"
@@ -46,7 +47,7 @@ STUB = (
 )
 
 
-def load_module():
+def load_module() -> Any:
     """Imports scripts/release_check.py, failing the test (not erroring) when it is missing."""
     import importlib.util
 
