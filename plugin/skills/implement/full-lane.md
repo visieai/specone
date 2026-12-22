@@ -3,6 +3,9 @@
 Read by the implement skill for a full-lane spec. Follow it as if it were
 written there.
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 ## Host plan
 
 - Full lane with a host plan (Host plan names a path): run the host's

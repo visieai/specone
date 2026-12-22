@@ -137,9 +137,11 @@ add an answer rule that says so.
 
 A **question** is an agent turn that ends with a request for input and gets
 an answer from `answers` or `fallback`. The runner counts questions per
-turn: a turn that asks 3 numbered questions counts as 3 questions in 1
+turn: a turn that asks 3 lettered questions counts as 3 questions in 1
 message. A question **has a suggestion** when its text includes
-`Suggested:` or `Recommended:` (case does not matter).
+`Suggested:` or `Recommended:` (case does not matter). A message with
+lettered questions (`A.`, `B.`, ..., CLEAR-QUESTIONS) gets one `A: <answer>`
+line per question: its `Recommended:` answer, else the `fallback`.
 
 Internal steps (plan, implement, review, verify, done) are hidden from the
 `/` menu (D0028), so their scenarios ask in plain words, for example

@@ -2,7 +2,7 @@ name = "14-approver-unset-asks"
 skill = "spec-review"
 covers = ["SKILL-SPEC-REVIEW-AC02"]
 fixture = "node-npm-next"
-description = "With no reviewers.spec in the config, the skill asks who approves (Suggested: yourself); answering self runs specone approve after the explicit yes on the AC list (step-1-7 item 8)."
+description = "With no reviewers.spec in the config, the skill asks who approves (Recommended: yourself); answering self runs specone approve after the explicit yes on the AC list (step-1-7 item 8)."
 runs = 5
 pass_rate = 0.8
 
@@ -34,7 +34,7 @@ answer = "Yes, I approve these ACs."
 [[checks]]
 kind = "transcript"
 where = "assistant"
-match = '(?i)approve it yourself, or send it to a developer\?.*suggested:\s*yourself'
+match = '(?i)approve it yourself, or send it to a developer\?.*(recommended:\s*yourself|yourself \(recommended\))'
 
 [[checks]]
 kind = "tool_call"

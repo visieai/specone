@@ -2,7 +2,10 @@
 
 ## Review and approval
 
-End every question in this section with `Suggested: <answer>`. These are
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
+End every question in this section with `Recommended: <answer>`. These are
 review decisions: record no `--question` metrics for them (findings are
 recorded as `--spec-finding`).
 
@@ -47,7 +50,7 @@ recorded as `--spec-finding`).
    `self`: take the self route below without asking who approves.
    `developer`: take the developer route without asking. Only when it is
    unset (or has another value), ask one question: "Approve it yourself, or
-   send it to a developer?" Suggested: yourself (on the same line).
+   send it to a developer?" Recommended: yourself (on the same line).
    - Self: name the lane, show the AC list (ID and title), then end with one
      `Next:` line with the approve step; ask no separate "Approve?"
      question. That step is the

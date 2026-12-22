@@ -275,7 +275,7 @@ class ApproveOnceTest(unittest.TestCase):
                 approval = section(text, "5. **Approval.**", "6. **")
                 self.assertTrue(approval, "fix Approval step missing")
                 self.assertIsNone(re.search(r"Approve <ID>-ACnn\?", approval), approval)
-                self.assertNotIn("Suggested: yes", approval)
+                self.assertNotIn("Recommended: yes", approval)
                 self.assertIn("`Next:`", approval)
                 self.assertIn("owner_command", approval)
 

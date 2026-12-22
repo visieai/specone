@@ -119,7 +119,7 @@ class SkillsAC02AC03Test(unittest.TestCase):
                 self.assertIn("Vitest with Testing Library", body)
                 self.assertIn("Playwright", body)
                 self.assertIn("install nothing", body)
-                self.assertIn("Suggested: yes", body)
+                self.assertIn("Recommended: yes", body)  # CLEAR-QUESTIONS-AC02
                 self.assertIn("instead of proposing a test command", body)
                 self.assertIn("--test-command", body)
 

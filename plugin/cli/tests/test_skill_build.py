@@ -322,7 +322,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "verify still failing after 3 rounds",
             "Otherwise continue without asking.",
             "at most 4",
-            "`Suggested:`",
+            "Ask a step's question as the step wrote it",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, stop)
@@ -604,7 +604,7 @@ class SkillTextAC04Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, out)
-        self.assertNotIn("Suggested", out)
+        self.assertNotIn("Recommended:", out)
         implement = normalize(read(SKILLS / "implement" / "SKILL.md"))
         # CLI-WORKFLOW-AC08 (item 15): implement reads `specone lane <ID> quick --check`.
         self.assertIn("return `outgrown` with the `exceeded` rows", implement)

@@ -3,6 +3,9 @@
 Read by the implement skill at the point it names. Follow it as if it were
 written there.
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 ## Test command
 
 When `app.test` is null and the spec's front matter sets no `test`, pick

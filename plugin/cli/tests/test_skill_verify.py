@@ -590,7 +590,7 @@ class SkillTextAC02Test(unittest.TestCase):
         for needle in (
             "change the code or change the spec",
             "up to 4 per message",
-            "Suggested:",
+            "Recommended:",
             "`review.sarif`",
             SYNC_CALL,
             "`/specone:spec <ID>`",
@@ -833,7 +833,7 @@ class SkillTextAC03Test(unittest.TestCase):
             "keep fixing",
             "change the AC",
             "cancel",
-            "Suggested:",
+            "Recommended:",
             QUESTION_CALL,
             CANCEL_CALL,
         ):

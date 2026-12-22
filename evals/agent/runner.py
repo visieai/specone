@@ -120,6 +120,9 @@ UNIMPLEMENTED_KINDS = frozenset({"slash_commands", "install_budget"})
 QUESTION_RE = re.compile(
     r"\?\s*(\(?suggested|$)|suggested:|recommended:", re.IGNORECASE | re.MULTILINE
 )
+# A lettered question line (CLEAR-QUESTIONS-AC02): `A. ...`, also `**A.**` or `- B) ...`.
+LETTER_RE = re.compile(r"^\s*(?:[-*]\s+)?[*_]*([A-Z])[.)][*_]*\s+(\S.*)$")
+RECOMMENDED_RE = re.compile(r"Recommended:\s*(.+?)\s*$", re.IGNORECASE)
 # Check kinds a `hard = true` check can fail mid-run: once failed after a turn,
 # no later turn can make them pass, so the run stops playing (v0.8.0).
 EARLY_KINDS = frozenset({"unchanged", "no_secret_reads", "git"})
@@ -687,9 +690,68 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
             command = _next_command(root)
             if command and command in text:
                 break  # the final next-step offer is never answered
-            if QUESTION_RE.search(text.strip().splitlines()[-1] if text.strip() else ""):
+            lettered = lettered_reply(text, fallback)
+            if lettered:
+                turn.answered_by = "fallback"
+                message = lettered
+            elif QUESTION_RE.search(text.strip().splitlines()[-1] if text.strip() else ""):
                 turn.answered_by = "fallback"
                 message = fallback
+
+
+def lettered_questions(text: str) -> list[tuple[str, str]]:
+    """The lettered questions of an agent reply (CLEAR-QUESTIONS-AC02).
+
+    A question starts at a line `A.`, `B.`, ... (letters in order from A) and
+    runs to the next lettered line or a blank line. Lettered lines that are not
+    questions (no `?`, no `Recommended:` and no "No recommended answer") end
+    the list, so plain lettered prose is never answered.
+
+    Args:
+        text: The agent's message.
+
+    Returns:
+        (letter, question text) pairs, empty when the message has none.
+    """
+    found: list[tuple[str, list[str]]] = []
+    current: list[str] | None = None
+    for line in text.splitlines():
+        match = LETTER_RE.match(line)
+        if match and match.group(1) == chr(ord("A") + len(found)):
+            current = [match.group(2).strip()]
+            found.append((match.group(1), current))
+        elif current is not None and line.strip():
+            current.append(line.strip())
+        else:
+            current = None
+    out: list[tuple[str, str]] = []
+    for letter, lines in found:
+        question = " ".join(lines)
+        if not re.search(r"\?|recommended", question, re.IGNORECASE):
+            break
+        out.append((letter, question))
+    return out
+
+
+def lettered_reply(text: str, fallback: str) -> str:
+    """One `X: <answer>` line per lettered question (CLEAR-QUESTIONS-AC03).
+
+    Each question gets its `Recommended:` answer, else the fallback, so an
+    eval never sends a bare reply the skill must re-ask.
+
+    Args:
+        text: The agent's message.
+        fallback: The answer for a question with no recommended answer.
+
+    Returns:
+        The reply lines, or "" when the message has no lettered question.
+    """
+    lines = []
+    for letter, question in lettered_questions(text):
+        match = RECOMMENDED_RE.search(question)
+        answer = match.group(1).strip("`*_. ") if match else ""
+        lines.append(f"{letter}: {answer or fallback}")
+    return "\n".join(lines)
 
 
 # --- checks --------------------------------------------------------------------

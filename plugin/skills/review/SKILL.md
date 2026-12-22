@@ -16,8 +16,8 @@ reviewers only reason. Blockers and majors are fixed without asking; the
 owner decides only a finding that needs their choice. Only the user's own
 words can waive a blocker.
 
-Work in one go: pause only to ask the user a question. Put the question
-last, ending with `Suggested: <answer>`, and wait.
+Work in one go: pause only to ask a question, put last, by
+[questions.md](questions.md) (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-review`, write each `/specone:<name>` command as
 the skill `specone-<name>`.

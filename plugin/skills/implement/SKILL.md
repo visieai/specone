@@ -15,8 +15,8 @@ Files to change, plus their tests (D0034 item 3). When stuck, ask; never
 guess. The CLI records runs and guards every move; you run the steps in
 order, judge why a red run failed, drive the agents and ask the user.
 
-Work in one go: pause only to ask the user a question. Put the question
-last, ending with `Suggested: <answer>`, and wait.
+Work in one go: pause only to ask a question, put last, by
+[questions.md](questions.md) (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-implement`, write each `/specone:<name>` command as
 the skill `specone-<name>`.

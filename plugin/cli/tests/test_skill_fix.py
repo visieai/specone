@@ -304,7 +304,7 @@ class SkillTextAC01Test(unittest.TestCase):
         )
         self.assertIn("$ARGUMENTS", text)
         self.assertIn("at most 4", part("When to use"))
-        self.assertIn("`Suggested:`", part("When to use"))
+        self.assertIn("`Recommended:`", part("When to use"))  # CLEAR-QUESTIONS
         self.assertEqual(read(PORTABLE / "SKILL.md"), portable_skill_text("fix"))
 
     def test_SKILL_FIX_AC01_owner_from_specone_map_only(self) -> None:
@@ -324,7 +324,8 @@ class SkillTextAC01Test(unittest.TestCase):
         owner = step(1)
         for needle in (
             "list each ID with its title and the file that matched",
-            '"Which spec owns this? Suggested: <the one whose ACs mention the behavior>"',
+            '"Which spec owns this? Replies: the listed IDs. Recommended: <the one whose ACs '
+            'mention the behavior>"',
             "and wait",
             '"Stop" ends the run with nothing changed',
             "pick a short ID yourself",

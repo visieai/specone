@@ -299,7 +299,7 @@ class FinishNoFixCommandTests(unittest.TestCase):
         for path in (SKILL, PORTABLE):
             finish = flat(path.read_text("utf-8")).split("## Finish", 1)[1]
             with self.subTest(path=str(path)):
-                self.assertIn("Push `<branch>` and open a PR? Suggested: yes", finish)
+                self.assertIn("Push `<branch>` and open a PR? Recommended: yes", finish)
                 self.assertIn("`specone pr <ID> --json` only on the user's yes", finish)
                 # The untested-fix branch line comes only after the push and PR question.
                 self.assertLess(

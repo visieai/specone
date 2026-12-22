@@ -229,11 +229,12 @@ class SkillTextAC01Test(unittest.TestCase):
     def test_SKILL_INIT_AC01_stack_batch_and_write_after_yes(self) -> None:
         # SKILL-INIT-AC01: one batch of at most 4 questions with suggested answers;
         # stack written with --confirmed only after a yes; kind shown per app.
+        # CLEAR-QUESTIONS-AC04: a safe default test command is stated, not asked.
         flat = normalize(skill_text())
         for needle in (
             "one batch (at most 4 questions)",
             "`<app>: kind <kind>, <detected stack values>`",
-            "Only after a yes",
+            "Set any other test command only after the user gives or confirms it",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)

@@ -15,7 +15,8 @@ checks and the SARIF file come only from the CLI; you scan the code through
 the reviewer, ask, fix and show.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last, ending with `Suggested: <answer>`, and wait.
+the question last and wait. Ask by [questions.md](questions.md): the
+AskUserQuestion tool when it is present, else lettered text.
 
 If this skill is named `specone-security`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -87,7 +88,7 @@ with the steps below in the same reply.
 
 The user asks for a security check, audit or scan of the whole project
 (`/specone:security`) or of one folder (`/specone:security app/api`). Ask at most 4
-questions per message, each ending with `Suggested:` and your answer,
+questions per message, each ending with `Recommended:` and your answer,
 except a waiver reason, which only the user writes.
 
 ## Evidence and outcomes
@@ -100,15 +101,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    where empty means the whole project. A path that does not exist or is outside
    the project: say so and stop. Run `specone stack detect --json` for the
    apps (`apps[].name`, `path`, `package_manager`, `commands.test`). Note
-   each app in the scope without a test command: ask for one in the same
-   message as the step 5 question (same rule as `/specone:init`). Propose
-   one that needs no new dependency: `node --test` for Node 22 or newer;
-   for Python `<interpreter> -m pytest` when
-   `<interpreter> -m pytest --version` exits 0, else
-   `<interpreter> -m unittest`, with `interpreter` from
+   each app in the scope without a test command: settle it in the same
+   message as the step 5 question (same rule as `/specone:init`). A
+   default that needs no new dependency is stated, not asked
+   (questions.md, Safe defaults): `node --test` for Node 22 or newer; for
+   Python `<interpreter> -m pytest` when `<interpreter> -m pytest --version`
+   exits 0, else `<interpreter> -m unittest`, with `interpreter` from
    `specone stack detect --app <app> --json`; when it is null, propose no
-   Python command. Write it only after a yes, with
-   `specone stack detect --app <name> --test-command "<cmd>" --json`; when
+   Python command and ask which command runs the tests. Say "I'll use
+   `<default>`; say no to change it." and write it right away with
+   `specone stack detect --app <name> --test-command "<default>" --json`.
+   On a `no` (or `change`), ask for the command as an open question and
+   write it with `--replace`. When
    its `test_command.action` is `kept`, tell the user the command was kept
    and which one is in use (`test_command.command`). When this step changes
    `.specone/config.toml` (for example the test command), tell the user to
@@ -165,17 +169,22 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets
    masked. An advisory shows the report's severity (critical = blocker,
    high = major, medium = minor, low = nit, unknown = major) at
-   `apps[0].source:line` (no line: the source alone). Ask one question: "Which should I fix? Suggested: <all blockers
-   and majors, and every advisory with an `upgrade_to`>". Then ask, for each
-   item not picked, "Why not fix <id>? Type the reason." in one batch (at
-   most 4 per message). One typed reason may cover a group the user names
+   `apps[0].source:line` (no line: the source alone). Ask one question, "Which should I fix?", by questions.md. The
+   recommended set is all blockers and majors, and every advisory with an
+   `upgrade_to`. With the picker and more than 4 items, the options are
+   "Fix the suggested set (Recommended)", "Only blockers and majors",
+   "Choose items" and "None". As lettered text, the replies are IDs like
+   `F1 F3` or `none`, ending with `Recommended: <the recommended set>`.
+   Then ask, for each item not picked, "Why not fix <id>? Type the
+   reason." in one batch (at most 4 per message); the user answers
+   `<ID>: <reason>`. One typed reason may cover a group the user names
    (for example "all lows: F7-F30"); each waiver still lists its own ID with
    the same words. Use only the reason the user typed, word for word; never
    write, shorten or improve it. The waiver's `by` is
    `git config user.name`; when that is empty, ask the name once.
 6. **Fix**, only when something was picked. Run `git status --porcelain`.
    With uncommitted changes, ask: "There are uncommitted changes; please
-   commit or stash them. Done? Suggested: yes"; start no fix while it
+   commit or stash them. Done? Recommended: yes"; start no fix while it
    is not clean. On "no", make no fix and go to step 8 (report) and step 9.
    Record the start branch (`git branch --show-current`).
    - **Code finding** that a local test can reproduce or that changes
@@ -207,7 +216,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      version you picked. Ask one question per package, up to 4 per message
      (independent questions in one batch): "Upgrade <package> to
      <upgrade_to>? It may skip the 14-day release-age rule only because it
-     fixes <advisory ID>. Suggested: yes". Read the major flag from the CLI,
+     fixes <advisory ID>. Recommended: yes". Read the major flag from the CLI,
      never work it out: `packages[].upgrade_major` for a package question,
      `advisories[].upgrade_major` for one advisory. With `upgrade_major`
      `false` or `null`, ask as above. With `true`, ask it in its own
@@ -215,7 +224,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      "Upgrade <package> to <upgrade_to>? It may skip the 14-day
      release-age rule only because it fixes <advisory ID>. This is a
      major-version upgrade that may break the project. Check its release
-     notes or changelog first." Give no suggested answer. After a yes only: Node, the
+     notes or changelog first." End it with "No recommended answer". After a yes only: Node, the
      detected manager's own command (`npm install <pkg>@<v>`,
      `pnpm add <pkg>@<v>`, `yarn add <pkg>@<v>`); Python, change the pin on
      the manifest line the CLI names (`advisories[].apps[].source`, `line`),
@@ -226,7 +235,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      package's `packages[].upgrade_to` from the same `specone audit` output
      (the lowest version that fixes all of them), in one question for that
      package; when it is null, say that no listed version fixes all of them
-     and ask which advisory's `upgrade_to` to install (Suggested: the most
+     and ask which advisory's `upgrade_to` to install (Recommended: the most
      severe one's).
    - **Transitive package:** a row with `transitive: true` and a non-empty
      `via` is pulled in by the names in `via`; say so. Never install it as
@@ -256,9 +265,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `transitive: true` and `via: []` (a Go `// indirect` module without
      its graph, or a `Pipfile.lock` package) gets one yes/no question with
      the second choice only. The 14-day release-age exception applies to
-     every choice. Suggested: the first choice (yes for the yes/no
+     every choice. Recommended: the first choice (yes for the yes/no
      question). With `upgrade_major: true`, the major rules above apply:
-     its own message, no suggested answer. After the owner's choice, change
+     its own message, no recommended answer. After the owner's choice, change
      only that and run only that command.
 7. **Full test suite** on `fix/secure-<YYYYMMDD>`, after its fixes. Run the
    `test` of each changed app from `.specone/config.toml` (`[[apps]] test`;
@@ -341,7 +350,7 @@ no fixed version), the `Next:` line is "`/specone:security` reviews them;
 no fixed version yet". With no open item:
 when step 6 made fixes, do not run `specone next`. For each spec branch whose
 spec reached `done` in this run, ask "Push `<branch>` and open a PR?
-Suggested: yes" and run `specone pr <ID> --json` only on the user's yes and
+Recommended: yes" and run `specone pr <ID> --json` only on the user's yes and
 show its output; on a no, say "Branch `<branch>` is ready: push it and open a
 PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest
 as the description." Then, only with the branch `fix/secure-<YYYYMMDD>` when
