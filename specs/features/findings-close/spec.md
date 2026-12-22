@@ -1,7 +1,7 @@
 ---
 id: FINDINGS-CLOSE
 title: A finding closes only when its code changed, and says which review closed it
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, docs/schemas/findings-1.schema.json, docs/cli-json.md]

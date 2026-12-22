@@ -59,3 +59,4 @@ spec skill; and one reply cut a command mid-line (`!.specone/bin/specone new
 
 - 2026-12-11: Created from the v0.19.0 pilot tests and optimization audits (owner: "go").
 - 2026-12-11: Done (full lane); change note changes/2026-12-11-next-one-step.md.
+- 2026-12-23: Amended by OWNER-COMMANDS-AC04 (owner-approved with that spec): owner steps show `owner_command` (the slash form in Claude Code), no `! `. AC text unchanged.

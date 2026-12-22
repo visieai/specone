@@ -1,7 +1,7 @@
 ---
 id: CLI-WINDOWS
 title: specone runs and is tested on Windows and macOS
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/secrets.py, .github/workflows/ci.yml, .gitattributes, docs/install.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/templates/launcher.tmpl]

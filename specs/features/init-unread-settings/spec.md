@@ -58,3 +58,4 @@ in existing ones.
 - 2026-12-09: Created (owner: "also other fixes do"; follow-ups from the 2026-12-09 audits).
 - 2026-12-09: Spec review applied: [reviewers] code kept (stable contract) and only warned, tomllib parsing, warning in text and JSON, docs listed, testable key list.
 - 2026-12-09: Done (full lane); change note changes/2026-12-09-init-unread-settings.md.
+- 2026-12-23: AC02 amended by INIT-DEFAULT-QUIET (owner-approved with that spec). AC text unchanged.

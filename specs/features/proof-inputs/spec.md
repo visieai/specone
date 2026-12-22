@@ -1,7 +1,7 @@
 ---
 id: PROOF-INPUTS
 title: Test commands and config cannot change unseen after approval or review
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/tools.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/findings.py, docs/cli-json.md]

@@ -1,7 +1,7 @@
 ---
 id: FULL-DIFF
 title: Verify checks the whole branch through a secret-safe diff
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/skills/verify/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md]

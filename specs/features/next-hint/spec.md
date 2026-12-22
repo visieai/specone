@@ -79,3 +79,4 @@ exact, unconditional text to type.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-next-hint.md.
 - 2026-12-18: Proposed distinguishing progress updates from handoffs after approval.
 - 2026-12-18: Done (full lane); change note changes/2026-12-18-next-hint.md.
+- 2026-12-23: Amended by OWNER-COMMANDS-AC04 (owner-approved with that spec): owner steps show `owner_command` (the slash form in Claude Code), no `! `. AC text unchanged.

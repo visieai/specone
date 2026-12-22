@@ -1,7 +1,7 @@
 ---
 id: HARDENING
 title: Review and proof hardening
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/trace.py, docs/cli-json.md]

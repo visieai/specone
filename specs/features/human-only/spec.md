@@ -1,7 +1,7 @@
 ---
 id: HUMAN-ONLY
 title: Only the owner approves, waives, accepts or forces
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/command.py, plugin/cli/src/specone/approve.py, plugin/skills/spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md]

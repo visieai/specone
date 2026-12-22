@@ -1,7 +1,7 @@
 ---
 id: NO-BEHAVIOR-CHANGE
 title: A fix with no behavior change waives only the red/green guard
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, plugin/skills/implement/SKILL.md, plugin/skills/verify/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/schemas/state-1.schema.json, docs/schemas/move-1.schema.json, docs/cli-json.md]

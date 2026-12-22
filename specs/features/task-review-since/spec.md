@@ -1,7 +1,7 @@
 ---
 id: TASK-REVIEW-SINCE
 title: The task-review guard counts only tasks of this build
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py]

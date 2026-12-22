@@ -136,3 +136,4 @@ spec also gives no next step. D0056 items 1 and 6.
 - 2026-12-20: Draft.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-human-commands.md.
 - 2026-12-22: Constraint wording follows the new "Find the CLI" sentence (HUMAN-NEXT-STEP-AC04); meaning unchanged.
+- 2026-12-23: Amended by OWNER-COMMANDS-AC04 (owner-approved with that spec): owner steps show `owner_command` (the slash form in Claude Code), no `! `. AC text unchanged.

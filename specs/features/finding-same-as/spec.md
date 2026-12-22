@@ -66,3 +66,4 @@ stored finding it is re-reporting.
 - 2026-12-09: Created (owner: "draft all" follow-ups after v0.17.0).
 - 2026-12-09: Spec review applied: counts as reported for the close step, task scope, collision and duplicate refused, all checks before writing, error shape, ID source and portable copies.
 - 2026-12-09: Done (full lane); change note changes/2026-12-09-finding-same-as.md.
+- 2026-12-23: AC02 amended by APPROVE-PR (owner-approved with that spec). AC text unchanged.

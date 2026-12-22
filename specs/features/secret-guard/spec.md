@@ -1,7 +1,7 @@
 ---
 id: SECRET-GUARD
 title: The AI cannot read or change secret files
-status: draft
+status: active
 owner: akmamun
 app: 
 code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/hooks/hooks.json]

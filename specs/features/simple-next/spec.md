@@ -19,7 +19,7 @@ Taking the next step should be easy: read one line, run one command. Today `spec
 ## Users and scenarios
 
 - The owner runs `specone next` in a terminal and sees the reason and one command: the command for their AI tool (`/specone:spec <ID>`) or, for their own step, the CLI command (`.specone/bin/specone approve`).
-- In Claude Code, a reply asks the owner to run one command and ends with `Next: ! <that command>`; the prompt fills with it and the owner presses Enter. A second command comes in the next reply.
+- In Claude Code, a reply asks the owner to run one command and ends with one `Next:` line naming that command; the prompt fills with it and the owner presses Enter. A second command comes in the next reply.
 
 ## Requirements
 

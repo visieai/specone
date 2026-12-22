@@ -1,7 +1,7 @@
 ---
 id: FRONTEND-READY
 title: Frontend-ready specone
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/stack/, plugin/skills/init/, plugin/cli/src/specone/workflow.py, plugin/skills/spec/, plugin/skills/init/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md]
