@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "EARLY-SYNC",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -121,6 +121,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 155 modules, 4251 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ed394886f8a5817f235418201e2d62f9c6da8397",
+      "dirty": true,
+      "duration_s": 251.708,
+      "started_at": "2026-12-22T18:20:36Z",
+      "output_tail": ". With `sync_reuse` true, start no sync agent, say \"spec sync reused (no change since the clean sync)\" in one line and go to step 4. When `diff_file` is null, report \"no code change found for the ACs\" as a mismatch (below). - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync mode. Give it only the spec path, the ACs (`spec.acs` from step 1\\'s `specone context <ID> --json`) and the `diff_file`. It returns `mismatches`, each on its own line: - behavior in the diff that no AC describes, as `<file>:<line>: <what it does>`; - an AC whose Then clause the code does not do, as `<AC ID>: <what is missing>`. Without subagents, do the comparison yourself as its sync mode says. - A clean sync (an empty `mismatches` list): run `specone findings scope <ID> --full --synced <diff_sha256> --json`. A mismatch is the owner\\'s choice: read **Mismatches** in [failures.md](failures.md) and follow it. 4. '\n\n======================================================================\nFAIL: test_EARLY_SYNC_AC04_skip_only_on_sync_reuse (tests.test_early_sync.VerifyReuseAC04Test.test_EARLY_SYNC_AC04_skip_only_on_sync_reuse) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_early_sync.py\", line 299, in test_EARLY_SYNC_AC04_skip_only_on_sync_reuse\n    self.assertIn(SYNCED_CALL, sync)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: '`specone findings synced <ID> --json`' not found in '**Spec sync.** Only when every check passed (a failing build makes every AC look unbuilt). - Run `specone findings scope <ID> --full --json`: it writes the whole final diff of the branch since main, without secret files, to `diff_file`. Never build it yourself with git. With `sync_reuse` true, start no sync agent, say \"spec sync reused (no change since the clean sync)\" in one line and go to step 4. When `diff_file` is null, report \"no code change found for the ACs\" as a mismatch (below). - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync mode. Give it only the spec path, the ACs (`spec.acs` from step 1\\'s `specone context <ID> --json`) and the `diff_file`. It returns `mismatches`, each on its own line: - behavior in the diff that no AC describes, as `<file>:<line>: <what it does>`; - an AC whose Then clause the code does not do, as `<AC ID>: <what is missing>`. Without subagents, do the comparison yourself as its sync mode says. - A clean sync (an empty `mismatches` list): run `specone findings scope <ID> --full --synced <diff_sha256> --json`. A mismatch is the owner\\'s choice: read **Mismatches** in [failures.md](failures.md) and follow it. 4. '\n\n----------------------------------------------------------------------\nRan 18 tests in 11.598s\n\nFAILED (failures=21)\nFAILED: 1 of 169 modules failed (169 modules, 4552 tests, 10 workers)\n10 slowest tests:\n38.94s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n26.86s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n25.34s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n19.67s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n19.28s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n19.20s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n18.76s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n17.62s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n14.80s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\n14.48s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -220,6 +236,24 @@
       "at": "2026-12-22T17:46:50Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T18:19:39Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T18:19:39Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }
