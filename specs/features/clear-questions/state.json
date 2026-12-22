@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "CLEAR-QUESTIONS",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T14:12:08Z",
-    "hash": "62767f129abfd2b91d4e7484b9d8361313cfbd7b87e148f0650422b401c9bd37",
-    "ac_hashes": {
-      "CLEAR-QUESTIONS-AC01": "d5b9a920d3ae9c75bd7c88e2d8d571136eee8a44fb82489d848de83577aa5584",
-      "CLEAR-QUESTIONS-AC02": "83c70794ddd8d611cd7a4a900cfa5480145e498cf0d9c24bb853c4a58087f611",
-      "CLEAR-QUESTIONS-AC03": "aa92c61844813344a5fa55d74eaf11863ea24bc923537aa7cc0de225d004bc9c",
-      "CLEAR-QUESTIONS-AC04": "1c7aa0e110d24d672f6be97ceba5c95113842e5b7dc2176675348c8b45e63ebf",
-      "CLEAR-QUESTIONS-AC05": "73fd0ea6201642152842f0cd1d65ed170d9629d74e3084b8eb69e0a579a6c37a"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -253,10 +233,26 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-22T17:43:10Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-22: recommended is also an accept word",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
     "at": "2026-12-22T16:06:22Z"
+  },
+  "previous_ac_hashes": {
+    "CLEAR-QUESTIONS-AC01": "d5b9a920d3ae9c75bd7c88e2d8d571136eee8a44fb82489d848de83577aa5584",
+    "CLEAR-QUESTIONS-AC02": "83c70794ddd8d611cd7a4a900cfa5480145e498cf0d9c24bb853c4a58087f611",
+    "CLEAR-QUESTIONS-AC03": "aa92c61844813344a5fa55d74eaf11863ea24bc923537aa7cc0de225d004bc9c",
+    "CLEAR-QUESTIONS-AC04": "1c7aa0e110d24d672f6be97ceba5c95113842e5b7dc2176675348c8b45e63ebf",
+    "CLEAR-QUESTIONS-AC05": "73fd0ea6201642152842f0cd1d65ed170d9629d74e3084b8eb69e0a579a6c37a"
   }
 }

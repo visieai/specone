@@ -158,3 +158,4 @@ last_reviewed: 2026-12-20
 - 2026-12-20: Constraints ("Never sent to OSV") amended by FIX-DEPS-INIT-AC02: a direct non-registry entry is not sent either and is listed in `not_checkable` by name only (owner approval of FIX-DEPS-INIT, D0034).
 - 2026-12-21: A uv.lock entry with no `source` table now counts as a registry entry in the walk, as the direct reader already did (FIX-DEPS-INIT review F3/F10; uv always writes `source`, so only a hand-made lock is affected). ACs unchanged.
 - 2026-12-21: The walk also stops at entries from a private registry host (PRIVATE-REGISTRY-AC01, AC02), as it does at non-registry entries. AC text unchanged.
+- 2026-12-22: Changed by AUDIT-SAFE-INSTALL (AC02: `warnings` also gets `lock_direct_only` for direct-only npm and Python apps; AC03: step 4 also names unread lockfiles, and npm, pnpm and yarn installs run without install scripts); AC text unchanged.

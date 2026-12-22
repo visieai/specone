@@ -95,3 +95,7 @@ last_reviewed: 2026-11-30
 - 2026-12-05: Changed by the owner ("Fix it in v0.4.0"): AC05 a fix changes only what its picked finding needs; a related problem becomes a new finding, not an extra fix (the A/B security task failed 2 of 3 runs by changing other endpoints).
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
 - 2026-12-22: SECURE-VIA-SPEC amends AC01 and AC05: picked code findings go through the fix flow.
+- 2026-12-22: Changed by CLEAR-QUESTIONS (AC05's "Which should I fix?" question uses the picker or lettered form); AC text unchanged.
+- 2026-12-22: Changed by SECURITY-CLARITY (AC03 shows the standard severity word); AC text unchanged.
+- 2026-12-22: Changed by AUDIT-NO-FIX (AC05: a picked advisory with no fixed version may also be waived with the user's reason); AC text unchanged.
+- 2026-12-22: Changed by AUDIT-SAFE-INSTALL (AC05: a dependency upgrade runs without install scripts); AC text unchanged.

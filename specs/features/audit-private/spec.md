@@ -19,14 +19,14 @@ last_reviewed: 2026-12-22
 ## Users and scenarios
 
 - A pnpm monorepo whose `pnpm-workspace.yaml` maps `@acme` to the company registry runs `specone audit`: no `@acme/*` package is sent.
-- A PDM project with a `[[tool.pdm.source]]` on the company index runs `specone audit`: packages whose `pdm.lock` entry does not show a public host are not sent, and one warning says why.
+- A PDM project with a `[[tool.pdm.source]]` on the company index runs `specone audit`: its `pdm.lock` packages, which record no source, are not sent, and one warning says why.
 - A Go developer who ran `go env -w GOPRIVATE=github.com/acme/*` runs `specone audit`: `github.com/acme/billing` is not sent.
 - A yarn berry team adds `private_packages = ["@acme/*"]` to `.specone/config.toml`: those packages are not sent.
 
 ## Requirements
 
 - When a package name matches an `[audit] private_packages` entry, the system shall leave every version of it out of every OSV query.
-- When an app's non-secret project config names a registry or index host that is not public, the system shall leave out of every OSV query each package of that app whose lockfile entry records no public source.
+- When an app's non-secret project config names a private registry or index, the system shall leave out of every OSV query each package of that app and ecosystem whose lockfile entry records no source.
 - When `GOPRIVATE` is unset or empty in the environment and the project has a Go app, the system shall read it with `go env GOPRIVATE`.
 - When `go` is on `PATH` but `go env GOPRIVATE` fails, the system shall send no Go module of the run and add a `goprivate_unread` warning.
 - When `go` is not on `PATH`, the system shall use only the environment's `GOPRIVATE` and add a `goprivate_unread` warning.
@@ -48,26 +48,21 @@ last_reviewed: 2026-12-22
 - **And** a value that is not a list of strings, or holds an empty string, whitespace, a `,`, a `*` that is not the last character, or `*` alone, makes `audit` exit 1 before any OSV call. The `specone.error/1` message names `[audit] private_packages`.
 - **And** a bad `[audit] public_registries` and a bad `[audit] private_packages` are both checked before detection, as today (`audit.py:1682`).
 
-### AUDIT-PRIVATE-AC02: Project registry and index settings fail closed
+### AUDIT-PRIVATE-AC02: A private registry setting withholds packages with no recorded source
 
 - **Given** an app whose non-secret project config names a registry or index:
-  - `pnpm-workspace.yaml`: top-level `registry`, or `registries` (`default` and `@scope` keys);
-  - a requirements file the stack reads: `--index-url` / `-i`, `--extra-index-url` or `--find-links` / `-f`, in the space or `=` form;
-  - `pyproject.toml`: `[[tool.uv.index]]` `url`, `[tool.uv]` `index-url` / `extra-index-url`, or `[[tool.pdm.source]]` `url`.
+  - `pnpm-workspace.yaml`: the top-level `registry` or `registries` keys;
+  - a requirements file the stack reads: `-i` / `--index-url` or `--extra-index-url`;
+  - `pyproject.toml`: `[[tool.uv.index]]` `url` or `[[tool.pdm.source]]` `url`.
 - **When** the developer runs `specone audit --json`
-- **Then** a setting is private when its URL host is not a public host (the built-in hosts plus `[audit] public_registries`), when it has no `http`/`https` host (a path, or `${VAR}` in the host), or, for `--find-links`, when it is a local path.
-- **And** a private setting withholds every package of that app and ecosystem whose resolved version has no recorded source: a `pnpm-lock.yaml` entry with no host, a `pdm.lock` entry with no `files[].url`, or an exact pin from `package.json`, `pyproject.toml`, `Pipfile` or a requirements file. For npm, a private `registry` or `registries.default` covers every package; a private `registries."@acme"` covers only `@acme/` packages.
-- **And** a `pdm.lock` entry whose `files[].url` hosts are all public is sent; one with any non-public host is withheld, as PRIVATE-REGISTRY-AC02 does for `uv.lock`.
-- **And** a `pnpm-lock.yaml` entry with `resolution.tarball` is judged by that URL's host, as `resolved` is: a public host is sent, any other host is withheld, with or without a `pnpm-workspace.yaml` setting.
-- **And** entries that record their source (`package-lock.json` `resolved`, yarn v1, pnpm `resolution.tarball`, `uv.lock`, `poetry.lock`, `Pipfile.lock`) are judged only by that source, as today.
+- **Then** a setting is private when its URL has no `http`/`https` host or its host is not a public host (the built-in hosts plus `[audit] public_registries`).
+- **And** one rule applies: when the app has any private setting for an ecosystem, every package of that app and ecosystem whose lockfile entry does not record its source (or that is an exact pin with no lockfile entry) is not sent to OSV.
+- **And** an entry records its source only where specone reads one today (PRIVATE-REGISTRY: npm and yarn v1 `resolved`, uv `source.registry`, Poetry `legacy` `url`, Pipfile `index`); such entries are judged by that source, as today.
 - **And** a withheld direct dependency is listed by name only, with `"reason": "private registry"`. A withheld tree package is skipped without a row, and the walk does not go on below it.
 - **And** each app and ecosystem with at least one withheld package adds one `registry_unrecorded` warning. Its `app` is the app, and its `files` are the config files that named the private setting. Its message is `<files>: a private registry or index is set and <lockfile or "the pins"> does not record each package's source; <n> packages not sent`.
 - **And** neither the warning nor any output shows a URL, host, user info or token from these files.
-- **And** an app reads its own folder's `pyproject.toml` and requirements files. It also reads the `pyproject.toml` and the `pnpm-workspace.yaml` in the folder of the lockfile it uses, which in a workspace is a parent folder. An app with no lockfile reads its own folder, and the project root for `pnpm-workspace.yaml`.
-- **And** an `(ecosystem, name, version)` withheld for any reason in one app (a recorded private host, a `private_packages` match, `GOPRIVATE`, or a private setting) is sent for no app, unless another app's lockfile records that version from a public host. Example: app A's `uv.lock` records `x 1.0` from a private host, and app B pins `x==1.0` in a requirements file with no index setting: `x 1.0` is in no OSV query.
-- **And** a config file that exists but cannot be read, decoded or parsed counts as naming a private setting (fail closed). Examples: TOML that does not parse, or a `registry`/`registries` value that is not a plain scalar or block map. Its warning message ends `; <file> could not be read`.
-- **And** only the top-level `registry` and `registries` keys of `pnpm-workspace.yaml` are parsed; other keys (`packages:` flow lists, `catalog:`, anchors) are skipped and never make the file unreadable. An unreadable `pnpm-workspace.yaml` withholds that app's npm packages only; an unreadable `pyproject.toml` or requirements file withholds that app's Python packages only.
-- **And** CRLF line ends, `\` continuation lines and comments in requirements files are read as the stack reads them (`stack/python.py:152-175`).
+- **And** an app reads these files in its own folder and in the folder of the lockfile it uses (a workspace root).
+- **And** such a file that exists but cannot be read or parsed counts as a private setting (fail closed), and its warning message ends `; <file> could not be read`.
 - **And** with no such setting, or only public hosts, nothing changes.
 
 ### AUDIT-PRIVATE-AC03: `GOPRIVATE` from `go env`
@@ -89,8 +84,8 @@ last_reviewed: 2026-12-22
 
 - **Given** the docs
 - **When** a developer reads them
-- **Then** `docs/cli-json.md` (the `not_checkable` paragraph near `docs/cli-json.md:440-444` and the `warnings` paragraph near `:496-505`) names `[audit] private_packages`, the config settings of AC02 and their fail-closed rule, `go env GOPRIVATE`, and the `registry_unrecorded` and `goprivate_unread` warnings.
-- **And** `docs/security.md` "Limits" (`docs/security.md:39-46`) no longer says `pnpm-lock.yaml`, `pdm.lock`, `requirements.txt` and `go env -w` are always sent or unread. It names what is still sent: a yarn berry lock or a `pnpm-lock.yaml` with no `pnpm-workspace.yaml` registry, an npm entry with no `resolved`, and a pin with no index setting, each unless `[audit] private_packages` names it. It also names the files never read.
+- **Then** `docs/cli-json.md` (the `not_checkable` paragraph near `docs/cli-json.md:440-444` and the `warnings` paragraph near `:496-505`) names `[audit] private_packages`, the config settings of AC02 and their rule, `go env GOPRIVATE`, and the `registry_unrecorded` and `goprivate_unread` warnings.
+- **And** `docs/security.md` "Limits" (`docs/security.md:39-46`) no longer says `pnpm-lock.yaml`, `pdm.lock`, `requirements.txt` and `go env -w` are always sent or unread. It names what is still sent: a package whose lockfile does not record its source when the app has no private registry or index setting (for example a yarn berry lock, which has no such setting in a file specone reads), unless `[audit] private_packages` names it. It also names the files never read.
 - **And** `docs/guide.md` has an `[audit] private_packages` row with an example next to the `public_registries` row (`docs/guide.md:256`).
 - **And** `docs/troubleshooting.md` says, for `private registry` and `registry_unrecorded`, to add a trusted public index host (example: `download.pytorch.org`) or a company proxy to `[audit] public_registries`, and to use `private_packages` for packages that are truly private.
 - **And** `docs/install.md` "Network use" (`docs/install.md:323-324`) names `[audit] private_packages` and says that `GOPRIVATE` is also read from `go env`.
@@ -105,11 +100,12 @@ last_reviewed: 2026-12-22
   - Withheld rows are built in `collect` (`audit.py:616-700`); private keys are per app (`audit.py:305-324`).
   - Requirements option lines are skipped by the stack reader (`stack/python.py:189-190`), and pins become resolved versions (`stack/python.py:403-405`).
   - pnpm reads `registry` and `registries` from `pnpm-workspace.yaml` (pnpm.io/settings).
-- Fail-safe rule: a package is withheld whenever something specone may read says it may be private. That covers a recorded private host, a `private_packages` match, `GOPRIVATE`, a private project setting with no recorded source, an unreadable setting file, and a failed `go env`. `go` not on `PATH` still sends the Go modules (judged by the environment's `GOPRIVATE` only): with no Go toolchain, `go env -w` cannot have been run in this environment, and withholding would turn off the Go audit on every CI runner without Go. With no such sign, an unrecorded package is still sent, for two reasons. Its registry could only be told from `.npmrc`, `.yarnrc.yml`, `pip.conf` or the environment, which specone never reads. And withholding every unrecorded package would turn the audit off for every pnpm, yarn berry, PDM and requirements project. `[audit] private_packages` closes that gap, and the docs say so (AC04).
+- Fail-safe rule: a package is withheld whenever something specone may read says it may be private. That covers a recorded private host, a `private_packages` match, `GOPRIVATE`, a private project setting with no recorded source (one rule, AC02), an unreadable setting file, and a failed `go env`. `go` not on `PATH` still sends the Go modules (judged by the environment's `GOPRIVATE` only): with no Go toolchain, `go env -w` cannot have been run in this environment, and withholding would turn off the Go audit on every CI runner without Go. With no such sign, an unrecorded package is still sent, for two reasons. Its registry could only be told from `.npmrc`, `.yarnrc.yml`, `pip.conf` or the environment, which specone never reads. And withholding every unrecorded package would turn the audit off for every pnpm, yarn berry, PDM and requirements project. `[audit] private_packages` closes that gap, and the docs say so (AC04).
 - Secret files are never opened: `.npmrc`, `.yarnrc.yml`, `pip.conf`, `uv.toml` user files, `.netrc`, `.env*` and the `go env` file itself. They can hold tokens; the `go env` value comes only from `go env GOPRIVATE`, which prints that one value. Of the files read, only hosts are kept in memory, and no URL, user info or `${VAR}` text is shown or stored.
 - Not read, with reasons:
   - pip and uv environment variables (`PIP_INDEX_URL`, `UV_INDEX`, ...): they describe the auditing machine, not the project.
-  - A project `uv.toml`: rare; `private_packages` covers it.
+  - A project `uv.toml`, `[tool.uv]` `index-url` / `extra-index-url` and requirements `--find-links`: rare or legacy; `private_packages` covers them.
+  - Per-format source fields that specone does not read today (`pdm.lock` `files[].url`, pnpm `resolution.tarball`): such entries count as recording no source (simplified, owner decision 2026-12-22).
   - `-r` / `-c` included requirements files: the stack does not read them today (`stack/python.py:189-190`).
   - `.pnpmfile.cjs`: code, not config.
   - `@scope:registry` in `pnpm-workspace.yaml`: pnpm documents only `registry` and `registries` there.
@@ -119,26 +115,25 @@ last_reviewed: 2026-12-22
 - Offline: config reading and `go env` (with `GOTOOLCHAIN=local`) need no network; the OSV error path is unchanged.
 - Windows: `go.exe` via `find_program` (`secrets.py:250`), CRLF output trimmed, CRLF config files read as on POSIX.
 - Re-runs: no cache or state. Each run reads the files and runs `go env` again, so the same inputs give the same queries, rows and warnings.
-- Monorepo and several apps: settings are per app (AC02). `private_packages` and `GOPRIVATE` are project-wide. A version withheld for any reason in one app is not sent for another, unless that app records it from a public host (AC02).
+- Monorepo and several apps: settings are per app (AC02). `private_packages` and `GOPRIVATE` are project-wide. Each app's packages are judged by that app's entries and settings, as PRIVATE-REGISTRY does; no rule across apps is added.
 - Go-style globs inside a name (`*.corp.example.com/*`) cannot be written in `private_packages`, which allows `*` only as the last character. Those Go cases rely on `GOPRIVATE` (environment or `go env`), which uses Go's own pattern rules; this keeps one simple prefix rule for all ecosystems.
 - Empty input: an empty requirements file, `pnpm-workspace.yaml` with no registry keys, `private_packages = []` and an empty `GOPRIVATE` change nothing.
 - The reason stays `private registry` for every withheld package, so the skill, the SARIF and the docs keep one word. The new warnings use the existing `warnings` shape `{code, app, files, message}`.
-- Warning order: detection warnings, `lock_tree_unreadable`, `registry_unrecorded` (by app, then ecosystem), `goprivate_unread`, `go_graph_unavailable`, so output is stable across runs.
+- One warning order for `audit`, with AUDIT-SAFE-INSTALL: detection warnings; then `lock_tree_unreadable`, `lock_unsupported` and `lock_direct_only` sorted together (AUDIT-SAFE-INSTALL-AC02); then `registry_unrecorded` (by app path, then ecosystem); then `goprivate_unread`; then `go_graph_unavailable`. So output is stable across runs.
 - Amends approved ACs, each to get a History line through `specone amend` and the owner's approval:
   - PRIVATE-REGISTRY-AC01 and AC02 ("an entry with no `resolved` / no source ... is checked as before" now holds only without a `private_packages` match or a private project setting);
   - PRIVATE-REGISTRY-AC04 ("with `GOPRIVATE` unset or empty nothing changes" now reads `go env`);
-  - PRIVATE-REGISTRY-AC05 (the `docs/security.md` limits list changes);
-  - the PRIVATE-REGISTRY constraint "Each `(name, version)` is judged by its own entry" (a version withheld in one app is now withheld for every app without a public record of it, AC02).
+  - PRIVATE-REGISTRY-AC05 (the `docs/security.md` limits list changes).
 - The PRIVATE-REGISTRY constraints "Only the environment variable is read" and "Not in scope, still sent: `pnpm-lock.yaml` ... `pdm.lock`, `requirements.txt`" are replaced by this spec.
 - No SKILL-SECURE-* or other AUDIT-* AC changes; the skill already shows `not_checkable` and `warnings` as they come.
-- CLI and docs only. No new dependency: TOML via `tomllib`, `pnpm-workspace.yaml` via a small line parser like `read_pnpm_lock`.
+- CLI and docs only. No new dependency: TOML via `tomllib`; only the top-level `registry` and `registries` keys of `pnpm-workspace.yaml` are read, with a small line parser like `read_pnpm_lock`; requirements files are read as the stack reads them (`stack/python.py:152-175`).
 - Non-goal: telling which registry a yarn berry or npm no-`resolved` package came from without `private_packages`.
 
 ## Glossary
 
 - **OSV**: the public vulnerability database at api.osv.dev that `specone audit` queries.
 - **Private setting**: a registry or index URL in project config whose host is not a public host, or that has no readable host.
-- **Recorded source**: the registry host a lockfile entry itself stores (`resolved`, `source.registry`, `files[].url`, ...).
+- **Recorded source**: the registry host a lockfile entry itself stores (`resolved`, `source.registry`, ...) where specone reads one (AC02).
 - **Withheld**: left out of every OSV query; a direct one is listed in `not_checkable` with `private registry`.
 - **Fail closed**: when specone cannot tell, it withholds instead of sending.
 - **Pin**: an exact `==` / exact-version requirement with no lockfile entry; the stack uses it as the resolved version.
@@ -155,10 +150,11 @@ last_reviewed: 2026-12-22
 
 - [x] When the source is unknown, send or withhold?: withhold only when a readable project sign says private, or a sign could not be read; otherwise send, with `private_packages` as the fix (Constraints, fail-safe rule).
 - [x] `go` found but `go env` fails: exit 1 or withhold?: withhold every Go module and warn, so npm and Python are still checked (AC03).
-- [x] Cross-app rule: which withholding does it cover?: any reason, listed as an amendment to PRIVATE-REGISTRY (AC02, Constraints).
-- [x] pnpm `resolution.tarball`: judged like npm `resolved`?: yes; it records a real source and needs no config (AC02).
+- [x] Cross-app rule?: none; each app is judged by its own entries and settings (owner decision 2026-12-22).
+- [x] Read `pdm.lock` `files[].url` or pnpm `resolution.tarball` as a recorded source?: no; one simple rule (owner decision 2026-12-22).
 - [x] Go-style globs in `private_packages`?: no; those Go cases rely on `GOPRIVATE` (Constraints).
 
 ## History
 
 - 2026-12-22: Created (v0.32 security gaps 1 and 4b).
+- 2026-12-22: Amended (owner decision 2026-12-22): AC02 is one rule (a private setting withholds every package with no recorded source); no per-format source cases, no `--find-links` or `[tool.uv]` index keys, no cross-app rule; one warning order with AUDIT-SAFE-INSTALL.

@@ -34,8 +34,8 @@ A security review or a dependency audit lists problems but does not say how to f
 
 - **Given** `/specone:security` ends with open items
 - **When** it writes its summary
-- **Then** it lists each open item, most severe first, with one fix command: a code finding as `/specone:fix <summary> (<file>:<line>)`, an advisory with a fixed version as `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`, and an advisory with none as "no fixed version yet: watch <advisory ID>" with no command
-- **And** its last line is one `Next:` line with the fix command of the most severe open item (with open items but no fix command, `<security command> reviews them; no fixed version yet`); with no open item, the next step is as before (FLOW-SHIP's push and PR question when it made fixes, else `specone next`)
+- **Then** it lists each open item, most severe first, with one fix command: a code finding as `/specone:fix <summary> (<file>:<line>)`, an advisory with a fixed version as `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`, and an advisory with none as the AUDIT-NO-FIX-AC03 command (replace, remove or mitigate)
+- **And** its last line is one `Next:` line with the fix command of the most severe open item; with no open item, the next step is as before (FLOW-SHIP's push and PR question when it made fixes, else `specone next`)
 
 ### SECURITY-NEXT-AC02: `specone audit` names the fix command
 
@@ -62,3 +62,5 @@ A security review or a dependency audit lists problems but does not say how to f
 - 2026-12-22: AC02 amended (owner): with advisories but no fixed version, the next line still names the security command.
 - 2026-12-22: SECURITY-NEXT-AC01 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-security-next.md.
+- 2026-12-22: Changed by AUDIT-NO-FIX (owner decision 2026-12-22): AC01 gives an advisory with no fixed version a fix command (AUDIT-NO-FIX-AC03); the "watch" line and the no-command `Next:` fallback are gone.
+- 2026-12-22: SECURITY-NEXT-AC01 amended: Owner decision 2026-12-22: AUDIT-NO-FIX: advisory with no fixed version gets a fix command

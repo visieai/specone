@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "SLOW-TESTS",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T14:12:07Z",
-    "hash": "0a17ca22c6e0c3db8b85337f0ca34056ec65a1343b49f12df06f99aebe20efc8",
-    "ac_hashes": {
-      "SLOW-TESTS-AC01": "12db55f71fd3f8051ff2922ad3957fdcc411d9ca6f0dcd945df9caa8653324f3",
-      "SLOW-TESTS-AC02": "dae2402c29239f17265ec6edb0857c7e510f28c1ace5cbd11baffc99550ae365",
-      "SLOW-TESTS-AC03": "9208186e6dc798b4f39819d1ecf36fc183e9cdef599d29b07acfd23f855a51bb",
-      "SLOW-TESTS-AC04": "e2163b6cc219c646b39936ec2458ba0f3ee83f767daad372031ec10335586cd9"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -205,10 +186,25 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-22T17:41:52Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-22: slowest list only when CI is set",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "6be0f076a85e363c32a3107748883f84c9442067",
     "at": "2026-12-22T16:01:02Z"
+  },
+  "previous_ac_hashes": {
+    "SLOW-TESTS-AC01": "12db55f71fd3f8051ff2922ad3957fdcc411d9ca6f0dcd945df9caa8653324f3",
+    "SLOW-TESTS-AC02": "dae2402c29239f17265ec6edb0857c7e510f28c1ace5cbd11baffc99550ae365",
+    "SLOW-TESTS-AC03": "9208186e6dc798b4f39819d1ecf36fc183e9cdef599d29b07acfd23f855a51bb",
+    "SLOW-TESTS-AC04": "e2163b6cc219c646b39936ec2458ba0f3ee83f767daad372031ec10335586cd9"
   }
 }

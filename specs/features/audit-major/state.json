@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "AUDIT-MAJOR",
-  "state": "done",
+  "state": "spec_review",
   "lane": "quick",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-19T12:29:29Z",
-    "hash": "fdf6af37da685726e92e107d8e41a99f8803d5425a7aa6dcaa2b99338aafa8f2",
-    "ac_hashes": {
-      "AUDIT-MAJOR-AC01": "7df3e20c66eb16106c0ecc7f34548e8b4ac26a6071d395d6ba853fa9c573a421",
-      "AUDIT-MAJOR-AC02": "2f052d5c025d026888381977b26459b53e46d64cb44c362c419221bf9a7dedab",
-      "AUDIT-MAJOR-AC03": "90bffe2992fbf877b834b3c98aa1360129970a803849feb69dc114bd7599f088",
-      "AUDIT-MAJOR-AC04": "d4851b5031320487162bf73dd6c06ce8612a8153dfb2bf1361da41eafdc24c85"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -528,6 +509,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-22T17:44:04Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-22: CLEAR-QUESTIONS and SECURITY-CLARITY: recommended wording, non-major upgrades in one plan",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-22T17:44:05Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-22: CLEAR-QUESTIONS and SECURITY-CLARITY: recommended wording, non-major upgrades in one plan",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6d38f91f576cab5b8b94d233b01adf1a9bf2a361",
@@ -546,7 +545,7 @@
   "previous_ac_hashes": {
     "AUDIT-MAJOR-AC01": "7df3e20c66eb16106c0ecc7f34548e8b4ac26a6071d395d6ba853fa9c573a421",
     "AUDIT-MAJOR-AC02": "2f052d5c025d026888381977b26459b53e46d64cb44c362c419221bf9a7dedab",
-    "AUDIT-MAJOR-AC03": "4cb468b0d79a70af7ff3e650c4fed47a586c4618c651b40c3c9b0fe97f518dbf",
+    "AUDIT-MAJOR-AC03": "90bffe2992fbf877b834b3c98aa1360129970a803849feb69dc114bd7599f088",
     "AUDIT-MAJOR-AC04": "d4851b5031320487162bf73dd6c06ce8612a8153dfb2bf1361da41eafdc24c85"
   }
 }

@@ -82,7 +82,7 @@ last_reviewed: 2026-12-22
 - **And** the skill then says that CI, Docker images and deploys must also build with Go <upgrade_to> or later, because go.mod alone does not change the Go they use.
 - **And** a stdlib row is one row of the SECURITY-CLARITY-AC04 upgrade plan per app, with package "Go standard library (stdlib)" and the command `go get toolchain@go<upgrade_to>`; the 14-day release-age note does not apply to it.
 - **And** when `upgrade_to` is lower than 1.21.0, the skill offers no `go get toolchain` command; the fix line is "use Go <upgrade_to> or later" and the advisory stays an open item with that text, because Go before 1.21 ignores the `toolchain` line.
-- **And** with `upgrade_to: null` the skill says "no fixed Go version published", offers no upgrade, and follows AUDIT-NO-FIX-AC01 with choices B and C only; its open item is the AUDIT-NO-FIX-AC03 stdlib text ("has no fixed version: mitigate").
+- **And** with `upgrade_to: null` the skill says "no fixed Go version published", offers no upgrade, and follows AUDIT-NO-FIX-AC01 with the choices `mitigate` and `waive` only; its open item is the AUDIT-NO-FIX-AC03 stdlib text ("has no fixed version: mitigate").
 - **And** a failed `go get toolchain@...` (for example offline) shows its error and leaves the advisory an open item with its fix command, as for other failed installs.
 - **And** the portable copy equals the rendered plugin skill, and a test checks the AC04 text in both copies, with line endings normalized.
 
@@ -101,7 +101,7 @@ last_reviewed: 2026-12-22
 - A real module named `stdlib` is not expected: Go module paths need a dot in the first element; if one appears, its advisories share the row (named, not handled).
 - Schema and docs: `go_stdlib` is a new top-level field of `specone.audit/1` (`docs/schemas/audit-1.schema.json` has `additionalProperties: false` at `:399`, so the schema and `docs/cli-json.md` change); the `not_checkable` row shape does not change.
 - Amends GO-AUDIT (active): its Constraint "The modules checked are the go.mod `require` lines" gains the stdlib query; and SKILL-SECURE-AC05 for the Go install command of a stdlib row (`go get toolchain@go<v>`, not `go get <module>@<v>` and `go mod tidy`, `plugin/skills/security/SKILL.md:221-223`). Each gets a History line through `specone amend` and the owner's approval. Clarifies SECURITY-CLARITY (v0.32 draft): AC03's fix line "Upgrade <package> to <upgrade_to>" reads "use Go <upgrade_to> or later" for a stdlib row, and AC04's "install commands per manager do not change" gains `go get toolchain@go<v>` for a stdlib row (AUDIT-GO-STDLIB-AC04).
-- The no-fix flow for a stdlib row is owned by AUDIT-NO-FIX (AC01 choices B and C, AC03 open-item text "has no fixed version: mitigate"); this spec only gives the message "no fixed Go version published". AUDIT-NO-FIX already depends on this spec, so it is not added to `depends_on` here (no cycle).
+- The no-fix flow for a stdlib row is owned by AUDIT-NO-FIX (AC01 choices `mitigate` and `waive`, AC03 open-item text "has no fixed version: mitigate"); this spec only gives the message "no fixed Go version published". AUDIT-NO-FIX already depends on this spec, so it is not added to `depends_on` here (no cycle).
 - Go before 1.21 ignores the `toolchain` line, so an `upgrade_to` below 1.21.0 gets no command and stays an open item (AC04); raising the `go` line for very old apps is left to the user.
 - `packages[].upgrade_to` for stdlib uses today's rule (highest of each advisory's `upgrade_to`, `audit.py:1408-1430`); with per-branch fixes (A fixed in 1.21.12 and 1.22.5, B only in 1.22.2) it can leave an advisory open, which the step 8 re-run lists again. A range-checked upgrade for all ecosystems is a later spec.
 - An old Go version can match many stdlib advisories (100 or more for 1.16); each is fetched (`GET /vulns/<id>`, `audit.py:1095-1098`) and listed as today, with no cap. The one stdlib row in `packages[]` gets one upgrade question.
@@ -130,9 +130,11 @@ last_reviewed: 2026-12-22
 - [x] Which version when both lines exist?: the `toolchain` line, unless it is not a release version or is lower than the `go` line (AC01, AC02).
 - [x] Read `go.work`?: no; each app's own go.mod (AC02, Constraints).
 - [x] What to offer when a stdlib `upgrade_to` is below Go 1.21?: no command; "use Go <upgrade_to> or later" as an open item (AC04).
-- [x] Who owns the no-fix wording for a stdlib row?: AUDIT-NO-FIX's B/C question; this spec gives the message (AC04, Constraints).
+- [x] Who owns the no-fix wording for a stdlib row?: AUDIT-NO-FIX's `mitigate`/`waive` question; this spec gives the message (AC04, Constraints).
 - [x] Check stdlib `packages[].upgrade_to` against every advisory's ranges?: not here; named as a known gap, fixed for all ecosystems in a later spec (Constraints).
 
 ## History
 
 - 2026-12-22: Created (v0.32 plan, security gap 4a).
+- 2026-12-22: Amended (owner decision 2026-12-22): AC04 names the AUDIT-NO-FIX choices by their words `mitigate` and `waive`, not letters B and C.
+- 2026-12-22: AUDIT-GO-STDLIB-AC04 amended: Owner decision 2026-12-22: AUDIT-NO-FIX choices named by words mitigate and waive

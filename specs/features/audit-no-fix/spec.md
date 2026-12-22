@@ -35,11 +35,11 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
 - **Given** `plugin/skills/security/SKILL.md` step 6 ("Dependency advisory") and its portable copy `specone-security`, and a picked `packages[]` row (one package version) where every picked advisory has `upgrade_to: null`
 - **When** step 6 reaches that row
 - **Then** the skill says "no fixed version published" for each such advisory and asks one question for the row, naming its advisory IDs and every app in `apps[].app`.
-- **And** the choices are: A "Replace or remove <package>", B "Mitigate in code" and C "Waive"; there is no recommended answer.
+- **And** the choices are plain words, with no option letters (CLEAR-QUESTIONS uses letters for questions): `replace` "Replace or remove <package>", `mitigate` "Mitigate in code" and `waive` "Waive"; there is no recommended answer.
 - **And** in Claude Code it is one picker question with those 3 options, none marked "(Recommended)"; elsewhere it is a lettered question with the replies `replace`, `mitigate` and `waive` and "No recommended answer" (CLEAR-QUESTIONS-AC01, AC02).
 - **And** a bare `yes` never answers it; an unclear reply gets the CLEAR-QUESTIONS-AC03 re-ask, and after a second one the row stays `Not fixed: waiting for your choice`.
 - **And** these questions are asked after the clean-tree check and before the first fix-flow run, up to 4 per message; when the clean-tree answer is no, the question is not asked and each such advisory becomes an open item with its AC03 command.
-- **And** choice A for a row with `transitive: true` and a non-empty `via` reads "Replace or remove the parent that pulls it in (<via>)" (with `via: []` it names the package itself); for a Go `stdlib` row (AUDIT-GO-STDLIB) the skill says "no fixed Go version published", choice A is not offered, and the question has B and C only.
+- **And** the `replace` choice for a row with `transitive: true` and a non-empty `via` reads "Replace or remove the parent that pulls it in (<via>)" (with `via: []` it names the package itself); for a Go `stdlib` row (AUDIT-GO-STDLIB) the skill says "no fixed Go version published", `replace` is not offered, and the question has `mitigate` and `waive` only.
 - **And** a row where some picked advisories have an `upgrade_to` keeps today's upgrade or "which advisory" question (SECURITY-CLARITY-AC04) and gets no three-choice question; each of its picked advisories that stays unfixed, including those with `upgrade_to: null`, becomes an open item (AC03).
 - **And** an advisory with `upgrade_to: null` is never in the upgrade plan, and nothing is installed for it in step 6.
 
@@ -47,13 +47,13 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
 
 - **Given** the question of AC01
 - **When** the user picks a choice
-- **Then** on A the skill loads `specone:fix` (in other tools `specone-fix`; without a Skill tool, read that skill file and follow it) with the bug "Replace or remove <package> <version>: <advisory IDs> have no fixed version", every app's `apps[].source` and `line`, and the advisory summaries, secrets masked.
-- **And** on B it loads the fix flow the same way with the bug "Mitigate <advisory IDs> in <package> <version>: no fixed version", the advisory summaries and `url`s, and the rule "change only the code that uses this package; the package stays installed".
+- **Then** on `replace` the skill loads `specone:fix` (in other tools `specone-fix`; without a Skill tool, read that skill file and follow it) with the bug "Replace or remove <package> <version>: <advisory IDs> have no fixed version", every app's `apps[].source` and `line`, and the advisory summaries, secrets masked.
+- **And** on `mitigate` it loads the fix flow the same way with the bug "Mitigate <advisory IDs> in <package> <version>: no fixed version", the advisory summaries and `url`s, and the rule "change only the code that uses this package; the package stays installed".
 - **And** both runs keep the code-finding rules of step 6 (SECURE-VIA-SPEC-AC01): test locally only, change only what this item needs, skip the fix flow's Finish, show `<advisory ID>: <status>` after each row.
 - **And** they run after the picked code findings and before the audit branch; rows of the same package name with the same choice go in one fix-flow run.
 - **And** a replacement package is a new dependency: the fix flow names it and asks the owner before adding it, and the 14-day release-age rule applies to it with no exception; when the owner declines it, that row stays `Not fixed: replacement not approved` and becomes an open item.
 - **And** when the fix flow cannot write a failing test for a mitigation, the row stays `Not fixed: no local test reproduces <advisory ID>` and becomes an open item; no untested mitigation is made.
-- **And** on C the skill asks "Why not fix <advisory ID>? Type the reason." (CLEAR-QUESTIONS-AC05) and records one waiver per advisory ID on the row with the user's words, `by` from `git config user.name`; when that is empty, the name asked once in step 5 (asked here when not yet asked).
+- **And** on `waive` the skill asks "Why not fix <advisory ID>? Type the reason." (CLEAR-QUESTIONS-AC05) and records one waiver per advisory ID on the row with the user's words, `by` from `git config user.name`; when that is empty, the name asked once in step 5 (asked here when not yet asked).
 - **And** a fix-flow run that fails or is stopped ends only that row, which stays `Not fixed: <reason>` (with its spec ID when it has one) and becomes an open item.
 - **And** a mitigated advisory is shown in the step 9 summary as "Mitigated by <SPEC-ID>-ACnn (still open in the report)", counted apart from fixed items and from open items, and is not the `Next:` command; the SARIF report keeps it `open`, because the vulnerable version is still installed and the CLI cannot mark an advisory fixed.
 
@@ -85,8 +85,8 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
   - The 14-day release-age exception is only for a version that fixes the listed advisory (`SKILL.md:209-210`), so it never covers a replacement package.
   - A waiver names `F<n>` or a listed advisory ID, and one ID may be waived only once (`audit.py:1157-1162`); waivers are written only into the SARIF report (`audit.py:1283-1300`).
   - The CLI's own `next` text keeps "reviews them; no fixed version yet" (`audit.py:1572-1573`, SECURITY-NEXT-AC02, `docs/cli-json.md:431`), and a stored advisory finding keeps the fix text "no fixed version published" (`audit.py:1255`).
-- Amends SECURITY-NEXT-AC01 (an advisory with no fixed version now has a fix command; the "no fix command" `Next:` fallback is removed) and SKILL-SECURE-AC05 (a picked advisory may now be waived, choice C, not only an item that was not picked). Each gets a History line through `specone amend` and the owner's approval. The tests that pin the old text change with them: `plugin/cli/tests/test_security_next.py:290-295` (Finish fallback). `plugin/cli/tests/test_skill_secure.py:763` still finds "no fixed version published" in step 6.
-- Amends AUDIT-GO-STDLIB-AC04 (draft, same batch): its "as for any package" for a stdlib row with `upgrade_to: null` now means the AC01 question with B and C only; the wording "no fixed Go version published" is kept.
+- Amends SECURITY-NEXT-AC01 (an advisory with no fixed version now has a fix command; the "no fix command" `Next:` fallback is removed) and SKILL-SECURE-AC05 (a picked advisory may now be waived with `waive`, not only an item that was not picked). Each gets a History line through `specone amend` and the owner's approval. The tests that pin the old text change with them: `plugin/cli/tests/test_security_next.py:290-295` (Finish fallback). `plugin/cli/tests/test_skill_secure.py:763` still finds "no fixed version published" in step 6.
+- Amends AUDIT-GO-STDLIB-AC04 (draft, same batch): its "as for any package" for a stdlib row with `upgrade_to: null` now means the AC01 question with `mitigate` and `waive` only; the wording "no fixed Go version published" is kept.
 - README-SECURITY-AC02 (draft, same batch) changes with this spec: an advisory with no fixed version also gets a `/specone:fix` command (replace, remove or mitigate), not "listed to watch". Its text is updated before either spec is approved.
 - A mixed row (some advisories with an `upgrade_to`, some null) gets only the upgrade question, because one question per row keeps the run short; after the upgrade a re-run sees a row whose advisories all have no fix, which gets the AC01 question. Its null advisories become open items with the AC03 command.
 - A mitigation is not followed by a waiver question: the advisory stays `open` in the report on purpose, because the vulnerable version is still installed; the user may waive it on a later run.
@@ -95,11 +95,11 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
 - Settled unless the owner says otherwise: the three-choice question has no recommended answer, because the right choice depends on how the code uses the package, which only the owner and the fix flow can judge.
 - Not changed: the CLI's `next` text, the `--issue` "How to fix" section (SECURITY-NEXT-AC02, AC03), the SARIF format and the stored finding text. They point to `/specone:security`, which now offers the choices; changing them would change the CLI output and schema.
 - Corner cases:
-  - Offline: when `specone audit` exits 1 in step 4, there are no advisories and no question; the existing error path applies (SECURITY-CLARITY-AC01). When OSV cannot be reached in step 8, the report is not written, so a choice-C waiver is not kept; the summary says so, as today ("The report needs the network").
+  - Offline: when `specone audit` exits 1 in step 4, there are no advisories and no question; the existing error path applies (SECURITY-CLARITY-AC01). When OSV cannot be reached in step 8, the report is not written, so a `waive` waiver is not kept; the summary says so, as today ("The report needs the network").
   - Re-runs: the CLI keeps no waivers or mitigations between runs (waivers live only in the SARIF report), so a re-run lists the advisory again and asks again. A mitigated advisory stays listed because the vulnerable version is still installed; the user may waive it on the next run. Storing advisory waivers between runs is not covered (a CLI change).
-  - After choice A removes the package, the step 8 audit no longer lists the advisory; a waiver that names it gets the existing "no longer lists" re-run rule (`SKILL.md:284-285`).
+  - After `replace` removes the package, the step 8 audit no longer lists the advisory; a waiver that names it gets the existing "no longer lists" re-run rule (`SKILL.md:284-285`).
   - Several apps (monorepo): one question per package version, naming every app; the fix flow gets every app's source and line. Two versions of one package in two apps are two rows and two questions.
-  - A package with several advisories, all with no fix: one question and one choice for the row; choice C asks one reason per advisory ID, and one typed reason may cover the named group (CLEAR-QUESTIONS-AC05).
+  - A package with several advisories, all with no fix: one question and one choice for the row; `waive` asks one reason per advisory ID, and one typed reason may cover the named group (CLEAR-QUESTIONS-AC05).
   - Empty input: with no picked advisory that has `upgrade_to: null`, nothing in this spec runs. An empty or bare `yes` waiver reason gets the CLEAR-QUESTIONS-AC05 re-ask.
   - Headless (`claude -p`) with no user to reply: the run ends at the first question, as CLEAR-QUESTIONS says; the row is `Not fixed: waiting for your choice`.
   - Windows: the command text has no shell syntax and shows `apps[].source` as the CLI gives it, never rebuilt; the test normalizes line endings (AC04).
@@ -124,3 +124,5 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
 ## History
 
 - 2026-12-22: Created (v0.32 security gap 2: advisory with no fixed version).
+- 2026-12-22: Amended (owner decision 2026-12-22): AC01's three choices are the plain words `replace`, `mitigate` and `waive`, with no option letters, because CLEAR-QUESTIONS uses letters for questions.
+- 2026-12-22: AUDIT-NO-FIX-AC01, AUDIT-NO-FIX-AC02 amended: Owner decision 2026-12-22: choices are the words replace, mitigate, waive

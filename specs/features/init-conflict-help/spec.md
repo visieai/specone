@@ -56,6 +56,7 @@ last_reviewed: 2026-12-22
 - **And** a backup folder name already present gets a numbered suffix (`-2`, `-3`, ...), so an earlier backup is never overwritten or merged into
 - **And** `--replace-skills --dry-run` reports `would update` with the backup path it would use and writes nothing (no backup folder made)
 - **And** `specone init --replace-skills` with no `--tools` and no recorded tools writes nothing, prints `no tools to check; pass --tools <list>` and exits 0
+- **And** every `specone init` adds the line `backup/` to `.specone/.gitignore` (with its other lines, `GITIGNORE_LINES` in `plugin/cli/src/specone/init.py`), so backups are never committed; the project's own `.gitignore` is never touched
 
 ### INIT-CONFLICT-HELP-AC03: Only specone's own skill folders inside the project are replaced
 
@@ -80,12 +81,12 @@ last_reviewed: 2026-12-22
 
 ## Constraints and non-goals
 
-- Amends INSTALL-ANY-TOOL-AC03 (conflict text; "no file is modified" holds only without `--replace-skills`) and SKILL-UPGRADE-AC02 ("no file in it changes" holds only without `--replace-skills`). Approving this spec is the owner's decision to make that change (D0034); each gets a History line. SWAP-ROLLBACK-FAIL-AC01 and AC02 stay as they are.
+- Amends INSTALL-ANY-TOOL-AC03 (conflict text; "no file is modified" holds only without `--replace-skills`), SKILL-UPGRADE-AC02 ("no file in it changes" holds only without `--replace-skills`) and the CLI-INIT `.specone/.gitignore` constraint (it also ignores `backup/`). Approving this spec is the owner's decision to make that change (D0034); each gets a History line. SWAP-ROLLBACK-FAIL-AC01 and AC02 stay as they are.
 - Code touched: `plan_tools`, `apply_tools`, `_plan_one`, `_update`, `conflict_warning` and `report_lines` in `plugin/cli/src/specone/tools.py`.
 - The flag is explicit; init never replaces a conflict on its own. It only acts on tools given with `--tools` or recorded in the config.
 - The re-check before the move compares an lstat listing (relative names, types, sizes and modification times) taken at planning with one taken just before the move. File contents are not read and links are not followed, because a conflict may hold links or special files.
 - Always a copy, never a link: the staging and rollback flow stays the same as SKILL-UPGRADE's update.
-- The backup path is flattened (`.claude/skills` becomes `.claude__skills`), so no AI tool skills folder exists inside the backup and no tool loads the old copy as a second skill. Init does not edit `.gitignore`; the report says the backup can be deleted when no longer needed. Backups are never removed by specone.
+- The backup path is flattened (`.claude/skills` becomes `.claude__skills`), so no AI tool skills folder exists inside the backup and no tool loads the old copy as a second skill. Init adds `backup/` to `.specone/.gitignore` (the file it already manages), never to the project's own `.gitignore`; the report says the backup can be deleted when no longer needed. Backups are never removed by specone.
 - After a double failure the next plain init places the current skill: the old copy is safe in the backup, outside the tool folder, so nothing is lost. The leftover check (`_leftover_staging`) does not apply, because staging is removed.
 - A conflicting symlink is not replaced, even inside the project: the user decides (deleting a link loses nothing, so they can remove it and run init again).
 - The backup folder is created with an exclusive mkdir (if it exists, try the next suffix). There is no lock: when two inits race, the re-check before the move makes the later one exit 1, and nothing is lost.
@@ -112,3 +113,5 @@ last_reviewed: 2026-12-22
 
 - 2026-12-22: Created (v0.32 plan item C4).
 - 2026-12-22: Spec review applied: exact command, flattened backup path, always a copy, double-failure follow-up, backup path checks, schema field.
+- 2026-12-22: Amended (owner decision 2026-12-22): `specone init` adds `backup/` to `.specone/.gitignore`, so backups are never committed; the project's own `.gitignore` is never touched.
+- 2026-12-22: INIT-CONFLICT-HELP-AC02 amended: Owner decision 2026-12-22: init adds backup/ to .specone/.gitignore

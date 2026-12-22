@@ -103,3 +103,4 @@ the plan; the plan skill writes the file.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections B, C1 and C5)): AC01 names `/specone:spec` as the next command; AC02 uses a matching host plan without a question; AC05 each task says `reuse:` or `new pattern:`.
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
+- 2026-12-22: Changed by CLEAR-QUESTIONS (AC03's question to the user ends with `Recommended:`); AC text unchanged.

@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "FLOW-SHIP",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T08:14:43Z",
-    "hash": "6ed10bff8077af91fb46ebf35f4ab341e7a3b471a8f3c7b5b289003b73b665fb",
-    "ac_hashes": {
-      "FLOW-SHIP-AC01": "3c45cac6a3889e5e97a5c6c1012a799147e4da959ac04266d699fdb8670a703e",
-      "FLOW-SHIP-AC02": "d1830128a0d2350f564d0ee5f25cb8807d4e7cf85e1e32c4c2d68f754bff4c3b",
-      "FLOW-SHIP-AC03": "7b881751923b6bde73fc17ba6ab747ee90acce1d93cb3bf3aad8eb56265686fa",
-      "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -376,11 +357,29 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-22T17:44:05Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-22: CLEAR-QUESTIONS: questions end with recommended yes, not Suggested: yes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-22T17:44:05Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-22: CLEAR-QUESTIONS: questions end with recommended yes, not Suggested: yes",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "FLOW-SHIP-AC01": "3c45cac6a3889e5e97a5c6c1012a799147e4da959ac04266d699fdb8670a703e",
-    "FLOW-SHIP-AC02": "482ad37362f447f544dee8eb0a9e9982f47f49468f1e8d5c2ef41600df4f8ff0",
+    "FLOW-SHIP-AC02": "d1830128a0d2350f564d0ee5f25cb8807d4e7cf85e1e32c4c2d68f754bff4c3b",
     "FLOW-SHIP-AC03": "7b881751923b6bde73fc17ba6ab747ee90acce1d93cb3bf3aad8eb56265686fa",
     "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
   },

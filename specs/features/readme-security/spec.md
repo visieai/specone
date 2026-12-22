@@ -6,7 +6,7 @@ owner: akmamun
 app: cli
 code: []
 tests: []
-depends_on: [SKILL-SECURE, SECURE-VIA-SPEC, SECURITY-NEXT, SCHEDULED-AUDIT, SECURITY-CLARITY, COMMAND-CONSISTENCY]
+depends_on: [SKILL-SECURE, SECURE-VIA-SPEC, SECURITY-NEXT, SCHEDULED-AUDIT, SECURITY-CLARITY, COMMAND-CONSISTENCY, AUDIT-NO-FIX, AUDIT-PRIVATE]
 last_reviewed: 2026-12-22
 ---
 
@@ -45,15 +45,15 @@ The README names `/specone:security` in one row of the command table only, and r
 - **When** it is read
 - **Then** it says the code gets an AI security review (a separate read-only reviewer where the tool has subagents), checked by a second pass that keeps only findings it can reproduce.
 - **And** it says the dependency versions in your Python, Node and Go manifests are checked against OSV (osv.dev); with a supported lockfile, the packages it pulls in are checked too (list in docs/security.md).
-- **And** it says a package a lockfile resolves from a private registry is not sent to OSV and is listed by name only.
+- **And** it says a package a lockfile resolves from a private registry is not sent to OSV and is listed by name only; when the project sets a private registry or index, packages whose lockfile does not record their source are not sent either.
 - **And** it says the check needs the network; offline it shows the code findings, writes no report and fixes nothing.
 - **And** it says you pick what to fix, and each item not picked needs your reason.
 - **And** it says a code finding a local test can reproduce is fixed through `/specone:fix` with a test that fails first.
 - **And** it says other picked items and upgrades (each after your yes) are changed on a `fix/secure-<date>` branch and left uncommitted for you to review.
-- **And** it says each open item gets one `/specone:fix` command, except an advisory with no fixed version yet, which is listed to watch.
+- **And** it says each open item gets one `/specone:fix` command; an advisory with no fixed version can be replaced, removed, mitigated in code or waived.
 - **And** it says a SARIF report is written to `.specone/reports/`.
 - **And** it says `specone init --audit-schedule` adds an optional weekly dependency check in GitHub Actions, with a link to `#check-every-pull-request` instead of restating its details.
-- **And** it has one short limits line: an AI review can miss problems, and some lockfiles do not record the registry, so their packages are sent to OSV; the line links to `docs/security.md`.
+- **And** it has one short limits line: an AI review can miss problems, and a package whose lockfile does not record its registry is sent to OSV unless a private setting or `[audit] private_packages` covers it; the line links to `docs/security.md`.
 - **And** the section contains the strings "OSV", "osv.dev", "/specone:fix", ".specone/reports/", "specone init --audit-schedule" and "docs/security.md".
 - **And** it contains none of "every vulnerability", "all vulnerabilities" and "fully secure".
 
@@ -80,7 +80,7 @@ The README names `/specone:security` in one row of the command table only, and r
 - A docs test checks the heading order, the length limit, the link, the required and forbidden strings and the example's placeholders (AC01 to AC04), with layout normalized (no exact line wrapping). The 30-line count is the one check not affected by layout normalization.
 - That every fact matches the security skill, `docs/security.md` or `docs/install.md` is checked by review, not by the test; a test cannot judge meaning.
 - Settled in the v0.32 spec review: the honest limits get one short line plus the link to `docs/security.md`, so the section stays short and the details live in one place.
-- Built after SECURITY-CLARITY is done; until then the example would not match the skill's output. If that spec's shown format changes before done, the example changes with it.
+- Built after SECURITY-CLARITY, AUDIT-NO-FIX and AUDIT-PRIVATE are done; until then the example would not match the skill's output. If that spec's shown format changes before done, the example changes with it.
 - The released README on the `dist` branch keeps only links to files that ship (INSTALL-ANY-TOOL-AC04), so there the `docs/security.md` link becomes plain text like the README's other `docs/` links; this is accepted.
 - Not covered: a separate page or post on the security check; screenshots (the README uses text blocks only).
 - Never names a private pilot project.
@@ -101,3 +101,4 @@ The README names `/specone:security` in one row of the command table only, and r
 
 - 2026-12-22: Created (v0.32 plan item F3).
 - 2026-12-22: Spec review applied: AC02 claims match the skill and docs (private registries, fix commands, coverage, reviewer, offline, fix branch); exact test strings; example ends at the step 9 list; placeholders; Status line moved to Constraints; "first screen" renamed.
+- 2026-12-22: Amended (owner decision 2026-12-22): AC02 matches AUDIT-NO-FIX (every open item has a fix command; no "listed to watch") and AUDIT-PRIVATE (packages with no recorded source are withheld when a private setting exists).

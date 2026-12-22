@@ -79,7 +79,7 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - The `git archive` output sits in a temp folder outside the temp project, so the old init copies skills (method `copy`), never links them.
 - Skill links (`git submodule` installs, INSTALL-ANY-TOOL-AC05) are not tested here: a link follows the submodule and is never `update`d.
 - The old CLI runs with the same Python as the test. A previous release that does not run on a supported Python is a failure, not a skip.
-- A skill folder of the previous release that `HEAD` no longer ships is left as it is (init never deletes); the test lists it in its message.
+- A skill folder of the previous release that `HEAD` no longer ships is removed by init when untouched (method `remove`, SKILL-CLEANUP) and left as it is when edited; the test lists it in its message.
 - When the previous release and `HEAD` ship identical skills, AC01 is met with `unchanged` items and the test says so in its message.
 - The old CLI's templates come from `git archive`, which applies the tag's `.gitattributes` (`eol=lf`), so the copies have LF bytes on Windows too.
 - An untouched copy that a user's git checked out with CRLF (core.autocrlf without that attribute) matches no release and stays a `conflict`, by SKILL-UPGRADE's exact-byte rule; this is not tested here.
@@ -107,3 +107,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 
 - 2026-12-22: Created (v0.32 plan item E3).
 - 2026-12-22: Revised after spec review: `fetch-depth: 0`, non-default state, setup failures, Windows line ends, isolation, owner answers.
+- 2026-12-22: Changed by SKILL-CLEANUP (owner decision 2026-12-22): the Constraint "init never deletes" now reads that an untouched skill a release no longer ships is removed (method `remove`). AC text unchanged.

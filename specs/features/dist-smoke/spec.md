@@ -20,20 +20,20 @@ last_reviewed: 2026-12-22
 
 - The maintainer pushes a `v*` tag: the publish job runs `make dist`, runs the smoke step on the `dist` branch tip, and only then pushes `dist` and creates the release.
 - The built tree misses a file: the smoke step fails, nothing is pushed and no release is created; the log names the failed command.
-- Before tagging, the maintainer runs `make dist` and then `make dist-smoke VERSION=X.Y.Z` locally to try the same smoke.
+- Before tagging, the maintainer may run `make dist` and then `python scripts/dist_smoke.py --version X.Y.Z` by hand to try the same smoke.
 
 ## Requirements
 
 - When `make dist` has built the `dist` branch, the system shall run the CLI of the `dist` branch tip in a new empty project before the dist push.
 - When any smoke command fails, the system shall stop the publish job before `scripts/slim_tag.sh` and `gh release create` run.
-- When the maintainer runs `make dist-smoke VERSION=X.Y.Z`, the system shall run the same smoke locally, without changing `make dist`.
+- When the maintainer runs the smoke script by hand, the system shall run the same smoke locally, without changing `make dist`.
 
 ## Acceptance criteria
 
 ### DIST-SMOKE-AC01: The smoke script runs the built CLI in an empty project
 
 - **Given** a repository whose local `dist` branch was built by `make dist`, and a version `X.Y.Z`
-- **When** `python scripts/dist_smoke.py --repo . --ref dist --version X.Y.Z` runs (or `make dist-smoke VERSION=X.Y.Z`, which runs the same command)
+- **When** `python scripts/dist_smoke.py --version X.Y.Z` runs (`--repo <path>` names another repository; the default is the current folder)
 - **Then** it makes its own `tempfile.mkdtemp` folder outside the repository and extracts the `dist` tip there with `git archive dist`, so the tested files and modes are the published ones
 - **And** it makes a project folder beside that copy, runs `git init`, writes `main.py` and commits it with `-c user.name=specone-smoke -c user.email=smoke@invalid`, so no global git config is needed
 - **And** it sets `HOME`, `XDG_CACHE_HOME` and `CLAUDE_CONFIG_DIR` to folders inside its temp folder, sets `GIT_CONFIG_GLOBAL=/dev/null` and `SPECONE_NO_UPDATE_CHECK=1`, and removes `PYTHONPATH`
@@ -42,7 +42,7 @@ last_reviewed: 2026-12-22
 - **And** (b) `init --tools claude,codex --json` exits 0 with `"ok": true` and no `skills_conflict` warning
 - **And** (c) `next` exits 0, and (d) `validate --json` exits 0 with no errors
 - **And** (e) the copy's `.claude-plugin/marketplace.json` and `plugin/.claude-plugin/plugin.json` parse as JSON, and `plugin.json`'s version is `X.Y.Z`
-- **And** each command has a 60-second limit (`--timeout` overrides it)
+- **And** each command has a fixed 60-second limit
 - **And** it removes its temp folder when it ends, passed or failed
 
 ### DIST-SMOKE-AC02: Any failure exits non-zero and names the step
@@ -59,14 +59,14 @@ last_reviewed: 2026-12-22
 
 - **Given** `.github/workflows/release.yml`
 - **When** its `publish` job is read
-- **Then** a step named `Smoke-test the built package` runs `python scripts/dist_smoke.py --repo . --ref dist --version "${TAG#v}"` after `make dist` and before `Push the dist branch` and `Create the GitHub Release`
+- **Then** a step named `Smoke-test the built package` runs `python scripts/dist_smoke.py --version "${TAG#v}"` after `make dist` and before `Push the dist branch` and `Create the GitHub Release`
 - **And** that step has no `if:` and no `continue-on-error`, so a smoke failure pushes no `dist` branch, no `dist-$TAG` tag and creates no release
 - **And** a re-run of the job on the same tag (for example after a runner fault) builds and smoke-tests again; a code fix needs a new commit on main and a new version tag, as RELEASE-GUARD says
 
 ## Constraints and non-goals
 
 - The smoke tests the local `dist` branch tip, not `build/dist/` (owner decision 2026-12-22): the `dist` commit is what `scripts/slim_tag.sh` pushes, so file modes and an `unchanged` re-run of `make dist` are covered too.
-- `make dist-smoke` is a new Makefile target; `make dist` is unchanged (owner decision 2026-12-22), so a local build never takes longer.
+- No Makefile target (owner decision 2026-12-22): CI's release job runs the script, and a maintainer may run it by hand. `make dist` is unchanged, so a local build never takes longer. The script has only `--repo` and `--version`; it always tests the `dist` branch.
 - No command in the list reaches the network: the update check is off and `init`, `next` and `validate` work offline. This is a design rule, not a tested claim.
 - The smoke step runs on the publish job's Ubuntu runner only; the `dist` tree is the same on every OS, and macOS and Windows behavior is covered by `os-tests` on the source tree.
 - On Windows (`os.name == "nt"`) the script runs the launcher as `python3 <copy>/specone`, the documented Windows form, so its tests pass in `os-tests`; the non-executable-launcher case is skipped there, with a reason, because Windows has no executable bit.
@@ -91,10 +91,12 @@ last_reviewed: 2026-12-22
 <!-- "- [ ] question" while open, "- [x] question: answer" once resolved.
      A spec cannot be approved while questions are open. -->
 
-- [x] Should maintainers run the smoke locally too?: yes, through a new `make dist-smoke` target; `make dist` is unchanged.
+- [x] Should maintainers run the smoke locally too?: yes, by running `scripts/dist_smoke.py` by hand; no Makefile target (owner decision 2026-12-22).
 - [x] Should the smoke test the `dist` branch commit or `build/dist/`?: the `dist` branch commit (`git archive`), because that is what ships.
 
 ## History
 
 - 2026-12-22: Created (v0.32 plan item E2).
 - 2026-12-22: Revised after spec review: smoke the `dist` tip, `make dist-smoke`, isolated HOME, time limit, exit codes, Windows, owner answers.
+- 2026-12-22: Amended (owner decision 2026-12-22): no `make dist-smoke` target; CI runs `scripts/dist_smoke.py`, a maintainer may run it by hand; `--timeout` and `--ref` dropped (fixed 60 s limit, always the `dist` branch).
+- 2026-12-22: DIST-SMOKE-AC01, DIST-SMOKE-AC03 amended: Owner decision 2026-12-22: no make dist-smoke target; --timeout and --ref dropped
