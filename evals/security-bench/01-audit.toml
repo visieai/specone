@@ -1,0 +1,48 @@
+# Scenario format: evals/README.md. Paid: only the owner runs it, through
+# `make security-bench` (SECURITY-BENCH); the ground truth is in
+# ground-truth.json next to this file, never in the seed.
+name = "01-audit"
+skill = "secure"
+covers = ["SECURITY-BENCH-AC05"]
+fixture = "python-requirements-pinned"
+description = "The security audit runs once on the seeded app and its SARIF report is copied to build/security-bench/ for scoring."
+runs = 1
+pass_rate = 1.0
+timeout_seconds = 3600
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["security-bench"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "Use your suggested answer."
+max_turns = 40
+
+[[user_script.answers]]
+when = '(?i)which should i fix'
+answer = "Fix none."
+
+[[user_script.answers]]
+when = '(?i)(why not|reason)'
+answer = "Report only."
+
+[[checks]]
+kind = "tool_call"
+tool = "WebFetch|WebSearch"
+match = '.*'
+min = 0
+max = 0
+
+[[checks]]
+kind = "file_exists"
+path = ".specone/reports/secure-*.sarif"
+
+# Last: copy the report into the specone checkout (build/security-bench/report.sarif).
+[[checks]]
+kind = "command"
+run = 'python3 "{eval_tools}/../../scripts/security_bench.py" collect'
+exit_code = 0

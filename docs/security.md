@@ -83,6 +83,47 @@ Each `packages[]` row has its own `upgrade_major` for its `upgrade_to`.
 The text output adds `(major)` to each such upgrade line. The JSON
 fields are in [CLI JSON output](cli-json.md#speconeaudit1).
 
+## What the security check finds
+
+The security check has two parts: the `/specone:security` skill sends a
+read-only reviewer through your code, and `specone audit` checks every
+dependency version against OSV. To measure how well it works, specone keeps
+a small seeded app (`evals/seeds/security-bench/`): Python code with 11
+planted issues, one per class (SQL injection, command injection, code
+injection with `eval`, path traversal, XSS, a broken access check, a
+hardcoded credential, SSRF, weak password hashing, a weak random token and
+unsafe deserialization), one known-vulnerable dependency (`requests`
+2.19.1) and 5 decoys that look risky but are correct. A scorer
+(`scripts/security_bench.py`) matches the check's report to a separate
+ground-truth list by file and class. Recall is the share of the 12 planted
+issues found; precision is the share of findings that match a planted
+issue. A decoy with any finding counts as flagged.
+
+<!-- security-bench:start -->
+Not measured yet: the owner runs make security-bench.
+<!-- security-bench:end -->
+
+Initial targets: recall at least 80% of the 12 planted issues (at least 10
+found), and at most 1 flagged decoy per 10 decoys; with 5 decoys that means
+none flagged. A score below target is shown and exits 1, but it does not
+block a release. The targets are first targets, revised from measured runs.
+
+Known limits:
+
+- One small Python app; no claim about other languages or large codebases.
+- One run per release. The model is not deterministic, so one run is noisy.
+- Matching is by file and class, not by line.
+- Only the 11 classes above are measured.
+- The benchmark is public, so a prompt could be tuned to it.
+- Dependency precision is not scored: an advisory for another pinned
+  package is real OSV data, listed as `not planted`.
+
+How it runs: the owner runs `make security-bench` once per release. It is
+paid: an estimate of about US$3 per run (range US$2 to US$5) with Claude
+Opus 5.5 at list price. `make security-bench DRY=1` prints the plan and the
+cost without starting anything. `make security-bench-audit` scores only the
+dependency part with `specone audit`: no model, only the network for OSV.
+
 ## Severity levels
 
 specone uses two severity scales and one fixed mapping between them:

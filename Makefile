@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live
+.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live security-bench security-bench-audit
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -133,3 +133,13 @@ release-eval:     ## Five eval scenarios once on the built dist; table into CHAN
 # target, release check or skill runs it). Result rows go into docs/install.md.
 tool-live:        ## Live scenario in Gemini CLI, OpenCode and Codex; table into docs/install.md (owner)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_live.py
+
+# SECURITY-BENCH: owner only (a live run costs money; no CI job, other target or skill
+# runs it) and uses the main model. DRY=1 prints the plan and the cost; MODEL=<name>
+# names that main model in the result (a label only).
+security-bench:   ## Security audit once on the seeded app; recall and precision into docs/security.md (owner)
+	$(PY) scripts/security_bench.py run --py "$(PY)" $(if $(MODEL),--model "$(MODEL)") $(if $(DRY),--dry-run)
+
+# The free part: specone audit on the seeded app, no model; needs the network for OSV.
+security-bench-audit: ## Dependency part of the security benchmark (no model, needs OSV)
+	$(PY) scripts/security_bench.py audit --py "$(PY)"
