@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-GUARD",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -301,6 +301,38 @@
       "duration_s": 0.022,
       "started_at": "2026-12-23T09:53:40Z",
       "output_tail": "make: *** No rule to make target `test'.  Stop.\n",
+      "move_index": 35,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": ".",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "a697d88890cf5b25391006869765b134655cfef0",
+      "dirty": false,
+      "duration_s": 0.026,
+      "started_at": "2026-12-23T10:32:37Z",
+      "output_tail": "make: *** No rule to make target `test'.  Stop.\n",
+      "move_index": 35,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make check",
+      "command_sha256": "4a5b5cf7d4522d9fa9333a49af09b49b60b3cbcab91159faaa058aae59154d84",
+      "cwd": ".",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a697d88890cf5b25391006869765b134655cfef0",
+      "dirty": false,
+      "duration_s": 436.799,
+      "started_at": "2026-12-23T10:32:51Z",
+      "output_tail": "li-hardening/spec.md:39: warning requirement_form: requirement not in the standard form: - When `specone new` gets a value with a line break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/human-commands/spec.md:139: warning amend_line_no_ac: History line amended by OWNER-COMMANDS-AC04 names no AC of HUMAN-COMMANDS\n  hint: Name the ACs it changes, such as `HUMAN-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/human-next-step/spec.md:76: warning amend_line_no_ac: History line amended by OWNER-COMMANDS names no AC of HUMAN-NEXT-STEP\n  hint: Name the ACs it changes, such as `HUMAN-NEXT-STEP-AC01`, or write `no AC changed`.\nspecs/features/human-only/spec.md:40: warning requirement_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/next-hint/spec.md:82: warning amend_line_no_ac: History line amended by OWNER-COMMANDS-AC04 names no AC of NEXT-HINT\n  hint: Name the ACs it changes, such as `NEXT-HINT-AC01`, or write `no AC changed`.\nspecs/features/next-one-step/spec.md:62: warning amend_line_no_ac: History line amended by OWNER-COMMANDS-AC04 names no AC of NEXT-ONE-STEP\n  hint: Name the ACs it changes, such as `NEXT-ONE-STEP-AC01`, or write `no AC changed`.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 192 spec(s)\n",
       "move_index": 35,
       "collection_error": false
     }
@@ -622,6 +654,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T10:40:14Z",
+      "by": "specone",
+      "note": "rebuild after re-approval, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
