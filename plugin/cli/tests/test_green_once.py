@@ -18,7 +18,6 @@ from tests.flow_support import json_out, read_state, spec_md, spec_rel, write_st
 from tests.git_support import git
 from tests.schema_check import check, load_schema
 from tests.support import run_cli
-from tests.test_done_lean import sha
 from tests.test_plugin_files import normalize
 from tests.test_verify_once import (
     APP_CONFIG,
@@ -231,7 +230,7 @@ class RefuseAC02Test(GreenCase):
                     (root / spec_rel(THIRD, "state.json")).write_text("{", encoding="utf-8")
                 self.implementing(root)
                 argv = ["testrun", SPEC, "--phase", "green", "--skip-proven", "--cmd", self.cmd]
-                code, out, _err = run_cli([*argv, "--root", str(root)])
+                _code, out, _err = run_cli([*argv, "--root", str(root)])
                 self.assertTrue(self.marker.exists(), out)
                 self.assertNotIn("reused", out)
                 if case == "unreadable":
@@ -260,7 +259,7 @@ class MoveAC03Test(GreenCase):
         red = clean_run(self.cmd, head, phase="red", exit_code=1, move_index=IMPL_INDEX)
         self.implementing(root, [red])
         self.other(root, [clean_run(self.cmd, head)])
-        code, payload = self.green(root)
+        _code, payload = self.green(root)
         self.assertEqual(payload.get("proven_by"), OTHER, payload)
         return root
 

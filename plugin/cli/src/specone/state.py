@@ -1194,17 +1194,20 @@ def _green_refusal(project: Project, spec: Spec, state: StateData) -> list[Refus
     from specone.workflow import (  # workflow imports this module
         MASKED_MISMATCH,
         configured_tests,
+        green_missing_note,
         green_runs,
-        green_since_implementing,
         masked_mismatch,
     )
 
-    if green_since_implementing(project, spec, state):
+    note = green_missing_note(project, spec, state)
+    if note is None:
         return []
     message = (
         "record a passing green run of the configured test command first, with every "
         f"feature file committed: `specone testrun {spec.id} --phase green`"
     )
+    if note:  # GREEN-ONCE-AC03: why the reused green run does not count
+        message += f"; {note}"
     if masked_mismatch(green_runs(state), configured_tests(project, spec)):  # RUN-HASH-AC02
         message += f"; {MASKED_MISMATCH}"
     return [Refusal("green_missing", message, False)]

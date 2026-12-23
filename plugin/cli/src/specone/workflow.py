@@ -1231,14 +1231,37 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
     Returns:
         True when the last such green run matched (passed).
     """
+    return green_missing_note(project, spec, state) is None
+
+
+def green_missing_note(project: Project, spec: Spec, state: StateData) -> str | None:
+    """Tells why the last green run since implementing began does not count (GREEN-ONCE-AC03).
+
+    As `green_since_implementing`; a `proven_by` last run counts only while
+    no failed run of its command at its commit exists and every state file
+    can be read.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        None when the last such green run passed and counts; else "" or the
+        reason a reused run is spoiled (it names the spec or the file).
+    """
     configured = configured_tests(project, spec)
     if not configured:
-        return False
+        return ""
     last: dict[str, Any] | None = None
     for item in green_runs(state):
         if any(same_command(item, masked, sha) for masked, sha in configured):
             last = item
-    return last is not None and bool(last.get("matched"))
+    if last is None or not last.get("matched"):
+        return ""
+    if "proven_by" in last:
+        return spoiled(all_runs(project), last)
+    return None
 
 
 def green_runs(state: StateData, *, dirty: bool = False) -> list[dict[str, Any]]:
@@ -1309,6 +1332,8 @@ def _red_green_guard(move: Move) -> list[Refusal]:
     for item in move.state.get("runs", []):
         index = item.get("move_index")
         if not isinstance(index, int) or index < start or not item.get("matched"):
+            continue
+        if "proven_by" in item:  # GREEN-ONCE-AC03: red then green stays the spec's own proof
             continue
         spec_scoped = (  # RUN-SCOPE-AC02; AC05 by hash, also for runs before it
             item.get("scope") == "spec"
@@ -1542,8 +1567,8 @@ def register(subparsers: Subparsers) -> None:
     testrun.add_argument(
         "--skip-proven",
         action="store_true",
-        help="verify only: when a clean passing run of this command (the spec's own, or "
-        "another spec's that covers it) is at HEAD, run and record nothing",
+        help="green or verify: when a clean passing run of this command (the spec's own, or "
+        "another spec's that covers it) is at HEAD, run nothing",
     )
     testrun.set_defaults(run=run_testrun)
 
@@ -2408,8 +2433,8 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     app = app_for(project, spec)
-    if args.skip_proven and args.phase != "verify":
-        raise UsageError("--skip-proven works with --phase verify only")
+    if args.skip_proven and args.phase == "red":
+        raise UsageError("--skip-proven works with --phase green or verify only")
     if args.cmd is not None and not args.cmd.strip():  # INPUT-ROBUST-AC06
         raise UsageError(
             "--cmd is empty: give a test command, or leave out --cmd to use the spec's or "
@@ -2417,8 +2442,12 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         )
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
     scope: str | None = None
+    green_skip = args.skip_proven and args.phase == "green"
     resolved = spec_scoped_test(project, spec) if args.phase in ("red", "green") else None
-    if resolved is not None and not args.cmd and not spec_test(spec):  # RUN-SCOPE-AC05
+    if green_skip:
+        # GREEN-ONCE-AC01: the full test command other specs can share; never narrowed.
+        command = args.cmd or (app.get("test") if app else None) or spec_test(spec)
+    elif resolved is not None and not args.cmd and not spec_test(spec):  # RUN-SCOPE-AC05
         command, scope = resolved, "spec"
     elif resolved is not None and args.cmd and command_sha256(args.cmd) == command_sha256(resolved):
         scope = "spec"
@@ -2439,7 +2468,16 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
     reuse_note: str | None = None
-    if args.skip_proven:
+    if green_skip and load_state(project, spec_id)["state"] == "implementing":
+        # GREEN-ONCE-AC01, AC02: reuse only while implementing; spoiled runs are no proof.
+        counted, _notes = drop_spoiled(project, load_state(project, spec_id))
+        shared = _shared_proof(
+            project, spec, command, relative(cwd, project.root), counted, "green"
+        )
+        if isinstance(shared, Result):
+            return shared
+        reuse_note = shared
+    elif args.skip_proven and not green_skip:
         # VERIFY-ONCE-AC03: a spoiled `proven_by` run is no proof here either.
         counted, _notes = drop_spoiled(project, load_state(project, spec_id))
         # FLOW-TRIM-AC04: the spec's `test`, else the app's, with or without `check`.
@@ -2534,18 +2572,20 @@ def _loader_warning(loaders: list[str]) -> str:
     )
 
 
-def _earlier_verify(
-    state: StateData, masked: str, digest: str, cwd: str, head: str
+def _earlier_proof(
+    state: StateData, phase: str, masked: str, digest: str, cwd: str, head: str
 ) -> dict[str, Any] | None:
-    """Finds the spec's passing verify run of a command at HEAD (VERIFY-ONCE-AC01).
+    """Finds the spec's passing run of a phase of a command at HEAD (VERIFY-ONCE-AC01).
 
-    Only verify runs since the spec last entered `verifying` count, own or
+    Only verify runs since the spec last entered `verifying` count (for
+    `green`: green runs since implementing began, GREEN-ONCE-AC01), own or
     `proven_by`, recorded with a clean tree in the same `cwd`, with no later
     failed green or verify run of the command. A failed run matches as in
     AC02: without `command_sha256` by masked text, without `cwd` in any folder.
 
     Args:
         state: The spec's state data, spoiled `proven_by` runs left out.
+        phase: `verify` or `green`.
         masked: The command's masked text.
         digest: The command's `command_sha256`.
         cwd: The root-relative folder.
@@ -2554,7 +2594,7 @@ def _earlier_verify(
     Returns:
         The latest such run, or None.
     """
-    counted = verify_runs(state)
+    counted = verify_runs(state) if phase == "verify" else green_runs(state)
     runs = [item for item in state.get("runs", []) if isinstance(item, dict)]
     found: dict[str, Any] | None = None
     for item in runs:
@@ -2575,7 +2615,12 @@ def _earlier_verify(
 
 
 def _shared_proof(
-    project: Project, spec: Spec, command: str, cwd: str, state: StateData
+    project: Project,
+    spec: Spec,
+    command: str,
+    cwd: str,
+    state: StateData,
+    phase: str = "verify",
 ) -> Result | str | None:
     """Reuses a clean passing run of the command at HEAD (VERIFY-ONCE-AC01, AC02).
 
@@ -2585,6 +2630,7 @@ def _shared_proof(
         command: The raw command.
         cwd: The root-relative folder the command runs in.
         state: The spec's state data, spoiled `proven_by` runs left out.
+        phase: The phase to record, `verify` or `green` (GREEN-ONCE-AC01).
 
     Returns:
         The `specone.testrun/1` result when nothing needs to run; else why
@@ -2596,11 +2642,11 @@ def _shared_proof(
         return None
     digest = command_sha256(command)
     masked = cast(str, secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)))
-    earlier = _earlier_verify(state, masked, digest, cwd, head)
+    earlier = _earlier_proof(state, phase, masked, digest, cwd, head)
     if earlier is not None:
         data = {"id": spec_id, "skipped": "proven", "proof": earlier}
         text = (
-            f"{spec_id}: verify run skipped: a passing verify run of "
+            f"{spec_id}: {phase} run skipped: a passing {phase} run of "
             f"`{earlier.get('command')}` is at the current commit"
         )
         return Result("specone.testrun/1", data, 0, text)
@@ -2619,7 +2665,7 @@ def _shared_proof(
     holder: dict[str, Any] = {}
 
     def append(data: StateData) -> None:
-        holder["run"] = reused_record(source, other, len(data["history"]))
+        holder["run"] = reused_record(source, other, len(data["history"]), phase)
         append_run(data, holder["run"])
 
     update_state(project, spec_id, append)
@@ -2632,7 +2678,7 @@ def _shared_proof(
         "proof": source,
     }
     text = (
-        f"{spec_id}: verify run of `{record.get('command')}` reused from {other}: a clean "
+        f"{spec_id}: {phase} run of `{record.get('command')}` reused from {other}: a clean "
         f"passing {source.get('phase')} run of it is at the current commit"
     )
     loaders = record.get("ignored_loaders")

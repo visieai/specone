@@ -134,7 +134,8 @@ def source_run(
 
     A source is a `green` or `verify` run with `matched` true, `dirty`
     false, `commit` HEAD, the same `command_sha256` and `cwd`, and no
-    `proven_by`, so proof never chains.
+    `proven_by` (proof never chains) or `scope` (a spec-scoped run covers
+    only its own spec's tests, GREEN-ONCE-AC02).
 
     Args:
         runs: Every spec's runs.
@@ -157,6 +158,7 @@ def source_run(
         and run.get("dirty") is False
         and run.get("commit") == head
         and "proven_by" not in run
+        and "scope" not in run
         and run.get("command_sha256") == digest
         and isinstance(run.get("cwd"), str)
         and run.get("cwd") == cwd
@@ -170,18 +172,21 @@ def source_run(
     )
 
 
-def reused_record(source: dict[str, Any], proven_by: str, move_index: int) -> dict[str, Any]:
-    """Builds the `proven_by` verify run that copies a source run (VERIFY-ONCE-AC01).
+def reused_record(
+    source: dict[str, Any], proven_by: str, move_index: int, phase: str = "verify"
+) -> dict[str, Any]:
+    """Builds the `proven_by` run that copies a source run (VERIFY-ONCE-AC01, GREEN-ONCE-AC01).
 
     Args:
         source: The source run.
         proven_by: The source run's spec ID.
         move_index: This spec's current `move_index`.
+        phase: The phase of the recorded run, `verify` or `green`.
 
     Returns:
         The run record.
     """
-    record: dict[str, Any] = {"phase": "verify"}
+    record: dict[str, Any] = {"phase": phase}
     record.update({key: source[key] for key in COPIED if key in source})
     record.setdefault("collection_error", False)
     record.update(matched=True, dirty=False, move_index=move_index, proven_by=proven_by)
@@ -193,27 +198,27 @@ def spoiled(runs: AllRuns, run: dict[str, Any]) -> str | None:
 
     Args:
         runs: Every spec's runs.
-        run: A `proven_by` verify run.
+        run: A `proven_by` verify or green run (GREEN-ONCE-AC03).
 
     Returns:
         A short reason naming the spec with a failed run of it at its commit,
         or the state file that cannot be read; None when the run counts.
     """
-    command = f"`{run.get('command')}`"
+    command = f"{run.get('phase')} run of `{run.get('command')}`"
     if runs.unreadable is not None:
         return (
-            f"the verify run of {command} proven by {run.get('proven_by')} does not count: "
+            f"the {command} proven by {run.get('proven_by')} does not count: "
             f"state file {runs.unreadable} cannot be read"
         )
     digest = run.get("command_sha256")
     cwd = run.get("cwd")
     commit = run.get("commit")
     if not isinstance(digest, str) or not isinstance(cwd, str) or not isinstance(commit, str):
-        return f"the verify run of {command} proven by {run.get('proven_by')} does not count"
+        return f"the {command} proven by {run.get('proven_by')} does not count"
     failed = failed_by(runs, str(run.get("command")), digest, cwd, commit)
     if failed is None:
         return None
     return (
-        f"the verify run of {command} proven by {run.get('proven_by')} does not count: "
+        f"the {command} proven by {run.get('proven_by')} does not count: "
         f"{failed} has a failed run of it at commit {commit[:12]}"
     )
