@@ -67,13 +67,13 @@
       "properties": {
         "spec_id": "MAP-FILL-BRANCH",
         "last_review": {
-          "commit": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f",
-          "spec_sha256": "f53a6a9c231c522a979a8f3b449da9890e91f170c1faff59370e0e3e1d27b336",
-          "ac_sha256": "7947fef7e1078aac0fe9fed5273038e80f1acc7f01abcae97d71598d98e6c6d1",
-          "at": "2026-12-22T17:21:35Z",
+          "commit": "a697d88890cf5b25391006869765b134655cfef0",
+          "spec_sha256": "85987a72c1c3b37b12ac939f8f810a11d4f9ca7dcd5b1b31edc532a4a09486e3",
+          "ac_sha256": "eff0a6d09ffa7bcbda09359fe0452578ef3ad4a27f25897282df8cac85facd2d",
+          "at": "2026-12-23T10:33:47Z",
           "lenses": {
-            "spec-compliance": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f",
-            "security": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f"
+            "spec-compliance": "a697d88890cf5b25391006869765b134655cfef0",
+            "security": "a697d88890cf5b25391006869765b134655cfef0"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

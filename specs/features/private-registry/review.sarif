@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.30.0",
+          "version": "0.31.0",
           "rules": [
             {
               "id": "security/alias-key-hides-public-twin"
@@ -43,6 +43,9 @@
             },
             {
               "id": "spec-compliance/alias-twin-marked-direct"
+            },
+            {
+              "id": "spec-compliance/amended-clauses-cite-other-spec"
             },
             {
               "id": "spec-compliance/audit-non-table-accepted"
@@ -86,7 +89,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/lock-of-duplicates-trees",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_lock_of repeats the lockfile choice _trees makes inline, and the lockfile is read twice, though the design says once."
           },
@@ -134,7 +138,8 @@
         },
         {
           "ruleId": "spec-compliance/audit-non-table-accepted",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A top-level `audit = [...]` list is accepted as public_registries; no AC requires it."
           },
@@ -182,7 +187,8 @@
         },
         {
           "ruleId": "spec-compliance/goprivate-not-path-match",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_go_pattern accepts `[-a]`/`[a-]`, which Go's path.Match rejects, and refuses `[z-a]`, which Go accepts."
           },
@@ -230,7 +236,8 @@
         },
         {
           "ruleId": "spec-compliance/comment-before-any-read",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The comment says 'before any read', but --input is read first with --sarif."
           },
@@ -278,7 +285,8 @@
         },
         {
           "ruleId": "spec-compliance/constraint-cases-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test covers: one name from a public and a private host; a transitive-only private entry with no row; the Pipfile first-source fallback; an empty public_registries list."
           },
@@ -325,7 +333,8 @@
         },
         {
           "ruleId": "spec-compliance/error-schema-not-asserted",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The bad-value tests do not check the output is a specone.error/1 message."
           },
@@ -372,7 +381,8 @@
         },
         {
           "ruleId": "spec-compliance/ac05-test-partial",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The security-doc test misses registry.yarnpkg.com, files.pythonhosted.org, the no-lockfile limit and the unwalked dependencies."
           },
@@ -419,7 +429,8 @@
         },
         {
           "ruleId": "security/npm-alias-private-sent",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An npm `npm:` alias resolved from a private host is still sent under its alias name: private_entries keys it by the real `name`, the direct reader by the alias folder."
           },
@@ -467,7 +478,8 @@
         },
         {
           "ruleId": "security/pipfile-unknown-index-public",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A Pipfile.lock entry whose `index` names no known source is treated as public and sent."
           },
@@ -515,7 +527,8 @@
         },
         {
           "ruleId": "security/npm-omitted-resolved-undocumented",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "npm locks written without `resolved` (omit-lockfile-registry-resolved) send private packages; docs/security.md does not list this limit."
           },
@@ -563,7 +576,8 @@
         },
         {
           "ruleId": "security/url-host-backslash-parse",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "url_host takes the host after the last `@`, so a hand-edited URL with a backslash before `@` is judged public."
           },
@@ -611,7 +625,8 @@
         },
         {
           "ruleId": "security/goprivate-trailing-slash",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A GOPRIVATE item with a trailing `/` matches nothing; Go trims it, so those modules are sent."
           },
@@ -659,7 +674,8 @@
         },
         {
           "ruleId": "security/private-keys-fail-open",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "If private_entries raises (RecursionError in the recursive v1 walk) the lock is skipped and its private direct entries are sent."
           },
@@ -707,7 +723,8 @@
         },
         {
           "ruleId": "spec-compliance/pipfile-unknown-index-unspecified",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A Pipfile.lock entry whose index names no known source is private unless named pypi; the spec and design do not describe this rule."
           },
@@ -755,7 +772,8 @@
         },
         {
           "ruleId": "spec-compliance/yarn-alias-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The yarn v1 alias keys have no test."
           },
@@ -803,7 +821,8 @@
         },
         {
           "ruleId": "spec-compliance/collect-doc-stale-private-keys",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The collect docstring still names the removed private_keys."
           },
@@ -851,7 +870,8 @@
         },
         {
           "ruleId": "security/alias-key-hides-public-twin",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Alias folder keys are still added for nested and other-workspace private entries, so a public direct dependency with that name and version is hidden."
           },
@@ -899,7 +919,8 @@
         },
         {
           "ruleId": "security/alias-twin-wrong-transitive-mark",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "transitive_marks ignores private keys, so the public twin of a private alias is marked transitive false with no via."
           },
@@ -947,7 +968,8 @@
         },
         {
           "ruleId": "spec-compliance/alias-twin-marked-direct",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The public twin of an npm alias is marked transitive false, via [], not transitive true with its parents."
           },
@@ -994,7 +1016,8 @@
         },
         {
           "ruleId": "spec-compliance/private-entries-returns-doc-stale",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The private_entries docstring still describes a set, not PrivateEntries."
           },
@@ -1041,7 +1064,8 @@
         },
         {
           "ruleId": "spec-compliance/workspace-alias-path-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test covers a private npm alias under a workspace member's own <app_rel>/node_modules entry."
           },
@@ -1088,7 +1112,8 @@
         },
         {
           "ruleId": "spec-compliance/design-private-entries-signature",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "design.md shows the old three-argument private_entries signature."
           },
@@ -1135,7 +1160,8 @@
         },
         {
           "ruleId": "security/workspace-root-alias-hides-sibling-direct",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A private alias hoisted to the root node_modules adds its key for every workspace app, hiding another app's own public package with that name and version."
           },
@@ -1183,7 +1209,8 @@
         },
         {
           "ruleId": "security/alias-own-entry-check-looser-than-reader",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The own-entry check uses key existence, but the reader needs a dict; a non-dict own entry makes the reader use the root private alias while no alias key is added."
           },
@@ -1228,20 +1255,66 @@
               "file_sha256": "4f85febd19e830c796d2727640e83e538b3763e56b8c9ee43daf6bf138536751"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/amended-clauses-cite-other-spec",
+          "level": "warning",
+          "message": {
+            "text": "The amended AC01/AC02 clauses (npm-shrinkwrap.json, bun.lock registry item, pylock.toml index and file URLs) have no test citing PRIVATE-REGISTRY-AC01 or AC02; they are proven only by MORE_LOCKFILES-named tests."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_private_registry.py"
+                },
+                "region": {
+                  "startLine": 254
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "amended-clauses-cite-other-spec",
+            "file": "plugin/cli/tests/test_private_registry.py",
+            "line": 254,
+            "ac": "PRIVATE-REGISTRY-AC01",
+            "summary": "The amended AC01/AC02 clauses (npm-shrinkwrap.json, bun.lock registry item, pylock.toml index and file URLs) have no test citing PRIVATE-REGISTRY-AC01 or AC02; they are proven only by MORE_LOCKFILES-named tests.",
+            "evidence": "test_private_registry.py has no shrinkwrap/bun/pylock case; test_more_lockfiles.py:134,336,468 check 'private registry' rows and OSV queries under MORE_LOCKFILES-AC01/AC02/AC03 IDs. Behavior in locks.py:457-507 matches the AC text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T10:28:03Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "002005725feaa98c300d347d2a4915def00551ac8c4b695bb1836d00c7b044a8"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "PRIVATE-REGISTRY",
         "last_review": {
-          "commit": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
-          "spec_sha256": "80ab989e772f477c395864caa53c0f16dc62556e831391adad662a75ad5d7e6c",
-          "ac_sha256": "b2f97a86e4a84c2b9bbf6cf2b84bc43776af6067978df6e9cc0778ff3c2701dd",
-          "at": "2026-12-21T15:09:27Z",
+          "commit": "6e0acfb884deffb5c7ef2dfd27f8fff33ea9350b",
+          "spec_sha256": "6770db72ae0d8b119c28972989d6f6551eadb1fc3dc1ab39d72bf8372fd991c8",
+          "ac_sha256": "aa6122c520c1f670b566678ec5d96a04598fd696df76a0b0919a7e6aae067903",
+          "at": "2026-12-23T10:28:03Z",
           "lenses": {
-            "spec-compliance": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
-            "security": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72"
+            "spec-compliance": "6e0acfb884deffb5c7ef2dfd27f8fff33ea9350b",
+            "security": "6e0acfb884deffb5c7ef2dfd27f8fff33ea9350b"
           },
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
             "2.2": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2"

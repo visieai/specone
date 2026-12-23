@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PRIVATE-REGISTRY",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -452,11 +452,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:28:07Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
-    "at": "2026-12-21T15:09:27Z"
+    "commit": "6e0acfb884deffb5c7ef2dfd27f8fff33ea9350b",
+    "at": "2026-12-23T10:28:03Z"
   },
   "knowledge": {
     "at": "2026-12-21T15:09:17Z",

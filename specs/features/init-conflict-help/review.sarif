@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "INIT-CONFLICT-HELP",
         "last_review": {
-          "commit": "3a14f064a189d40c81b1914d8e14472d239c46de",
-          "spec_sha256": "a5b4c7b89ba260002d826d5f5f5b55ef4e717b9452d606eb4237209838e650c3",
-          "ac_sha256": "eb24e43707c1727a9991da85ef99af85b26c30611f3611c9f8a5c025a85afd12",
-          "at": "2026-12-23T00:23:46Z",
+          "commit": "366b5370105c7a78ad9779a7ed8bd12599820dd9",
+          "spec_sha256": "7589617e9b4fc212ad751e82411f853543cd12189e108986220233033c2af887",
+          "ac_sha256": "bea360f66028a80f24595132936dc2ec1165c514dca7dd54794691e833ced62c",
+          "at": "2026-12-23T10:28:12Z",
           "lenses": {
-            "spec-compliance": "3a14f064a189d40c81b1914d8e14472d239c46de",
-            "security": "3a14f064a189d40c81b1914d8e14472d239c46de"
+            "spec-compliance": "366b5370105c7a78ad9779a7ed8bd12599820dd9",
+            "security": "366b5370105c7a78ad9779a7ed8bd12599820dd9"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }
