@@ -90,6 +90,40 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AMENDED-BY",
+      "command_sha256": "c0497c76a4bcdb0096be252c5f00c3b9fa36e6c0696c4d2da131ca38b346e991",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7f9a7c4f105c3ef263c4f6702a96221a1cbafe5e",
+      "dirty": true,
+      "duration_s": 0.777,
+      "started_at": "2026-12-23T07:10:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMENDED-BY\"\nOK: 1 modules, 11 tests, 1 workers (load 11.0 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AMENDED-BY",
+      "command_sha256": "c0497c76a4bcdb0096be252c5f00c3b9fa36e6c0696c4d2da131ca38b346e991",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e65dcce1eb0177ad3cf2a8822b26346678668985",
+      "dirty": false,
+      "duration_s": 1.267,
+      "started_at": "2026-12-23T07:15:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMENDED-BY\"\nOK: 1 modules, 11 tests, 1 workers (load 52.7 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
