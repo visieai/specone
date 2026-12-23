@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AC-HASH-FULL",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -51,6 +51,24 @@
       "at": "2026-12-23T05:47:05Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:49:06Z",
+      "by": "specone",
+      "note": "design ready",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:49:09Z",
+      "by": "specone",
+      "note": "start tests",
       "rework": false,
       "forced": false
     }
