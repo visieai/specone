@@ -123,6 +123,10 @@
             "ac_hashes": {
               "type": "object"
             },
+            "baseline": {
+              "type": "boolean",
+              "description": "A baseline approval of a legacy spec (LEGACY-BASELINE-AC01): recorded without moving the spec."
+            },
             "hash_version": {
               "type": "integer",
               "description": "The AC hash rule of this approval: 2 hashes whole clauses (AC-HASH-FULL); absent means 1, the keyword-line rule."
