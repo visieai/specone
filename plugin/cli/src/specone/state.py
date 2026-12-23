@@ -1039,15 +1039,14 @@ def asked_at(project: Project, state: StateData, step: str) -> datetime | None:
 
 
 def _rounds_after(
-    project: Project, state: StateData, step: str, is_round: Callable[[dict[str, Any]], bool]
+    state: StateData, cutoff: datetime | None, is_round: Callable[[dict[str, Any]], bool]
 ) -> int:
-    """Counts the moves `is_round` accepts since approval and the step's last question."""
+    """Counts the moves `is_round` accepts since the last approval and after `cutoff`."""
     history = [h for h in state.get("history", []) if isinstance(h, dict)]
     start = 0
     for index, item in enumerate(history):
         if item.get("to") == "approved":
             start = index + 1
-    cutoff = asked_at(project, state, step)
     count = 0
     for item in history[start:]:
         if not is_round(item):
@@ -1076,7 +1075,7 @@ def verify_rounds(project: Project, state: StateData) -> int:
     Raises:
         SpeconeError: When metrics.json is damaged or refused (CLI-HARDENING-AC02).
     """
-    return _rounds_after(project, state, "verify", is_verify_failure)
+    return _rounds_after(state, asked_at(project, state, "verify"), is_verify_failure)
 
 
 REVIEW_ROUND_LIMIT = 3
@@ -1100,12 +1099,11 @@ def review_fix_rounds(project: Project, state: StateData) -> int:
     Raises:
         SpeconeError: When metrics.json is damaged or refused.
     """
-    return _rounds_after(
-        project,
-        state,
-        "review",
-        lambda h: h.get("from") == "reviewing" and h.get("to") == "implementing",
-    )
+    return _rounds_after(state, asked_at(project, state, "review"), _is_review_fix)
+
+
+def _is_review_fix(item: dict[str, Any]) -> bool:
+    return item.get("from") == "reviewing" and item.get("to") == "implementing"
 
 
 @register_guard
@@ -1120,14 +1118,22 @@ def _review_round_guard(move: Move) -> list[Refusal]:
     """
     if move.frm != "reviewing" or move.to != "implementing":
         return []
-    if review_fix_rounds(move.project, move.state) < REVIEW_ROUND_LIMIT:
+    # metrics.json is read only near the limit; a damaged one gives the
+    # forceable refusal, not an error.
+    if _rounds_after(move.state, None, _is_review_fix) < REVIEW_ROUND_LIMIT:
         return []
+    unread = ""
+    try:
+        if review_fix_rounds(move.project, move.state) < REVIEW_ROUND_LIMIT:
+            return []
+    except SpeconeError as exc:
+        unread = f" (metrics.json cannot be read: {exc})"
     return [
         Refusal(
             "review_round_limit",
             f"the end review already sent the spec back for fixes {REVIEW_ROUND_LIMIT} "
             "rounds; ask the owner what to do and record the question with "
-            f"`specone metrics add {move.spec.id} --question - --step review --json`",
+            f"`specone metrics add {move.spec.id} --question - --step review --json`{unread}",
             True,
         )
     ]
