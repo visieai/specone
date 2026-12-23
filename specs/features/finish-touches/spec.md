@@ -69,7 +69,7 @@ verify note); the other rows by the AC tests and
 - **When** `bin/specone guard` runs with hook JSON on stdin, twice, with no plugin file changed in between
 - **Then** the first run writes `.pyc` files only under that cache folder (Python's `sys.pycache_prefix`), no `__pycache__` folder appears under `plugin/` or the project, and the second run writes no file (a `.pyc` file is rewritten only when its plugin source file changes)
 - **And** the guard's output and exit code are the same as without the cache
-- **And** when the cache folder cannot be made or written (a file in its place, no write permission, or `HOME`/`LOCALAPPDATA` unset or empty), the guard runs as before, writes no bytecode anywhere, and prints nothing extra to stdout or stderr; a relative or empty `XDG_CACHE_HOME` is ignored and `~/.cache/specone` is used
+- **And** when the cache folder cannot be made or written (a file in its place, no write permission, or `HOME`/`LOCALAPPDATA` unset or empty), the guard runs as before, writes no bytecode anywhere, and prints nothing extra to stdout or stderr; a relative or empty `XDG_CACHE_HOME` is ignored and `~/.cache/specone` is used; a relative `HOME` or `LOCALAPPDATA` (a literal `~` included) gives no cache, and neither does a cache folder inside the current folder or the plugin folder
 - **And** every other command keeps writing no bytecode (the launcher's `sys.dont_write_bytecode`), and a `sys.pycache_prefix` the user already set (`PYTHONPYCACHEPREFIX` or `-X pycache_prefix`) is kept
 - Measured by: tests with `HOME`, `XDG_CACHE_HOME` or `LOCALAPPDATA` set to a temp folder, one with `HOME` unset and one with a relative `XDG_CACHE_HOME`; the CPU timing in Expected outcome
 
@@ -140,3 +140,4 @@ verify note); the other rows by the AC tests and
 - 2026-12-23: FINISH-TOUCHES-AC02 amended: review and build findings (2026-12-23): AC wording follows the owner decisions; owner re-approval
 - 2026-12-23: FINISH-TOUCHES-AC03 amended: the help skill's command groups are now in step 3 (v0.32 consistency pass).
 - 2026-12-23: FINISH-TOUCHES-AC03 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
+- 2026-12-23: FINISH-TOUCHES-AC01 amended: v0.32 final audit: a relative `HOME` or `LOCALAPPDATA`, or a cache folder inside the current folder or the plugin folder, gives no cache, so no `.pyc` file lands in the project.

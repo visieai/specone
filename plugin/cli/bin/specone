@@ -35,12 +35,16 @@ if sys.version_info < (3, 11):
 
 
 def cache_folder(env, platform):
-    """Returns the user cache folder for bytecode, or None (FINISH-TOUCHES-AC01)."""
+    """Returns the user cache folder for bytecode, or None (FINISH-TOUCHES-AC01).
+
+    Only an absolute LOCALAPPDATA, HOME or XDG_CACHE_HOME is used: a relative
+    one (or a literal `~`) would put the cache under the current folder.
+    """
     if platform == "win32":
         local = env.get("LOCALAPPDATA", "")
-        return os.path.join(local, "specone", "Cache") if local else None
+        return os.path.join(local, "specone", "Cache") if os.path.isabs(local) else None
     home = env.get("HOME", "")
-    if not home:
+    if not os.path.isabs(home):
         return None
     if platform == "darwin":
         return os.path.join(home, "Library", "Caches", "specone")
@@ -54,11 +58,19 @@ def cache_folder(env, platform):
 sys.dont_write_bytecode = True
 # The guard hook runs before every tool call: keep its compiled code in the
 # user cache (or the user's own pycache prefix), never next to the source or in
-# the project. Any failure leaves bytecode off and prints nothing.
+# the project. A cache folder inside the current folder or the plugin folder is
+# not used. Any failure leaves bytecode off and prints nothing.
+HERE = os.path.dirname(os.path.realpath(__file__))
 if sys.argv[1:2] == ["guard"] and not sys.flags.dont_write_bytecode:
     if sys.pycache_prefix is None:
         try:
             folder = cache_folder(os.environ, sys.platform)
+            if folder:
+                real = os.path.realpath(folder)
+                for base in (os.getcwd(), os.path.join(HERE, "..", "..")):
+                    base = os.path.realpath(base)
+                    if os.path.commonpath([real, base]) == base:
+                        folder = None
             if folder:
                 os.makedirs(folder, exist_ok=True)
                 if os.access(folder, os.W_OK | os.X_OK):
@@ -66,7 +78,7 @@ if sys.argv[1:2] == ["guard"] and not sys.flags.dont_write_bytecode:
         except (OSError, ValueError):
             pass
     sys.dont_write_bytecode = sys.pycache_prefix is None
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "src"))
+sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
 from specone.cli import main  # noqa: E402
 
