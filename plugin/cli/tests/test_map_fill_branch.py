@@ -97,11 +97,17 @@ class FillBranchCase(MapCase):
 
     def refused(self, root: Path) -> str:
         """Runs `--fill`, checks it exits 1 and writes nothing; returns the message."""
-        before = files_bytes(root)
+        # METRICS-SINCE-AC04: an old-branch refusal may add a `fill_refused`
+        # entry to the spec's `metrics.json` (taking its git-ignored lock
+        # file); every other file keeps its bytes.
+        metrics = f"{spec_file('DEMO').rsplit('/', 1)[0]}/metrics.json"
+        lock = ".specone/state/DEMO.metrics.json.lock"
+        before = {k: v for k, v in files_bytes(root).items() if k not in (metrics, lock)}
         code, payload = self.fill(root)
         self.assertEqual(code, 1, payload)
         self.assertEqual(payload["schema"], "specone.error/1")
-        self.assertEqual(files_bytes(root), before)
+        after = {k: v for k, v in files_bytes(root).items() if k not in (metrics, lock)}
+        self.assertEqual(after, before)
         message: str = payload["error"]
         return message
 
