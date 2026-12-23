@@ -36,7 +36,7 @@ After approval the user types the build command again, and after done they push 
 
 - **Given** `/specone:approve` in Claude Code
 - **When** the approval succeeds, the words named no `--pr`, and the next step is `/specone:spec <ID>` for the ID just approved
-- **Then** the approve skill loads the spec skill and continues the build of that spec in the same reply
+- **Then** the approve skill continues the build of that spec in the same reply: it loads the fix skill when the spec's change type is `fix` (the fix skill resumes at its reproduce step: one test for the fix AC from the bug, and the evidence request when the bug does not reproduce), else the spec skill
 - **And** on a refusal (the `refused (exit <N>)` line of FLOW-TRIM-AC01), with `--pr`, or with any other next step, it ends with the `Next:` line as before; `waive` and `accept` are unchanged
 
 ### FLOW-SHIP-AC02: Push and PR on the user's yes
@@ -80,3 +80,5 @@ After approval the user types the build command again, and after done they push 
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-flow-ship.md.
 - 2026-12-22: Changed by CLEAR-QUESTIONS (owner decision 2026-12-22): AC02 and AC03 questions end with the recommended answer `yes` in the CLEAR-QUESTIONS form, not `Suggested: yes`.
 - 2026-12-22: FLOW-SHIP-AC02, FLOW-SHIP-AC03 amended: Owner decision 2026-12-22: CLEAR-QUESTIONS: questions end with recommended yes, not Suggested: yes
+- 2026-12-23: Amended (owner decision 2026-12-23): AC01 continues a fix spec with the fix skill, so the reproduce step is not skipped.
+- 2026-12-23: FLOW-SHIP-AC01 amended: owner decision 2026-12-23: after approve, a fix spec continues with the fix skill
