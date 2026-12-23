@@ -58,9 +58,11 @@ for forced moves (decision D0051, item 5).
   `approve`, `waive`, `accept` or `--force`
 - **Then** `specone guard` denies it with `permissionDecision: "deny"` and a
   reason that names the command and tells the agent to ask the owner to
-  run it as `! <command>` (for `state merge`: that git runs it during a
-  merge); a `-h` or `--help` after `--` is a value, not help; the command
-  never runs
+  type the matching slash command (such as `/specone:approve <ID>`,
+  OWNER-COMMANDS-AC04), or for `--force` and a `gh` approval to run the
+  command as typed themselves in a terminal (for `state merge`: that git
+  runs it during a merge); a `-h` or `--help` after `--` is a value, not
+  help; the command never runs
 
 ### HUMAN-ONLY-AC02: Other commands are still allowed
 
@@ -204,3 +206,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC05 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-23: HUMAN-ONLY-AC05 amended: the skills show the owner slash commands (OWNER-NEXT) and no `--by` (HUMAN-COMMANDS) (v0.32 consistency pass).
 - 2026-12-23: HUMAN-ONLY-AC05 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
+- 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit: the refusal names the owner's slash command (OWNER-COMMANDS-AC04), or a terminal run for `--force` and a `gh` approval, not `! <command>`; AC text now matches the guard and its tests.
