@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FRICTION-FIXES",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -245,11 +245,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:16:26Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "1cd7497f58403be255de975a28d64622e6c54fd7",
-    "at": "2026-12-10T23:38:12Z"
+    "commit": "859dc4987ab0dadb4e6baf342a5afbf651309314",
+    "at": "2026-12-23T17:16:21Z"
   },
   "knowledge": {
     "at": "2026-12-11T00:14:18Z",
