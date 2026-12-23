@@ -366,6 +366,36 @@ class TrimDecisionsAC05Test(Case):
             with self.subTest(case=case):
                 self.assertEqual(decide(trimmed), decide(full))
 
+    def test_STATE_SIZE_AC05_context_and_handoff_same_last_runs(self) -> None:
+        from specone import context
+        from specone.workflow import trim_runs
+
+        root = self.project(config=APP_TEST_CONFIG)
+        r = ("--root", root)
+        rng = random.Random(20261224)  # noqa: S311 - test data, not secrets
+        for case in range(5):
+            full, _runs = random_state(rng)
+            trimmed = {**full, "runs": list(full["runs"])}
+            trim_runs(trimmed)
+
+            def shown(state: dict[str, Any]) -> list[Any]:
+                write_state(root, SPEC, **state)
+                bases: list[Any] = []
+
+                def changed(_project: Any, base: Any) -> list[str]:
+                    bases.append(base)
+                    return []
+
+                code, ctx = self.call("context", SPEC, *r)
+                self.assertEqual(code, 0, ctx)
+                with mock.patch.object(context, "changed_files", changed):
+                    code, handoff = self.call("handoff", SPEC, "--note", "stop", *r)
+                self.assertEqual(code, 0, handoff)
+                return [ctx["state"]["last_run"], handoff["last_run"], bases]
+
+            with self.subTest(case=case):
+                self.assertEqual(shown(trimmed), shown(full))
+
 
 class WriteLimitAC06Test(Case):
     """STATE-SIZE-AC06: no write makes a file the CLI cannot read."""
@@ -394,6 +424,18 @@ class WriteLimitAC06Test(Case):
         self.assertIn("git", payload["error"])
         self.assertNotIn("UTF-8", payload["error"])
 
+    def test_STATE_SIZE_AC06_oversized_state_write_refused(self) -> None:
+        root = self.project()
+        r = ("--root", root)
+        path = write_state(root, SPEC, history=path_to("draft"), note="n" * 995_000)
+        before = path.read_bytes()
+        code, payload = self.call("state", "set", SPEC, "blocked", "--question", "q" * 9_000, *r)
+        self.assertEqual(code, 1, payload)
+        self.assertEqual(payload["schema"], "specone.error/1")
+        self.assertIn("state.json", payload["error"])
+        self.assertIn("1000000", payload["error"].replace(",", ""))
+        self.assertEqual(path.read_bytes(), before)
+
 
 class ConfigAC07Test(Case):
     """STATE-SIZE-AC07: a non-UTF-8 config file gives a clear error."""
@@ -417,3 +459,14 @@ class ConfigAC07Test(Case):
         out = io.StringIO()
         self.assertEqual(hook_main(io.StringIO(json.dumps(event)), out), 0)
         self.assertNotIn('"deny"', out.getvalue())
+
+    def test_STATE_SIZE_AC07_superpowers_hook_never_fails(self) -> None:
+        from tests.support import run_cli
+
+        root = self.project()
+        (root / ".specone/config.toml").write_bytes(b"x = '\xff'\n")
+        event = {"tool_name": "Write", "tool_input": {"file_path": str(root / "a.md")}}
+        with mock.patch.object(sys, "stdin", io.StringIO(json.dumps(event))):
+            code, _out, err = run_cli(["superpowers", "hook", "--root", str(root)])
+        self.assertEqual(code, 0)
+        self.assertNotIn("Traceback", err)
