@@ -230,6 +230,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    and the advisory summary: never a new claim, and never quote a secret
    value. When the advisory has no summary, the line is "Why it matters:
    see <url>" with the advisory's `url`. The fix line of an advisory:
+   - any row with `upgrade_to: null`, transitive or not (this case comes
+     first): "No fixed version published";
    - a direct advisory with an `upgrade_to`: "Upgrade <package> to
      <upgrade_to>", marked "(major)" when `upgrade_major` is `true`;
    - a package with several advisories: the same with
@@ -238,7 +240,6 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - a row with `transitive` true and a non-empty `via`: "Upgrade a parent
      (<via>) or pin <package> to <upgrade_to> with an override"; with
      `via: []`, "Pin <package> to <upgrade_to> with an override";
-   - `upgrade_to: null`: "No fixed version published".
    - a `stdlib` row: the item names the package "Go standard library
      (stdlib)" and its fix is "use Go <upgrade_to> or later"; when its
      `go_stdlib` items have directive `config`, the fix is "build with Go
