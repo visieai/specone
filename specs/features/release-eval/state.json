@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,22 @@
       "started_at": "2026-12-23T06:47:43Z",
       "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL\"\nOK: 2 modules, 34 tests, 4 workers (load 7.0 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL",
+      "command_sha256": "2f5c75af88f2ab532853b31b90f902944318162bbff076c81c77f3e595d7a9b8",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "98f02398d767948b479fdc8252c0cfbe9b7e6317",
+      "dirty": true,
+      "duration_s": 5.569,
+      "started_at": "2026-12-23T07:11:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL\"\n==== FAILED cli: tests.test_release_eval (exit 1) ====\n...............F.....\n======================================================================\nFAIL: test_RELEASE_EVAL_AC01_agent_calls_keeps_turns_of_a_run_that_errors (tests.test_release_eval.RunnerOptionsAC01.test_RELEASE_EVAL_AC01_agent_calls_keeps_turns_of_a_run_that_errors)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 316, in test_RELEASE_EVAL_AC01_agent_calls_keeps_turns_of_a_run_that_errors\n    self.assertEqual(row[\"agent_calls\"], 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 21 tests in 1.925s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 35 tests, 1 workers (load 9.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
       "collection_error": false
     }
   ],
@@ -123,6 +139,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:11:18Z",
+      "by": "specone",
+      "note": "review fixes F1 (runner-error-drops-calls)",
+      "rework": true,
       "forced": false
     }
   ],
