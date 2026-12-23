@@ -35,9 +35,9 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
 from specone.shared_proof import (
-    _is_failed,
     all_runs,
     failed_by,
+    is_failed,
     reused_record,
     source_run,
     spoiled,
@@ -1189,7 +1189,7 @@ def trim_runs(state: StateData) -> None:
         if not isinstance(run, dict):
             continue
         key = _group_key(run)
-        if _is_failed(run):
+        if is_failed(run):
             command = run["command_sha256"] if "command_sha256" in run else run.get("command")
             spoiler = json.dumps([command, run.get("cwd"), run.get("commit")], default=repr)
             failed[spoiler] = index
@@ -1204,7 +1204,7 @@ def trim_runs(state: StateData) -> None:
                 and key not in first_red
             ):
                 first_red[key] = index
-        if isinstance(newest, str) and _is_failed(run) and run.get("commit") == newest:
+        if isinstance(newest, str) and is_failed(run) and run.get("commit") == newest:
             keep.add(index)
     keep.update(latest.values(), matched.values(), first_red.values(), failed.values())
     state["runs"] = [runs[index] for index in sorted(keep)]

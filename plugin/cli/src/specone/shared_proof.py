@@ -84,7 +84,7 @@ def all_runs(project: Project) -> AllRuns:
     return found
 
 
-def _is_failed(run: dict[str, Any]) -> bool:
+def is_failed(run: dict[str, Any]) -> bool:
     """Tells whether a run is a failed green or verify run (red runs never count)."""
     return run.get("phase") in ("green", "verify") and (
         run.get("matched") is not True or run.get("timed_out") is True
@@ -115,7 +115,7 @@ def failed_by(
 
     for spec_id, run in runs.runs:
         if (
-            _is_failed(run)
+            is_failed(run)
             and run.get("commit") == commit
             and (
                 same_command(run, masked, digest)
