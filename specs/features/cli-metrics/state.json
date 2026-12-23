@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-METRICS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-METRICS",
+      "command_sha256": "119b103734f228385eaebf7741e7e007a0795ad7aaeb982d9c7a09f5f165b674",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ffecc2a6d6c576e200befed726079499845c9eab",
+      "dirty": false,
+      "duration_s": 10.316,
+      "started_at": "2026-12-23T17:07:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-METRICS\"\nOK: 3 modules, 59 tests, 3 workers (load 7.9 on 10 CPUs)\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": "draft",
@@ -61,6 +79,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:07:49Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
