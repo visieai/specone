@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BACKUP-LIGHT",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -136,6 +136,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:12:17Z",
+      "by": "specone",
+      "note": "review fixes F1 (swap-doc-stale-recheck)",
+      "rework": true,
       "forced": false
     }
   ],
