@@ -25,7 +25,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-AUDIT",
+      "command_sha256": "bbafc9dc5bdccfb46073f7b8ca800261839dffb7e45a8bcd8a2763a4dea9b6cd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "49a1757d869d5383f9fa044eee0bdbd87f078932",
+      "dirty": false,
+      "duration_s": 11.401,
+      "started_at": "2026-12-23T11:22:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-AUDIT\"\nOK: 2 modules, 148 tests, 1 workers (load 9.7 on 10 CPUs)\n",
+      "move_index": 2,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": "draft",
