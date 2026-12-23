@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "PARALLEL-CHECK",
+        "last_review": {
+          "commit": "47b403dedceab261af657e50c79d178a94e6e9b6",
+          "spec_sha256": "1f63371081a972fffca6eeca3017524534e8a1251eb41062d360e4ef7405b3dc",
+          "ac_sha256": "b1216d534c7c6a35de7b1a010df5bd4df978a69d2fc15458351a68784ecd19da",
+          "at": "2026-12-23T08:08:57Z",
+          "lenses": {
+            "spec-compliance": "47b403dedceab261af657e50c79d178a94e6e9b6",
+            "security": "47b403dedceab261af657e50c79d178a94e6e9b6"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

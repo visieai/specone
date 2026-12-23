@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SLOW-TESTS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -391,11 +391,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T08:09:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a8d2f1b1af7fc64b3e82f16b615818c08a88a460",
-    "at": "2026-12-23T00:26:27Z"
+    "commit": "47b403dedceab261af657e50c79d178a94e6e9b6",
+    "at": "2026-12-23T08:08:54Z"
   },
   "previous_ac_hashes": {
     "SLOW-TESTS-AC01": "12db55f71fd3f8051ff2922ad3957fdcc411d9ca6f0dcd945df9caa8653324f3",
