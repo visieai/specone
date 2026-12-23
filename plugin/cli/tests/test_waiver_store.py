@@ -203,6 +203,20 @@ class ReportStoresAC01(StoreCase):
                 if kind == "symlink":
                     self.assertEqual((root / "elsewhere.toml").read_text(encoding="utf-8"), "")
 
+    def test_WAIVER_STORE_AC01_report_write_failure_restores_file(self) -> None:
+        from unittest import mock
+
+        data = {"findings": [], "waivers": [{"id": REQUESTS_GHSA, "by": "D", "reason": "r"}]}
+        failing = mock.patch.object(
+            audit_tests.audit(), "write_json_atomic", side_effect=OSError(28, "No space left")
+        )
+        for old in (store(entry("GHSA-zzzz-gone-0000")), None):
+            with self.subTest(old=old is not None), failing:
+                code, out, after, written = self.run_audit("--json", waivers=old, data=data)
+                self.assertEqual(code, 1, out)
+                self.assertEqual(after, old)
+                self.assertIsNone(written)
+
 
 class OutputsAC02(StoreCase):
     """WAIVER-STORE-AC02: every audit output shows a stored waiver."""
@@ -325,6 +339,21 @@ class BrokenAC04(StoreCase):
         self.assertIn(STORE, out)
         self.assertEqual(after, broken)
         self.assertIsNone(written)
+
+    def test_WAIVER_STORE_AC04_specone_folder_outside_root_is_not_read(self) -> None:
+        with audit_tests.temp_dir() as tmp:
+            root = audit_tests.write(tmp / "app", audit_tests.PROJECT)
+            outside = tmp / "outside"
+            outside.mkdir()
+            (outside / "audit-waivers.toml").write_text(store(entry(LODASH_ID)), "utf-8")
+            os.symlink(outside, root / ".specone")
+            with audit_tests.chdir(root):
+                code, out, _err = self.cli(root, "--json", fake=FakeOsv())
+        self.assertEqual(code, 0, out)
+        payload_ = json.loads(out)
+        self.assertTrue(all(a["waiver"] is None for a in payload_["advisories"]))
+        [warning] = self.warnings(payload_)
+        self.assertIn("outside the project root", warning["message"])
 
     def test_WAIVER_STORE_AC04_missing_file_no_warning(self) -> None:
         payload_ = self.json_run()

@@ -1959,6 +1959,8 @@ def load_waivers(root: Path, today: str) -> WaiverStore:
     try:
         if path.is_symlink() or not path.is_file():
             raise OSError("not a regular file")
+        if not path.parent.resolve().is_relative_to(root.resolve()):
+            raise OSError("its folder is outside the project root")  # AC04, as write_waivers
         raw = read_bounded(path, WAIVER_MAX)
         if len(raw) > WAIVER_MAX:
             raise OSError("too large")
@@ -2093,6 +2095,20 @@ def write_waivers(root: Path, entries: Sequence[Mapping[str, str]]) -> None:
         except OSError as err:
             problem = f"cannot be written ({err.strerror or err})"
     raise SpeconeError(f"{WAIVER_FILE} {problem}; no report was written")
+
+
+def restore_waivers(root: Path, before: bytes | None) -> None:
+    """Puts the waiver file back as it was before this run (WAIVER-STORE-AC01).
+
+    Args:
+        root: The project root.
+        before: The file's bytes before the run, or None when it did not exist.
+    """
+    path = root / WAIVER_FILE
+    if before is None:
+        path.unlink(missing_ok=True)
+    else:
+        write_text_atomic(path, before.decode("utf-8"))
 
 
 def check_waivers(
@@ -2861,12 +2877,22 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             if not findings.FINDING_ID_RE.match(w["id"])
         ]
         entries = new_store(stored, new, today)
+        before: bytes | None = None
         if entries is not None:  # WAIVER-STORE-AC01: stored before the report is written
+            waiver_path = project.root / WAIVER_FILE
+            before = waiver_path.read_bytes() if waiver_path.is_file() else None
             write_waivers(project.root, entries)
             mark_waived(advisories, {e["id"]: e for e in entries if e["until"] >= today})
         log = report(code, advisories, waivers, ids)
         path, rel = target
-        write_json_atomic(path, log)
+        try:
+            write_json_atomic(path, log)
+        except OSError as err:  # WAIVER-STORE-AC01: an exit 1 leaves the waiver file as it was
+            if entries is not None:
+                restore_waivers(project.root, before)
+            raise SpeconeError(
+                f"{rel} cannot be written ({err.strerror or err}); {WAIVER_FILE} is unchanged"
+            ) from err
         results = log["runs"][0]["results"]
         report_info = {
             "path": rel,
