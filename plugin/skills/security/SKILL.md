@@ -188,7 +188,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    Shown severity is the standard word alone. The one mapping (as
    `specone audit --sarif` prints it): critical = blocker (SARIF error),
    high and unknown = major (error), medium = minor (warning), low = nit
-   (note). A code finding shows its stored level by that mapping; an
+   (note). A code finding shows its stored level by that mapping (major as high); an
    advisory shows its own `severity.level`, and a missing or `unknown`
    level shows as "unknown", ordered and counted next to high. specone's
    level is not shown next to the word on item, summary or open-item
