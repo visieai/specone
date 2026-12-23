@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-GAPS-TWO",
+      "command_sha256": "120d19bbe0697630b1e06e288fb506548503c43fda5bf23af7a10a441dfa0064",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 0.469,
+      "started_at": "2026-12-23T00:53:14Z",
+      "output_tail": "ec.py \"GUARD-GAPS-TWO\"\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n.E.FF.F.\n======================================================================\nERROR: test_GUARD_GAPS_TWO_AC04_one_document_for_each_input (tests.test_guard_gaps_two.GuardJsonTest.test_GUARD_GAPS_TWO_AC04_one_document_for_each_input)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 142, in test_GUARD_GAPS_TWO_AC04_one_document_for_each_input\n    code, doc = self.run_json(stdin)\n                ~~~~~~~~~~~~~^^^^^^^\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 131, in run_json\n    return code, json.loads(out.getvalue())  # one document, or this raises\n                 ~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py\", line 371, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py\", line 361, in decode\n    raise JSONDecodeError(\"Extra data\", s, end)\njson.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 364)\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC01_module_and_main_file_forms_are_refused (tests.test_guard_gaps_two.ModuleFormTest.test_GUARD_GAPS_TWO_AC01_module_and_main_file_forms_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 59, in test_GUARD_GAPS_TWO_AC01_module_and_main_file_forms_are_refused\n    self.assertEqual(reason(bash(command)), expected, command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' != 'specone: `approve` is a human-only comman[201 chars]ult.'\n+ specone: `approve` is a human-only command (approve, findings waive, findings accept, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `/specone:approve [<ID>...] [--pr <N>]`, then check the result.\n : python3 -m specone.__main__ approve A\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC02_any_case_write_is_refused (tests.test_guard_gaps_two.ProofCaseTest.test_GUARD_GAPS_TWO_AC02_any_case_write_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 85, in test_GUARD_GAPS_TWO_AC02_any_case_write_is_refused\n    self.assertIn(\"written only by the specone CLI\", reason(data), data[\"tool_input\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'written only by the specone CLI' not found in '' : {'file_path': 'specs/features/login/STATE.JSON', 'content': '{}'}\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused (tests.test_guard_gaps_two.WriteToolsTest.test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 110, in test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused\n    self.assertIn(\"written only by the specone CLI\", reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'written only by the specone CLI' not found in '' : dd if=/tmp/x of=specs/features/login/state.json\n\n----------------------------------------------------------------------\nRan 8 tests in 0.025s\n\nFAILED (failures=3, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 8 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -51,6 +68,24 @@
       "at": "2026-12-23T00:48:00Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T00:52:39Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T00:52:42Z",
+      "by": "specone",
+      "note": "build on track/guard",
       "rework": false,
       "forced": false
     }
