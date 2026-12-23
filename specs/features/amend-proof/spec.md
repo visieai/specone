@@ -56,7 +56,7 @@ How measured: CLI tests for AC01 to AC04; in the next batch, count the amended s
 - **Given** spec X in `spec_review` whose last move into `spec_review` has `amend_source: "SRC"`
 - **When** the owner runs `specone approve X` and the approval is recorded (CLI-APPROVE-AC01)
 - **Then** in the same command the spec moves from `approved` to `verifying` with the note `amend proof from SRC`; that history entry has `amend_source: "SRC"`
-- **And** in the same write X's `state.json` gets one `green` run with `proven_by: "SRC"`, copying SRC's proof run as GREEN-ONCE-AC01 copies a source run, and `move_index` set to that move's index
+- **And** in the same write X's `state.json` gets one `green` run with `proven_by: "SRC"`, copying SRC's proof run as GREEN-ONCE-AC01 copies a source run, and `move_index` set as for a run recorded right after that move (the history length then, so the run counts since the spec entered `verifying`)
 - **And** the approve result has `amend_proof` (the new run) and `state` `verifying`; `specone next X` then gives `/specone:spec X`, whose verify step runs as for any spec
 - **And** the approval is written first: when SRC has no proof at that moment, or the second move cannot be written, X stays in `approved`, the result has `amend_proof: null` and the text says why and that the build goes on as usual (plan, implement, red, green), or that `specone state set X verifying` retries once SRC has a proof (AC03)
 
@@ -108,3 +108,4 @@ How measured: CLI tests for AC01 to AC04; in the next batch, count the amended s
 ## History
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32; owner decision 2026-12-23: an amended spec needs a proof link and the end review before done).
+- 2026-12-23: AC02: `move_index` wording made exact: the history length right after the move, as every recorded run gets (review F1).
