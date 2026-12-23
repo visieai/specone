@@ -49,7 +49,7 @@ Imports only point down this table. No module imports one above it.
 | `sarif.py` | SARIF 2.1.0 build, local shape check, gzip+base64, file, upload with skip reasons | REVIEW-PUBLISH-AC06 | R3 |
 | `summary.py` | AC table (`touched_how`), severity and earlier lines, notes; review body and job summary markdown; `inert`, `code`, `code_safe` | REVIEW-PUBLISH, ACTION-IO-AC06 | R1 (minimal), R3 |
 | `incremental.py` | Last reviewed SHA, ACs to re-check, reuse key | REVIEW-INCREMENTAL | R2 |
-| `checks.py` | `ac-tested`, `spec-drift` (blocker) without LLM; LLM lenses from parsed replies | REVIEW-CHECKS | R2 (deterministic part R1 for the gate) |
+| `checks.py` | `ac-tested`, `spec-drift` (blocker) and `unrequested-change/secret-entry-hides-files` (major: a `[secrets] files` entry only the head config adds hides changed files from the model; the finding names the entry and the files, never their contents, SECRET-LIST-AC07) without LLM; LLM lenses from parsed replies | REVIEW-CHECKS | R2 (deterministic part R1 for the gate) |
 | `prompts.py` | Prompt building: stable prefix, one AC per prompt, quoted data | COST-NOISE-AC05, FORK-SECURITY-AC06 | R2 |
 | `secrets.py` | Secret-file denylist and value masking, a copy of the CLI's rules (a test keeps them equal; the Action never imports the CLI); `prompts.py` drops hunks and test files of secret-named files and masks secret values in the rest | REVIEW-HARDEN-AC08 | R2 |
 | `replies.py` | Schema check of model JSON replies; drop invalid findings | REVIEW-CHECKS-AC06 | R2 |
@@ -664,7 +664,7 @@ def check_trace(artifact: ReceivedArtifact, tested_at_head: Mapping[str, tuple[s
    `Git.fetch`. `materialize` head (and base when there are specs).
 3. No spec under `specs_path` at head: job summary, outputs, exit 0
    (ACTION-IO-AC06); analyze also writes the bare artifact.
-4. `build_map`; deterministic checks (`checks.deterministic`).
+4. `build_map`; deterministic checks (`checks.deterministic`, and `checks.secret_entry_hides` for each head-only `[secrets] files` entry that hides changed files).
 5. `mode: analyze`: `limits.cap` with the artifact byte budget; the store
    is read (step 6) so waived findings settle, but never written; no LLM
    call, no GitHub write; summary (with `FORK_GATE_NOTE`) and outputs;

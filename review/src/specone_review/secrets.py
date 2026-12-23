@@ -14,7 +14,7 @@ from __future__ import annotations
 import fnmatch
 import re
 import tomllib
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -320,6 +320,42 @@ def use_entries(entries: Iterable[str], specs_dir: str = "specs/features") -> No
     """
     _ENTRIES[:] = [e for e in (_entry(item) for item in dict.fromkeys(entries)) if e]
     _SPECS_DIR[:] = [specs_dir.strip("/").lower() or "specs/features"]
+
+
+def head_only_hidden(
+    base: Sequence[str], head: Sequence[str], paths: Iterable[str]
+) -> dict[str, list[str]]:
+    """Returns each head-only adding entry that alone hides changed files (SECRET-LIST-AC07).
+
+    A file counts when neither the built-in list nor a base entry hides it,
+    so the pull request's own config is what keeps it from the model.
+
+    Args:
+        base: The base config's adding entries.
+        head: The head config's adding entries.
+        paths: The changed files, root-relative.
+
+    Returns:
+        Entry to the sorted files it hides; entries that hide none are left out.
+    """
+    kept = set(base)
+    base_entries = [e for e in (_entry(item) for item in kept) if e]
+    lows = {
+        p: low
+        for p in paths
+        if (low := [x.lower() for x in p.replace("\\", "/").split("/") if x not in ("", ".")])
+        and not _built_in(low)
+        and not _specone_file(low)
+        and not any(_entry_hit(e, low) for e in base_entries)
+    }
+    hidden: dict[str, list[str]] = {}
+    for item in dict.fromkeys(head):
+        entry = None if item in kept else _entry(item)
+        if entry is not None:
+            files = sorted(p for p, low in lows.items() if _entry_hit(entry, low))
+            if files:
+                hidden[item] = files
+    return hidden
 
 
 def _built_in(low: list[str]) -> bool:

@@ -597,15 +597,22 @@ def _build(
     base_dir = materialize(git, merge_base, workdir / "base")
     # SECRET-LIST-AC07: the base and head `[secrets] files` adding entries both
     # apply, so a pull request can never drop one; a `!` entry never applies.
-    secrets.use_entries(
-        [*secrets.config_entries(base_dir), *secrets.config_entries(head)], inputs.specs_path
-    )
+    base_entries, head_entries = secrets.config_entries(base_dir), secrets.config_entries(head)
+    secrets.use_entries([*base_entries, *head_entries], inputs.specs_path)
     diff = parse_diff(diff_text())
     # A fork's own state file cannot re-approve an AC (REVIEW-CHECKS-AC04).
     review_map = build_map(
         base_dir, head, diff, specone, inputs.specs_path, head_approvals=not event.is_fork
     )
-    found, dropped = checks.screen(checks.deterministic(review_map), diff)
+    # SECRET-LIST-AC07: a head-only entry still hides files, but is reported.
+    hidden = secrets.head_only_hidden(base_entries, head_entries, (d.path for d in diff))
+    found, dropped = checks.screen(
+        [
+            *checks.deterministic(review_map),
+            *(checks.secret_entry_hides(e, files, diff) for e, files in hidden.items()),
+        ],
+        diff,
+    )
     return _Sources(event, merge_base, head, diff, review_map, tuple(found), dropped)
 
 
