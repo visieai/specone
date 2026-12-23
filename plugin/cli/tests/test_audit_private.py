@@ -252,6 +252,9 @@ PNPM_PACKAGE = (
 )
 
 
+DEPS = ("pub", "corp", "bare")
+
+
 class SettingsAC02(PrivateCase):
     """AUDIT-PRIVATE-AC02: a private setting withholds packages with no recorded source."""
 
@@ -376,6 +379,72 @@ class SettingsAC02(PrivateCase):
         self.assertIn("requests", names(fake))
         self.assertNotIn("inhouse", names(fake))
         self.assertNotIn("registry_unrecorded", codes(payload))
+
+    def test_AUDIT_PRIVATE_AC02_newer_lockfiles_record_a_source(self) -> None:
+        # AUDIT-PRIVATE-AC02 (audit F2): under a private setting, `npm-shrinkwrap.json`
+        # `resolved`, a `bun.lock` registry item and a `pylock.toml` `index` record
+        # a source: a public one is sent, a private one and a missing one are not.
+        npm_reg = "https://registry.npmjs.org/"
+
+        def tgz(name: str) -> str:
+            return f"{name}/-/{name}-1.0.0.tgz"
+
+        workspace = f"packages:\n  - '.'\nregistry: {PRIVATE_URL}\n"
+        shrinkwrap = json.dumps(
+            {
+                "lockfileVersion": 3,
+                "packages": {
+                    "": {"name": "web"},
+                    "node_modules/pub": {"version": "1.0.0", "resolved": f"{npm_reg}{tgz('pub')}"},
+                    "node_modules/corp": {
+                        "version": "1.0.0",
+                        "resolved": f"{PRIVATE_URL}/{tgz('corp')}",
+                    },
+                    "node_modules/bare": {"version": "1.0.0"},
+                },
+            }
+        )
+        bun = json.dumps(
+            {
+                "lockfileVersion": 1,
+                "workspaces": {"": {"name": "web", "dependencies": dict.fromkeys(DEPS, "^1")}},
+                "packages": {
+                    "pub": ["pub@1.0.0", npm_reg, {}, "sha512-x"],
+                    "corp": ["corp@1.0.0", f"{PRIVATE_URL}/", {}, "sha512-x"],
+                    "bare": ["bare@1.0.0", "", {}, "sha512-x"],
+                },
+            }
+        )
+        pylock = (
+            'lock-version = "1.0"\n\n'
+            '[[packages]]\nname = "pub"\nversion = "1.0.0"\nindex = "https://pypi.org/simple"\n\n'
+            f'[[packages]]\nname = "corp"\nversion = "1.0.0"\nindex = "{PRIVATE_URL}"\n\n'
+            '[[packages]]\nname = "bare"\nversion = "1.0.0"\n'
+        )
+        package = json.dumps({"name": "web", "dependencies": dict.fromkeys(DEPS, "^1")})
+        pyproject = (
+            '[project]\nname = "api"\nversion = "0.1.0"\ndependencies = ["pub", "corp", "bare"]\n'
+            f'\n[[tool.uv.index]]\nname = "acme"\nurl = "{PRIVATE_URL}"\n'
+        )
+        projects: dict[str, dict[str, str | bytes]] = {
+            "npm-shrinkwrap.json": {
+                "web/package.json": package,
+                "web/npm-shrinkwrap.json": shrinkwrap,
+                "web/pnpm-workspace.yaml": workspace,
+            },
+            "bun.lock": {
+                "web/package.json": package,
+                "web/bun.lock": bun,
+                "web/pnpm-workspace.yaml": workspace,
+            },
+            "pylock.toml": {"api/pyproject.toml": pyproject, "api/pylock.toml": pylock},
+        }
+        for lock, files in projects.items():
+            with self.subTest(lock=lock):
+                _code, payload, fake, out = self.run_audit({CONFIG: "", **files})
+                self.assertEqual(names(fake) & set(DEPS), {"pub"})
+                self.assertEqual(set(rows(payload)), {"corp", "bare"})
+                self.no_secret_shown(out)
 
     def test_AUDIT_PRIVATE_AC02_unreadable_setting_fails_closed(self) -> None:
         # AUDIT-PRIVATE-AC02: a setting file that cannot be parsed counts as private,
