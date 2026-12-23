@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MORE-LOCKFILES",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -137,6 +137,19 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:11:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "23945a5976a40c1ebcdded0e6c6b481a9c423826",
+    "at": "2026-12-23T07:11:28Z"
+  }
 }
