@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "SECURITY-BENCH",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T09:32:36Z",
+    "hash": "daf13cf45bbf81496b8be4f0ef304efc36d4d1c8282045e4b8c33480e1408d2a",
+    "ac_hashes": {
+      "SECURITY-BENCH-AC01": "766942d2c83a12767a620518cb0455b67b0315a9cdd753268b31bb0850f783ad",
+      "SECURITY-BENCH-AC02": "75b3d4a5865ef6d89e4ef275702cbfebe98d7cc79f3c8f8946522965e5409cc9",
+      "SECURITY-BENCH-AC03": "e8fbd3c448a710795a84f6f90dfef3f24be5c51901e5793ff474bdbde04c92ac",
+      "SECURITY-BENCH-AC04": "b3ccebaf711e8679fbc6f568d44c7ea7d810188ddabe3cce8978b36259f779c0",
+      "SECURITY-BENCH-AC05": "9a1c1e3cc1f67ca94492c33a6948a4a3376f8e0b4f1f4b07854c7e9cbdd3ab2b",
+      "SECURITY-BENCH-AC06": "5fb6e896191f06178a1820ed6132b4bcf78b5abacf4a7627eef4733b89ddfafd"
+    },
+    "hash_version": 2,
+    "test_hash": "075f49ec87bb0a16132e5c6bc96133d26470acd68263e27e21a3f56737fda8ab",
+    "test_field_hashes": {
+      "test": "2915cdc8dc88a4a23cbc71ef9b145a9b67eacbe00fe417298296b034f6656b83",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +45,15 @@
       "at": "2026-12-23T09:32:15Z",
       "by": "specone",
       "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:32:36Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
