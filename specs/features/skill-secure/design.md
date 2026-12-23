@@ -321,8 +321,8 @@ waive lodash. Expect the steps above, a report under `.specone/reports/`, a
 
 ### Phase 4: Live runs and docs
 
-- [ ] 4.1 Manual scratch run described in the test plan; record the result in `docs/PROGRESS.md` (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC05)
-- [ ] 4.2 Run `evals/secure/` 01 to 09 with the agent runner, 5 runs each, pass rate 0.8 (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC03, SKILL-SECURE-AC04, SKILL-SECURE-AC05)
+- [ ] 4.1 Manual scratch run described in the test plan; record the result in `docs/PROGRESS.md`; new pattern: a manual live run, no code helper applies (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC05)
+- [ ] 4.2 Run `evals/secure/` 01 to 09 with the agent runner, 5 runs each, pass rate 0.8; new pattern: a paid scenario-eval run, no code helper applies (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC03, SKILL-SECURE-AC04, SKILL-SECURE-AC05)
 - [x] 4.3 Update README and CHANGELOG; `make check` (branch coverage at least 90%), `specone validate SKILL-SECURE --require-tests` (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC03, SKILL-SECURE-AC04, SKILL-SECURE-AC05)
 
 ## Risks
