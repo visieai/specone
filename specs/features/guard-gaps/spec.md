@@ -116,7 +116,7 @@ Code loads in every session.
   `sh -c 'specone state set A done --force'` and
   `echo "specone state set A done --force"` are let through (best effort,
   HUMAN-ONLY). `python3 -m specone.__main__ ...` and other submodule forms
-  are not caught.
+  were not caught here; GUARD-GAPS-TWO now catches them.
 - A path whose last part is `specone`, followed by a word that is also a
   command name (`mv build/specone state --force`), may be refused; the agent
   can reword it.

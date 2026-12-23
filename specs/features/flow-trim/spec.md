@@ -26,7 +26,7 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 
 ## Glossary
 
-- **Owner command**: `/specone:approve`, `/specone:waive` or `/specone:accept`, which run `specone owner`.
+- **Owner command**: `/specone:approve` or `/specone:waive`, which run `specone owner` (`/specone:accept` was removed by WAIVE-ONE).
 - **Refusal**: a non-zero result of `specone owner` (usage error, guard refusal or other error).
 - **Proven run**: a passing recorded run of the same command at the current commit, with no uncommitted feature files and no later failed run (DONE-LEAN-AC02 rules).
 - **Green run**: the recorded passing test run after the code is written.

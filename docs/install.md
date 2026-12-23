@@ -64,7 +64,7 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
   `uv tool upgrade specone` (or `pipx upgrade specone`) brings the newest
   release, never unreleased work.
 - **Uninstall:** `uv tool uninstall specone` (or `pipx uninstall specone`).
-- **New releases:** `specone next` (and `/specone:help`, `/specone:status`)
+- **New releases:** `specone next` (and `/specone:status`)
   names a newer release and its update command. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false` (off in CI).
 

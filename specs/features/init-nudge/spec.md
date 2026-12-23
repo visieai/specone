@@ -4,7 +4,7 @@ title: specone init adds a rule that points feature work to specone
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/AGENTS.md, plugin/templates/AGENTS.md, docs/cli-json.md, docs/schemas/init-1.schema.json, docs/guide.md, specs/features/cli-init/spec.md]
+code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/AGENTS.md, docs/cli-json.md, docs/schemas/init-1.schema.json, docs/guide.md, specs/features/cli-init/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-INIT, INSTALL-ANY-TOOL]
