@@ -303,6 +303,21 @@ def parse_spec(text: str, path: Path, root: Path) -> Spec:
     )
 
 
+def decode_text(data: bytes) -> str:
+    """Decodes UTF-8 text, dropping one leading BOM (INPUT-ROBUST-AC01).
+
+    Args:
+        data: The file bytes.
+
+    Returns:
+        The text, as if the BOM were absent.
+
+    Raises:
+        UnicodeDecodeError: When the bytes are not valid UTF-8.
+    """
+    return data.decode("utf-8-sig")
+
+
 def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
     """Reads and parses every spec in the project.
 
@@ -324,7 +339,7 @@ def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
             if len(data) > MAX_SPEC_BYTES:
                 reason, message = "too_large", "larger than 1 MB"
             else:
-                text = data.decode("utf-8")
+                text = decode_text(data)
                 specs.append(parse_spec(text, path, project.root))
                 continue
         except UnicodeDecodeError as err:

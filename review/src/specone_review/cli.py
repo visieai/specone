@@ -83,3 +83,7 @@ def build_llm(inputs: Inputs) -> LlmClient | None:
         return None
     provider = AnthropicClient if inputs.llm_provider == "anthropic" else OpenAICompatibleClient
     return RetryingClient(provider(inputs.api_key, inputs.llm_base_url, inputs.llm_model))
+
+
+if __name__ == "__main__":  # INPUT-ROBUST-AC09: `python3 -m specone_review.cli`
+    sys.exit(main())

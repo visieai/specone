@@ -89,7 +89,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     reason = cast(str, secrets.mask_secret_values(" ".join(args.note.split())))
     if not reason:
         raise UsageError("--note needs the reason for the change")
-    spec = find_spec(project, args.id, writes=True)
+    spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     origin = state["state"]

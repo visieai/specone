@@ -771,11 +771,13 @@ class DuplicateIdsAC06Test(HardeningCase):
                 self.assertEqual(snapshot(root, skip_locks=True), before, "a file changed")
 
     def test_CLI_HARDENING_AC06_read_only_commands_unchanged(self) -> None:
-        # CLI-HARDENING-AC06 (Constraints): `status` is not changed by the check.
+        # CLI-HARDENING-AC06 (Constraints): `status` does not refuse; INPUT-ROBUST-AC02
+        # amends it to list both rows and warn once, naming both folders.
         root = self.project({"specs/features/second/spec.md": spec_md(SPEC)})
-        _code, output = self.cli(root, "status")
+        code, output = self.cli(root, "status")
+        self.assertEqual(code, 0, output)
         self.assertNotIn("internal error", output)
-        self.assertNotIn("specs/features/second", output)
+        self.assertIn("spec_id_duplicate", output)
 
 
 # --- CLI-HARDENING-AC07 ---------------------------------------------------

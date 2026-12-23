@@ -22,7 +22,7 @@ from typing import Any, cast
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
 from specone.findings import SEVERITIES, STATUSES, load_findings
 from specone.project import Project
-from specone.secrets import mask_secret_values, read_text_bounded
+from specone.secrets import TooLargeError, mask_secret_values, read_text_bounded
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
@@ -35,6 +35,7 @@ from specone.state import (
     now_iso,
     parse_time,
     record_file,
+    too_large,
     write_json_atomic,
 )
 from specone.trace import scan_tests
@@ -87,6 +88,8 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
             "entries": [],
             "summary": None,
         }
+    except TooLargeError as err:
+        raise SpeconeError(too_large("metrics", rel)) from err
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"metrics file {rel}: cannot read it: {err}") from err
     try:
@@ -557,12 +560,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return project_summary(project)
     if args.metrics_action == "add":
         kind, value, agents = _entry_args(args)
-        spec = find_spec(project, args.id, writes=True)
+        spec = find_spec(project, args.id)
         spec_id = cast(str, spec.id)
         doc = add_entry(project, spec_id, kind, value, args.step, agents)
         text = f"{spec_id}: added {kind} ({len(doc['entries'])} entries)"
     else:
-        spec = find_spec(project, args.id, writes=True)
+        spec = find_spec(project, args.id)
         spec_id = cast(str, spec.id)
         path = metrics_path(project, spec_id)
         load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made

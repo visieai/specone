@@ -63,6 +63,12 @@
               "ac_hashes": {
                 "type": "object"
               },
+              "test_hash": {
+                "type": "string"
+              },
+              "test_field_hashes": {
+                "type": "object"
+              },
               "git": {
                 "type": [
                   "object",
@@ -269,6 +275,9 @@
                 },
                 "forced": {
                   "type": "boolean"
+                },
+                "no_behavior_change": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -304,6 +313,33 @@
               }
             },
             "required": [
+              "commit",
+              "at"
+            ],
+            "additionalProperties": false
+          },
+          "last_sync": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The last clean spec sync, written by `specone findings synced` at HEAD (EARLY-SYNC-AC02)",
+            "properties": {
+              "ac_sha256": {
+                "type": "string"
+              },
+              "commit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ac_sha256",
               "commit",
               "at"
             ],

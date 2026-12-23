@@ -20,6 +20,7 @@ from __future__ import annotations
 import bisect
 import fnmatch
 import functools
+import io
 import json
 import os
 import posixpath
@@ -523,6 +524,11 @@ CLOBBER = re.compile(r">\||>&(?![0-9-])|&>")
 # A longer command is not parsed (the work would pass the hook's timeout): it is
 # refused when it names the CLI or a proof file (security review, CWE-407).
 MAX_COMMAND = 64_000
+# GUARD-GAPS-TWO-AC03: flags of the extra write tools that take the next word.
+TRUNCATE_VALUE_FLAGS = ("-s", "--size", "-r", "--reference")
+LN_VALUE_FLAGS = ("-S", "--suffix")
+RSYNC_VALUE_FLAGS = ("-e", "--rsh", "-f", "--filter", "--exclude", "--include")
+GIT_VALUE_FLAGS = ("-C", "-c", "--git-dir", "--work-tree", "--namespace")
 RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 
 
@@ -617,19 +623,37 @@ def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
     return [segment for segment in segments if segment[0] or segment[1]]
 
 
+def _specone_module(name: str) -> bool:
+    """Tells whether a `python -m` module is `specone` or `specone.<x>` (GUARD-GAPS-TWO-AC01)."""
+    return name == "specone" or name.startswith("specone.")
+
+
+def _main_file(word: str) -> bool:
+    """Tells whether a path ends in `specone/__main__.py`, any case (GUARD-GAPS-TWO-AC01)."""
+    return word.replace("\\", "/").lower().split("/")[-2:] == ["specone", "__main__.py"]
+
+
 def _cli_starts(words: list[str]) -> list[int]:
     """The indexes where the specone CLI's own words start (HUMAN-ONLY-AC01).
 
     The CLI is a word named `specone` (a path to it, or the module name in
-    `python -m specone`) or python's joined `-<flags>mspecone`
-    (GUARD-GAPS-AC02). One pass, so the hook stays linear in the command's
-    length.
+    `python -m specone`), python's joined `-<flags>m<module>` (GUARD-GAPS-AC02),
+    a `specone.<x>` module after a bare `-m`, or a `specone/__main__.py` path
+    (GUARD-GAPS-TWO-AC01). One pass, so the hook stays linear in the
+    command's length.
     """
     starts: list[int] = []
+    module_next = False
     for index, word in enumerate(words):
         joined = PYTHON_MODULE_FLAG.fullmatch(word) if word.startswith("-") else None
-        if _cli_name(word) or (joined is not None and joined[1] == "specone"):
+        if (
+            _cli_name(word)
+            or _main_file(word)
+            or (joined is not None and _specone_module(joined[1]))
+            or (module_next and _specone_module(word))
+        ):
             starts.append(index + 1)
+        module_next = joined is not None and not joined[1]
     return starts
 
 
@@ -645,17 +669,20 @@ PYTHON_MODULE_FLAG = re.compile(r"-[bBdEhiIOPqRsSuvVx]*m(.*)", re.DOTALL)
 
 
 def _python_module_start(words: list[str], index: int) -> int | None:
-    """The index after `-m specone` in a python command starting at `index`, or None."""
+    """The index after `-m specone` in a python command starting at `index`, or None.
+
+    `-m specone.<x>` and a `specone/__main__.py` script count too (GUARD-GAPS-TWO-AC01).
+    """
     while index < len(words):
         word = words[index]
         module = PYTHON_MODULE_FLAG.fullmatch(word)
         if module:  # `-m`, or `-m` joined with other flags (`-Im`, `-Imspecone`)
             if module[1]:
-                return index + 1 if module[1] == "specone" else None
+                return index + 1 if _specone_module(module[1]) else None
             follows = words[index + 1] if index + 1 < len(words) else ""
-            return index + 2 if follows == "specone" else None
+            return index + 2 if _specone_module(follows) else None
         if not word.startswith("-"):
-            return None
+            return index + 1 if _main_file(word) else None
         index += 2 if word in PYTHON_VALUE_FLAGS else 1
     return None
 
@@ -819,10 +846,10 @@ def _proof_file(value: str, cwd: str) -> str | None:
     on it is named `specs` or a `spec.md` sits next to it.
     """
     path = value.strip().strip("'\"").replace("\\", "/")
-    if posixpath.basename(path) not in PROOF_FILES:
+    if posixpath.basename(path).lower() not in PROOF_FILES:  # any case (GUARD-GAPS-TWO-AC02)
         return None
     full = posixpath.normpath(posixpath.join(cwd.replace("\\", "/"), path)) if cwd else path
-    if "specs" in full.split("/")[:-1]:
+    if "specs" in full.lower().split("/")[:-1]:
         return path
     try:
         beside = os.path.isfile(os.path.join(os.path.dirname(full), "spec.md"))
@@ -831,8 +858,15 @@ def _proof_file(value: str, cwd: str) -> str | None:
     return path if beside else None
 
 
-def _copy_targets(args: list[str]) -> list[str]:
-    """The files a `cp`, `mv` or `install` writes, folder targets included."""
+def _copy_targets(
+    args: list[str], value_flags: tuple[str, ...] = (), one_here: bool = False
+) -> list[str]:
+    """The files a `cp`, `mv`, `install`, `ln`, `rsync` or `git mv` writes, folder targets included.
+
+    `value_flags` take the next word as their value. With `one_here` (`ln`), a
+    single file argument makes a link of the same name in the current folder
+    (GUARD-GAPS-TWO-AC03).
+    """
     folder: str | None = None
     files: list[str] = []
     skip = False
@@ -844,16 +878,49 @@ def _copy_targets(args: list[str]) -> list[str]:
             skip = True
         elif word.startswith("--target-directory="):
             folder = word.split("=", 1)[1]
+        elif word in value_flags:
+            skip = True
         elif not word.startswith("-"):
             files.append(word)
     if folder is None:
         if not files:
             return []
+        if one_here and len(files) == 1:
+            return [posixpath.basename(files[0].rstrip("/"))]
         *sources, last = files
-        if posixpath.basename(last.rstrip("/")) in PROOF_FILES and not last.endswith("/"):
+        if posixpath.basename(last.rstrip("/")).lower() in PROOF_FILES and not last.endswith("/"):
             return [last]
         folder, files = last, sources
     return [posixpath.join(folder, posixpath.basename(source)) for source in files]
+
+
+def _git_mv_targets(args: list[str]) -> list[str]:
+    """The files `git [-C dir] mv` writes, or [] for another git command (GUARD-GAPS-TWO-AC03)."""
+    where = ""
+    index = 0
+    while index < len(args) and args[index].startswith("-"):
+        if args[index] in GIT_VALUE_FLAGS and index + 1 < len(args):
+            if args[index] == "-C":
+                where = posixpath.join(where, args[index + 1])
+            index += 1
+        index += 1
+    if args[index : index + 1] != ["mv"]:
+        return []
+    return [posixpath.join(where, target) for target in _copy_targets(args[index + 1 :])]
+
+
+def _truncate_targets(args: list[str]) -> list[str]:
+    """The files `truncate` writes: its file arguments, not `-s`/`-r` values."""
+    files: list[str] = []
+    skip = False
+    for word in args:
+        if skip:
+            skip = False
+        elif word.startswith("-"):
+            skip = word in TRUNCATE_VALUE_FLAGS
+        else:
+            files.append(word)
+    return files
 
 
 def _write_targets(words: list[str]) -> list[str]:
@@ -868,6 +935,17 @@ def _write_targets(words: list[str]) -> list[str]:
         return args
     if tool in ("cp", "mv", "install"):
         return _copy_targets(words[1:])
+    # GUARD-GAPS-TWO-AC03: more tools that write a file.
+    if tool == "dd":
+        return [word[3:] for word in words[1:] if word.startswith("of=")]
+    if tool == "truncate":
+        return _truncate_targets(words[1:])
+    if tool == "ln":
+        return _copy_targets(words[1:], LN_VALUE_FLAGS, one_here=True)
+    if tool == "rsync":
+        return _copy_targets(words[1:], RSYNC_VALUE_FLAGS)
+    if tool == "git":
+        return _git_mv_targets(words[1:])
     if tool in ("sed", "perl") and any(IN_PLACE.match(word) for word in words[1:]):
         return args
     return []
@@ -876,7 +954,8 @@ def _write_targets(words: list[str]) -> list[str]:
 def _bash_writes(command: str, cwd: str) -> str | None:
     """The proof file a Bash command writes, following `cd` (HUMAN-ONLY-AC06)."""
     if len(command) > MAX_COMMAND:
-        return next((name for name in PROOF_FILES if name in command), None)
+        lowered = command.lower()  # any case (GUARD-GAPS-TWO-AC02)
+        return next((name for name in PROOF_FILES if name in lowered), None)
     for part in _parts(command):
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
@@ -998,10 +1077,17 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
 
 
 def run(args: Any, project: Any) -> Result:
-    """`specone guard` through the normal command path (not used by the hook)."""
+    """`specone guard` through the normal command path (not used by the hook).
+
+    GUARD-GAPS-TWO-AC04: the hook's output is captured, so `--json` prints one
+    document with the deny object as `decision` (null when the call goes on).
+    """
     del args, project
-    hook_main(sys.stdin, sys.stdout)
-    return Result("specone.guard/1", {}, 0, "")
+    out = io.StringIO()
+    hook_main(sys.stdin, out)
+    text = out.getvalue()
+    found = json.loads(text) if text.strip() else None
+    return Result("specone.guard/1", {"decision": found}, 0, text.rstrip("\n"))
 
 
 def register(subparsers: Subparsers) -> None:

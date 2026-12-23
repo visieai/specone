@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INPUT-ROBUST",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -30,7 +30,40 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c108ecfbdba81817670a74616f077ef02013de9a",
+      "dirty": true,
+      "duration_s": 1.708,
+      "started_at": "2026-12-23T05:20:09Z",
+      "output_tail": "ain\n    code = cli.main([])\n  File \"<project>/review/src/specone_review/cli.py\", line 52, in main\n    event = load_event(env)\n  File \"<project>/review/src/specone_review/event.py\", line 94, in load_event\n    base_sha=pull[\"base\"][\"sha\"],\n             ~~~~~~~~~~~~^^^^^^^\nKeyError: 'sha'\n\n======================================================================\nERROR: test_INPUT_ROBUST_AC09_bad_payload_shapes_one_line_exit_1 (tests.test_input_robust.ReviewInputsAC09Test.test_INPUT_ROBUST_AC09_bad_payload_shapes_one_line_exit_1) (name='bad number')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_input_robust.py\", line 75, in test_INPUT_ROBUST_AC09_bad_payload_shapes_one_line_exit_1\n    code, err = self.run_main(payload)\n                ~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/review/tests/test_input_robust.py\", line 58, in run_main\n    code = cli.main([])\n  File \"<project>/review/src/specone_review/cli.py\", line 52, in main\n    event = load_event(env)\n  File \"<project>/review/src/specone_review/event.py\", line 93, in load_event\n    pr_number=int(pull[\"number\"]),\n              ~~~^^^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: '7x'\n\n======================================================================\nERROR: test_INPUT_ROBUST_AC09_long_number_is_invalid_input (tests.test_input_robust.ReviewInputsAC09Test.test_INPUT_ROBUST_AC09_long_number_is_invalid_input) (name='max-files')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_input_robust.py\", line 38, in test_INPUT_ROBUST_AC09_long_number_is_invalid_input\n    parse_inputs(env, None)\n    ~~~~~~~~~~~~^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/inputs.py\", line 214, in parse_inputs\n    max_files=_integer(\"max-files\", get(\"max-files\"), 1),\n              ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/inputs.py\", line 127, in _integer\n    number = int(value)\nValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n\n======================================================================\nERROR: test_INPUT_ROBUST_AC09_long_number_is_invalid_input (tests.test_input_robust.ReviewInputsAC09Test.test_INPUT_ROBUST_AC09_long_number_is_invalid_input) (name='max-comments')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_input_robust.py\", line 38, in test_INPUT_ROBUST_AC09_long_number_is_invalid_input\n    parse_inputs(env, None)\n    ~~~~~~~~~~~~^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/inputs.py\", line 206, in parse_inputs\n    max_comments=_integer(\"max-comments\", get(\"max-comments\"), 0),\n                 ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/inputs.py\", line 127, in _integer\n    number = int(value)\nValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n\n======================================================================\nFAIL: test_INPUT_ROBUST_AC09_module_version (tests.test_input_robust.ReviewInputsAC09Test.test_INPUT_ROBUST_AC09_module_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_input_robust.py\", line 95, in test_INPUT_ROBUST_AC09_module_version\n    self.assertIn(__version__, done.stdout)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '0.31.0' not found in ''\n\n----------------------------------------------------------------------\nRan 3 tests in 0.119s\n\nFAILED (failures=1, errors=6)\nFAILED: 2 of 2 modules failed (2 modules, 27 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c108ecfbdba81817670a74616f077ef02013de9a",
+      "dirty": true,
+      "duration_s": 3.769,
+      "started_at": "2026-12-23T05:26:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"INPUT-ROBUST\"\nOK: 5 modules, 121 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -58,6 +91,37 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:18:19Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:18:19Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:48:24Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "8559e5c34ecf4b6a6c24d6407adcaddbfa49b23e",
+    "at": "2026-12-23T05:27:49Z"
+  }
 }

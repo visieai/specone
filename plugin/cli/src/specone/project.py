@@ -72,9 +72,14 @@ def load_config(path: Path) -> dict[str, Any]:
     """
     try:
         with path.open("rb") as handle:
-            loaded = tomllib.load(handle)
+            # INPUT-ROBUST-AC01: a leading UTF-8 BOM is read as if it were absent.
+            loaded = tomllib.loads(handle.read().decode("utf-8-sig"))
     except tomllib.TOMLDecodeError as err:
         raise SpeconeError(f"invalid TOML in {path}: {err}") from err
+    except UnicodeDecodeError as err:  # STATE-SIZE-AC07: same form as invalid TOML
+        raise SpeconeError(
+            f"invalid TOML in {path}: not valid UTF-8 (byte {err.start}); save the file as UTF-8"
+        ) from err
     except OSError as err:
         raise SpeconeError(f"cannot read {path}: {err.strerror}") from err
     config: dict[str, Any] = {**DEFAULT_CONFIG, **loaded}

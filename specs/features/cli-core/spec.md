@@ -37,13 +37,13 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 
 - **Given** a checkout of specone that was never installed
 - **When** the user runs `plugin/cli/bin/specone --version` with Python 3.11 or newer
-- **Then** stdout is `specone <version>` and the exit code is 0; with an older Python it exits non-zero with a message naming the required version
+- **Then** stdout is `specone <version>` and the exit code is 0; with an older Python it exits non-zero with a message naming the required version; `--version --json` prints one `specone.version/1` document with the version and the command names (INPUT-ROBUST-AC07)
 
 ### CLI-CORE-AC02: Errors and exit codes
 
 - **Given** a command run with `--json`
 - **When** it succeeds, a check fails, a guard refuses, or it fails because of an unknown command, invalid arguments or an unexpected internal error
-- **Then** the exit code is 0 for success (warnings allowed), 1 for a failed check, a refusal or an internal error, and 2 for an unknown command or invalid arguments; an unknown command's message ends with `see specone --help`; when no result can be produced, stdout is only `{"schema": "specone.error/1", "ok": false, "error": <message>}`
+- **Then** the exit code is 0 for success (warnings allowed), 1 for a failed check, a refusal or an internal error, and 2 for an unknown command or invalid arguments; an unknown command's message ends with `see specone --help`; when no result can be produced, stdout is only `{"schema": "specone.error/1", "ok": false, "error": <message>}`; `specone --json` with no command exits 0 with the `specone.version/1` document (INPUT-ROBUST-AC07)
 
 ### CLI-CORE-AC03: Every JSON output names its schema
 
@@ -55,7 +55,7 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 
 - **Given** a free-text option given as `-`: `--note` (`specone state set`, `specone approve`, `specone handoff`), `--question` (`specone state set`, `specone metrics add`), `--spec-finding` (`specone metrics add`), `--title` (`specone new`), `--reason` (`specone findings waive`, `specone knowledge record`) or `--summary` (`specone knowledge record`)
 - **When** the command runs with the text on stdin
-- **Then** the value is read from stdin, with one trailing newline removed, and used exactly as if it had been given inline; text with `$(...)`, backticks or quotes is stored unchanged; empty stdin is a usage error (exit 2); and two options given as `-` in one command is a usage error (exit 2)
+- **Then** the value is read from stdin, with one trailing newline removed, and used exactly as if it had been given inline (so the STATE-SIZE-AC01 length limit and the STATE-SIZE-AC03 UTF-8 and control-character checks refuse it with exit 2, as inline); text with `$(...)`, backticks or quotes is stored unchanged; empty stdin is a usage error (exit 2); and two options given as `-` in one command is a usage error (exit 2)
 
 ### CLI-CORE-AC05: Help groups the commands
 
@@ -102,3 +102,5 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 - 2026-12-23: STATE-SIZE (draft) adds a 10,000-character limit and UTF-8 and control-character checks to AC04 free text; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
 - 2026-12-23: JSON-CONTRACT (draft) makes AC03 hold for `state set`, `state list` and `findings scope` (their schemas gain the keys the CLI already writes) and adds one test that checks each documented command's real `--json` output. AC text unchanged.
 - 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC01 `--version --json` prints a `specone.version/1` document; AC02 `specone --json` with no command exits 0 with that document.
+- 2026-12-23: CLI-CORE-AC04 amended by STATE-SIZE-AC01 and STATE-SIZE-AC03 (stdin text gets the same limit and UTF-8 and control-character checks as inline); `specone amend` cannot run on this spec (no state file), so the owner re-approves it with STATE-SIZE.
+- 2026-12-23: CLI-CORE-AC01, CLI-CORE-AC02 amended by INPUT-ROBUST-AC07 (`--version --json` and `--json` alone print `specone.version/1`); `specone amend` cannot run on this spec (draft), so the owner re-approves it with INPUT-ROBUST.
