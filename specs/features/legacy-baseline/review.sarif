@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/not-legacy-message-names-state"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/not-legacy-message-names-state",
+          "level": "note",
+          "message": {
+            "text": "The not_legacy refusal message says '(state draft); the baseline is only for specs without state.json' also for a generated spec or one that lost its state, which have no state.json, so the reason shown can mislead."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 867
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "not-legacy-message-names-state",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 867,
+            "ac": "LEGACY-BASELINE-AC04",
+            "summary": "The not_legacy refusal message says '(state draft); the baseline is only for specs without state.json' also for a generated spec or one that lost its state, which have no state.json, so the reason shown can mislead.",
+            "evidence": "_baseline_one builds one message from state['state'] for every not_legacy kind; for a generated or lost-state spec load_state returns the default draft state.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T05:57:20Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "8ca0629261fb871a8fb0f549254d2672c8a631248139c6d93ac769de3525ff4e"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "LEGACY-BASELINE",
+        "last_review": {
+          "commit": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
+          "spec_sha256": "5dfd6d7395a8014253cc2b52f755ebf8a9bbfed2406e9c397ede55f4e9f5d033",
+          "ac_sha256": "a2629a6ced74c2fd2d13bb174a2d5efc6f796e8da4e01af9dd7947ca7f8514d0",
+          "at": "2026-12-23T05:57:20Z",
+          "lenses": {
+            "spec-compliance": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
+            "security": "b8aea9e4790f7107848dca73568a6acc88dc5d16"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
