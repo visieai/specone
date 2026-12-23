@@ -1001,6 +1001,8 @@ END_REVIEW_LENSES = ("spec-compliance", "security")
 def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
     """Tells whether `review.sarif` records a review at the current HEAD (AC03).
 
+    Asked once per spec inside `secrets.read_only` (QA-MASS-AC05).
+
     Args:
         project: The project.
         spec: The spec.
@@ -1009,6 +1011,11 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
         (True, "") when it does (any recorded review outside git), else
         (False, why).
     """
+    return secrets.memo(("review_at_head", str(spec.path)), lambda: _review_at_head(project, spec))
+
+
+def _review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
+    """Answers `review_at_head` (each review commit checked once)."""
     from specone.findings import load_last_review  # findings imports state guards
 
     last = load_last_review(spec)
@@ -1021,7 +1028,14 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
     # review current, as `findings scope` reuses it (recheck round 3).
     same_spec = same_review_spec(last, spec)
 
+    answers: dict[object, bool] = {}  # the lenses normally share the last review's commit
+
     def current(commit: object) -> bool:
+        if commit not in answers:
+            answers[commit] = _current(commit)
+        return answers[commit]
+
+    def _current(commit: object) -> bool:
         if commit == head:
             return True
         if head is None or not same_spec:
@@ -1030,10 +1044,9 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
         if paths is None:
             return False
         # One rule: the one `findings scope` reuses by, the kept-file rule
-        # (REVIEW-REUSE-AC03, REVIEW-SKIP-AC03, DONE-SHARED-FILES-AC02), after
-        # the spec's own done files (DONE-LEAN-AC01).
-        rest = [path for path in paths if not _own_done_file(spec, path)]
-        return review_untouched(project, spec, str(commit), head, rest)
+        # (REVIEW-REUSE-AC03, REVIEW-SKIP-AC03, DONE-SHARED-FILES-AC02); it
+        # skips the spec's own done files (DONE-LEAN-AC01).
+        return review_untouched(project, spec, str(commit), head, paths)
 
     if head and not current(last.get("commit")):
         return False, "the last review is not at the current HEAD commit; run the review again"
@@ -1052,21 +1065,6 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
             "commit with no uncommitted feature files; the end review runs both lenses"
         )
     return True, ""
-
-
-def _own_done_file(spec: Spec, name: str) -> bool:
-    """Tells whether a path is the spec's `spec.md`, `pr.md` or a `changes/*.md` (DONE-LEAN-AC01).
-
-    The caller has checked that the ACs and test fields are unchanged
-    (`same_review_spec`), so the spec's own `spec.md` holds only done edits.
-    """
-    folder = spec.rel_path.rsplit("/", 1)[0] + "/"
-    if not name.startswith(folder):
-        return False
-    rest = name[len(folder) :].split("/")
-    return rest in (["spec.md"], ["pr.md"]) or (
-        len(rest) == 2 and rest[0] == "changes" and rest[1].endswith(".md")
-    )
 
 
 def _plan_guard(move: Move) -> list[Refusal]:

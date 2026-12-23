@@ -2468,14 +2468,21 @@ def review_untouched(
         return False
     if any(secrets.is_secret(p) for p in paths):
         return False
-    if secret_renames(project, commit, end, paths):
-        return False
     # REVIEW-SKIP-AC01, AC02: no kept file from the review commit; a failed
     # git call keeps every file. Uncommitted work alone counts only when the
     # spec has no entries to tell its owner by (and never for the done guard).
+    # The cheap checks come first; the rename diff runs last (QA-MASS-AC05).
     keep_uncommitted = end is None and not code and not tests
-    kept, _left_out = _kept_files(project, spec, commit, names, keep_uncommitted=keep_uncommitted)
-    return not kept
+    kept, _left_out = _kept_files(
+        project, spec, commit, names, keep_uncommitted=keep_uncommitted, first=True
+    )
+    if kept:
+        return False
+    renames = secrets.memo(  # the same for every spec of one `next` run (QA-MASS-AC05)
+        ("secret_renames", str(project.root), commit, end, tuple(paths)),
+        lambda: secret_renames(project, commit, end, paths),
+    )
+    return not renames
 
 
 MAX_AC_SCAN_BYTES = 8 * 1024 * 1024
@@ -2539,7 +2546,8 @@ def _file_ac_refs(root: Path, rel: str) -> set[str]:
 
 def _names_ac(root: Path, rel: str, ac_ids: Collection[str]) -> bool:
     """Tells whether a file's content names one of the AC IDs (as `specone trace`)."""
-    return not _file_ac_refs(root, rel).isdisjoint(ac_ids)
+    refs = secrets.memo(("ac_refs", str(root), rel), lambda: _file_ac_refs(root, rel))
+    return not refs.isdisjoint(ac_ids)
 
 
 def _hunk_refs(diff: str) -> dict[str, set[str]]:
@@ -2654,6 +2662,7 @@ def _kept_files(
     changed: Sequence[str],
     *,
     keep_uncommitted: bool = True,
+    first: bool = False,
 ) -> tuple[list[str], int]:
     """Keeps the changed files that belong to the spec or to no spec (REVIEW-SCOPE-AC02).
 
@@ -2667,6 +2676,8 @@ def _kept_files(
         changed: Every changed file of the default review scope.
         keep_uncommitted: Keep every uncommitted or untracked file (the
             review diff); False keeps one only by another mark (REVIEW-SKIP-AC02).
+        first: Stop at the first file kept by a cheap mark (`review_untouched`
+            asks only whether any is kept; QA-MASS-AC05).
 
     Returns:
         The kept files, in order, and the count of the files left out.
@@ -2684,32 +2695,37 @@ def _kept_files(
         if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
             return everything
     own = str(spec.id).upper()
-    recent = _commit_files(root, "-n", "2000", "HEAD")
-    since = _commit_files(root, "--cc", f"{base}..HEAD")
-    prefix = secrets.git(root, "rev-parse", "--show-prefix")
-    status = _status_paths(project, os.fsdecode(prefix or b"").strip())
-    if recent is None or since is None or prefix is None or status is None:
+    since = secrets.memo(
+        ("commits", str(root), base), lambda: _commit_files(root, "--cc", f"{base}..HEAD")
+    )
+    if since is None:
         return everything
     known = {str(s.id).upper() for s in load_specs(project)[0] if s.id}
-    marked = (set(status) if keep_uncommitted else set()) | {CONFIG_FILE}
-    marked |= {str(f.get("file")) for f in load_findings(spec) if f["status"] == "open"}
-    for _merge, subject, files in recent:
-        if own in _scope_names(subject):
-            marked.update(files)
+    marked = {CONFIG_FILE} | {
+        str(f.get("file")) for f in load_findings(spec) if f["status"] == "open"
+    }
     for merge, subject, files in since:
         if merge or not _scope_names(subject) & known:
             marked.update(files)
     folder = relative(spec.path.parent, root).rstrip("/") + "/"
     matchers = [_entry_matcher(project, entry) for entry in entries]
+
+    def direct(p: str) -> bool:
+        return p in marked or p.startswith(folder) or any(match(p) for match in matchers)
+
+    if first and (hit := next((p for p in changed if direct(p)), None)) is not None:
+        return [hit], len(changed) - 1  # one kept file answers `review_untouched`
+    recent = secrets.memo(("commits", str(root)), lambda: _commit_files(root, "-n", "2000", "HEAD"))
+    prefix = secrets.git(root, "rev-parse", "--show-prefix")
+    status = _status_paths(project, os.fsdecode(prefix or b"").strip())
+    if recent is None or prefix is None or status is None:
+        return everything
+    marked |= set(status) if keep_uncommitted else set()
+    for _merge, subject, files in recent:
+        if own in _scope_names(subject):
+            marked.update(files)
     ac_ids = {ac.id for ac in spec.acs if ac.id}
-    kept = [
-        p
-        for p in changed
-        if p in marked
-        or p.startswith(folder)
-        or any(match(p) for match in matchers)
-        or _names_ac(root, p, ac_ids)
-    ]
+    kept = [p for p in changed if direct(p) or _names_ac(root, p, ac_ids)]
     return kept, len(changed) - len(kept)
 
 

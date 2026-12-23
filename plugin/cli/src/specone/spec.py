@@ -14,7 +14,7 @@ from typing import Literal
 
 from specone.frontmatter import FrontMatter, FrontMatterError, parse_frontmatter
 from specone.project import Project
-from specone.secrets import is_regular_file, read_bounded
+from specone.secrets import is_regular_file, memo, read_bounded
 
 # The review findings file next to `spec.md`; here so modules that must not
 # import `findings` can still name it (FAST-START).
@@ -482,7 +482,14 @@ def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
 
     Returns:
         The parsed specs and the files that failed to load, both sorted by path.
+        Inside `secrets.read_only` the files are read once (QA-MASS-AC05).
     """
+    specs, failures = memo(("load_specs", str(project.specs_dir)), lambda: _load_specs(project))
+    return list(specs), list(failures)
+
+
+def _load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
+    """Reads and parses every spec (see `load_specs`)."""
     specs: list[Spec] = []
     failures: list[SpecLoadError] = []
     for path in discover_specs(project.specs_dir):
