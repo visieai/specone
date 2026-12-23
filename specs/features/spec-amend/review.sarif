@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "SPEC-AMEND",
+        "last_review": {
+          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+          "spec_sha256": "93e8b0c2e28454d642751f1691ad658793384e8adef63626494ea0a2a3e4fabf",
+          "ac_sha256": "9abbb5323d6f489a8d3ffa7e3cf58f64f64de256972da7fbb7c918f524420cbb",
+          "at": "2026-12-23T09:24:07Z",
+          "lenses": {
+            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
