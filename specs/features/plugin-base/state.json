@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PLUGIN-BASE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -63,6 +63,23 @@
       "move_index": 4,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=PLUGIN-BASE",
+      "command_sha256": "9c611928960e1e2c145136f7e1aba548e0bc325a57a29a35fae2245cd5a9b9db",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "14b6b9ba08103d8aa9978e419ccf813f836eca56",
+      "dirty": false,
+      "duration_s": 26.356,
+      "started_at": "2026-12-23T18:13:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"PLUGIN-BASE\"\nOK: 7 modules, 367 tests, 5 workers (load 10.3 on 10 CPUs)\n",
+      "move_index": 6,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -120,6 +137,16 @@
       "note": "final re-audit fix (v0.32, 2026-12-24): test-first fix merged from track/fb-re",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:14:26Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the re-audit fix branch track/fb-re (failing test commit, then fix); spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
