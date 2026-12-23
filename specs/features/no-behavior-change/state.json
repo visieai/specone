@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NO-BEHAVIOR-CHANGE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -278,11 +278,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:42Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "addd0f0cf4769e87507fce4fe62b9fe993964282",
-    "at": "2026-12-07T10:59:20Z"
+    "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+    "at": "2026-12-23T12:12:38Z"
   },
   "knowledge": {
     "at": "2026-12-07T11:14:53Z",
