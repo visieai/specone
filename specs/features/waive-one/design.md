@@ -68,12 +68,12 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_waive_one.py)
 
-- [ ] 1.1 Write failing tests for waive with a type and several findings (covers: WAIVE-ONE-AC01; reuse: CloseCase (plugin/cli/tests/test_findings_close.py:37))
-- [ ] 1.2 Write failing tests for the type in list, metrics and done (covers: WAIVE-ONE-AC02)
-- [ ] 1.3 Write failing tests for removed accept (covers: WAIVE-ONE-AC03; reuse: owner (plugin/cli/tests/test_owner_commands_cli.py:43))
-- [ ] 1.4 Write failing tests for old accepted findings (covers: WAIVE-ONE-AC04)
-- [ ] 1.5 Write failing tests for skills and docs (covers: WAIVE-ONE-AC05, WAIVE-ONE-AC06; reuse: portable_skill_text (plugin/cli/tests/flow_support.py:270))
-- [ ] 1.6 Write failing tests for the guard (covers: WAIVE-ONE-AC07; reuse: denied (plugin/cli/tests/test_human_only.py:35))
+- [x] 1.1 Write failing tests for waive with a type and several findings (covers: WAIVE-ONE-AC01; reuse: CloseCase (plugin/cli/tests/test_findings_close.py:37))
+- [x] 1.2 Write failing tests for the type in list, metrics and done (covers: WAIVE-ONE-AC02)
+- [x] 1.3 Write failing tests for removed accept (covers: WAIVE-ONE-AC03; reuse: owner (plugin/cli/tests/test_owner_commands_cli.py:43))
+- [x] 1.4 Write failing tests for old accepted findings (covers: WAIVE-ONE-AC04)
+- [x] 1.5 Write failing tests for skills and docs (covers: WAIVE-ONE-AC05, WAIVE-ONE-AC06; reuse: portable_skill_text (plugin/cli/tests/flow_support.py:270))
+- [x] 1.6 Write failing tests for the guard (covers: WAIVE-ONE-AC07; reuse: denied (plugin/cli/tests/test_human_only.py:35))
 
 ### 2. Code
 
