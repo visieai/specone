@@ -181,6 +181,13 @@
         }
       }
     },
+    "amend_proof": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "On the amend path only (AMEND-PROOF-AC02): the `proven_by` green run recorded with the move to `verifying`, or null when the spec stays in `approved`."
+    },
     "baseline": {
       "const": true,
       "description": "Present for `specone approve --baseline` (LEGACY-BASELINE-AC01)."
@@ -204,7 +211,8 @@
         "state": {},
         "title": {},
         "picked_by": {},
-        "candidates": {}
+        "candidates": {},
+        "amend_proof": {}
       },
       "required": [
         "id",

@@ -40,7 +40,9 @@ the criteria. Code review runs in the `verifying` state before verification.
 A spec moves through the states `draft`, `spec_review`, `approved`,
 `planned`, `implementing`, `reviewing`, `verifying` and `done`, or stops in
 `blocked` or `cancelled`. The full lane reviews code in `reviewing`; the
-quick lane skips `planned` and `reviewing`.
+quick lane skips `planned` and `reviewing`. A spec whose AC was only amended
+to match behavior another spec already built and proved goes from
+`approved` straight to `verifying` after your approval (the amend path).
 
 ## What you do
 

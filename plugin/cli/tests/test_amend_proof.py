@@ -25,6 +25,7 @@ from tests.flow_support import (
     write_state,
 )
 from tests.git_support import git
+from tests.schema_check import check, load_schema
 from tests.support import run_cli
 from tests.test_spec_amend import REASON, today_values
 from tests.test_verify_once import (
@@ -145,6 +146,7 @@ class AmendSourceAC01Test(AmendProofCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["source"], OTHER)
         self.assertEqual(payload["proof"], self.proof_run())
+        self.assertEqual(check(payload, load_schema("amend-1")), [], payload)
         self.source()
         self.approved_then_edited()
         code, out, _err = self.amend("--source", OTHER)
@@ -254,6 +256,9 @@ class ApproveAC02Test(AmendProofCase):
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["state"], "verifying")
         self.assertEqual(payload["amend_proof"], read_state(self.root, SPEC)["runs"][0])
+        self.assertEqual(check(payload, load_schema("approve-1")), [], payload)
+        code, state = self.cli(self.root, "state", "get", SPEC)
+        self.assertEqual(check(state, load_schema("state-1")), [], state)
         code, step = self.cli(self.root, "next", SPEC)
         self.assertEqual(code, 0, step)
         self.assertIn(f"/specone:spec {SPEC}", str(step))
