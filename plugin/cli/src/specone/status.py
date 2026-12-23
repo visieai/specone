@@ -132,9 +132,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         project: The project.
 
     Returns:
-        The `specone.status/1` result (always exit 0); `warnings` names each
-        spec that cannot be shown or ID two specs share, empty when none
-        (INPUT-ROBUST-AC02).
+        The `specone.status/1` result (always exit 0), with `warnings`
+        when a spec cannot be shown or two share an ID (INPUT-ROBUST-AC02).
     """
     from specone.claims import Claims
 
@@ -170,5 +169,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 lines.append(f"{sid}: {message}")
         text = "\n".join(lines)
     text = "\n".join([text, *warning_lines(warnings)])
-    # INPUT-ROBUST-AC02: with no broken spec `warnings` is an empty list.
-    return Result(SCHEMA, {"specs": rows, "warnings": warnings}, 0, text)
+    # INPUT-ROBUST-AC02: with no broken spec the output is unchanged (no `warnings` key;
+    # FAST-STATUS-AC02 goldens).
+    return Result(SCHEMA, {"specs": rows, **({"warnings": warnings} if warnings else {})}, 0, text)
