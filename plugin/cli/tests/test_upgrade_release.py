@@ -261,7 +261,10 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
         return proc.returncode, data
 
     def expected_methods(self, before: Mapping[str, Mapping[str, bytes]]) -> dict[str, str]:
-        """The method each skill path should get: copy when new, update when it differs."""
+        """The method each skill path should get: copy when new, update when it differs.
+
+        A copy of a skill HEAD no longer ships gets `remove` (SKILL-CLEANUP).
+        """
         head = {skill.name: tree(skill) for skill in HEAD_SKILLS.iterdir() if skill.is_dir()}
         expected: dict[str, str] = {}
         for base in SKILL_DIRS:
@@ -271,6 +274,7 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
                     expected[path] = "copy"
                 else:
                     expected[path] = "unchanged" if before[path] == files else "update"
+        expected.update({path: "remove" for path in before if path not in expected})
         return expected
 
     def test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict(self) -> None:
@@ -285,7 +289,7 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
             "; it ships the same skills as HEAD, so every item is unchanged" if same else ""
         )
 
-        gone = sorted(set(copies) - set(expected))
+        gone = sorted(path for path, method in expected.items() if method == "remove")
         print(note + (f"; HEAD no longer ships: {gone}" if gone else ""), file=sys.stderr)
 
         code, out = self.head(up, "init", "--tools", TOOLS)
@@ -297,7 +301,7 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
         self.assertEqual(methods, expected, note)
 
         after = skill_copies(p)
-        for path in expected:
+        for path in set(expected) - set(gone):
             self.assertEqual(
                 after.get(path),
                 tree(HEAD_SKILLS / path.rsplit("/", 1)[1]),
