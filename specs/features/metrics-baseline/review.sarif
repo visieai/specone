@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "METRICS-BASELINE",
         "last_review": {
-          "commit": "366b5370105c7a78ad9779a7ed8bd12599820dd9",
-          "spec_sha256": "5ff9a842b13bbe1cfadf3bc617c3c4645c874b61f6368ce4930865058cc30e93",
-          "ac_sha256": "d1cbd0e07f18047d2502976d5be1732923b902cf4da949f1dd3e253c217c06ac",
-          "at": "2026-12-23T10:28:13Z",
+          "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
+          "spec_sha256": "77c4cce9eaa5392ea52a906ecfd5eea48c685ac5334533a55c5ef5fae153ecb3",
+          "ac_sha256": "a6ae73539214ca5fed4f97951fa3c2e52a0a4412224301195c7ab322ccb312b5",
+          "at": "2026-12-23T17:15:52Z",
           "lenses": {
-            "spec-compliance": "366b5370105c7a78ad9779a7ed8bd12599820dd9",
-            "security": "366b5370105c7a78ad9779a7ed8bd12599820dd9"
+            "spec-compliance": "da1de850d3d3880e00dda428591b59ac85736c24",
+            "security": "da1de850d3d3880e00dda428591b59ac85736c24"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
