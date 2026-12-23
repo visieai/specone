@@ -74,5 +74,5 @@ None.
 
 - [x] 1.1 Write failing tests for RELEASE-EVAL-AC01 to RELEASE-EVAL-AC06 (covers: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04, RELEASE-EVAL-AC05, RELEASE-EVAL-AC06)
 - [x] 1.2 Runner `--plugin-dir` and `agent_calls` (covers: RELEASE-EVAL-AC01; reuse: `claude_agent` (evals/agent/runner.py:319), `dry_run_plan` (evals/agent/runner.py:1484))
-- [ ] 1.3 `scripts/release_eval.py` run and check modes, `make release-eval` (covers: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04, RELEASE-EVAL-AC05; reuse: `run_part` pattern (scripts/release_check.py:73))
+- [x] 1.3 `scripts/release_eval.py` run and check modes, `make release-eval` (covers: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04, RELEASE-EVAL-AC05; reuse: `run_part` pattern (scripts/release_check.py:73))
 - [ ] 1.4 Sixth release-check part and the release rules in CONTRIBUTING.md (covers: RELEASE-EVAL-AC05, RELEASE-EVAL-AC06; reuse: `parts` (scripts/release_check.py:33))

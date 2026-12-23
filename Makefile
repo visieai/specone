@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check
+.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -122,3 +122,9 @@ tool-check:       ## init + hand-written spec + validate for each AI tool (no mo
 # one after another; scripts/release_check.py prints failed logs and a summary.
 release-check:    ## check, mass, tool-check and the two stale checks: make release-check
 	$(PY) scripts/release_check.py --bin "$(BIN)" --py "$(PY)"
+
+# RELEASE-EVAL: owner only, after the release commit (a live run costs money; no CI
+# job, other target or skill runs it). Builds the dist from HEAD and writes the
+# eval table into the version's CHANGELOG.md section.
+release-eval:     ## Five eval scenarios once on the built dist; table into CHANGELOG.md (owner)
+	$(PY) scripts/release_eval.py --py "$(PY)"
