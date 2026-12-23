@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "PR-TEXT-FROM-METRICS",
         "last_review": {
-          "commit": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af",
+          "commit": "b96a216f9c79785b04582f341bd25dfc93cc2100",
           "spec_sha256": "13daa5a8c868ef47b190d8312a52952c28f60760352641f6bec0b485ff2471c1",
           "ac_sha256": "2b69cd9d11da5015d135dba23d800fe9c1160a33f86fe6082876e1885e0d6afa",
-          "at": "2026-12-22T19:20:45Z",
+          "at": "2026-12-23T08:17:57Z",
           "lenses": {
-            "spec-compliance": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af",
-            "security": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af"
+            "spec-compliance": "b96a216f9c79785b04582f341bd25dfc93cc2100",
+            "security": "b96a216f9c79785b04582f341bd25dfc93cc2100"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af",
             "1.3": "07eb64d3ad67b9b2a97bbe4bdeaded67338e94af"
