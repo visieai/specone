@@ -145,3 +145,4 @@ on single runs.
 - 2026-12-12: Constraints: build_seconds null on an unparsable time; summary values must be finite numbers of 0 or more, else the spec is listed in `unreadable` (review fixes).
 - 2026-12-12: Verify spec sync (owner): Constraints for the bounded reader on every state/metrics read, a non-object summary listed as unreadable, and unloadable spec.md files left out.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-metrics-baseline.md.
+- 2026-12-23: METRICS-SINCE (draft) adds `--since <ref>` and the `since` field to METRICS-BASELINE-AC03; the AC text here changes only through `specone amend` after METRICS-SINCE is built and approved.
