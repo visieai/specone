@@ -1348,16 +1348,23 @@ def _pylock_key(item: dict[str, Any]) -> tuple[str, str] | None:
     version = item.get("version")
     if any(k in item for k in PYLOCK_NOT_REGISTRY) or not isinstance(version, str):
         return None
+    if "index" not in item and any("path" in f for f in _pylock_files(item)):
+        return None  # a local sdist or wheel file, not from a registry
     return (pep503(item["name"]), version) if registry_value(version) else None
+
+
+def _pylock_files(item: dict[str, Any]) -> list[dict[str, Any]]:
+    """Gives a `pylock.toml` entry's `sdist` and `wheels` tables."""
+    sdist, wheels = item.get("sdist"), item.get("wheels")
+    files = [sdist, *(wheels if isinstance(wheels, list) else [])]
+    return [f for f in files if isinstance(f, dict)]
 
 
 def _pylock_sources(item: dict[str, Any]) -> list[object]:
     """Gives a `pylock.toml` entry's recorded sources: `index`, else its file URLs."""
     if "index" in item:
         return [item["index"]]
-    sdist, wheels = item.get("sdist"), item.get("wheels")
-    files = [sdist, *(wheels if isinstance(wheels, list) else [])]
-    return [f["url"] for f in files if isinstance(f, dict) and "url" in f]
+    return [f["url"] for f in _pylock_files(item) if "url" in f]
 
 
 def _pylock_tree(

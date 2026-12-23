@@ -118,6 +118,18 @@ class ScopeAC01Test(DriftCase):
                 self.commit(root, {"src/x.py": changed}, MINE)
                 self.assertEqual(self.others(root, "--base", base)[0]["acs"], acs)
 
+    def test_DRIFT_CHECK_AC01_no_newline_marker_keeps_the_hunk(self) -> None:
+        # DRIFT-CHECK-AC01: a `\ No newline at end of file` line does not end the
+        # hunk, so AC IDs on its later lines still count.
+        from specone.findings import _hunk_refs
+
+        diff = (
+            "diff --git a/src/x.py b/src/x.py\n--- a/src/x.py\n+++ b/src/x.py\n"
+            "@@ -1 +1,2 @@\n-end = 0\n\\ No newline at end of file\n"
+            f"+end = 1\n+# {OTHER}-AC02\n"
+        )
+        self.assertEqual(_hunk_refs(diff), {"src/x.py": {f"{OTHER}-AC02"}})
+
     def test_DRIFT_CHECK_AC01_spec_folder_files_never_match(self) -> None:
         # DRIFT-CHECK-AC01: an amend's History line in OTHER's spec.md lists nothing.
         root = self.branch()

@@ -287,7 +287,10 @@ def named_private(name: str, ecosystem: str, entries: Sequence[str]) -> bool:
 # (AUDIT-PRIVATE-AC02); secret files such as `.npmrc` are never among them.
 PNPM_WORKSPACE = "pnpm-workspace.yaml"
 PYPROJECT = "pyproject.toml"
-INDEX_OPTION_RE = re.compile(r"(?:-i|--index-url|--extra-index-url)(?:\s*=\s*|\s+)(\S+)")
+# `-i` also takes its value attached (`-ihttps://...`), as pip's short options do.
+INDEX_OPTION_RE = re.compile(
+    r"(?:-i(?:\s*=\s*|\s*)|(?:--index-url|--extra-index-url)(?:\s*=\s*|\s+))(\S+)"
+)
 
 
 def _unquote(value: str) -> str:
@@ -2364,7 +2367,9 @@ def _sarif_target(project: Project, raw: str) -> tuple[Path, str]:
         raise UsageError("--sarif needs a file path; it does not write to stdout")
     path = Path(os.path.normpath(os.path.join(os.getcwd(), raw))).resolve()
     root = project.root.resolve()
-    if not path.is_relative_to(root) or path == root:
+    if path == root:
+        raise UsageError(f"--sarif {raw}: is a folder")
+    if not path.is_relative_to(root):
         raise SpeconeError(f"--sarif {raw}: must be a file inside the project root {root}")
     if is_secret(path):
         raise SpeconeError(f"--sarif {raw}: the name matches the secret denylist")
@@ -2651,9 +2656,18 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
 
 def fix_text(item: dict[str, Any]) -> str | None:
     """The fix skill's bug text for an advisory, or None without a fixed version."""
-    if not item.get("upgrade_to"):
+    version = item.get("upgrade_to")
+    if not version:
         return None
-    return f"upgrade {label_of(item)} to {item['upgrade_to']} ({item['id']})"
+    if item.get("ecosystem") == "Go" and item.get("package") == STDLIB:
+        # GO-VERSION-OVERRIDE-AC03 (every app from `[audit] go_version`, no line)
+        # and AUDIT-GO-STDLIB-AC04: the Go toolchain is the fix, never `stdlib`.
+        if all(app.get("line") is None for app in item.get("apps", [])):
+            fix = f"build with Go {version} or later, then set [audit] go_version to {version}"
+        else:
+            fix = f"use Go {version} or later"
+        return f"{fix} ({item['id']})"
+    return f"upgrade {label_of(item)} to {version} ({item['id']})"
 
 
 def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | None:

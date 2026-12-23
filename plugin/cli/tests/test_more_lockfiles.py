@@ -467,6 +467,24 @@ class PylockAC03(LockCase):
         reasons = {r["name"]: r["reason"] for r in data["not_checkable"]}
         self.assertEqual(reasons.get("mylib"), "not a registry entry")
 
+    def test_MORE_LOCKFILES_AC03_local_file_path_is_not_a_registry_entry(self) -> None:
+        # MORE-LOCKFILES-AC03: an entry whose sdist or wheel is a local `path`, with
+        # no `index`, is not a registry entry and is never sent.
+        local = (
+            '\n[[packages]]\nname = "acme-core"\nversion = "1.0.0"\n'
+            'sdist = { path = "dist/acme_core-1.0.0.tar.gz" }\n'
+            '\n[[packages]]\nname = "acme-wheel"\nversion = "2.0.0"\n'
+            'wheels = [{ path = "dist/acme_wheel-2.0.0-py3-none-any.whl" }]\n'
+        )
+        pyproject = PYPROJECT.replace('"corp"]', '"corp", "acme-core"]')
+        root = self.project({"api/pyproject.toml": pyproject, "api/pylock.toml": PYLOCK + local})
+        dep = self.dep(self.stack_json(root), "api", "acme-core")
+        self.assertEqual((dep["resolved"], dep["resolved_from"]), (None, "pylock.toml"))
+        fake = FakeOsv(hits={}, records={})
+        self.audit_json(root, fake)
+        names = {name for _eco, name, _version in sent(fake)}
+        self.assertFalse(names & {"acme-core", "acme-wheel"})
+
     def test_MORE_LOCKFILES_AC03_recorded_source_and_private_index(self) -> None:
         # Also PRIVATE-REGISTRY-AC02: a pylock.toml entry from a private index is not sent.
         root = self.project({"api/pyproject.toml": PYPROJECT + UV_INDEX, "api/pylock.toml": PYLOCK})

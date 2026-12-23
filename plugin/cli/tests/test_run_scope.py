@@ -142,6 +142,20 @@ class NarrowAC01Test(ScopeCase):
         other = self.record(root, "--phase", "red", "--cmd", f"{APP_TEST} tests/test_a.py")
         self.assertNotIn("scope", other)
 
+    def test_RUN_SCOPE_AC01_skip_proven_green_with_the_narrowed_cmd_gets_scope(self) -> None:
+        # RUN-SCOPE-AC01: `--skip-proven` does not drop the scope of a narrowed
+        # `--cmd`, so that run is never another spec's proof.
+        root = self.scope_project()
+        found = self.record(
+            root,
+            "--phase",
+            "green",
+            "--skip-proven",
+            "--cmd",
+            f"{APP_TEST} tests/test_a.py tests/test_b.py",
+        )
+        self.assertEqual(found.get("scope"), "spec")
+
     def test_RUN_SCOPE_AC01_front_matter_test_or_no_cited_file_runs_whole_test(self) -> None:
         own = "python3 -m unittest discover -s tests"
         root = self.scope_project(spec=with_test(spec_md(SPEC), own))
@@ -298,6 +312,12 @@ class TestSpecAC05Test(ScopeCase):
         self.assertEqual((default["command"], "scope" in default), (own, False))
         passed = self.record(root, "--phase", "red", "--cmd", RESOLVED)
         self.assertEqual(passed.get("scope"), "spec")
+
+    def test_RUN_SCOPE_AC05_skip_proven_green_with_the_resolved_cmd_gets_scope(self) -> None:
+        # RUN-SCOPE-AC05: `--skip-proven --cmd <resolved>` records `scope: "spec"`.
+        root = self.spec_cmd_project()
+        found = self.record(root, "--phase", "green", "--skip-proven", "--cmd", RESOLVED)
+        self.assertEqual(found.get("scope"), "spec")
 
     def test_RUN_SCOPE_AC05_guard_counts_unscoped_runs_of_the_resolved_command(self) -> None:
         root = self.project(

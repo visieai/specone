@@ -2578,7 +2578,8 @@ def _hunk_refs(diff: str) -> dict[str, set[str]]:
     name: str | None = None
     in_hunk = False
     for line in diff.splitlines():
-        if in_hunk and line[:1] in (" ", "+", "-"):
+        # A `\ No newline at end of file` line stays inside the hunk.
+        if in_hunk and line[:1] in (" ", "+", "-", "\\"):
             if name is not None and "AC" in line:
                 found.setdefault(name, set()).update(find_ac_refs(line))
             continue

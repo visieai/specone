@@ -412,5 +412,17 @@ class SkillAC04(unittest.TestCase):
                 self.assertIn('"use Go <upgrade_to> or later"', " ".join(crlf.split()))
 
 
+class FixTextAC04(StdlibCase):
+    """AUDIT-GO-STDLIB-AC04: the stdlib advisory's fix text names the Go version."""
+
+    def test_AUDIT_GO_STDLIB_AC04_next_says_use_go_not_upgrade_stdlib(self) -> None:
+        fake = FakeOsv(
+            hits={("Go", "stdlib", "1.22.0"): [STDLIB_ID]}, records={STDLIB_ID: STDLIB_RECORD}
+        )
+        _code, payload, _fake = self.audit_json({"go.mod": go_mod("go 1.22")}, fake)
+        self.assertIn(f"use Go 1.22.5 or later ({STDLIB_ID})", payload["next"])
+        self.assertNotIn("upgrade stdlib", payload["next"])
+
+
 if __name__ == "__main__":
     unittest.main()

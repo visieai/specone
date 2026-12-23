@@ -297,6 +297,13 @@ class SarifPathTest(Case):
                 self.assertIn(reason, out)
                 self.assertIn(target.split("/")[0], out)
 
+    def test_AUDIT_INPUTS_AC04_project_root_is_a_folder_exit_2(self) -> None:
+        # AUDIT-INPUTS-AC04: `--sarif .` names the root folder: exit 2, "is a folder".
+        code, out, fake, _root, _before = self.sarif({}, ".")
+        self.assertEqual(code, 2, out)
+        self.assertIn("is a folder", out)
+        self.assertEqual(fake.calls, [])
+
     def test_AUDIT_INPUTS_AC04_no_osv_call_and_nothing_written(self) -> None:
         for target in ("reports", "index.js/x.sarif", "-"):
             with self.subTest(target=target):

@@ -327,6 +327,7 @@ class SettingsAC02(PrivateCase):
             ("--index-url=https://pkgs.acme.example/simple", True),
             ("--extra-index-url https://pkgs.acme.example/simple", True),
             ("--extra-index-url ../wheels", True),
+            ("-ihttps://pkgs.acme.example/simple", True),
             ("-i https://pypi.org/simple", False),
         ):
             with self.subTest(line=line):

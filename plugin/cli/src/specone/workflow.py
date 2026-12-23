@@ -2515,6 +2515,12 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if green_skip:
         # GREEN-ONCE-AC01: the full test command other specs can share; never narrowed.
         command = args.cmd or (app.get("test") if app else None) or spec_test(spec)
+        # RUN-SCOPE-AC01, AC05: a narrowed or resolved `--cmd` keeps its scope.
+        spec_cmds = (resolved, narrowed_test(project, spec))
+        if args.cmd and any(
+            c is not None and command_sha256(args.cmd) == command_sha256(c) for c in spec_cmds
+        ):
+            scope = "spec"
     elif resolved is not None and not args.cmd and not spec_test(spec):  # RUN-SCOPE-AC05
         command, scope = resolved, "spec"
     elif resolved is not None and args.cmd and command_sha256(args.cmd) == command_sha256(resolved):
