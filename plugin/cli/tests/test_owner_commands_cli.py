@@ -90,6 +90,20 @@ class OwnerApproveAC01Test(ApproveCase):
             owner_mod.USAGES["approve"], "/specone:approve [<ID>...] [--pr <N>] [--baseline]"
         )
 
+    def test_OWNER_COMMANDS_AC01_approve_baseline_end_to_end(self) -> None:
+        # OWNER-COMMANDS-AC01 (amended): `--baseline` as LEGACY-BASELINE-AC07:
+        # a legacy spec gets a baseline approval by the owner's git name and
+        # does not move.
+        root = self.project()
+        git(root, "init", "-q", "-b", "main")
+        code, out, err = owner(root, "approve", f"{DEMO} --baseline\n", "--json")
+        self.assertEqual(code, 0, (out, err))
+        self.assertIs(json.loads(out)["baseline"], True)
+        state = read_state(root, DEMO)
+        self.assertEqual((state["state"], state["history"]), ("draft", []))
+        self.assertEqual(state["approval"]["by"], OWNER)
+        self.assertIs(state["approval"]["baseline"], True)
+
     def test_OWNER_COMMANDS_AC01_approve_with_id_then_next_step(self) -> None:
         root = self.waiting()
         code, out, err = owner(root, "approve", f"{DEMO}\n")
