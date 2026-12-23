@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-WORDING",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -87,6 +87,23 @@
       "output_tail": "om the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 25 warning(s) in 94 spec(s)\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-WORDING",
+      "command_sha256": "8b832c7e23ebc661983fdef367e16a3b396a25d35715b614c9c1e317d8727347",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8ca27c543b770d3b9276ce5929592515859fcb3c",
+      "dirty": false,
+      "duration_s": 14.633,
+      "started_at": "2026-12-23T16:56:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-WORDING\"\nOK: 4 modules, 123 tests, 5 workers (load 5.3 on 10 CPUs)\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -225,6 +242,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:56:45Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "59dfe665e3305b8ed0f88e13253fd5bf85f8b6c0",
