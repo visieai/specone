@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "HUMAN-NEXT-STEP",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:55:27Z",
+    "hash": "22e822e364bc9c57dd63cf59b16eb0842814099666a3421a04fb0caa608da9fa",
+    "ac_hashes": {
+      "HUMAN-NEXT-STEP-AC01": "4f8c29c5b84eab48f53a57ba61cd913c751ddff3a19e9f902e0f3aa25c712cfb",
+      "HUMAN-NEXT-STEP-AC02": "1981cd5909883ad8becc0327a396579a4ba6ed7bd3f1a61874d966e63c43e218",
+      "HUMAN-NEXT-STEP-AC03": "a902c543963a8d126f35cd3806576030b1a174390f82409ed7f408329dac26e4",
+      "HUMAN-NEXT-STEP-AC04": "270f5e81423291937b2e903a385907b5debe902db13381365ab2a27db2168fe4"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -466,6 +486,15 @@
       "by": "specone",
       "note": "v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:55:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

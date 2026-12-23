@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "MORE-LOCKFILES",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:55:26Z",
+    "hash": "d0e2b22ca83b860cc2540eb51f6cf2adb75766ccea22e0fe3c31a0dd4f5f9ef6",
+    "ac_hashes": {
+      "MORE-LOCKFILES-AC01": "60936499fc8c947fe863f3be07a051d3ab22c798ea1a6e4437246fcdd9171425",
+      "MORE-LOCKFILES-AC02": "15137163d29a328219d460c910527c2bbda2b356fa7723c068cd09d09924a61c",
+      "MORE-LOCKFILES-AC03": "b57ee7f9851146e5c553a38039ae620ca84fdfd35bf932f18327f5d80689766c",
+      "MORE-LOCKFILES-AC04": "89696b47976e54cf257ced144c1acee3a1448c89598c3ff3fe86c2a36de6e317",
+      "MORE-LOCKFILES-AC05": "794205cf38521d67d881c6088b20ebb9dcd397d09e90da403d9cd87d06340c7b"
+    },
+    "hash_version": 2,
+    "test_hash": "dadedc1c835e91230fd00cf597634e824c8c44d67e59e07d90ca8e3304618e88",
+    "test_field_hashes": {
+      "test": "9b670e33105f6e67dad138607619dcd8c1c21f73da170b62ec70277d418afad4",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -211,6 +232,15 @@
       "by": "specone",
       "note": "v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:55:26Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

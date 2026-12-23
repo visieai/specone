@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "TEST-WORKERS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:55:26Z",
+    "hash": "62613567376d87131531bf8c24645bc45bc4c183c0b7c672c699e55ee9d94b00",
+    "ac_hashes": {
+      "TEST-WORKERS-AC01": "2669e1c25b25c5ccff19f01c1fdcf33ce62c5a54afa7518c834e7f8a12f43e2c",
+      "TEST-WORKERS-AC02": "d33cbcd46dcbe96491e4202e1cca545a45d3e8845ee9b6b27483b2631f11172d",
+      "TEST-WORKERS-AC03": "c4425b7233b9f3517bf4c3c6050ae21540281e3c08dbcbf59f3300e53db5be91"
+    },
+    "hash_version": 2,
+    "test_hash": "4a6577558a4f6eb289ff3db1bccfe4dd9a301d7f1bb839bf697a526fd1d842df",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "06c7a74520a876d270dcbca7505c7bf784c1fd36ecdca1bf3c0bd926cb9f1e9e"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -289,6 +308,15 @@
       "by": "specone",
       "note": "v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:55:26Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "JSON-CONTRACT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:55:27Z",
+    "hash": "3496fc1bc03281a056da906918a0b787c031cc278c9c84e8131ffa38b52db56c",
+    "ac_hashes": {
+      "JSON-CONTRACT-AC01": "5d839032e9c2975885079b206a1d157f573f0785deaee08774ecc27ffe471f76",
+      "JSON-CONTRACT-AC02": "af4d6e47b190943ad5f2e1588d3f1e452c69d7116b298ffb72f9d2ae17ab95e5",
+      "JSON-CONTRACT-AC03": "34a886813359f5ea4b534883f3079fc057e220338816f13f9c42f7679c90f229",
+      "JSON-CONTRACT-AC04": "4ebda11ece4d24798d8142fa2cddd9324c7acc2c69a640216841a4404e6e5910",
+      "JSON-CONTRACT-AC05": "04569ee225ba6e73f1682102bb8c3e394bfaa8715eabddd655bcfe8d23327e38"
+    },
+    "hash_version": 2,
+    "test_hash": "2eb466580896dad5ff21d7ef52fd049014fc8106b237b645bec31f17f26f89f3",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "2fb2efefb8e4e308b5d83d3d4c2de2406f7b88bdada3e8313d9a5d91150c5674"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -223,6 +244,15 @@
       "by": "specone",
       "note": "v0.32 final audit (2026-12-23): JSON-CONTRACT-AC01 wrapped-line edit; approval has hash version 1, so re-approve to cover it",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:55:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
