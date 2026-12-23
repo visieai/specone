@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GREEN-ONCE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,22 @@
       "output_tail": "python3 scripts/test_spec.py \"GREEN-ONCE\"\nOK: 4 modules, 86 tests, 1 workers (load 71.9 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GREEN-ONCE",
+      "command_sha256": "4b79a2363dc8b8d33e2219d3601f532f7f09c1920162a2c9214fe984b91eaafe",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a0015c3c72c777dfabbc50b5f2ff613bd0bd0dd8",
+      "dirty": false,
+      "duration_s": 17.85,
+      "started_at": "2026-12-23T09:35:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"GREEN-ONCE\"\nOK: 4 modules, 86 tests, 1 workers (load 30.2 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -105,6 +121,28 @@
       "note": "build",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T09:35:59Z",
+      "by": "specone",
+      "note": "build done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:36:02Z",
+      "by": "specone",
+      "note": "end review: no blocker or major",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "a0015c3c72c777dfabbc50b5f2ff613bd0bd0dd8",
+    "at": "2026-12-23T09:35:59Z"
+  }
 }
