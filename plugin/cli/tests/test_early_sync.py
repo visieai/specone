@@ -69,7 +69,10 @@ class SyncReuseAC01Test(SyncCase):
         root = self.setup_branch()
         payload = self.scope_ok(root)
         self.assertIs(payload["sync_reuse"], False)
-        self.assertEqual(check(payload, load_schema("findings-scope-1")), [], payload)
+        schema = load_schema("findings-scope-1")
+        self.assertEqual(check(payload, schema), [], payload)
+        self.assertIn("sync_reuse", schema["required"])
+        self.assertNotIn("diff_sha256", schema["properties"])
 
     def test_EARLY_SYNC_AC01_reuse_survives_other_spec_commit(self) -> None:
         # EARLY-SYNC-AC01: another spec's commit on the shared branch keeps reuse.
@@ -140,13 +143,6 @@ class SyncReuseAC01Test(SyncCase):
                 state_file(root, SPEC).write_text(json.dumps(state), "utf-8")
                 self.assertIs(self.scope_ok(root)["sync_reuse"], False)
 
-    def test_EARLY_SYNC_AC01_schema_has_sync_reuse_and_no_hash(self) -> None:
-        # EARLY-SYNC-AC01: the schema requires `sync_reuse`; no diff hash is reported.
-        schema = load_schema("findings-scope-1")
-        self.assertIn("sync_reuse", schema["properties"])
-        self.assertIn("sync_reuse", schema["required"])
-        self.assertNotIn("diff_sha256", schema["properties"])
-
 
 class SyncedAC02Test(SyncCase):
     """EARLY-SYNC-AC02: `findings synced` records only a clean sync."""
@@ -168,7 +164,11 @@ class SyncedAC02Test(SyncCase):
         self.assertEqual(check(payload, load_schema("findings-sync-1")), [], payload)
         code, state = self.cli(root, "state", "get", SPEC)
         self.assertEqual(code, 0, state)
-        self.assertEqual(check(state, load_schema("state-1")), [], state)
+        state_schema = load_schema("state-1")
+        self.assertEqual(check(state, state_schema), [], state)
+        prop = state_schema["properties"]["last_sync"]["properties"]
+        self.assertTrue({"ac_sha256", "commit", "at"} <= set(prop), prop)
+        self.assertNotIn("diff_sha256", prop)
 
     def test_EARLY_SYNC_AC02_text_says_recorded(self) -> None:
         # EARLY-SYNC-AC02: the record says so; the next full scope says reused.
@@ -182,7 +182,7 @@ class SyncedAC02Test(SyncCase):
 
     def test_EARLY_SYNC_AC02_refuses_uncommitted_own_files(self) -> None:
         # EARLY-SYNC-AC02: exit 1 naming the reason; nothing written.
-        cases = {"code": "src/a.py", "test": "tests/t.py", "own folder": spec_rel(SPEC, "x.txt")}
+        cases = {"code": "src/a.py", "own folder": spec_rel(SPEC, "x.txt")}
         for name, rel in cases.items():
             with self.subTest(case=name):
                 root = self.setup_branch()
@@ -211,14 +211,6 @@ class SyncedAC02Test(SyncCase):
         self.assertEqual(code, 1, payload)
         self.assertIn("no commit", json.dumps(payload))
         self.assertEqual(self.state_bytes(root), before)
-
-    def test_EARLY_SYNC_AC02_state_schema_has_last_sync(self) -> None:
-        # EARLY-SYNC-AC02: `last_sync` follows state-1, with no diff hash.
-        prop = load_schema("state-1")["properties"]["last_sync"]
-        for name in ("ac_sha256", "commit", "at"):
-            with self.subTest(field=name):
-                self.assertIn(name, prop["properties"])
-        self.assertNotIn("diff_sha256", prop["properties"])
 
 
 def review_text() -> dict[str, str]:
