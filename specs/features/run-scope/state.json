@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RUN-SCOPE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -256,6 +256,15 @@
       "by": "specone",
       "note": "AC05 review recorded; minors ac05-tests-after-main-guard, ac03-skip-proven-untested left open",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:00:30Z",
+      "by": "specone",
+      "note": "review fixes ac05-tests-after-main-guard ac03-skip-proven-untested",
+      "rework": true,
       "forced": false
     }
   ],

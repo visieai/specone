@@ -7,6 +7,8 @@ RUN-SCOPE-AC02: the red-green guard accepts spec-scoped runs.
 RUN-SCOPE-AC03: verify never narrows; a scoped run is no done proof.
 RUN-SCOPE-AC04: the implement and fix skills run red and green on the
 spec's own tests and the full suite once, in verify.
+RUN-SCOPE-AC05: an app's `test_spec` runs in red and green with `{id}`
+replaced; its runs count by hash.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from tests.schema_check import check
 from tests.support import POSIX_ONLY, run_cli
 from tests.test_plugin_files import normalize
 from tests.test_run_hash import RUN_SCHEMAS, run_record, run_schema
+from tests.test_verify_once import APP_CONFIG, OTHER, SharedProofCase
 from tests.test_workflow import AC1, AC2, SPEC, GuardHelpers, path_to, run, with_test
 
 REPO = Path(__file__).resolve().parents[3]
@@ -254,9 +257,6 @@ class SkillsAC04Test(unittest.TestCase):
                 self.assertIsNone(bad.search(self.text(path)))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 # RUN-SCOPE-AC05: an app's spec-scoped test command; `{id}` becomes the spec ID.
 SPEC_CMD = 'python3 -c "import sys; sys.exit(1)" {id}'
@@ -312,3 +312,31 @@ class TestSpecAC05Test(ScopeCase):
         code, out, err = run_cli(["testrun", SPEC, "--phase", "red", "--root", str(bad)])
         self.assertNotEqual(code, 0)
         self.assertIn("test_spec", out + err)
+
+
+@POSIX_ONLY
+class ProofAC03Test(SharedProofCase):
+    """RUN-SCOPE-AC03: a scoped run is no --skip-proven proof and no VERIFY-ONCE source."""
+
+    def test_RUN_SCOPE_AC03_scoped_run_is_no_skip_proven_or_shared_proof(self) -> None:
+        for holder in (SPEC, OTHER):
+            with self.subTest(holder=holder):
+                self.marker.unlink(missing_ok=True)
+                root = self.committed(config=APP_CONFIG + f"test = '''{self.cmd}'''\n")
+                proof = {
+                    **scoped("green", f"{self.cmd} tests/test_demo.py"),
+                    "cwd": ".",
+                    "commit": self.head(root),
+                    "dirty": False,
+                    "exit_code": 0,
+                }
+                self.other(root, [proof] if holder == OTHER else [])
+                self.verifying(root, [proof] if holder == SPEC else [])
+                code, payload = self.skip(root)
+                self.assertEqual(code, 0, payload)
+                self.assertTrue(self.marker.exists(), payload)
+                self.assertNotIn("skipped", payload)
+
+
+if __name__ == "__main__":
+    unittest.main()
