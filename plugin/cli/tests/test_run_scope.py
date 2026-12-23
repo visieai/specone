@@ -257,7 +257,6 @@ class SkillsAC04Test(unittest.TestCase):
                 self.assertIsNone(bad.search(self.text(path)))
 
 
-
 # RUN-SCOPE-AC05: an app's spec-scoped test command; `{id}` becomes the spec ID.
 SPEC_CMD = 'python3 -c "import sys; sys.exit(1)" {id}'
 RESOLVED = SPEC_CMD.replace("{id}", SPEC)
