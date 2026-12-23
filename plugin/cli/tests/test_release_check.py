@@ -291,24 +291,21 @@ class DirtyTree(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         self.assertEqual(lines(proc), [f"{name}: ok" for name in NAMES])
 
-    def test_RELEASE_CHECK_AC03_not_a_work_tree_skips_with_reason(self) -> None:
-        run = Run(self)
-        proc = run.run(run.stubs())
-        self.assertEqual(proc.returncode, 0)
-        self.assertTrue(lines(proc)[-1].startswith("dirty-tree check skipped: "), lines(proc))
-        self.assertGreater(len(lines(proc)[-1]), len("dirty-tree check skipped: "))
-        self.assertEqual(run.ran(), NAMES)
-
-    def test_RELEASE_CHECK_AC03_missing_git_skips_with_reason(self) -> None:
-        run = Run(self)
-        run.git_init()
-        empty = run.root / "empty-path"
-        empty.mkdir()
-        run.env["PATH"] = str(empty)
-        proc = run.run(run.stubs())
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertTrue(lines(proc)[-1].startswith("dirty-tree check skipped: "), lines(proc))
-        self.assertEqual(run.ran(), NAMES)
+    def test_RELEASE_CHECK_AC03_no_git_or_no_work_tree_skips_with_reason(self) -> None:
+        for case in ("not a work tree", "git missing"):
+            with self.subTest(case=case):
+                run = Run(self)
+                if case == "git missing":
+                    run.git_init()
+                    empty = run.root / "empty-path"
+                    empty.mkdir()
+                    run.env["PATH"] = str(empty)
+                proc = run.run(run.stubs())
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                last = lines(proc)[-1]
+                self.assertTrue(last.startswith("dirty-tree check skipped: "), lines(proc))
+                self.assertGreater(len(last), len("dirty-tree check skipped: "))
+                self.assertEqual(run.ran(), NAMES)
 
 
 class ReleaseRules(unittest.TestCase):
