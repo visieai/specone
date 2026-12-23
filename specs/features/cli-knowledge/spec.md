@@ -82,3 +82,4 @@ Agents must not invent facts, and the same problem must get the same solution (o
 - 2026-12-13: Amended by FIX-BATCH: for specs in `done` or `cancelled`, a
   missing `reuse:` citation is the warning `plan_source_stale`.
 - 2026-12-18: Done (full lane). See changes/2026-12-18-cli-knowledge.md.
+- 2026-12-23: STATE-SIZE (draft) adds a 10,000-character limit to AC02's texts; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.

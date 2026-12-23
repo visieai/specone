@@ -99,3 +99,4 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 - 2026-12-04: AC02 unknown-command errors end with the top-level help command (accepted follow-up item 6).
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-22: Amended by COMMAND-CONSISTENCY-AC04: AC05's `--help` has three groups, "you use", "you decide" (`approve`) and "used by the skills"; the epilog names the Codex form `$specone-spec` and the findings owner actions. AC text unchanged.
+- 2026-12-23: STATE-SIZE (draft) adds a 10,000-character limit and UTF-8 and control-character checks to AC04 free text; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
