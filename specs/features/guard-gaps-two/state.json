@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "GUARD-GAPS-TWO",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:39:20Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:40:30Z",
+      "by": "specone",
+      "note": "fix: guard misses module forms, case-changed proof files, five write tools and prints two JSON docs; ready for approval",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
