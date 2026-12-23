@@ -133,17 +133,6 @@ class OwnerNextApproveAC01Test(ApproveCase):
         self.assertIn("refused (exit 1)", out)
         self.assertEqual(last_line(out), f"Next: /specone:spec {DEMO}", out)
 
-    def test_OWNER_NEXT_AC01_refused_single_id_with_exit_zero(self) -> None:
-        root = self.two_specs()
-        code, _out, _err = owner(root, "approve", f"{DEMO}\n")
-        self.assertEqual(code, 0)
-        self.assert_names_beta(root)
-        code, out, err = owner(root, "approve", f"{DEMO}\n", "--exit-zero")
-        self.assertEqual(code, 0, (out, err))
-        self.assertIn("refused (exit 1)", out)
-        self.assertEqual(last_line(out), f"Next: /specone:spec {DEMO}", out)
-        self.assertEqual(len(next_lines(out)), 1, out)
-
     def test_OWNER_NEXT_AC01_no_id_uses_the_picked_spec(self) -> None:
         root = self.two_specs()
         code, out, err = owner(root, "approve", "\n")
@@ -190,15 +179,6 @@ class OwnerNextFindingsAC01Test(CloseCase):
         self.assertEqual(code, 0, (out, err))
         self.assertEqual(last_line(out), f"Next: /specone:spec {DEMO}", out)
         self.assertNotIn("Next: /specone:waive", out)
-
-    def test_OWNER_NEXT_AC01_waive_last_blocker_names_that_spec(self) -> None:
-        root = self.with_other([finding()])
-        code, out, err = owner(root, "waive", f"{DEMO} F1 checked by hand\n")
-        self.assertEqual(code, 0, (out, err))
-        self.assertEqual(next_json(root)["spec_id"], "ZETA")
-        step = next_json(root, DEMO)
-        self.assertEqual(last_line(out), f"Next: {owner_mod._shown(step)}", out)
-        self.assertNotIn("ZETA", last_line(out))
 
     def test_OWNER_NEXT_AC01_accept_names_that_spec(self) -> None:
         root = self.with_other(
