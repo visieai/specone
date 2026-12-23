@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "METRICS-BASELINE",
+        "last_review": {
+          "commit": "366b5370105c7a78ad9779a7ed8bd12599820dd9",
+          "spec_sha256": "5ff9a842b13bbe1cfadf3bc617c3c4645c874b61f6368ce4930865058cc30e93",
+          "ac_sha256": "d1cbd0e07f18047d2502976d5be1732923b902cf4da949f1dd3e253c217c06ac",
+          "at": "2026-12-23T10:28:13Z",
+          "lenses": {
+            "spec-compliance": "366b5370105c7a78ad9779a7ed8bd12599820dd9",
+            "security": "366b5370105c7a78ad9779a7ed8bd12599820dd9"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

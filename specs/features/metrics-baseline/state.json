@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "METRICS-BASELINE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -398,12 +398,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:28:16Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
   "last_review": {
-    "commit": "cb797c1ac3660422a07622ea697db0203978f34e",
-    "at": "2026-12-12T12:34:58Z"
+    "commit": "366b5370105c7a78ad9779a7ed8bd12599820dd9",
+    "at": "2026-12-23T10:28:13Z"
   },
   "knowledge": {
     "at": "2026-12-12T12:41:52Z",
