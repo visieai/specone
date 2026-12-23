@@ -8,7 +8,7 @@
       "const": "specone.status/1"
     },
     "warnings": {
-      "description": "INPUT-ROBUST-AC02: one spec_unreadable per spec status cannot show (file, message) and one spec_id_duplicate per shared ID (folders, message); left out when there is none",
+      "description": "INPUT-ROBUST-AC02: one spec_unreadable per spec status cannot show (file, message) and one spec_id_duplicate per shared ID (folders, message); an empty list when there is none",
       "type": "array",
       "items": {
         "type": "object",
