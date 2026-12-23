@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-INPUTS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -423,11 +423,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T18:16:25Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
-    "at": "2026-12-23T13:11:36Z"
+    "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+    "at": "2026-12-23T18:16:19Z"
   },
   "previous_ac_hashes": {
     "AUDIT-INPUTS-AC01": "31fecb0310242950a1c50548eac9c2caf364c60f9d0ebe52b3e896e88a0c8170",
