@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "OWNER-NEXT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -155,6 +155,23 @@
       "dirty": false,
       "move_index": 10,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=OWNER-NEXT",
+      "command_sha256": "136e72073c9097450fe0d55f5960909ce1f36975e9c215a4ba5c9c5480c46bd6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9e46c2ec5074a76a6fa9be1eadf850e35b786e67",
+      "dirty": false,
+      "duration_s": 2.462,
+      "started_at": "2026-12-23T16:56:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"OWNER-NEXT\"\nOK: 1 modules, 16 tests, 5 workers (load 5.8 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -284,6 +301,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:56:19Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
