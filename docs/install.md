@@ -301,7 +301,8 @@ open them, and in Claude Code this is enforced:
 - **`specone init`** adds matching `Read(...)` and `Edit(...)` deny rules to
   `.claude/settings.json` when the project uses Claude Code (`--tools claude`
   or an existing `.claude/` folder), also for your `[secrets] files`
-  entries. Your other settings are kept, and no rule is ever removed: a
+  entries (not for one that would hide specone's own files, which
+  `specone validate` reports as `secrets_entry_ignored`). Your other settings are kept, and no rule is ever removed: a
   deny rule has no exceptions, so init warns (`secret_allow_denied`) when
   one still refuses an allowed file.
 
