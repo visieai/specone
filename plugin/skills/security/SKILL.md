@@ -167,7 +167,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `go_stdlib`. Go `// indirect` requires are checked too; when the `go` tool
    is installed, `via` names the direct modules that pull in each
    `// indirect` one. Show each `go_stdlib` item ("Go standard library
-   <version> for <app>, from the <directive> line") and each stdlib
+   <version> for <app>, from the <directive> line"; with directive
+   `config`, "Go standard library <version> for <app>, from [audit]
+   go_version") and each stdlib
    `not_checkable` row with its reason, also when there is no advisory. With a path, the step 5 list says in one line "The
    dependency check is project-wide." and still shows every advisory; never
    filter by path.
@@ -233,7 +235,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `via: []`, "Pin <package> to <upgrade_to> with an override";
    - `upgrade_to: null`: "No fixed version published".
    - a `stdlib` row: the item names the package "Go standard library
-     (stdlib)" and its fix is "use Go <upgrade_to> or later".
+     (stdlib)" and its fix is "use Go <upgrade_to> or later"; when its
+     `go_stdlib` items have directive `config`, the fix is "build with Go
+     <upgrade_to> or later, then set [audit] go_version to <upgrade_to>"
+     (step 6).
 
    `not_checkable[]` items, `warnings` and the project-wide note for a path
    scan are shown as before, after the items.
@@ -338,7 +343,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      packages) and "None". A stdlib row is one row of the upgrade plan per
      app, with the package "Go standard library (stdlib)" and the command
      `go get toolchain@go<upgrade_to>`; the 14-day release-age note does not
-     apply to it (see [upgrades.md](upgrades.md) "Go standard library").
+     apply to it (see [upgrades.md](upgrades.md) "Go standard library"). A
+     stdlib row whose `go_stdlib` items have directive `config` is not in the
+     upgrade plan and no command is run for it.
      An excepted name not in the plan gets the
      CLEAR-QUESTIONS-AC03 re-ask; excepting every row counts as `no`. On `no`,
      or for an excepted package, nothing is installed and its advisory stays an
@@ -409,7 +416,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an
    advisory with none (not picked and not waived, or picked but unanswered,
    failed or stopped) as `/specone:fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)`
-   (no line: the source alone). For a Go `stdlib` row it ends
+   (no line: the source alone). A Go `stdlib` advisory whose `go_stdlib`
+   items have directive `config` and an `upgrade_to` gets
+   `/specone:fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`,
+   not the `upgrade <package>` text. For a Go `stdlib` row it ends
    `has no fixed version: mitigate (...)`; for a row with `transitive: true`
    and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`.
    `<version>` is the version installed after step 6 (a mixed row whose

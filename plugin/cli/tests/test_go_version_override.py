@@ -241,8 +241,9 @@ class SkillAC03(unittest.TestCase):
         # GO-VERSION-OVERRIDE-AC03: the open item's fix command; `upgrade_to: null`
         # keeps AUDIT-NO-FIX; `toolchain` or `go` items keep today's handling.
         self.each(
-            re.escape(
-                "`/specone:fix build with Go <upgrade_to> or later, then set [audit] go_version "
+            r"`(/specone:|specone-)fix "
+            + re.escape(
+                "build with Go <upgrade_to> or later, then set [audit] go_version "
                 "to <upgrade_to> (<advisory ID>)`"
             ),
             r"with `upgrade_to: null`[^.]*AUDIT-NO-FIX[^.]*unchanged",

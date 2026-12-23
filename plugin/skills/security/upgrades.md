@@ -37,8 +37,8 @@ else lettered text.
 
 ## Go standard library
 
-- After a yes, the only command for a `stdlib` row is
-  `go get toolchain@go<upgrade_to>`, run in the app's folder once per app
+- After a yes, the only command for a `stdlib` row (directive `toolchain`
+  or `go`) is `go get toolchain@go<upgrade_to>`, run in the app's folder once per app
   in `apps[]` (the folder of each `apps[].source`); never
   `go get stdlib@...` and never `go mod tidy` for this row. Then say that
   CI, Docker images and deploys must also build with Go <upgrade_to> or
@@ -49,6 +49,16 @@ else lettered text.
   item with that text.
 - A failed `go get toolchain@...` (for example offline) shows its error and
   leaves the advisory an open item with its fix command.
+- A stdlib advisory whose `go_stdlib` items have directive `config` (the
+  version came from `[audit] go_version`): with an `upgrade_to`, its fix line
+  is "build with Go <upgrade_to> or later, then set [audit] go_version to
+  <upgrade_to>"; the row is not in the upgrade plan and no command is run:
+  no `go get toolchain@...`, no go.mod edit and no config edit by the
+  skill. The owner builds with that Go and updates the setting; the
+  advisory stays an open item with the step 9 fix command. With
+  `upgrade_to: null` the AUDIT-NO-FIX flow for a stdlib row is unchanged.
+  A stdlib advisory whose items have directive `toolchain` or `go` keeps
+  the handling above.
 
 ## Transitive package
 

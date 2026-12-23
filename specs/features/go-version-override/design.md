@@ -53,7 +53,7 @@ None.
 ### 2. Code
 
 - [x] 2.1 Setting, override and text in `audit.py`, schema and docs (covers: GO-VERSION-OVERRIDE-AC01, GO-VERSION-OVERRIDE-AC02; reuse: go_stdlib (plugin/cli/src/specone/audit.py:1103), public_hosts (plugin/cli/src/specone/audit.py:196))
-- [ ] 2.2 Security skill step 4, step 9, upgrades.md and `make skills` (covers: GO-VERSION-OVERRIDE-AC03; reuse: render_portable (plugin/cli/src/specone/tools.py))
+- [x] 2.2 Security skill step 4, step 9, upgrades.md and `make skills` (covers: GO-VERSION-OVERRIDE-AC03; reuse: render_portable (plugin/cli/src/specone/tools.py))
 
 ### 3. Records
 
