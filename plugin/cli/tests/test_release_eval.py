@@ -400,9 +400,7 @@ class RegressionAC03(unittest.TestCase):
 
     def test_RELEASE_EVAL_AC03_pass_then_fail_is_regression_exit_1(self) -> None:
         run = Eval(self)
-        project = Project(
-            self, changelog(older=table(every(*["pass"] * len(LABELS))))
-        )
+        project = Project(self, changelog(older=table(every(*["pass"] * len(LABELS)))))
         results = [outcome(True) for _ in SCENARIOS]
         results[3] = outcome(False)
         code, _out, _err = run.main(project, results)
@@ -524,7 +522,9 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         code, out = self.check(project)
         self.assertEqual(code, 1)
         self.assertIn("make release-eval", out)
-        project, _head = self.repo(self.good("pass", "FAIL (regression)", "pass", "pass", "pass", "pass"))
+        project, _head = self.repo(
+            self.good("pass", "FAIL (regression)", "pass", "pass", "pass", "pass")
+        )
         code, out = self.check(project)
         self.assertEqual(code, 1)
         self.assertIn("spec/05-valid-draft", out)
@@ -544,9 +544,7 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         self.assertIn("plugin/skill.md", out)
 
     def test_RELEASE_EVAL_AC05_unknown_commit_or_no_git_is_stale_with_reason(self) -> None:
-        project, _head = self.repo(
-            table(every(*["pass"] * len(LABELS)), "deadbeef0000")
-        )
+        project, _head = self.repo(table(every(*["pass"] * len(LABELS)), "deadbeef0000"))
         code, out = self.check(project)
         self.assertEqual(code, 1)
         self.assertRegex(out, r"(?i)stale.*not in the history")
@@ -564,12 +562,15 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         project, _head = self.repo(empty)
         self.assertEqual(self.check(project)[0], 1)
 
+    def test_GO_FIXTURE_AC05_release_check_passes_with_a_skipped_row(self) -> None:
+        results = ["pass"] * (len(LABELS) - 1) + ["skipped"]
+        project, _head = self.repo(table(every(*results), commit="{c}"))
+        code, out = self.check(project)
+        self.assertEqual(code, 0, out)
+
 
 class GoScenarioAC05(unittest.TestCase):
     """GO-FIXTURE-AC05: one live Go scenario in the release eval (no model starts)."""
-
-    repo = ReleaseCheckPartAC05.repo
-    check = ReleaseCheckPartAC05.check
 
     def scenario(self) -> dict[str, Any]:
         return tomllib.loads(GO_SCENARIO.read_text(encoding="utf-8"))
@@ -647,13 +648,6 @@ class GoScenarioAC05(unittest.TestCase):
         code, _out, _err = run.main(later, results)
         self.assertEqual(code, 0)
         self.assertEqual(rows(later.text(), "0.3.0")[GO_LABEL][1], "FAIL")
-
-    @unittest.skipUnless(shutil.which("git"), "git not installed")
-    def test_GO_FIXTURE_AC05_release_check_passes_with_a_skipped_row(self) -> None:
-        results = ["pass"] * (len(LABELS) - 1) + ["skipped"]
-        project, _head = self.repo(table(every(*results), commit="{c}"))
-        code, out = self.check(project)
-        self.assertEqual(code, 0, out)
 
 
 class ReleaseRulesAC06(unittest.TestCase):

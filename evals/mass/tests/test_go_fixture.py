@@ -284,9 +284,7 @@ class AuditAC04(GoCopy):
     def test_GO_FIXTURE_AC04_go_workspace_one_stdlib_item_per_module(self) -> None:
         _fake, payload = self.audit("go-workspace")
         got = {item["app"]: item["version"] for item in payload["go_stdlib"]}
-        want = {
-            app["name"]: app["runtime"]["value"] for app in expected("go-workspace")["apps"]
-        }
+        want = {app["name"]: app["runtime"]["value"] for app in expected("go-workspace")["apps"]}
         self.assertEqual(got, want)
         self.assertEqual(len(payload["go_stdlib"]), 2)
 
