@@ -2662,7 +2662,8 @@ def fix_text(item: dict[str, Any]) -> str | None:
     if item.get("ecosystem") == "Go" and item.get("package") == STDLIB:
         # GO-VERSION-OVERRIDE-AC03 (every app from `[audit] go_version`, no line)
         # and AUDIT-GO-STDLIB-AC04: the Go toolchain is the fix, never `stdlib`.
-        if all(app.get("line") is None for app in item.get("apps", [])):
+        apps = item.get("apps") or []
+        if apps and all(app.get("line") is None for app in apps):
             fix = f"build with Go {version} or later, then set [audit] go_version to {version}"
         else:
             fix = f"use Go {version} or later"
