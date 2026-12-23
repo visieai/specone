@@ -161,6 +161,16 @@ without `--tools` checks those skills again.
 against the tool's own docs. A full run there is not recorded yet.
 **Compatible** means the skills install there, but neither check was done.
 
+### Live checks
+
+One headless run of a fixed spec scenario per tool (`make tool-live`, owner only); a pass does not change the Status above.
+
+| Tool | Model | Tool version | specone version | Date | Result |
+|---|---|---|---|---|---|
+| gemini | gemini-3.1-flash-lite | not yet run | - | - | not yet run |
+| opencode | deepseek/deepseek-flash | not yet run | - | - | not yet run |
+| codex | gpt-6.2-sol | not yet run | - | - | not yet run |
+
 When lost, ask for the skill `specone-help`.
 
 The owner's steps come as slash commands only with the Claude Code plugin:

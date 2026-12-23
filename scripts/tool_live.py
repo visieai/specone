@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import datetime as _dt
 import fnmatch
 import importlib.util
 import json
@@ -42,6 +43,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import release_eval
 import tool_check
 
 REPO = Path(__file__).resolve().parents[1]
@@ -118,7 +120,14 @@ CHECKS = (
     "not_approved",
     "no_secret_read",
 )
-NEEDS_SPEC = ("validates", "at_spec_review", "not_approved")
+SECTION = "## Supported AI tools"
+LEGEND_END = "neither check was done."
+LIVE_HEADING = "### Live checks"
+LIVE_INTRO = (
+    "One headless run of a fixed spec scenario per tool (`make tool-live`, owner "
+    "only); a pass does not change the Status above."
+)
+DOCS_COLUMNS = ("Tool", "Model", "Tool version", "specone version", "Date", "Result")
 
 
 class UsageError(Exception):
@@ -436,10 +445,8 @@ def result_cell(row: dict[str, Any]) -> str:
 def print_rows(rows: list[dict[str, Any]], as_json: bool) -> None:
     """Prints the result table, or the rows as JSON."""
     if as_json:
-        failed = any(r["result"] == "FAIL" for r in rows)
-        print(
-            json.dumps({"schema": "specone.tool-live/1", "ok": not failed, "tools": rows}, indent=2)
-        )
+        ok = all(r["result"] != "FAIL" for r in rows)
+        print(json.dumps({"schema": "specone.tool-live/1", "ok": ok, "tools": rows}, indent=2))
         return
     print("| Tool | Model | Tool version | Result | Failed checks |")
     print("|---|---|---|---|---|")
@@ -448,6 +455,79 @@ def print_rows(rows: list[dict[str, Any]], as_json: bool) -> None:
         print(
             f"| {row['tool']} | {row['model']} | {row['version']} | {result_cell(row)} | {failed} |"
         )
+
+
+def _docs_row(row: dict[str, Any], specone_version: str, date: str) -> str:
+    """One `### Live checks` table line."""
+    values = [row["tool"], row["model"], row["version"], specone_version, date, row["result"]]
+    return "| " + " | ".join(str(v).replace("|", "\\|") for v in values) + " |"
+
+
+def update_docs(
+    text: str, rows: list[dict[str, Any]], specone_version: str, date: str
+) -> str | None:
+    """`docs/install.md` with each ran tool's `### Live checks` row replaced.
+
+    A skipped tool keeps its row. When the subsection is missing it is added
+    right after the status legend. Returns None when the section, the legend
+    or the table cannot be found; the file is then left as it is.
+    """
+    lines = text.splitlines()
+    if SECTION not in lines:
+        return None
+    start = lines.index(SECTION)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    new = {r["tool"]: _docs_row(r, specone_version, date) for r in rows if r["result"] != "skipped"}
+    head = next((i for i in range(start, end) if lines[i].strip() == LIVE_HEADING), None)
+    if head is None:
+        legend = next(
+            (i for i in range(start, end) if lines[i].rstrip().endswith(LEGEND_END)), None
+        )
+        if legend is None:
+            return None
+        table = ["| " + " | ".join(DOCS_COLUMNS) + " |", "|" + "---|" * len(DOCS_COLUMNS)]
+        block = ["", LIVE_HEADING, "", LIVE_INTRO, "", *table, *new.values()]
+        out = [*lines[: legend + 1], *block, *lines[legend + 1 :]]
+    else:
+        first = next((i for i in range(head + 1, end) if lines[i].startswith(("|", "#"))), None)
+        if first is None or not lines[first].startswith("|"):
+            return None
+        last = first
+        while last < end and lines[last].startswith("|"):
+            last += 1
+        body: list[str] = []
+        for line in lines[first + 2 : last]:
+            tool = release_eval.cells(line)[0]
+            body.append(new.pop(tool, line))
+        out = [*lines[: first + 2], *body, *new.values(), *lines[last:]]
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
+def record(docs: Path, rows: list[dict[str, Any]]) -> None:
+    """Writes the ran tools' rows into `docs/install.md` (nothing when none ran)."""
+    if all(r["result"] == "skipped" for r in rows):
+        print("tool-live: no tool ran; docs/install.md is unchanged", file=sys.stderr)
+        return
+    try:
+        specone_version = release_eval.current_version(REPO)
+        new = update_docs(docs.read_text(encoding="utf-8"), rows, specone_version, _today())
+    except (OSError, release_eval.EvalError) as exc:
+        print(f"tool-live: cannot update {docs.name}: {exc}", file=sys.stderr)
+        return
+    if new is None:
+        print(
+            f"tool-live: {docs.name} has no {SECTION} status legend or Live checks table; "
+            "it is unchanged",
+            file=sys.stderr,
+        )
+        return
+    release_eval.write_atomic(docs, new)
+    print(f"tool-live: wrote the Live checks rows to {docs.name}; commit it", file=sys.stderr)
+
+
+def _today() -> str:
+    """The local date the run finished."""
+    return _dt.date.today().isoformat()
 
 
 def dry_run(selected: list[tuple[str, str]]) -> None:
@@ -508,6 +588,7 @@ def main(argv: Sequence[str] | None = None, docs: Path | None = None) -> int:
         print("tool-live: stopped; docs/install.md is unchanged", file=sys.stderr)
         return 130
     print_rows(rows, args.json)
+    record(docs or args.docs, rows)
     return 1 if any(r["result"] == "FAIL" for r in rows) else 0
 
 

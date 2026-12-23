@@ -115,6 +115,11 @@ The full index of docs is [docs/README.md](docs/README.md).
   by changing its result to `FAIL (accepted: <reason>)`; an agent never
   writes that change, and `scripts/release_eval.py` has no option that
   writes it.
+- The owner may also run `make tool-live` (TOOL-LIVE) once per release: one
+  headless spec scenario in Gemini CLI, OpenCode and Codex, scored from the
+  files. It costs money (under $1.50 for all three), so only the owner starts
+  it, after signing in to the tools; then commit the updated
+  `docs/install.md`. It is not a release gate: a FAIL is information.
 - After `make release VERSION=X.Y.Z` and before pushing the release pull
   request, run `make release-check` (RELEASE-CHECK): `make check`, `make
   mass`, `make tool-check`, the two stale checks of `scripts/dist.py` and
