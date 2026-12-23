@@ -43,5 +43,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for amended SECRET-GUARD-AC03: no waiting work, no wall-clock limit (covers: SECRET-GUARD-AC03; reuse: call (plugin/cli/tests/test_guard.py:55))
+- [x] 1.1 Write failing tests for amended SECRET-GUARD-AC03: no waiting work, no wall-clock limit (covers: SECRET-GUARD-AC03; reuse: call (plugin/cli/tests/test_guard.py:55))
 - [x] 1.2 SECRET-GUARD-AC01, SECRET-GUARD-AC02, SECRET-GUARD-AC04 and SECRET-GUARD-AC05 are unchanged; their built code and tests stay as they are (covers: SECRET-GUARD-AC01, SECRET-GUARD-AC02, SECRET-GUARD-AC04, SECRET-GUARD-AC05; new pattern: none, no change)

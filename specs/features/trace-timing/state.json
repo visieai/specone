@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TRACE-TIMING",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -248,6 +248,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 157 modules, 4273 tests, 10 workers\n10 slowest tests:\n39.17s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n33.11s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n23.70s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n16.90s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n14.99s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n13.80s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n13.17s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n12.00s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\n11.59s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n11.42s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ff2e7d319944d12f6217982b5bd3db7da61612f2",
+      "dirty": false,
+      "duration_s": 116.048,
+      "started_at": "2026-12-23T00:13:06Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 170 modules, 4562 tests, 10 workers\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -368,11 +384,30 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T00:17:13Z",
+      "by": "specone",
+      "note": "test-only change for the amended AC (no product code change), no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T00:18:37Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "884deefead7c75b094113cb427c764dd310a6eca",
-    "at": "2026-12-22T17:34:12Z"
+    "commit": "ff2e7d319944d12f6217982b5bd3db7da61612f2",
+    "at": "2026-12-23T00:18:34Z"
   },
   "previous_ac_hashes": {
     "TRACE-TIMING-AC01": "846f2bda4dd99fa6c97373e8bd584d5a136cb90e56a6a076823e26ddff023e29",
