@@ -535,8 +535,9 @@ the row's own `version` and `upgrade_to`. A Go module's `upgrade_to` (and
 so its fix text) starts with `v`, as `go get` needs; `fixed` keeps OSV's
 text and the Go standard library keeps its plain version (AUDIT-INPUTS-AC09).
 An npm alias (`"<alias>": "npm:<real>@<version>"`) whose `package-lock.json`
-entry records a registry `name` is queried by that real name, never the
-alias; its advisory and `packages` row name the real package and carry
+or `npm-shrinkwrap.json` entry records a registry `name` (or whose
+`bun.lock` entry's first item names another package) is queried by that
+real name, never the alias; its advisory and `packages` row name the real package and carry
 the optional key `alias`, and the text output, issue rows and fix text
 read `<real> (installed as <alias>)` (AUDIT-INPUTS-AC01). A requirements
 line installed from a URL or VCS reference (`name @ <url>`, `#egg=<name>`)
@@ -550,16 +551,22 @@ and an existing file that is not a specone SARIF report (exit 2, before
 any OSV call; AUDIT-INPUTS-AC04, AC05).
 
 Transitive packages (AUDIT-TRANSITIVE): when an app's versions come from an
-npm v2/v3 `package-lock.json`, a `pnpm-lock.yaml` v6 or later, a
-`yarn.lock` (v1 or berry), a `uv.lock`, a `poetry.lock` or a `pdm.lock`,
-every locked registry package its direct dependencies pull in is queried
+npm v2/v3 `package-lock.json` or `npm-shrinkwrap.json`, a `pnpm-lock.yaml`
+v6 or later, a `yarn.lock` (v1 or berry), a `bun.lock`, a `uv.lock`, a
+`poetry.lock` or a `pdm.lock`, every locked registry package its direct dependencies pull in is queried
 too (`checked` counts them). The tree comes from the lockfile's own
 dependency lists; the project, workspace members, non-registry entries
 (git, path, URL, link, `file:`, `workspace:`, `exec:`) and entries no direct
 dependency reaches are never sent, and are not listed in `not_checkable`.
 A `Pipfile.lock` records no dependency links: every registry entry of its
 `default` and `develop` sections that the `Pipfile` does not name is
-queried with `via: []`. Each advisory and `packages` row has `transitive`
+queried with `via: []`; so is every registry `[[packages]]` entry of a
+`pylock.toml` that the app does not name, each listed version whatever its
+markers (MORE-LOCKFILES). In one folder `npm-shrinkwrap.json` wins over
+`package-lock.json`, and `uv.lock`, `poetry.lock`, `pdm.lock` and
+`Pipfile.lock` win over `pylock.toml`; `npm-shrinkwrap.json`, `bun.lock`
+and `pylock.toml` are read, and only `bun.lockb` and `pylock.<name>.toml`
+are not read. Each advisory and `packages` row has `transitive`
 (`true` for such a package or a Go `// indirect` module) and `via` (the
 sorted names of the direct dependencies whose locked tree contains it; `[]`
 for a direct dependency). A version that is direct in any app is
@@ -601,8 +608,7 @@ dependency edges; that app keeps the direct-only check. Per app and
 ecosystem with npm or Python dependencies, one `lock_unsupported` warning
 (files: the one unread file) per lockfile `specone audit` does not read,
 found by name only from the app folder up to the root and never opened
-(`bun.lock`, `bun.lockb`, `npm-shrinkwrap.json`, `pylock.toml`,
-`pylock.<name>.toml`): `<file>: this lockfile is not read; only exact
+(`bun.lockb`, `pylock.<name>.toml`): `<file>: this lockfile is not read; only exact
 versions in <manifest> are checked`, or `...; versions come from <supported
 lockfile> and may differ` when a supported lockfile is used too; and one
 `lock_direct_only` warning when the app is checked direct-only: an npm lock
@@ -939,8 +945,8 @@ or `files` entry when one file is to blame.
   `paths` list), `knowledge_mode_invalid` (as for init).
 - `specone audit` (in `warnings`, after the stack detection warnings):
   `lock_tree_unreadable` (a supported lockfile's tree cannot be read),
-  `lock_unsupported` (a lockfile the audit does not read, such as `bun.lock`
-  or `pylock.toml`), `lock_direct_only` (an npm or Python app checked
+  `lock_unsupported` (a lockfile the audit does not read: `bun.lockb` or
+  `pylock.<name>.toml`), `lock_direct_only` (an npm or Python app checked
   direct-only) and `go_graph_unavailable` (a Go app's module graph cannot
   be listed); see the audit section above.
 - Stack detection (`stack detect`, `init`, `audit`; AUDIT-INPUTS-AC02,

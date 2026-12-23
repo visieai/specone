@@ -148,17 +148,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `severity.level`, `fixed` and `upgrade_to`) with its `waiver`, each `not_checkable[]`
    dependency with its `reason`, the `checked` count and every `warnings`
    message. Transitive packages
-   are checked for an npm v2 or v3 `package-lock.json`, a `pnpm-lock.yaml`
-   v6 or later, a `yarn.lock`, a `uv.lock`, a `poetry.lock`, a `pdm.lock`
-   and a `Pipfile.lock`. Such an advisory has `transitive` true and `via`,
+   are checked for an npm v2 or v3 `package-lock.json` or
+   `npm-shrinkwrap.json`, a `pnpm-lock.yaml` v6 or later, a `yarn.lock`, a
+   `bun.lock`, a `uv.lock`, a `poetry.lock`, a `pdm.lock`, a `Pipfile.lock`
+   and a `pylock.toml`. Such an advisory has `transitive` true and `via`,
    the direct dependencies that pull it in, shown as `(via <names>)` in
-   the step 5 list when `via` is not empty (`Pipfile.lock` names no
-   parents). Only direct dependencies are checked with an npm v1 lock, a
+   the step 5 list when `via` is not empty (`Pipfile.lock` and
+   `pylock.toml` name no parents). Only direct dependencies are checked with an npm v1 lock, a
    pnpm v5 lock or none: an npm lock with no v2 tree, a pnpm lock below v6
    and no lockfile (for example `requirements.txt` only) give the
-   direct-only check; say so in the step 5 list. `bun.lock`, `bun.lockb`,
-   `npm-shrinkwrap.json`, `pylock.toml` and `pylock.<name>.toml` are not
-   read. Show every `lock_unsupported` and
+   direct-only check; say so in the step 5 list. `npm-shrinkwrap.json`,
+   `bun.lock` and `pylock.toml` are read; only `bun.lockb` and
+   `pylock.<name>.toml` are not read. Show every `lock_unsupported` and
    `lock_direct_only` warning with its message as the CLI gives it, never
    reworded and never left out, also when nothing was found; never read a
    lockfile yourself to decide this, use only the CLI's `warnings`. For Go, every go.mod

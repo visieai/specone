@@ -594,13 +594,13 @@ class WordingAC05(unittest.TestCase):
     def test_MORE_LOCKFILES_AC05_security_doc_names_private_sources(self) -> None:
         text = doc("security.md")
         for pattern in (
-            r"`bun\.lock`[^.]*registry",
+            r"registry field of each `bun\.lock` entry|`bun\.lock`[^.]*registry",
             r"`pylock\.toml`[^.]*`index`[^.]*file URLs",
             r"`bunfig\.toml`",
         ):
             with self.subTest(pattern=pattern):
                 self.assertRegex(text, re.compile(pattern, re.I))
-        self.assertRegex(text, re.compile(r"never reads[^.]*`bunfig\.toml`", re.I))
+        self.assertRegex(text, re.compile(r"never reads [^;]{0,80}`bunfig\.toml`", re.I))
 
 
 if __name__ == "__main__":

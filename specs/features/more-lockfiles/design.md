@@ -61,7 +61,7 @@ None.
 ### 2. Code
 
 - [x] 2.1 Lockfile names, shrinkwrap, bun and pylock readers, tree and private entries; detection and audit wiring (covers: MORE-LOCKFILES-AC01, MORE-LOCKFILES-AC02, MORE-LOCKFILES-AC03, MORE-LOCKFILES-AC04; reuse: _walk (plugin/cli/src/specone/stack/locks.py:593), registry_value (plugin/cli/src/specone/stack/locks.py:144))
-- [ ] 2.2 Security skill step 4, `make skills`, `docs/cli-json.md` and `docs/security.md` (covers: MORE-LOCKFILES-AC05; reuse: render_portable)
+- [x] 2.2 Security skill step 4, `make skills`, `docs/cli-json.md` and `docs/security.md` (covers: MORE-LOCKFILES-AC05; reuse: render_portable)
 
 ### 3. Records
 

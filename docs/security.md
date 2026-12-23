@@ -7,12 +7,16 @@ it on every pull request in CI.
 ## What the audit checks
 
 - **Python and npm:** every locked package, with one of these lockfiles:
-  an npm v2 or v3 `package-lock.json`, a `pnpm-lock.yaml` (v6 or later),
-  a `yarn.lock`, a `uv.lock`, a `poetry.lock`, a `pdm.lock` or a
-  `Pipfile.lock`. Each package pulled in by another one names the direct
-  dependencies that pull it in (`via`), except with `Pipfile.lock`, which
-  records no links. With any other lockfile, or none, only the direct
-  dependencies that your manifests name, at their resolved versions.
+  an npm v2 or v3 `package-lock.json` or `npm-shrinkwrap.json`, a
+  `pnpm-lock.yaml` (v6 or later), a `yarn.lock`, a `bun.lock`, a
+  `uv.lock`, a `poetry.lock`, a `pdm.lock`, a `Pipfile.lock` or a
+  `pylock.toml`. Each package pulled in by another one names the direct
+  dependencies that pull it in (`via`), except with `Pipfile.lock` and
+  `pylock.toml`, whose links specone does not read. With any other
+  lockfile, or none, only the direct dependencies that your manifests
+  name, at their resolved versions: only `bun.lockb` and
+  `pylock.<name>.toml` are not read, and each gives a `lock_unsupported`
+  warning.
 - **Go:** every `require` line in `go.mod`, direct and `// indirect`.
   When the `go` tool is installed, the audit runs `go mod graph` offline
   to name the direct modules that pull in each `// indirect` one.
@@ -31,7 +35,10 @@ it on every pull request in CI.
   registries only. A package your lockfile resolves from any other host (a
   private registry, such as a company's own npm registry or Python index)
   is never sent: it is listed in `not_checkable` by name only, with the
-  reason `private registry`. The public hosts are `registry.npmjs.org`,
+  reason `private registry`. The host is read from npm's `resolved` URL,
+  the registry field of each `bun.lock` entry, and a `pylock.toml`
+  entry's `index`, else its `sdist` and `wheels` file URLs. The public
+  hosts are `registry.npmjs.org`,
   `registry.yarnpkg.com`, `pypi.org` and `files.pythonhosted.org`; add a
   company proxy that mirrors them with `[audit] public_registries` in
   `.specone/config.toml`, so its packages are still checked. Go modules
@@ -55,9 +62,11 @@ it on every pull request in CI.
   example a yarn berry lock, whose registry lives only in `.yarnrc.yml`),
   unless `[audit] private_packages` names it. The dependencies of a private
   package are not checked unless your project pulls them in another way.
-  specone never reads `.npmrc`, `.yarnrc.yml`, `pip.conf`, user `uv.toml`
-  files, `.netrc`, `.env` files or the `go env` file (they can hold
-  tokens).
+  A Bun registry set only in `bunfig.toml` is recorded as the default in
+  `bun.lock`; name such packages in `[audit] private_packages`.
+  specone never reads `.npmrc`, `.yarnrc.yml`, `bunfig.toml`, `pip.conf`,
+  user `uv.toml` files, `.netrc`, `.env` files or the `go env` file (they
+  can hold tokens).
 
 Each advisory has `upgrade_to`, the lowest version that fixes it (null when
 there is none). `upgrade_major` says whether that upgrade is a major
