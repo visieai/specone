@@ -301,11 +301,14 @@ True only when the whole diff fits every cap (FORK-PUBLISH-AC03).
 
 `specdoc.py` parses `spec.md` text (front matter `id`, `code`, `tests`;
 `### <ID>: <title>` sections) and computes the **AC hash** with the
-algorithm specone documents for CLI-APPROVE (heading line plus
-Given/When/Then/And/But lines, whitespace collapsed, SHA-256). specone has no
-command that prints head AC hashes, so this is a copy of a documented
-rule, tested against hashes written by `specone approve` (risk: see
-REVIEW-MAP design). Base approvals come from `<base>/<spec folder>/state.json`
+CLI's hash version 2 rule (AC-HASH-FULL: heading line plus every whole
+clause, continuation and fenced lines included, HTML comments left out,
+whitespace collapsed, SHA-256), and the version 1 hash (keyword lines only)
+for approvals without `hash_version`. specone has no command that prints
+head AC hashes, so this is a copy of the CLI rule, checked against
+`specone.approve.ac_hashes` on every spec of this repo
+(`tests/support/cli_hash.py`). A fork's changed approved AC is compared
+with the hash of its approval's version; an unknown version is stale. Base approvals come from `<base>/<spec folder>/state.json`
 via `specone state get` on the base tree, under the **base** front matter
 `id`; `approval_stale` from `specone validate --json` on the head tree. A
 pull request that renames a spec's `id` would hide its changed approved

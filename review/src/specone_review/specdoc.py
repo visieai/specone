@@ -1,9 +1,13 @@
 """Read `spec.md` text: front matter, AC sections and the AC hash.
 
-The AC hash copies the rule specone documents for CLI-APPROVE, because specone
-has no command that prints it: the heading `"<AC-ID>: <title>"` plus every
-Given/When/Then/And/But line, each stripped with whitespace runs collapsed,
-joined by newlines and hashed with SHA-256.
+The AC hash copies the rule of specone's CLI (`specone.approve`, hash
+version 2, AC-HASH-FULL-AC01, AC02), because specone has no command that
+prints it and the Action never imports the CLI (REVIEW-HARDEN-AC01): the
+heading `"<AC-ID>: <title>"` plus every whole clause (a Given/When/Then/And/But
+line with the lines that continue it, fenced code included, HTML comments
+left out), each with whitespace runs collapsed, joined by newlines and hashed
+with SHA-256. Version 1 (keyword lines only) is kept for old approvals
+(AC-HASH-FULL-AC03). `tests/support/cli_hash.py` checks both against the CLI.
 """
 
 from __future__ import annotations
@@ -16,6 +20,8 @@ AC_HEADING_RE = re.compile(r"^###\s+([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-AC\d{2,3
 _SECTION_RE = re.compile(r"^##(?!#)\s+(.*)$")
 _SUBHEADING_RE = re.compile(r"^###(?!#)")
 _FENCE_RE = re.compile(r"^\s*(```|~~~)")
+# The CLI's fence marker run and the rest of its line (AC-HASH-FULL-AC02).
+_HASH_FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})(.*)$")
 _LIST_MARKER_RE = re.compile(r"^(?:[-*+]|\d+[.)])\s+")
 _EMPHASIS_RE = re.compile(r"^(?:\*\*|__)")
 _KEYWORD_RE = re.compile(r"^(?:given|when|then|and|but)(?![A-Za-z0-9])", re.IGNORECASE)
@@ -26,6 +32,11 @@ def _collapse(text: str) -> str:
     return _SPACE_RE.sub(" ", text.strip())
 
 
+def _bare(line: str) -> str:
+    """A line without its white space, one list marker and leading bold markers."""
+    return _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
+
+
 @dataclass(frozen=True)
 class Ac:
     """One AC section of a spec.
@@ -34,13 +45,102 @@ class Ac:
         ac_id: The AC ID, such as `LOGIN-AC01`.
         title: The heading text after the ID.
         text: The section: heading and body, trailing blank lines removed.
-        hash: The AC hash (CLI-APPROVE rule).
+        hash: The AC hash, version 2 (the CLI's clause rule).
+        hash_v1: The version 1 hash (keyword lines only), for old approvals.
     """
 
     ac_id: str
     title: str
     text: str
     hash: str
+    hash_v1: str = ""
+
+
+def _md_lines(text: str) -> list[str]:
+    """Splits text at LF, CRLF or CR only, as the CLI does (AC-HASH-FULL-AC02)."""
+    lines = re.split(r"\r\n|\r|\n", text)
+    return lines[:-1] if lines[-1] == "" else lines
+
+
+def _fence_after(fence: str | None, match: re.Match[str] | None) -> str | None:
+    """Returns the open fence after a line, as the CLI (CommonMark) reads it."""
+    if match is None:
+        return fence
+    run, rest = match.group(1), match.group(2)
+    if fence is None:
+        return None if run[0] == "`" and "`" in rest else run
+    if run[0] == fence[0] and len(run) >= len(fence) and not rest.strip(" \t"):
+        return None
+    return fence
+
+
+def _visible(text: str) -> str:
+    """Drops the HTML comments that open and close on one line (AC-HASH-FULL-AC02)."""
+    kept: list[str] = []
+    while (start := text.find("<!--")) >= 0:
+        end = text.find("-->", start + 2)
+        if end < 0:
+            break
+        kept.append(text[:start])
+        text = text[end + 3 :]
+    kept.append(text)
+    return "".join(kept).strip()
+
+
+def _indent(line: str) -> int:
+    """Returns the columns of spaces and tabs a line starts with (tab = 4)."""
+    wide = line.expandtabs(4)
+    return len(wide) - len(wide.lstrip(" "))
+
+
+def _uncommented(lines: list[tuple[str, bool]]) -> list[tuple[str, bool]]:
+    """Returns an AC's body lines without HTML comment blocks, as the CLI does.
+
+    Args:
+        lines: Each body line with whether it is fenced code, in file order.
+
+    Returns:
+        Each kept line, stripped, with whether it is fenced code.
+    """
+    kept: list[tuple[str, bool]] = []
+    opened: list[tuple[str, bool]] | None = None
+    indent = 0
+    for line, code in lines:
+        text = line.strip()
+        if opened is not None:
+            if indent and text and _indent(line) < indent:
+                kept.extend(opened)
+                opened = None
+            elif (end := text.find("-->")) < 0:
+                opened.append((text, code))
+                continue
+            else:
+                kept.append((_visible(text[end + 3 :]), False))
+                opened = None
+                continue
+        if not code and line.lstrip(" \t").startswith("<!--") and _indent(line) < 4:
+            if (end := text.find("-->", 2)) < 0:
+                opened, indent = [(text, False)], _indent(line)
+                continue
+            text = _visible(text[end + 3 :])
+        kept.append((text, code))
+    return kept + (opened or [])
+
+
+def _clauses(lines: list[tuple[str, bool]]) -> list[str]:
+    """Returns an AC body as whole clauses (the CLI's version 2 rule)."""
+    clauses: list[list[str]] = []
+    for text, code in _uncommented(lines):
+        if not text:
+            continue
+        if not clauses or (not code and _KEYWORD_RE.match(_bare(text))):
+            clauses.append([])
+        clauses[-1].append(text)
+    return [_collapse(" ".join(clause)) for clause in clauses]
+
+
+def _sha256(lines: list[str]) -> str:
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
 def parse_acs(text: str) -> list[Ac]:
@@ -54,47 +154,48 @@ def parse_acs(text: str) -> list[Ac]:
     Returns:
         The ACs.
     """
-    found: list[tuple[str, str, list[str], list[str]]] = []  # id, title, hashed, raw
+    # id, title, heading, body lines (text, fenced), raw section lines
+    found: list[tuple[str, str, str, list[tuple[str, bool]], list[str]]] = []
     section = ""
-    current: tuple[list[str], list[str]] | None = None
+    current: tuple[list[tuple[str, bool]], list[str]] | None = None
     fence: str | None = None
-    for line in text.splitlines():
-        fence_match = _FENCE_RE.match(line)
-        section_match = None if fence is not None or fence_match else _SECTION_RE.match(line)
-        is_sub = fence is None and not fence_match and _SUBHEADING_RE.match(line)
-        if section_match or is_sub:
-            current = None
-        if current is not None:
-            current[1].append(line)
-        if fence is not None:
-            if fence_match and fence_match[1] == fence:
-                fence = None
+    for line in _md_lines(text):
+        after = _fence_after(fence, _HASH_FENCE_RE.match(line))
+        if fence is not None or after is not None:
+            fence = after
+            if current is not None:
+                current[0].append((line, True))
+                current[1].append(line)
             continue
-        if fence_match:
-            fence = fence_match[1]
-            continue
+        section_match = _SECTION_RE.match(line)
         if section_match:
             section = section_match[1].strip().lower()
+            current = None
             continue
-        if is_sub:
+        if _SUBHEADING_RE.match(line):
+            current = None
             ac_match = AC_HEADING_RE.match(line)
             if section == "acceptance criteria" and ac_match:
-                current = ([_collapse(f"{ac_match[1]}: {ac_match[2]}")], [line])
-                found.append((ac_match[1], ac_match[2].strip(), *current))
+                current = ([], [line])
+                found.append((ac_match[1], ac_match[2].strip(), ac_match[2], *current))
             continue
         if current is not None:
-            body = _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
-            if _KEYWORD_RE.match(body):
-                current[0].append(_collapse(line))
-    return [
-        Ac(
-            ac_id=ac_id,
-            title=title,
-            text="\n".join(raw).rstrip(),
-            hash=hashlib.sha256("\n".join(hashed).encode("utf-8")).hexdigest(),
+            current[0].append((line, False))
+            current[1].append(line)
+    acs: list[Ac] = []
+    for ac_id, title, heading_title, body, raw in found:
+        head = [_collapse(f"{ac_id}: {heading_title.strip()}")]
+        v1 = [_collapse(line) for line, code in body if not code and _KEYWORD_RE.match(_bare(line))]
+        acs.append(
+            Ac(
+                ac_id=ac_id,
+                title=title,
+                text="\n".join(raw).rstrip(),
+                hash=_sha256(head + _clauses(body)),
+                hash_v1=_sha256(head + v1),
+            )
         )
-        for ac_id, title, hashed, raw in found
-    ]
+    return acs
 
 
 def ac_hashes(text: str) -> dict[str, str]:

@@ -375,6 +375,7 @@ def _spec_change(
         )
     approved: frozenset[str] = frozenset()
     base_hashes: dict[str, Any] = {}
+    version: object = None
     if refs and base_id is not None:
         # The approvals that count are the base branch's, under the base ID.
         try:
@@ -386,6 +387,7 @@ def _spec_change(
         approval = (state or {}).get("approval") or {}
         base_hashes = dict(approval.get("ac_hashes") or {})
         approved = frozenset(refs) & frozenset(base_hashes)
+        version = approval.get("hash_version", 1)
     # Head `validate` checks approvals under the head ID, so a pull request
     # that renames the spec would hide a changed approved AC: a rename of a
     # spec with approved changed ACs is stale (REVIEW-CHECKS-AC04).
@@ -393,7 +395,7 @@ def _spec_change(
     unapproved = (
         set()
         if head_approvals
-        else {k for k in approved & set(changed) if base_hashes.get(k) != after[k].hash}
+        else {k for k in approved & set(changed) if base_hashes.get(k) != _hash(after[k], version)}
     )
     change = SpecChange(
         spec_id=spec_id,
@@ -407,6 +409,17 @@ def _spec_change(
         or bool(unapproved),
     )
     return change, refs
+
+
+def _hash(ac: specdoc.Ac, version: object) -> str | None:
+    """Returns an AC's hash by an approval's `hash_version` rule, as the CLI checks it.
+
+    An absent version is 1 (AC-HASH-FULL-AC03); a value other than 1 or 2
+    matches no hash, so the approval counts as stale, as `validate` says.
+    """
+    if type(version) is not int or version not in (1, 2):
+        return None
+    return ac.hash_v1 if version == 1 else ac.hash
 
 
 def _spec_id(value: object) -> str | None:
