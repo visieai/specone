@@ -205,8 +205,12 @@ The same goes for a `registry_unrecorded` warning: your project config
 names a registry or index that is not public, and your lockfile does not
 record where each package came from, so specone sends none of them. When
 that index is a trusted public one (for example `download.pytorch.org`)
-or a company proxy, add its host to `public_registries`. For packages that
-are truly private, name them instead, and the rest is checked again:
+or a company proxy, add its host to `public_registries`: the packages with
+no recorded source are then sent again. Naming packages in
+`private_packages` alone does not do that; while the config names the
+non-public index, every unrecorded package stays withheld. So when some
+packages are truly private, add the index host to `public_registries` and
+list those names in `private_packages`, which are then never sent:
 
 ```toml
 [audit]
