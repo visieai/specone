@@ -142,6 +142,11 @@ three.
   also matches proof-file names in any case.
 - The `decision` field is optional in `guard-1.schema.json`, a
   non-breaking change; `docs/cli-json.md` says what `--json` prints.
+- Scope in `guard.py`: only the human-only module forms (AC01), proof-file
+  letter case (AC02), the extra write tools (AC03) and `--json` (AC04).
+  Secret-file rules, including refused writes to `.specone/config.toml`,
+  are SECRET-LIST-AC06's and are not restated here.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency.
 
 ## Glossary
@@ -162,3 +167,4 @@ three.
   `__main__.py` forms behind any prefix, `__main__.py` in any case, `ln`
   with one argument and folder `rsync` as a non-goal, `--json` with bad
   stdin).
+- 2026-12-23: Redundancy pass: no AC change; a Constraint fixes the `guard.py` boundary with SECRET-LIST (secret-file rules stay there) and the test budget.

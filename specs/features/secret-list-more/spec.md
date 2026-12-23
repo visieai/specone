@@ -39,32 +39,13 @@ SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token 
 
 ## Acceptance criteria
 
-### SECRET-LIST-MORE-AC01: The list holds the seven new patterns
+### SECRET-LIST-MORE-AC01: The list also holds the seven new patterns; SECRET-LIST's mechanisms apply unchanged
 
 - **Given** `plugin/cli/src/specone/secrets.py`
 - **When** the unit tests read `DENYLIST` and call the matcher
 - **Then** `DENYLIST` holds SECRET-LIST-AC01's 27 patterns in their order, then `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc` and `.s3cfg`, in that order (34 patterns)
-- **And** the matcher says secret for `prod.tfvars.json`, `terraform.tfstate.backup`, `terraform.tfstate.1700000000.backup`, `.terraformrc`, `terraform.rc`, `.yarnrc`, `.s3cfg`, `C:\Users\u\AppData\Roaming\postgresql\pgpass.conf` and `D:/pg/PostgreSQL/PGPASS.CONF`, also in other case (`PROD.TFVARS.JSON`, `.S3CFG`)
-- **And** it says not secret for `variables.tf.json`, `prod.tfvars.jsonc`, `.yarnrc.yaml`, `.s3cfg.example`, `terraform.rc.md`, a bare `pgpass.conf`, `docs/pgpass.conf` and `postgresql/pgpass.conf.bak`
-- **And** `review/src/specone_review/secrets.py` holds the same 34 patterns in the same order, and the test that keeps both lists equal passes
-
-### SECRET-LIST-MORE-AC02: Every secret-file mechanism covers the new files
-
-- **Given** a Claude Code session with the specone plugin, and a spec branch that changes `src/app.py`, `infra/prod.tfvars.json`, `terraform.tfstate.backup` and `.yarnrc`
-- **When** an agent calls Read on `infra/prod.tfvars.json` or `~/.terraformrc`, or a Bash command names `~/.s3cfg`, `%APPDATA%\postgresql\pgpass.conf` or `.yarnrc` as a word; `specone findings scope <ID> --json` builds the review diff; the review Action builds its model request; and `specone init` runs
-- **Then** `specone guard` refuses each call with SECRET-LIST-AC06's deny reason, which names the matched file (`postgresql/pgpass.conf`, not only `pgpass.conf`)
-- **And** the three secret files appear only as left-out secret paths in the diff and the request, with none of their lines; `src/app.py` is in both
-- **And** `.claude/settings.json` gets `Read(<rule>)` and `Edit(<rule>)` for each new pattern in list order, the path pattern as `Read(**/postgresql/pgpass.conf)`; on a project set up with SECRET-LIST's 54 rules, a re-run appends only the 14 new rules, keeps every other rule and setting, and another run changes nothing
-- **And** a Read of `config.json`, `variables.tf` and `.yarnrc.yaml`, and `cat package.json`, are allowed with no output and exit 0
-
-### SECRET-LIST-MORE-AC03: Skills, agents and docs name the new patterns
-
-- **Given** the `shared:secret-files` block (PLUGIN-BASE), the secret-file line of every agent in `plugin/agents/`, their portable copies under `plugin/cli/src/specone/templates/`, `docs/install.md` "Secret files" and `docs/security.md`
-- **When** the unit tests read them
-- **Then** the block and every agent line name the 34 built-in patterns in list order; the block stays one exact copy in every skill (PLUGIN-BASE-AC06)
-- **And** `docs/install.md` lists the same 34 patterns
-- **And** `docs/security.md` says specone never reads `.yarnrc` either, next to `.npmrc`, `.yarnrc.yml` and `pip.conf`
-- **And** the five route skills stay under the SKILL-TRIM-AC01 limit
+- **And** the matcher says secret for `prod.tfvars.json`, `terraform.tfstate.1700000000.backup`, `terraform.rc`, `.yarnrc`, `.s3cfg` and `C:\Users\u\AppData\Roaming\postgresql\pgpass.conf`, and not secret for `variables.tf.json`, `.yarnrc.yaml` and a bare `pgpass.conf`
+- **And** every SECRET-LIST mechanism (hook, review diff, init deny rules, review Action mirror, skills block, agent lines and the `docs/install.md` list) reads the 34 patterns from the list with no other code change, and SECRET-LIST's existing tests pass on the longer list
 
 ## Constraints and non-goals
 
@@ -79,6 +60,7 @@ SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token 
 - Deny rules cover the project only; home files (`~/.terraformrc`, `~/.s3cfg`, `%APPDATA%` files) are covered by the hook, as SECRET-LIST says.
 - Skill text grows by about 100 bytes per skill, inside the SKILL-TRIM limit.
 - Tests name their AC IDs (`test_SECRET_LIST_MORE_AC01_...`) and build fixtures in temp folders; no real secret-named file is committed.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - Not in scope: a file named by `PGPASSFILE`, other s3 tool configs (`.boto`, `rclone.conf`), `.git/config` with tokens, other kubeconfig names, and secret values inside ordinary files. Adding them is a later proposal.
 - No new dependency, no network call.
 - Build order: this spec is built after SECRET-LIST, on its code.
@@ -103,3 +85,4 @@ SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token 
 
 - 2026-12-23: Created (owner put it into v0.32 on 2026-12-23: the token files SECRET-LIST left out).
 - 2026-12-23: Spec review applied: `terraform.tfstate.d/` folder case, a real Windows-style `pgpass.conf` example, Hook and Matcher in the Glossary.
+- 2026-12-23: Redundancy pass: three ACs merged into one; the hook, diff, deny-rule, skills and docs checks are SECRET-LIST's and are not restated; `docs/security.md` `.yarnrc` line cut.

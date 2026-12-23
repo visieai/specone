@@ -51,7 +51,7 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - **When** any command that takes the option runs with a value longer than 10,000 characters (Unicode code points, counted after the one trailing newline is removed and before secret masking)
 - **Then** it exits 2 with a usage error such as "--question: text is 12,345 characters; the limit is 10,000", and no file is created or changed (state, metrics, review.sarif, spec.md)
 - **And** a value of exactly 10,000 characters is accepted and stored as today
-- **And** the limit is one constant used by every command that takes these options, and `docs/cli-json.md` "Free text from stdin" names it
+- **And** `docs/cli-json.md` "Free text from stdin" names the limit
 
 ### STATE-SIZE-AC02: `new` refuses a title that is too long
 
@@ -109,6 +109,8 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - No new dependency.
 - Amends, each through `specone amend` and the owner's approval once this spec is approved: CLI-CORE-AC04 ("used exactly as if it had been given inline" gains the AC01 and AC03 refusals); CLI-WORKFLOW-AC01 (a title over 200 characters or with a control character is refused) and CLI-WORKFLOW-AC04 ("a run is added to the state" now trims old runs, AC04); CLI-METRICS-AC01 (text limit and the size refusal); CLI-KNOWLEDGE-AC02 (text limit). Each has a History line now.
 - Tests name their AC IDs (`test_STATE_SIZE_AC04_...`).
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
+- Owns, for all of v0.32: limits, non-UTF-8 bytes and control characters in free text and titles, and a non-UTF-8 config (AC07). INPUT-ROBUST owns a file-level BOM.
 
 ## Glossary
 
@@ -127,3 +129,4 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - 2026-12-23: Created.
 - 2026-12-23: Fix spec from the 2026-12-23 command check (flow finding 1, setup findings 4, 5 and 6).
 - 2026-12-23: Spec review applied: runs kept per `dirty` value too, verify checks named, no promise about other files on a refused write.
+- 2026-12-23: Redundancy pass: sole owner of free-text/title limits, encoding and control characters and the non-UTF-8 config (INPUT-ROBUST no longer restates AC07); "one constant" And-line cut.

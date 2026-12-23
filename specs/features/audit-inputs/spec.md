@@ -62,7 +62,6 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - **Then** OSV gets the query `("minimist", "0.0.8")` and never a query or text with `aliased`
 - **And** each advisory and `packages` row names `minimist` and `version` `0.0.8`, with `alias` `aliased`; the text output and the `--issue` row read `minimist (installed as aliased)`, and the fix text reads `upgrade minimist (installed as aliased) to <version> (<advisory ID>)`
 - **And** an alias whose lock entry is not a registry one, or is private, is still handled as today (not checkable or withheld); an entry without `name`, or with `name` equal to its folder, is queried by its folder as today
-- **And** the same alias in the app's own `node_modules` (a workspace app) gets the same result
 
 ### AUDIT-INPUTS-AC02: Included requirements files are read or named
 
@@ -88,7 +87,6 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - **When** `specone audit --sarif <path> --input <file> --json` runs with `<path>` an existing folder, a path under an existing file (`index.js/x.sarif`), or `-`
 - **Then** it exits 2 with a message that names the path and the reason (`is a folder`, `a parent is a file`, or `--sarif needs a file path; it does not write to stdout`)
 - **And** no OSV call is made and nothing is written
-- **And** a path whose parent folders do not exist yet is written as today
 
 ### AUDIT-INPUTS-AC05: `--sarif` overwrites only a report specone wrote
 
@@ -96,7 +94,6 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - **When** `specone audit --sarif <path> --input <file> --json` runs
 - **Then** the file is replaced only when it is a JSON SARIF log whose `runs[0].tool.driver.name` is `specone`
 - **And** any other file (for example `package.json`, an empty file, a SARIF log of another tool, a file over 1 MB or one that cannot be read) is refused with exit 2, the message `<path> exists and is not a specone SARIF report; pick another path or delete it`, no OSV call, and the file unchanged
-- **And** the CLI-HARDENING-AC01 refusals still come first, with their own message
 
 ### AUDIT-INPUTS-AC06: The issue text never passes 60,000 characters
 
@@ -104,7 +101,6 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - **When** `specone audit --issue --json` runs
 - **Then** `len(issue)` is at most 60,000, counting the counts line, the table, the cut line, the "How to fix" section and every fix command
 - **And** the table is cut with `... and <N> more; run specone audit locally`, where `<N>` is the number of rows left out, and the fix commands are those of the shown rows only
-- **And** a text under the cap is unchanged from today
 
 ### AUDIT-INPUTS-AC07: A missing `[[apps]]` folder gives a warning
 
@@ -112,7 +108,6 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - **When** `specone audit --json` runs
 - **Then** each gives the warning `app_missing` with the app name and the message `<name>: [[apps]] path <path> is not a folder; fix the path in .specone/config.toml`
 - **And** the text output prints it as `warning: app_missing: ...`, and the exit code is unchanged (0)
-- **And** `specone stack detect` and `init` are unchanged by this AC
 
 ### AUDIT-INPUTS-AC08: Text output keeps each item on one line
 
@@ -127,7 +122,7 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - **When** `specone audit --json` runs
 - **Then** the advisory's and package row's `upgrade_to` is `v0.3.8`, and the text, `next`, the `--issue` fix command and the SARIF fix read `upgrade golang.org/x/text to v0.3.8`
 - **And** the advisory's `fixed` list keeps OSV's `0.3.8`; a fixed value that already starts with `v` gets no second one
-- **And** `upgrade_major` still compares the same versions, and Go standard library rows (AUDIT-GO-STDLIB) keep their versions without `v`
+- **And** Go standard library rows (AUDIT-GO-STDLIB) keep their versions without `v`
 
 ## Constraints and non-goals
 
@@ -140,6 +135,9 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - The new warnings use the existing `warnings` item shape (`code`, `app`, `files`, `message`); `files` holds the including requirements file (AC02, AC03) or is empty (AC07).
 - Each test names its AC ID and uses a fake OSV; no test calls the network.
 - Out of scope: the other minor findings of the same check (review CLI tracebacks, wording, BOM input), which other v0.32 specs own.
+- A private index (`-i`, `--index-url`, `--extra-index-url`) in an included file is AUDIT-PRIVATE-AC02's rule, which covers every requirements file the stack reads; this spec only makes the stack read included files and does not restate that rule.
+- Warning order: `requirements_include_unread`, `requirement_unnamed` and `app_missing` are detection warnings, so they come first in the one order AUDIT-PRIVATE and AUDIT-SAFE-INSTALL set; no new order is defined here.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency.
 - Amends, through `specone amend` and the owner's approval once this spec is approved: CLI-AUDIT-AC01 (aliases by real name, included files, URL rows, `app_missing`, one-line text), CLI-AUDIT-AC02 and CLI-HARDENING-AC01 (folder, file-parent and `-` refusals; "any other path ... new or existing" becomes "new, or a specone SARIF report"), CLI-AUDIT-AC03 and GO-AUDIT-AC01 (Go `upgrade_to` with `v`), FIX-DEPS-INIT-AC01 (`-r` includes), SCHEDULED-AUDIT-AC03 and SECURITY-NEXT-AC03 (the 60,000 cap counts the "How to fix" section). Each has a History line now.
 
@@ -159,3 +157,4 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 
 - 2026-12-23: Created (fix: audit input gaps from the v0.32 command check).
 - 2026-12-23: Revised after spec review: exact alias fix text, `stack detect` and group for includes, local paths, `app_missing` scope.
+- 2026-12-23: Redundancy pass: "as today" And-lines cut (AC04 new parents, AC05 CLI-HARDENING order, AC06 under-cap text, AC07 stack/init, AC09 `upgrade_major`) and AC01 workspace repeat cut; private index in included files and warning order referred to AUDIT-PRIVATE and AUDIT-SAFE-INSTALL.

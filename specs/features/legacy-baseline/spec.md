@@ -19,7 +19,6 @@ last_reviewed: 2026-12-23
 
 ## Users and scenarios
 
-- The owner types `/specone:approve --baseline --dry-run` and sees the 36 specs and the AC IDs each will record. Nothing is written.
 - The owner types `/specone:approve --baseline`. Each legacy spec gets a `state.json` in `draft` with a baseline approval. `specone status` still shows them as `legacy`.
 - An agent later edits CLI-CORE-AC02. `specone validate` reports `approval_stale` for CLI-CORE, so CI fails until the change goes through `specone amend` and the owner's approval.
 - An agent runs `specone approve --baseline`. The hook refuses it, as it refuses every `specone approve`.
@@ -39,7 +38,6 @@ last_reviewed: 2026-12-23
 
 - When the owner runs `specone approve --baseline` with spec IDs, the system shall record a baseline approval for each named legacy spec and leave its state `draft`.
 - When the owner runs `specone approve --baseline` with no spec ID, the system shall do the same for every legacy spec.
-- When `--dry-run` is given, the system shall show what it would record and write nothing.
 - If a named spec is not a legacy spec, the system shall refuse it and write nothing for it.
 - If a spec already has a baseline approval that still matches, the system shall leave it as it is.
 - While a spec has only a baseline approval, the system shall show it as `legacy` and skip it in `specone next`.
@@ -52,18 +50,10 @@ last_reviewed: 2026-12-23
 - **Given** two legacy specs A and B, each with ACs, no validate errors and no open questions
 - **When** the owner runs `specone approve --baseline A B --json` (git `user.name` set)
 - **Then** each spec gets a `state.json` with state `draft`, lane `full`, an empty `history`, and `approval` holding `by`, `at`, `hash`, `ac_hashes`, `test_hash`, `test_field_hashes` and `git`, computed as `specone approve` computes them, plus `baseline: true`
-- **And** the JSON has `baseline: true`, `dry_run: false` and `results` with one entry per ID in order: `id`, `approved` false, `outcome` `recorded`, `acs` (the AC IDs), `refusals` `[]`, `approval` (the record written) and `state` `draft`; exit 0; the output validates against `approve-1.schema.json`, and the new `state.json` against `state-1.schema.json`
+- **And** the JSON has `baseline: true` and `results` with one entry per ID in order: `id`, `approved` false, `outcome` `recorded`, `acs` (the AC IDs), `refusals` `[]`, `approval` (the record written) and `state` `draft`; exit 0; the output validates against `approve-1.schema.json`, and the new `state.json` against `state-1.schema.json`
 - **And** the text has one line per spec: `<ID>: baseline recorded for <n> ACs by <name>`
 - **And** `--by NAME` sets `approval.by` as in `specone approve`; a blank `--by` with no git name is a usage error, exit 2, before anything is written
 - **And** with no ID (`specone approve --baseline --json`) it records every legacy spec, in folder path order; specs with a `state.json` that is not a baseline and generated specs (`generated: specone adopt`) are not touched or listed; with no legacy spec it exits 0 with `results` `[]` and the text `no legacy specs`, writing nothing
-
-### LEGACY-BASELINE-AC02: Dry run shows the plan and writes nothing
-
-- **Given** the legacy specs A and B of AC01, not yet baselined
-- **When** the owner runs `specone approve --baseline A B --dry-run --json`
-- **Then** the output equals the AC01 output except `dry_run: true`, each `outcome` is `would record`, `approval` is the record that would be written (its `at` is the time of the dry run) and `state` is null, and each text line reads `<ID>: baseline would record <n> ACs by <name>`
-- **And** no file in the project changes
-- **And** `--dry-run` without `--baseline` is a usage error, exit 2
 
 ### LEGACY-BASELINE-AC03: Running it again changes nothing
 
@@ -99,27 +89,30 @@ last_reviewed: 2026-12-23
 ### LEGACY-BASELINE-AC07: Only the owner runs it
 
 - **Given** a Claude Code session with the specone plugin
-- **When** an agent's Bash call runs `specone approve --baseline` (with or without `--dry-run`), and when the owner types `/specone:approve --baseline [--dry-run] [<ID>...]`
-- **Then** the hook refuses the agent's call as HUMAN-ONLY-AC01 says, and `specone owner approve` passes the owner's words `--baseline`, `--dry-run` and the IDs to `specone approve` and prints its output
-- **And** the approve skill's `argument-hint` names `--baseline` and `--dry-run`; any other option is still a usage error, exit 2 (OWNER-COMMANDS-AC01)
+- **When** an agent's Bash call runs `specone approve --baseline`, and when the owner types `/specone:approve --baseline [<ID>...]`
+- **Then** the hook refuses the agent's call as HUMAN-ONLY-AC01 says, and `specone owner approve` passes the owner's words `--baseline` and the IDs to `specone approve` and prints its output
+- **And** the approve skill's `argument-hint` names `--baseline`; any other option is still a usage error, exit 2 (OWNER-COMMANDS-AC01)
 
 ## Constraints and non-goals
 
 - Owner scope (2026-12-23): proposal P1 in `docs/proposals/2026-12-23-spec-protection.md`, put into v0.32 by the owner.
 - Evidence (read 2026-12-23): `specone status` lists 36 `legacy` specs; none has a validate error or an open question. `record` in `plugin/cli/src/specone/approve.py` builds the approval and moves the spec; the baseline reuses its hash functions but not its move. `is_stale` and `_approval_check` in `approve.py` read `approval` in any state, so the stale check needs no change. `AMENDABLE` in `plugin/cli/src/specone/amend.py` holds `approved` to `done` only. Legacy is decided in `status.py` (no `state.json`) and in `next` in `context.py` (`state_path(...).exists()`). `approve_argv` in `owner.py` takes only IDs and `--pr`.
-- Standard: Flyway `baseline` and Alembic `stamp` record an existing schema as known without running old steps; Terraform `plan`, `git clean -n` and Flyway's `info` show the change first. The baseline follows them: one explicit command, a dry run, and no state change.
-- Human-only: `--baseline` lives on `specone approve`, so the HUMAN-ONLY hook already refuses it for agents; no guard change. `--dry-run` is refused for agents too; the agent shows the owner the slash command instead.
+- Standard: Flyway `baseline` and Alembic `stamp` record an existing schema as known without running old steps. The baseline follows them: one explicit command and no state change. No `--dry-run` flag: the owner runs it once in a git checkout, where `git diff` shows every written `state.json` and `git checkout` undoes it.
+- Human-only: `--baseline` lives on `specone approve`, so the HUMAN-ONLY hook already refuses it for agents; no guard change.
 - No state move and no history entry: the state machine keeps its transition table (CLI-STATE). The baseline is written in one atomic write per spec, as `specone state set` writes `state.json`.
-- Each spec on its own: a refused spec does not stop the others, as with several IDs in CLI-APPROVE-AC06. The JSON keeps the `specone.approve/1` schema, and always uses `results`, also for one ID. `baseline`, `dry_run`, `outcome`, `acs` and `approval.baseline` are added to `approve-1.schema.json`, and `approval.baseline` to `state-1.schema.json`; nothing is removed or renamed (D0011). `docs/cli-json.md` describes the option, the outcomes and the refusal `not_legacy`.
+- Each spec on its own: a refused spec does not stop the others, as with several IDs in CLI-APPROVE-AC06. The JSON keeps the `specone.approve/1` schema, and always uses `results`, also for one ID. `baseline`, `outcome`, `acs` and `approval.baseline` are added to `approve-1.schema.json`, and `approval.baseline` to `state-1.schema.json`; nothing is removed or renamed (D0011). `docs/cli-json.md` describes the option, the outcomes and the refusal `not_legacy`.
 - A deprecated legacy spec with no AC is recorded with empty `ac_hashes`; adding an AC later makes its approval stale.
 - A stale baseline is not re-recorded. A changed AC goes through `specone amend` and the owner's approval; this keeps the protection the baseline gives.
 - A stale baselined spec is not offered by `specone next`: `specone validate` reports it as an error and CI fails, so it is not lost, and 36 legacy specs never flood `next`.
 - Draft stays draft: a baselined spec is not shown as approved. `specone approve <ID>` without `--baseline` still needs `spec_review`.
 - `specone map` already leaves tests out of an approved spec's front matter when an approval exists; a baselined spec is handled the same way, so map never makes its approval stale.
 - This repo: after the build, the owner runs the baseline once and commits the 36 `state.json` files. The agent never runs it.
-- Amends, each through `specone amend` and the owner's approval once this spec is approved: LEGACY-SPECS (its Glossary "Legacy spec" and AC01, AC02 also cover a spec whose only record is a baseline; its non-goal "writing or changing any `state.json`" stays true for LEGACY-SPECS itself), CLI-APPROVE-AC01 (the `--baseline` and `--dry-run` options), SPEC-AMEND-AC01 (a baselined `draft` spec is amendable) and OWNER-COMMANDS-AC01 (the owner's words take `--baseline` and `--dry-run`). Each has a History line now.
+- Amends, each through `specone amend` and the owner's approval once this spec is approved: LEGACY-SPECS (its Glossary "Legacy spec" and AC01, AC02 also cover a spec whose only record is a baseline; its non-goal "writing or changing any `state.json`" stays true for LEGACY-SPECS itself), CLI-APPROVE-AC01 (the `--baseline` option), SPEC-AMEND-AC01 (a baselined `draft` spec is amendable) and OWNER-COMMANDS-AC01 (the owner's words take `--baseline`). Each has a History line now.
 - Not in scope: a baseline for generated specs (their host tool owns them), moving legacy specs to `done`, a way to remove a baseline, and showing "amended by" next to ACs (proposal P2, its own spec).
 - No new dependency, no network call.
+- History lines: this spec parses none; the amend-line form is defined once, in AMENDED-BY. `specone amend` (AC06) writes its line as SPEC-AMEND does.
+- AC numbers keep their gap (AC02 cut) because approved specs' History lines name AC05 to AC07.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 
 ## Glossary
 
@@ -127,7 +120,6 @@ last_reviewed: 2026-12-23
 - **Baseline approval**: an `approval` record with `baseline: true`, written by `specone approve --baseline`, that records the ACs as they are now without moving the spec.
 - **AC hash**: the hash of one AC's text, kept in `approval.ac_hashes` (CLI-APPROVE).
 - **Stale approval**: an approval whose hashes no longer match the spec; `specone validate` reports it as `approval_stale`.
-- **Dry run**: a run that shows what would be recorded and writes nothing.
 
 ## Open questions
 
@@ -138,3 +130,4 @@ last_reviewed: 2026-12-23
 
 - 2026-12-23: Created (owner put proposal P1 into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: AC02 (no ID) folded into AC01; results match `approve-1.schema.json` (approved, approval, state), both schemas gain `approval.baseline`, dry run shows the record, broken state file refused, deprecated spec with no AC, stale baselined spec stays out of `next`.
+- 2026-12-23: Redundancy pass: `--dry-run` cut (AC02, its Requirement, schema field, owner words and Glossary entry); History-line format referred to AMENDED-BY.

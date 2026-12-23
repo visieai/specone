@@ -50,14 +50,12 @@ The time gain is small because the repository is small; the main gain is that fe
 - **Then** neither job's checkout sets `fetch-depth` or `fetch-tags`, so it fetches only the triggering commit (the `actions/checkout` default)
 - **And** each job has a step that runs `python scripts/fetch_release_tag.py`, after `setup-python` and before the step that runs the tests
 - **And** in `os-tests` that step has the same `needs.changes.outputs.code != 'false'` condition as the other steps after checkout, so a docs-only pull request skips it (CI-DOCS-FAST-AC01)
-- **And** the `changes` job keeps `fetch-depth: 0`, and `mass` and `review-smoke` are unchanged
 
 ### CI-FETCH-TAGS-AC02: The script fetches the previous release tag
 
 - **Given** a temp bare repository used as `origin` with the annotated tags `v0.9.0`, `v0.10.0`, `v0.11.0-rc1`, `v0.12.0` and `v1.x`, and a depth-1 clone made with `git clone --depth 1 --no-tags`, whose `HEAD` has `__version__ = "0.11.0"` in `plugin/cli/src/specone/__init__.py`
 - **When** `python scripts/fetch_release_tag.py` runs in the clone
 - **Then** it exits 0, prints `fetched v0.10.0`, and `v0.10.0` is the only local tag
-- **And** it read the remote tags with `git ls-remote --tags origin "v*"` and fetched with `git fetch --no-tags --depth=1 origin +refs/tags/<tag>:refs/tags/<tag>`
 - **And** `git archive v0.10.0 plugin/cli/src` then succeeds in the clone, so the shallow clone holds the tag's files
 - **And** it picks the newest tag of the form `v<major>.<minor>.<patch>` whose version is not above `HEAD`'s `__version__` and whose commit is not `HEAD`; for an annotated tag, the commit is the peeled `^{}` entry
 - **And** with `HEAD` itself tagged `v0.10.0`, it fetches `v0.9.0`
@@ -70,7 +68,6 @@ The time gain is small because the repository is small; the main gain is that fe
 - **Then** the script prints `no previous v* release tag on origin`, fetches nothing and exits 0, so the upgrade tests fail in CI with their own message (AC04)
 - **And** when `git` is not on `PATH`, it prints `git not found` and exits 1
 - **And** when `git ls-remote` or `git fetch` still fails after 3 attempts, it exits 1 and prints the step (`ls-remote` or `fetch`), the tag when known, and git's stderr
-- **And** when the checked-out `plugin/cli/src/specone/__init__.py` has no `__version__` line in `X.Y.Z` form, it prints `no __version__ in plugin/cli/src/specone/__init__.py` and exits 1
 
 ### CI-FETCH-TAGS-AC04: The upgrade tests choose the tag without history
 
@@ -78,12 +75,13 @@ The time gain is small because the repository is small; the main gain is that fe
 - **When** the UPGRADE-TEST tests look for the previous release
 - **Then** they choose it with AC02's rule over the local tags and run as before; they never call `git tag --merged`
 - **And** the tests load that rule from `scripts/fetch_release_tag.py`, so the script and the tests cannot pick different tags
-- **And** in a full clone they choose the same tag as AC02's rule, for example `v0.31.0` when `HEAD`'s version is `0.31.0` or `0.32.0` and `HEAD` is not tagged
 - **And** when no local tag fits, they fail in CI with `no previous v* release tag (run python scripts/fetch_release_tag.py)`, and outside CI they skip with the same message (UPGRADE-TEST-AC04, amended)
 
 ## Constraints and non-goals
 
-- The script uses only the Python standard library and `git`; no new dependency.
+- The script uses only the Python standard library and `git`; no new dependency. It reads remote tags with `git ls-remote --tags origin "v*"` and fetches one with `git fetch --no-tags --depth=1 origin +refs/tags/<tag>:refs/tags/<tag>`; a missing `__version__` line is a plain error exit 1.
+- The `changes`, `mass` and `review-smoke` jobs are unchanged (no test asserts it).
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - The script retries a failed `ls-remote` or `fetch` up to 3 times in total, as `actions/checkout` retries its own fetch. Each attempt has a 60 s timeout; a timeout counts as a failed attempt.
 - The script prints only tag names and git's stderr; it never prints a URL with a token. `persist-credentials: false` stays: `origin` is public, so no login is needed.
 - A pull request from a fork checks out the base repository's merge ref, so `origin` is the base repository and holds the release tags.
@@ -113,3 +111,4 @@ The time gain is small because the repository is small; the main gain is that fe
 
 - 2026-12-23: Created (v0.32, proposal S7; owner decision 2026-12-23).
 - 2026-12-23: Spec review applied: `--no-tags` test clone, 60 s timeout per attempt, one shared rule for the script and the tests, version file named, fork pull requests.
+- 2026-12-23: Redundancy pass: AC01 unchanged-jobs And-line, AC02 git-command And-line (now a Constraint), AC03 `__version__` case and AC04 full-clone example (same rule as AC02, loaded from the script) cut.

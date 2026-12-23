@@ -15,7 +15,7 @@ last_reviewed: 2026-12-23
 
 ## Purpose
 
-A command check of specone 0.31.0 found small input and message bugs. A spec or config saved with a UTF-8 BOM (byte order mark, common from Windows editors) is not read. A config that is not UTF-8 gives a raw "internal error". One spec with a bad `id` stops `status` and `next` for the whole project, and specs that cannot be read vanish from `status` with no word. A copied spec folder with the same `id` is refused by some commands and silently picked by others. A few commands accept input they cannot handle or print a message that names the wrong cause. The review Action prints a Python traceback for two bad inputs. This spec fixes each one so the user gets a clean result or one clear error that names the file or input and the fix.
+A command check of specone 0.31.0 found small input and message bugs. A spec or config saved with a UTF-8 BOM (byte order mark, common from Windows editors) is not read. One spec with a bad `id` stops `status` and `next` for the whole project, and specs that cannot be read vanish from `status` with no word. A copied spec folder with the same `id` is refused by some commands and silently picked by others. A few commands accept input they cannot handle or print a message that names the wrong cause. The review Action prints a Python traceback for two bad inputs. This spec fixes each one so the user gets a clean result or one clear error that names the file or input and the fix.
 
 ## Users and scenarios
 
@@ -28,29 +28,27 @@ A command check of specone 0.31.0 found small input and message bugs. A spec or 
 
 | Measure | Before | After |
 |---|---|---|
-| Findings of the command check this spec covers that still reproduce | 19 | 0 |
-| Inputs of this spec that end in "internal error" or a Python traceback (non-UTF-8 config, 5,000-digit `max-files`, three bad event payload shapes) | 5 | 0 |
+| Findings of the command check this spec covers that still reproduce | 18 | 0 |
+| Inputs of this spec that end in "internal error" or a Python traceback (5,000-digit `max-files`, three bad event payload shapes) | 4 | 0 |
 | Specs `status` leaves out without a warning | any | 0 |
 | Per-spec commands that silently pick one of two specs with the same `id` | 5 or more | 0 |
 
 ## Requirements
 
 - When `spec.md` or `.specone/config.toml` starts with a UTF-8 BOM, the system shall read it as if the BOM were absent.
-- If `.specone/config.toml` is not valid UTF-8, then the system shall exit 1 with a message naming the file and the fix.
 - If `specone status` or `specone next` cannot show a spec file, then the system shall warn about it, naming the file, and go on with the other specs.
 - If two spec files have the same `id`, then the system shall make every command that takes that spec ID exit 1 naming both folders.
 - If an input is one the command cannot handle, then the system shall refuse it with a message that names the input and the real cause.
 
 ## Acceptance criteria
 
-### INPUT-ROBUST-AC01: A BOM is ignored and a non-UTF-8 config is a clean error
+### INPUT-ROBUST-AC01: A leading BOM is ignored
 
 - **Given** a project whose `.specone/config.toml` and one `spec.md` start with the bytes `EF BB BF` (a UTF-8 BOM), with CRLF or LF line ends
 - **When** `specone validate`, `status`, `next`, `context <ID>` and `map --fill <ID>` run
 - **Then** each command reads both files as if the BOM were absent: the config's settings apply and the spec's front matter, `id` and ACs are found, with no `frontmatter_missing` or "invalid TOML" error
 - **And** the spec's approval hash is the hash of the text without the BOM, so adding or removing a BOM alone never makes an approval stale
 - **And** a command that rewrites the spec (such as `map --fill`) changes nothing in it but its own edit; it may drop the BOM
-- **And** a `.specone/config.toml` that is not valid UTF-8 makes every command that loads the config exit 1 with "cannot read .specone/config.toml: not valid UTF-8 (byte <n>); save it as UTF-8", never "internal error"; with `--json` this is one `specone.error/1` document
 - **But** a BOM in the middle of a file, or a UTF-16 file, is not changed by this AC: a UTF-16 `spec.md` stays the `not_utf8` failure it is today
 
 ### INPUT-ROBUST-AC02: One broken spec does not stop status and next
@@ -118,14 +116,15 @@ A command check of specone 0.31.0 found small input and message bugs. A spec or 
 
 ## Constraints and non-goals
 
-- Source: the verified command check of 0.31.0 (setup and flow groups, minor findings, and the review CLI minor of the audit group). Each finding was reproduced again in the code on 2026-12-23: BOM (`spec.py:327` decodes plain `utf-8`; `project.py:77` passes raw bytes to `tomllib`, which does not skip a BOM); non-UTF-8 config (`tomllib` raises `UnicodeDecodeError`, not caught by `load_config`); bad id (`state.py:301` `check_id` raises inside `status_rows` and `next_for_project`); dropped specs (`status.py:96-97` ignores `_failures` and specs with no id); duplicates (`state.py:262`: only `writes=True` callers refuse); `map --fill` (`map.py:354-405` never checks `frontmatter_error`); findings (`findings.py:665-688` lets the second item overwrite the first); `--cmd` (`workflow.py:2186` treats `""` as unset); blocked (`state.py:1027-1029`); `--root` (`context.py:1748`); `--json` and `--version` (`cli.py:195`, `cli.py:311-313`); init (`init.py` text report has no `migrated` lines; `--app` with a taken name is skipped silently); context (`context.py:1643` message versus `knowledge_files` at `context.py:359`); review (`inputs.py:127` `int()` over 4,300 digits raises `ValueError`; `event.py:89-98` indexes the payload without checks; `cli.py` has no `__main__` guard).
+- Source: the verified command check of 0.31.0 (setup and flow groups, minor findings, and the review CLI minor of the audit group). Each finding was reproduced again in the code on 2026-12-23: BOM (`spec.py:327` decodes plain `utf-8`; `project.py:77` passes raw bytes to `tomllib`, which does not skip a BOM); bad id (`state.py:301` `check_id` raises inside `status_rows` and `next_for_project`); dropped specs (`status.py:96-97` ignores `_failures` and specs with no id); duplicates (`state.py:262`: only `writes=True` callers refuse); `map --fill` (`map.py:354-405` never checks `frontmatter_error`); findings (`findings.py:665-688` lets the second item overwrite the first); `--cmd` (`workflow.py:2186` treats `""` as unset); blocked (`state.py:1027-1029`); `--root` (`context.py:1748`); `--json` and `--version` (`cli.py:195`, `cli.py:311-313`); init (`init.py` text report has no `migrated` lines; `--app` with a taken name is skipped silently); context (`context.py:1643` message versus `knowledge_files` at `context.py:359`); review (`inputs.py:127` `int()` over 4,300 digits raises `ValueError`; `event.py:89-98` indexes the payload without checks; `cli.py` has no `__main__` guard).
 - Defaults chosen (standard practice, see Open questions): duplicate findings are refused, not merged, as for any other invalid field; the new `specone.version/1` document serves both `--version --json` and `--json` with no command; the app_unknown fix changes the message, not what context loads; a malformed event payload keeps exit 1, the code of an unreadable payload, because it is the runner's file, not an Action input.
 - BOM: only a leading UTF-8 BOM is stripped, the way Python's `utf-8-sig` codec does. Other encodings stay errors.
-- Only the files named here change. No other config or spec reader is reworked. The audit `--input` BOM and the other findings of the check are in other v0.32 specs.
+- Only the files named here change. No other config or spec reader is reworked. The audit `--input` BOM and the other findings of the check are in other v0.32 specs. A non-UTF-8 config, and limits, non-UTF-8 bytes and control characters in titles and free text, are STATE-SIZE's (AC03, AC07); this spec does not restate them.
 - New JSON fields are additive: `warnings` in `specone.status/1` and the new `specone.version/1` schema. No existing field changes.
 - No new dependency.
 - Amends, each through `specone amend` and the owner's approval once this spec is approved: CLI-CORE-AC01 (`--version --json` prints JSON) and CLI-CORE-AC02 (`--json` with no command exits 0), CLI-HARDENING-AC06 (every per-spec command refuses a duplicate ID, not only writes), CLI-WORKFLOW-AC06 (`status` gets `warnings`), CLI-INIT-AC03 (`--app` with a taken name warns). Each has a History line now.
 - Tests name their AC IDs (`test_INPUT_ROBUST_AC01_...`).
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 
 ## Glossary
 
@@ -147,3 +146,4 @@ A command check of specone 0.31.0 found small input and message bugs. A spec or 
 
 - 2026-12-23: Created (owner 2026-12-23: every fix from the command check goes into v0.32).
 - 2026-12-23: Spec review applied: findings exit code, duplicate-ID command list, per-spec bad-id message, same-name init case, schema enum, requirement form, digit cap.
+- 2026-12-23: Redundancy pass: the non-UTF-8 config rule (Purpose, Requirement, AC01 And-line, outcome counts) moved to STATE-SIZE-AC07 only.

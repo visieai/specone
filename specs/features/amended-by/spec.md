@@ -38,7 +38,6 @@ Approved ACs are frozen (D0034). When a later spec changes how an old AC works, 
 - When `specone context` runs, the system shall list for each AC the specs that amend it.
 - When `specone trace` runs, the system shall list for each AC the specs that amend it.
 - If an amend line from a spec still in progress names no AC of the amended spec and does not say "no AC changed", then the system shall warn `amend_line_no_ac`.
-- When the docs describe History lines, the system shall give the amend line form the CLI reads.
 
 ## Acceptance criteria
 
@@ -83,14 +82,6 @@ Approved ACs are frozen (D0034). When a later spec changes how an old AC works, 
 - **And** there is no warning when every source of the line is `done` or `cancelled`, has no `state.json` or a state that cannot be read, or is no spec; so the 42 older lines that name no AC stay quiet
 - **And** the exit code is the same as without the warning
 
-### AMENDED-BY-AC05: Docs give the amend line form
-
-- **Given** `docs/spec-format.md`, `docs/cli-json.md` and `plugin/cli/ARCHITECTURE.md`
-- **When** the unit tests read them
-- **Then** the History part of `docs/spec-format.md` gives the form `- YYYY-MM-DD: Amended by <SPEC>[-ACnn]: <ID>-ACnn[, <ID>-ACnn]: <what changed>. AC text unchanged.`, says `Changed by` is read the same way, and says a line that changes no AC writes `no AC changed`
-- **And** `docs/cli-json.md` names `amended_by` for `specone.context/1` and `specone.trace/1`, and the `amend_line_no_ac` warning
-- **And** both schemas require `amended_by` as an array of strings on each AC row
-
 ## Constraints and non-goals
 
 - Amend line: a History item that starts `- YYYY-MM-DD: Amended by ` or `- YYYY-MM-DD: Changed by ` (case-sensitive), then one or more source IDs joined by `, ` or ` and `. A source is a spec ID in the project, other than the spec itself. A source written `X-ACnn` or `X-ACnn/ACmm` keeps its AC part: `X-ACnn`, `X-ACmm`. Other History lines are left alone.
@@ -103,6 +94,9 @@ Approved ACs are frozen (D0034). When a later spec changes how an old AC works, 
 - One place per output: `spec.acs[].amended_by` in context (not in its `trace` rows) and `specs[].acs[].amended_by` in trace. `specone map`, `status` and `context --brief` are unchanged.
 - The list shows who amended the AC, not the new rule. The reader opens the source spec for the rule; the CLI never merges text.
 - Standard: the IETF RFC series marks a changed document with an "Updated by" header (RFC 7322), and Python PEPs use "Superseded-By" (PEP 1). OpenSpec instead rewrites the spec when a change is archived; specone keeps frozen ACs, so it points to the change instead.
+- Docs, with no test of their own: `docs/spec-format.md` gives the amend line form below (`- YYYY-MM-DD: Amended by <SPEC>[-ACnn]: <ID>-ACnn[, <ID>-ACnn]: <what changed>. AC text unchanged.`, `Changed by` read the same way, `no AC changed` for a line that changes no AC); `docs/cli-json.md` names `amended_by` and `amend_line_no_ac`. Both schemas require `amended_by` as an array of strings on each AC row; AC02 and AC03 validate against them.
+- This spec is the one place that defines the History amend-line form; LEGACY-BASELINE and other specs refer to it.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency, no new command and no new flag. The parse is part of the spec parser, so context, trace and validate share one function.
 - Amends, each through `specone amend` and the owner's approval once this spec is approved: CLI-CONTEXT-AC01 (the parsed ACs gain `amended_by`) and CLI-TRACE-AC04 (the report gains `amended_by` per AC). Each has a History line now.
 
@@ -121,3 +115,4 @@ Approved ACs are frozen (D0034). When a later spec changes how an old AC works, 
 ## History
 
 - 2026-12-23: Created (owner put proposal P2 of docs/proposals/2026-12-23-spec-protection.md into v0.32).
+- 2026-12-23: Redundancy pass: AC05 (docs and schema text test) and its Requirement cut to a Constraint; the schemas are checked by AC02 and AC03; this spec is the one owner of the amend-line form.

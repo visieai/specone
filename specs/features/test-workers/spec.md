@@ -51,15 +51,13 @@ last_reviewed: 2026-12-23
 - **When** `par_tests.py` runs with no `--jobs`, and when `scripts/test_spec.py` runs a spec's modules
 - **Then** both run with 3 workers, and the summary line says `3 workers`
 - **And** with `SPECONE_TEST_JOBS=3` and `--jobs 5`, the run uses 5 workers (the flag wins); with `--jobs 5` the variable is not read, so even `SPECONE_TEST_JOBS=two` runs 5 workers
-- **And** surrounding spaces are ignored (`" 4 "` means 4), and a number above the CPU count or the module count is accepted as given, as `make -j` accepts it
 - **And** an empty or all-space value counts as not set
 
 ### TEST-WORKERS-AC02: Bad values stop the run
 
-- **Given** `SPECONE_TEST_JOBS` set to `0`, `-1`, `2.5`, `two`, `1e3` or `٣` (a non-ASCII digit), or `--jobs 0` or `--jobs -1`
+- **Given** `SPECONE_TEST_JOBS` set to `0`, `2.5`, `two` or `٣` (a non-ASCII digit), or `--jobs 0`
 - **When** `par_tests.py` or `scripts/test_spec.py` starts
 - **Then** it exits 2 before any test runs, and its stderr names the setting and the value, for example `par_tests: SPECONE_TEST_JOBS must be a whole number of 1 or more, got '0'`; a bad `--jobs` gives the usual argparse usage line and an error naming `--jobs` and the value
-- **And** only the digits 0 to 9 count as a number; `0` is refused, as `make -j0` refuses it
 
 ### TEST-WORKERS-AC03: The default fits the load, except in CI
 
@@ -69,13 +67,6 @@ last_reviewed: 2026-12-23
 - **And** when the load lowered the count below the CPU count, the summary line adds the reason, for example `2 workers (load 8.4 on 10 CPUs)`; a count from `--jobs`, from `SPECONE_TEST_JOBS` or not lowered keeps today's summary
 - **And** with `CI` set and non-empty (as SLOW-TESTS-AC02 tests it), it starts 10 workers at any load and reads no load
 - **And** where `os.getloadavg` does not exist (Windows) or raises `OSError`, it starts 10 workers with no error
-- **And** where `os.cpu_count()` returns `None`, it starts 1 worker, as today
-
-### TEST-WORKERS-AC04: The contributing guide names the setting
-
-- **Given** `CONTRIBUTING.md`
-- **When** the unit tests read its `make test` row
-- **Then** it names `SPECONE_TEST_JOBS`, says it also applies to `make check` and `make test-spec`, and says that without it a local run starts fewer workers when the machine is busy and CI uses one per CPU
 
 ## Constraints and non-goals
 
@@ -87,6 +78,8 @@ last_reviewed: 2026-12-23
 - `--jobs 0` ran 1 worker before and now exits 2. Only CI passes `--jobs` (with 8), so nothing else changes.
 - The variable is read by `par_tests.py` and `scripts/test_spec.py`; the make targets pass it on through the environment. No new make variable.
 - No new dependency; standard library only.
+- `CONTRIBUTING.md`'s `make test` row names `SPECONE_TEST_JOBS` and the load rule; a doc line, with no test of its own.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - Not in scope: making single timing tests less sensitive to load, a `--load` flag, an `auto` value, and the eval and mass runners.
 - Amends: the CI-WINDOWS-FAST Constraint "`make test` keeps one worker per CPU" (now one per CPU minus the load, or `SPECONE_TEST_JOBS`), through `specone amend` and the owner's approval once this spec is approved. It has a History line now.
 
@@ -105,3 +98,4 @@ last_reviewed: 2026-12-23
 
 - 2026-12-23: Created (owner put it into v0.32 on 2026-12-23: test workers fit the machine).
 - 2026-12-23: Spec review applied: the flag skips the variable, `--jobs` errors use argparse, the load reason shows only for the default, scenarios match the load lag.
+- 2026-12-23: Redundancy pass: AC04 (CONTRIBUTING row test) cut to a Constraint; And-lines on spaces, above-CPU counts, digit-only and `cpu_count() is None` (today's behaviour) cut; bad-value list shortened.

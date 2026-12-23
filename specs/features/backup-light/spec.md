@@ -43,11 +43,10 @@ last_reviewed: 2026-12-23
 
 - **Given** the cases of the INIT-CONFLICT-HELP and SKILL-CLEANUP tests: a conflicting copy of a current skill, an edited retired copy, a shared or linked tool folder, a taken backup name (`<stamp>` and `<stamp>-2`), a name taken between planning and the move, `--dry-run`, a backup folder that is a link or a file, and a failure at each step
 - **When** `specone init --replace-skills` runs with and without `--json`
-- **Then** the methods, `backup` paths, text lines, warnings and exit codes are as INIT-CONFLICT-HELP-AC01 to AC04 and SKILL-CLEANUP-AC02 and AC04 state, apart from the changes in AC02 and AC03 here
+- **Then** the existing INIT-CONFLICT-HELP and SKILL-CLEANUP tests pass, apart from the four this spec changes (Constraints); no new test restates them
 - **And** the backup folder is made only when the first old copy moves; with `--dry-run` nothing is made
 - **And** a name taken at planning or at the move gets the next free number (`<stamp>-3`, then `-4`), never a stacked suffix such as `-3-2`, and an earlier backup is never merged into
 - **And** when a step fails before the old copy has moved, or the old copy is moved back after a failed move into place, it is at its path again and the backup folders this run made and left empty are removed
-- **And** the double-failure error still names the backup folder, the restore line and the skills already replaced, as INIT-CONFLICT-HELP-AC04 says
 
 ### BACKUP-LIGHT-AC02: A folder changed after planning is moved whole
 
@@ -57,7 +56,6 @@ last_reviewed: 2026-12-23
 - **And** for a current skill the current skill is put in place and init exits 0; for a retired skill nothing is put in its place and init exits 0
 - **And** a conflicting real folder with a subfolder that cannot be listed (no read permission) is replaced or moved whole like any other real folder, also for a current skill, instead of staying a conflict "cannot be listed"
 - **And** when the target is gone or cannot be moved at that moment, the step fails as in INIT-CONFLICT-HELP-AC04 and SKILL-CLEANUP-AC04: nothing else is moved and init exits 1 naming the skill
-- **And** the hash re-check before an `update` of an untouched release copy (SKILL-UPGRADE) and before deleting an untouched retired copy (SKILL-CLEANUP-AC04) stays as it is, because those copies are deleted, not kept
 
 ### BACKUP-LIGHT-AC03: The next init after a double failure reports a plain placement
 
@@ -70,7 +68,7 @@ last_reviewed: 2026-12-23
 
 - Evidence (read 2026-12-23): `tools.py` has 1,690 lines; before INIT-CONFLICT-HELP (commit `29533db1`) it had 1,063. The parts this spec removes or shrinks: the `Listing` alias (`tools.py:41-42`), `check_backup_dir` (`:721-751`), `_free_backup` (`:754-760`), `_listing` (`:763-785`), `_kept_backup` (`:800-822`), `_retired_listing` (`:825-841`), the listing and kept lines of `plan_tools` (`:954-961`) and `_plan_retired` (`:883-885`), the listing check in `_replace` (`:1250-1254`) and in `_still_retired` (`:1287-1288`), the `_Backups` class (`:1150-1209`), the `listing` and `kept` fields of `ToolItem` (`:184-187`, `:201-202`) the kept line of `report_lines` (`:1582-1583`) and the "fix its permissions" step of `_fix_step` (`:1627`), which only the `cannot be listed` reason reached.
 - Kept as they are: the hidden staging folder and swap of `_swap`, shared with `_update` (INIT-CONFLICT-HELP-AC04, SKILL-UPGRADE); the double-failure restore line; the dedupe by real folder; `.specone/.gitignore` with `backup/`; the backup folder checks of INIT-CONFLICT-HELP-AC03 (one shorter function). No JSON field, schema or method changes; `docs/cli-json.md` and `docs/troubleshooting.md` do not change.
-- Why no re-check before a move to the backup: the whole folder moves with one `os.replace`, so a change made after planning moves with it and is kept. The re-check protected nothing. Deletes keep their re-check, because a deleted copy cannot come back (AC02).
+- Why no re-check before a move to the backup: the whole folder moves with one `os.replace`, so a change made after planning moves with it and is kept. The re-check protected nothing. Deletes keep their re-check (SKILL-UPGRADE, SKILL-CLEANUP-AC04, unchanged), because a deleted copy cannot come back.
 - Similar tools: GNU coreutils `cp`, `mv` and `install` with `--backup=numbered` rename the old file to `<name>.~N~` with the next free number. Ansible's `backup: yes` keeps a copy with a time stamp in its name. The oh-my-zsh installer renames `~/.zshrc` to `~/.zshrc.pre-oh-my-zsh`. None of them compares the old file again before the rename, and none reports an old backup on a later run.
 - Two inits at once: each run makes its own backup folder with an exclusive `mkdir`, so the second gets the next number. If the second moves what the first just placed, that is the current skill, kept in the second backup, so nothing is lost.
 - A folder that became a link or a file after planning is moved as it is; links are moved, never followed or opened (INIT-CONFLICT-HELP-AC02).
@@ -79,6 +77,7 @@ last_reviewed: 2026-12-23
 - Tests: the INIT-CONFLICT-HELP and SKILL-CLEANUP tests stay. These four change: `test_INIT_CONFLICT_HELP_AC04_changed_since_planning_left_as_is` and `test_SKILL_CLEANUP_AC04_backup_changed_since_planning` now expect the move (AC02); `test_INIT_CONFLICT_HELP_AC04_double_failure_names_restore_line` drops its last check of the backup note (AC03); one new test covers an unlistable current-skill conflict (AC02). A test with a BACKUP-LIGHT AC ID is added for each AC.
 - Amends INIT-CONFLICT-HELP-AC02 (drop "and the re-check does not fail it"), INIT-CONFLICT-HELP-AC04 ("a copy changed since planning is left as it is and init exits 1" becomes "is moved whole to the backup with its changes"; the later plain init no longer names the backup folder), the INIT-CONFLICT-HELP Constraints lines on the lstat re-check and on two inits racing, SKILL-CLEANUP-AC02 (drop "re-check before the move") and SKILL-CLEANUP-AC04 (with `--replace-skills`, a copy changed since planning is moved whole with its changes). Each gets a History line through `specone amend` and the owner's approval (D0034).
 - Out of scope: the conflict and fix texts of `conflict_warning`, `_fix_step` and `report_lines`, other than the kept note; backup clean-up (specone never deletes backups); any new flag.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency, no network.
 
 ## Glossary
@@ -98,3 +97,4 @@ last_reviewed: 2026-12-23
 
 - 2026-12-23: Created (v0.32, proposal S6 in `docs/proposals/2026-12-22-standards-followups.md`; owner put it into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: AC01 names the ACs it keeps, cleanup after an undone move, test count in Expected outcome.
+- 2026-12-23: Redundancy pass: AC01 no longer restates INIT-CONFLICT-HELP and SKILL-CLEANUP results (their tests stay the proof); the double-failure And-line and the unchanged delete re-check And-line cut.

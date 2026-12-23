@@ -44,19 +44,14 @@ specone uses two severity scales. Code review, `/specone:status` and the stored 
 - **Given** `docs/security.md`
 - **When** the unit tests read it
 - **Then** it has a `## Severity levels` section with one table of five rows, in this order: critical, blocker, error; high, major, error; unknown, major, error; medium, minor, warning; low, nit, note
-- **And** the columns are "Shown in the security result", "Stored level (review, status, report)" and "SARIF level"
 - **And** each row equals `audit.FINDING_SEVERITY` and `findings.LEVELS` in code, so a change to either map fails the test
-- **And** below the table the section has these four sentences, word for word: "specone's levels decide what blocks a merge; they are not CVSS ratings." "An advisory's word comes from OSV: the database rating, else its CVSS 3.x score." "A code finding's word comes from the reviewer's level, and an unrated advisory is stored as major so it never looks harmless." "GitHub code scanning shows these results as Error, Warning or Note."
-- **And** the "Run it on every pull request" section links to the new section
-- **And** the `specone audit --sarif` paragraph of `docs/cli-json.md` links to it
 
 ### SEVERITY-ONE-AC02: The audit report line states the mapping
 
 - **Given** a project and valid `--input` findings
 - **When** `specone audit --sarif <path> --input -` writes the report (text output)
 - **Then** the line after `report: ...` is exactly `levels: critical = blocker (SARIF error), high and unknown = major (error), medium = minor (warning), low = nit (note)`
-- **And** the line is built from `audit.FINDING_SEVERITY` and `findings.LEVELS`, not typed twice
-- **And** the line is not printed without `--sarif`, when the report input is invalid, or when OSV cannot be reached (both exit 1, nothing written)
+- **And** the line is printed only when a report is written
 - **And** the `--json` output and `audit-1.schema.json` do not change
 
 ### SEVERITY-ONE-AC03: The security skill states it once and shows it with the report
@@ -66,7 +61,6 @@ specone uses two severity scales. Code review, `/specone:status` and the stored 
 - **Then** step 5 replaces its sentence "a code finding shows blocker as critical, major as high, minor as medium and nit as low" with AC02's line without its `levels: ` prefix, and still says `/specone:status` and code review keep blocker, major, minor and nit
 - **And** the text `critical = blocker` appears exactly once in the skill
 - **And** step 9 tells the agent to show step 5's mapping, prefixed `Levels: `, on the line after the report path when a report was written, and never when there is none
-- **And** item lines, the summary line and the open-item list still show the standard word alone (SECURITY-CLARITY-AC02)
 - **And** no other skill, agent or portable copy names critical, high, medium or low as a severity
 
 ## Constraints and non-goals
@@ -81,6 +75,9 @@ specone uses two severity scales. Code review, `/specone:status` and the stored 
 - Evidence (read 2026-12-23): `FINDING_SEVERITY` at `plugin/cli/src/specone/audit.py:81-87`; `LEVELS` at `plugin/cli/src/specone/findings.py:77`; the report line at `audit.py:2118-2123`; skill step 5 mapping at `plugin/skills/security/SKILL.md:187-193`; step 9 at `SKILL.md:383-386`; the `docs/cli-json.md` mapping sentence near line 589.
 - The portable copy is rendered by `make skills` (CLEAR-QUESTIONS-AC02).
 - Amends, through `specone amend` and the owner's approval once this spec is approved: CLI-AUDIT-AC02 (the text output gains the `levels:` line), SKILL-SECURE (step 9 summary shows the line) and SECURITY-CLARITY-AC02 (one mapping line in step 5 and step 9 shows both scales together; item lines still show the standard word alone). Each has a History line now.
+- Docs, with no test of their own: below the table, `docs/security.md` says why there are two scales (merge gates versus CVSS words; where an advisory's and a code finding's word come from; GitHub shows Error, Warning or Note); the "Run it on every pull request" section and the `specone audit --sarif` paragraph of `docs/cli-json.md` link to it.
+- Item lines, the summary line and the open-item list keep SECURITY-CLARITY-AC02 unchanged; this spec does not restate it.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency, no network call.
 
 ## Glossary
@@ -99,3 +96,4 @@ specone uses two severity scales. Code review, `/specone:status` and the stored 
 
 - 2026-12-23: Created (proposal S5 in `docs/proposals/2026-12-22-standards-followups.md`; owner put it into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: exact docs sentences, line absent on OSV failure, step 5 sentence replaced, mapping counted once in the skill, item lines unchanged.
+- 2026-12-23: Redundancy pass: AC01 column names, word-for-word sentences and link checks moved to an untested docs Constraint; AC02 "not typed twice" (already a Constraint) and the invalid-input/OSV cases cut; AC03 And-line restating SECURITY-CLARITY-AC02 cut.

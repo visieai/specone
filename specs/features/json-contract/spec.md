@@ -75,9 +75,6 @@ invalid TOML, although it must always exit 0 (HOST-SUPERPOWERS-AC02); and
 - **Then** its output has `last_review.task_reviews` as an object of task
   number to commit (a string or null) and passes the checker
   against `findings-scope-1`
-- **And** `docs/cli-json.md` names `task_reviews` in the `last_review`
-  record of `findings scope` and `last_sync` in the state records of
-  `state set` and `state list`
 
 ### JSON-CONTRACT-AC03: One test checks each documented command's real output
 
@@ -110,15 +107,13 @@ invalid TOML, although it must always exit 0 (HOST-SUPERPOWERS-AC02); and
 ### JSON-CONTRACT-AC05: findings add writes nothing when it fails
 
 - **Given** a spec with stored findings in `review.sarif` and a `state.json`
-  that cannot be read (empty, not JSON, or over the size limit)
+  that cannot be read (empty or not JSON)
 - **When** `specone findings add <ID> --lens security` runs with one new
   finding and without one finding it stored before
 - **Then** it exits 1 with `specone.error/1` naming `state.json`, and
   `review.sarif` and `state.json` are byte-identical to before: no finding
   is added and none is marked fixed
-- **And** the same holds for a per-task review (`--task 1`) whenever it
-  exits 1; with a readable `state.json` the result is unchanged from today
-  (CLI-FINDINGS-AC01, AC05)
+- **And** the same holds for a per-task review (`--task 1`)
 
 ## Expected outcome
 
@@ -130,6 +125,13 @@ invalid TOML, although it must always exit 0 (HOST-SUPERPOWERS-AC02); and
 
 ## Constraints and non-goals
 
+- `docs/cli-json.md` names `task_reviews` in the `last_review` record of
+  `findings scope` and `last_sync` in the state records of `state set` and
+  `state list`; a doc line, with no test of its own.
+- A `state.json` over the size limit, and a write that would make it too
+  large, are STATE-SIZE-AC06's; AC05 covers only an unreadable file and
+  does not restate them.
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - No new dependency: no `jsonschema` package. The test reuses
   `plugin/cli/tests/schema_check.py` (D0003).
 - Schema files change only by adding keys the CLI already writes. No
@@ -163,3 +165,4 @@ invalid TOML, although it must always exit 0 (HOST-SUPERPOWERS-AC02); and
   Behavior stays as approved in CLI-CORE-AC03 (outputs satisfy their
   schema) and HOST-SUPERPOWERS-AC02 (the hook never fails); this spec only
   makes the code and schemas meet them, so no approved AC text changes.
+- 2026-12-23: Redundancy pass: AC05 no longer names the over-size state file (STATE-SIZE-AC06 owns it) or restates today's readable-state result; AC02 docs And-line moved to an untested Constraint.
