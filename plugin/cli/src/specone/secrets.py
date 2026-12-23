@@ -893,6 +893,28 @@ def config_warning(rules: SecretRules) -> dict[str, Any] | None:
     }
 
 
+def ignored_message(entry: str) -> str:
+    """The `secrets_entry_ignored` message for one entry (SECRET-LIST-AC05, AC08)."""
+    return (
+        f"[secrets] files: `{entry}` matches specone's own files (`.specone/`, or "
+        "spec.md, design.md, state.json or review.sarif under specs_dir); it never "
+        "applies to them"
+    )
+
+
+def ignored_warnings(rules: SecretRules) -> list[dict[str, Any]]:
+    """The `secrets_entry_ignored` warnings of init, one per ignored entry (AC08)."""
+    return [
+        {
+            "code": "secrets_entry_ignored",
+            "app": None,
+            "files": [CONFIG_FILE],
+            "message": ignored_message(entry),
+        }
+        for entry in rules.ignored
+    ]
+
+
 def walk_files(root: Path) -> Iterator[Path]:
     """Lists the project's files, skipping secrets and ignored files.
 

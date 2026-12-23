@@ -38,6 +38,7 @@ from specone.secrets import (
     deny_forms,
     deny_rule_matches,
     git,
+    ignored_warnings,
     is_regular_file,
     is_secret,
     read_bounded,
@@ -1863,6 +1864,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     secrets_warning = config_warning(rules)  # SECRET-LIST-AC05
     if secrets_warning is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, secrets_warning))
+    # SECRET-LIST-AC08: an ignored entry gets no deny rule, only this warning.
+    plan = dataclasses.replace(plan, warnings=(*plan.warnings, *ignored_warnings(rules)))
     # INIT-NUDGE-AC01: the rule block, with the tools line as it stands after this run.
     # INIT-NUDGE-AC03: only `[init] rule = false` turns the block off.
     rule_on = rule_enabled(project.config)
