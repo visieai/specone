@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DRIFT-CHECK",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -125,6 +125,22 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DRIFT-CHECK",
+      "command_sha256": "c30411c94c02bbaad9e98c448b177676b00c5d402ab84e4987d2f7a602fc0d32",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "af7517645b7cf849449f4d3ed6efdc6f601a827e",
+      "dirty": false,
+      "duration_s": 10.37,
+      "started_at": "2026-12-23T17:56:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"DRIFT-CHECK\"\nOK: 1 modules, 12 tests, 5 workers (load 23.0 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
@@ -199,6 +215,16 @@
       "note": "final audit fix (v0.32, 2026-12-23): test-first fix landed on a fix branch",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:56:40Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
