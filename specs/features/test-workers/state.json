@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-WORKERS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -281,11 +281,29 @@
       "note": "review fixes test-spec-error-prefix odd-load-values",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:15:54Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:16:38Z",
+      "by": "specone",
+      "note": "review clean (fix diff)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8c057b2c3d5c22551580df07bbfbce9f3efc62a8",
-    "at": "2026-12-23T06:31:15Z"
+    "commit": "1ae5216e7bdd11b22aa6e1d0e131f53c2dc6b5ec",
+    "at": "2026-12-23T07:16:31Z"
   },
   "last_sync": {
     "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",

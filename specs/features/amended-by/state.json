@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AMENDED-BY",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -198,10 +198,28 @@
       "note": "review fixes F1 own-ac-after-join, F2 by-id-per-spec",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:15:55Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:16:38Z",
+      "by": "specone",
+      "note": "review clean (fix diff)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c884890dc00095c86b28ce3fa0b3359c18e1b532",
-    "at": "2026-12-23T05:57:05Z"
+    "commit": "1ae5216e7bdd11b22aa6e1d0e131f53c2dc6b5ec",
+    "at": "2026-12-23T07:16:33Z"
   }
 }
