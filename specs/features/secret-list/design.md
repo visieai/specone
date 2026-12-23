@@ -102,7 +102,7 @@ None.
 - [x] 1.6 Write failing tests for skills, agents and docs (covers: SECRET-LIST-AC09; reuse: shared_blocks (plugin/cli/tests/test_plugin_files.py:87))
 - [x] 2.1 Matcher, rules and active rules in secrets.py and cli.py; callers pass paths (covers: SECRET-LIST-AC01, SECRET-LIST-AC02, SECRET-LIST-AC03, SECRET-LIST-AC04; reuse: is_secret (plugin/cli/src/specone/secrets.py:208))
 - [x] 2.2 Config checks and warnings in validate, init, findings scope and audit (covers: SECRET-LIST-AC05; reuse: private_packages (plugin/cli/src/specone/audit.py:201))
-- [ ] 2.3 Hook: whole paths, project rules, `[secrets]` write guard (covers: SECRET-LIST-AC06; reuse: named_secret (plugin/cli/src/specone/guard.py:122))
+- [x] 2.3 Hook: whole paths, project rules, `[secrets]` write guard (covers: SECRET-LIST-AC06; reuse: named_secret (plugin/cli/src/specone/guard.py:122))
 - [ ] 2.4 Diffs, readers, audit settings and the Action mirror (covers: SECRET-LIST-AC07; reuse: _secret_hunk (review/src/specone_review/prompts.py:150))
 - [x] 2.5 init deny rules and `secret_allow_denied` (covers: SECRET-LIST-AC08; reuse: claude_deny_rules (plugin/cli/src/specone/init.py:813))
 - [ ] 2.6 Skills block, agents, docs, README and the fixture rename (covers: SECRET-LIST-AC09; new pattern: none, text only)

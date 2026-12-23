@@ -6,7 +6,12 @@ list, `secrets.DENYLIST`; SECRET-GUARD AC01, AC02), a Bash call that runs a
 human-only command (`specone approve`, also with `--pr`, `findings waive`,
 `findings accept`, `--force`; HUMAN-ONLY-AC01, APPROVE-PR-AC03) or approves a
 pull request with `gh` (APPROVE-PR-AC06), or a call
-that writes a spec's `state.json` or `review.sarif` (HUMAN-ONLY-AC06).
+that writes a spec's `state.json` or `review.sarif` (HUMAN-ONLY-AC06), or
+an agent write to the `[secrets]` setting in `.specone/config.toml`
+(SECRET-LIST-AC06). The secret list is the project's: the built-in list and
+`[secrets] files`, read from the one config file found from the call's `cwd`
+(SECRET-LIST-AC06, SECRET-GUARD-AC03); every value is checked as a whole
+path with the path and folder rules.
 Everything else, and any input this module does not understand, is let
 through without output (SECRET-GUARD-AC03): a hook that crashed or exited 2
 would block the user's session.
@@ -30,15 +35,10 @@ from collections import deque
 from collections.abc import Callable, Iterable
 from typing import IO, Any
 
-from specone.command import (
-    Result,
-    Subparsers,
-    add_command,
-    command_module_names,
-    registered_commands,
-)
+from specone import secrets
+from specone.command import Result, Subparsers, add_command
 from specone.owner import SLASH, USAGES
-from specone.secrets import DENYLIST, is_secret
+from specone.secrets import DENYLIST, SecretRules
 
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
 PATH_KEYS: dict[str, tuple[str, ...]] = {
@@ -55,42 +55,104 @@ GLOB_CHARS = "*?["
 # One sample name per secret pattern, and names that are never secret: a glob
 # that matches a secret sample but no ordinary name is refused (`.e?v`), while
 # `*` or `.*` stay allowed because they also match ordinary files.
-SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST)
+SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST if "/" not in pattern)
 ORDINARY_SAMPLES = ("readme.md", "main.py", "notes.txt", "src", ".gitignore")
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 UNQUOTE = str.maketrans("", "", "'\"")
-# Literal pieces of the secret patterns (`.env`, `id_rsa`, `.pem`, ...) and
-# the glob characters: a word without any of them names no secret file.
-CANDIDATE = re.compile(
-    "|".join(
-        sorted(
-            {re.escape(piece) for pattern in DENYLIST for piece in pattern.split("*") if piece}
-            | {r"[*?\[]"}
-        )
-    ),
-    re.IGNORECASE,
-)
+DRIVE = re.compile(r"[A-Za-z]:/")
 
 
-def secret_name(value: str) -> str | None:
-    """Returns the secret file name a path, glob or shell word names, or None.
+@functools.lru_cache(maxsize=8)
+def _samples(adding: tuple[str, ...]) -> tuple[str, ...]:
+    """Sample names for the built-in name patterns and the project's name entries."""
+    extra = (entry.replace("*", "x") for entry in adding if "/" not in entry)
+    return tuple(dict.fromkeys((*SECRET_SAMPLES, *(e.lower() for e in extra))))
 
-    The last path part is checked against the secret list as it is, and with
-    trailing glob characters removed (`.env*` names `.env`).
+
+@functools.lru_cache(maxsize=8)
+def _candidate(adding: tuple[str, ...]) -> re.Pattern[str]:
+    """Literal pieces of the secret patterns and the project's adding entries.
+
+    `.env`, `id_rsa`, `.pem`, `certs/`, ... and the glob characters: a word
+    without any of them names no secret file (SECRET-LIST-AC06).
     """
+    pieces = {
+        re.escape(piece.lstrip("/"))
+        for pattern in (*DENYLIST, *adding)
+        for piece in re.split(r"[*?\[\]]+", pattern)
+        if piece.lstrip("/")
+    }
+    return re.compile("|".join(sorted(pieces | {r"[*?\[]"})), re.IGNORECASE)
+
+
+def _rules(rules: SecretRules | None) -> SecretRules:
+    """The rules a check uses (default: the active rules)."""
+    return rules if rules is not None else secrets.current_rules()
+
+
+def _full(path: str, cwd: str) -> str:
+    """A path joined with the call's folder unless it is absolute or from home."""
+    if not cwd or path.startswith(("/", "~")) or DRIVE.match(path):
+        return path
+    return posixpath.join(cwd.replace("\\", "/"), path)
+
+
+def _path_secret(path: str, cwd: str, rules: SecretRules, allow: bool, folder: bool) -> str | None:
+    """The secret file or folder one whole value names (SECRET-LIST-AC06)."""
+    base = path.rstrip("/")
+    trimmed = base.rstrip(GLOB_TAIL)  # `.env*` names `.env`, `secrets/**` names `secrets/`
+    probes = [(base, folder or path.endswith("/"))]
+    if trimmed != base:
+        probes.append((trimmed.rstrip("/"), trimmed.endswith("/")))
+    for probe, is_folder in probes:
+        if not probe:
+            continue
+        full = _full(probe, cwd)
+        found = secrets.secret_match(full, rules, allow=allow)
+        if found:
+            return found
+        if is_folder and secrets.secret_match(full + "/x", rules, allow=False):
+            return probe + "/"
+    name = base.rsplit("/", 1)[-1]
+    if any(char in name for char in GLOB_CHARS):
+        glob = name.lower()
+        samples = _samples(rules.adding)
+        hit = next((s for s in samples if fnmatch.fnmatchcase(s, glob)), None)
+        if hit and not any(fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES):
+            return name
+    return None
+
+
+def secret_name(
+    value: str,
+    cwd: str = "",
+    rules: SecretRules | None = None,
+    allow: bool = True,
+    folder: bool = False,
+) -> str | None:
+    """Returns the secret file or path a path, glob or shell word names, or None.
+
+    The whole value is checked with the path and folder rules, as it is and
+    with trailing glob characters removed (`.env*` names `.env`,
+    `.kube/config*` names `.kube/config`). A relative value is taken from
+    `cwd`, so a `!` entry allows only its own file.
+
+    Args:
+        value: The path, glob or word.
+        cwd: The call's working folder ("" when unknown).
+        rules: The project's rules (default: the active rules).
+        allow: Whether `!` entries apply (False for a search glob).
+        folder: Whether the value is a folder searched inside.
+    """
+    rules = _rules(rules)
     word = value.strip().strip("'\"")
     for piece in (word, *word.split("=")[1:]):  # `X=.env` names `.env`
-        name = piece.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
-        if not name:
+        path = piece.replace("\\", "/")
+        if not path.strip("/"):
             continue
-        for candidate in (name, name.rstrip(GLOB_TAIL)):
-            if candidate and is_secret(candidate):
-                return name
-        if any(char in name for char in GLOB_CHARS):
-            glob = name.lower()
-            hit = next((s for s in SECRET_SAMPLES if fnmatch.fnmatchcase(s, glob)), None)
-            if hit and not any(fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES):
-                return name
+        found = _path_secret(path, cwd, rules, allow, folder)
+        if found:
+            return found
     return None
 
 
@@ -109,37 +171,55 @@ def shell_words(command: str) -> list[str]:
         # path separator (`/`).
         plain = spaced.translate(UNQUOTE)
         both = plain.replace("\\", "").split() + plain.replace("\\", "/").split()
-        # Only a word with a literal piece of a secret pattern, or a glob
-        # character, can name a secret file (SECRET-GUARD-AC03: stays fast).
-        return [w for w in dict.fromkeys(both) if CANDIDATE.search(w)]
+        # Only a word with a literal piece of a secret pattern or a project
+        # entry, or a glob character, can name a secret file (SECRET-GUARD-AC03:
+        # stays fast; SECRET-LIST-AC06).
+        candidate = _candidate(secrets.current_rules().adding)
+        return [w for w in dict.fromkeys(both) if candidate.search(w)]
     try:
         words = shlex.split(spaced, posix=True)
     except ValueError:  # unbalanced quotes: a plain split is good enough here
         words = [w.strip("'\"") for w in spaced.split()]
+    if "\\" in spaced:  # `shlex` drops a Windows separator: `.docker\config.json`
+        words += [w.strip("'\"").replace("\\", "/") for w in spaced.split() if "\\" in w]
     return [w for w in words if w and not SHELL_SPLIT.fullmatch(w)]
 
 
-def named_secret(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
-    """Returns the secret file a tool call names, or None (AC01, AC02).
+# The search values that are patterns: a `!` entry never applies to them,
+# since a pattern with no `/` also reaches other folders (SECRET-LIST-AC06).
+PATTERN_KEYS = {("Grep", "glob"), ("Glob", "pattern")}
+FOLDER_KEYS = {("Grep", "path"), ("Glob", "path")}
+
+
+def named_secret(
+    tool: str, tool_input: dict[str, Any], cwd: str = "", rules: SecretRules | None = None
+) -> str | None:
+    """Returns the secret file a tool call names, or None (AC01, AC02; SECRET-LIST-AC06).
 
     A file tool's path is also checked after following links, so a link with
     a harmless name that points at a secret file is refused too.
     """
-    values: Iterable[Any]
+    rules = _rules(rules)
+    values: Iterable[tuple[Any, bool, bool]]
     if tool == "Bash":
         command = tool_input.get("command")
-        values = shell_words(command) if isinstance(command, str) else ()
+        words = shell_words(command) if isinstance(command, str) else []
+        values = [(word, True, False) for word in words]
     else:
-        paths = [tool_input.get(key) for key in PATH_KEYS.get(tool, ())]
+        keys = PATH_KEYS.get(tool, ())
+        paths = [
+            (tool_input.get(k), (tool, k) not in PATTERN_KEYS, (tool, k) in FOLDER_KEYS)
+            for k in keys
+        ]
         real = [
-            os.path.realpath(os.path.join(cwd, p))
-            for p in paths
+            (os.path.realpath(os.path.join(cwd, p)), allow, is_folder)
+            for p, allow, is_folder in paths
             if isinstance(p, str) and p and not any(c in p for c in GLOB_CHARS)
         ]
         values = [*paths, *real]
-    for value in values:
+    for value, allow, is_folder in values:
         if isinstance(value, str):
-            found = secret_name(value)
+            found = secret_name(value, cwd, rules, allow, is_folder)
             if found:
                 return found
     return None
@@ -694,12 +774,21 @@ def _command_start(words: list[str]) -> int | None:
     return None
 
 
-@functools.cache
+# The CLI's top-level command names (GUARD-GAPS-AC01). A constant, so the hook
+# reads no CLI source file (SECRET-GUARD-AC03); a test keeps it equal to the
+# registered commands.
+COMMAND_NAMES = frozenset(
+    {
+        "adopt", "amend", "approve", "audit", "branch", "context", "findings", "guard",
+        "handoff", "init", "knowledge", "lane", "map", "metrics", "new", "next", "owner",
+        "pr", "stack", "state", "status", "superpowers", "testrun", "trace", "validate",
+    }
+)  # fmt: skip
+
+
 def _command_names() -> frozenset[str]:
-    """The CLI's top-level command names, found in the source with no import (GUARD-GAPS-AC01)."""
-    return frozenset(
-        name for module in command_module_names() for name in registered_commands(module)
-    )
+    """The CLI's top-level command names (GUARD-GAPS-AC01)."""
+    return COMMAND_NAMES
 
 
 def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, str]]:
@@ -852,7 +941,9 @@ def _copy_targets(args: list[str]) -> list[str]:
         *sources, last = files
         if posixpath.basename(last.rstrip("/")) in PROOF_FILES and not last.endswith("/"):
             return [last]
-        folder, files = last, sources
+        # The target is a file or a folder: check it both ways (SECRET-LIST-AC06).
+        joined = [posixpath.join(last, posixpath.basename(source)) for source in sources]
+        return [*([last] if not last.endswith("/") else []), *joined]
     return [posixpath.join(folder, posixpath.basename(source)) for source in files]
 
 
@@ -873,10 +964,22 @@ def _write_targets(words: list[str]) -> list[str]:
     return []
 
 
-def _bash_writes(command: str, cwd: str) -> str | None:
-    """The proof file a Bash command writes, following `cd` (HUMAN-ONLY-AC06)."""
+def _bash_writes(
+    command: str,
+    cwd: str,
+    match: Callable[[str, str], str | None] | None = None,
+    names: tuple[str, ...] = PROOF_FILES,
+) -> str | None:
+    """The file a Bash command writes that `match` picks, following `cd`.
+
+    By default the proof files (HUMAN-ONLY-AC06); with `_config_file`, the
+    project config (SECRET-LIST-AC06). A command over `MAX_COMMAND` counts
+    when it holds one of `names`.
+    """
+    match = match or _proof_file
     if len(command) > MAX_COMMAND:
-        return next((name for name in PROOF_FILES if name in command), None)
+        plain = command.replace("\\", "/")
+        return next((name for name in names if name in plain), None)
     for part in _parts(command):
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
@@ -886,9 +989,65 @@ def _bash_writes(command: str, cwd: str) -> str | None:
                 cwd = posixpath.join(cwd.replace("\\", "/"), words[1]) if cwd else words[1]
                 continue
             for target in [*writes, *_write_targets(words)]:
-                found = _proof_file(target, cwd)
+                found = match(target, cwd)
                 if found:
                     return found
+    return None
+
+
+SECRETS_WORD = re.compile(r"secrets", re.IGNORECASE)
+
+
+def _config_file(value: str, cwd: str) -> str | None:
+    """Returns the path when it names a project's `.specone/config.toml` (SECRET-LIST-AC06)."""
+    path = value.strip().strip("'\"").replace("\\", "/")
+    full = posixpath.normpath(_full(path, cwd)).lower()
+    if full == secrets.CONFIG_FILE or full.endswith("/" + secrets.CONFIG_FILE):
+        return path
+    return None
+
+
+def setting_write(
+    tool: str, tool_input: dict[str, Any], cwd: str = "", rules: SecretRules | None = None
+) -> str | None:
+    """Returns the config path when a call would change `[secrets]` (SECRET-LIST-AC06).
+
+    `[secrets]` is the user's setting, so an agent can never allow itself a
+    secret file. Refused: an Edit or MultiEdit of `.specone/config.toml`
+    whose text names `secrets` or changes text inside the `[secrets]`
+    table, a Write of it while it has `[secrets]` or whose content names
+    `secrets`, and any Bash command that writes it.
+    """
+    rules = _rules(rules)
+    if tool == "Bash":
+        command = tool_input.get("command")
+        if not isinstance(command, str):
+            return None
+        return _bash_writes(command, cwd, _config_file, (secrets.CONFIG_FILE,))
+    if tool not in ("Edit", "Write", "MultiEdit"):
+        return None
+    value = tool_input.get("file_path")
+    path = _config_file(value, cwd) if isinstance(value, str) else None
+    if path is None:
+        return None
+    if tool == "Write":
+        content = tool_input.get("content")
+        touched = (
+            rules.declared or not isinstance(content, str) or bool(SECRETS_WORD.search(content))
+        )
+        return path if touched else None
+    raw = tool_input.get("edits") if tool == "MultiEdit" else [tool_input]
+    edits = [e for e in raw if isinstance(e, dict)] if isinstance(raw, list) else []
+    if not edits:
+        return path if rules.declared else None
+    for edit in edits:
+        old, new = edit.get("old_string"), edit.get("new_string")
+        if not isinstance(old, str) or not isinstance(new, str):
+            return path
+        if SECRETS_WORD.search(old) or SECRETS_WORD.search(new):
+            return path
+        if rules.declared and (not old or old in rules.section):
+            return path
     return None
 
 
@@ -949,6 +1108,15 @@ def proof_file_reason(path: str) -> str:
     )
 
 
+def setting_reason(path: str) -> str:
+    """The refusal reason for an agent write to `[secrets]` (SECRET-LIST-AC06)."""
+    return (
+        f"specone: {path} holds `[secrets]`, the user's secret file setting; an agent "
+        "never changes it, so it can never allow itself a secret file. Ask the user to "
+        "change `[secrets]` themselves."
+    )
+
+
 def decision(name: str) -> dict[str, Any]:
     """The PreToolUse `deny` output for a secret file."""
     reason = (
@@ -978,14 +1146,21 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
             return 0
         cwd = payload.get("cwd")
         where = cwd if isinstance(cwd, str) else ""
-        found = named_secret(tool, tool_input, where)
-        if found:
-            stdout.write(json.dumps(decision(found)) + "\n")
-            return 0
-        written = proof_file_write(tool, tool_input, where)
-        if written:
-            stdout.write(json.dumps(deny(proof_file_reason(written))) + "\n")
-            return 0
+        # SECRET-LIST-AC06: the project's rules, from the one config found from `cwd`.
+        rules = secrets.load_rules(where) if where else secrets.BUILT_IN
+        with secrets.active(rules):
+            found = named_secret(tool, tool_input, where, rules)
+            if found:
+                stdout.write(json.dumps(decision(found)) + "\n")
+                return 0
+            written = proof_file_write(tool, tool_input, where)
+            if written:
+                stdout.write(json.dumps(deny(proof_file_reason(written))) + "\n")
+                return 0
+            setting = setting_write(tool, tool_input, where, rules)
+            if setting:
+                stdout.write(json.dumps(deny(setting_reason(setting))) + "\n")
+                return 0
         command = tool_input.get("command")
         if tool != "Bash" or not isinstance(command, str):
             return 0

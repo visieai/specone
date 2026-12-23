@@ -236,11 +236,11 @@ class NeverBreaksAC03Test(GuardCase):
             call("Glob", pattern="**/*.py"),
             call("Bash", command="ls -la"),
             call("Bash", command="python -m pytest -q"),
-            # An allowed `specone <word> --force` reads no CLI source file.
-            call("Bash", command="specone nosuchcommand --force"),
+            # An allowed `specone <command> --help --force` reads no CLI source file.
+            call("Bash", command="specone state --help --force"),
             in_project(call("Read", file_path="README.md")),
             in_project(call("Bash", command="cat main.py")),
-            in_project(call("Bash", command="specone nosuchcommand --force")),
+            in_project(call("Bash", command="specone state --help --force")),
             "not json",
             "",
             {"tool_name": "Read"},
@@ -397,9 +397,9 @@ class LongCommandAC03Test(unittest.TestCase):
         calls: list[str] = []
         real = guard.secret_name
 
-        def counted(value: str) -> str | None:
+        def counted(value: str, *args: Any, **kwargs: Any) -> str | None:
             calls.append(value)
-            return real(value)
+            return real(value, *args, **kwargs)
 
         with mock.patch.object(guard, "secret_name", counted):
             out = self.decide(" ".join(str(i) for i in range(70_000)) + " cat .env")

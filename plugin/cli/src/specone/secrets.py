@@ -23,7 +23,7 @@ import threading
 import time
 import tomllib
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -308,6 +308,8 @@ class SecretRules:
         ignored: Adding entries that match specone's own files there
             (`secrets_entry_ignored`).
         declared: Whether the config has a `secrets` key.
+        section: The config text of the `[secrets]` table (the whole text
+            when it is not a plain table), for the hook's write check.
     """
 
     roots: tuple[str, ...] = ()
@@ -316,6 +318,7 @@ class SecretRules:
     error: str | None = None
     ignored: tuple[str, ...] = ()
     declared: bool = False
+    section: str = ""
 
     @property
     def adding(self) -> tuple[str, ...]:
@@ -559,10 +562,25 @@ def load_rules(start: str | os.PathLike[str]) -> SecretRules:
         data = read_bounded(root / CONFIG_FILE, MAX_CONFIG_BYTES)
         if len(data) > MAX_CONFIG_BYTES:
             raise OSError("too large")
-        config = tomllib.loads(data.decode("utf-8"))
+        text = data.decode("utf-8")
+        config = tomllib.loads(text)
     except (OSError, ValueError, RecursionError):
         return SecretRules(_root_forms(root))
-    return parse_rules(config, root)
+    rules = parse_rules(config, root)
+    return replace(rules, section=_section(text)) if rules.declared else rules
+
+
+TABLE_HEADER = re.compile(r"^\s*\[", re.MULTILINE)
+SECRETS_HEADER = re.compile(r"^\s*\[\s*secrets\s*\]", re.MULTILINE)
+
+
+def _section(text: str) -> str:
+    """The `[secrets]` table's text, or the whole text when it is written another way."""
+    start = SECRETS_HEADER.search(text)
+    if start is None:
+        return text
+    end = TABLE_HEADER.search(text, start.end())
+    return text[start.start() : end.start() if end else len(text)]
 
 
 def _split(path: str | os.PathLike[str], rules: SecretRules) -> tuple[list[str], bool]:

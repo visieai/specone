@@ -15,7 +15,6 @@ import io
 import json
 import os
 import re
-import sys
 import tempfile
 import unittest
 from collections.abc import Iterator
@@ -157,7 +156,13 @@ class ExamplesAC02Test(unittest.TestCase):
 
     def test_SECRET_LIST_AC02_example_env_files_allowed(self) -> None:
         self.assertEqual(tuple(secrets.ENV_EXAMPLES), EXAMPLES)
-        allowed = (".env.example", ".env.sample", ".env.template", ".ENV.Example", "app/.env.sample")
+        allowed = (
+            ".env.example",
+            ".env.sample",
+            ".env.template",
+            ".ENV.Example",
+            "app/.env.sample",
+        )
         refused = (".env", ".env.local", ".env.production", ".env.example.local", ".env.examples")
         for name in allowed:
             with self.subTest(name=name):
@@ -171,9 +176,7 @@ class ExamplesAC02Test(unittest.TestCase):
             for entry in (".env.example", "*.sample", "app/"):
                 with self.subTest(entry=entry):
                     rules = rules_for(root, [entry])
-                    name = {"*.sample": ".env.sample", "app/": "app/.env.example"}.get(
-                        entry, entry
-                    )
+                    name = {"*.sample": ".env.sample", "app/": "app/.env.example"}.get(entry, entry)
                     self.assertTrue(secrets.is_secret(name, rules))
             # Under a built-in folder pattern an example env file is still secret.
             self.assertTrue(secrets.is_secret("secrets/.env.example"))
@@ -283,8 +286,12 @@ class ConfigAC04Test(unittest.TestCase):
 
     def test_SECRET_LIST_AC04_last_matching_entry_decides(self) -> None:
         with temp_root() as root:
-            self.assertTrue(secrets.is_secret("pip.conf", rules_for(root, ["!pip.conf", "pip.conf"])))
-            self.assertFalse(secrets.is_secret("pip.conf", rules_for(root, ["pip.conf", "!pip.conf"])))
+            self.assertTrue(
+                secrets.is_secret("pip.conf", rules_for(root, ["!pip.conf", "pip.conf"]))
+            )
+            self.assertFalse(
+                secrets.is_secret("pip.conf", rules_for(root, ["pip.conf", "!pip.conf"]))
+            )
 
     def test_SECRET_LIST_AC04_no_table_or_empty_list_is_the_built_in_list(self) -> None:
         with temp_root() as root:
@@ -457,9 +464,14 @@ class HookAC06Test(unittest.TestCase):
             "~/.kube/config": ".kube/config",
             "certs/server.crt": "certs/server.crt",
         }
+        tools: list[tuple[str, dict[str, Any]]] = [
+            ("Read", {}),
+            ("Edit", {"old_string": "a", "new_string": "b"}),
+            ("Write", {"content": "x"}),
+            ("MultiEdit", {"edits": []}),
+        ]
         for path, shown in cases.items():
-            for tool, extra in (("Read", {}), ("Edit", {"old_string": "a", "new_string": "b"}),
-                                ("Write", {"content": "x"}), ("MultiEdit", {"edits": []})):  # fmt: skip
+            for tool, extra in tools:
                 with self.subTest(path=path, tool=tool):
                     reason = self.reason(self.decide(tool, file_path=path, **extra))
                     self.assertIn(shown, reason)
@@ -499,8 +511,9 @@ class HookAC06Test(unittest.TestCase):
 
     def test_SECRET_LIST_AC06_agent_writes_of_secrets_setting_refused(self) -> None:
         config = ".specone/config.toml"
-        calls = [
-            ("Edit", {"file_path": config, "old_string": "x", "new_string": '[secrets]\nfiles = []'}),
+        calls: list[tuple[str, dict[str, Any]]] = [
+            ("Edit", {"file_path": config, "old_string": "x",
+                      "new_string": '[secrets]\nfiles = []'}),
             ("Edit", {"file_path": str(self.root / config), "old_string": "files = [",
                       "new_string": "files = ['!.env', "}),
             ("Write", {"file_path": config, "content": 'autonomy = "balanced"\n'}),
@@ -667,7 +680,7 @@ class ReadersAC07Test(AuditTestCase):
         root = self.project(setting)
         fake = FakeOsv()
         with open_spy() as opened:
-            code, out, err = self.cli(root, "--json", fake=fake)
+            _code, out, err = self.cli(root, "--json", fake=fake)
         self.assertFalse(any(p.endswith("pnpm-workspace.yaml") for p in opened), opened)
         sent = {q["package"]["name"] for body in fake.batch_calls()
                 for q in body["queries"]}  # type: ignore[index]  # fmt: skip
@@ -865,5 +878,3 @@ class DocsAC09Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-_ = sys  # keeps the import for platform checks in subclasses
