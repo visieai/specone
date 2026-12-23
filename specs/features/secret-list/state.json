@@ -1,33 +1,9 @@
 {
   "schema_version": 1,
   "id": "SECRET-LIST",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T00:28:52Z",
-    "hash": "9126f9e80543e7d8b8b6eaa1f1b2a96e9763348b60742e1a31eda11e3887a2f5",
-    "ac_hashes": {
-      "SECRET-LIST-AC01": "005b0f96cbbf220d6e12f453c147a8847e7e6102b6201443dd655d01533ac2c4",
-      "SECRET-LIST-AC02": "8c938191f5494efc532f1ff9d9364aad61fbb77eff473c041857ba1d91aaf636",
-      "SECRET-LIST-AC03": "6fa11a437b12d8a155b83f9f89f68032392cd00cd914666c685bf527dde51c25",
-      "SECRET-LIST-AC04": "d9c613c9ed2a91c19162873234550ccda4db2f34e25e5f3b6fd3289bd99ee2c1",
-      "SECRET-LIST-AC05": "1b970006b8fac7c1b9d5d072f5db744d337273fb575cadc0f4f3d818205ff0a4",
-      "SECRET-LIST-AC06": "8c6c51cde97afe93340c0debfc0249ef419ef35f1f75a2b1d2f32a375062ef9f",
-      "SECRET-LIST-AC07": "7ef8cfc567eb34cf803f137dcaaf63d670ea94f96155bb3cef1a754afb5afcdc",
-      "SECRET-LIST-AC08": "c0cea4a5d1e21ef68847fe78273aa46219c5a72aab011c144bf2b77e9cc74837",
-      "SECRET-LIST-AC09": "fbb8a3b98653ed147090d1c90683075b9bbecdcf46e0bede224c69f92f18b52b"
-    },
-    "test_hash": "48170b6719f56c427a68f5c2b4174bfb1efa53fc4f9d566313989c28111b9658",
-    "test_field_hashes": {
-      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
-      "tests": "62cd720ab37cc14b8b237ccff4bb124cdb23c13fbc4ab73b3d3d6274f8bfea71"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -175,10 +151,30 @@
       "note": "end review: no open blocker or major",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T07:06:09Z",
+      "by": "specone",
+      "note": "AC05 pattern bound and linear matching (F12), AC06/AC07 links resolved (F13), AC06 other project config edits (F15), AC08 ignored entries get no deny rule, AC01/AC07/AC09 amended by SECRET-LIST-MORE (owner decisions 2026-12-23)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "1fae3b0172695049c371137aa85f4c357c6a1b98",
     "at": "2026-12-23T06:34:10Z"
+  },
+  "previous_ac_hashes": {
+    "SECRET-LIST-AC01": "005b0f96cbbf220d6e12f453c147a8847e7e6102b6201443dd655d01533ac2c4",
+    "SECRET-LIST-AC02": "8c938191f5494efc532f1ff9d9364aad61fbb77eff473c041857ba1d91aaf636",
+    "SECRET-LIST-AC03": "6fa11a437b12d8a155b83f9f89f68032392cd00cd914666c685bf527dde51c25",
+    "SECRET-LIST-AC04": "d9c613c9ed2a91c19162873234550ccda4db2f34e25e5f3b6fd3289bd99ee2c1",
+    "SECRET-LIST-AC05": "1b970006b8fac7c1b9d5d072f5db744d337273fb575cadc0f4f3d818205ff0a4",
+    "SECRET-LIST-AC06": "8c6c51cde97afe93340c0debfc0249ef419ef35f1f75a2b1d2f32a375062ef9f",
+    "SECRET-LIST-AC07": "7ef8cfc567eb34cf803f137dcaaf63d670ea94f96155bb3cef1a754afb5afcdc",
+    "SECRET-LIST-AC08": "c0cea4a5d1e21ef68847fe78273aa46219c5a72aab011c144bf2b77e9cc74837",
+    "SECRET-LIST-AC09": "fbb8a3b98653ed147090d1c90683075b9bbecdcf46e0bede224c69f92f18b52b"
   }
 }

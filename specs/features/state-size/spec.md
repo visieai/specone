@@ -133,3 +133,4 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - 2026-12-23: Redundancy pass: sole owner of free-text/title limits, encoding and control characters and the non-UTF-8 config (INPUT-ROBUST no longer restates AC07); "one constant" And-line cut.
 - 2026-12-23: Open questions closed: the owner accepted every recommended answer (2); moved to Constraints.
 - 2026-12-23: AC04: trimming also keeps the newest failed green or verify run per command, `cwd` and commit, so a failed run another spec's `proven_by` proof depends on is never dropped (owner decision 2026-12-23, review F1 trim-drops-cross-spec-spoiler).
+- 2026-12-23: STATE-SIZE-AC04 amended: AC04: trimming keeps the newest failed run per command, cwd and commit (owner decision 2026-12-23, review F1)
