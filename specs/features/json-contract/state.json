@@ -75,6 +75,23 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7ba51d447020160b3cc1a57ecdcb666d56605ce",
+      "dirty": true,
+      "duration_s": 3.876,
+      "started_at": "2026-12-23T07:02:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 2 workers (load 8.2 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

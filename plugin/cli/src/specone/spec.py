@@ -388,6 +388,8 @@ def _sources(text: str, own: str, spec_ids: Collection[str]) -> tuple[list[str],
         token = match.group(0)
         ac_match = _SOURCE_AC_RE.match(token)
         spec_id = ac_match.group(1) if ac_match else token
+        if spec_id == own and sources:
+            break  # a spec never amends itself: its own AC is what the line names
         if "/" not in spec_id and spec_id in spec_ids and spec_id != own:
             if spec_id not in specs:
                 specs.append(spec_id)
