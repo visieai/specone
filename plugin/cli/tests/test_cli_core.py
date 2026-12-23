@@ -66,9 +66,9 @@ def run_json(argv: list[str]) -> tuple[int, dict[str, Any], str]:
 class CliCoreAC01Test(unittest.TestCase):
     def test_CLI_CORE_AC01_version_flag_prints_version(self) -> None:
         out = io.StringIO()
-        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as exit_info:
-            main(["--version"])
-        self.assertEqual(exit_info.exception.code, 0)
+        with contextlib.redirect_stdout(out):
+            code = main(["--version"])
+        self.assertEqual(code, 0)
         self.assertEqual(out.getvalue().strip(), f"specone {__version__}")
 
     def test_CLI_CORE_AC01_launcher_runs_without_install(self) -> None:
@@ -541,11 +541,12 @@ class _ClosedPipe(io.StringIO):
 
 
 class CliCoreOutputRobustnessTest(unittest.TestCase):
-    def test_CLI_CORE_AC02_json_without_command_prints_error_payload(self) -> None:
+    def test_CLI_CORE_AC02_json_without_command_prints_version_payload(self) -> None:
+        # INPUT-ROBUST-AC07 amends this: `--json` alone prints `specone.version/1`, exit 0.
         with fake_cli():
             code, payload, err = run_json(["--json"])
-        self.assertEqual(code, 2)
-        self.assertEqual(payload, error_payload("no command given"))
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["schema"], "specone.version/1")
         self.assertEqual(err, "")
 
     def test_CLI_CORE_AC02_closed_stdout_pipe_exits_without_traceback(self) -> None:

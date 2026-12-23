@@ -47,8 +47,10 @@ from specone.state import (
     lost_state,
     now_iso,
     runtime_dir,
+    spec_warnings,
     state_path,
     verify_rounds,
+    warning_lines,
     write_text_atomic,
 )
 from specone.tools import not_feature_file, not_proof_file
@@ -1077,9 +1079,18 @@ def next_for_project(project: Project) -> dict[str, Any]:
         project: The project (with a config).
 
     Returns:
-        The `specone.next/1` payload fields.
+        The `specone.next/1` payload fields; `warnings` lists the specs it
+        cannot show and shared IDs, when there are any (INPUT-ROBUST-AC02).
     """
-    specs, _failures = load_specs(project)
+    specs, warnings = spec_warnings(project, *load_specs(project))
+    step = _project_step(project, specs)
+    if warnings:
+        step["warnings"] = warnings
+    return step
+
+
+def _project_step(project: Project, specs: list[Spec]) -> dict[str, Any]:
+    """Picks the project step from the specs with a valid ID (see `next_for_project`)."""
     old = migrate(project, write=False, specs=specs)
     if old:  # CLI-CONTEXT-AC03, CLI-INIT-AC07: records from before 0.6
         return _step(
@@ -1641,9 +1652,9 @@ def _unknown_app_warnings(project: Project, spec: Spec, names: list[str]) -> lis
             "code": "app_unknown",
             "file": spec.rel_path,
             "message": (
-                f"app {name!r} is not in [[apps]] of .specone/config.toml "
-                f"(known apps: {', '.join(known) or 'none'}), so its knowledge and commands "
-                "are not loaded; fix `app:` in the spec or add the app"
+                f"app {name} is not in [[apps]] of .specone/config.toml "
+                f"(known apps: {', '.join(known) or 'none'}), so its commands are not "
+                "loaded; fix `app:` in the spec or add the app"  # INPUT-ROBUST-AC08
             ),
         }
         for name in names
@@ -1745,7 +1756,9 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
         data = _step(
             None,
             "init",
-            f"specone is not set up in {project.root} or any parent folder",
+            # INPUT-ROBUST-AC06: --root does not search parent folders.
+            f"specone is not set up in {project.root}"
+            + ("" if getattr(args, "root", None) is not None else " or any parent folder"),
             "/specone:spec <idea>",  # owner plan 2026-12-02 (B.2): it sets up on first use
             "specone init",
         )
@@ -1764,6 +1777,8 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
     want = getattr(args, "update", True)
     data["update"] = update.check(project.config, project.root) if want else None
     text = next_text(data)
+    if data.get("warnings"):  # INPUT-ROBUST-AC02: broken specs above the step
+        text = "\n".join([*warning_lines(data["warnings"]), text])
     if data["update"] is not None:
         lines = text.split("\n")
         text = "\n".join([*lines[:-1], data["update"]["text"], lines[-1]])

@@ -328,6 +328,41 @@ def check_findings(
     return ([] if errors else normalized), errors
 
 
+def duplicate_keys(
+    normalized: Sequence[dict[str, Any]], same_as: Sequence[object]
+) -> list[FieldError]:
+    """Refuses two findings with the same lens, slug, file and ac (INPUT-ROBUST-AC05).
+
+    Args:
+        normalized: The checked findings, one per input item.
+        same_as: The `same_as` of each item; an item with one is left to
+            the `same_as` checks (FINDING-SAME-AS-AC02 `run_collision`).
+
+    Returns:
+        One error per finding whose key an earlier one has, naming both
+        1-based item numbers.
+    """
+    errors: list[FieldError] = []
+    first: dict[tuple[str, str, str, str], int] = {}
+    for index, (item, target) in enumerate(zip(normalized, same_as, strict=True)):
+        if target is not None:
+            continue
+        key = _key(item)
+        if key not in first:
+            first[key] = index
+            continue
+        file = f" and file `{item['file']}`" if item.get("file") else ""
+        errors.append(
+            FieldError(
+                index,
+                "slug",
+                f"items {first[key] + 1} and {index + 1} have the same slug `{item['slug']}`"
+                f"{file}; give each a unique slug or report it once",
+            )
+        )
+    return errors
+
+
 def sarif_result(finding: dict[str, Any]) -> dict[str, Any]:
     """Maps a stored finding to a SARIF 2.1.0 result.
 
@@ -1060,7 +1095,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if args.lens not in KNOWN_LENSES:  # FIX-BATCH-AC01: refuse before anything is recorded
             known = ", ".join(KNOWN_LENSES)
             raise UsageError(f"unknown_lens: --lens {args.lens!r} is not one of {known}")
-        spec = find_spec(project, args.id, writes=True)
+        spec = find_spec(project, args.id)
         # JSON-CONTRACT-AC05: an unreadable state.json fails before review.sarif is written.
         load_state(project, str(spec.id), spec=spec)
         lock = _local_file(project, spec)
@@ -1094,14 +1129,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             raise UsageError("--task and --base cannot be used together")
         return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
     if action == "synced":
-        return _record_sync(project, find_spec(project, args.id, writes=True))
+        return _record_sync(project, find_spec(project, args.id))
     by = _owner_name(args, project)
     if action == "accept":
-        spec = find_spec(project, args.id, writes=True)
+        spec = find_spec(project, args.id)
         return _accept(spec, args.findings, by, _local_file(project, spec))
     if not args.reason.strip():
         raise UsageError("--reason must not be empty")
-    spec = find_spec(project, args.id, writes=True)
+    spec = find_spec(project, args.id)
     return _waive(spec, args.finding, by, args.reason, _local_file(project, spec))
 
 
@@ -1456,6 +1491,8 @@ def _add(
         same_as.append(item.pop("same_as", None) if isinstance(item, dict) else None)
     ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
     reported, errors = check_findings(items, lens=lens, ac_ids=ac_ids)
+    if not errors:  # INPUT-ROBUST-AC05: one key twice in one input is refused
+        errors = duplicate_keys(reported, same_as)
     if not errors and root is not None:
         errors = check_locations(root, reported)
     if errors:

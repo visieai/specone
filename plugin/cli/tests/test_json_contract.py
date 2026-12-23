@@ -244,6 +244,7 @@ class CommandMatrixTests(Case):
             ("findings", ["findings", "list", SPEC], ""),
             ("findings-scope", ["findings", "scope", SPEC], ""),
             ("findings-sync", ["findings", "synced", SPEC], ""),
+            ("version", ["--version"], ""),  # INPUT-ROBUST-AC07
         ]
         spec = self.root / spec_rel(SPEC)
         ran: set[str] = set()

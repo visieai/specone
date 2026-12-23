@@ -11,7 +11,7 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from importlib import import_module
 from pathlib import Path
 from typing import Any, NoReturn, cast
@@ -138,6 +138,21 @@ class _Parser(argparse.ArgumentParser):
         raise UsageError(message)
 
 
+def help_groups(names: Collection[str]) -> tuple[list[str], list[str], list[str]]:
+    """Splits command names into the help groups, each in help order.
+
+    Args:
+        names: The registered command names.
+
+    Returns:
+        The "you use", "you decide" and "used by the skills" names.
+    """
+    user = [n for n in USER_COMMANDS if n in names]
+    decide = [n for n in OWNER_COMMANDS if n in names]
+    skills = sorted(n for n in names if n not in (*USER_COMMANDS, *OWNER_COMMANDS))
+    return user, decide, skills
+
+
 class _TopParser(_Parser):
     """The top-level parser: its help lists the commands in three groups."""
 
@@ -154,9 +169,7 @@ class _TopParser(_Parser):
         for action in self._actions:
             if isinstance(action, argparse._SubParsersAction):
                 rows = {a.dest: a for a in action._get_subactions()}
-        user = [rows[n] for n in USER_COMMANDS if n in rows]
-        decide = [rows[n] for n in OWNER_COMMANDS if n in rows]
-        skills = [a for n, a in sorted(rows.items()) if n not in (*USER_COMMANDS, *OWNER_COMMANDS)]
+        user, decide, skills = ([rows[n] for n in group] for group in help_groups(rows))
         # COMMAND-CONSISTENCY-AC04: "you decide" holds the owner's approve.
         groups = (("you use", user), ("you decide", decide), ("used by the skills", skills))
         for title, actions in groups:
@@ -193,7 +206,10 @@ def _build(
         ),
         parents=[global_flags()],
     )
-    parser.add_argument("--version", action="version", version=f"specone {__version__}")
+    # INPUT-ROBUST-AC07: a flag, so `main` can print it as text or as `specone.version/1`.
+    parser.add_argument(
+        "--version", action="store_true", help="show program's version number and exit"
+    )
     # Subparsers are plain _Parser (not _TopParser), so their usage errors also
     # raise UsageError and their help lists their own positional arguments.
     subparsers = cast(
@@ -369,9 +385,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser = _build(None if COMMANDS is not None else _only_command(raw))[0]
         args = parser.parse_args(raw)
         want_json = bool(getattr(args, "json", False))
-        if getattr(args, "command", None) is None:
-            if want_json:  # --json promises exactly one JSON document.
-                raise UsageError("no command given")
+        if getattr(args, "version", False) and not want_json:
+            print(f"specone {__version__}")
+            return 0
+        if getattr(args, "command", None) is None or getattr(args, "version", False):
+            if want_json:  # INPUT-ROBUST-AC07: one `specone.version/1` document
+                names = _build()[1].choices
+                commands = [n for group in help_groups(names) for n in group]
+                version = Result(
+                    "specone.version/1", {"version": __version__, "commands": commands}, 0, ""
+                )
+                print(json.dumps(version.payload(), indent=2))
+                return 0
             parser.print_help()
             return 0
         read_free_text(args)

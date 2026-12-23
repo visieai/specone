@@ -560,12 +560,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return project_summary(project)
     if args.metrics_action == "add":
         kind, value, agents = _entry_args(args)
-        spec = find_spec(project, args.id, writes=True)
+        spec = find_spec(project, args.id)
         spec_id = cast(str, spec.id)
         doc = add_entry(project, spec_id, kind, value, args.step, agents)
         text = f"{spec_id}: added {kind} ({len(doc['entries'])} entries)"
     else:
-        spec = find_spec(project, args.id, writes=True)
+        spec = find_spec(project, args.id)
         spec_id = cast(str, spec.id)
         path = metrics_path(project, spec_id)
         load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made

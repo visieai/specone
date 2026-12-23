@@ -171,6 +171,7 @@
               "symlinks_disabled",
               "claude_settings_invalid",
               "unread_setting",
+              "app_name_taken",
               "record_unreadable",
               "plugin_provides_skills",
               "claude_md_skipped",

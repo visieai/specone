@@ -140,7 +140,11 @@ class Claims:
             message = (
                 f"build_elsewhere: {message}. Wait or run specone handoff {spec_id} --takeover"
             )
-            data["warnings"] = [{"code": "build_elsewhere", "message": message}]
+            # INPUT-ROBUST-AC02: keep the spec warnings next already holds.
+            data["warnings"] = [
+                *data.get("warnings", []),
+                {"code": "build_elsewhere", "message": message},
+            ]
         return message
 
 

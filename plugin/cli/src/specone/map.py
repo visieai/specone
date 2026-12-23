@@ -351,6 +351,26 @@ def _usable_branch(project: Project, spec_id: str) -> str:
     )
 
 
+def _front_matter_problem(spec: Spec) -> str | None:
+    """Tells why `fill` cannot edit the spec's front matter (INPUT-ROBUST-AC04).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The parse error, or for a `code` or `tests` value that opens a list
+        with `[` and never closes it, that problem; None when it parses.
+    """
+    if spec.frontmatter_error is not None:
+        return str(spec.frontmatter_error)
+    front = spec.frontmatter
+    for key in ("code", "tests"):
+        value = front.values.get(key) if front else None
+        if front and isinstance(value, str) and value.startswith("[") and not value.endswith("]"):
+            return f"line {front.lines[key]}: `{key}:` opens a list with [ and has no closing ]"
+    return None
+
+
 def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     """Adds the branch's unmatched changed files to a spec (CLI-MAP-AC05).
 
@@ -366,10 +386,17 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     Raises:
         SpeconeError: Outside git, without the branch or merge base, when no
             spec branch holds the current base tip (MAP-FILL-BRANCH-AC01), or
-            when `spec.md` cannot be read (exit 1); nothing is written then.
+            when `spec.md` cannot be read or its front matter does not parse
+            (exit 1); nothing is written then.
     """
     spec = find_spec(project, spec_arg)
     spec_id = str(spec.id)
+    problem = _front_matter_problem(spec)
+    if problem is not None:  # INPUT-ROBUST-AC04: never rewrite what does not parse
+        raise SpeconeError(
+            f"{spec.rel_path}: front matter does not parse ({problem}); "
+            f"fix it, then run specone map --fill {spec_arg}"
+        )
     branch = _usable_branch(project, spec_id)
     changed = _branch_files(project, spec_id, branch)
     specs, _failures = load_specs(project)
@@ -393,7 +420,8 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     if code or tests:
         path = project.root / spec.rel_path
         try:  # CLI-HARDENING-AC04: no symlink, non-regular or oversize file
-            text = read_text_bounded(path)
+            # INPUT-ROBUST-AC01: a leading BOM is dropped, nothing else changes.
+            text = read_text_bounded(path).removeprefix("\ufeff")
         except (OSError, UnicodeDecodeError) as err:
             raise SpeconeError(f"{spec.rel_path}: cannot read it: {err}") from err
         new = add_entries(add_entries(text, "code", code), "tests", tests)

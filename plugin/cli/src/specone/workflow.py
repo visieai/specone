@@ -1614,7 +1614,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
     """
     if args.check and args.lane != "quick":
         raise UsageError("--check works with the quick lane only")
-    spec = find_spec(project, args.id, writes=True)
+    spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     previous = state["lane"]
@@ -2242,13 +2242,18 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         The `specone.testrun/1` result: exit 0 when the result matches the phase.
 
     Raises:
-        UsageError: When there is no test command.
+        UsageError: When there is no test command, or `--cmd` is blank.
     """
-    spec = find_spec(project, args.id, writes=True)
+    spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     app = app_for(project, spec)
     if args.skip_proven and args.phase != "verify":
         raise UsageError("--skip-proven works with --phase verify only")
+    if args.cmd is not None and not args.cmd.strip():  # INPUT-ROBUST-AC06
+        raise UsageError(
+            "--cmd is empty: give a test command, or leave out --cmd to use the spec's or "
+            "app's test command"
+        )
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
     if not isinstance(command, str) or not command.strip():
         name = app.get("name", "(none)") if app else "(none)"
