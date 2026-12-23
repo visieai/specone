@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -932,6 +932,15 @@
       "at": "2026-12-23T07:29:21Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2026-12-23T09:05:56Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
     }
