@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TOOL-LIVE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -186,11 +186,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:14:17Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",
-    "at": "2026-12-23T09:53:54Z"
+    "commit": "f86f9e03b47d3c50d9b0f19b7d0b5416aef99e94",
+    "at": "2026-12-23T12:14:09Z"
   },
   "previous_ac_hashes": {
     "TOOL-LIVE-AC01": "951d0ecb28da96c4ac181f257dbc62744943a82401caa31d6afafb90a16f1441",

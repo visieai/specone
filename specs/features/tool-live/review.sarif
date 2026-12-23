@@ -19,7 +19,7 @@
           "ruleId": "spec-compliance/gemini-opencode-unchecked",
           "level": "warning",
           "message": {
-            "text": "Gemini CLI and OpenCode are not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked (codex-cli 0.180.0)."
+            "text": "Gemini CLI, OpenCode and agy are still not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked."
           },
           "locations": [
             {
@@ -41,8 +41,8 @@
             "file": "scripts/tool_live.py",
             "line": 104,
             "ac": null,
-            "summary": "Gemini CLI and OpenCode are not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked (codex-cli 0.180.0).",
-            "evidence": "Constraints: 'The build checks each flag against the tool's --help' and 'Sign-in error patterns ... taken from each tool's real sign-in error at build time'; `command -v gemini opencode` finds nothing. The owner's first live run confirms them; a mismatch shows as FAIL or a missed skip, not a false pass.",
+            "summary": "Gemini CLI, OpenCode and agy are still not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked.",
+            "evidence": "`which gemini opencode agy` finds none on 2026-12-23; command() (tool_live.py:180-191) and SIGNIN (:119-136) are unchanged doc-based values.",
             "verified": false,
             "cwe": null,
             "fix": null,
@@ -53,24 +53,28 @@
             "waiver": null,
             "acceptance": null,
             "baseline": {
-              "file_sha256": "da6f636bfd24deec08da20a6f499ec5dc075d93c5c3ac1bd6ef86245fa407d67"
-            }
+              "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
+            },
+            "seen_commit": "f86f9e03b47d3c50d9b0f19b7d0b5416aef99e94"
           }
         }
       ],
       "properties": {
         "spec_id": "TOOL-LIVE",
         "last_review": {
-          "commit": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",
-          "spec_sha256": "fdc9aa5ddcd7d6c34b94d01b4016189b99fe1ea76e04a1a30988c2898f25b92c",
-          "ac_sha256": "e39c238a99348f5efca6f78dd48df18ae60ded3c028a6b556d46767a3947f0d9",
-          "at": "2026-12-23T09:53:54Z",
+          "commit": "f86f9e03b47d3c50d9b0f19b7d0b5416aef99e94",
+          "spec_sha256": "cfd2a93484a1afeeb9d5d1ea4f83574bd8df3f74778a26580659ca7530d7a47e",
+          "ac_sha256": "5b56214ebf85c3c6eb4217d4fc088b9a4d21be9b6e8031683511c065c33eb6d6",
+          "at": "2026-12-23T12:14:09Z",
           "lenses": {
-            "spec-compliance": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",
-            "security": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4"
+            "spec-compliance": "f86f9e03b47d3c50d9b0f19b7d0b5416aef99e94",
+            "security": "00cfc9daca2f8679bb25917233b57f4100eaf279"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "1773d9fc3670bfa964c2e37c491c75327eb85991",
             "2.2": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4"
