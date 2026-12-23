@@ -67,16 +67,19 @@
       "properties": {
         "spec_id": "EARLY-SYNC",
         "last_review": {
-          "commit": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
+          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
           "spec_sha256": "35e4e1733460697c25c11c0b1ba86e52cb0d104c413d8649f0adb4a1b95b9339",
           "ac_sha256": "dac0ef87f381f10415e367439244a46567abba24e4e92ce3b847410e4c46ed6a",
-          "at": "2026-12-22T18:49:58Z",
+          "at": "2026-12-23T08:18:28Z",
           "lenses": {
-            "spec-compliance": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
-            "security": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d"
+            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.2": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
             "2.3": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d"
