@@ -478,11 +478,11 @@ def _glob_ends(steps: tuple[tuple[str, str], ...], text: str) -> list[int]:
                 continue
             kind, value = steps[step]
             inside = state % 2 == 1
-            if kind == "char" and char == value:
-                moved.add(2 * (step + 1))
-            elif kind == "one" and char != "/":
-                moved.add(2 * (step + 1))
-            elif kind == "set" and re.fullmatch(value, char):
+            if (
+                (kind == "char" and char == value)
+                or (kind == "one" and char != "/")
+                or (kind == "set" and re.fullmatch(value, char))
+            ):
                 moved.add(2 * (step + 1))
             elif (kind == "star" and char != "/") or kind == "all":
                 moved.add(state)

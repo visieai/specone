@@ -1349,14 +1349,15 @@ def setting_write(
     path = _config_file(value, cwd) or (value if _own_config(value, cwd, rules) else None)
     if path is None:
         return None
-    if not rules.text or not _own_config(path, cwd, rules):
-        rules = _other_config(path, cwd)  # another project's config (review F15)
-        if not rules.text or not _own_config(path, cwd, rules):
+    read = rules
+    if not read.text or not _own_config(path, cwd, read):
+        read = _other_config(path, cwd)  # another project's config (review F15)
+        if not read.text or not _own_config(path, cwd, read):
             return path  # a config the hook cannot read: its `[secrets]` is unknown
-    after = _after_write(tool, tool_input, rules.text)
+    after = _after_write(tool, tool_input, read.text)
     if after is None or SECRETS_WORD.search(after[1]):
         return path
-    before = _secrets_value(rules.text)
+    before = _secrets_value(read.text)
     changed = _secrets_value(after[0])
     return path if before is _BROKEN or changed != before else None
 
