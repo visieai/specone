@@ -111,6 +111,23 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "956f1baa144fdb0873d04343c3be372d4da59bfb78cfcafe1a6899187c44cb04",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "348a8b9a0dabbce2237360361172653a1c8fdaca",
+      "dirty": true,
+      "duration_s": 4.764,
+      "started_at": "2026-12-23T07:03:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-INPUTS\"\nOK: 3 modules, 77 tests, 2 workers (load 8.3 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -183,6 +200,24 @@
       "at": "2026-12-23T07:02:42Z",
       "by": "specone",
       "note": "review fixes F2",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:03:22Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-23T07:03:44Z",
+      "by": "specone",
+      "note": "review fixes F2: a secret-named include fails closed too",
       "rework": true,
       "forced": false
     }
