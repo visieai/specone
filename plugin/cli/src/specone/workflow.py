@@ -1166,9 +1166,11 @@ def trim_runs(state: StateData) -> None:
     With more than `KEPT_RUNS` runs it keeps the newest `KEPT_RUNS`; per
     phase, command (`command_sha256`, else the masked `command`) and `dirty`
     value the latest run, the latest matched run and the first matched red
-    run since implementing began; and every failed green or verify run at
-    the newest run's commit (VERIFY-ONCE-AC03). Kept runs keep their order
-    and fields; `history` is never trimmed.
+    run since implementing began; every failed green or verify run at the
+    newest run's commit; and the newest failed green or verify run per
+    command, `cwd` and commit, so a failed run that spoils another spec's
+    `proven_by` run at any commit stays (VERIFY-ONCE-AC03, review F1). Kept
+    runs keep their order and fields; `history` is never trimmed.
 
     Args:
         state: The spec's state data, changed in place.
@@ -1182,10 +1184,15 @@ def trim_runs(state: StateData) -> None:
     latest: dict[str, int] = {}
     matched: dict[str, int] = {}
     first_red: dict[str, int] = {}
+    failed: dict[str, int] = {}
     for index, run in enumerate(runs):
         if not isinstance(run, dict):
             continue
         key = _group_key(run)
+        if _is_failed(run):
+            command = run["command_sha256"] if "command_sha256" in run else run.get("command")
+            spoiler = json.dumps([command, run.get("cwd"), run.get("commit")], default=repr)
+            failed[spoiler] = index
         latest[key] = index
         if run.get("matched"):
             matched[key] = index
@@ -1199,7 +1206,7 @@ def trim_runs(state: StateData) -> None:
                 first_red[key] = index
         if isinstance(newest, str) and _is_failed(run) and run.get("commit") == newest:
             keep.add(index)
-    keep.update(latest.values(), matched.values(), first_red.values())
+    keep.update(latest.values(), matched.values(), first_red.values(), failed.values())
     state["runs"] = [runs[index] for index in sorted(keep)]
 
 

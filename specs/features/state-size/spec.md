@@ -72,7 +72,7 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 
 - **Given** a spec whose state holds more than 50 runs
 - **When** `specone testrun` adds a run (and when a verify run is reused from another spec, VERIFY-ONCE)
-- **Then** under the same lock and in the same write, the runs list keeps: the newest 50 runs; and for each phase, command (by `command_sha256`, else the masked `command`) and `dirty` value the latest run, the latest matched run, and the first matched red run since implementing began (`implementing_start`); and every failed green or verify run whose `commit` equals the newest run's `commit`
+- **Then** under the same lock and in the same write, the runs list keeps: the newest 50 runs; and for each phase, command (by `command_sha256`, else the masked `command`) and `dirty` value the latest run, the latest matched run, and the first matched red run since implementing began (`implementing_start`); every failed green or verify run whose `commit` equals the newest run's `commit`; and, for each command, `cwd` and `commit`, the newest failed green or verify run, so a failed run that spoils another spec's `proven_by` run (VERIFY-ONCE-AC03) is never dropped
 - **And** kept runs stay in their original order with their fields unchanged; every other run is removed
 - **And** with 50 runs or fewer nothing is removed, and the history list is never trimmed
 - **And** after 1,000 green runs with 5,000 characters of output each, `state.json` is under 300,000 bytes and `state get`, `status`, `next` and `testrun` still work
@@ -132,3 +132,4 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - 2026-12-23: Spec review applied: runs kept per `dirty` value too, verify checks named, no promise about other files on a refused write.
 - 2026-12-23: Redundancy pass: sole owner of free-text/title limits, encoding and control characters and the non-UTF-8 config (INPUT-ROBUST no longer restates AC07); "one constant" And-line cut.
 - 2026-12-23: Open questions closed: the owner accepted every recommended answer (2); moved to Constraints.
+- 2026-12-23: AC04: trimming also keeps the newest failed green or verify run per command, `cwd` and commit, so a failed run another spec's `proven_by` proof depends on is never dropped (owner decision 2026-12-23, review F1 trim-drops-cross-spec-spoiler).
