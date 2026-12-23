@@ -270,10 +270,15 @@ None. (`claude` is used by a test only when on PATH; skipped otherwise.)
 
 - [x] 6.1 Write `evals/install-any-tool/04-dist-submodule-clone.toml` (no agent) (covers: INSTALL-ANY-TOOL-AC01, CLI-INIT-AC05)
 - [x] 6.2 Point `evals/install/05-first-spec-budget.toml` at a scratch clone with one commit; run it only after SKILL-INIT and SKILL-SPEC are built (covers: PLUGIN-BASE-AC05). Done: the scenario points at a scratch bare clone; the live run is pending (manual, needs Claude Code)
-- [ ] 6.3 Manual check in a scratch copy under a temp scratch folder (the specone repo has no commit): copy the repo without `.venv`, commit there with a throwaway identity, `make dist`, add the `dist` branch as a submodule to a copy of a fixture, init, `git clone --recursive`, run the launcher; `claude plugin marketplace add` the scratch clone, `/plugin install specone@specone`, `/specone:status` (covers: PLUGIN-BASE-AC01, PLUGIN-BASE-AC02, PLUGIN-BASE-AC04, INSTALL-ANY-TOOL-AC01). Partly done 2026-12-01: commit, `make dist` (created, unchanged, updated), submodule `-b dist`, init (relative launcher), `git clone --recursive`, launcher runs, `claude plugin validate --strict` passes on the dist plugin and marketplace. Open (manual, changes the user's Claude Code settings): the marketplace add / install / `/specone:status` steps
+- [ ] 6.3 new pattern: a manual end-to-end check, no code to reuse. Manual check in a scratch copy under a temp scratch folder (the specone repo has no commit): copy the repo without `.venv`, commit there with a throwaway identity, `make dist`, add the `dist` branch as a submodule to a copy of a fixture, init, `git clone --recursive`, run the launcher; `claude plugin marketplace add` the scratch clone, `/plugin install specone@specone`, `/specone:status` (covers: PLUGIN-BASE-AC01, PLUGIN-BASE-AC02, PLUGIN-BASE-AC04, INSTALL-ANY-TOOL-AC01). Partly done 2026-12-01: commit, `make dist` (created, unchanged, updated), submodule `-b dist`, init (relative launcher), `git clone --recursive`, launcher runs, `claude plugin validate --strict` passes on the dist plugin and marketplace. Open (manual, changes the user's Claude Code settings): the marketplace add / install / `/specone:status` steps
 - [x] 6.4 In the real repo, run `make dist` once and check the refusal text (writes only `build/dist/`) (covers: INSTALL-ANY-TOOL-AC01)
 - [x] 6.5 README install section, `plugin/README.md`, CHANGELOG, ARCHITECTURE, PROGRESS (covers: PLUGIN-BASE-AC01, INSTALL-ANY-TOOL-AC01)
 - [x] 6.6 Run `make check`, `specone validate PLUGIN-BASE --require-tests`, the mass runner (covers: PLUGIN-BASE-AC01, PLUGIN-BASE-AC02, PLUGIN-BASE-AC03, PLUGIN-BASE-AC04, PLUGIN-BASE-AC06)
+
+### Amend (2026-12-23)
+
+- [x] 7.1 reuse: the existing launcher tests (plugin/cli/tests/test_cli_core.py, test_launcher): the launcher's Python search (python3.x, python, py -3, at least 3.11) and the exit-2 install message, in plugin/cli/bin/specone, its .cmd and the project launcher template (covers: PLUGIN-BASE-AC02)
+- [x] 7.2 reuse: USER_COMMANDS (plugin/cli/src/specone/cli.py:112): accept removed and waive owner-only, help lists commands only (covers: PLUGIN-BASE-AC07)
 
 ## Risks
 
