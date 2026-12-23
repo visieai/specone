@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/agy-facts-unchecked"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/agy-facts-unchecked",
+          "level": "warning",
+          "message": {
+            "text": "The agy flags, the gemini-3.1-flash-lite slug, the stream-json tool-call event shape (read like Gemini's tool_use) and the sign-in error pattern come from the docs only; the spec's Constraints ask to check them against agy --help, agy models and a real agy run at build time. agy is not installed here and the build may not run it, so the owner's first live run must confirm them; a mismatch shows as FAIL or a wrong skip, never a false pass."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/tool_live.py"
+                },
+                "region": {
+                  "startLine": 131
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "agy-facts-unchecked",
+            "file": "scripts/tool_live.py",
+            "line": 131,
+            "ac": "TOOL-LIVE-AGY-AC03",
+            "summary": "The agy flags, the gemini-3.1-flash-lite slug, the stream-json tool-call event shape (read like Gemini's tool_use) and the sign-in error pattern come from the docs only; the spec's Constraints ask to check them against agy --help, agy models and a real agy run at build time. agy is not installed here and the build may not run it, so the owner's first live run must confirm them; a mismatch shows as FAIL or a wrong skip, never a false pass.",
+            "evidence": "command -v agy finds nothing; design.md Risks",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T10:08:42Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "TOOL-LIVE-AGY",
+        "last_review": {
+          "commit": "63291644f138451c5211c6a1262e300d430ba163",
+          "spec_sha256": "d8e5b103e149a763008450be166be7b6d6b85337a730a70774ef5eda0b0e4280",
+          "ac_sha256": "4c496c6aeb5ca660e0498fd8bdb9b1d94c1b28c58c87fb27a935bec303c86fa5",
+          "at": "2026-12-23T10:08:46Z",
+          "lenses": {
+            "spec-compliance": "63291644f138451c5211c6a1262e300d430ba163",
+            "security": "63291644f138451c5211c6a1262e300d430ba163"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "965e47ae1c8e774f8ca06c78f7425963547f119e",
+            "2.2": "0026903a860f8ae5067c4a0f60def483d5a2f8a5"
+          }
+        }
+      }
+    }
+  ]
+}

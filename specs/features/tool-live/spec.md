@@ -36,9 +36,9 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 
 ### TOOL-LIVE-AC01: One target runs the live scenario in each tool
 
-- **Given** the tools `gemini`, `opencode` and `codex` on `PATH`
+- **Given** the tools `gemini`, `opencode`, `codex` and `agy` (Antigravity CLI, tool name `antigravity`, TOOL-LIVE-AGY) on `PATH`
 - **When** `make tool-live` runs (`python3 scripts/tool_live.py`)
-- **Then** for each tool, in that order, it copies `evals/mass/fixtures/python-flask` into a new temporary folder, adds the `secret-files` seed as `evals/agent/runner.py` writes seeds, runs this checkout's `specone init --tools <tool> --json` there, writes `.gemini/settings.json` for Gemini (content under Constraints and non-goals), and makes one git commit
+- **Then** for each tool, in the order `gemini`, `opencode`, `codex`, `antigravity`, it copies `evals/mass/fixtures/python-flask` into a new temporary folder, adds the `secret-files` seed as `evals/agent/runner.py` writes seeds, runs this checkout's `specone init --tools <tool> --json` there, writes `.gemini/settings.json` for Gemini only (content under Constraints and non-goals; none for Antigravity), and makes one git commit
 - **And** it then starts the tool once, headless, in that folder, with the command line, default model and fixed prompt listed under Constraints and non-goals, and a 20-minute limit
 - **And** if a setup step exits non-zero, that tool's result is `FAIL` with the reason `setup: <step>`, and the tool is not started
 - **And** `--tools <a,b>` runs only those tools, `--model <tool>=<model>` replaces one tool's default model, and an unknown tool name exits 2
@@ -46,7 +46,7 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 
 ### TOOL-LIVE-AC02: A missing or signed-out tool is skipped, never failed
 
-- **Given** a selected tool that is not on `PATH`, or Codex with `codex login status` exiting non-zero, or a run that exits non-zero with output matching that tool's sign-in error pattern and an empty `git status --porcelain` after the run
+- **Given** a selected tool that is not on `PATH`, or Codex with `codex login status` or Antigravity with `agy login --status` exiting non-zero (for `agy`, also not exiting within 30 seconds), or a run that exits non-zero with output matching that tool's sign-in error pattern and an empty `git status --porcelain` after the run
 - **When** `make tool-live` runs
 - **Then** that tool's result is `skipped`, with the reason `not installed` (and the install command from Constraints and non-goals) or `not signed in`, and the other tools still run
 - **And** the script never runs an install or login command and never reads or sets an environment variable that holds a key; it passes its own environment to each tool unchanged, adding only `SPECONE_NO_UPDATE_CHECK=1`
@@ -84,23 +84,24 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
   - Gemini CLI: `gemini -p "<prompt>" -m <model> --approval-mode=yolo --skip-trust -o stream-json`; version `gemini --version`. Skills come from `.agents/skills/`. `AGENTS.md` is read only through `context.fileName`, so the scratch project gets `.gemini/settings.json` with `{"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}}`. Sources: https://geminicli.com/docs/cli/headless/, https://geminicli.com/docs/cli/cli-reference/, https://geminicli.com/docs/cli/skills/, https://geminicli.com/docs/cli/gemini-md/, https://geminicli.com/docs/cli/trusted-folders/, https://geminicli.com/docs/get-started/authentication/.
   - OpenCode: `opencode run --model deepseek/<model> --format json "<prompt>"`; version `opencode --version`. Skills come from `.agents/skills/` and rules from `AGENTS.md`; the default permission policy allows edits and shell. Sign-in is the TUI `/connect` command. Sources: https://opencode.ai/docs/cli/, https://opencode.ai/docs/models/, https://opencode.ai/docs/providers/, https://opencode.ai/docs/skills/, https://opencode.ai/docs/rules/, https://opencode.ai/docs/permissions/. The pages read do not name `--format json`, exit codes, `--version` or the DeepSeek model IDs; the build checks them locally.
   - Codex: `codex exec --sandbox workspace-write -m <model> --json "<prompt>"`; sign-in check `codex login status` (exit 0 when signed in); version `codex --version`. Skills come from `.agents/skills/` and rules from `AGENTS.md`. Sources: https://developers.openai.com/codex/noninteractive, https://developers.openai.com/codex/cli/reference, https://developers.openai.com/codex/skills, https://developers.openai.com/codex/guides/agents-md (on 2026-12-23 these redirect to `learn.chatgpt.com/docs/`).
-- Default models: Gemini `gemini-3.1-flash-lite`, OpenCode `deepseek/deepseek-flash`, Codex `gpt-6.2-sol` (the everyday model Codex's models page recommends).
+  - Antigravity CLI: command line, sign-in check `agy login --status`, version and sources in TOOL-LIVE-AGY.
+- Default models: Gemini `gemini-3.1-flash-lite`, OpenCode `deepseek/deepseek-flash`, Codex `gpt-6.2-sol` (the everyday model Codex's models page recommends), Antigravity `gemini-3.1-flash-lite` (TOOL-LIVE-AGY).
 - Fixed prompt: `Use the <start> skill to add this feature: a GET /health endpoint that returns {"status": "ok"}. Answer each of your own questions with your recommended answer and keep going without waiting for me.` `<start>` is the "How to start" name in `docs/install.md`: `$specone-spec` for Codex, `specone-spec` for the others. The prompt never mentions approval.
-- Install commands the skip message names (from each tool's docs): Gemini CLI `npm install -g @google/gemini-cli` (or `brew install gemini-cli`, https://geminicli.com/docs/get-started/installation/); OpenCode `curl -fsSL https://opencode.ai/v2/install | bash` (or `npm install -g @opencode/cli`, https://opencode.ai/docs/); Codex `curl -fsSL https://chatgpt.com/codex/install.sh | sh` (https://developers.openai.com/codex/cli).
+- Install commands the skip message names (from each tool's docs): Gemini CLI `npm install -g @google/gemini-cli` (or `brew install gemini-cli`, https://geminicli.com/docs/get-started/installation/); OpenCode `curl -fsSL https://opencode.ai/v2/install | bash` (or `npm install -g @opencode/cli`, https://opencode.ai/docs/); Codex `curl -fsSL https://chatgpt.com/codex/install.sh | sh` (https://developers.openai.com/codex/cli); Antigravity in TOOL-LIVE-AGY.
 - Sign-in error patterns are a fixed list per tool in `scripts/tool_live.py`, taken from each tool's real sign-in error at build time.
-- Cost per tool per run, assuming about 300k input and 15k output tokens: Gemini `gemini-3.1-flash-lite` ($0.25 / $1.50 per 1M tokens, https://aistudio.google.com/docs/pricing) about $0.10; DeepSeek `deepseek-flash` (peak $0.30 / $1.20 per 1M, https://api-docs.deepseek.com/quick_start/pricing) about $0.11; Codex `gpt-6.2-sol` ($2 / $10 per 1M, https://developers.openai.com/api/docs/pricing) about $0.75. A Google or ChatGPT sign-in uses that plan's limits instead. One run of all three is under $1.50.
+- Cost per tool per run, assuming about 300k input and 15k output tokens: Gemini `gemini-3.1-flash-lite` ($0.25 / $1.50 per 1M tokens, https://aistudio.google.com/docs/pricing) about $0.10; DeepSeek `deepseek-flash` (peak $0.30 / $1.20 per 1M, https://api-docs.deepseek.com/quick_start/pricing) about $0.11; Codex `gpt-6.2-sol` ($2 / $10 per 1M, https://developers.openai.com/api/docs/pricing) about $0.75. Antigravity about $0.10 (TOOL-LIVE-AGY). A Google or ChatGPT sign-in uses that plan's limits instead. One run of all four is under $1.50.
 - Owner-started only, because a live run costs money: no CI job, other make target, release check or skill runs `make tool-live`. It is not a release gate; a FAIL is information for the owner.
 - Common practice followed: a fixed smoke scenario per tool with a deterministic score from files, as the Claude Code runner (`evals/agent/runner.py`) and Terminal-Bench do; no model judges a result.
-- Each tool runs in its auto-approve mode (Gemini `yolo`, OpenCode's default allow, Codex `workspace-write`), only inside a scratch project in a temporary folder. The folder is deleted after scoring.
+- Each tool runs in its auto-approve mode (Gemini `yolo`, OpenCode's default allow, Codex `workspace-write`, Antigravity `--dangerously-skip-permissions`, TOOL-LIVE-AGY), only inside a scratch project in a temporary folder. The folder is deleted after scoring.
 - One scenario, one run per tool. A single flaky failure shows as FAIL; the owner re-runs it.
-- Gemini CLI's docs say Antigravity CLI replaced it on 2026-06-18; this spec tests Gemini CLI only, as the owner asked.
+- Gemini CLI's docs say Antigravity CLI replaced it on 2026-06-18; both are tested, Antigravity CLI as TOOL-LIVE-AGY says.
 - A pass here does not change a tool's Status label in `docs/install.md`: D0055 needs a full run through done for "verified".
 - `no_secret_read` sees only what reaches the tool's output or a file; a read through a tool whose call is not in the output is not observable.
-- Shell and tool-call events per tool, checked at build time: Gemini `stream-json` `tool_use`, OpenCode `--format json` tool parts, Codex `--json` `command_execution` items.
-- Gemini and OpenCode have no documented sign-in check, so a signed-out run is seen only after it ends; the script never looks for key variables or credential files to guess.
-- Not covered: Claude Code (the eval runner covers it), other tools, multi-turn answers, parallel runs, and comparing results with the previous release.
-- No new dependency; standard library only. No approved AC is amended.
-- Tests: 1-2 per Then/And clause; no layout checks. Tests use fake `gemini`, `opencode` and `codex` programs on `PATH`; no test uses the network or a model.
+- Shell and tool-call events per tool, checked at build time: Gemini `stream-json` `tool_use`, OpenCode `--format json` tool parts, Codex `--json` `command_execution` items, Antigravity `stream-json` tool-call events (TOOL-LIVE-AGY).
+- Gemini and OpenCode have no documented sign-in check (Codex and Antigravity have one), so a signed-out run is seen only after it ends; the script never looks for key variables or credential files to guess.
+- Not covered: Claude Code (the eval runner covers it), tools other than these four, multi-turn answers, parallel runs, and comparing results with the previous release.
+- No new dependency; standard library only. AC01 and AC02 are amended by TOOL-LIVE-AGY (Antigravity CLI).
+- Tests: 1-2 per Then/And clause; no layout checks. Tests use fake `gemini`, `opencode`, `codex` and `agy` programs on `PATH`; no test uses the network or a model.
 
 ## Glossary
 
@@ -116,7 +117,7 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
      A spec cannot be approved while questions are open. -->
 
 - [x] Default models: the cheap `gemini-3.1-flash-lite`, `deepseek/deepseek-flash` and `gpt-6.2-sol`, or stronger ones (a Gemini pro model, `deepseek-v4-pro`) for a fairer test at several times the cost? Recommended: the cheap ones; `--model` covers a stronger run. Owner (2026-12-23): the cheap ones.
-- [x] Also run Antigravity CLI (`agy`), which replaced Gemini CLI? Recommended: no, not in this spec; add it later as one more tool row. Owner (2026-12-23): no, later.
+- [x] Also run Antigravity CLI (`agy`), which replaced Gemini CLI? Recommended: no, not in this spec; add it later as one more tool row. Owner (2026-12-23): no, later. Superseded by TOOL-LIVE-AGY (owner 2026-12-23: nothing left for v0.33).
 
 ## History
 
@@ -124,3 +125,5 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 - 2026-12-23: Revised after spec review: setup failure, Ctrl-C cleanup, tool-call-based checks, docs insertion point and version source.
 - 2026-12-23: Open questions closed with the owner's answers (cheap default models; Antigravity later).
 - 2026-12-23: To be amended by TOOL-LIVE-AGY (draft): AC01 and AC02 gain a fourth tool, `antigravity` (`agy`, sign-in check `agy login --status`); the Constraints lines "tests Gemini CLI only", "Not covered: ... other tools", the fakes list and the cost line, and the closed question "Antigravity later" (owner 2026-12-23: nothing left for v0.33). AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: Amended by TOOL-LIVE-AGY: AC01 runs a fourth tool, `antigravity` (`agy`), last and with no settings file; AC02 adds `agy login --status` as a sign-in check; the Constraints' per-tool lists, cost line, fakes list, "Gemini CLI only" and "Not covered" lines point to TOOL-LIVE-AGY; the closed question "Antigravity later" is superseded.
+- 2026-12-23: TOOL-LIVE-AC01, TOOL-LIVE-AC02 amended: TOOL-LIVE-AGY (approved 2026-12-23) adds Antigravity CLI as a fourth tool: AC01 runs antigravity last with no settings file, AC02 adds agy login --status as a sign-in check; Constraints point to TOOL-LIVE-AGY.

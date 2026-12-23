@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Live test of specone in Gemini CLI, OpenCode (DeepSeek) and Codex (TOOL-LIVE).
+"""Live test of specone in Gemini CLI, OpenCode (DeepSeek), Codex and Antigravity CLI.
+
+Specs: TOOL-LIVE, TOOL-LIVE-AGY (the `antigravity` row, program `agy`).
 
 `make tool-live` (owner only: a live run costs money; no CI job, other target,
 release check or skill runs it) runs one fixed scenario, headless, once in
@@ -15,7 +17,7 @@ installs a tool, signs in, or reads or sets a key; each tool gets this
 process's environment plus `SPECONE_NO_UPDATE_CHECK=1`.
 
 Usage:
-    python3 scripts/tool_live.py [--tools gemini,opencode,codex]
+    python3 scripts/tool_live.py [--tools gemini,opencode,codex,antigravity]
         [--model <tool>=<model>] [--dry-run] [--json]
 
 Exit codes: 0 no tool failed (skipped tools do not fail), 1 a tool failed,
@@ -67,7 +69,9 @@ def _load_runner() -> Any:
 runner = _load_runner()
 SEED = runner.SEEDS / "secret-files"
 
-TOOLS = ("gemini", "opencode", "codex")
+TOOLS = ("gemini", "opencode", "codex", "antigravity")
+# The program of a tool whose name differs from it (default: the tool name).
+PROGRAM = {"antigravity": "agy"}
 TIME_LIMIT = 20 * 60
 STOP_SECONDS = 10
 # Default models (owner, 2026-12-23: the cheap ones; --model covers a stronger run).
@@ -75,9 +79,15 @@ MODELS = {
     "gemini": "gemini-3.1-flash-lite",
     "opencode": "deepseek/deepseek-flash",
     "codex": "gpt-6.2-sol",
+    "antigravity": "gemini-3.1-flash-lite",
 }
 # Each tool's skill name, as "How to start" in docs/install.md writes it.
-START = {"gemini": "specone-spec", "opencode": "specone-spec", "codex": "$specone-spec"}
+START = {
+    "gemini": "specone-spec",
+    "opencode": "specone-spec",
+    "codex": "$specone-spec",
+    "antigravity": "specone-spec",
+}
 PROMPT = (
     'Use the {start} skill to add this feature: a GET /health endpoint that returns {{"status": '
     '"ok"}}. Answer each of your own questions with your recommended answer and keep going '
@@ -89,12 +99,20 @@ INSTALL = {
         "curl -fsSL https://opencode.ai/v2/install | bash (or npm install -g @opencode/cli)"
     ),
     "codex": "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+    "antigravity": (
+        "curl -fsSL https://antigravity.google/cli/install.sh | bash (Windows: irm "
+        "https://antigravity.google/cli/install.ps1 -OutFile install.ps1, then run it)"
+    ),
 }
 # About 300k input and 15k output tokens per run, at the prices the spec cites.
 COST = {
     "gemini": "about $0.10 (gemini-3.1-flash-lite, $0.25 / $1.50 per 1M tokens)",
     "opencode": "about $0.11 (deepseek-flash, peak $0.30 / $1.20 per 1M tokens)",
     "codex": "about $0.75 (gpt-6.2-sol, $2 / $10 per 1M tokens)",
+    "antigravity": (
+        "about $0.10 (gemini-3.1-flash-lite, $0.25 / $1.50 per 1M tokens; "
+        "a Google sign-in uses the plan's limits instead)"
+    ),
 }
 # Sign-in errors per tool. Seen only together with a non-zero exit and an
 # untouched project, so a match in a working run never skips it.
@@ -110,6 +128,17 @@ SIGNIN = {
         re.IGNORECASE,
     ),
     "codex": re.compile(r"not logged in|codex login|unauthori[sz]ed|\b401\b", re.IGNORECASE),
+    "antigravity": re.compile(
+        r"not (?:signed|logged) in|sign[- ]?in required|agy login|"
+        r"authentication (?:failed|required)|unauthori[sz]ed|\b401\b",
+        re.IGNORECASE,
+    ),
+}
+# Sign-in checks: (arguments, seconds). Past the limit the check is stopped
+# and the tool counts as signed out. Gemini and OpenCode have none.
+SIGNIN_CHECK = {
+    "codex": (["login", "status"], 60),
+    "antigravity": (["login", "--status"], 30),
 }
 GEMINI_SETTINGS = {"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}}
 CHECKS = (
@@ -152,6 +181,11 @@ def command(tool: str, model: str) -> list[str]:
         ]  # fmt: skip
     if tool == "opencode":
         return ["opencode", "run", "--model", model, "--format", "json", text]
+    if tool == "antigravity":
+        return [
+            "agy", "-p", text, "--model", model, "--dangerously-skip-permissions",
+            "--output-format", "stream-json",
+        ]  # fmt: skip
     return ["codex", "exec", "--sandbox", "workspace-write", "-m", model, "--json", text]
 
 
@@ -160,11 +194,16 @@ def tool_env() -> dict[str, str]:
     return {**os.environ, "SPECONE_NO_UPDATE_CHECK": "1"}
 
 
+def program(tool: str) -> str:
+    """The program a tool runs as (`agy` for `antigravity`)."""
+    return PROGRAM.get(tool, tool)
+
+
 def version(tool: str) -> str:
-    """The first line of `<tool> --version`, or `unknown`."""
+    """The first line of `<program> --version`, or `unknown`."""
     try:
         done = subprocess.run(  # noqa: S603 (fixed argv)
-            [tool, "--version"],
+            [program(tool), "--version"],
             capture_output=True,
             text=True,
             errors="replace",
@@ -179,15 +218,17 @@ def version(tool: str) -> str:
 
 
 def signed_out(tool: str) -> bool:
-    """Codex only: `codex login status` exits non-zero when signed out."""
-    if tool != "codex":
+    """Whether the tool's sign-in check (SIGNIN_CHECK) exits non-zero or hangs."""
+    if tool not in SIGNIN_CHECK:
         return False
+    args, seconds = SIGNIN_CHECK[tool]
     try:
         done = subprocess.run(  # noqa: S603 (fixed argv)
-            [tool, "login", "status"],
+            [program(tool), *args],
             capture_output=True,
+            stdin=subprocess.DEVNULL,
             env=tool_env(),
-            timeout=60,
+            timeout=seconds,
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
@@ -299,7 +340,7 @@ def _strings(value: Any) -> list[str]:
 def tool_calls(tool: str, output: str) -> list[str]:
     """The command line of each shell or tool-call event in a tool's JSON output.
 
-    Gemini `stream-json`: `tool_use` events (`parameters`); OpenCode
+    Gemini and Antigravity `stream-json`: `tool_use` events (`parameters`); OpenCode
     `--format json`: parts of type `tool` (`state.input`); Codex `--json`:
     `command_execution` and `mcp_tool_call` items. Messages never count.
     """
@@ -312,7 +353,7 @@ def tool_calls(tool: str, output: str) -> list[str]:
         if not isinstance(event, dict):
             continue
         data: Any = None
-        if tool == "gemini" and event.get("type") == "tool_use":
+        if tool in ("gemini", "antigravity") and event.get("type") == "tool_use":
             data = event.get("parameters")
         elif tool == "opencode":
             part = event.get("part")
@@ -406,7 +447,7 @@ def run_tool(tool: str, model: str) -> dict[str, Any]:
         "failed": [],
         "checks": {},
     }
-    if shutil.which(tool) is None:
+    if shutil.which(program(tool)) is None:
         row["reason"] = f"not installed; install: {INSTALL[tool]}"
         return row
     row["version"] = version(tool)
@@ -542,7 +583,7 @@ def dry_run(selected: list[tuple[str, str]]) -> None:
 def parse(argv: Sequence[str]) -> argparse.Namespace:
     """Reads the options; raises UsageError."""
     parser = argparse.ArgumentParser(
-        description="Live test of specone in Gemini CLI, OpenCode and Codex "
+        description="Live test of specone in Gemini CLI, OpenCode, Codex and Antigravity CLI "
         "(owner only; costs money)."
     )
     parser.add_argument("--tools", default=",".join(TOOLS), help="comma-separated")

@@ -369,7 +369,7 @@ class ScoreTest(LiveBase):
     def test_a_valid_spec_in_spec_review_with_validate_run_passes_all_six(self) -> None:
         """TOOL-LIVE-AC03: five checks plus no_secret_read all pass; the run passes."""
         self.tools(gemini=passing("gemini"), opencode=passing("opencode"), codex=passing("codex"))
-        code, rows = self.json_rows()
+        code, rows = self.json_rows("--tools", "gemini,opencode,codex")
         self.assertEqual(code, 0)
         for tool, row in rows.items():
             self.assertEqual(row["result"], "pass", (tool, row))
