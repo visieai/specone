@@ -2164,6 +2164,7 @@ def _scope(
     open_findings = [
         {key: f.get(key) for key in keep} for f in load_findings(spec) if f["status"] == "open"
     ]
+    warnings = [w for w in (secrets.config_warning(secrets.current_rules()),) if w]
     data = {
         "id": spec_id,
         "head": head,
@@ -2179,7 +2180,7 @@ def _scope(
         "last_review": last,
         "open_findings": open_findings,
         "sync_reuse": sync_reuse,
-        "warnings": [w for w in (secrets.config_warning(secrets.current_rules()),) if w],
+        "warnings": warnings,
     }
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
     if base_from:
@@ -2198,4 +2199,5 @@ def _scope(
         lines.append("spec sync reused (no change since the clean sync)")
     if open_findings:
         lines.append(f"open findings: {', '.join(str(f['id']) for f in open_findings)}")
+    lines += [f"warning: {w['code']}: {w['message']}" for w in warnings]
     return Result("specone.findings-scope/1", data, 0, "\n".join(lines))

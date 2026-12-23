@@ -69,8 +69,9 @@ adds the same deny rules to the project's Claude Code settings.
 
 ## Constraints and non-goals
 
-- One secret list: the CLI's existing denylist (`secrets.DENYLIST`), the same
-  one the skills name; the hook adds no list of its own.
+- One secret list: the CLI's denylist (`secrets.DENYLIST`) plus the project's
+  `[secrets] files` entries (SECRET-LIST), the same list the skills name; the
+  hook adds no list of its own.
 - "Names a secret file" includes a wildcard that only a secret name
   matches (`.e?v`), a `NAME=.env` word, and a file tool's path that is a
   link to a secret file. Best effort: a wildcard that also matches ordinary
@@ -89,7 +90,7 @@ adds the same deny rules to the project's Claude Code settings.
 
 ## Open questions
 
-- [x] `.env.example` and `.env.sample` are on the secret list today (templates can hold real values). Keep them blocked? Recommended: yes, one list everywhere. **Decided 2026-12-05 by the owner:** keep them blocked.
+- [x] `.env.example` and `.env.sample` are on the secret list today (templates can hold real values). Keep them blocked? Recommended: yes, one list everywhere. **Decided 2026-12-05 by the owner:** keep them blocked. Superseded 2026-12-23 by SECRET-LIST (owner scope): `.env.example`, `.env.sample` and `.env.template` are allowed.
 
 ## History
 
@@ -100,3 +101,4 @@ adds the same deny rules to the project's Claude Code settings.
 - 2026-12-23: SECRET-GUARD-AC03 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line
 - 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
 - 2026-12-23: SECRET-GUARD-AC01, SECRET-GUARD-AC03, SECRET-GUARD-AC04 amended: SECRET-LIST (owner scope 2026-12-23): AC01, AC03, AC04 cover path and folder patterns, [secrets] files and the hook reading .specone/config.toml
+- 2026-12-23: Constraints and the open-question note brought in line with SECRET-LIST (end review): one list is the built-in list plus `[secrets] files`; the example env files are allowed. No AC text change.

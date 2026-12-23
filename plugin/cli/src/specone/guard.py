@@ -121,6 +121,46 @@ def _path_secret(path: str, cwd: str, rules: SecretRules, allow: bool, folder: b
         hit = next((s for s in samples if fnmatch.fnmatchcase(s, glob)), None)
         if hit and not any(fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES):
             return name
+    if any(char in folder_part for folder_part in base.split("/")[:-1] for char in GLOB_CHARS):
+        return _folder_glob(base, rules)
+    return None
+
+
+def _glob_hits(glob: str, sample: str) -> bool:
+    """Whether a path part with wildcards reaches a secret sample and no ordinary name."""
+    glob = glob.lower()
+    return fnmatch.fnmatchcase(sample, glob) and not any(
+        fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES
+    )
+
+
+def _folder_glob(base: str, rules: SecretRules) -> str | None:
+    """The path or folder pattern a path with a wildcard folder part reaches, or None.
+
+    `~/.kub?/config` reaches `.kube/config` and `~/.ss?/x` reaches `.ssh/`
+    (SECRET-GUARD-AC02): each pattern part is matched against the path's
+    parts, wildcard parts only when no ordinary name matches them.
+    """
+    parts = [part for part in base.split("/") if part not in ("", ".")]
+    patterns = [p for p in (*DENYLIST, *rules.adding) if "/" in p.strip("/")] + [
+        p for p in (*DENYLIST, *rules.adding) if p.endswith("/") and "/" not in p.rstrip("/")
+    ]
+    for pattern in dict.fromkeys(patterns):
+        wanted = pattern.strip("/").lower().split("/")
+        sample = [part.replace("*", "x") for part in wanted]
+        folder = pattern.endswith("/")
+        spots = range(len(parts) - len(wanted) + 1) if folder else [len(parts) - len(wanted)]
+        for start in spots:
+            if start < 0:
+                continue
+            window = parts[start : start + len(wanted)]
+            if all(
+                _glob_hits(part, want)
+                if any(c in part for c in GLOB_CHARS)
+                else fnmatch.fnmatchcase(part.lower(), pat)
+                for part, want, pat in zip(window, sample, wanted, strict=True)
+            ):
+                return pattern
     return None
 
 
@@ -186,6 +226,22 @@ def shell_words(command: str) -> list[str]:
     return [w for w in words if w and not SHELL_SPLIT.fullmatch(w)]
 
 
+def _bash_secret_words(command: str) -> list[str]:
+    """The words a Bash command can open a file by, as bash reads them (SECRET-GUARD-AC02).
+
+    Each `$'...'` is decoded, the `$` of `$"..."` dropped and each brace list
+    expanded (`.{a,b}`), within the brace limits; past them the words stay
+    as written.
+    """
+    words = shell_words(_ansi_c(command) if len(command) <= MAX_COMMAND else command)
+    words += [word[1:] for word in words if word.startswith("$") and len(word) > 1]
+    if any("{" in word and "}" in word for word in words):
+        expanded = _expand_words(words, [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS])
+        if expanded is not None:
+            words = list(dict.fromkeys([*words, *expanded]))
+    return words
+
+
 # The search values that are patterns: a `!` entry never applies to them,
 # since a pattern with no `/` also reaches other folders (SECRET-LIST-AC06).
 PATTERN_KEYS = {("Grep", "glob"), ("Glob", "pattern")}
@@ -204,7 +260,7 @@ def named_secret(
     values: Iterable[tuple[Any, bool, bool]]
     if tool == "Bash":
         command = tool_input.get("command")
-        words = shell_words(command) if isinstance(command, str) else []
+        words = _bash_secret_words(command) if isinstance(command, str) else []
         values = [(word, True, False) for word in words]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -970,6 +1026,7 @@ def _bash_writes(
     cwd: str,
     match: Callable[[str, str], str | None] | None = None,
     names: tuple[str, ...] = PROOF_FILES,
+    more: Callable[[list[str]], list[str]] | None = None,
 ) -> str | None:
     """The file a Bash command writes that `match` picks, following `cd`.
 
@@ -989,7 +1046,8 @@ def _bash_writes(
             if words[:1] == ["cd"] and len(words) > 1:
                 cwd = posixpath.join(cwd.replace("\\", "/"), words[1]) if cwd else words[1]
                 continue
-            for target in [*writes, *_write_targets(words)]:
+            extra = more(words) if more else []
+            for target in [*writes, *_write_targets(words), *extra]:
                 found = match(target, cwd)
                 if found:
                     return found
@@ -997,6 +1055,29 @@ def _bash_writes(
 
 
 SECRETS_WORD = re.compile(r"secrets", re.IGNORECASE)
+# Commands that change or remove a file named anywhere in their arguments.
+CONFIG_CHANGERS = frozenset({"ln", "mv", "truncate", "dd", "chmod", "unlink", "shred"})
+GIT_RESTORES = frozenset({"checkout", "restore", "mv", "rm", "reset", "stash"})
+
+
+def _config_changes(words: list[str]) -> list[str]:
+    """Every argument of a command that may link, move, empty or restore the config.
+
+    A link of any name to the config, a move of it and an emptied or restored
+    config all change `[secrets]` (SECRET-LIST-AC06), so their arguments count
+    as written, sources too.
+    """
+    while words and "=" in words[0] and not words[0].startswith("-"):
+        words = words[1:]
+    if not words:
+        return []
+    tool = words[0].rsplit("/", 1)[-1]
+    args = [word.split("=", 1)[-1] for word in words[1:]]
+    if tool in CONFIG_CHANGERS:
+        return args
+    if tool == "git" and any(word in GIT_RESTORES for word in words[1:]):
+        return args
+    return []
 
 
 def _config_file(value: str, cwd: str) -> str | None:
@@ -1026,7 +1107,14 @@ def setting_write(
         command = tool_input.get("command")
         if not isinstance(command, str):
             return None
-        return _bash_writes(command, cwd, _config_file, (secrets.CONFIG_FILE,))
+
+        def config(value: str, where: str) -> str | None:
+            # By name, or a link of any name that resolves to the project config.
+            return _config_file(value, where) or (
+                value if _own_config(value.strip("'\""), where, rules) else None
+            )
+
+        return _bash_writes(command, cwd, config, (secrets.CONFIG_FILE,), _config_changes)
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
     value = tool_input.get("file_path")

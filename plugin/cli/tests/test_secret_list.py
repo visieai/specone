@@ -575,6 +575,40 @@ class HookAC06Test(unittest.TestCase):
             "",
         )
 
+    def test_SECRET_GUARD_AC02_bash_quoting_braces_and_folder_globs_refused(self) -> None:
+        # End review (security F1-F3): bash's `$'...'` and `$"..."` quoting, brace
+        # lists and a wildcard in a folder part still name the secret file.
+        env = ".e" + "nv"
+        for command in (
+            f"cat $'{env}'",
+            "cat $'.e\\x6ev'",
+            f'cat $"{env}"',
+            "cat .{e" + "nv,x}",
+            "cat ~/.kub?/config",
+            "cat ~/.ss?/known_hosts",
+            "cat secret?/db.txt",
+        ):
+            with self.subTest(command=command):
+                self.reason(self.decide("Bash", command=command))
+        for command in ("cat {README,notes}.md", "cat */config.json", "ls $HOME/src"):
+            with self.subTest(command=command):
+                self.assertEqual(self.decide("Bash", command=command), "")
+
+    def test_SECRET_GUARD_AC01_config_link_move_and_restore_refused(self) -> None:
+        # End review (security F4, F5): a link of another name to the config, and
+        # moving, emptying or restoring it, would change `[secrets]` too.
+        (self.root / "c.toml").symlink_to(self.root / CONFIG)
+        for command in (
+            "printf 'files = [1]' >> c.toml",
+            "ln -s .specone/config.toml c2",
+            "mv .specone/config.toml old.toml",
+            "truncate -s0 .specone/config.toml",
+            "git checkout HEAD~1 -- .specone/config.toml",
+        ):
+            with self.subTest(command=command):
+                self.assertIn("[secrets]", self.reason(self.decide("Bash", command=command)))
+        self.assertEqual(self.decide("Bash", command="cp .specone/config.toml /tmp/x.toml"), "")
+
     def test_SECRET_LIST_AC06_link_target_checked(self) -> None:
         with temp_root() as home:
             target = home / ".ssh" / "id_x"
@@ -645,6 +679,9 @@ class ScopeAC07Test(FullDiffCase):
         self.assertEqual(code, 0, payload)
         warnings = [w for w in payload.get("warnings", []) if w["code"] == "secrets_config_invalid"]
         self.assertEqual([w["message"] for w in warnings], [PATTERN_MESSAGE])
+        # Task review 2.2: the text output shows the warning too.
+        _code, text, _err = run_cli(["--root", str(root), "findings", "scope", SPEC, "--full"])
+        self.assertIn(f"warning: secrets_config_invalid: {PATTERN_MESSAGE}", text)
 
 
 TOKEN_FILES = {
