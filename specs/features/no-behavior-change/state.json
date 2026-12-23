@@ -1,19 +1,20 @@
 {
   "schema_version": 1,
   "id": "NO-BEHAVIOR-CHANGE",
-  "state": "done",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-07T09:23:58Z",
-    "hash": "d50f59b750947dc9635875c5788e5f040a54f94aadf9d426f7c7203abf2ed182",
+    "at": "2026-12-23T09:41:11Z",
+    "hash": "417f75e34dd52c5bd0afb1bd16a6be9eadff11a269c05c5110e5e943af063c9f",
     "ac_hashes": {
-      "NO-BEHAVIOR-CHANGE-AC01": "99d7cbad683d49a880ac897ddd662121bd84675f22fd4af52323d27f79337a39",
-      "NO-BEHAVIOR-CHANGE-AC02": "055fdd91ce0df926109add36d146fa61fa6a68867dde010e44020a36a14f4772",
-      "NO-BEHAVIOR-CHANGE-AC03": "f4c9e665d5068a75c474d476d2e4e2ed94a27fb9ba8b61878a207d649ef122ea",
-      "NO-BEHAVIOR-CHANGE-AC04": "c3b1c0b59899430b0e9593535cc286e637d62008687708b23637808b795de659",
-      "NO-BEHAVIOR-CHANGE-AC05": "ccff63ac20c5778ee55a90fab45ee29973804c3b6a5cd85d193b94aa2b78b545"
+      "NO-BEHAVIOR-CHANGE-AC01": "c631d102dbeede4bb988fa9699f2194c7bffb9177f4e261494c2441e8f675dda",
+      "NO-BEHAVIOR-CHANGE-AC02": "112e8248b62dd799f7729d66b1fe490ea47c660e6c59e89a5e22aa33a6695307",
+      "NO-BEHAVIOR-CHANGE-AC03": "69f5dc69a02d15b630d5cddb142cb57edb4a699cba908455ccb9f27ccfcc40b1",
+      "NO-BEHAVIOR-CHANGE-AC04": "9718e38d369e073130e0e44af0ecf743275e9dacad9458d08c30d8b54cd6af6a",
+      "NO-BEHAVIOR-CHANGE-AC05": "7dcf1cdf4bfa07fdab30db17a0318bf443aba15ed17d2ba837d54453def45c97"
     },
+    "hash_version": 2,
     "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
     "test_field_hashes": {
       "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -205,6 +206,33 @@
       "note": "verify passed at HEAD (make check); task and end reviews recorded at HEAD with no blocker or major open; knowledge recorded",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T09:28:20Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-23 (audit): AC03 - a spec-scoped green run (scope spec or the resolved test_spec) satisfies --no-behavior-change, as the red/green guard counts it; the refusal names the testrun command the skills use.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:28:20Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-23 (audit): AC03 - a spec-scoped green run (scope spec or the resolved test_spec) satisfies --no-behavior-change, as the red/green guard counts it; the refusal names the testrun command the skills use.",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:41:11Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -218,5 +246,12 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 7
+  },
+  "previous_ac_hashes": {
+    "NO-BEHAVIOR-CHANGE-AC01": "99d7cbad683d49a880ac897ddd662121bd84675f22fd4af52323d27f79337a39",
+    "NO-BEHAVIOR-CHANGE-AC02": "055fdd91ce0df926109add36d146fa61fa6a68867dde010e44020a36a14f4772",
+    "NO-BEHAVIOR-CHANGE-AC03": "f4c9e665d5068a75c474d476d2e4e2ed94a27fb9ba8b61878a207d649ef122ea",
+    "NO-BEHAVIOR-CHANGE-AC04": "c3b1c0b59899430b0e9593535cc286e637d62008687708b23637808b795de659",
+    "NO-BEHAVIOR-CHANGE-AC05": "ccff63ac20c5778ee55a90fab45ee29973804c3b6a5cd85d193b94aa2b78b545"
   }
 }

@@ -4,7 +4,8 @@ AC01: `make release-check` runs check, mass, tool-check and the two stale checks
 AC02: a failed part never hides another part's result; logs live in a temp folder.
 AC03: a dirty working tree is named in a last warning line, never failing the run.
 AC04: the release rules in CONTRIBUTING.md name the check.
-RELEASE-EVAL-AC05 adds a sixth part, release-eval, after releases-stale.
+RELEASE-EVAL-AC05 adds release-eval, the last part.
+AC01 (amended 2026-12-23): the changelog part runs after releases-stale.
 """
 
 from __future__ import annotations
@@ -25,10 +26,16 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / "scripts" / "release_check.py"
 CONTRIBUTING = REPO / "CONTRIBUTING.md"
-NAMES = ["check", "mass", "tool-check", "skills-stale", "releases-stale", "release-eval"]
-SUMMARY = re.compile(
-    r"^(check|mass|tool-check|skills-stale|releases-stale|release-eval): (ok|FAILED)$"
-)
+NAMES = [
+    "check",
+    "mass",
+    "tool-check",
+    "skills-stale",
+    "releases-stale",
+    "changelog",
+    "release-eval",
+]
+SUMMARY = re.compile(rf"^({'|'.join(NAMES)}): (ok|FAILED)$")
 TIMEOUT = 60
 
 # Loads scripts/release_check.py, swaps its parts for the stubs given as JSON, runs main.
@@ -137,10 +144,11 @@ class PartsAndOrder(unittest.TestCase):
         self.assertEqual(got[2][1], ["make", "tool-check", "PY=/p"])
         self.assertEqual(got[3][1], ["/p", "scripts/dist.py", "skills", "--check", "--repo", "."])
         self.assertEqual(got[4][1], ["/p", "scripts/dist.py", "releases", "--check", "--repo", "."])
-        self.assertEqual(got[5][1], ["/p", "scripts/release_eval.py", "--check"])
+        self.assertEqual(got[5][1], ["/p", "scripts/release_check.py", "--changelog"])
+        self.assertEqual(got[6][1], ["/p", "scripts/release_eval.py", "--check"])
         for part in got[3:5]:
             self.assertEqual((part[2] or {}).get("PYTHONPATH"), "plugin/cli/src")
-        for part in [*got[:3], got[5]]:
+        for part in [*got[:3], *got[5:]]:
             self.assertNotIn("PYTHONPATH", part[2] or {})
 
     @unittest.skipUnless(shutil.which("make"), "make not installed")
@@ -172,6 +180,84 @@ class PartsAndOrder(unittest.TestCase):
                 run = Run(self)
                 proc = run.run(run.stubs({name: 3}))
                 self.assertNotEqual(proc.returncode, 0)
+
+
+def git_run(root: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        timeout=TIMEOUT,
+    )
+
+
+def write(root: Path, rel: str, text: str) -> None:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+@unittest.skipUnless(shutil.which("git"), "git not installed")
+class ChangelogPart(unittest.TestCase):
+    """RELEASE-CHECK-AC01 (amended 2026-12-23): new specs are named in the changelog.
+
+    A spec added since the previous tag and past implementing must be named.
+    """
+
+    def repo(self, unreleased: str, version_section: str = "") -> Path:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        git_run(root, "init", "-q")
+        write(root, "plugin/cli/src/specone/__init__.py", '__version__ = "0.1.0"\n')
+        write(root, "specs/features/old/spec.md", "---\nid: OLD\n---\n")
+        write(root, "specs/features/old/state.json", '{"id": "OLD", "state": "done"}')
+        git_run(root, "add", "-A")
+        git_run(root, "commit", "-q", "-m", "one")
+        git_run(root, "tag", "v0.1.0")
+        write(root, "plugin/cli/src/specone/__init__.py", '__version__ = "0.2.0"\n')
+        for folder, state in (
+            ("new-one", "verifying"),
+            ("new-two", "done"),
+            ("wip", "implementing"),
+        ):
+            spec_id = folder.upper()
+            write(root, f"specs/features/{folder}/spec.md", f"---\nid: {spec_id}\n---\n")
+            write(
+                root,
+                f"specs/features/{folder}/state.json",
+                json.dumps({"id": spec_id, "state": state}),
+            )
+        text = f"# Changelog\n\n## [Unreleased]\n\n{unreleased}\n"
+        if version_section:
+            text += f"\n## [0.2.0] - 2026-12-23\n\n{version_section}\n"
+        write(root, "CHANGELOG.md", text + "\n## [0.1.0] - 2026-12-01\n\n- OLD.\n")
+        git_run(root, "add", "-A")
+        git_run(root, "commit", "-q", "-m", "two")
+        return root
+
+    def changelog(self, root: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "--changelog"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT,
+            check=False,
+        )
+
+    def test_RELEASE_CHECK_AC01_changelog_part_fails_for_an_unnamed_spec(self) -> None:
+        proc = self.changelog(self.repo("- A thing (NEW-ONE)."))
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertIn("NEW-TWO", proc.stdout)
+        self.assertNotIn("NEW-ONE", proc.stdout.replace("(NEW-ONE)", ""))
+        self.assertNotIn("WIP", proc.stdout)  # not past implementing
+        self.assertNotIn("OLD", proc.stdout)  # in the previous release
+
+    def test_RELEASE_CHECK_AC01_changelog_part_passes_when_each_is_named(self) -> None:
+        for unreleased, section in (("- (NEW-ONE, NEW-TWO)", ""), ("", "- NEW-ONE; NEW-TWO.")):
+            with self.subTest(section=bool(section)):
+                proc = self.changelog(self.repo(unreleased, section))
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 
 class FailuresNeverHide(unittest.TestCase):

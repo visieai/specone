@@ -1,18 +1,19 @@
 {
   "schema_version": 1,
   "id": "RELEASE-CHECK",
-  "state": "verifying",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-22T14:12:06Z",
-    "hash": "77fd8aa52f5bc1d3123ec48f1ef463d87ae5e382e8410709559b755ed3b59b1b",
+    "at": "2026-12-23T09:41:12Z",
+    "hash": "28963b39ad26bc8e44ba4352f12872e9f29f77934ad027b30450f9c9c4f445f7",
     "ac_hashes": {
-      "RELEASE-CHECK-AC01": "34671feca08dd92e99235d32056a13283d19c32d8f5dd55f70cc8c2a437f11ab",
-      "RELEASE-CHECK-AC02": "e6b2c81736efbd4a3888ad3dc528854d9c3e7f061f099d3ced87b497579e96c3",
+      "RELEASE-CHECK-AC01": "6db7426b091e64d5894dd41c1df855b9668b60eb9ab0cfd4ac47701f7cf49009",
+      "RELEASE-CHECK-AC02": "0f7fbff401877886599638a99ffa9f698d219f87a017fc6e8ff15184e2f80ba3",
       "RELEASE-CHECK-AC03": "9666a239966510c55eb50b5c6918386c03dda9708c7b6c714e1c4d27cd7147bd",
       "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682"
     },
+    "hash_version": 2,
     "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
     "test_field_hashes": {
       "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -249,10 +250,34 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T09:33:54Z",
+      "by": "specone",
+      "note": "AC01, AC02: audit 2026-12-23 (owner decision): a changelog part fails when a spec added since the previous tag and past implementing is not named in CHANGELOG [Unreleased] (or the current version's section); the summary lists it before release-eval.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:41:12Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
     "at": "2026-12-23T08:19:04Z"
+  },
+  "previous_ac_hashes": {
+    "RELEASE-CHECK-AC01": "34671feca08dd92e99235d32056a13283d19c32d8f5dd55f70cc8c2a437f11ab",
+    "RELEASE-CHECK-AC02": "e6b2c81736efbd4a3888ad3dc528854d9c3e7f061f099d3ced87b497579e96c3",
+    "RELEASE-CHECK-AC03": "9666a239966510c55eb50b5c6918386c03dda9708c7b6c714e1c4d27cd7147bd",
+    "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682"
   }
 }

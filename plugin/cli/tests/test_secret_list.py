@@ -729,6 +729,30 @@ class HookAC06Test(unittest.TestCase):
         (self.root / "sub").mkdir()
         self.reason(self.decide("Bash", cwd=self.root / "sub", command="cat pip.conf"))
 
+    def test_SECRET_LIST_AC06_ordinary_extension_wildcards_pass(self) -> None:
+        # SECRET-LIST-AC06 (release audit): `*.json`, `*.yml`, `*.ini` and `*.conf`
+        # also match ordinary files, so they stay allowed; `*.pem` and `.e?v` do not.
+        globs = ("*.json", "**/*.json", "*.yml", ".github/workflows/*.yml", "*.ini", "*.conf")
+        for glob in globs:
+            with self.subTest(glob=glob):
+                self.assertEqual(self.decide("Glob", pattern=glob), "")
+                self.assertEqual(self.decide("Grep", pattern="x", glob=glob), "")
+                self.assertEqual(self.decide("Bash", command=f"ls {glob}"), "")
+        for glob in ("*.pem", ".e" + "?v"):
+            with self.subTest(glob=glob):
+                self.reason(self.decide("Glob", pattern=glob))
+                self.reason(self.decide("Grep", pattern="x", glob=glob))
+                self.reason(self.decide("Bash", command=f"ls {glob}"))
+
+    def test_SECRET_LIST_AC06_allow_entry_not_applied_after_cd(self) -> None:
+        # SECRET-LIST-AC06 (release audit): after `cd`, `pip.conf` may be another
+        # folder's file, so the `!pip.conf` entry does not allow it.
+        self.assertEqual(self.decide("Bash", command="cat pip.conf"), "")
+        for command in ("cd sub && cat pip.conf", "cd /etc; cat pip.conf",
+                        "pushd sub && cat pip.conf"):  # fmt: skip
+            with self.subTest(command=command):
+                self.assertIn("pip.conf", self.reason(self.decide("Bash", command=command)))
+
     def test_SECRET_LIST_AC06_reads_only_the_input_and_the_config(self) -> None:
         sub = self.root / "src"
         sub.mkdir()
@@ -852,6 +876,24 @@ class ReadersAC07Test(AuditTestCase):
                     secrets.read_bounded(root / rel, 100)
             self.assertEqual(secrets.read_bounded(root / "code" / "a.py", 100), b"x\n")
 
+    def test_SECRET_LIST_AC07_cached_folder_links_still_refused(self) -> None:
+        # SECRET-LIST-AC07 (review F13): resolved folders are cached per command,
+        # so every file of a linked secret folder, and a folder that becomes a
+        # link before the next command, is still refused.
+        files = {"certs/a.crt": "1\n", "certs/b.crt": "2\n", "certs/d/c.crt": "3\n"}
+        root = self.project({CONFIG: AC04_CONFIG, **files, "pub/a.txt": "ok\n"})
+        (root / "public").symlink_to(root / "certs", target_is_directory=True)
+        with secrets.active(secrets.load_rules(root)):
+            self.assertEqual(secrets.read_bounded(root / "pub" / "a.txt", 100), b"ok\n")
+            for rel in ("public/a.crt", "public/b.crt", "public/d/c.crt"):
+                with self.subTest(rel=rel), self.assertRaises(PermissionError):
+                    secrets.read_bounded(root / rel, 100)
+        (root / "pub" / "a.txt").unlink()
+        (root / "pub").rmdir()
+        (root / "pub").symlink_to(root / "certs", target_is_directory=True)
+        with secrets.active(secrets.load_rules(root)), self.assertRaises(PermissionError):
+            secrets.read_bounded(root / "pub" / "a.crt", 100)
+
     def test_SECRET_LIST_AC07_audit_result_equals_the_result_without_them(self) -> None:
         with_files = self.audit(self.project({**APPS, **TOKEN_FILES}))
         without = self.audit(self.project(APPS))
@@ -954,6 +996,17 @@ class InitAC08Test(unittest.TestCase):
         (root / CONFIG).write_text("", encoding="utf-8")
         self.init(root)
         self.assertIn("Read(**/certs/**)", self.deny(root))
+
+    def test_SECRET_LIST_AC08_entry_hiding_specone_files_gets_no_rule(self) -> None:
+        root = self.project({CONFIG: '[secrets]\nfiles = ["*.md", "certs/"]\n'})
+        payload = self.init(root)
+        rules = self.deny(root)
+        self.assertNotIn("Read(*.md)", rules)
+        self.assertNotIn("Edit(*.md)", rules)
+        self.assertIn("Read(**/certs/**)", rules)
+        ignored = [w for w in payload["warnings"] if w["code"] == "secrets_entry_ignored"]
+        self.assertEqual(len(ignored), 1, payload["warnings"])
+        self.assertIn("*.md", ignored[0]["message"])
 
     def test_SECRET_LIST_AC08_allowed_file_still_denied_warns(self) -> None:
         root = self.project({CONFIG: AC04_CONFIG, ".env.example": "A=\n",

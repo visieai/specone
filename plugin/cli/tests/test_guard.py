@@ -375,6 +375,29 @@ class LongCommandAC03Test(unittest.TestCase):
         self.assertIn('"deny"', self.decide("echo " + "a" * 400_000 + " ; cat .env"))
         self.assertEqual(self.decide("echo " + "a" * 400_000), "")
 
+    def test_SECRET_GUARD_AC03_unclosed_brackets_stay_linear(self) -> None:
+        # SECRET-GUARD-AC03 (release audit): a word full of unclosed `[` is matched
+        # with each such `[` escaped, so fnmatch never rescans the word (checked,
+        # not timed), and the command is still refused.
+        import fnmatch
+        from unittest import mock
+
+        seen: list[str] = []
+        real = fnmatch.fnmatchcase
+
+        def spy(name: str, pattern: str) -> bool:
+            seen.append(pattern)
+            return real(name, pattern)
+
+        word = "[a" * 30_000
+        secret = "." + "env"
+        with mock.patch("fnmatch.fnmatchcase", spy):
+            self.assertIn('"deny"', self.decide(f"echo {word} ; cat {secret}"))
+            self.assertIn('"deny"', self.decide(f"echo {word} ; specone approve A"))
+        self.assertTrue(seen)
+        for pattern in seen:
+            self.assertNotIn("[", pattern[pattern.rfind("]") + 1 :])
+
     def test_SECRET_GUARD_AC03_many_words_and_inner_quotes(self) -> None:
         # SECRET-GUARD-AC02, AC03 (review): a padded command still finds a secret
         # name written with inner quotes or a backslash, and 200,000 short words

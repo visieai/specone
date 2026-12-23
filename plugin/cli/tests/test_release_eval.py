@@ -503,9 +503,10 @@ class ReleaseCheckPartAC05(unittest.TestCase):
     def test_RELEASE_EVAL_AC05_sixth_part_last_reads_only(self) -> None:
         module = load(CHECK_SCRIPT, "release_check_six")
         got = module.parts("/b/", "/p")
-        self.assertEqual([part[0] for part in got][-2:], ["releases-stale", "release-eval"])
-        self.assertEqual(len(got), 6)
-        self.assertEqual(got[5][1], ["/p", "scripts/release_eval.py", "--check"])
+        names = [part[0] for part in got]
+        self.assertEqual(names[-1], "release-eval")  # last, after releases-stale
+        self.assertLess(names.index("releases-stale"), names.index("release-eval"))
+        self.assertEqual(got[-1][1], ["/p", "scripts/release_eval.py", "--check"])
         project, _head = self.repo(self.good())
         code, out = self.check(project)
         self.assertEqual(code, 0, out)

@@ -1152,6 +1152,7 @@ def implementing_start(state: StateData) -> int:
 
 
 KEPT_RUNS = 50  # the newest runs a trim always keeps (STATE-SIZE-AC04)
+KEPT_COMMITS = 50  # the newest distinct commits whose failed-run spoilers stay (STATE-SIZE-AC04)
 
 
 def _group_key(run: dict[str, Any]) -> str:
@@ -1168,9 +1169,10 @@ def trim_runs(state: StateData) -> None:
     value the latest run, the latest matched run and the first matched red
     run since implementing began; every failed green or verify run at the
     newest run's commit; and the newest failed green or verify run per
-    command, `cwd` and commit, so a failed run that spoils another spec's
-    `proven_by` run at any commit stays (VERIFY-ONCE-AC03, review F1). Kept
-    runs keep their order and fields; `history` is never trimmed.
+    command, `cwd` and commit, for the newest `KEPT_COMMITS` distinct
+    commits, so a failed run that spoils another spec's `proven_by` run at
+    those commits stays (VERIFY-ONCE-AC03, review F1). Kept runs keep their
+    order and fields; `history` is never trimmed.
 
     Args:
         state: The spec's state data, changed in place.
@@ -1185,6 +1187,7 @@ def trim_runs(state: StateData) -> None:
     matched: dict[str, int] = {}
     first_red: dict[str, int] = {}
     failed: dict[str, int] = {}
+    failed_at: dict[str, object] = {}
     for index, run in enumerate(runs):
         if not isinstance(run, dict):
             continue
@@ -1193,6 +1196,7 @@ def trim_runs(state: StateData) -> None:
             command = run["command_sha256"] if "command_sha256" in run else run.get("command")
             spoiler = json.dumps([command, run.get("cwd"), run.get("commit")], default=repr)
             failed[spoiler] = index
+            failed_at[spoiler] = run.get("commit")
         latest[key] = index
         if run.get("matched"):
             matched[key] = index
@@ -1206,7 +1210,15 @@ def trim_runs(state: StateData) -> None:
                 first_red[key] = index
         if isinstance(newest, str) and is_failed(run) and run.get("commit") == newest:
             keep.add(index)
-    keep.update(latest.values(), matched.values(), first_red.values(), failed.values())
+    recent: list[object] = []  # the newest distinct commits, newest first
+    for run in reversed(runs):
+        commit = run.get("commit") if isinstance(run, dict) else None
+        if commit not in recent:
+            recent.append(commit)
+            if len(recent) == KEPT_COMMITS:
+                break
+    spoilers = [index for key, index in failed.items() if failed_at[key] in recent]
+    keep.update(latest.values(), matched.values(), first_red.values(), spoilers)
     state["runs"] = [runs[index] for index in sorted(keep)]
 
 
@@ -1219,9 +1231,11 @@ def append_run(state: StateData, run: dict[str, Any]) -> None:
 def green_since_implementing(project: Project, spec: Spec, state: StateData) -> bool:
     """Tells whether the last green run since implementing began passed (NO-BEHAVIOR-CHANGE-AC03).
 
-    Only green runs of the configured test command count, and only runs
-    recorded with every feature file committed; with no configured test
-    command, none counts (a `--cmd true` run proves nothing).
+    Only green runs of the configured test command or spec-scoped ones
+    (`scope: "spec"` or the resolved `test_spec`, as the red/green guard
+    counts them, RUN-SCOPE) count, and only runs recorded with every feature
+    file committed; with neither, none counts (a `--cmd true` run proves
+    nothing).
 
     Args:
         project: The project.
@@ -1232,11 +1246,15 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
         True when the last such green run matched (passed).
     """
     configured = configured_tests(project, spec)
-    if not configured:
-        return False
+    resolved = spec_scoped_test(project, spec)
+    resolved_sha = command_sha256(resolved) if resolved is not None else None
     last: dict[str, Any] | None = None
     for item in green_runs(state):
-        if any(same_command(item, masked, sha) for masked, sha in configured):
+        if (
+            item.get("scope") == "spec"
+            or (resolved_sha is not None and item.get("command_sha256") == resolved_sha)
+            or any(same_command(item, masked, sha) for masked, sha in configured)
+        ):
             last = item
     return last is not None and bool(last.get("matched"))
 
@@ -2325,10 +2343,14 @@ def narrow_command(test: str, files: list[str]) -> str | None:
         file, or the result is longer than `NARROW_MAX_CHARS`.
     """
     kind = _runner_kind_of(test)
-    if not files or kind is None:
+    if kind is None:
+        return None
+    # Only files of the runner's language: a Python runner never gets a `.spec.ts`.
+    suffixes = _RUNNER_SUFFIXES[_runner_language(test)]
+    paths = sorted({f for f in files if f.endswith(suffixes)})
+    if not paths:
         return None
     base = test.rstrip()
-    paths = sorted(set(files))
     if kind == "go":
         base = base.removesuffix("./...").rstrip()
         paths = sorted({"./" + d if (d := posixpath.dirname(f)) else "." for f in paths})
@@ -2373,13 +2395,23 @@ def narrowed_test(project: Project, spec: Spec) -> str | None:
     return narrow_command(test, sorted(files))
 
 
-def _runner_kind_of(test: str) -> str | None:
-    """Names the known runner of a raw `test` command, or None (RUN-SCOPE Constraints).
+_RUNNER_SUFFIXES = {
+    "python": (".py",),
+    "go": ("_test.go",),
+    "js": (".js", ".jsx", ".ts", ".tsx"),
+}
 
-    Shell operators (`;`, `&`, `|`, `<`, `>`, `(`, `)`) and `#` are words of
-    their own, so a command list, a redirect or a comment is never a known
-    runner and nothing is appended after them.
-    """
+
+def _runner_language(test: str) -> str:
+    """The language of a known runner's test files: python, go or js (RUN-SCOPE-AC01)."""
+    first = (_runner_words(test) or [""])[:1]
+    if first == ["go"]:
+        return "go"
+    return "python" if first[0] in ("pytest", *_PYTHON) else "js"
+
+
+def _runner_words(test: str) -> list[str] | None:
+    """The words of a `test` command after its leading `NAME=value` words, or None."""
     lexer = shlex.shlex(test, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
     lexer.commenters = ""
@@ -2389,7 +2421,18 @@ def _runner_kind_of(test: str) -> str | None:
         return None
     while words and _ENV_WORD_RE.fullmatch(words[0]):
         words = words[1:]
-    return _runner_kind(words)
+    return words
+
+
+def _runner_kind_of(test: str) -> str | None:
+    """Names the known runner of a raw `test` command, or None (RUN-SCOPE Constraints).
+
+    Shell operators (`;`, `&`, `|`, `<`, `>`, `(`, `)`) and `#` are words of
+    their own, so a command list, a redirect or a comment is never a known
+    runner and nothing is appended after them.
+    """
+    words = _runner_words(test)
+    return None if words is None else _runner_kind(words)
 
 
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:

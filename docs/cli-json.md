@@ -108,8 +108,12 @@ Eval tools (not CLI commands) print these with `--json`:
 | `specone.tool-check/1` | per-tool check `python3 scripts/tool_check.py` (ROADMAP 1.7) | [tool-check-1.schema.json](schemas/tool-check-1.schema.json) |
 
 Schemas use only `type` (a name or a list of names), `const`, `enum`,
-`properties`, `required`, `additionalProperties`, `items` and `minimum`, so
-specone's own tests check outputs against them with the standard library.
+`properties`, `required`, `additionalProperties`, `items`, `minimum`,
+`minLength`, `pattern` and `oneOf` (plus `description`, `title` and
+`$schema`), so specone's own tests check outputs against them with the
+standard library. `additionalProperties` is `false` or a schema for the
+values of a map (for example `tokens_by_step` and `task_reviews`); the
+tests' checker enforces only `false`.
 
 ## specone.error/1
 
@@ -500,8 +504,11 @@ folder and the folder of its lockfile, are the top-level `registry` and
 `[[tool.uv.index]]` or `[[tool.pdm.source]]` `url` in `pyproject.toml`; a
 setting is private when its URL has no `http`/`https` host or the host is
 not public, and such a file that cannot be read or parsed counts as
-private. A source is recorded only by npm and yarn v1 `resolved`, uv
-`source.registry`, a Poetry `legacy` `url` and a Pipfile `index`. A
+private. A source is recorded only by npm (`package-lock.json` and
+`npm-shrinkwrap.json`) and yarn v1 `resolved`, a `bun.lock` entry's
+registry item, uv `source.registry`, a Poetry `legacy` `url`, a Pipfile
+`index` and a `pylock.toml` entry's `index` (else its `sdist` or `wheels`
+URL). A
 withheld tree package has no row, and its own dependencies are not walked.
 When `GOPRIVATE` is unset or empty and the project has a Go app, the audit
 runs `go env GOPRIVATE` once (in the system temp folder, `GOTOOLCHAIN=local`,

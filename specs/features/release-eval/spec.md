@@ -69,7 +69,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 
 - **Given** a release commit
 - **When** `make release-check` runs
-- **Then** after the five parts of RELEASE-CHECK-AC01 it runs a sixth part, `release-eval`, which starts no agent and reads only `CHANGELOG.md` and git
+- **Then** after the other parts of RELEASE-CHECK-AC01 it runs a last part, `release-eval`, which starts no agent and reads only `CHANGELOG.md` and git
 - **And** the part fails when the current version's section has no `### Evals` subsection, when a row's result is `FAIL (regression)`, or when files under `plugin/` changed between the commit named in the subsection and `HEAD` (the table is stale); its log names which case and the command to run
 - **And** when that commit is not in the history of `HEAD`, or `git` cannot run, the table counts as stale and the log says why
 - **And** it passes when every regression row was changed by the owner to `FAIL (accepted: <reason>)` with a non-empty reason; a plain `FAIL` that is not a regression does not fail it
@@ -124,3 +124,4 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-23: Created.
 - 2026-12-23: Written from plan item H1 (docs/proposals/2026-12-22-harness-measure.md), moved into v0.32 by the owner.
 - 2026-12-23: Revised after spec review: a first-time FAIL, a missing eval commit or git, dirty tree and parallel runs.
+- 2026-12-23: RELEASE-EVAL-AC05 amended: AC05: RELEASE-CHECK-AC01 gained a changelog part (audit 2026-12-23), so release-eval is the last part, not the sixth.

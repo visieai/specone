@@ -72,10 +72,10 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 
 - **Given** a spec whose state holds more than 50 runs
 - **When** `specone testrun` adds a run (and when a verify run is reused from another spec, VERIFY-ONCE)
-- **Then** under the same lock and in the same write, the runs list keeps: the newest 50 runs; and for each phase, command (by `command_sha256`, else the masked `command`) and `dirty` value the latest run, the latest matched run, and the first matched red run since implementing began (`implementing_start`); every failed green or verify run whose `commit` equals the newest run's `commit`; and, for each command, `cwd` and `commit`, the newest failed green or verify run, so a failed run that spoils another spec's `proven_by` run (VERIFY-ONCE-AC03) is never dropped
+- **Then** under the same lock and in the same write, the runs list keeps: the newest 50 runs; and for each phase, command (by `command_sha256`, else the masked `command`) and `dirty` value the latest run, the latest matched run, and the first matched red run since implementing began (`implementing_start`); every failed green or verify run whose `commit` equals the newest run's `commit`; and, for each command, `cwd` and `commit` among the newest 50 distinct commits in the runs list, the newest failed green or verify run, so a failed run that spoils another spec's `proven_by` run (VERIFY-ONCE-AC03) at those commits is never dropped
 - **And** kept runs stay in their original order with their fields unchanged; every other run is removed
 - **And** with 50 runs or fewer nothing is removed, and the history list is never trimmed
-- **And** after 1,000 green runs with 5,000 characters of output each, `state.json` is under 300,000 bytes and `state get`, `status`, `next` and `testrun` still work
+- **And** after 1,000 green runs with 5,000 characters of output each, at one commit or each at its own commit, `state.json` is under 300,000 bytes and `state get`, `status`, `next` and `testrun` still work
 
 ### STATE-SIZE-AC05: Trimming never changes a guard's decision
 
@@ -134,3 +134,4 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - 2026-12-23: Open questions closed: the owner accepted every recommended answer (2); moved to Constraints.
 - 2026-12-23: AC04: trimming also keeps the newest failed green or verify run per command, `cwd` and commit, so a failed run another spec's `proven_by` proof depends on is never dropped (owner decision 2026-12-23, review F1 trim-drops-cross-spec-spoiler).
 - 2026-12-23: STATE-SIZE-AC04 amended: AC04: trimming keeps the newest failed run per command, cwd and commit (owner decision 2026-12-23, review F1)
+- 2026-12-23: STATE-SIZE-AC04 amended: Owner decision 2026-12-23 (audit): AC04 - per-commit failed-run spoilers are kept only for the newest 50 distinct commits, so state.json stays bounded with many commits.

@@ -289,6 +289,21 @@ class ActionMirrorTest(SecretRunCase):
         self.assertIn(KEPT["config.json"], text)
 
 
+class HeadOnlyEntryTest(SecretRunCase):
+    def test_SECRET_LIST_AC07_head_only_entry_that_hides_files_is_a_major_finding(self) -> None:
+        # Audit 2026-12-23: a pull request's own new entry still hides its
+        # files, and a deterministic major finding names the entry and them.
+        text = self.sent(_listed_fixture())
+        self.assertNotIn(LISTED["app.secret.txt"], text)
+        report = (self.tmp / "summary").read_text()
+        self.assertIn("major", report)
+        self.assertIn("*.secret.txt", report)
+        self.assertIn("app.secret.txt", report)
+        self.assertIn("1 changed file", report)
+        self.assertNotIn(LISTED["app.secret.txt"], report)  # no file contents
+        self.assertNotIn("`certs/`", report)  # a base entry is no finding
+
+
 class BoundedPatternsTest(unittest.TestCase):
     def test_SECRET_LIST_AC07_crafted_entry_cannot_stall_the_action(self) -> None:
         # SECRET-LIST-AC07 (review F12): a head-config entry with many

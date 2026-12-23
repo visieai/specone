@@ -221,6 +221,28 @@ class BaselineAC03Test(BaselineCase):
         self.assertIn("`test`", payload["results"][1]["refusals"][0]["message"])
         self.assertEqual({i: state_file(root, i).read_bytes() for i in (A, B)}, states)
 
+    def test_LEGACY_BASELINE_AC03_test_only_change_names_the_reapprove_path(self) -> None:
+        # LEGACY-BASELINE-AC03, AC06 (release audit): amend needs a changed AC, so a
+        # baseline whose only change is `tests` names state set, then approve.
+        root = self.project()
+        self.baseline(root, A, B)
+        self.edit_ac(root, A)
+        path = root / spec_rel(B)
+        path.write_text(
+            path.read_text(encoding="utf-8").replace(
+                "owner: tester\n", "owner: tester\ntest: make t\n"
+            ),
+            encoding="utf-8",
+        )
+        _code, payload = self.baseline(root, A, B)
+        first, second = (r["refusals"][0]["message"] for r in payload["results"])
+        self.assertIn(f"specone amend {A}", first)
+        self.assertNotIn("specone amend", second)
+        self.assertIn(f"specone state set {B} spec_review", second)
+        self.assertEqual(self.cli(root, "state", "set", B, "spec_review", "--by", OWNER)[0], 0)
+        code, out = self.cli(root, "approve", B, "--by", OWNER)
+        self.assertEqual(code, 0, out)
+
 
 class BaselineAC04Test(BaselineCase):
     """LEGACY-BASELINE-AC04: non-legacy and broken specs are refused."""

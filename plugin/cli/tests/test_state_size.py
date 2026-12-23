@@ -233,6 +233,22 @@ class RunHistoryAC04Test(Case):
         every = shared_proof.AllRuns(runs=[("A", r) for r in kept])
         self.assertEqual(shared_proof.failed_by(every, TEST_CMD, sha(TEST_CMD), ".", "C"), "A")
 
+    def test_STATE_SIZE_AC04_spoilers_only_for_newest_fifty_commits(self) -> None:
+        # STATE-SIZE-AC04 (owner 2026-12-23): a failed run per commit is kept
+        # only for the newest 50 distinct commits, so state stays bounded.
+        from specone.workflow import trim_runs
+
+        start = len(path_to("implementing"))
+        state: dict[str, Any] = {"history": path_to("implementing"), "runs": []}
+        for index in range(1_000):
+            state["runs"].append(
+                make_run("green", False, start, commit=f"c{index}", output_tail="o" * 5_000)
+            )
+            trim_runs(state)
+        commits = {run["commit"] for run in state["runs"]}
+        self.assertEqual(commits, {f"c{index}" for index in range(950, 1_000)})
+        self.assertLess(len(json.dumps(state)), 300_000)
+
     def test_STATE_SIZE_AC04_fifty_or_fewer_untouched(self) -> None:
         from specone.workflow import trim_runs
 

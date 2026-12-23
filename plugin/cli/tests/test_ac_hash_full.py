@@ -272,3 +272,30 @@ class LaneAC04Test(HashCase):
         self.assertEqual(data.get("previous_hash_version"), 2, data)
         _code, payload = self.cli(root, "lane", SPEC, "quick")
         self.assertEqual(payload["changed_acs"], [], payload)
+
+
+class HiddenTextAC02Test(HashCase):
+    """AC-HASH-FULL-AC02: fenced code and text after `-->` are hashed in version 2."""
+
+    def hashes(self, extra: str) -> tuple[str, str]:
+        from specone.approve import ac_hash
+
+        marker = f"{THEN}\n"
+        text = spec_md(SPEC).replace(marker, marker + extra, 1)
+        spec = parse_spec(text, Path("/p/specs/features/demo/spec.md"), Path("/p"))
+        ac = spec.acs[0]
+        return ac_hash(ac, 1), ac_hash(ac, 2)
+
+    def test_AC_HASH_FULL_AC02_fenced_code_in_clause_is_hashed(self) -> None:
+        old = self.hashes("\n  ```\n  exit 1\n  ```\n")
+        new = self.hashes("\n  ```\n  exit 2\n  ```\n")
+        self.assertNotEqual(old[1], new[1])
+        self.assertEqual(old[0], new[0])
+
+    def test_AC_HASH_FULL_AC02_text_after_comment_end_is_hashed(self) -> None:
+        old = self.hashes("  <!-- note --> prints one line\n")
+        new = self.hashes("  <!-- note --> prints two lines\n")
+        self.assertNotEqual(old[1], new[1])
+        self.assertEqual(self.hashes("  <!-- other --> prints one line\n")[1], old[1])
+        block = self.hashes("  <!-- a\n  b --> shown\n")
+        self.assertNotEqual(block[1], self.hashes("  <!-- a\n  b --> hidden\n")[1])

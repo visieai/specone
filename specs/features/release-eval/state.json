@@ -1,20 +1,21 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL",
-  "state": "verifying",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-23T06:29:05Z",
-    "hash": "31e8e116382712df213406d214842945c1f6d09cf3d81ac87b8d4b02cc937940",
+    "at": "2026-12-23T09:41:13Z",
+    "hash": "005c3af95d80e3705b67cd0788439a7b6d2132b24054e3a2db737fe1ceba12e0",
     "ac_hashes": {
       "RELEASE-EVAL-AC01": "382f6987549458638a62b1a8fb796048f20d20391bd95cd30665c49877c72ed2",
       "RELEASE-EVAL-AC02": "d8c18784e666a0bb885e7de5d2994254dd212e0d3f984d6c7b2fed2d012350e9",
       "RELEASE-EVAL-AC03": "ae221c47ba51eab8241adc7c6894f6e8dc0edb6024d319f0d28b3b9665b052b6",
       "RELEASE-EVAL-AC04": "028b836d9cccc94ee040139e97d4d0bfbbbef343a0ecc4a738d29587b1268781",
-      "RELEASE-EVAL-AC05": "460e85c90613f924140c9f6c57aaa8784adea87b5197ad61846cce6581cdba0b",
+      "RELEASE-EVAL-AC05": "394bee6903447c37c241a06cf186247d614af3bc081b78d56353235327f38f97",
       "RELEASE-EVAL-AC06": "2fb85fceb523a533cdf3df9ad95eb41a9635e2b23c69a98c6b91bf46611a4df0"
     },
+    "hash_version": 2,
     "test_hash": "a27e2d9bed54043bbae6492941a8514f80f12c791f540b798463faaf843ab643",
     "test_field_hashes": {
       "test": "d0e0f7096974d6dbf34b5bf8652026cde59a96236a27b84dd8c4cb71e606a927",
@@ -183,6 +184,24 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T09:33:55Z",
+      "by": "specone",
+      "note": "AC05: RELEASE-CHECK-AC01 gained a changelog part (audit 2026-12-23), so release-eval is the last part, not the sixth.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:41:13Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -193,5 +212,13 @@
     "commit": "a9a40dce0a341d7ef976fb13ad0d3d68df5cf0fc",
     "ac_sha256": "2f42a257cad4d500d2de2cd23b3ded21bebd3eb8915a9ab01b71718a50209556",
     "at": "2026-12-23T06:49:17Z"
+  },
+  "previous_ac_hashes": {
+    "RELEASE-EVAL-AC01": "382f6987549458638a62b1a8fb796048f20d20391bd95cd30665c49877c72ed2",
+    "RELEASE-EVAL-AC02": "d8c18784e666a0bb885e7de5d2994254dd212e0d3f984d6c7b2fed2d012350e9",
+    "RELEASE-EVAL-AC03": "ae221c47ba51eab8241adc7c6894f6e8dc0edb6024d319f0d28b3b9665b052b6",
+    "RELEASE-EVAL-AC04": "028b836d9cccc94ee040139e97d4d0bfbbbef343a0ecc4a738d29587b1268781",
+    "RELEASE-EVAL-AC05": "460e85c90613f924140c9f6c57aaa8784adea87b5197ad61846cce6581cdba0b",
+    "RELEASE-EVAL-AC06": "2fb85fceb523a533cdf3df9ad95eb41a9635e2b23c69a98c6b91bf46611a4df0"
   }
 }

@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "id": "STATE-SIZE",
-  "state": "verifying",
+  "state": "approved",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-23T07:29:29Z",
-    "hash": "bf4c3e59bfd1845ebecc931b452ccc7a88e48d6e0343c5e06fafb9f6652fcb89",
+    "at": "2026-12-23T09:41:12Z",
+    "hash": "4f5641244f72560d80b115ff0657e99d18590de4302b10ce8e4766470b2420b1",
     "ac_hashes": {
       "STATE-SIZE-AC01": "d28a521ca106bf5c7d8c42ef802fc4274adb6e05fe332126896d18a738e85ec5",
       "STATE-SIZE-AC02": "438e8329da503095d7a4bfb5786f6e4532b27fe7816dd0805f0b845a5bcb0e9e",
       "STATE-SIZE-AC03": "9eb783ae909bd0bd592bfbdd030d13bcc94037f4b2ec62983c9b8dd27837c3cc",
-      "STATE-SIZE-AC04": "19ca2875d37a8add912f1f73a6d25dfcfb2188f897ce442ae8092f1ba17edc93",
+      "STATE-SIZE-AC04": "1638d379665e44d960fc14fe4c75574dc0aedd398d7d78abc74b0235c00ad0b8",
       "STATE-SIZE-AC05": "cea9f0d590517d1b192c64ae6d455d664f8da416151db9ed78b60197b3b7dcd3",
       "STATE-SIZE-AC06": "088c673644d1a005835b95debf4e356d55874bdd0118288bdce13715e412f340",
       "STATE-SIZE-AC07": "42eff43765ac7c42002bb73190ec88776d82c13fb0ee44c1b655498bc3465775"
@@ -91,22 +91,6 @@
       "duration_s": 688.97,
       "started_at": "2026-12-23T08:50:19Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_human_only (exit 1) ====\n........F..........................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='-/python -/p')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_human_only.py\", line 189, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLessEqual(elapsed, MAX_RATIO * short, f\"short command: {short:.3f} s\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.9371098328847438 not less than or equal to 0.8606310840696096 : short command: 0.043 s\n\n----------------------------------------------------------------------\nRan 35 tests in 10.570s\n\nFAILED (failures=1)\nFAILED: 1 of 194 modules failed (194 modules, 4919 tests, 1 workers (load 21.5 on 10 CPUs))\nmake: *** [test] Error 1\n",
-      "move_index": 11,
-      "collection_error": false
-    },
-    {
-      "phase": "green",
-      "command": "make -C ../.. test",
-      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
-      "cwd": "plugin/cli",
-      "exit_code": 0,
-      "timed_out": false,
-      "matched": true,
-      "commit": "da50c923314ff379a5b6c7632a502605529372c5",
-      "dirty": false,
-      "duration_s": 266.197,
-      "started_at": "2026-12-23T09:28:47Z",
-      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 4 workers (load 6.4 on 10 CPUs)\n",
       "move_index": 11,
       "collection_error": false
     }
@@ -213,35 +197,35 @@
     },
     {
       "from": "implementing",
-      "to": "reviewing",
-      "at": "2026-12-23T09:33:14Z",
+      "to": "spec_review",
+      "at": "2026-12-23T09:37:06Z",
       "by": "specone",
-      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; full suite green",
-      "rework": false,
-      "forced": false,
-      "no_behavior_change": true
+      "note": "Owner decision 2026-12-23 (audit): AC04 - per-commit failed-run spoilers are kept only for the newest 50 distinct commits, so state.json stays bounded with many commits.",
+      "rework": true,
+      "forced": false
     },
     {
-      "from": "reviewing",
-      "to": "verifying",
-      "at": "2026-12-23T09:36:30Z",
-      "by": "specone",
-      "note": "review clean",
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:41:12Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
   ],
   "last_review": {
-    "commit": "53a33a52573ad1250b41ff87c20a630e7c335798",
-    "at": "2026-12-23T09:36:27Z"
+    "commit": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
+    "at": "2026-12-23T05:56:27Z"
   },
   "previous_ac_hashes": {
     "STATE-SIZE-AC01": "d28a521ca106bf5c7d8c42ef802fc4274adb6e05fe332126896d18a738e85ec5",
     "STATE-SIZE-AC02": "438e8329da503095d7a4bfb5786f6e4532b27fe7816dd0805f0b845a5bcb0e9e",
     "STATE-SIZE-AC03": "9eb783ae909bd0bd592bfbdd030d13bcc94037f4b2ec62983c9b8dd27837c3cc",
-    "STATE-SIZE-AC04": "3e8e1a3d8344b29e96c9b6d8c86355f31d3eb330b5c50fd005165796b5608056",
+    "STATE-SIZE-AC04": "19ca2875d37a8add912f1f73a6d25dfcfb2188f897ce442ae8092f1ba17edc93",
     "STATE-SIZE-AC05": "cea9f0d590517d1b192c64ae6d455d664f8da416151db9ed78b60197b3b7dcd3",
     "STATE-SIZE-AC06": "088c673644d1a005835b95debf4e356d55874bdd0118288bdce13715e412f340",
     "STATE-SIZE-AC07": "42eff43765ac7c42002bb73190ec88776d82c13fb0ee44c1b655498bc3465775"
-  }
+  },
+  "previous_hash_version": 2
 }

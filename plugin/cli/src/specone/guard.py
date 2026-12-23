@@ -59,10 +59,17 @@ GLOB_CHARS = "*?["
 # that matches a secret sample but no ordinary name is refused (`.e?v`), while
 # `*` or `.*` stay allowed because they also match ordinary files.
 SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST if "/" not in pattern)
-ORDINARY_SAMPLES = ("readme.md", "main.py", "notes.txt", "src", ".gitignore")
+# The ordinary names include one per extension the list shares with ordinary
+# files (`*.tfvars.json`, `.yarnrc.yml`, `pip.ini`, `pip.conf`), so `*.json`
+# or `*.conf` stays allowed (SECRET-LIST-AC06).
+ORDINARY_SAMPLES = (
+    "readme.md", "main.py", "notes.txt", "src", ".gitignore",
+    "package.json", "ci.yml", "setup.ini", "app.conf",
+)  # fmt: skip
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 UNQUOTE = str.maketrans("", "", "'\"")
 DRIVE = re.compile(r"[A-Za-z]:/")
+CHANGES_FOLDER = re.compile(r"(?:^|[\s;&|(`])(?:cd|pushd)(?=[\s;&|)]|$)")
 
 
 @functools.lru_cache(maxsize=8)
@@ -120,20 +127,30 @@ def _path_secret(path: str, cwd: str, rules: SecretRules, allow: bool, folder: b
     if any(char in name for char in GLOB_CHARS):
         glob = name.lower()
         samples = _samples(rules.adding)
-        hit = next((s for s in samples if fnmatch.fnmatchcase(s, glob)), None)
-        if hit and not any(fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES):
+        hit = next((s for s in samples if _glob_match(s, glob)), None)
+        if hit and not any(_glob_match(s, glob) for s in ORDINARY_SAMPLES):
             return name
     if any(char in folder_part for folder_part in base.split("/")[:-1] for char in GLOB_CHARS):
         return _folder_glob(base, rules)
     return None
 
 
+def _glob_match(name: str, glob: str) -> bool:
+    """Whether a name matches a glob; a `[` with no `]` after it is literal (SECRET-GUARD-AC03).
+
+    Such a `[` is a plain character either way, but fnmatch looks for its `]`
+    in the rest of the word each time: a word full of `[` took seconds.
+    """
+    last = glob.rfind("]")
+    if "[" in glob[last + 1 :]:
+        glob = glob[: last + 1] + glob[last + 1 :].replace("[", "[[]")
+    return fnmatch.fnmatchcase(name, glob)
+
+
 def _glob_hits(glob: str, sample: str) -> bool:
     """Whether a path part with wildcards reaches a secret sample and no ordinary name."""
     glob = glob.lower()
-    return fnmatch.fnmatchcase(sample, glob) and not any(
-        fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES
-    )
+    return _glob_match(sample, glob) and not any(_glob_match(s, glob) for s in ORDINARY_SAMPLES)
 
 
 def _folder_glob(base: str, rules: SecretRules) -> str | None:
@@ -398,7 +415,9 @@ def named_secret(
     if tool == "Bash":
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
-        values = [(word, True, False) for word in [*words, *_resolved(words, cwd)]]
+        # After `cd` a word may name another folder's file: no `!` entry applies.
+        allow = not (isinstance(command, str) and CHANGES_FOLDER.search(command))
+        values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
         paths = [
@@ -1445,7 +1464,7 @@ def _holds_config(path: str, cwd: str, rules: SecretRules) -> bool:
     target = posixpath.normpath(_full(path, cwd) if glob else os.path.realpath(_full(path, cwd)))
     for root in rules.roots:
         folder = posixpath.normpath(os.path.realpath(posixpath.join(root, ".specone")))
-        if folder == target or (glob and fnmatch.fnmatchcase(folder, target)):
+        if folder == target or (glob and _glob_match(folder, target)):
             return True
     return False
 

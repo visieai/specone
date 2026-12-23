@@ -28,7 +28,7 @@ from specone.command import (
     modules_calling,
 )
 from specone.project import Project, app_for, skill_ref, spec_test
-from specone.secrets import CONFIG_FILE, parse_rules, walk_files
+from specone.secrets import CONFIG_FILE, ignored_message, parse_rules, walk_files
 from specone.spec import (
     AC,
     ACCEPTANCE_CRITERIA,
@@ -851,9 +851,7 @@ def _check_secrets(project: Project) -> list[Issue]:
             None,
             CONFIG_FILE,
             None,
-            f"[secrets] files: `{entry}` matches specone's own files (`.specone/`, or "
-            "spec.md, design.md, state.json or review.sarif under specs_dir); it never "
-            "applies to them",
+            ignored_message(entry),
             "Narrow the entry so it names only your secret files.",
         )
         for entry in rules.ignored

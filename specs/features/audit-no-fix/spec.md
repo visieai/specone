@@ -21,6 +21,13 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
 - A developer picks a critical advisory that has no fixed version. The skill asks one question: replace or remove, mitigate, or waive. The developer picks "mitigate", and the fix flow writes a spec, a failing test and the code change.
 - A developer stops before choosing. The summary lists the advisory with a `/specone:fix` command, and the `Next:` line is that command.
 
+## Expected outcome
+
+| Measure | Before | After |
+|---|---|---|
+| Open advisories with no fixed version that the security result leaves without a choice | all | 0 |
+| Choices offered for each such advisory (replace, mitigate, waive with a reason) | 0 | 3 |
+
 ## Requirements
 
 - When a picked advisory has `upgrade_to` null, the system shall ask one question with three choices: replace or remove the package, mitigate it in code, or waive it.
@@ -129,3 +136,4 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
 - 2026-12-23: To be changed by WAIVER-STORE (draft): AC02 (the `waive` choice is stored for 30 days, so the "Re-runs ... asks again" corner case no longer holds). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: AUDIT-NO-FIX-AC02 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; the `waive` choice is stored, and the Re-runs corner case now says a re-run asks again only after expiry.
 - 2026-12-23: AUDIT-NO-FIX-AC02 amended: WAIVER-STORE: advisory waivers stored for 30 days in .specone/audit-waivers.toml
+- 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
