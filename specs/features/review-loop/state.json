@@ -58,6 +58,38 @@
       "output_tail": "python3 scripts/test_spec.py \"REVIEW-LOOP\"\nOK: 2 modules, 36 tests, 1 workers (load 58.6 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-LOOP",
+      "command_sha256": "b4892e76f1e6888bd7b19529da53bd51ccf98738366bcb62163bc9d4b0174e72",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "65ca9995baa511dd360fd16a85a17bbe884ecb44",
+      "dirty": false,
+      "duration_s": 8.072,
+      "started_at": "2026-12-23T10:25:33Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-LOOP\"\n==== FAILED cli: tests.test_review_loop (exit 1) ====\nF...............\n======================================================================\nFAIL: test_REVIEW_LOOP_AC02_damaged_metrics_refusal_is_forceable (tests.test_review_loop.ReviewRoundsAC02Test.test_REVIEW_LOOP_AC02_damaged_metrics_refusal_is_forceable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_loop.py\", line 270, in test_REVIEW_LOOP_AC02_damaged_metrics_refusal_is_forceable\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'metrics file specs/features/demo/metrics.json: not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'}\n\n----------------------------------------------------------------------\nRan 16 tests in 5.991s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 37 tests, 1 workers (load 50.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-LOOP",
+      "command_sha256": "b4892e76f1e6888bd7b19529da53bd51ccf98738366bcb62163bc9d4b0174e72",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7bbf5ff476a46efcebdd16feca74068f7d160d86",
+      "dirty": false,
+      "duration_s": 3.007,
+      "started_at": "2026-12-23T10:26:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-LOOP\"\nOK: 2 modules, 37 tests, 1 workers (load 59.5 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
