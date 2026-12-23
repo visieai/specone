@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 from tests.flow_support import write_state
 from tests.git_support import commit_all, git
+from tests.schema_check import check, load_schema
 from tests.test_workflow import WorkflowCase, path_to
 
 
@@ -46,6 +47,8 @@ class ClaimTests(WorkflowCase):
             self.assertIn("build_elsewhere", str(data))
             self.assertIn("handoff DEMO --takeover", str(data))
             self.assertIn("Alice", str(data))
+            if args[0] == "next":  # JSON-CONTRACT: the warning fits specone.next/1
+                self.assertEqual(check(data, load_schema("next-1")), [], data)
         self.assertEqual(self.cli(self.root, "next", "DEMO")[1]["claim"]["tool"], "Alice")
 
     def test_stalled(self) -> None:
