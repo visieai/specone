@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-WORDING",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -252,12 +252,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:14:54Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "59dfe665e3305b8ed0f88e13253fd5bf85f8b6c0",
   "last_review": {
-    "commit": "6849fef004efebd6198d465bc21efaf1b4cf970e",
-    "at": "2026-12-12T13:26:42Z"
+    "commit": "2d0750f31e1cee6282e2fcdec62792e8e9086556",
+    "at": "2026-12-23T17:14:50Z"
   },
   "knowledge": {
     "at": "2026-12-12T13:31:14Z",
