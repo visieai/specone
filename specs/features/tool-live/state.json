@@ -27,7 +27,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TOOL-LIVE",
+      "command_sha256": "e7a2958f27c6e193889fce5ef1c21c968686df37e91fc63f1eb0e4277deb1a4a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1523fb0eb332b263172c567d403b03b716e1c04e",
+      "dirty": true,
+      "duration_s": 0.497,
+      "started_at": "2026-12-23T09:46:18Z",
+      "output_tail": ", line 49, in load_script\n    raise AssertionError(\"scripts/tool_live.py missing\")\nAssertionError: scripts/tool_live.py missing\n\n======================================================================\nFAIL: test_tools_get_the_same_environment_plus_no_update_check_and_no_install (tests.test_tool_live.SkipTest.test_tools_get_the_same_environment_plus_no_update_check_and_no_install)\nTOOL-LIVE-AC02: environment unchanged but SPECONE_NO_UPDATE_CHECK=1; no install or login.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 162, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 49, in load_script\n    raise AssertionError(\"scripts/tool_live.py missing\")\nAssertionError: scripts/tool_live.py missing\n\n======================================================================\nFAIL: test_ctrl_c_stops_the_tool_and_its_children_and_deletes_the_folder (tests.test_tool_live.TableTest.test_ctrl_c_stops_the_tool_and_its_children_and_deletes_the_folder)\nTOOL-LIVE-AC04 / TOOL-LIVE-AC05: Ctrl-C exits 130, kills the tool tree, cleans up, docs unchanged.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 162, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 49, in load_script\n    raise AssertionError(\"scripts/tool_live.py missing\")\nAssertionError: scripts/tool_live.py missing\n\n======================================================================\nFAIL: test_exit_0_when_nothing_failed_and_skipped_counts_as_not_failed (tests.test_tool_live.TableTest.test_exit_0_when_nothing_failed_and_skipped_counts_as_not_failed)\nTOOL-LIVE-AC04: exit 0 with pass and skipped rows only.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 162, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 49, in load_script\n    raise AssertionError(\"scripts/tool_live.py missing\")\nAssertionError: scripts/tool_live.py missing\n\n======================================================================\nFAIL: test_json_rows_carry_every_check (tests.test_tool_live.TableTest.test_json_rows_carry_every_check)\nTOOL-LIVE-AC04: `--json` prints the rows, each with every check's result.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 162, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 49, in load_script\n    raise AssertionError(\"scripts/tool_live.py missing\")\nAssertionError: scripts/tool_live.py missing\n\n======================================================================\nFAIL: test_one_row_per_tool_with_version_result_and_failed_checks (tests.test_tool_live.TableTest.test_one_row_per_tool_with_version_result_and_failed_checks)\nTOOL-LIVE-AC04: columns, version first line or `unknown`, pass/FAIL/skipped.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 162, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 49, in load_script\n    raise AssertionError(\"scripts/tool_live.py missing\")\nAssertionError: scripts/tool_live.py missing\n\n----------------------------------------------------------------------\nRan 27 tests in 0.046s\n\nFAILED (failures=27)\nFAILED: 1 of 1 modules failed (1 modules, 27 tests, 1 workers (load 21.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

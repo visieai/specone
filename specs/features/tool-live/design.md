@@ -45,6 +45,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for TOOL-LIVE-AC01 to TOOL-LIVE-AC05 in plugin/cli/tests/test_tool_live.py, with fake `gemini`, `opencode` and `codex` programs on `PATH` (covers: TOOL-LIVE-AC01, TOOL-LIVE-AC02, TOOL-LIVE-AC03, TOOL-LIVE-AC04, TOOL-LIVE-AC05)
+- [x] 1.1 Write failing tests for TOOL-LIVE-AC01 to TOOL-LIVE-AC05 in plugin/cli/tests/test_tool_live.py, with fake `gemini`, `opencode` and `codex` programs on `PATH` (covers: TOOL-LIVE-AC01, TOOL-LIVE-AC02, TOOL-LIVE-AC03, TOOL-LIVE-AC04, TOOL-LIVE-AC05)
 - [ ] 2.1 scripts/tool_live.py: setup, headless run, skips, scoring, result table and exit codes, plus the Makefile target (covers: TOOL-LIVE-AC01, TOOL-LIVE-AC02, TOOL-LIVE-AC03, TOOL-LIVE-AC04; reuse: write_seed (evals/agent/runner.py:515), snapshot (evals/agent/runner.py:574), _git (evals/agent/runner.py:426), SECRET_GLOBS (evals/agent/runner.py:74), _specone (scripts/tool_check.py:123))
 - [ ] 2.2 Docs writer in scripts/tool_live.py, the `### Live checks` subsection in docs/install.md and the CONTRIBUTING.md release bullet (covers: TOOL-LIVE-AC05; reuse: cells (scripts/release_eval.py:158), write_atomic (scripts/release_eval.py:264))
