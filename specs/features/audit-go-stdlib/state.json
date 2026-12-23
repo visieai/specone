@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-GO-STDLIB",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -136,6 +136,22 @@
       "duration_s": 245.7,
       "started_at": "2026-12-23T08:18:33Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 3 workers (load 7.5 on 10 CPUs)\n",
+      "move_index": 15,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "288bf5550ceda340c2cf8538a3f17eb4a54efd4f",
+      "dirty": false,
+      "duration_s": 233.249,
+      "started_at": "2026-12-23T08:23:47Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 5 workers (load 5.5 on 10 CPUs)\n",
       "move_index": 15,
       "collection_error": false
     }
@@ -275,6 +291,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T08:27:40Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; full suite green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
