@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-LOOP",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -113,6 +113,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-23T10:25:18Z",
+      "by": "specone",
+      "note": "review fixes F1, F2",
+      "rework": true,
       "forced": false
     }
   ],

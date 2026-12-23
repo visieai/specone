@@ -262,6 +262,20 @@ class ReviewRoundsAC02Test(LoopCase):
         )
         self.assertEqual(code, 0, payload)
 
+    def test_REVIEW_LOOP_AC02_damaged_metrics_refusal_is_forceable(self) -> None:
+        root = self.project()
+        write_state(root, SPEC, state="reviewing", history=review_history(1))
+        (root / spec_rel(SPEC, "metrics.json")).write_text("{broken", encoding="utf-8")
+        code, payload = self.move(root, SPEC, "implementing", "--by", "t", "--note", "fixes")
+        self.assertEqual(code, 0, payload)
+        write_state(root, SPEC, state="reviewing", history=review_history(3))
+        code, payload = self.move(root, SPEC, "implementing", "--by", "t", "--note", "fixes")
+        self.assertTrue(self.refusal(payload, "review_round_limit")["forceable"])
+        code, payload = self.move(
+            root, SPEC, "implementing", "--by", "t", "--note", "owner said go", "--force"
+        )
+        self.assertEqual(code, 0, payload)
+
     def test_REVIEW_LOOP_AC02_schemas_list_set_and_docs(self) -> None:
         for name in ("context-brief-1", "state-1"):
             schema = json.loads((REPO / f"docs/schemas/{name}.schema.json").read_text("utf-8"))
@@ -278,6 +292,7 @@ class ReviewRoundsAC02Test(LoopCase):
         docs = normalize((REPO / "docs/cli-json.md").read_text("utf-8"))
         self.assertIn("review_fix_rounds", docs)
         self.assertIn("review_round_limit", docs)
+        self.assertIn("last_review.task_rounds", docs)
 
 
 def flat(rel: str) -> str:
