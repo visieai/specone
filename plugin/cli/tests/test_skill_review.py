@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -24,7 +23,6 @@ import tomllib
 import unittest
 from pathlib import Path
 from typing import Any
-from unittest import mock
 
 from tests.eval_kinds import runner_kinds
 from tests.flow_support import (
@@ -38,7 +36,7 @@ from tests.flow_support import (
     with_parts,
     write_state,
 )
-from tests.git_support import commit_all, git, git_env, path_env
+from tests.git_support import commit_all, git, path_env
 from tests.schema_check import check, load_schema
 from tests.support import POSIX_ONLY, make_project, rmtree_force, run_cli, script_argv
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
@@ -81,7 +79,10 @@ ADD_CALL = "`specone findings add <ID> --lens <lens> --json`"
 # OWNER-COMMANDS-AC04: the skill shows the waive command once the owner chooses to waive
 # (since v0.31 the plugin's waive command, as `owner_command` is the waive only for the
 # first open blocker).
-WAIVE_CALL = "chooses to waive, show the plugin's waive command with `<ID> <id> <their reason>`"
+# WAIVE-ONE-AC05: the waive command names the reason type the owner chose.
+WAIVE_CALL = (
+    "chooses to waive, show the plugin's waive command with `<ID> <id> <type> <their reason>`"
+)
 # SKILL-WORDING-AC02: a note with a `<placeholder>` goes on stdin.
 REWORK_CALL = (
     "`specone state set <ID> implementing --by specone --note - --json` (stdin: review fixes <ids>)"
@@ -243,11 +244,11 @@ class ReviewCase(unittest.TestCase):
         return json_out([*argv, "--root", str(self.root)])
 
     def accept(self, *ids: str, by: str = "Ann") -> tuple[int, dict[str, Any]]:
-        """Runs `specone findings accept DEMO <ids> --by <by>`.
+        """Runs the removed `specone findings accept DEMO <ids> --by <by>` (WAIVE-ONE-AC03).
 
         Args:
             *ids: The finding IDs.
-            by: Who accepts them.
+            by: The name typed.
 
         Returns:
             The exit code and the payload.
@@ -255,7 +256,7 @@ class ReviewCase(unittest.TestCase):
         return json_out(["findings", "accept", SPEC, *ids, "--by", by, "--root", str(self.root)])
 
     def waive(self, finding_id: str, reason: str) -> tuple[int, dict[str, Any]]:
-        """Runs `specone findings waive DEMO <id> --by Ann --reason <reason>`.
+        """Runs `specone findings waive DEMO <id> --type wont-fix --by Ann --reason <reason>`.
 
         Args:
             finding_id: The finding ID.
@@ -264,7 +265,8 @@ class ReviewCase(unittest.TestCase):
         Returns:
             The exit code and the payload.
         """
-        argv = ["findings", "waive", SPEC, finding_id, "--by", "Ann", "--reason", reason]
+        argv = ["findings", "waive", SPEC, finding_id, "--type", "wont-fix", "--by", "Ann"]
+        argv += ["--reason", reason]
         return json_out([*argv, "--root", str(self.root)])
 
     def sarif(self) -> dict[str, Any]:
@@ -514,7 +516,7 @@ class ScopeAC01Test(ReviewCase):
 
     def test_SKILL_REVIEW_AC01_add_stores_last_review(self) -> None:
         # SKILL-REVIEW-AC01: `findings add` stores the commit and spec hash of the
-        # review; `waive` and `accept` keep it as it is.
+        # review; `waive` keeps it as it is.
         code, payload = self.add("spec-compliance", [finding(), finding(slug="extra-layer")])
         self.assertEqual(code, 0, payload)
         stored = self.last_review()
@@ -527,7 +529,7 @@ class ScopeAC01Test(ReviewCase):
         commit_all(self.root, "later")
         self.assertEqual(self.waive("F1", "test only")[0], 0)
         self.assertEqual(self.last_review(), stored)
-        self.assertEqual(self.accept("F2")[0], 0)
+        self.assertEqual(self.waive("F2", "later")[0], 0)
         self.assertEqual(self.last_review(), stored)
 
     def test_SKILL_REVIEW_AC01_scope_without_commits(self) -> None:
@@ -541,11 +543,11 @@ class ScopeAC01Test(ReviewCase):
         self.assertIn("+print('hello')", read(self.root / payload["diff_file"]))
 
 
-# --- AC04 and AC05: accept and waive ----------------------------------------
+# --- AC04 and AC05: the rest stays open; only waive closes it ------------------
 
 
 class AcceptAC04Test(ReviewCase):
-    """SKILL-REVIEW-AC04: findings the user does not choose are recorded as accepted."""
+    """SKILL-REVIEW-AC04 (amended by WAIVE-ONE): the rest stays open; only waive closes one."""
 
     def seed_findings(self) -> None:
         """Records a blocker (F1), a major (F2) and a nit (F3)."""
@@ -557,97 +559,61 @@ class AcceptAC04Test(ReviewCase):
         code, payload = self.add("spec-compliance", items)
         self.assertEqual(code, 0, payload)
 
-    def test_SKILL_REVIEW_AC04_accept_records_status(self) -> None:
-        # SKILL-REVIEW-AC04: status accepted, acceptance {by, at}, SARIF suppression.
-        self.seed_findings()
-        code, payload = self.accept("F2", "F3")
-        self.assertEqual(code, 0, payload)
-        self.assertEqual(check(payload, load_schema("findings-1")), [], payload)
-        self.assertEqual(payload["accepted"], ["F2", "F3"])
-        stored = self.by_id(payload)
-        for fid in ("F2", "F3"):
-            self.assertEqual(stored[fid]["status"], "accepted")
-            self.assertEqual(stored[fid]["acceptance"]["by"], "Ann")
-            self.assertRegex(stored[fid]["acceptance"]["at"], ISO_Z)
-        self.assertEqual(stored["F1"]["status"], "open")
-        self.assertIsNone(stored["F1"]["acceptance"])
-        results = {r["properties"]["id"]: r for r in self.sarif()["runs"][0]["results"]}
-        self.assertEqual(
-            results["F2"]["suppressions"],
-            [
-                {
-                    "kind": "external",
-                    "status": "accepted",
-                    "justification": "accepted in review by Ann",
-                }
-            ],
-        )
-        self.assertNotIn("suppressions", results["F1"])
-        argv = ["findings", "accept", SPEC, "F1", "--by", "Ann", "--root", str(self.root)]
-        code, out, err = run_cli(argv)
-        self.assertEqual(code, 1)
-        self.assertIn("fix it, or waive it with the user's reason", out + err)
-
-    def test_SKILL_REVIEW_AC04_accept_text_output(self) -> None:
-        # SKILL-REVIEW-AC04: the text names the accepted findings and who accepted them.
-        self.seed_findings()
-        argv = ["findings", "accept", SPEC, "F3", "--by", "Ann", "--root", str(self.root)]
-        code, out, _ = run_cli(argv)
-        self.assertEqual(code, 0, out)
-        self.assertIn(f"{SPEC}: F3 accepted by Ann", out)
-
-    def test_SKILL_REVIEW_AC04_accept_refuses_blocker(self) -> None:
-        # SKILL-REVIEW-AC04: a blocker is refused and nothing in the call changes.
+    def test_SKILL_REVIEW_AC04_accept_is_removed(self) -> None:
+        # SKILL-REVIEW-AC04: `findings accept` is removed; it exits 2 and changes nothing,
+        # so the other findings stay open.
         self.seed_findings()
         before = read(self.root / spec_rel(SPEC, "review.sarif"))
-        code, payload = self.accept("F2", "F1")
-        self.assertEqual(code, 1, payload)
-        self.assertIn(
-            "F1 is a blocker: fix it, or waive it with the user's reason", payload["error"]
-        )
+        code, payload = self.accept("F2", "F3")
+        self.assertEqual(code, 2, payload)
+        self.assertIn("findings waive", payload["error"])
         self.assertEqual(read(self.root / spec_rel(SPEC, "review.sarif")), before)
+        _code, listed = json_out(["findings", "list", SPEC, "--root", str(self.root)])
+        self.assertEqual({f["status"] for f in listed["findings"]}, {"open"})
 
-    def test_SKILL_REVIEW_AC04_accept_refuses_unknown_fixed_waived_accepted(self) -> None:
-        # SKILL-REVIEW-AC04: the same refusals as `waive` for unknown, fixed and
-        # waived findings, and an already accepted one is refused too.
+    def test_SKILL_REVIEW_AC04_waive_records_status(self) -> None:
+        # SKILL-REVIEW-AC04: the owner's waive closes a finding with a SARIF suppression.
         self.seed_findings()
-        self.assertEqual(self.accept("F3")[0], 0)
+        code, payload = self.waive("F3", "naming is fine")
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(check(payload, load_schema("findings-1")), [], payload)
+        stored = self.by_id(payload)
+        self.assertEqual(stored["F3"]["status"], "waived")
+        self.assertEqual(stored["F3"]["waiver"]["by"], "Ann")
+        self.assertRegex(stored["F3"]["waiver"]["at"], ISO_Z)
+        self.assertEqual(stored["F2"]["status"], "open")
+        results = {r["properties"]["id"]: r for r in self.sarif()["runs"][0]["results"]}
+        self.assertEqual(results["F3"]["suppressions"][0]["justification"], "naming is fine")
+        self.assertNotIn("suppressions", results["F2"])
+
+    def test_SKILL_REVIEW_AC04_waive_refuses_unknown_fixed_waived(self) -> None:
+        # SKILL-REVIEW-AC04: unknown, fixed and already waived findings are refused.
+        self.seed_findings()
         self.assertEqual(self.waive("F2", "known gap")[0], 0)
         self.assertEqual(self.add("security", [finding(lens="security", slug="old")])[0], 0)
         (self.root / "src/app.py").write_text("print('bye')\n", encoding="utf-8")
         self.assertEqual(self.add("security", [])[0], 0)  # F4 is now fixed (file changed)
         cases = {
             "F9": "unknown finding: F9",
-            "F4": "finding F4 is fixed, nothing to accept",
+            "F4": "finding F4 is fixed, nothing to waive",
             "F2": "finding F2 is already waived by Ann",
-            "F3": "finding F3 is already accepted by Ann",
         }
         for fid, message in cases.items():
             with self.subTest(finding=fid):
-                code, payload = self.accept(fid)
+                code, payload = self.waive(fid, "again")
                 self.assertEqual(code, 1, payload)
                 self.assertIn(message, payload["error"])
 
-    def test_SKILL_REVIEW_AC04_accept_needs_by(self) -> None:
-        # SKILL-REVIEW-AC04: with no git name (HUMAN-COMMANDS-AC01), a missing or
-        # blank `--by` exits 2.
-        self.seed_findings()
-        with mock.patch.dict(os.environ, git_env(), clear=True):
-            code, _, _ = run_cli(["findings", "accept", SPEC, "F3", "--root", str(self.root)])
-            self.assertEqual(code, 2)
-            code, payload = self.accept("F3", by=" ")
-            self.assertEqual(code, 2, payload)
-
-    def test_SKILL_REVIEW_AC04_merge_keeps_accepted(self) -> None:
-        # SKILL-REVIEW-AC04: an accepted finding is never marked fixed and never
+    def test_SKILL_REVIEW_AC04_merge_keeps_waived(self) -> None:
+        # SKILL-REVIEW-AC04: a waived finding is never marked fixed and never
         # reopened, so it is not raised again for unchanged code (D0034).
         self.seed_findings()
-        self.assertEqual(self.accept("F3")[0], 0)
+        self.assertEqual(self.waive("F3", "fine")[0], 0)
         code, payload = self.add(
             "spec-compliance", [finding(severity="blocker", slug="missing-sort")]
         )
         self.assertEqual(code, 0, payload)
-        self.assertEqual(self.by_id(payload)["F3"]["status"], "accepted")
+        self.assertEqual(self.by_id(payload)["F3"]["status"], "waived")
         self.assertNotIn("F3", payload["fixed"])
         code, payload = self.add(
             "spec-compliance",
@@ -658,16 +624,14 @@ class AcceptAC04Test(ReviewCase):
         )
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["added"], [])
-        self.assertEqual(self.by_id(payload)["F3"]["status"], "accepted")
+        self.assertEqual(self.by_id(payload)["F3"]["status"], "waived")
 
-    def test_SKILL_REVIEW_AC04_accepted_never_blocks(self) -> None:
-        # SKILL-REVIEW-AC04: accepted findings are not open, so they do not count.
-        code, payload = self.add("spec-compliance", [finding(severity="major")])
+    def test_SKILL_REVIEW_AC04_waived_never_blocks(self) -> None:
+        # SKILL-REVIEW-AC04: waived findings are not open, so they do not count.
+        code, payload = self.add("spec-compliance", [finding(severity="blocker")])
         self.assertEqual(code, 0, payload)
-        _, payload = self.accept("F1")
+        _, payload = self.waive("F1", "owner reason")
         self.assertEqual(payload["open_blockers"], [])
-        _, out, _ = run_cli(["findings", "scope", SPEC, "--root", str(self.root)])
-        self.assertNotIn("F1", out)
 
 
 class WaiveAC05Test(ReviewCase):
@@ -675,15 +639,21 @@ class WaiveAC05Test(ReviewCase):
 
     def test_SKILL_REVIEW_AC05_waive_needs_reason_cli(self) -> None:
         # SKILL-REVIEW-AC05: `waive` without `--reason` is a usage error (exit 2) and
-        # `accept` refuses a blocker, so no path clears a blocker without a reason.
+        # `accept` is removed (WAIVE-ONE-AC03), so no path clears a blocker without a reason.
         code, payload = self.add("security", [finding(lens="security", severity="blocker")])
         self.assertEqual(code, 0, payload)
-        argv = ["findings", "waive", SPEC, "F1", "--by", "Ann", "--root", str(self.root)]
-        code, _, err = run_cli(argv)
+        argv = ["findings", "waive", SPEC, "F1", "--type", "wont-fix", "--by", "Ann"]
+        code, _, err = run_cli([*argv, "--root", str(self.root)])
         self.assertEqual(code, 2)
         self.assertIn("--reason", err)
         code, payload = self.accept("F1")
-        self.assertEqual(code, 1, payload)
+        self.assertEqual(code, 2, payload)
+        self.assertEqual(
+            self.by_id(json_out(["findings", "list", SPEC, "--root", str(self.root)])[1])["F1"][
+                "status"
+            ],
+            "open",
+        )
         self.assertEqual(self.waive("F1", "test-only key, rotated")[0], 0)
 
 
@@ -897,7 +867,8 @@ class SkillTextAC04Test(unittest.TestCase):
             "fix every open blocker and major",
             # HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC04: the rest stays open.
             "minor and nit findings stay open",
-            "Never run `specone findings accept`",
+            # SKILL-REVIEW-AC04 (amended by WAIVE-ONE): only the owner waives one.
+            "Only the owner waives one",
             "Ask the owner only about a finding that needs their choice",
         ):
             with self.subTest(needle=needle):
@@ -970,7 +941,7 @@ class SkillTextAC05Test(unittest.TestCase):
         for needle in (
             '"<id>: fix it or change the spec?',
             WAIVE_CALL,
-            "A waiver needs a reason the user typed in this session",
+            "A waiver needs a reason type and a reason the user typed in this session",
             "Never write, shorten or improve the reason yourself",
             "No reason typed: the blocker stays open",
         ):

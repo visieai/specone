@@ -929,8 +929,11 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 "fix blockers",
                 f"open review blockers: {', '.join(blockers)}",
                 build,
-                f"specone findings waive {spec_id} {blockers[0]} --reason <text>",
-                owner=owner_ref(project, f"{SLASH['waive']} {spec_id} {blockers[0]} <reason>"),
+                # WAIVE-ONE-AC01, OWNER-COMMANDS-AC03: the waive names its reason type.
+                f"specone findings waive {spec_id} {blockers[0]} --type <type> --reason <text>",
+                owner=owner_ref(
+                    project, f"{SLASH['waive']} {spec_id} {blockers[0]} <type> <reason>"
+                ),
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
         changed = ", ".join(changed_acs(spec, state)) or "the ACs"

@@ -89,10 +89,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      and return status `refused`.
    - Run `specone findings list <ID> --json` (no `review.sarif`: go on).
      A finding with `severity` `major` and `status` `open` stops done;
-     accepted and waived ones do not. Then write nothing, name each open
+     waived ones do not. Then write nothing, name each open
      major's ID, say to fix it in the review step (`/specone:spec <ID>`) or
-     that the owner closes it: with the plugin's accept or waive command,
-     else `specone findings accept` or `specone findings waive` in a
+     that the owner closes it: with the plugin's waive command and a reason
+     type, else `specone findings waive` with `--type` in a
      terminal, and return status `refused`.
 1. **Spec.** In the `spec.md` front matter set `status: active` and
    `last_reviewed: <today>` (`YYYY-MM-DD`). Add one History line
@@ -145,7 +145,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - `## Review`: its first non-empty line is `review_text` exactly; never
      count findings yourself.
    - `## Waivers`: every waived finding from `review.sarif` with its ID,
-     slug, reason and who waived it (its `suppressions` and `waiver`);
+     slug, reason type (`waiver.type`), reason and who waived it (its
+     `suppressions` and `waiver`);
      "Waivers: none" when there are none.
    - `## Change note`: a link to the change note.
 7. **Move to done.** Run `specone branch <ID> --dry-run --json` and keep

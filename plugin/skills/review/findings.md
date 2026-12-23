@@ -22,8 +22,7 @@ AC). Then, without asking:
 - fix every open blocker and major, and each minor in a file the change
   already touches, except a `drift_ac` finding (asked below);
 - leave every other finding open: minor and nit findings stay open and
-  do not block `done`. Never run `specone findings accept` (the plugin's
-  hook refuses it); accepting is the owner's choice.
+  do not block `done`. Only the owner waives one.
 
 A finding with `drift_ac` (another spec's AC that the change makes untrue,
 DRIFT-CHECK) is never fixed without asking. Ask "<id>: <drift_ac> no
@@ -41,12 +40,13 @@ would change an approved AC, or it needs a product decision. Ask "<id>:
 fix it or change the spec? Recommended: <one, with a reason>". Waiving is
 human-only, never an option ([questions.md](questions.md)): the
 owner may still say they want to waive it.
-A waiver needs a reason the user typed in this session, and the owner
+A waiver needs a reason type and a reason the user typed in this session
+(asked in one question, [questions.md](questions.md)), and the owner
 runs it. Only once the owner chooses to waive, show the plugin's waive
-command with `<ID> <id> <their reason>` as the one `Next:` line (the `owner_command` from `specone
+command with `<ID> <id> <type> <their reason>`, the type they chose, as the one `Next:` line (the `owner_command` from `specone
 next <ID> --json` is it only when `<id>` is the first open blocker; the
 name comes from `git config user.name`). If this skill is named `specone-review`, show
-instead `specone findings waive <ID> <id> --reason "<their reason>"`, the
+instead `specone findings waive <ID> <id> --type <type> --reason "<their reason>"`, the
 `cli_command` from `specone next` when it is this waive command, else built
 with the launcher `.specone/bin/specone`, to run in a terminal. Never run `specone
 findings waive` yourself (the plugin's hook refuses it). Never write, shorten or improve the reason yourself.

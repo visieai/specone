@@ -201,9 +201,10 @@ class JoinedFlagsAC02Test(unittest.TestCase):
 
 # --- GUARD-GAPS-AC03: the help description names no other tool ---------------
 
+# GUARD-GAPS-AC03 (amended by WAIVE-ONE-AC06): help lists commands only.
 HELP_DESCRIPTION = (
-    "Say what to do next and list Specone's main workflows. Use when the user asks what "
-    "Specone can do, which command to run next, or asks to see all CLI commands."
+    "List Specone's main commands. Use when the user asks what Specone can do or asks to "
+    "see all CLI commands."
 )
 HELP_COPIES = {
     "plugin": SKILLS / "help" / "SKILL.md",

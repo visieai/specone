@@ -201,9 +201,9 @@ def _build(
             "getting started: run `/specone:spec <idea>` in Claude Code, `$specone-spec "
             "<idea>` in Codex, or the skill `specone-spec <idea>` in other AI tools (it sets "
             "specone up on first use); `specone next` shows the next step. You also decide "
-            "on review findings: `specone findings waive` and `specone findings accept`, "
+            "on review findings: `specone findings waive` with a reason type, "
             "and on advisories with no fix: `specone audit waive` "
-            "(`/specone:waive`, `/specone:accept` in Claude Code)"
+            "(`/specone:waive` in Claude Code)"
         ),
         parents=[global_flags()],
     )

@@ -1,10 +1,10 @@
 """`specone owner`: the owner's own steps, with their words on stdin (spec: OWNER-COMMANDS).
 
-The plugin skills `/specone:approve`, `/specone:waive` and `/specone:accept`
-pass the owner's words through a quoted heredoc, so no shell reads them. This
-module splits them on whitespace, checks them, and runs the matching CLI
-command (`specone approve`, `specone findings waive|accept`, or `specone audit
-waive` for an advisory, WAIVER-HUMAN-AC03) through its own
+The plugin skills `/specone:approve` and `/specone:waive` pass the owner's
+words through a quoted heredoc, so no shell reads them. This module splits
+them on whitespace, checks them, and runs the matching CLI command
+(`specone approve`, `specone findings waive` with a reason type, WAIVE-ONE-AC01,
+or `specone audit waive` for an advisory, WAIVER-HUMAN-AC03) through its own
 parser and run function, then adds the next step of the spec it acted on
 (OWNER-NEXT), in the plugin form `/specone:<name>`.
 """
@@ -24,25 +24,26 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.project import Project, load_project
 
 # The owner's slash command per action; the guard and `specone next` name these too.
-SLASH = {"approve": "/specone:approve", "waive": "/specone:waive", "accept": "/specone:accept"}
+SLASH = {"approve": "/specone:approve", "waive": "/specone:waive"}
+# WAIVE-ONE-AC01: the reason types, in the order the usage names them.
+WAIVER_TYPES = ("false-positive", "accepted-risk", "wont-fix")
 USAGES = {
     "approve": f"{SLASH['approve']} [<ID>...] [--pr <N>] [--baseline]",
-    "waive": f"{SLASH['waive']} <ID> <finding> <reason>",
-    "accept": f"{SLASH['accept']} <ID> <finding>...",
+    "waive": f"{SLASH['waive']} <ID> <finding>... <{'|'.join(WAIVER_TYPES)}> <reason>",
 }
 # WAIVER-HUMAN-AC03: `/specone:waive` also stores an advisory waiver.
 ADVISORY_USAGE = f"{SLASH['waive']} <advisory ID> <reason>"
 # A placeholder left in the words, such as `<reason>` or `<their reason>`.
 _DELEGATED = "SPECONE_OWNER_DELEGATED"
 _PLACEHOLDER_RE = re.compile(r"<[^<>\s][^<>]*>")
-_WAIVE_RE = re.compile(r"\s*(\S+)\s+(\S+)(?:\s+(.*))?", re.DOTALL)
+_WORD_RE = re.compile(r"\S+")
 _ADVISORY_WAIVE_RE = re.compile(r"\s*(\S+)(?:\s+(.*))?", re.DOTALL)
 # OWNER-NEXT-AC02: a step written for other tools, shown as the plugin command.
 _SKILL_FORM_RE = re.compile(r"(?<![\w-])the skill specone-(\w[\w-]*)")
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone owner approve|waive|accept` (words on stdin).
+    """Registers `specone owner approve|waive` (words on stdin).
 
     Args:
         subparsers: The top-level subparsers object.
@@ -50,12 +51,12 @@ def register(subparsers: Subparsers) -> None:
     parser = add_command(
         subparsers,
         "owner",
-        "run an owner step with the words on stdin (the /specone:approve, "
-        "/specone:waive and /specone:accept skills; human-only)",
+        "run an owner step with the words on stdin (the /specone:approve and "
+        "/specone:waive skills; human-only)",
         # FLOW-TRIM-AC01: run() checks the config, so --exit-zero covers that refusal.
         needs_config=False,
     )
-    parser.add_argument("action", metavar="ACTION", help="approve, waive or accept")
+    parser.add_argument("action", metavar="ACTION", help="approve or waive")
     parser.add_argument(
         "--exit-zero",
         action="store_true",
@@ -106,9 +107,11 @@ def approve_argv(words: str) -> list[str]:
 
 
 def waive_argv(words: str, is_spec: Callable[[str], bool] = lambda _word: True) -> list[str]:
-    """Builds `specone findings waive <ID> <finding> --reason <reason>`.
+    """Builds `specone findings waive <ID> <finding>... --type <type> --reason <reason>`.
 
-    When the first word is not a spec ID but an advisory ID, builds
+    The findings are the words between the spec ID and the first word that
+    is a reason type, exactly as written (WAIVE-ONE-AC01). When the first
+    word is not a spec ID but an advisory ID, builds
     `specone audit waive <ID> --reason <reason>` (WAIVER-HUMAN-AC03).
     The reason is the rest of the words exactly as typed; its line breaks
     (with the spaces around them) become one space.
@@ -121,17 +124,25 @@ def waive_argv(words: str, is_spec: Callable[[str], bool] = lambda _word: True) 
 
     first = _ADVISORY_WAIVE_RE.fullmatch(words)
     if first is None:
-        raise _bad("waive", "the spec ID, the finding and a reason are needed")
+        raise _bad("waive", "the spec ID, the findings, a reason type and a reason are needed")
     if not is_spec(_plain("waive", first.group(1), "spec ID")):
         if not ADVISORY_ID_RE.fullmatch(first.group(1)):
             raise _bad("waive", f"{first.group(1)!r} is neither a spec ID nor an advisory ID")
         return ["audit", "waive", first.group(1), f"--reason={_reason(first.group(2))}"]
-    match = _WAIVE_RE.fullmatch(words)
-    if match is None:
-        raise _bad("waive", "the spec ID, the finding and a reason are needed")
-    spec_id = _plain("waive", match.group(1), "spec ID")
-    finding = _plain("waive", match.group(2), "finding ID")
-    return ["findings", "waive", spec_id, finding, f"--reason={_reason(match.group(3))}"]
+    found = list(_WORD_RE.finditer(words))
+    kind = next((m for m in found[1:] if m.group(0) in WAIVER_TYPES), None)
+    if kind is None:
+        raise _bad("waive", f"name a reason type: {', '.join(WAIVER_TYPES)}")
+    findings = [
+        _plain("waive", m.group(0), "finding ID") for m in found[1:] if m.end() <= kind.start()
+    ]
+    if not findings:
+        raise _bad("waive", "name at least one finding before the reason type")
+    reason = _reason(words[kind.end() :])
+    spec_id = found[0].group(0)
+    return [
+        "findings", "waive", spec_id, *findings, f"--type={kind.group(0)}", f"--reason={reason}"
+    ]  # fmt: skip
 
 
 def _reason(rest: str | None) -> str:
@@ -146,19 +157,20 @@ def _reason(rest: str | None) -> str:
     return reason
 
 
-def accept_argv(words: str) -> list[str]:
-    """Builds `specone findings accept <ID> <finding>...`."""
-    tokens = words.split()
-    if len(tokens) < 2:
-        raise _bad("accept", "the spec ID and at least one finding are needed")
-    spec_id = _plain("accept", tokens[0], "spec ID")
-    return ["findings", "accept", spec_id] + [_plain("accept", t, "finding ID") for t in tokens[1:]]
+def accept_removed(words: str) -> UsageError:
+    """The refusal of the removed `owner accept`, naming the waive command (WAIVE-ONE-AC03)."""
+    typed = words.split()
+    spec_id = typed[0] if typed else "<ID>"
+    found = " ".join(typed[1:]) or "<finding>..."
+    return UsageError(
+        "this command was removed; type "
+        f"`{SLASH['waive']} {spec_id} {found} accepted-risk <reason>`"
+    )
 
 
 BUILDERS: dict[str, Callable[[str], list[str]]] = {
     "approve": approve_argv,
     "waive": waive_argv,
-    "accept": accept_argv,
 }
 
 
@@ -270,7 +282,7 @@ def _typed_ids(argv: list[str]) -> list[str]:
         return [word for word in argv[1:] if not word.startswith("--")]
     if argv[0] == "audit":
         return []  # WAIVER-HUMAN-AC03: an advisory waiver acts on no spec
-    return [argv[2]]  # findings waive|accept <ID> ...
+    return [argv[2]]  # findings waive <ID> ...
 
 
 def _too_old(output: str) -> bool:
@@ -306,6 +318,8 @@ def _run(args: argparse.Namespace, project: Project, acted: list[str]) -> Result
         UsageError: For an unknown action or words the slash command does not take.
     """
     action = args.action
+    if action == "accept":  # WAIVE-ONE-AC03: removed, before any launcher runs it
+        raise accept_removed(sys.stdin.read())
     if action not in BUILDERS:
         usages = "; ".join(USAGES.values())
         raise UsageError(f"unknown owner action {action!r}; usage: {usages}")

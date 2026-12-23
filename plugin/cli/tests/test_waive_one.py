@@ -122,7 +122,9 @@ class WaiveTypeAC01Test(WaiveCase):
         self.assertEqual(self.sarif.read_bytes(), before)
 
     def test_WAIVE_ONE_AC01_owner_words_with_type(self) -> None:
-        code, out, err = self.owner("waive", f"{SPEC} F1 F2 false-positive it is a 'test' fixture\n")
+        code, out, err = self.owner(
+            "waive", f"{SPEC} F1 F2 false-positive it is a 'test' fixture\n"
+        )
         self.assertEqual(code, 0, (out, err))
         props = self.props()
         for fid in ("F1", "F2"):
@@ -252,7 +254,7 @@ class AcceptRemovedAC03Test(WaiveCase):
             _code, out, err = run_cli(argv)
             self.assertIsNone(re.search(r"\baccept\b|/specone:accept", out + err), argv)
         self.add_finding_major()
-        code, payload = self.cli("state", "set", SPEC, "done", "--by", "specone", "--note", "x")
+        _code, payload = self.cli("state", "set", SPEC, "done", "--by", "specone", "--note", "x")
         majors = [r for r in payload.get("refusals", []) if r["code"] == "open_majors"]
         self.assertTrue(majors, payload)
         self.assertNotIn("accept", majors[0]["message"])
@@ -269,7 +271,8 @@ class AcceptRemovedAC03Test(WaiveCase):
         self.sarif.write_text(json.dumps(data), encoding="utf-8")
         payload = self.ok("next", SPEC)
         self.assertEqual(
-            payload["cli_command"], f"specone findings waive {SPEC} F1 --type <type> --reason <text>"
+            payload["cli_command"],
+            f"specone findings waive {SPEC} F1 --type <type> --reason <text>",
         )
         self.assertNotIn("accept", json.dumps(payload))
 
@@ -371,14 +374,19 @@ class SkillsDocsAC05Test(DoneCase):
             self.assertIn(words, body)
 
     def test_WAIVE_ONE_AC05_why_not_fix_asks_type_and_reason(self) -> None:
-        question = "Why not fix <id>? Type false-positive, accepted-risk or wont-fix, then the reason."
+        question = (
+            "Why not fix <id>? Type false-positive, accepted-risk or wont-fix, then the reason."
+        )
         copies = [*SKILLS.glob("*/questions.md"), *PORTABLE.glob("*/questions.md")]
         self.assertTrue(copies)
         for path in copies:
             text = flat(path.read_text("utf-8").replace("\r\n", "\n"))
             self.assertIn(question, text, path)
             self.assertIn("`<ID>: <type> <reason>`", text, path)
-        for findings in (SKILLS / "review" / "findings.md", PORTABLE / "specone-review" / "findings.md"):
+        for findings in (
+            SKILLS / "review" / "findings.md",
+            PORTABLE / "specone-review" / "findings.md",
+        ):
             text = flat(findings.read_text("utf-8"))
             self.assertIn("<ID> <id> <type> <their reason>", text, findings)
             self.assertIn('--type <type> --reason "<their reason>"', text, findings)

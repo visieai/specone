@@ -161,8 +161,9 @@ class FixedByAC04Test(CloseCase):
             root = self.repo()
             self.add(root, [finding()])
             code, payload = self.cli(
-                root, "findings", "waive", SPEC, "F1", "--by", "owner", "--reason", "ok"
-            )
+                root, "findings", "waive", SPEC, "F1", "--type", "wont-fix", "--by", "owner",
+                "--reason", "ok",
+            )  # fmt: skip
             self.assertEqual(code, 0, payload)
             self.assertIsNone(self.status(payload)["fixed_by"])
             self.assertEqual(payload["kept_open"], [])
@@ -310,7 +311,8 @@ class ReviewFixesTest(CloseCase):
                 payload = self.add(root, [])
             self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "baseline unknown"}])
 
-    def test_FINDINGS_CLOSE_AC04_task_and_accept_and_sarif_null(self) -> None:
+    def test_FINDINGS_CLOSE_AC04_task_and_waive_and_sarif_null(self) -> None:
+        # FINDINGS-CLOSE-AC04 (amended by WAIVE-ONE): accept removed; a waived finding.
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.repo()
             source = self.tmp() / "task.json"
@@ -344,7 +346,10 @@ class ReviewFixesTest(CloseCase):
             )
             self.assertEqual(self.status(payload)["fixed_by"]["task"], "1.1")
             payload = self.add(root, [finding(slug="other", severity="major")])
-            code, payload = self.cli(root, "findings", "accept", SPEC, "F2", "--by", "owner")
+            code, payload = self.cli(
+                root, "findings", "waive", SPEC, "F2", "--type", "accepted-risk", "--by",
+                "owner", "--reason", "ok",
+            )  # fmt: skip
             self.assertEqual(code, 0, payload)
             self.assertIsNone(self.status(payload, "F2")["fixed_by"])
             sarif = json.loads((root / spec_rel(SPEC, "review.sarif")).read_text("utf-8"))

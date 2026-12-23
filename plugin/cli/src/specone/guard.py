@@ -493,7 +493,7 @@ MERGE_DRIVER = "state merge"
 HUMAN_ONLY = {
     ("approve",): "approve",
     ("findings", "waive"): "findings waive",
-    ("findings", "accept"): "findings accept",
+    ("findings", "accept"): "findings accept",  # WAIVE-ONE-AC07: removed, still refused
     ("audit", "waive"): "audit waive",  # WAIVER-HUMAN-AC04: stores an advisory waiver
     ("owner",): "owner",  # OWNER-COMMANDS-AC01: the owner skills' own command
     # STATE-MERGE: git runs the merge driver; an agent running it writes any state.json.
@@ -503,12 +503,12 @@ HUMAN_ONLY = {
 SLASH_COMMANDS = {
     "approve": f"`{USAGES['approve']}`",
     "findings waive": f"`{USAGES['waive']}`",
-    "findings accept": f"`{USAGES['accept']}`",
+    "findings accept": f"`{USAGES['waive']}`",  # WAIVE-ONE-AC07: the waive usage
     "audit waive": f"`{ADVISORY_USAGE}`",  # WAIVER-HUMAN-AC04
 }
 # WAIVER-HUMAN-AC04: a line that cannot be split but runs `audit waive`.
 RAW_AUDIT_WAIVE = re.compile(r"\baudit\s+waive\b")
-ALL_SLASH = f"`{SLASH['approve']}`, `{SLASH['waive']}` or `{SLASH['accept']}`"
+ALL_SLASH = f"`{SLASH['approve']}` or `{SLASH['waive']}`"
 OWNER_SUB = re.compile(r"\bowner\s+(approve|waive|accept)\b")
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
 HELP_WORDS = ("-h", "--help")
@@ -2001,9 +2001,8 @@ def human_only_reason(name: str, command: str) -> str:
     if name == "waive" and RAW_AUDIT_WAIVE.search(command):
         name = "audit waive"  # WAIVER-HUMAN-AC04: an unsplit line names the advisory form
     head = (
-        f"specone: `{name}` is a human-only command (approve, findings waive, findings "
-        "accept, audit waive, owner, --force, approving a pull request with gh); an agent "
-        "never runs it."
+        f"specone: `{name}` is a human-only command (approve, findings waive, audit waive, "
+        "owner, --force, approving a pull request with gh); an agent never runs it."
     )
     sub = OWNER_SUB.search(command) if name == "owner" else None
     if sub:  # OWNER-COMMANDS-AC04: `owner <x>` names only its own slash command

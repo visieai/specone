@@ -52,6 +52,10 @@ Rejected: an `accept` alias (owner decision: removed with no alias).
 | docs/troubleshooting.md | no accept | WAIVE-ONE-AC05 |
 | docs/install.md | no accept | WAIVE-ONE-AC05 |
 | CHANGELOG.md | one line under [Unreleased] | WAIVE-ONE-AC05 |
+| evals/done/06-metrics-and-pr.toml | setup waive with `--type` | WAIVE-ONE-AC01 |
+| evals/review/06-user-picks-fixes.toml | other findings stay open, no accept | WAIVE-ONE-AC03 |
+| evals/tools/reject-findings-add | no `accepted` field | WAIVE-ONE-AC03 |
+| evals/help/ | help eval scenarios: no `specone next`, no `Next:` line, status last | WAIVE-ONE-AC06 |
 | plugin/cli/tests/test_waive_one.py | New: AC tests | WAIVE-ONE-AC01, WAIVE-ONE-AC02, WAIVE-ONE-AC03, WAIVE-ONE-AC04, WAIVE-ONE-AC05, WAIVE-ONE-AC06, WAIVE-ONE-AC07 |
 
 ## Stack check
@@ -77,9 +81,9 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Waive with a type, several findings, owner words, SARIF and schema (covers: WAIVE-ONE-AC01; reuse: _waive (plugin/cli/src/specone/findings.py:1985), waive_argv (plugin/cli/src/specone/owner.py:108))
-- [ ] 2.2 Type in list text, metrics and review_text (covers: WAIVE-ONE-AC02; reuse: summarize (plugin/cli/src/specone/metrics.py:267))
-- [ ] 2.3 accept removed with a clear message (covers: WAIVE-ONE-AC03; reuse: run (plugin/cli/src/specone/findings.py:1207))
-- [ ] 2.4 Old accepted findings load as accepted-risk (covers: WAIVE-ONE-AC04; reuse: load_findings (plugin/cli/src/specone/findings.py:499))
-- [ ] 2.5 Skills, portable copies and docs (covers: WAIVE-ONE-AC05, WAIVE-ONE-AC06; reuse: make skills (Makefile:98))
-- [ ] 2.6 Guard reason (covers: WAIVE-ONE-AC07; reuse: SLASH_COMMANDS (plugin/cli/src/specone/guard.py:503))
+- [x] 2.1 Waive with a type, several findings, owner words, SARIF and schema (covers: WAIVE-ONE-AC01; reuse: _waive (plugin/cli/src/specone/findings.py:1985), waive_argv (plugin/cli/src/specone/owner.py:108))
+- [x] 2.2 Type in list text, metrics and review_text (covers: WAIVE-ONE-AC02; reuse: summarize (plugin/cli/src/specone/metrics.py:267))
+- [x] 2.3 accept removed with a clear message (covers: WAIVE-ONE-AC03; reuse: run (plugin/cli/src/specone/findings.py:1207))
+- [x] 2.4 Old accepted findings load as accepted-risk (covers: WAIVE-ONE-AC04; reuse: load_findings (plugin/cli/src/specone/findings.py:499))
+- [x] 2.5 Skills, portable copies and docs (covers: WAIVE-ONE-AC05, WAIVE-ONE-AC06; reuse: make skills (Makefile:98))
+- [x] 2.6 Guard reason (covers: WAIVE-ONE-AC07; reuse: SLASH_COMMANDS (plugin/cli/src/specone/guard.py:503))

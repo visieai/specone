@@ -76,6 +76,12 @@ The detailed log of how 0.1.0 was built is in
 
 ### Changed
 
+- One owner command closes review findings: `/specone:waive <ID>
+  <finding>... <false-positive|accepted-risk|wont-fix> <reason>` (several
+  findings, one reason type); `/specone:accept` and `specone findings
+  accept` were removed, old accepted findings read as `accepted-risk`
+  waivers, and `/specone:help` lists commands only (WAIVE-ONE).
+
 - **Behavior change:** the secret list grows from 12 to 34 patterns, among
   them `pip.conf`, `*.tfvars`, `*.tfstate`, `.yarnrc`, `.pgpass`,
   `.kube/config` and the `.ssh/`, `.aws/` and `secrets/` folders. Agents

@@ -1,6 +1,6 @@
 """Tests for HUMAN-COMMANDS: short commands the owner runs by hand.
 
-`findings waive` and `findings accept` take the name from git like
+`findings waive` takes the name from git like
 `specone approve`; skills show the `cli_command` from `specone next` (or a
 launcher command), never a full CLI path; a cancelled spec names starting a
 new spec as its next step.
@@ -83,51 +83,54 @@ class Case(GuardHelpers):
 
 
 class GitNameAC01Test(Case):
-    """HUMAN-COMMANDS-AC01: waive and accept take the name from git."""
+    """HUMAN-COMMANDS-AC01: waive takes the name from git (accept removed, WAIVE-ONE)."""
 
     def test_HUMAN_COMMANDS_AC01_waive_uses_trimmed_git_name(self) -> None:
         root = self.repo("  Ann Lee  ")
         self.add(root, [finding()])
-        code, payload = self.cli(root, "findings", "waive", SPEC, "F1", "--reason", "known risk")
+        code, payload = self.cli(
+            root, "findings", "waive", SPEC, "F1", "--type", "wont-fix", "--reason", "known risk"
+        )
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["findings"][0]["waiver"]["by"], "Ann Lee")
         self.assertEqual(self.stored(root, "waiver")["by"], "Ann Lee")
 
-    def test_HUMAN_COMMANDS_AC01_accept_uses_trimmed_git_name(self) -> None:
+    def test_HUMAN_COMMANDS_AC01_several_findings_use_trimmed_git_name(self) -> None:
+        # HUMAN-COMMANDS-AC01 (amended by WAIVE-ONE): each named finding is waived.
         root = self.repo(" Ann Lee ")
-        self.add(root, [finding("minor")])
-        code, payload = self.cli(root, "findings", "accept", SPEC, "F1")
+        self.add(root, [finding("minor"), finding("minor", slug="other")])
+        code, payload = self.cli(
+            root, "findings", "waive", SPEC, "F1", "F2", "--type", "accepted-risk",
+            "--reason", "known risk",
+        )  # fmt: skip
         self.assertEqual(code, 0, payload)
-        self.assertEqual(payload["findings"][0]["acceptance"]["by"], "Ann Lee")
-        self.assertEqual(self.stored(root, "acceptance")["by"], "Ann Lee")
+        self.assertEqual([f["waiver"]["by"] for f in payload["findings"]], ["Ann Lee"] * 2)
 
     def test_HUMAN_COMMANDS_AC01_blank_by_falls_back_to_git_name(self) -> None:
         root = self.repo("Ann Lee")
         self.add(root, [finding("minor")])
-        code, payload = self.cli(root, "findings", "accept", SPEC, "F1", "--by", "  ")
+        code, payload = self.cli(
+            root, "findings", "waive", SPEC, "F1", "--type", "wont-fix", "--by", "  ",
+            "--reason", "known risk",
+        )  # fmt: skip
         self.assertEqual(code, 0, payload)
-        self.assertEqual(payload["findings"][0]["acceptance"]["by"], "Ann Lee")
+        self.assertEqual(payload["findings"][0]["waiver"]["by"], "Ann Lee")
 
     def test_HUMAN_COMMANDS_AC01_non_blank_by_wins(self) -> None:
         root = self.repo("Ann Lee")
         self.add(root, [finding()])
         code, payload = self.cli(
-            root, "findings", "waive", SPEC, "F1", "--by", "Bo", "--reason", "known risk"
-        )
+            root, "findings", "waive", SPEC, "F1", "--type", "wont-fix", "--by", "Bo",
+            "--reason", "known risk",
+        )  # fmt: skip
         self.assertEqual(code, 0, payload)
         self.assertEqual(self.stored(root, "waiver")["by"], "Bo")
-        root = self.repo("Ann Lee")
-        self.add(root, [finding("minor")])
-        code, payload = self.cli(root, "findings", "accept", SPEC, "F1", "--by", "Bo")
-        self.assertEqual(code, 0, payload)
-        self.assertEqual(self.stored(root, "acceptance")["by"], "Bo")
 
     def assert_no_name(self, root: Path) -> None:
         before = self.sarif(root).read_bytes()
         for argv in (
-            ["findings", "waive", SPEC, "F1", "--reason", "known risk"],
-            ["findings", "accept", SPEC, "F1"],
-            ["findings", "accept", SPEC, "F1", "--by", " "],
+            ["findings", "waive", SPEC, "F1", "--type", "wont-fix", "--reason", "known risk"],
+            ["findings", "waive", SPEC, "F1", "--type", "wont-fix", "--by", " ", "--reason", "r"],
         ):
             with self.subTest(argv=argv):
                 code, _out, err = run_cli([*argv, "--root", str(root)])
@@ -167,7 +170,8 @@ class GitNameAC01Test(Case):
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual((code, payload["action"]), (0, "fix blockers"), payload)
         self.assertEqual(
-            payload["cli_command"], f"specone findings waive {SPEC} F1 --reason <text>"
+            payload["cli_command"],
+            f"specone findings waive {SPEC} F1 --type <type> --reason <text>",
         )
 
     def test_HUMAN_COMMANDS_AC01_refusal_hints_have_no_by(self) -> None:
@@ -177,7 +181,8 @@ class GitNameAC01Test(Case):
         code, payload = self.cli(root, "state", "set", SPEC, "verifying", "--by", "specone")
         self.assertEqual(code, 1, payload)
         message = self.refusal(payload, "open_blockers")["message"]
-        self.assertIn(f"specone findings waive {SPEC} F1 --reason <text>", message)
+        # HUMAN-COMMANDS-AC01 (amended by WAIVE-ONE): the waive command has --type.
+        self.assertIn(f"specone findings waive {SPEC} F1 --type <type> --reason <text>", message)
         self.assertNotIn("--by", message)
 
     def test_HUMAN_COMMANDS_AC01_major_hint_has_no_by(self) -> None:
@@ -187,12 +192,12 @@ class GitNameAC01Test(Case):
         code, payload = self.cli(root, "state", "set", SPEC, "done", "--by", "specone")
         self.assertEqual(code, 1, payload)
         message = self.refusal(payload, "open_majors")["message"]
-        self.assertIn(f"specone findings accept {SPEC} F1`", message)
-        self.assertIn(f"specone findings waive {SPEC} F1 --reason <text>", message)
+        self.assertNotIn("accept", message)  # WAIVE-ONE-AC03: only the waive command
+        self.assertIn(f"specone findings waive {SPEC} F1 --type <type> --reason <text>", message)
         self.assertNotIn("--by", message)
 
 
-OWNER = ("approve", "waive", "accept")  # OWNER-COMMANDS-AC02 skill folders
+OWNER = ("approve", "waive")  # OWNER-COMMANDS-AC02 skill folders
 SHOWN = re.compile(r"`(?P<cmd>[^`\n]*(?:approve|findings waive|findings accept) [^`\n]*<[^`\n]*)`")
 
 
@@ -257,7 +262,8 @@ class SkillCommandsAC02Test(GuardHelpers):
             with self.subTest(path=str(path.relative_to(REPO))):
                 text = flat(path)
                 self.assertIn(  # OWNER-COMMANDS-AC04: the CLI form, for a terminal
-                    '`specone findings waive <ID> <id> --reason "<their reason>"`', text
+                    '`specone findings waive <ID> <id> --type <type> --reason "<their reason>"`',
+                    text,
                 )
 
 

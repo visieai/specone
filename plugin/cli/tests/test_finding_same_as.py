@@ -23,7 +23,6 @@ REASON_WORDS: dict[str, tuple[str, ...]] = {
     "file": ("file",),
     "task": ("task",),
     "waived": ("waived",),
-    "accepted": ("accepted",),
     "twice": ("twice", "more than once", "already used", "duplicate", "used again"),
     "collision": ("key", "F2"),
     "run_collision": ("key", "F1"),
@@ -276,14 +275,19 @@ class RefusedAC02Test(SameAsCase):
         self.assert_refused(result, before, 1, "waived")
 
     def test_FINDING_SAME_AS_AC02_accepted_finding(self) -> None:
+        # WAIVE-ONE-AC04: `findings accept` was removed; an old accepted finding
+        # reads as waived, so `same_as` naming it is refused as waived.
         self.seed()
-        code, payload = json_out(
-            ["findings", "accept", SPEC, "F2", "--by", "anna", "--root", str(self.root)]
-        )
-        self.assertEqual(code, 0, payload)
+        data = json.loads(self.sarif.read_text("utf-8"))
+        for result in data["runs"][0]["results"]:
+            if result["properties"]["id"] == "F2":
+                result["properties"].update(
+                    status="accepted", acceptance={"by": "anna", "at": "2026-01-01T00:00:00Z"}
+                )
+        self.sarif.write_text(json.dumps(data), encoding="utf-8")
         before = self.sarif.read_bytes()
         item = finding(slug="new-one", severity="major", line=7, same_as="F2")
-        self.assert_refused(self.add("security", [finding(), item]), before, 2, "accepted")
+        self.assert_refused(self.add("security", [finding(), item]), before, 2, "waived")
 
     def test_FINDING_SAME_AS_AC02_same_id_twice_in_one_run(self) -> None:
         before = self.seed()

@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
-from specone.findings import SEVERITIES, STATUSES, load_findings
+from specone.findings import SEVERITIES, STATUSES, WAIVER_TYPES, load_findings
 from specone.project import Project
 from specone.secrets import (
     MAX_TEXT_BYTES,
@@ -284,9 +284,14 @@ def summarize(
     by_severity = {severity: 0 for severity in SEVERITIES}
     by_lens: dict[str, int] = {}
     by_status = {status: 0 for status in STATUSES}
+    # WAIVE-ONE-AC02: waivers counted by reason type, each 0 when there are none.
+    waived_by_type = {kind: 0 for kind in WAIVER_TYPES}
     for finding in findings:
         by_severity[finding["severity"]] += 1
         by_status[finding["status"]] += 1
+        kind = (finding.get("waiver") or {}).get("type") if finding["status"] == "waived" else None
+        if kind in waived_by_type:
+            waived_by_type[kind] += 1
         by_lens[finding["lens"]] = by_lens.get(finding["lens"], 0) + 1
     history = [h for h in state["history"] if isinstance(h, dict)]
     specs, _failures = load_specs(project)
@@ -298,7 +303,12 @@ def summarize(
         "questions": sum(1 for e in entries if e.get("kind") == "question"),
         "spec_findings": sum(1 for e in entries if e.get("kind") == "spec_finding"),
         "tokens": sum(tokens) if tokens else None,
-        "findings": {"by_severity": by_severity, "by_lens": by_lens, "by_status": by_status},
+        "findings": {
+            "by_severity": by_severity,
+            "by_lens": by_lens,
+            "by_status": by_status,
+            "waived_by_type": waived_by_type,
+        },
         "rework_loops": sum(1 for h in history if h.get("rework") is True),
         "forced_moves": sum(1 for h in history if h.get("forced") is True),
         "seconds_per_state": seconds_per_state(history),
@@ -321,7 +331,8 @@ def review_text(summary: dict[str, Any]) -> str:
 
     Returns:
         `Review: no findings.`, or the counts by severity, by lens (above 0,
-        sorted by code point) and by status, every severity and status shown.
+        sorted by code point) and by status, every severity and status shown;
+        with waived findings, then their count by reason type (WAIVE-ONE-AC02).
     """
     findings = summary["findings"]
     severity, lens, status = (findings[key] for key in ("by_severity", "by_lens", "by_status"))
@@ -331,8 +342,12 @@ def review_text(summary: dict[str, Any]) -> str:
     word = "finding" if total == 1 else "findings"
     by_severity = ", ".join(f"{name} {severity[name]}" for name in SEVERITIES)
     by_lens = ", ".join(f"{name} {count}" for name, count in sorted(lens.items()) if count > 0)
-    by_status = ", ".join(f"{name} {status[name]}" for name in STATUSES)
-    return f"Review: {total} {word}; by severity: {by_severity}; by lens: {by_lens}; {by_status}."
+    by_status = ", ".join(f"{name} {status.get(name, 0)}" for name in STATUSES)
+    line = f"Review: {total} {word}; by severity: {by_severity}; by lens: {by_lens}; {by_status}."
+    if status.get("waived", 0) > 0:
+        kinds = findings.get("waived_by_type") or {}
+        line += " Waived: " + ", ".join(f"{k} {kinds.get(k, 0)}" for k in WAIVER_TYPES) + "."
+    return line
 
 
 def _same_summary(old: object, new: dict[str, Any]) -> bool:

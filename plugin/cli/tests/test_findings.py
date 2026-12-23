@@ -119,7 +119,10 @@ class FindingsCase(unittest.TestCase):
         Returns:
             The exit code and the payload.
         """
-        return json_out(["findings", "waive", SPEC, finding_id, *extra, "--root", str(self.root)])
+        # WAIVE-ONE (CLI-FINDINGS-AC03 amended): a waiver names a reason type.
+        kind = () if "--type" in extra else ("--type", "wont-fix")
+        argv = ["findings", "waive", SPEC, finding_id, *kind, *extra, "--root", str(self.root)]
+        return json_out(argv)
 
     def move(self, to: str, *extra: str) -> tuple[int, dict[str, Any]]:
         """Runs `specone state set DEMO <to>`.
@@ -577,7 +580,7 @@ class BlockerGuard(FindingsCase):
 
     def test_CLI_FINDINGS_AC03_open_major_refuses_done(self) -> None:
         # CLI-FINDINGS-AC03 (owner plan C.5 and C.6, recheck round 3): an open
-        # major finding refuses done (forceable); accepting or waiving it clears it,
+        # major finding refuses done (forceable); waiving it clears it,
         # and it never refuses verifying.
         code, _ = self.add("security", [finding(severity="major", slug="duplicate-helper")])
         self.assertEqual(code, 0)
@@ -590,8 +593,9 @@ class BlockerGuard(FindingsCase):
         write_state(self.root, SPEC, state="reviewing")
         code, payload = self.move("verifying")
         self.assertNotIn("open_majors", [r["code"] for r in payload["refusals"]])
-        code, payload = json_out(
-            ["findings", "accept", SPEC, "F1", "--by", "anna", "--root", str(self.root)]
+        # CLI-FINDINGS-AC03 (amended by WAIVE-ONE): `findings accept` was removed.
+        code, payload = self.waive(
+            "F1", "--type", "accepted-risk", "--by", "anna", "--reason", "ok"
         )
         self.assertEqual(code, 0, payload)
         write_state(self.root, SPEC, state="verifying")
@@ -713,6 +717,8 @@ class BlockerGuard(FindingsCase):
                 "waive",
                 SPEC,
                 "F1",
+                "--type",
+                "wont-fix",
                 "--by",
                 "anna",
                 "--reason",
@@ -722,7 +728,7 @@ class BlockerGuard(FindingsCase):
             ]
         )
         self.assertEqual(code, 0, out)
-        self.assertIn("F1 waived by anna", out)
+        self.assertIn("F1 waived (wont-fix) by anna", out)
         self.assertNotIn("added 0", out)
         self.assertNotIn("fixed 0", out)
 

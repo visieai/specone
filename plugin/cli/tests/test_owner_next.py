@@ -1,6 +1,6 @@
 """Tests for OWNER-NEXT: an owner step names the next step of the spec it acted on.
 
-`specone owner approve|waive|accept` ends with the reason and the `Next:` line
+`specone owner approve|waive` ends with the reason and the `Next:` line
 of `specone next <ID>` for the first acted-on spec whose step shows a command
 (AC01), written in the plugin form `/specone:<name>` (AC02).
 """
@@ -159,7 +159,7 @@ class OwnerNextApproveAC01Test(ApproveCase):
 
 
 class OwnerNextFindingsAC01Test(CloseCase):
-    """OWNER-NEXT-AC01: waive and accept show the next step of that `<ID>`."""
+    """OWNER-NEXT-AC01: waive (with a reason type, WAIVE-ONE) shows the next step of that `<ID>`."""
 
     def setUp(self) -> None:
         self.enterContext(mock.patch.dict(os.environ, owner_env(), clear=True))
@@ -175,16 +175,17 @@ class OwnerNextFindingsAC01Test(CloseCase):
         root = self.with_other(
             [finding(), finding(slug="second-one", file="src/b.py", evidence="y = 1")]
         )
-        code, out, err = owner(root, "waive", f"{DEMO} F1 checked by hand\n")
+        code, out, err = owner(root, "waive", f"{DEMO} F1 false-positive checked by hand\n")
         self.assertEqual(code, 0, (out, err))
         self.assertEqual(last_line(out), f"Next: /specone:spec {DEMO}", out)
         self.assertNotIn("Next: /specone:waive", out)
 
-    def test_OWNER_NEXT_AC01_accept_names_that_spec(self) -> None:
+    def test_OWNER_NEXT_AC01_waive_minor_names_that_spec(self) -> None:
+        # OWNER-NEXT-AC01 (amended by WAIVE-ONE): owner accept is removed; waive with a type.
         root = self.with_other(
             [finding(slug="minor-one", severity="minor", file="src/b.py", evidence="y = 1")]
         )
-        code, out, err = owner(root, "accept", f"{DEMO} F1\n")
+        code, out, err = owner(root, "waive", f"{DEMO} F1 accepted-risk known gap\n")
         self.assertEqual(code, 0, (out, err))
         self.assertEqual(next_json(root)["spec_id"], "ZETA")
         step = next_json(root, DEMO)
@@ -193,7 +194,9 @@ class OwnerNextFindingsAC01Test(CloseCase):
 
     def test_OWNER_NEXT_AC01_refused_waive_with_exit_zero(self) -> None:
         root = self.with_other([finding()])
-        code, out, err = owner(root, "waive", f"{DEMO} F9 no such finding\n", "--exit-zero")
+        code, out, err = owner(
+            root, "waive", f"{DEMO} F9 wont-fix no such finding\n", "--exit-zero"
+        )
         self.assertEqual(code, 0, (out, err))
         self.assertIn("refused (exit", out + err)
         self.assertEqual(last_line(out + err), f"Next: /specone:spec {DEMO}", out + err)

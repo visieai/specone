@@ -1,6 +1,6 @@
 ---
 name: help
-description: Say what to do next and list Specone's main workflows. Use when the user asks what Specone can do, which command to run next, or asks to see all CLI commands.
+description: List Specone's main commands. Use when the user asks what Specone can do or asks to see all CLI commands.
 argument-hint: "[all]"
 license: MIT
 metadata:
@@ -9,9 +9,10 @@ metadata:
 
 # specone help
 
-Tell the user what to do now. Keep the common guide to 20 lines or fewer,
-with no heading or greeting before line 1. In Codex, when the user asks for all
-commands, show the full CLI inventory instead; that answer may be longer.
+List the commands. Name no step to take now: `/specone:status` shows the
+next step. Keep the common guide to 20 lines or fewer, with no heading or
+greeting before line 1. In Codex, when the user asks for all commands, show
+the full CLI inventory instead; that answer may be longer.
 
 If this skill is named `specone-help`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -27,7 +28,7 @@ Write that path out in full in commands you run, never in a variable; show
 the user the `cli_command` from `specone next`, not this path.
 
 Check the two paths before running anything: if neither exists, run no
-command and go straight to step 2 (**Not set up**).
+command and start with step 1 (**Not set up**).
 
 First run `specone --version`. If it fails because Python is missing or older
 than 3.11, write nothing, show its message and
@@ -52,46 +53,34 @@ touch secrets unless the user approved it in this session.
 
 ## Codex routing
 
-- Short help: steps 1–5, with "All commands: `$specone-help all`" above
-  the `Next:` line.
-- All commands: run step 1 and `specone --help` in parallel after the
-  launcher checks. Honor steps 2–4, then use that one root help call
-  for step 6. Skip step 5 and per-command lookups.
-- Specific CLI request outside the main workflows: use step 7 directly.
+- Short help: steps 1, 2 and 5, with "All commands: `$specone-help all`"
+  above the last line.
+- All commands: check step 1 and run `specone --help` in parallel after the
+  launcher checks, then use that one root help call for step 3. Skip
+  per-command lookups.
+- Specific CLI request outside the main workflows: use step 4 directly.
 - Read `--help` as text. Show `specone` on PATH, otherwise the project path.
 
 ## Steps
 
-1. Run `specone next --json` once, with no spec ID.
-2. **Not set up.** Only when specone is really not set up (neither CLI path
-   exists, or no `.specone/config.toml`: its `action` is `init` and its
-   `reason` says specone is not set up), write exactly these lines and
-   nothing else, even when the user asked for `all`:
+Never run `specone next` here, and write no `Next:` line.
+
+1. **Not set up.** Only when specone is not set up (neither CLI path
+   exists, or no `.specone/config.toml`), start with these lines, then go
+   on with step 2:
 
    specone is the proof layer for spec-driven development. It checks by code
    that every acceptance criterion has a test, that the tests failed first,
    and that nothing ships with open blockers.
-   specone sets itself up on first use:
-   Next: `/specone:spec <idea>`
+   `/specone:spec <idea>` sets specone up on first use.
 
-   Any other `init` step (such as an unconfirmed `stack.md`) follows step 4
-   on, with the `reason` and command from `specone next`.
-
-3. **CLI error.** If `specone next` exits 1 or 2, show the `error` of its
-   `specone.error/1` JSON and the fix it names, with no `Next:` line, and
-   stop. Never guess a step.
-4. **First and last line.** Otherwise line 1 is the `reason` of
-   `specone next`, word for word, with no `Next:` prefix. The last line is `Next: <step>`, holding only the
-   step: for a human-only step (not an open blocker), its `owner_command` in
-   Claude Code and its bare `cli_command` in other tools; else its `command`
-   (with the rewrite above).
-5. **Main commands.** After line 1, leave one empty line, then write these
-   lines, in this order:
+2. **Main commands.** Write these lines, in this order (after the lines of
+   step 1 and one empty line, when step 1 wrote them):
    - Add or change a feature, from idea to done: `/specone:spec <idea>` (resume with `/specone:spec <ID>`)
    - Fix a bug so it stays fixed: `/specone:fix <bug>`
    - See every spec, its problems and what waits for you: `/specone:status`
    - Check security, code and dependencies: `/specone:security [folder]`
-6. **All commands.** In Codex, show every name and description from the
+3. **All commands.** In Codex, show every name and description from the
    three CLI groups (`you use`, `you decide` and `used by the skills`) once, in order.
    On failure show the error. For nested actions and options, point to
    `specone <group> --help`.
@@ -101,15 +90,18 @@ touch secrets unless the user approved it in this session.
    - `/specone:init` (advanced): set up again or change settings
    - Prove Spec Kit or Superpowers output: `specone adopt`, then `specone validate --require-tests`
 
-7. **Less common operation.** In Codex only, for a requested operation
+4. **Less common operation.** In Codex only, for a requested operation
    outside the main workflows, read its `--help` with
    `specone <command> --help`, then run the requested command through the
    project launcher. Do not guess or substitute another command. If the CLI
    reports an unknown command, show the CLI error and supported choices.
    Preserve all existing command gates:
-   never run `approve`, `findings waive`, `findings accept` or `owner`
+   never run `approve`, `findings waive`, `audit waive` or `owner`
    (show their `cli_command` to run in a terminal), and never approve a
    pull request.
+5. **Last line.** End the reply with exactly this line:
+
+   See what to do next: `/specone:status`
 
 ## Rules
 

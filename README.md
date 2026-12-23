@@ -54,7 +54,7 @@ files and tasks that cover every AC).
 - **Your decisions stay yours:** you run the approval yourself (the agent
   shows the command; in Claude Code it is `/specone:approve`, which only a
   person can start). In Claude
-  Code a hook stops agents from approving, waiving, accepting or forcing
+  Code a hook stops agents from approving, waiving or forcing
   on their own ([details](docs/troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli)).
 - **Secrets stay out:** agents never open keys, credentials and token files
   (such as `.env`), or files you list in `[secrets] files`; in Claude Code a
@@ -261,12 +261,11 @@ terminal commands for you.
 | `$specone-spec <idea or ID>` | `/specone:spec <idea or ID>` | Build a feature from an idea, all the way to done. With an ID, it resumes or changes that spec |
 | `$specone-fix <bug>` | `/specone:fix <bug>` | Fix a bug with a test that failed first and keeps it fixed |
 | `$specone-status` | `/specone:status` | Show your specs: what state each is in, what waits for you, how to fix each problem |
-| `$specone-help` | `/specone:help` | List the commands and say the one next step |
+| `$specone-help` | `/specone:help` | List the commands (`/specone:status` shows the next step) |
 | `$specone-security [folder]` | `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
 | `$specone-init` | `/specone:init` | Set up again, or change settings |
 | `specone approve <ID>` (terminal) | `/specone:approve [<ID>...] [--pr <N>]` | Approve a spec's ACs (only you can start it) |
-| `specone findings waive <ID> <F> --reason "<text>"` or `specone audit waive <advisory ID> --reason "<text>"` (terminal) | `/specone:waive <ID> <finding> <reason>` or `/specone:waive <advisory ID> <reason>` | Waive a review finding, or a dependency advisory for 30 days, with a reason (only you) |
-| `specone findings accept <ID> <F>` (terminal) | `/specone:accept <ID> <finding>` | Accept a review finding's risk (only you) |
+| `specone findings waive <ID> <F>... --type <type> --reason "<text>"` or `specone audit waive <advisory ID> --reason "<text>"` (terminal) | `/specone:waive <ID> <finding>... <false-positive\|accepted-risk\|wont-fix> <reason>` or `/specone:waive <advisory ID> <reason>` | Waive review findings with a reason type (`false-positive`: the finding is wrong; `accepted-risk`: it is real, and you accept the risk; `wont-fix`: it is real, and you will not fix it) and a reason, or a dependency advisory for 30 days (only you) |
 
 A stopped run (a question, your approval) goes on with the same command.
 

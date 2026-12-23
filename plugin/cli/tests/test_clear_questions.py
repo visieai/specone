@@ -369,8 +369,10 @@ class FreeTextAC05(RuleTest):
             rule(),
             r"waiver reason is typed by the user and used word for word: no letter, "
             r"picker or recommendation",
-            r"\"Why not fix <id>\? Type the reason\.\"; the user answers `<ID>: <reason>`, "
-            r"and one reason may cover a group they name",
+            # WAIVE-ONE-AC05 amended CLEAR-QUESTIONS-AC05: the type and the reason in one question.
+            r"\"Why not fix <id>\? Type false-positive, accepted-risk or wont-fix, then the "
+            r"reason\.\"; the user answers `<ID>: <type> <reason>`",
+            r"one type and reason may cover a group they name",
             r"bare `yes` or an empty reason is no reason: re-ask once; after a "
             r"second one the item stays `Not fixed: waiting for your choice`",
         )
@@ -379,7 +381,7 @@ class FreeTextAC05(RuleTest):
         # CLEAR-QUESTIONS-AC05: owner command as one Next: line; metrics before asking.
         self.has(
             rule(),
-            r"human-only step \(`approve`, `waive`, `accept`\) is shown as the one `Next:` "
+            r"human-only step \(`approve`, `waive`\) is shown as the one `Next:` "
             r"line with the owner command, never as a picker option",
             r"`specone metrics add <ID> --question - --json` before the message that asks "
             r"it, a re-ask included",

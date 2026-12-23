@@ -21,7 +21,7 @@ CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 SKILLS = REPO / "plugin" / "skills"
 PORTABLE = CLI_DIR / "src" / "specone" / "templates" / "skills"
-OWNER = ("approve", "waive", "accept")
+OWNER = ("approve", "waive")  # OWNER-COMMANDS-AC02 (amended): accept is removed
 END = "SPECONE_OWNER_WORDS_END"
 USER_DOCS = ("README.md", "docs/guide.md", "docs/install.md", "docs/troubleshooting.md")
 # `! specone ...` or `! .specone/bin/specone ...`, the old Claude Code form.
@@ -48,7 +48,8 @@ def injected(action: str) -> str:
 
 
 class OwnerSkillsAC02Test(unittest.TestCase):
-    def test_OWNER_COMMANDS_AC02_three_skills_only_a_person_starts(self) -> None:
+    def test_OWNER_COMMANDS_AC02_two_skills_only_a_person_starts(self) -> None:
+        self.assertFalse((SKILLS / "accept").exists())
         for action in OWNER:
             with self.subTest(skill=action):
                 fields, _ = skill_fields(owner_text(action))

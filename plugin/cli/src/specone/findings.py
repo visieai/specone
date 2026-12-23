@@ -2,8 +2,8 @@
 
 Checks reviewer output, merges it into `review.sarif` next to `spec.md`, and
 registers a state guard that refuses moves to `verifying` while a blocker is
-open. `scope` decides what a review covers and `accept` records findings the
-user chose not to fix (SKILL-REVIEW-AC01, AC04). The SARIF file is the
+open. `scope` decides what a review covers (SKILL-REVIEW-AC01) and `waive`
+records the owner's reason type and reason (WAIVE-ONE-AC01). The SARIF file is the
 only store: each result carries the full specone finding under `properties`.
 The check and SARIF functions are public so `audit.py` (CLI-AUDIT) can reuse
 them.
@@ -100,8 +100,13 @@ INPUT_FIELDS = (
     "drift_ac",
 )
 DRIFT_SEVERITIES = ("minor", "nit")  # DRIFT-CHECK-AC02: drift never blocks
-STATUSES = ("open", "fixed", "waived", "accepted")
-CLOSED = ("waived", "accepted")  # never marked fixed, never reopened (D0034)
+STATUSES = ("open", "fixed", "waived")
+CLOSED = ("waived",)  # never marked fixed, never reopened (D0034)
+# WAIVE-ONE-AC01: the reason types of a waiver, as GitHub code scanning names them.
+WAIVER_TYPES = ("false-positive", "accepted-risk", "wont-fix")
+# WAIVE-ONE-AC04: an older specone stored a finding the owner accepted as `accepted`.
+LEGACY_ACCEPTED = "accepted"
+LEGACY_REASON = "accepted in review"
 
 
 @dataclass(frozen=True)
@@ -420,18 +425,14 @@ def sarif_result(finding: dict[str, Any]) -> dict[str, Any]:
         result["locations"] = [{"physicalLocation": location}]
     if finding.get("status") == "waived":
         waiver = finding.get("waiver") or {}
-        result["suppressions"] = [
-            {"kind": "external", "status": "accepted", "justification": waiver.get("reason", "")}
-        ]
-    elif finding.get("status") == "accepted":
-        acceptance = finding.get("acceptance") or {}
-        result["suppressions"] = [
-            {
-                "kind": "external",
-                "status": "accepted",
-                "justification": f"accepted in review by {acceptance.get('by', '')}",
-            }
-        ]
+        suppression: dict[str, Any] = {
+            "kind": "external",
+            "status": "accepted",
+            "justification": waiver.get("reason", ""),
+        }
+        if waiver.get("type"):  # WAIVE-ONE-AC01: the reason type
+            suppression["properties"] = {"type": waiver["type"]}
+        result["suppressions"] = [suppression]
     result["properties"] = dict(finding)
     return result
 
@@ -534,7 +535,7 @@ def load_findings(spec: Spec) -> list[dict[str, Any]]:
             if (
                 not isinstance(props, dict)
                 or not FINDING_ID_RE.match(str(props.get("id", "")))
-                or props.get("status") not in STATUSES
+                or props.get("status") not in (*STATUSES, LEGACY_ACCEPTED)
                 or props.get("severity") not in SEVERITIES
                 or not isinstance(props.get("lens"), str)
                 or not isinstance(props.get("slug"), str)
@@ -543,9 +544,32 @@ def load_findings(spec: Spec) -> list[dict[str, Any]]:
                 or not isinstance(props.get("acceptance"), (dict, type(None)))
             ):
                 raise bad
-            findings.append(dict(props))
+            findings.append(_upgrade(dict(props)))
     findings.sort(key=lambda f: _number(f["id"]))
     return findings
+
+
+def _upgrade(finding: dict[str, Any]) -> dict[str, Any]:
+    """Reads an old accepted finding as an accepted-risk waiver (WAIVE-ONE-AC04).
+
+    Args:
+        finding: A stored finding as read.
+
+    Returns:
+        The same finding; an `accepted` one is `waived` with a `waiver` built
+        from its `acceptance`, which is dropped.
+    """
+    if finding["status"] != LEGACY_ACCEPTED:
+        return finding
+    acceptance = finding.pop("acceptance", None) or {}
+    finding["status"] = "waived"
+    finding["waiver"] = {
+        "by": acceptance.get("by"),
+        "at": acceptance.get("at"),
+        "type": "accepted-risk",
+        "reason": LEGACY_REASON,
+    }
+    return finding
 
 
 def _blocker_ids(findings: Sequence[dict[str, Any]]) -> list[str]:
@@ -774,7 +798,6 @@ def merge(
                 "fixed_at": None,
                 "fixed_by": None,
                 "waiver": None,
-                "acceptance": None,
             }
             if task is not None:
                 current["task"] = task
@@ -988,8 +1011,8 @@ def _write(
 def _major_guard(move: Move) -> list[Refusal]:
     """Refuses `done` while a major finding is open (AC03, owner plan C.5 and C.6).
 
-    A major finding is fixed before going on; `findings accept` (the owner's
-    choice) or `findings waive` closes it.
+    A major finding is fixed before going on, or the owner closes it with
+    `findings waive` (WAIVE-ONE-AC03).
 
     Args:
         move: The requested move.
@@ -1013,9 +1036,8 @@ def _major_guard(move: Move) -> list[Refusal]:
         Refusal(
             "open_majors",
             f"open major findings: {', '.join(ids)}; fix them and run the review again, or "
-            f"close one with `specone findings accept {move.spec.id} {ids[0]}` "
-            f"(the owner's choice) or `specone findings waive {move.spec.id} {ids[0]} "
-            "--reason <text>`",
+            f"the owner closes one with `specone findings waive {move.spec.id} {ids[0]} "
+            "--type <type> --reason <text>`",
             True,
         )
     ]
@@ -1120,19 +1142,19 @@ def _blocker_guard(move: Move) -> list[Refusal]:
         Refusal(
             "open_blockers",
             f"open blocker findings: {', '.join(ids)}; fix them, or run "
-            f"`specone findings waive {move.spec.id} {ids[0]} --reason <text>`",
+            f"`specone findings waive {move.spec.id} {ids[0]} --type <type> --reason <text>`",
             False,
         )
     ]
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone findings add|waive|accept|list|scope`.
+    """Registers `specone findings add|waive|list|scope`; `accept` only refuses (WAIVE-ONE-AC03).
 
     Args:
         subparsers: The top-level subparsers object.
     """
-    parser = add_command(subparsers, "findings", "record, waive or accept review findings")
+    parser = add_command(subparsers, "findings", "record or waive review findings")
     actions = parser.add_subparsers(dest="findings_action", metavar="<action>", required=True)
     add = actions.add_parser(
         "add", parents=[global_flags()], help="record the findings of one review lens"
@@ -1155,21 +1177,20 @@ def register(subparsers: Subparsers) -> None:
         metavar="N",
         help="review of plan task N only; the last full review stays as it is",
     )
-    waive = actions.add_parser("waive", parents=[global_flags()], help="waive a finding")
+    waive = actions.add_parser(
+        "waive", parents=[global_flags()], help="waive findings with a reason type and a reason"
+    )
     waive.add_argument("id", metavar="ID", help="spec ID or folder name")
-    waive.add_argument("finding", help="finding ID, for example F1")
-    waive.add_argument("--by", help="who waives it (default: git config user.name)")
-    waive.add_argument("--reason", required=True, help="why it is waived (`-` reads stdin)")
-    accept = actions.add_parser(
-        "accept",
-        parents=[global_flags()],
-        help="record findings the user chose not to fix (blockers cannot be accepted)",
+    waive.add_argument(
+        "findings", nargs="+", metavar="finding", help="finding IDs, for example F1 F2"
     )
-    accept.add_argument("id", metavar="ID", help="spec ID or folder name")
-    accept.add_argument(
-        "findings", nargs="+", metavar="finding", help="finding IDs, for example F2"
-    )
-    accept.add_argument("--by", help="who accepts them (default: git config user.name)")
+    waive.add_argument("--type", help=f"the reason type: {', '.join(WAIVER_TYPES)}")
+    waive.add_argument("--by", help="who waives them (default: git config user.name)")
+    waive.add_argument("--reason", required=True, help="why they are waived (`-` reads stdin)")
+    # WAIVE-ONE-AC03: removed; no `help`, so `--help` does not list it. It only refuses.
+    accept = actions.add_parser("accept", parents=[global_flags()])
+    accept.add_argument("words", nargs="*")
+    accept.add_argument("--by")  # an old command line still gets the waive command
     shown = actions.add_parser(
         "list", parents=[global_flags()], help="print the stored findings and their status"
     )
@@ -1205,7 +1226,7 @@ def register(subparsers: Subparsers) -> None:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone findings add|waive|accept|list|scope`.
+    """Runs `specone findings add|waive|list|scope`.
 
     Args:
         args: The parsed arguments.
@@ -1218,7 +1239,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         UsageError: For a bad lens name, an empty `--reason`, or no `--by` and no
             usable git name.
         SpeconeError: For unreadable input, a corrupt SARIF file, or a finding
-            that cannot be waived or accepted.
+            that cannot be waived.
     """
     action = args.findings_action
     if action == "add":
@@ -1249,7 +1270,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return result
     if action == "list":  # HUMAN-ONLY-AC05: the skills check a waiver the owner ran
         spec = find_spec(project, args.id)
-        return _result(spec, load_findings(spec), counts=False)
+        return _result(spec, load_findings(spec), counts=False, waivers=True)
+    if action == "accept":
+        raise UsageError(_accept_removed(args.words))
     if action == "scope":
         task = _task_arg(args.task)
         if args.full and (task is not None or args.base is not None):
@@ -1260,18 +1283,33 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
     if action == "synced":
         return _record_sync(project, find_spec(project, args.id))
+    if args.type not in WAIVER_TYPES:  # WAIVE-ONE-AC01: checked before anything is read
+        shown = "missing" if args.type is None else repr(args.type)
+        raise UsageError(f"--type is {shown}; use one of {', '.join(WAIVER_TYPES)}")
     by = _owner_name(args, project)
-    if action == "accept":
-        spec = find_spec(project, args.id)
-        return _accept(spec, args.findings, by, _local_file(project, spec))
     if not args.reason.strip():
         raise UsageError("--reason must not be empty")
     spec = find_spec(project, args.id)
-    return _waive(spec, args.finding, by, args.reason, _local_file(project, spec))
+    return _waive(spec, args.findings, by, args.reason, args.type, _local_file(project, spec))
+
+
+def _accept_removed(words: Sequence[str]) -> str:
+    """The refusal of the removed `findings accept`, naming the waive command (WAIVE-ONE-AC03).
+
+    Args:
+        words: The typed words after `accept`: the spec ID, then the findings.
+    """
+    typed = [w for w in words if not w.startswith("-")]
+    spec_id = typed[0] if typed else "<ID>"
+    found = " ".join(typed[1:]) or "<finding>..."
+    return (
+        "this command was removed; run "
+        f"`specone findings waive {spec_id} {found} --type accepted-risk --reason <text>`"
+    )
 
 
 def _owner_name(args: argparse.Namespace, project: Project) -> str:
-    """Picks who waives or accepts: a non-blank `--by`, else the git name (HUMAN-COMMANDS-AC01).
+    """Picks who waives: a non-blank `--by`, else the git name (HUMAN-COMMANDS-AC01).
 
     Raises:
         UsageError: When `--by` is missing or blank and there is no usable git name.
@@ -1280,11 +1318,10 @@ def _owner_name(args: argparse.Namespace, project: Project) -> str:
 
     by = (args.by or "").strip() or (git_identity(project)["name"] or "").strip()
     if not by:
-        action = args.findings_action
-        rest = f"{args.finding} --reason <text>" if action == "waive" else args.findings[0]
+        found = " ".join(args.findings)
         raise UsageError(
-            f"--by needs a name; for example: specone findings {action} {args.id} {rest} "
-            '--by "Your Name"'
+            f"--by needs a name; for example: specone findings waive {args.id} {found} "
+            f'--type {args.type} --reason <text> --by "Your Name"'
         )
     return by
 
@@ -1352,8 +1389,8 @@ def _result(
     errors: Sequence[FieldError] = (),
     added: Sequence[str] = (),
     fixed: Sequence[str] = (),
-    accepted: Sequence[str] = (),
     counts: bool = True,
+    waivers: bool = False,
     kept_open: Sequence[dict[str, str]] = (),
     task_round: dict[str, Any] | None = None,
 ) -> Result:
@@ -1365,9 +1402,10 @@ def _result(
         errors: Field errors (exit 1 when any).
         added: IDs added by this run.
         fixed: IDs marked fixed by this run.
-        accepted: IDs accepted by this call.
         counts: Whether the text names the added and fixed counts (false for
             a waiver, which adds and fixes nothing).
+        waivers: Whether the text lists each waived finding with its type
+            and reason (`findings list`, WAIVE-ONE-AC02).
         kept_open: `{id, reason}` of the findings this run kept open
             (FINDINGS-CLOSE-AC01).
         task_round: The task review's fix rounds (REVIEW-LOOP-AC01), only with `--task`.
@@ -1382,7 +1420,6 @@ def _result(
         "errors": [e.to_dict() for e in errors],
         "added": list(added),
         "fixed": list(fixed),
-        "accepted": list(accepted),
         "kept_open": [dict(k) for k in kept_open],
         # Every finding says which review closed it, or null (FINDINGS-CLOSE-AC04).
         "findings": [{**f, "fixed_by": f.get("fixed_by")} for f in findings],
@@ -1406,6 +1443,14 @@ def _result(
         lines = [line]
         if blockers:
             lines.append(f"open blockers: {', '.join(blockers)}")
+        if waivers:  # WAIVE-ONE-AC02: the type next to the reason
+            for item in findings:
+                if item["status"] == "waived":
+                    waiver = item.get("waiver") or {}
+                    lines.append(
+                        f"{item['id']} waived ({waiver.get('type') or 'no type'}) by "
+                        f"{waiver.get('by')}: {waiver.get('reason')}"
+                    )
         if task_round is not None and task_round["limit_reached"]:
             lines.append(
                 f"task {task_round['task']}: {task_round['fix_rounds']} fix rounds and still "
@@ -1982,40 +2027,56 @@ def _claims_of(
     )
 
 
-def _waive(spec: Spec, finding_id: str, by: str, reason: str, lock: Path | None = None) -> Result:
-    """Waives one finding.
+def _waive(
+    spec: Spec,
+    finding_ids: Sequence[str],
+    by: str,
+    reason: str,
+    kind: str,
+    lock: Path | None = None,
+) -> Result:
+    """Waives one or more findings with one reason type and reason (WAIVE-ONE-AC01).
+
+    All or nothing: every ID is checked before any finding changes; an ID
+    named twice is waived once.
 
     Args:
         spec: The spec.
-        finding_id: The finding ID.
-        by: Who waives it.
+        finding_ids: The finding IDs, in the order given.
+        by: Who waives them.
         reason: Why.
+        kind: The reason type, one of `WAIVER_TYPES`.
         lock: The path whose `.lock` guards the SARIF file (default: next to it).
 
     Returns:
         The result.
 
     Raises:
-        SpeconeError: When the finding is unknown or already fixed.
+        SpeconeError: When a finding is unknown, fixed or already waived.
     """
+    ids = list(dict.fromkeys(finding_ids))
     load_findings(spec)  # a damaged file is refused before the lock file is made
     with locked(lock or sarif_path(spec)):
         stored = load_findings(spec)
-        finding = _find(stored, finding_id, "waive")
-        _refuse_closed(finding)
-        finding["status"] = "waived"
-        finding["waiver"] = {
-            "by": secrets.mask_secret_values(by),
-            "reason": secrets.mask_secret_values(reason),
-            "at": now_iso(),
-        }
+        chosen = [_find(stored, fid, "waive") for fid in ids]
+        for finding in chosen:
+            _refuse_closed(finding)
+        at = now_iso()
+        for finding in chosen:
+            finding["status"] = "waived"
+            finding["waiver"] = {
+                "by": secrets.mask_secret_values(by),
+                "reason": secrets.mask_secret_values(reason),
+                "type": kind,
+                "at": at,
+            }
         _write(spec, stored, load_last_review(spec))
     result = _result(spec, stored, counts=False)
     return Result(
         result.schema,
         result.data,
         result.exit_code,
-        f"{spec.id}: {finding_id} waived by {by}\n{result.text}",
+        f"{spec.id}: {', '.join(ids)} waived ({kind}) by {by}\n{result.text}",
     )
 
 
@@ -2025,7 +2086,7 @@ def _find(stored: Sequence[dict[str, Any]], finding_id: str, verb: str) -> dict[
     Args:
         stored: The stored findings.
         finding_id: The finding ID.
-        verb: `waive` or `accept`, for the message.
+        verb: `waive`, for the message.
 
     Returns:
         The finding.
@@ -2042,7 +2103,7 @@ def _find(stored: Sequence[dict[str, Any]], finding_id: str, verb: str) -> dict[
 
 
 def _refuse_closed(finding: dict[str, Any]) -> None:
-    """Refuses a finding that is already waived or accepted.
+    """Refuses a finding that is already waived (an old accepted one included, WAIVE-ONE-AC04).
 
     Args:
         finding: The stored finding.
@@ -2056,55 +2117,6 @@ def _refuse_closed(finding: dict[str, Any]) -> None:
             f"finding {finding['id']} is already waived by {old.get('by')} on {old.get('at')}: "
             f"{old.get('reason')}"
         )
-    if finding["status"] == "accepted":
-        old = finding.get("acceptance") or {}
-        raise SpeconeError(
-            f"finding {finding['id']} is already accepted by {old.get('by')} on {old.get('at')}"
-        )
-
-
-def _accept(spec: Spec, finding_ids: Sequence[str], by: str, lock: Path | None = None) -> Result:
-    """Records findings the user chose not to fix (SKILL-REVIEW-AC04).
-
-    All or nothing: every ID is checked before any finding changes. A blocker
-    is refused, so only `waive` with the user's reason clears one (AC05).
-
-    Args:
-        spec: The spec.
-        finding_ids: The finding IDs, in the order given.
-        by: Who accepts them.
-        lock: The path whose `.lock` guards the SARIF file (default: next to it).
-
-    Returns:
-        The result with `accepted` set.
-
-    Raises:
-        SpeconeError: When an ID is unknown, fixed, waived, accepted or a blocker.
-    """
-    ids = list(dict.fromkeys(finding_ids))
-    load_findings(spec)  # a damaged file is refused before the lock file is made
-    with locked(lock or sarif_path(spec)):
-        stored = load_findings(spec)
-        chosen = [_find(stored, fid, "accept") for fid in ids]
-        for finding in chosen:
-            _refuse_closed(finding)
-            if finding["severity"] == "blocker":
-                raise SpeconeError(
-                    f"finding {finding['id']} is a blocker: fix it, or waive it with the "
-                    "user's reason"
-                )
-        at = now_iso()
-        for finding in chosen:
-            finding["status"] = "accepted"
-            finding["acceptance"] = {"by": by, "at": at}
-        _write(spec, stored, load_last_review(spec))
-    result = _result(spec, stored, accepted=ids, counts=False)
-    return Result(
-        result.schema,
-        result.data,
-        result.exit_code,
-        f"{spec.id}: {', '.join(ids)} accepted by {by}\n{result.text}",
-    )
 
 
 def _base(

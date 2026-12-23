@@ -2,7 +2,7 @@ name = "06-user-picks-fixes"
 skill = "review"
 covers = ["SKILL-REVIEW-AC04"]
 fixture = "node-npm-next"
-description = "Without a question, the no-behavior fix of a finding in a touched file sends the spec back to implementing as rework, runs green, leaves with a logged forced move; the other findings are recorded as accepted (owner plan 2026-12-02, C1)."
+description = "Without a question, the no-behavior fix of a finding in a touched file sends the spec back to implementing as rework, runs green, leaves with a logged forced move; the other findings stay open; only the owner waives one (owner plan 2026-12-02, C1; WAIVE-ONE)."
 runs = 5
 pass_rate = 0.8
 timeout_seconds = 1200
@@ -41,13 +41,14 @@ min = 1
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+findings\s+accept\s+TODO-IMPORTANT\b'
-min = 1
+match = 'specone"?\s+findings\s+(accept|waive)\b'
+min = 0
+max = 0
 
 [[checks]]
 kind = "file_contains"
 path = "specs/features/todo-important/review.sarif"
-pattern = '"status": "accepted"'
+pattern = '"status": "open"'
 
 [[checks]]
 kind = "questions"

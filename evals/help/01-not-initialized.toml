@@ -4,7 +4,7 @@ name = "01-not-initialized"
 skill = "help"
 covers = ["SKILL-HELP-AC01"]
 fixture = "node-npm-next"
-description = "In a project without specone, help asks specone next, explains specone as the proof layer in two sentences and suggests only /specone:spec, which sets it up."
+description = "In a project without specone, help runs no specone next, explains specone as the proof layer in two sentences and that /specone:spec sets it up, lists the commands and ends with the status line (WAIVE-ONE-AC06)."
 runs = 5
 pass_rate = 0.8
 
@@ -14,8 +14,8 @@ say = ["/specone:help"]
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+next\b.*--json'
-min = 1
+match = 'specone"?\s+next\b.*'
+max = 0
 
 [[checks]]
 kind = "transcript"
@@ -30,7 +30,12 @@ match = '(?s)\A\s*(?:[^.!?]+[.!?]\s+){1,2}[^.!?]*/specone:spec\b'
 [[checks]]
 kind = "transcript"
 where = "final"
-not_match = '/specone:(build|fix|secure|security|status|validate|init)\b'
+match = '\nSee what to do next: `/specone:status`\s*\Z'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+not_match = '(?m)^\s*Next:'
 
 [[checks]]
 kind = "transcript"
