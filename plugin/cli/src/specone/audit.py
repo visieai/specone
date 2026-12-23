@@ -1801,13 +1801,11 @@ class WaiverStore:
         entries: The valid entries, expired ones included, in file order.
         warnings: One `waiver_invalid` or `waiver_expired` warning per problem.
         broken: True when the file or an entry cannot be used (AC04).
-        exists: True when something is at the file's path.
     """
 
     entries: list[dict[str, str]]
     warnings: list[dict[str, Any]]
     broken: bool
-    exists: bool
 
     def active(self, today: str) -> dict[str, dict[str, str]]:
         """The entries whose `until` is today or later, by ID."""
@@ -1861,7 +1859,7 @@ def load_waivers(root: Path, today: str) -> WaiverStore:
     """
     path = root / WAIVER_FILE
     if not path.is_symlink() and not path.exists():
-        return WaiverStore([], [], False, False)
+        return WaiverStore([], [], False)
     try:
         if path.is_symlink() or not path.is_file():
             raise OSError("not a regular file")
@@ -1874,22 +1872,22 @@ def load_waivers(root: Path, today: str) -> WaiverStore:
         warning = _waiver_warning(
             "waiver_invalid", f"cannot be read ({reason}); no stored waiver applies"
         )
-        return WaiverStore([], [warning], True, True)
+        return WaiverStore([], [warning], True)
     try:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as err:
         warning = _waiver_warning(
             "waiver_invalid", f"not valid TOML ({err}); no stored waiver applies"
         )
-        return WaiverStore([], [warning], True, True)
+        return WaiverStore([], [warning], True)
     items = data.get("waivers", [])
     extra = sorted(k for k in data if k != "waivers")
     if extra or not isinstance(items, list):
-        problem = f"unknown key {', '.join(extra)}" if extra else "waivers is not a list of tables"
-        warning = _waiver_warning("waiver_invalid", f"{problem}; no stored waiver applies")
-        return WaiverStore([], [warning], True, True)
+        shape = f"unknown key {', '.join(extra)}" if extra else "waivers is not a list of tables"
+        warning = _waiver_warning("waiver_invalid", f"{shape}; no stored waiver applies")
+        return WaiverStore([], [warning], True)
     heads = [n for n, line in enumerate(text.splitlines(), start=1) if WAIVER_HEAD_RE.match(line)]
-    store = WaiverStore([], [], False, True)
+    store = WaiverStore([], [], False)
     for index, item in enumerate(items):
         problem = _entry_problem(item)
         if problem is not None:

@@ -92,7 +92,8 @@ class StoreCase(audit_tests.AuditTestCase):
     def json_run(self, *args: str, **kwargs: Any) -> dict[str, Any]:
         code, out, _after, _w = self.run_audit("--json", *args, **kwargs)
         self.assertEqual(code, 0, out)
-        return json.loads(out)
+        data: dict[str, Any] = json.loads(out)
+        return data
 
 
 def results_by_id(written: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -162,7 +163,7 @@ class ReportStoresAC01(StoreCase):
         def offline(method: str, path: str, body: object | None) -> object:
             raise audit_tests.audit().OsvError("no route")
 
-        cases = {
+        cases: dict[str, dict[str, Any]] = {
             "bad input": {"data": bad},
             "offline": {"data": good, "fake": offline},
             "refused path": {"data": good, "sarif": "../outside.sarif"},
@@ -318,7 +319,7 @@ class BrokenAC04(StoreCase):
 
     def test_WAIVER_STORE_AC04_sarif_with_broken_file_exits_1(self) -> None:
         broken = store(entry(LODASH_ID, by=""))
-        data = {"findings": [], "waivers": []}
+        data: dict[str, list[Any]] = {"findings": [], "waivers": []}
         code, out, after, written = self.run_audit("--json", waivers=broken, data=data)
         self.assertEqual(code, 1, out)
         self.assertIn(STORE, out)
