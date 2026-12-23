@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "HUMAN-NEXT-STEP",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:28:03Z",
+    "hash": "9d38e459da907c6557340072ab4eb13c66515fe72c7f748ac9d4b8102fad00a6",
+    "ac_hashes": {
+      "HUMAN-NEXT-STEP-AC01": "4f8c29c5b84eab48f53a57ba61cd913c751ddff3a19e9f902e0f3aa25c712cfb",
+      "HUMAN-NEXT-STEP-AC02": "1981cd5909883ad8becc0327a396579a4ba6ed7bd3f1a61874d966e63c43e218",
+      "HUMAN-NEXT-STEP-AC03": "a902c543963a8d126f35cd3806576030b1a174390f82409ed7f408329dac26e4",
+      "HUMAN-NEXT-STEP-AC04": "67c04bf53fb0cc9a55abc371df58edfbc6646d34bdec972b74ff4a7748e20b1a"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -413,6 +433,15 @@
       "at": "2026-12-23T17:27:31Z",
       "by": "specone",
       "note": "v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:28:03Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

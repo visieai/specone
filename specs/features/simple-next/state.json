@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "SIMPLE-NEXT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:28:03Z",
+    "hash": "a09954170223f6844c9274509618a068a4ef9b279f285c29b0cff0ab0fc84a9a",
+    "ac_hashes": {
+      "SIMPLE-NEXT-AC01": "92496645e82a21037024ce4ed13120e2ded7a211e6618659cd5059ef296d5f0c",
+      "SIMPLE-NEXT-AC02": "c4cb8989126d5b0442ea82de741073c843b0d9e5108a5494d3bbb9b6ba86bf03"
+    },
+    "hash_version": 2,
+    "test_hash": "6a7d3e7ecbb4d45f235c73627cf9c7c6f8751f4f16cae34cfbe15cb5867e6573",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "80e9513fadead691cc45e83b384ff8d48e572e671eeaa9824779f8c29bd07e47"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -144,6 +162,15 @@
       "at": "2026-12-23T17:27:30Z",
       "by": "specone",
       "note": "v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:28:03Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

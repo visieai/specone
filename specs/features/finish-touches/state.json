@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "FINISH-TOUCHES",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:28:04Z",
+    "hash": "0158b46bc49121d2349edaf108a4a95d6d98c6479b4590cb527225d494d7b6b9",
+    "ac_hashes": {
+      "FINISH-TOUCHES-AC01": "188dd84215efe6c1eaea6149797c54d46a9ed3767b865ed8d6ec8e552a17d3c0",
+      "FINISH-TOUCHES-AC02": "1d3b9dc66e4d9f67d9078202a63438b0f4d1bb865cc112a2324b7337f8f64f02",
+      "FINISH-TOUCHES-AC03": "9b5f8f9c620b26d13e9fcf625242d76cdbef46f74680d6627ee89931e71e1fc7",
+      "FINISH-TOUCHES-AC04": "9854883ba517f8f0eb37cca788df2f40cf00de95f3b6daa9eb099bad62a6b013",
+      "FINISH-TOUCHES-AC05": "6a406b1ba06175cb3865a05ecf9956fe57d19d370b0a4455c1af51ff19603433"
+    },
+    "hash_version": 2,
+    "test_hash": "d143bfef921c5004f40423ddd3983dae5fa6bc4bf8afa7f80e47e24aefaf3135",
+    "test_field_hashes": {
+      "test": "4c752844356a965dfb8b70ea4155cb212a8e2228fbbb58a7e9d50dd5d61513ca",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -173,6 +194,15 @@
       "by": "specone",
       "note": "v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:28:04Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

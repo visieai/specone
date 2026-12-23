@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "NEXT-ONE-STEP",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:28:02Z",
+    "hash": "2caef46001290d718118edd42bc4747872a146da2596875aff919c2a6aa46e69",
+    "ac_hashes": {
+      "NEXT-ONE-STEP-AC01": "ec59007cb029d8e688f90be10702d702b8008fc91f3d2cdebe7659c06758cdc7",
+      "NEXT-ONE-STEP-AC02": "3de803461995e2bc4d48179235c018b04c5188ebb2b5f80184082b30af87f76e",
+      "NEXT-ONE-STEP-AC03": "fc75f1a4dbc5b26d243d2d5f3a6bff7f48df06b37690d9de1e34a3a41092a55c"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -246,6 +265,15 @@
       "at": "2026-12-23T17:27:29Z",
       "by": "specone",
       "note": "v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:28:03Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
