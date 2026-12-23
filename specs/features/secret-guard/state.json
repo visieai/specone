@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-GUARD",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -558,6 +558,15 @@
       "at": "2026-12-23T06:10:57Z",
       "by": "specone",
       "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T06:33:39Z",
+      "by": "specone",
+      "note": "end review: no open blocker or major",
       "rework": false,
       "forced": false
     }

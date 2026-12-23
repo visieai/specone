@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-LIST",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -166,10 +166,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T06:34:10Z",
+      "by": "specone",
+      "note": "end review: no open blocker or major",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "23d06b5cbed0784b3efabfafc4e74a2200199c01",
-    "at": "2026-12-23T06:30:44Z"
+    "commit": "1fae3b0172695049c371137aa85f4c357c6a1b98",
+    "at": "2026-12-23T06:34:10Z"
   }
 }
