@@ -58,6 +58,6 @@ None.
 ## Tasks
 
 ### Phase 1: CLI and skill
-- [ ] 1.1 Write failing tests: kept and left-out files, text line, secret files, each keep rule, several scopes, git failure, other modes, skill line (covers: REVIEW-SCOPE-AC01, REVIEW-SCOPE-AC02, REVIEW-SCOPE-AC03)
-- [ ] 1.2 Keep only the spec's files in the default scope (covers: REVIEW-SCOPE-AC01, REVIEW-SCOPE-AC02, REVIEW-SCOPE-AC03; reuse: `_scope`, `_entry_matcher`, `task_range`'s subject rule (plugin/cli/src/specone/findings.py), `find_ac_refs` (plugin/cli/src/specone/trace.py), `_status_paths` (plugin/cli/src/specone/context.py))
-- [ ] 1.3 Review skill tells the `left_out` count; `make skills`; schema and cli-json (covers: REVIEW-SCOPE-AC01, REVIEW-SCOPE-AC03; reuse: the scope step (plugin/skills/review/SKILL.md))
+- [x] 1.1 Write failing tests: kept and left-out files, text line, secret files, each keep rule, several scopes, git failure, other modes, skill line (covers: REVIEW-SCOPE-AC01, REVIEW-SCOPE-AC02, REVIEW-SCOPE-AC03)
+- [x] 1.2 Keep only the spec's files in the default scope (covers: REVIEW-SCOPE-AC01, REVIEW-SCOPE-AC02, REVIEW-SCOPE-AC03; reuse: `_scope`, `_entry_matcher`, `task_range`'s subject rule (plugin/cli/src/specone/findings.py), `find_ac_refs` (plugin/cli/src/specone/trace.py), `_status_paths` (plugin/cli/src/specone/context.py))
+- [x] 1.3 Review skill tells the `left_out` count; `make skills`; schema and cli-json (covers: REVIEW-SCOPE-AC01, REVIEW-SCOPE-AC03; reuse: the scope step (plugin/skills/review/SKILL.md))

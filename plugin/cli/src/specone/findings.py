@@ -2047,6 +2047,120 @@ def review_untouched(
     return True
 
 
+MAX_AC_SCAN_BYTES = 8 * 1024 * 1024
+"""A larger changed file is not read for AC IDs (REVIEW-SCOPE-AC02)."""
+
+_SCOPE_RE = re.compile(r"^[a-z]+\(([^)]*)\)!?: ", re.IGNORECASE)
+
+
+def _commit_files(root: Path, *args: str) -> list[tuple[bool, str, list[str]]] | None:
+    """Lists commits with their subjects and changed files (`git log`).
+
+    Args:
+        root: The project root.
+        *args: The range and options after `git log`.
+
+    Returns:
+        (is a merge, subject, root-relative files) per commit, or None when
+        git fails. With `--cc`, a merge lists only its own conflict fixes.
+    """
+    fmt = "--format=%x1e%P%x00%s%x00"
+    out = secrets.git(root, "log", "--no-renames", "--name-only", "-z", "--relative", fmt, *args)
+    if out is None:
+        return None
+    found: list[tuple[bool, str, list[str]]] = []
+    for record in os.fsdecode(out).split("\x1e")[1:]:
+        parents, subject, *files = record.split("\0")
+        names = [p.strip("\n") for p in files if p.strip("\n")]
+        found.append((len(parents.split()) > 1, subject, names))
+    return found
+
+
+def _scope_names(subject: str) -> set[str]:
+    """The upper-cased names in a subject's Conventional Commits scope, or none."""
+    match = _SCOPE_RE.match(subject)
+    if match is None:
+        return set()
+    return {name.strip().upper() for name in match.group(1).split(",") if name.strip()}
+
+
+def _names_ac(root: Path, rel: str, ac_ids: Collection[str]) -> bool:
+    """Tells whether a file's content names one of the AC IDs (as `specone trace`)."""
+    from specone.trace import find_ac_refs
+
+    if secrets.is_secret(rel):
+        return False
+    try:
+        data = secrets.read_bounded(root / rel, MAX_AC_SCAN_BYTES)
+    except OSError:
+        return False
+    if len(data) > MAX_AC_SCAN_BYTES or b"AC" not in data:
+        return False
+    text = data.decode("utf-8", errors="replace")
+    return any(
+        ref in ac_ids for line in text.splitlines() if "AC" in line for ref in find_ac_refs(line)
+    )
+
+
+def _kept_files(
+    project: Project, spec: Spec, base: str | None, changed: Sequence[str]
+) -> tuple[list[str], int]:
+    """Keeps the changed files that belong to the spec or to no spec (REVIEW-SCOPE-AC02).
+
+    A file is left out only when it was changed only by commits whose subject
+    scope names other specs of the project. Any failed git call keeps every file.
+
+    Args:
+        project: The project.
+        spec: The spec under review.
+        base: The review base, or None.
+        changed: Every changed file of the default review scope.
+
+    Returns:
+        The kept files, in order, and the count of the files left out.
+    """
+    from specone.context import _status_paths  # context imports this module
+    from specone.spec import load_specs
+
+    everything = (list(changed), 0)
+    root = project.root
+    if base is None or not secrets.COMMIT_RE.fullmatch(base) or not changed:
+        return everything
+    entries = [*spec.list_field("code"), *spec.list_field("tests")]
+    for entry in entries:
+        posix = PurePosixPath(entry)
+        if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
+            return everything
+    own = str(spec.id).upper()
+    recent = _commit_files(root, "-n", "2000", "HEAD")
+    since = _commit_files(root, "--cc", f"{base}..HEAD")
+    prefix = secrets.git(root, "rev-parse", "--show-prefix")
+    status = _status_paths(project, os.fsdecode(prefix or b"").strip())
+    if recent is None or since is None or prefix is None or status is None:
+        return everything
+    known = {str(s.id).upper() for s in load_specs(project)[0] if s.id}
+    marked = set(status) | {CONFIG_FILE}
+    marked |= {str(f.get("file")) for f in load_findings(spec) if f["status"] == "open"}
+    for _merge, subject, files in recent:
+        if own in _scope_names(subject):
+            marked.update(files)
+    for merge, subject, files in since:
+        if merge or not _scope_names(subject) & known:
+            marked.update(files)
+    folder = relative(spec.path.parent, root).rstrip("/") + "/"
+    matchers = [_entry_matcher(project, entry) for entry in entries]
+    ac_ids = {ac.id for ac in spec.acs if ac.id}
+    kept = [
+        p
+        for p in changed
+        if p in marked
+        or p.startswith(folder)
+        or any(match(p) for match in matchers)
+        or _names_ac(root, p, ac_ids)
+    ]
+    return kept, len(changed) - len(kept)
+
+
 def _sync_reuse(project: Project, spec: Spec, ac_sha: str) -> bool:
     """Tells whether the recorded clean sync still holds (EARLY-SYNC-AC01).
 
@@ -2171,6 +2285,11 @@ def _scope(
     renamed = secret_renames(project, base, end if task is not None else None, changed)
     changed = sorted(set(changed) | renamed)
     secret = [p for p in changed if p in renamed or secrets.is_secret(p)]
+    left_out = 0
+    if not full and task is None:
+        # REVIEW-SCOPE-AC01: other specs' files leave the default review;
+        # `secret_files` above still names every changed secret file.
+        changed, left_out = _kept_files(project, spec, base, changed)
     shown = [p for p in changed if p not in secret]
     reuse = False
     if reuse_ok and last is not None and not spec_changed:
@@ -2212,6 +2331,7 @@ def _scope(
         "task": task,
         "end": end,
         "changed_files": changed,
+        "left_out": left_out,
         "secret_files": secret,
         "diff_file": diff_rel,
         "spec_changed": spec_changed,
@@ -2232,6 +2352,8 @@ def _scope(
         lines.append("nothing to review")
     else:
         lines.append(f"{len(changed)} changed file(s); diff: {diff_rel or 'none'}")
+    if left_out:
+        lines.append(f"{left_out} file(s) left out: changed only by other specs' commits")
     if secret:
         lines.append(f"secret files (path only): {', '.join(secret)}")
     if sync_reuse:

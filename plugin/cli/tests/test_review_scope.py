@@ -43,7 +43,7 @@ class ScopeCase(FullDiffCase):
         return str(out)
 
     def diff(self, root: Path, payload: dict[str, Any]) -> str:
-        return (root / payload["diff_file"]).read_text("utf-8")
+        return (root / str(payload["diff_file"])).read_text("utf-8")
 
 
 class KeepAC01Test(ScopeCase):
@@ -69,7 +69,8 @@ class KeepAC01Test(ScopeCase):
         root = self.two_specs()
         self.commit(root, {"src/b.py": "y = 2\n"}, f"feat({OTHER}): b")
         self.assertIn(f"2 {LEFT_OUT_TEXT}", self.text(root))
-        self.assertNotIn(LEFT_OUT_TEXT, self.text(root, "--base", "HEAD~1"))
+        (root / "src/new.py").write_text("n = 1\n", encoding="utf-8")
+        self.assertNotIn(LEFT_OUT_TEXT, self.text(root, "--base", "HEAD"))
 
     def test_REVIEW_SCOPE_AC01_secret_files_listed_kept_or_not(self) -> None:
         # REVIEW-SCOPE-AC01: a secret file changed only by another spec is still listed.
@@ -99,7 +100,9 @@ class RulesAC02Test(ScopeCase):
         # REVIEW-SCOPE-AC02: each mark keeps a file another spec's commit also changed.
         def entry(root: Path) -> None:
             path = root / spec_rel(SPEC)
-            text = path.read_text("utf-8").replace("owner: tester\n", "owner: tester\ncode: [lib/]\n")
+            text = path.read_text("utf-8").replace(
+                "owner: tester\n", "owner: tester\ncode: [lib/]\n"
+            )
             self.commit(root, {spec_rel(SPEC): text, "lib/x.py": "x = 2\n"}, f"feat({OTHER}): x")
 
         def folder(root: Path) -> None:
@@ -160,7 +163,7 @@ class RulesAC02Test(ScopeCase):
         git(root, "checkout", "-q", "feat/demo")
         self.commit(root, {"lib/x.py": "x = 'demo'\n"}, f"feat({OTHER}): demo")
         merge = ["git", "merge", "-q", "side", "--no-edit"]
-        subprocess.run(merge, cwd=root, env=git_env(), capture_output=True, check=False)  # noqa: S603
+        subprocess.run(merge, cwd=root, env=git_env(), capture_output=True, check=False)
         (root / "lib/x.py").write_text("x = 'fixed'\n", encoding="utf-8")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", f"chore({OTHER}): merge side")
