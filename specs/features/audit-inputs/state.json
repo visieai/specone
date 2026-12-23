@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-INPUTS",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -30,7 +30,72 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "542b4058177174e58d5918abf2aade524ddf5f1152e2d7236b3e62a0cfe1cd62",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 0.013,
+      "started_at": "2026-12-23T00:56:21Z",
+      "output_tail": "make: *** No rule to make target `test-spec'.  Stop.\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "956f1baa144fdb0873d04343c3be372d4da59bfb78cfcafe1a6899187c44cb04",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 1.019,
+      "started_at": "2026-12-23T00:56:26Z",
+      "output_tail": " 'ecosystem': 'PyPI'}, 'version': '2.11.2'}]})\n\n+ []\n- [('POST',\n-   '/querybatch',\n-   {'queries': [{'package': {'ecosystem': 'PyPI', 'name': 'jinja2'},\n-                 'version': '2.11.2'}]})]\n\n======================================================================\nFAIL: test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged (tests.test_audit_inputs.SarifPathTest.test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged) (name='package.json')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_inputs.py\", line 279, in test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged\n    self.assertEqual(code, 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 != 2\n\n======================================================================\nFAIL: test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged (tests.test_audit_inputs.SarifPathTest.test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged) (name='empty.sarif')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_inputs.py\", line 279, in test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged\n    self.assertEqual(code, 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 != 2\n\n======================================================================\nFAIL: test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged (tests.test_audit_inputs.SarifPathTest.test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged) (name='other.sarif')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_inputs.py\", line 279, in test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged\n    self.assertEqual(code, 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 != 2\n\n======================================================================\nFAIL: test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged (tests.test_audit_inputs.SarifPathTest.test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged) (name='big.sarif')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_inputs.py\", line 279, in test_AUDIT_INPUTS_AC05_any_other_file_is_refused_unchanged\n    self.assertEqual(code, 2)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 != 2\n\n======================================================================\nFAIL: test_AUDIT_INPUTS_AC03_named_url_lines_are_not_checkable_rows (tests.test_audit_inputs.UrlLineTest.test_AUDIT_INPUTS_AC03_named_url_lines_are_not_checkable_rows)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_inputs.py\", line 204, in test_AUDIT_INPUTS_AC03_named_url_lines_are_not_checkable_rows\n    self.assertEqual(set(rows), {\"url-pkg\", \"vcs-pkg\", \"file-pkg\"})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n'vcs-pkg'\n'url-pkg'\n'file-pkg'\n\n======================================================================\nFAIL: test_AUDIT_INPUTS_AC03_unnamed_line_warns_and_no_url_is_shown (tests.test_audit_inputs.UrlLineTest.test_AUDIT_INPUTS_AC03_unnamed_line_warns_and_no_url_is_shown)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_inputs.py\", line 212, in test_AUDIT_INPUTS_AC03_unnamed_line_warns_and_no_url_is_shown\n    self.assertEqual(len(found), 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 20 tests in 0.523s\n\nFAILED (failures=21, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 20 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "956f1baa144fdb0873d04343c3be372d4da59bfb78cfcafe1a6899187c44cb04",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 3.644,
+      "started_at": "2026-12-23T02:14:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-INPUTS\"\nOK: 3 modules, 76 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "956f1baa144fdb0873d04343c3be372d4da59bfb78cfcafe1a6899187c44cb04",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 3.282,
+      "started_at": "2026-12-23T04:20:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-INPUTS\"\nOK: 3 modules, 76 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -58,6 +123,37 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T00:54:40Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T00:54:43Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:46:58Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+    "at": "2026-12-23T04:20:11Z"
+  }
 }

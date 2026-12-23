@@ -132,6 +132,10 @@
           "url": {
             "type": "string"
           },
+          "alias": {
+            "type": "string",
+            "description": "The npm alias the package is installed under (AUDIT-INPUTS-AC01); present only for an aliased npm package, whose name is the real one"
+          },
           "transitive": {
             "type": "boolean",
             "description": "True for a package locked only because a direct dependency pulls it in, or a Go // indirect module (AUDIT-TRANSITIVE-AC01, AC02)"
@@ -357,6 +361,10 @@
               "null"
             ],
             "description": "Whether the row's upgrade_to is a major-version jump from its version (AUDIT-MAJOR-AC01); null when upgrade_to is null"
+          },
+          "alias": {
+            "type": "string",
+            "description": "The npm alias the package is installed under (AUDIT-INPUTS-AC01); present only for an aliased npm package, whose name is the real one"
           },
           "transitive": {
             "type": "boolean",

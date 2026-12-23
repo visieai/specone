@@ -246,7 +246,7 @@ class GoQueriesAC01Test(GoAuditTestCase):
         self.assertEqual(set(go), set(node))
         self.assertEqual((go["package"], go["ecosystem"], go["version"]), (SINGLE, "Go", "v1.2.3"))
         self.assertEqual(go["fixed"], ["1.2.4"])
-        self.assertEqual(go["upgrade_to"], "1.2.4")
+        self.assertEqual(go["upgrade_to"], "v1.2.4")  # `go get` form (AUDIT-INPUTS-AC09)
         self.assertEqual(go["severity"]["level"], "high")
         self.assertEqual(go["cwe"], ["CWE-125"])
         self.assertEqual(go["apps"], [{"app": "svc", "source": "svc/go.mod", "line": SINGLE_LINE}])

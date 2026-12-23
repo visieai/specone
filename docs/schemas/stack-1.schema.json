@@ -425,6 +425,8 @@
               "no_test_command",
               "ui_test_runner_missing",
               "lock_missing",
+              "requirements_include_unread",
+              "requirement_unnamed",
               "ignore_apps_invalid"
             ]
           },

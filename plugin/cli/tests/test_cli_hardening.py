@@ -111,9 +111,10 @@ class SarifTargetAC01Test(AuditTestCase):
             f"{spec_folder}/review.sarif": sarif_text([]),
             f"{spec_folder}/state.json": json.dumps({"schema_version": 1, "id": SPEC}),
             f"{spec_folder}/metrics.json": metrics_doc(SPEC, []),
-            ".specone/reports/old.sarif": "{}\n",
+            # An existing report is replaced only when specone wrote it (AUDIT-INPUTS-AC05).
+            ".specone/reports/old.sarif": sarif_text([]),
             ".git/HEAD": "ref: refs/heads/main\n",
-            "out/old.sarif": "{}\n",
+            "out/old.sarif": sarif_text([]),
             "input.json": json.dumps({"findings": []}),
             "app.py": "x = 1\n",
         }

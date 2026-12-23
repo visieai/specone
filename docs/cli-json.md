@@ -493,7 +493,23 @@ with advisories: `name`, `ecosystem`, `version`, `advisories` (IDs) and
 `upgrade_to`, the lowest listed fixed version that fixes all of them (the
 highest of their own `upgrade_to`, by the CLI's version order), or null
 when one of them has none, and `upgrade_major`, worked out the same way from
-the row's own `version` and `upgrade_to`.
+the row's own `version` and `upgrade_to`. A Go module's `upgrade_to` (and
+so its fix text) starts with `v`, as `go get` needs; `fixed` keeps OSV's
+text and the Go standard library keeps its plain version (AUDIT-INPUTS-AC09).
+An npm alias (`"<alias>": "npm:<real>@<version>"`) whose `package-lock.json`
+entry records a registry `name` is queried by that real name, never the
+alias; its advisory and `packages` row name the real package and carry
+the optional key `alias`, and the text output, issue rows and fix text
+read `<real> (installed as <alias>)` (AUDIT-INPUTS-AC01). A requirements
+line installed from a URL or VCS reference (`name @ <url>`, `#egg=<name>`)
+is a `not_checkable` row by name only, reason `not a registry version`,
+constraint null; one with no name gives a `requirement_unnamed` warning
+(file and line, no URL text); local paths are skipped (AUDIT-INPUTS-AC03).
+The text output turns every line break and control character (C0, DEL, C1,
+Unicode bidi controls) in a value into a space; JSON keeps the values
+(AUDIT-INPUTS-AC08). `--sarif` refuses `-`, a folder, a path under a file
+and an existing file that is not a specone SARIF report (exit 2, before
+any OSV call; AUDIT-INPUTS-AC04, AC05).
 
 Transitive packages (AUDIT-TRANSITIVE): when an app's versions come from an
 npm v2/v3 `package-lock.json`, a `pnpm-lock.yaml` v6 or later, a
@@ -535,7 +551,10 @@ sorted by app: `app`, `version` (as sent), `directive` (`toolchain` or
 direct row at that line, like any Go row. An app with no usable version
 (or a go.mod that cannot be read) gets the `not_checkable` row `stdlib`
 with the reason `no released Go version in the go or toolchain line`. Advisories are sorted by severity, package and ID; exit 0
-whether or not there are any. `warnings` are the stack detection warnings,
+whether or not there are any. `warnings` start with one `app_missing`
+warning per `[[apps]]` path that is not a folder (`<name>: [[apps]] path
+<path> is not a folder; fix the path in .specone/config.toml`, files empty;
+AUDIT-INPUTS-AC07), then the stack detection warnings,
 then one `lock_tree_unreadable` warning (files: the lockfile; message
 `<lockfile>: <reason>; checked direct dependencies only`, the reason cut to
 200 characters) per lockfile
@@ -592,12 +611,14 @@ no file; it is checked before OSV is called. `PATH` must be inside the
 project root and not a secret file name. The report holds one result per
 code finding (`security/<slug>`) and one per advisory and manifest
 (`dependencies/<id>`, severity critical blocker, high major, medium minor,
-low nit, unknown major), mapped as in `review.sarif`: a fixed finding (here
+low nit, unknown major; the full mapping with the SARIF level is in
+[Severity levels](security.md#severity-levels)), mapped as in `review.sarif`: a fixed finding (here
 or in `review.sarif`) has `kind` `pass`, `level` `none` and
 `properties.status` `fixed` (FLOW-SHIP-AC04); a waived item has
 `suppressions` and `properties.waiver` `{by, reason, at}` (`at` is the UTC
 date). `report` is then `{"path", "results", "code_findings",
-"advisories", "waived"}`.
+"advisories", "waived"}`. The text output prints the mapping on the line after
+`report: ...` as `levels: ...`; the JSON has no such field.
 
 With `--issue` (SCHEDULED-AUDIT-AC03), the text output is Markdown for one
 GitHub issue and the JSON payload also has `issue` (that Markdown). Without
@@ -608,8 +629,8 @@ way. The Markdown holds, in order:
 |---|---|
 | Counts | One line: packages checked, and packages that could not be checked. |
 | Table | One row per advisory: package, version, advisory ID, fixed version (`none` when OSV gives none). No advisories: the line `No known advisories.` |
-| Cells | `\|` escaped, line breaks replaced by spaces; package names and IDs in backticks. |
-| Cut | Above 60,000 characters the table ends with `... and <N> more; run specone audit locally`. |
+| Cells | `\|` escaped, line breaks and control characters replaced by spaces; package names and IDs in backticks. |
+| Cut | When the whole text would pass 60,000 characters (counts line, table, cut line, "How to fix" and every fix command; AUDIT-INPUTS-AC06), the table ends with `... and <N> more; run specone audit locally`, `<N>` the rows left out. |
 | `## How to fix` | Only with advisories (SECURITY-NEXT-AC03): run `/specone:security` in Claude Code (the skill `specone-security` in other tools), then one `/specone:fix upgrade <package> to <upgrade_to> (<ID>)` line per shown row with a fixed version. These lines count toward the 60,000 characters. |
 
 ## `specone findings add` input
@@ -862,7 +883,8 @@ or `files` entry when one file is to blame.
   it and it is left as is and listed as skipped),
   `skills_conflict` (a placed skill folder differs from specone's, or a swap
   left a staging folder), `lock_missing` (a Go app has `require` lines and
-  no `go.sum`; versions then come from `go.mod`) and `record_unreadable` (a
+  no `go.sum`; versions then come from `go.mod`), `requirements_include_unread`
+  and `requirement_unnamed` (stack detection, below) and `record_unreadable` (a
   spec's `state.json` or `metrics.json` is a symlink, not a regular file or
   over 1,000,000 bytes, so the update from names before 0.6 skipped it),
   `audit_workflow_exists` (with `--audit-schedule`,
@@ -883,6 +905,14 @@ or `files` entry when one file is to blame.
   or `pylock.toml`), `lock_direct_only` (an npm or Python app checked
   direct-only) and `go_graph_unavailable` (a Go app's module graph cannot
   be listed); see the audit section above.
+- Stack detection (`stack detect`, `init`, `audit`; AUDIT-INPUTS-AC02,
+  AC03): `requirements_include_unread` (a `-r`/`--requirement` include that
+  is missing, outside the project root, a secret name, a URL or unreadable;
+  never opened or fetched; the message names the including file and line
+  and the include, a URL shown as `<URL>`) and `requirement_unnamed` (a URL
+  or VCS requirement line with no package name). Included files are read
+  from the including file's folder, once each; their pins keep their own
+  file and line and the group of the top-level file.
 - Module scan (`init`, `context`): `no_modules` (an app has no modules by its
   layout) and `modules_capped` (only the first modules by path are kept).
 
