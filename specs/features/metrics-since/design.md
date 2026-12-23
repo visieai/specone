@@ -54,5 +54,5 @@ None.
 ## Tasks
 
 - [ ] 1.1 Write failing tests for METRICS-SINCE-AC01, METRICS-SINCE-AC02, METRICS-SINCE-AC03 and METRICS-SINCE-AC04 (covers: METRICS-SINCE-AC01, METRICS-SINCE-AC02, METRICS-SINCE-AC03, METRICS-SINCE-AC04)
-- [ ] 1.2 `metrics summary --since`: resolve the ref, pick specs, `since` measures, text line, schema and docs (covers: METRICS-SINCE-AC01, METRICS-SINCE-AC02, METRICS-SINCE-AC03; reuse: `project_summary` (plugin/cli/src/specone/metrics.py:421), `git` (plugin/cli/src/specone/secrets.py:313))
+- [x] 1.2 `metrics summary --since`: resolve the ref, pick specs, `since` measures, text line, schema and docs (covers: METRICS-SINCE-AC01, METRICS-SINCE-AC02, METRICS-SINCE-AC03; reuse: `project_summary` (plugin/cli/src/specone/metrics.py:421), `git` (plugin/cli/src/specone/secrets.py:313))
 - [ ] 1.3 `map --fill` records a `fill_refused` entry on an old-branch refusal; no-wait lock; schema and docs (covers: METRICS-SINCE-AC04; reuse: `add_entry` (plugin/cli/src/specone/metrics.py:137), `locked` (plugin/cli/src/specone/state.py:687))
