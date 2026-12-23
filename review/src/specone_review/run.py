@@ -40,7 +40,7 @@ from specone_review import (
     specdoc,
     summary,
 )
-from specone_review.diff import FileDiff, parse_diff
+from specone_review.diff import FileDiff, parse_diff, without_binary
 from specone_review.errors import ReviewError, log_line
 from specone_review.event import Event
 from specone_review.findings import Finding, Severity
@@ -600,13 +600,15 @@ def _build(
     # apply, so a pull request can never drop one; a `!` entry never applies.
     base_entries, head_entries = secrets.config_entries(base_dir), secrets.config_entries(head)
     secrets.use_entries([*base_entries, *head_entries], inputs.specs_path)
-    diff = parse_diff(diff_text())
+    diff = without_binary(parse_diff(diff_text()), base_dir, head)
     # A fork's own state file cannot re-approve an AC (REVIEW-CHECKS-AC04).
     review_map = build_map(
         base_dir, head, diff, specone, inputs.specs_path, head_approvals=not event.is_fork
     )
     # SECRET-LIST-AC07: a head-only entry still hides files, but is reported.
-    hidden = secrets.head_only_hidden(base_entries, head_entries, (d.path for d in diff))
+    hidden = secrets.head_only_hidden(
+        base_entries, head_entries, ((d.path, d.old_path) for d in diff)
+    )
     found, dropped = checks.screen(
         [
             *checks.deterministic(review_map),

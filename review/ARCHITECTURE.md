@@ -243,8 +243,10 @@ letter case (`sub/.GIT/config` must never become a git config that git or
 specone reads, FORK-SECURITY-AC05). No checkout, no hooks, no
 `.gitattributes` filters. The diff runs with `--text`, so a `-diff` or
 `binary` line in the pull request's `.gitattributes` cannot drop a file's
-hunks; `parse_diff` gives a file with a NUL byte no hunks, as git's own
-binary rule does (SECRET-LIST-AC07). Base and head trees go to a temp dir;
+hunks; a file with a NUL byte in the first 8000 bytes of its base or head
+blob gets no hunks, as git's own binary rule does (`diff.without_binary`
+on the materialized trees, so a mid-file change counts too), and a later
+NUL drops only its own hunk, with a note (SECRET-LIST-AC07). Base and head trees go to a temp dir;
 specone runs on each with `--root`.
 
 ```python
@@ -301,11 +303,14 @@ True only when the whole diff fits every cap (FORK-PUBLISH-AC03).
 
 `specdoc.py` parses `spec.md` text (front matter `id`, `code`, `tests`;
 `### <ID>: <title>` sections) and computes the **AC hash** with the
-algorithm specone documents for CLI-APPROVE (heading line plus
-Given/When/Then/And/But lines, whitespace collapsed, SHA-256). specone has no
-command that prints head AC hashes, so this is a copy of a documented
-rule, tested against hashes written by `specone approve` (risk: see
-REVIEW-MAP design). Base approvals come from `<base>/<spec folder>/state.json`
+CLI's hash version 2 rule (AC-HASH-FULL: heading line plus every whole
+clause, continuation and fenced lines included, HTML comments left out,
+whitespace collapsed, SHA-256), and the version 1 hash (keyword lines only)
+for approvals without `hash_version`. specone has no command that prints
+head AC hashes, so this is a copy of the CLI rule, checked against
+`specone.approve.ac_hashes` on every spec of this repo
+(`tests/support/cli_hash.py`). A fork's changed approved AC is compared
+with the hash of its approval's version; an unknown version is stale. Base approvals come from `<base>/<spec folder>/state.json`
 via `specone state get` on the base tree, under the **base** front matter
 `id`; `approval_stale` from `specone validate --json` on the head tree. A
 pull request that renames a spec's `id` would hide its changed approved

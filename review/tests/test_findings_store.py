@@ -69,7 +69,10 @@ from specone_review.store import (
     split_settled,
 )
 from tests.support.ac import ac_id
+from tests.support.cli_hash import cli_ac_hashes
 from tests.test_action_io import BASE_SHA, HEAD_SHA, SPEC_MD, PipelineCase, input_env
+
+REPO = Path(__file__).resolve().parents[2]
 
 REF = "refs/specone-review/state"
 BOT_ID = 41898282
@@ -322,6 +325,77 @@ class AcFingerprintTest(unittest.TestCase):
             found.fingerprint,
             sha256("ac-tested", "no-test", GREET_SPEC, ac_hash, ac_id("GREET", 1)),
         )
+
+
+# Edge texts for the hash cross-check (AC-HASH-FULL-AC02 forms), on top of
+# every real spec of this repo.
+_WRAPPED_SPEC = """---
+id: WRAP
+---
+
+# Wrap
+
+## Acceptance criteria
+
+### WRAP-AC01: Wrapped clause
+
+- **Given** a user
+- **Then** it fails
+  with a fixed message
+  - a nested item
+- **And** more
+
+### WRAP-AC02: Fences and comments
+
+Intro text before the first keyword
+- **When** this runs:
+  ```text
+  ### not a heading
+  sample
+  ```
+- **Then** done <!-- hidden --> visible
+<!--
+### also hidden
+-->
+~~~ a ` b
+code
+~~~
+```x`y
+- **But** a backtick info string opens no fence
+
+### Not an AC
+
+- **Then** not hashed
+
+### WRAP-AC03: Keyword lines only
+
+- **Given** a
+- **When** b
+
+- **Then** c
+
+## History
+"""
+
+
+class AcHashMatchesCliTest(unittest.TestCase):
+    def test_FINDINGS_STORE_AC02_ac_hash_is_the_clis_version_2_hash(self) -> None:
+        # v0.32 final audit: the Action hashed keyword lines only (version 1)
+        # while the CLI approves with version 2 (whole clauses), so an edit of
+        # a wrapped line of an approved AC raised no spec-drift.
+        specs = sorted((REPO / "specs" / "features").glob("*/spec.md"))
+        self.assertGreater(len(specs), 10)
+        texts = {"wrapped": _WRAPPED_SPEC, "crlf": _WRAPPED_SPEC.replace("\n", "\r\n")}
+        texts.update({p.parent.name: p.read_text(encoding="utf-8") for p in specs})
+        for name, text in texts.items():
+            with self.subTest(spec=name):
+                self.assertEqual(specdoc.ac_hashes(text), cli_ac_hashes(text, 2))
+                acs = specdoc.parse_acs(text)
+                self.assertEqual({a.ac_id: a.hash_v1 for a in acs}, cli_ac_hashes(text, 1))
+        wrapped = specdoc.ac_hashes(_WRAPPED_SPEC)
+        edited = specdoc.ac_hashes(_WRAPPED_SPEC.replace("a fixed message", "a new message"))
+        self.assertNotEqual(wrapped["WRAP-AC01"], edited["WRAP-AC01"])
+        self.assertEqual(wrapped["WRAP-AC03"], edited["WRAP-AC03"])
 
 
 class AcWaiverStoreTest(StoreCase):
