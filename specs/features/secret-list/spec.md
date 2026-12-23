@@ -111,7 +111,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - **And** a file tool `file_path`, a Grep `path` or a Bash word that resolves from `cwd` to a file allowed by a `!` entry is allowed; a Grep `glob` or Glob `pattern` with no `/` (such as `pip.conf`) stays refused, because it also reaches `app/pip.conf`
 - **And** a Bash command longer than the hook's word-split limit that names `certs/server.crt` is refused: the candidate pieces and glob samples include the project's adding entries
 - **And** an agent's Edit, Write or MultiEdit call on `.specone/config.toml` whose new text contains `secrets`, and a Bash command that writes `.specone/config.toml` (a redirect, `tee`, `sed -i`, or a `cp` or `mv` target, as HUMAN-ONLY-AC06 detects for `state.json`), is refused with a reason saying the user changes `[secrets]` themselves
-- **And** a Read of a link named `notes.txt` that points to `~/.ssh/id_x` is refused (the link target is checked, as today)
+- **And** a Read of a link named `notes.txt` that points to `~/.ssh/id_x` is refused (the link target is checked, as today); a file tool path or a Bash word that leads through a link to a secret folder (`public/a.crt` where `public` links to `certs/`) is checked with its links resolved and refused
 - **And** a Read of `.env.example`, `config.json`, `docker/config.json`, `src/secrets.py`, the root `pip.conf` (allowed by `!pip.conf`) `cat pip.conf` from the project root, and `cat package.json` are allowed with no output and exit 0
 - **And** the hook finds the project from the call's `cwd` (the nearest folder with `.specone/config.toml`), reads only the hook input and that one file, and starts no process (SECRET-GUARD-AC03)
 
@@ -125,6 +125,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - **And** for a project with npm, pnpm and Python apps that has `.yarnrc.yml`, `pip.conf`, `pip.ini` and `.aws/config`, `specone context`, `specone map`, `specone knowledge` and `specone audit` open none of these files (a test fails on any `open` of one), and the audit result equals the result without them
 - **And** a lockfile, manifest or registry setting file a user entry makes secret is never opened by `specone audit`. A setting file is treated as unreadable, so its packages are withheld (AUDIT-PRIVATE fail-safe rule). A lockfile or manifest is treated as absent.
 - **And** `specone audit` opens no `.env` file, the example env files included
+- **And** a CLI read checks the path as given and with its links resolved, so a file reached through a link to a secret folder is never opened
 
 ### SECRET-LIST-AC08: init writes deny rules for the list and the added entries
 
@@ -163,7 +164,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - Claude Code deny rules have no exceptions, so `Read(.env.*)` still refuses `.env.example` in Claude Code until the user removes or narrows that rule; init keeps the rule and warns `secret_allow_denied` (AC08). This is the safe default the owner chose on 2026-12-23; leaving the rule out would open `.env.*` files in Claude Code projects without the plugin. Other tools and specone's own commands follow the exception.
 - Case: matching ignores case on every OS, as today (Windows and macOS disks ignore case). On Linux `PIP.CONF` is also refused; that over-match is safe.
 - Folders named like a name pattern: a folder `pip.conf/` or `x.keystore/` is not a file; files inside it are not secret by name, but the hook refuses a path or word that names the folder itself, as it does for `.env/` today. A file named `secrets` is not a folder and is not secret.
-- Symlinks: the walker and readers already skip links, and the hook checks a file tool's link target (SECRET-GUARD); the new patterns get the same handling.
+- Symlinks: the walker and readers already skip links, and the hook checks a file tool's link target (SECRET-GUARD); the new patterns get the same handling. Readers and the hook (file tools and Bash words) also match the path with its links resolved, so a link to a secret folder leads nowhere (review F13).
 - A tracked file with no secret (`pip.conf`, `terraform.tfvars`, `debug.keystore`) stays refused until the project adds `!<path>`; the docs say so. No other opt-out.
 - Best effort, as SECRET-GUARD says: `cd ~/.docker && cat config.json`, a glob inside a path pattern (`.docker/c*.json`, `*/config.json`), or a bare word `secrets` (without `/`) is not caught by the hook; the host's sandbox is the hard limit, and docs/security.md says so (AC09).
 - This repo: `evals/mass/fixtures/secrets/` becomes secret under the new `secrets/` folder rule; it is renamed to `evals/mass/fixtures/secret-values/` and its references updated, so the mass eval still reads it.
@@ -203,3 +204,4 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - 2026-12-23: Owner answers 2026-12-23: init keeps deny rules and warns `secret_allow_denied` (safe default); `!` never allows a key-type file.
 - 2026-12-23: SECRET-LIST-MORE (draft) adds seven token-file patterns (`*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`), so the list grows from 27 to 34; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST-MORE is approved.
 - 2026-12-23: AC05 (review F12): an entry longer than 256 characters is `secrets_config_invalid`; entries match in linear time, in the CLI and the Action (owner decision 2026-12-23).
+- 2026-12-23: AC06, AC07 (review F13): readers and the hook resolve links before matching, so a file reached through a link to a secret folder is refused (owner decision 2026-12-23).

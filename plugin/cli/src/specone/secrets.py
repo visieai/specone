@@ -1106,7 +1106,9 @@ def read_bounded(path: Path, limit: int) -> bytes:
         OSError: When the name is on the denylist, the path is a symlink or
             not a regular file, or the file cannot be read.
     """
-    if is_secret(path):
+    # The path as given and with its links resolved, so a link to a secret
+    # folder (`public -> certs/`) never reaches a secret file (review F13).
+    if is_secret(path) or is_secret(os.path.realpath(path)):
         raise PermissionError(f"refusing to open a secret file: {path.name}")
     if os.path.islink(path):  # also where O_NOFOLLOW is missing, such as Windows
         raise OSError(f"{path.name} is a symlink")

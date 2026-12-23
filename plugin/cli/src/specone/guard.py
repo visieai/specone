@@ -361,6 +361,30 @@ PATTERN_KEYS = {("Grep", "glob"), ("Glob", "pattern")}
 FOLDER_KEYS = {("Grep", "path"), ("Glob", "path")}
 
 
+MAX_RESOLVED_WORDS = 200  # Bash words resolved through links per call (review F13)
+
+
+def _resolved(words: list[str], cwd: str) -> list[str]:
+    """The Bash words that lead through a link, with the link resolved (review F13).
+
+    So `cat public/a.crt`, where `public` links to a secret folder, names the
+    secret file. Words with a glob character are left to the pattern checks.
+    """
+    found: list[str] = []
+    for word in words[:MAX_RESOLVED_WORDS]:
+        path = word.strip().strip("'\"")
+        if not path or "\0" in path or any(char in path for char in GLOB_CHARS):
+            continue
+        full = os.path.expanduser(_full(path, cwd))
+        try:
+            real = os.path.realpath(full)
+        except (OSError, ValueError):
+            continue
+        if real != os.path.normpath(os.path.abspath(full)):
+            found.append(real)
+    return found
+
+
 def named_secret(
     tool: str, tool_input: dict[str, Any], cwd: str = "", rules: SecretRules | None = None
 ) -> str | None:
@@ -374,7 +398,7 @@ def named_secret(
     if tool == "Bash":
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
-        values = [(word, True, False) for word in words]
+        values = [(word, True, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
         paths = [
