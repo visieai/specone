@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-QUEUE-MACOS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -346,12 +346,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:11:52Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "fe11402ec5969236fccf51df6ae774ad7252565a",
   "last_review": {
-    "commit": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
-    "at": "2026-12-21T17:53:54Z"
+    "commit": "96c20a3d498f86268db6ac3a55ea2495cc726f15",
+    "at": "2026-12-23T12:11:51Z"
   },
   "previous_ac_hashes": {
     "CI-QUEUE-MACOS-AC01": "484849771271f09671808ecef909363827ed65ef5698fc66a9e1b783a042f723"
