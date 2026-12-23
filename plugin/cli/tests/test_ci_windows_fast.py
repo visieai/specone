@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,6 +36,12 @@ class WorkListTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.mod = load("par_tests")
+        # SLOW-TESTS Constraints: a test that starts par_tests.py clears `CI`
+        # itself, so it gives the same result locally and in CI.
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("CI", None)
         self.tmp = Path(tempfile.mkdtemp())
         self.a = project(self.tmp, "a", {"test_a_small": 200, "test_a_mid": 400})
         self.b = project(self.tmp, "b", {"test_b_big": 4000, "test_b_tiny": 100})

@@ -271,6 +271,14 @@ class CleanupAC02Test(CleanupTestCase):
         self.place(OLD, edited)
         self.assert_kept(edited)
 
+    def test_SKILL_CLEANUP_AC02_warning_says_retired_skill_not_put_back(self) -> None:
+        # SKILL-CLEANUP-AC02: the `skills_conflict` note for an edited retired
+        # copy says init does not put the skill back (tools.conflict_warning).
+        self.place(OLD, {**OLD_V1, "SKILL.md": b"my edits\n"})
+        message = self.conflict(self.init_ok(self.root, "--tools", "codex"))["message"]
+        self.assertIn("a skill specone no longer ships is not put back", message)
+        self.assertNotIn("run init again to replace it", message)
+
     def test_SKILL_CLEANUP_AC02_crlf_kept(self) -> None:
         # SKILL-CLEANUP-AC02: CRLF line ends are a change (exact bytes).
         crlf = {k: v.replace(b"\n", b"\r\n") for k, v in OLD_V1.items()}

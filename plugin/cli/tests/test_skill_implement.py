@@ -62,7 +62,9 @@ RUNNER_KINDS = runner_kinds()  # the runner's one list (QA-MASS-AC04)
 UNSUPPORTED_KEYS = {"base_unchanged", "summary_max_words", "uncommitted"}
 SETUP_COMMIT = "git add -A && git commit -qm 'eval: setup'"
 ENTER_CALL = '`specone state set <ID> implementing --by specone --note "start" --json`'
-RETURN_CALL = "`specone state set <ID> implementing --by specone --note - --json` (stdin: <answer>)"
+# The target comes from `specone next` (state.py: only `blocked_from`, `spec_review`
+# or `cancelled` leave `blocked`).
+RETURN_CALL = "`specone state set <ID> <target> --by specone --note - --json` (stdin: <answer>)"
 BLOCK_CALL = "`specone state set <ID> blocked --question - --json` (stdin: <text>)"
 RED_CALL = "`specone testrun <ID> --phase red --json`"
 GREEN_CALL = "`specone testrun <ID> --phase green --json`"

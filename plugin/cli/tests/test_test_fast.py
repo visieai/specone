@@ -162,6 +162,12 @@ class ParallelRunnerTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.mod = load("par_tests")
+        # SLOW-TESTS Constraints: a test that starts par_tests.py clears `CI`
+        # itself, so it gives the same result locally and in CI.
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("CI", None)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
