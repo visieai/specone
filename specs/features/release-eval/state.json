@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -91,6 +91,22 @@
       "started_at": "2026-12-23T07:11:49Z",
       "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL\"\nOK: 2 modules, 35 tests, 2 workers (load 8.2 on 10 CPUs)\n",
       "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL",
+      "command_sha256": "2f5c75af88f2ab532853b31b90f902944318162bbff076c81c77f3e595d7a9b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d674c3b68c64c0df0d414fc8a09b79b3d2d435ab",
+      "dirty": false,
+      "duration_s": 4.597,
+      "started_at": "2026-12-23T11:38:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL\"\nOK: 2 modules, 42 tests, 3 workers (load 7.1 on 10 CPUs)\n",
+      "move_index": 14,
       "collection_error": false
     }
   ],
@@ -220,6 +236,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:38:21Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
