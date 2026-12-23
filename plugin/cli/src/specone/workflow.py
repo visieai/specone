@@ -1152,6 +1152,7 @@ def implementing_start(state: StateData) -> int:
 
 
 KEPT_RUNS = 50  # the newest runs a trim always keeps (STATE-SIZE-AC04)
+KEPT_COMMITS = 50  # the newest distinct commits whose failed-run spoilers stay (STATE-SIZE-AC04)
 
 
 def _group_key(run: dict[str, Any]) -> str:
@@ -1168,9 +1169,10 @@ def trim_runs(state: StateData) -> None:
     value the latest run, the latest matched run and the first matched red
     run since implementing began; every failed green or verify run at the
     newest run's commit; and the newest failed green or verify run per
-    command, `cwd` and commit, so a failed run that spoils another spec's
-    `proven_by` run at any commit stays (VERIFY-ONCE-AC03, review F1). Kept
-    runs keep their order and fields; `history` is never trimmed.
+    command, `cwd` and commit, for the newest `KEPT_COMMITS` distinct
+    commits, so a failed run that spoils another spec's `proven_by` run at
+    those commits stays (VERIFY-ONCE-AC03, review F1). Kept runs keep their
+    order and fields; `history` is never trimmed.
 
     Args:
         state: The spec's state data, changed in place.
@@ -1185,6 +1187,7 @@ def trim_runs(state: StateData) -> None:
     matched: dict[str, int] = {}
     first_red: dict[str, int] = {}
     failed: dict[str, int] = {}
+    failed_at: dict[str, object] = {}
     for index, run in enumerate(runs):
         if not isinstance(run, dict):
             continue
@@ -1193,6 +1196,7 @@ def trim_runs(state: StateData) -> None:
             command = run["command_sha256"] if "command_sha256" in run else run.get("command")
             spoiler = json.dumps([command, run.get("cwd"), run.get("commit")], default=repr)
             failed[spoiler] = index
+            failed_at[spoiler] = run.get("commit")
         latest[key] = index
         if run.get("matched"):
             matched[key] = index
@@ -1206,7 +1210,15 @@ def trim_runs(state: StateData) -> None:
                 first_red[key] = index
         if isinstance(newest, str) and is_failed(run) and run.get("commit") == newest:
             keep.add(index)
-    keep.update(latest.values(), matched.values(), first_red.values(), failed.values())
+    recent: list[object] = []  # the newest distinct commits, newest first
+    for run in reversed(runs):
+        commit = run.get("commit") if isinstance(run, dict) else None
+        if commit not in recent:
+            recent.append(commit)
+            if len(recent) == KEPT_COMMITS:
+                break
+    spoilers = [index for key, index in failed.items() if failed_at[key] in recent]
+    keep.update(latest.values(), matched.values(), first_red.values(), spoilers)
     state["runs"] = [runs[index] for index in sorted(keep)]
 
 
