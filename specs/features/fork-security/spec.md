@@ -84,7 +84,7 @@ uses `pull_request_target`.
 
 - **Given** the example workflows shipped with the action
 - **When** a maintainer copies them
-- **Then** each job declares only the permissions in `docs/PROJECT_BRIEF.md` section 4.2, the top-level default is read-only, and pull request title and body reach scripts through environment variables, never `${{ }}` inside `run`
+- **Then** each job declares only the permissions in `docs/review/PROJECT_BRIEF.md` section 4.2, the top-level default is read-only, and pull request title and body reach scripts through environment variables, never `${{ }}` inside `run`
 - **And** each example has `concurrency: specone-review-${{ github.event.pull_request.number }}` (for the `workflow_run` job, which has no pull request number in its event, `specone-review-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}`) with `cancel-in-progress: true`, so two quick pushes give one review
 
 ### FORK-SECURITY-AC08: No LLM on fork content in mode both
@@ -121,3 +121,4 @@ uses `pull_request_target`.
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-06: Hardened after the v0.7 security review (no AC text change): `git fetch` takes commit SHAs only, the workspace config is never read through a symlink, and a child that cannot start or times out gives one log line without its arguments.
+- 2026-12-23: AC07 updated to today's behavior before baseline approval: the permissions table is in `docs/review/PROJECT_BRIEF.md` (the review brief moved there with D0038).
