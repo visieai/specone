@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SEVERITY-ONE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -89,6 +89,40 @@
       "move_index": 6,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SEVERITY-ONE",
+      "command_sha256": "0aea454e1a8e8ec5c83e48206eae9c01c8b1360f67463e85e0aef37cfec99364",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6c9051c1fc67ff0bbdd5128e37a660a3e37050ca",
+      "dirty": false,
+      "duration_s": 0.533,
+      "started_at": "2026-12-23T07:05:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"SEVERITY-ONE\"\nOK: 1 modules, 9 tests, 5 workers (load 6.0 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SEVERITY-ONE",
+      "command_sha256": "0aea454e1a8e8ec5c83e48206eae9c01c8b1360f67463e85e0aef37cfec99364",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6c9051c1fc67ff0bbdd5128e37a660a3e37050ca",
+      "dirty": true,
+      "duration_s": 0.616,
+      "started_at": "2026-12-23T07:06:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"SEVERITY-ONE\"\nOK: 1 modules, 9 tests, 3 workers (load 7.2 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -153,6 +187,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:05:56Z",
+      "by": "specone",
+      "note": "review fixes F1 (fixed in 961f932d; re-review)",
+      "rework": true,
       "forced": false
     }
   ],
