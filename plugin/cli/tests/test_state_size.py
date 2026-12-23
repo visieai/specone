@@ -199,13 +199,39 @@ class RunHistoryAC04Test(Case):
         trim_runs(state)
         kept = state["runs"]
         self.assertEqual(kept[-KEPT_RUNS:], runs[-KEPT_RUNS:])
-        for run in (first_red, same_commit_failed, runs[83]):  # runs[83]: newest lint green
+        # STATE-SIZE-AC04 (owner 2026-12-23): the newest failed run per
+        # command at an older commit (c9) is kept too.
+        for run in (first_red, same_commit_failed, old_failed, runs[83]):  # 83: newest lint
             self.assertTrue(any(item is run for item in kept), run["started_at"])
-        self.assertFalse(any(item is old_failed for item in kept))
         self.assertFalse(any(item is runs[0] for item in kept))
         order = [runs.index(item) for item in kept]
         self.assertEqual(order, sorted(order))
         self.assertEqual(state["history"], history)
+
+    def test_STATE_SIZE_AC04_keeps_newest_failed_run_per_command_and_commit(self) -> None:
+        # STATE-SIZE-AC04 (review F1 trim-drops-cross-spec-spoiler): a failed
+        # green run at an older commit spoils another spec's `proven_by` run
+        # at that commit, so trimming keeps the newest failed run per command
+        # and commit; an older failed run of the same command and commit goes.
+        from specone import shared_proof
+        from specone.workflow import trim_runs
+
+        start = len(path_to("implementing"))
+        older_fail = make_run("green", False, start, commit="C", started_at="older-fail")
+        newest_fail = make_run("green", False, start, commit="C", started_at="newest-fail")
+        runs = [
+            make_run("green", True, start, commit="C", started_at="pass-c"),
+            older_fail,
+            newest_fail,
+            *(make_run("green", True, start, commit="D", started_at=f"d{i}") for i in range(60)),
+        ]
+        state = {"history": path_to("implementing"), "runs": list(runs)}
+        trim_runs(state)
+        kept = state["runs"]
+        self.assertTrue(any(item is newest_fail for item in kept))
+        self.assertFalse(any(item is older_fail for item in kept))
+        every = shared_proof.AllRuns(runs=[("A", r) for r in kept])
+        self.assertEqual(shared_proof.failed_by(every, TEST_CMD, sha(TEST_CMD), ".", "C"), "A")
 
     def test_STATE_SIZE_AC04_fifty_or_fewer_untouched(self) -> None:
         from specone.workflow import trim_runs
@@ -295,7 +321,8 @@ class TrimDecisionsAC05Test(Case):
             trimmed = {**full, "runs": list(full["runs"])}
             workflow.trim_runs(trimmed)
 
-            proofs = [r for r in trimmed["runs"] if "proven_by" in r and r["commit"] == head]
+            # Every kept proof, at any commit (STATE-SIZE-AC04, review F1).
+            proofs = [r for r in trimmed["runs"] if "proven_by" in r]
 
             def decide(state: dict[str, Any], proofs: list[Any] = proofs) -> list[Any]:
                 every = shared_proof.AllRuns(runs=[("OTHER", r) for r in state["runs"]])
