@@ -87,7 +87,7 @@ class WorkersTest(unittest.TestCase):
             code, out = quiet(self.spec.main, ["FOO"], [self.root])
         self.assertEqual(code, 2)
         run.assert_not_called()
-        self.assertIn(f"{ENV} must be a whole number of 1 or more, got '0'", out)
+        self.assertIn(f"par_tests: {ENV} must be a whole number of 1 or more, got '0'", out)
 
     def test_TEST_WORKERS_AC02_bad_flag_gives_argparse_usage(self) -> None:
         # TEST-WORKERS-AC02: --jobs 0 prints the usage line and an error naming --jobs and '0'.

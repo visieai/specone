@@ -55,7 +55,7 @@ def main(argv: list[str], projects: list[Path] | None = None) -> int:
     try:
         jobs, note = par_tests.pick_jobs(os.environ)  # TEST-WORKERS
     except par_tests.JobsError as error:
-        print(f"test-spec: {error}", file=sys.stderr)
+        print(f"par_tests: {error}", file=sys.stderr)
         return 2
     found = find_modules(spec_id, projects or default_projects())
     if not found:

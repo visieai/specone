@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-WORKERS",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -137,6 +137,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4778 tests, 6 workers (load 4.8 on 10 CPUs)\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TEST-WORKERS",
+      "command_sha256": "923aff41db2b215b4c5f66197d35ba522d4147a60163d02db26fe6d249731500",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "598b53252680e6fc42feb5dbe345840c9ba0da45",
+      "dirty": true,
+      "duration_s": 0.526,
+      "started_at": "2026-12-23T07:04:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"TEST-WORKERS\"\n==== FAILED cli: tests.test_test_workers (exit 1) ====\n....F....\n======================================================================\nFAIL: test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test (tests.test_test_workers.WorkersTest.test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_workers.py\", line 90, in test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test\n    self.assertIn(f\"par_tests: {ENV} must be a whole number of 1 or more, got '0'\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"par_tests: SPECONE_TEST_JOBS must be a whole number of 1 or more, got '0'\" not found in \"test-spec: SPECONE_TEST_JOBS must be a whole number of 1 or more, got '0'\\n\"\n\n----------------------------------------------------------------------\nRan 9 tests in 0.107s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 9 tests, 2 workers (load 9.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -220,6 +237,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:02:36Z",
+      "by": "specone",
+      "note": "review fixes test-spec-error-prefix odd-load-values",
+      "rework": true,
       "forced": false
     }
   ],
