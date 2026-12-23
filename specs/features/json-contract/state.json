@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "JSON-CONTRACT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -144,6 +144,23 @@
       "dirty": false,
       "move_index": 10,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bb3953f5657e2a3b81a7b2784c2d59e83181d213",
+      "dirty": false,
+      "duration_s": 3.087,
+      "started_at": "2026-12-23T18:08:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 7 tests, 5 workers (load 7.5 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -272,6 +289,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:09:00Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
