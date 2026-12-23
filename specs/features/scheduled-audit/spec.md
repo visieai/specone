@@ -51,7 +51,7 @@ last_reviewed: 2026-12-22
 
 - **Given** `specone audit --issue` (new option)
 - **When** it runs
-- **Then** it prints Markdown: a line with the number of packages checked and the number that could not be checked, then one table row per advisory with package, version, advisory ID and fixed version (`none` when OSV gives none); with no advisories, the line `No known advisories.`; with `--json` the payload also has `issue` (that Markdown)
+- **Then** it prints Markdown: a line with the number of packages checked and the number that could not be checked, then one table row per advisory with package, version, advisory ID and fixed version (`none` when OSV gives none); with no advisories, the line `No known advisories.`; advisories with a stored waiver (WAIVER-STORE-AC02) are left out of the table and counted in the line `<N> waived in .specone/audit-waivers.toml until their dates.` when N > 0, and with every advisory waived the table gives way to `No known advisories.` plus that line; with `--json` the payload also has `issue` (that Markdown)
 - **And** every cell has `|` escaped and line breaks replaced by spaces, and package names and IDs are in backticks; when the whole text (the "How to fix" section included) would pass 60,000 characters the table is cut with the line `... and <N> more; run specone audit locally`; the exit code is the same as without `--issue`
 
 ### SCHEDULED-AUDIT-AC04: Setup offers it once
@@ -82,3 +82,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: SCHEDULED-AUDIT-AC04 amended: Owner decision 2026-12-22: CLEAR-QUESTIONS: question ends with recommended yes, not Suggested: yes
 - 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC03 (the 60,000-character cap counts the whole text, the "How to fix" section included). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: SCHEDULED-AUDIT-AC03 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
+- 2026-12-23: SCHEDULED-AUDIT-AC03 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; the issue table leaves waived advisories out and counts them in one line.

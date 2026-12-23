@@ -65,4 +65,4 @@ None.
 
 ### 3. Records
 
-- [ ] 3.1 History lines in CLI-AUDIT, SKILL-SECURE, AUDIT-NO-FIX, HUMAN-ONLY; AC text in SECURITY-NEXT-AC02 and SCHEDULED-AUDIT-AC03 (covers: WAIVER-STORE-AC02, WAIVER-STORE-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py))
+- [x] 3.1 History lines in CLI-AUDIT, SKILL-SECURE, AUDIT-NO-FIX, HUMAN-ONLY; AC text in SECURITY-NEXT-AC02 and SCHEDULED-AUDIT-AC03 (covers: WAIVER-STORE-AC02, WAIVER-STORE-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py))
