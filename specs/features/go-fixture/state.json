@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-FIXTURE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -75,6 +75,22 @@
       "started_at": "2026-12-23T09:57:20Z",
       "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 2 modules, 30 tests, 1 workers (load 31.8 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture",
+      "command_sha256": "89403ce3c5f67725b17f95a847691483845914ca0065fc3fc9e9a35deb598630",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bb537a3ec0b664fcb32a2023907e078eacaea130",
+      "dirty": false,
+      "duration_s": 36.845,
+      "started_at": "2026-12-23T11:36:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 3 modules, 62 tests, 3 workers (load 7.8 on 10 CPUs)\n----------------------------------------------------------------------\nRan 8 tests in 25.584s\n\nOK (skipped=1)\n",
+      "move_index": 11,
       "collection_error": false
     }
   ],
@@ -177,6 +193,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:36:57Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
