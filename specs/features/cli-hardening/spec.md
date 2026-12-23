@@ -178,8 +178,8 @@ committed run output. This spec fixes them. Only the stored run output
 
 - No new dependency. Normal runs, outputs, exit codes and golden files stay
   the same, except the stored `command` and `output_tail` (AC08).
-- Read-only commands (`status`, `context`, `validate`) are not changed by
-  AC06. A damaged `state.json` or `metrics.json` (AC02) also gives the
+- Since the INPUT-ROBUST amendment, AC06 covers every command that takes
+  one spec ID, read-only ones such as `context` included. A damaged `state.json` or `metrics.json` (AC02) also gives the
   clean error in other commands that load it, such as `specone status`.
 - AC09 changes CI-HYGIENE-AC02 in effect; CI-HYGIENE gets a History line and
   its test is updated (owner, 2026-12-13).
@@ -214,3 +214,4 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC06 every command that takes one spec ID refuses a duplicate ID, read-only commands included.
 - 2026-12-23: CLI-HARDENING-AC06 amended: INPUT-ROBUST: robust input and clear errors
 - 2026-12-23: CLI-HARDENING-AC01 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
+- 2026-12-23: Constraints line on AC06 brought in line with the amended AC06 (review F1).
