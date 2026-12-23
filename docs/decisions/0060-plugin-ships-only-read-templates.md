@@ -1,6 +1,6 @@
 # D0060: The plugin ships only the templates a skill reads
 
-- Status: accepted; supersedes the template-list parts of D0029 and D0035
+- Status: accepted; supersedes the template-list parts of D0029 and D0035, and the decision-template path in D0013's design-records row (now `docs/decisions/TEMPLATE.md`)
 - Date: 2026-12-23
 - Decided by: product owner ("do all in 32"; "those are not need or unused
   remove properly", 2026-12-23)
