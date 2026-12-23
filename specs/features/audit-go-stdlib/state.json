@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-GO-STDLIB",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -188,6 +188,23 @@
       "dirty": false,
       "move_index": 17,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-GO-STDLIB",
+      "command_sha256": "5a7f39905546b2343dab751dc34963ac6d5d62a7baf9b2f17f4fe4e2ea358bb2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "61ec0817759ad1204016e5f435886b3b8239159b",
+      "dirty": false,
+      "duration_s": 6.997,
+      "started_at": "2026-12-23T17:56:53Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-GO-STDLIB\"\nOK: 2 modules, 113 tests, 5 workers (load 21.3 on 10 CPUs)\n",
+      "move_index": 18,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -353,6 +370,16 @@
       "note": "final audit fix (v0.32, 2026-12-23): test-first fix landed on a fix branch",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:57:01Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
