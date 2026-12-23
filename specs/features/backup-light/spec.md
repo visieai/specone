@@ -4,7 +4,7 @@ title: A lighter --replace-skills backup with the same safety
 status: draft
 owner: akmamun
 app: cli
-code: []
+code: [plugin/cli/src/specone/tools.py]
 tests: []
 depends_on: [INIT-CONFLICT-HELP, SKILL-CLEANUP, SKILL-UPGRADE]
 last_reviewed: 2026-12-23
