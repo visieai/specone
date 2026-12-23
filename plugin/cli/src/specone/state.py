@@ -1202,8 +1202,9 @@ def _green_refusal(project: Project, spec: Spec, state: StateData) -> list[Refus
     if green_since_implementing(project, spec, state):
         return []
     message = (
-        "record a passing green run of the configured test command first, with every "
-        f"feature file committed: `specone testrun {spec.id} --phase green`"
+        "record a passing green run first, with every feature file committed: "
+        f"`specone testrun {spec.id} --phase green` with no `--cmd` (it runs the "
+        "spec-scoped or the configured test command)"
     )
     if masked_mismatch(green_runs(state), configured_tests(project, spec)):  # RUN-HASH-AC02
         message += f"; {MASKED_MISMATCH}"

@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "NO-BEHAVIOR-CHANGE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-07T09:23:58Z",
-    "hash": "d50f59b750947dc9635875c5788e5f040a54f94aadf9d426f7c7203abf2ed182",
-    "ac_hashes": {
-      "NO-BEHAVIOR-CHANGE-AC01": "99d7cbad683d49a880ac897ddd662121bd84675f22fd4af52323d27f79337a39",
-      "NO-BEHAVIOR-CHANGE-AC02": "055fdd91ce0df926109add36d146fa61fa6a68867dde010e44020a36a14f4772",
-      "NO-BEHAVIOR-CHANGE-AC03": "f4c9e665d5068a75c474d476d2e4e2ed94a27fb9ba8b61878a207d649ef122ea",
-      "NO-BEHAVIOR-CHANGE-AC04": "c3b1c0b59899430b0e9593535cc286e637d62008687708b23637808b795de659",
-      "NO-BEHAVIOR-CHANGE-AC05": "ccff63ac20c5778ee55a90fab45ee29973804c3b6a5cd85d193b94aa2b78b545"
-    },
-    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -205,6 +185,24 @@
       "note": "verify passed at HEAD (make check); task and end reviews recorded at HEAD with no blocker or major open; knowledge recorded",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T09:28:20Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-23 (audit): AC03 - a spec-scoped green run (scope spec or the resolved test_spec) satisfies --no-behavior-change, as the red/green guard counts it; the refusal names the testrun command the skills use.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:28:20Z",
+      "by": "specone",
+      "note": "Owner decision 2026-12-23 (audit): AC03 - a spec-scoped green run (scope spec or the resolved test_spec) satisfies --no-behavior-change, as the red/green guard counts it; the refusal names the testrun command the skills use.",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -218,5 +216,12 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 7
+  },
+  "previous_ac_hashes": {
+    "NO-BEHAVIOR-CHANGE-AC01": "99d7cbad683d49a880ac897ddd662121bd84675f22fd4af52323d27f79337a39",
+    "NO-BEHAVIOR-CHANGE-AC02": "055fdd91ce0df926109add36d146fa61fa6a68867dde010e44020a36a14f4772",
+    "NO-BEHAVIOR-CHANGE-AC03": "f4c9e665d5068a75c474d476d2e4e2ed94a27fb9ba8b61878a207d649ef122ea",
+    "NO-BEHAVIOR-CHANGE-AC04": "c3b1c0b59899430b0e9593535cc286e637d62008687708b23637808b795de659",
+    "NO-BEHAVIOR-CHANGE-AC05": "ccff63ac20c5778ee55a90fab45ee29973804c3b6a5cd85d193b94aa2b78b545"
   }
 }

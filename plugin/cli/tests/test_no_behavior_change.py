@@ -301,3 +301,33 @@ class CommitFirstAC05Test(SkillsAC05Test):
                 step = flat[max(0, move - 700) : move]
                 self.assertIn("commit", step)
                 self.assertLess(step.rindex("commit"), step.rindex("green"))
+
+
+class SpecScopedGreenAC03Test(FlagCase):
+    """NO-BEHAVIOR-CHANGE-AC03: a spec-scoped green run counts (RUN-SCOPE)."""
+
+    def scoped(self, **fields: Any) -> list[dict[str, Any]]:
+        green = run("green", matched=True, move_index=len(path_to("implementing")))
+        green.update(command="make test-spec SPEC=DEMO", **fields)
+        return [green]
+
+    def test_NO_BEHAVIOR_CHANGE_AC03_scope_spec_green_counts(self) -> None:
+        root = self.implementing(runs=self.scoped(scope="spec"))
+        code, payload = self.nbc(root)
+        self.assertEqual(code, 0, payload)
+
+    def test_NO_BEHAVIOR_CHANGE_AC03_test_spec_hash_green_counts(self) -> None:
+        from specone.workflow import command_sha256
+
+        sha = command_sha256("make test-spec SPEC=DEMO")
+        root = self.implementing(runs=self.scoped(command_sha256=sha))
+        config = APP_TEST_CONFIG + 'test_spec = "make test-spec SPEC={id}"\n'
+        (root / ".specone/config.toml").write_text(config, encoding="utf-8")
+        code, payload = self.nbc(root)
+        self.assertEqual(code, 0, payload)
+
+    def test_NO_BEHAVIOR_CHANGE_AC03_refusal_names_spec_scoped_command(self) -> None:
+        root = self.implementing(runs=[])
+        _code, payload = self.nbc(root)
+        refusal = next(r for r in payload["refusals"] if r["code"] == "green_missing")
+        self.assertIn(f"specone testrun {SPEC} --phase green", refusal["message"])

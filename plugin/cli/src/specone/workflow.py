@@ -1219,9 +1219,11 @@ def append_run(state: StateData, run: dict[str, Any]) -> None:
 def green_since_implementing(project: Project, spec: Spec, state: StateData) -> bool:
     """Tells whether the last green run since implementing began passed (NO-BEHAVIOR-CHANGE-AC03).
 
-    Only green runs of the configured test command count, and only runs
-    recorded with every feature file committed; with no configured test
-    command, none counts (a `--cmd true` run proves nothing).
+    Only green runs of the configured test command or spec-scoped ones
+    (`scope: "spec"` or the resolved `test_spec`, as the red/green guard
+    counts them, RUN-SCOPE) count, and only runs recorded with every feature
+    file committed; with neither, none counts (a `--cmd true` run proves
+    nothing).
 
     Args:
         project: The project.
@@ -1232,11 +1234,15 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
         True when the last such green run matched (passed).
     """
     configured = configured_tests(project, spec)
-    if not configured:
-        return False
+    resolved = spec_scoped_test(project, spec)
+    resolved_sha = command_sha256(resolved) if resolved is not None else None
     last: dict[str, Any] | None = None
     for item in green_runs(state):
-        if any(same_command(item, masked, sha) for masked, sha in configured):
+        if (
+            item.get("scope") == "spec"
+            or (resolved_sha is not None and item.get("command_sha256") == resolved_sha)
+            or any(same_command(item, masked, sha) for masked, sha in configured)
+        ):
             last = item
     return last is not None and bool(last.get("matched"))
 

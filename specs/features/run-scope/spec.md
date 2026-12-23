@@ -82,7 +82,7 @@ Every spec records a failing red run and a passing green run before review. Toda
 - A spec with an empty `tests:` list still narrows: the files are found by AC citation, not by the `tests:` globs (the globs only widen where `trace` looks).
 - A spec with several apps narrows the app `testrun` already uses (the first listed, as `configured_tests`). Test files in other app folders are not added; when none of the spec's files are in that app, the whole `test` runs, as in AC01.
 - Quick lane and fix specs use the same rules; there is no lane switch.
-- `--no-behavior-change` (NO-BEHAVIOR-CHANGE) is unchanged: its green run still needs a configured test command. Non-goal here.
+- `--no-behavior-change` (NO-BEHAVIOR-CHANGE-AC03) counts a spec-scoped green run (`scope: "spec"` or the resolved `test_spec`) as the red/green guard does.
 - specone's own repo: its `cli` app's `test` (`make -C ../.. test`) is not a known runner, so the app sets `test_spec = "make -C ../.. test-spec SPEC={id}"` (AC05); specs keep their front matter `test` and verify still runs the full `check` (VERIFY-CHECK). The `action` app's `test` (`PYTHONPATH=src python3 -m unittest`) narrows by itself.
 - `test_spec` IDs need no shell quoting: spec IDs use only `A-Z`, `0-9`, `-` and `.`.
 - A front matter `test` that is narrower than the suite also replaces the app's `test` in verify, as today; for an app with no `check`, verify then never runs the full suite. Accepted: the front matter `test` is the owner's explicit choice per spec.
@@ -108,3 +108,4 @@ Every spec records a failing red run and a passing green run before review. Toda
 - 2026-12-23: Redundancy pass: no overlap with TEST-WORKERS (worker count), SLOW-TESTS or PARALLEL-CHECK; test budget line added.
 - 2026-12-23: AC05 added (owner decision 2026-12-23): an app may set `test_spec`, a spec-scoped red and green command with `{id}`; its runs count by hash, also runs recorded before this change. Constraints line on setting `test: make test-spec` per spec removed.
 - 2026-12-23: RUN-SCOPE-AC05 amended: AC05 added (owner decision 2026-12-23): app test_spec setting for spec-scoped red and green; runs of it count by hash
+- 2026-12-23: Constraints line on `--no-behavior-change` changed (owner decision 2026-12-23, audit): a spec-scoped green run satisfies it, as NO-BEHAVIOR-CHANGE-AC03 now says.
