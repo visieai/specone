@@ -149,10 +149,7 @@ with this step run again from step 1.
 
 ## Blocked and handoff
 
-Verify runs one helper agent, the sync reviewer; a `blocked` or `handoff`
-result gets one fresh agent. Fixes go to the implement step, which handles
-its own `blocked` and `handoff` results. If the user cannot answer now, run
-`specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.
+Read **Blocked and handoff** in [failures.md](failures.md) and follow it.
 
 ## Without subagents or hooks
 

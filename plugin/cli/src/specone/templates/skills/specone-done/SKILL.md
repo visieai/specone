@@ -127,17 +127,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
-   - Write each `app` item into `.specone/knowledge/apps/<app>/` (in `apps`
-     mode a module file may be the target), each entry with its line
-     `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
-     goes into `patterns/<spec-id-lower>.md` in that folder (make the
-     folder and file when needed, same `## ` entry format); never edit
-     the app's `patterns.md`. In each entry,
-     `Paths` lists only the files the pattern is about, never a whole
-     folder tree (`specone validate` warns `pattern_paths_broad` above 10
-     files).
-   - For the rest, read [knowledge.md](knowledge.md) and follow it
-     (common items, checks, record).
+   Read [knowledge.md](knowledge.md) and follow it (app items, common
+   items, checks, record).
 4. **Stack.** Run `specone stack detect --app <app> --json` (no `--write`).
    Show each entry of the app's `changed` list as one line
    `<name>: <old> -> <new> (<source>)`. Empty `changed`: write nothing.
@@ -189,11 +180,7 @@ Commit only in steps 7 and 8. A blocked spec is never moved by this step.
 
 ## Blocked and handoff
 
-- Curator returns `{"status": "blocked", "question": ...}`: write a `- TODO`
-  line with the question in the file it names, then go on.
-- `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
-  (stdin: <its notes>) and start a fresh curator from
-  step 0's context and `.specone/state/<ID>.handoff.md` only.
+Read **Blocked and handoff** in [knowledge.md](knowledge.md) and follow it.
 
 ## Without subagents or hooks
 

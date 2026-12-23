@@ -190,8 +190,7 @@ A reviewer that returns `blocked` or `handoff`: read **Blocked and handoff** in
 
 ## Without subagents or hooks
 
-Run both lenses yourself, inline, spec-compliance first, then security, as
-in step 2, as a stranger to the code. Do the second pass the same way.
+Read **Without subagents or hooks** in [findings.md](findings.md) and follow it.
 
 ## Finish
 

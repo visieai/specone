@@ -654,7 +654,9 @@ class SkillTextAC05Test(unittest.TestCase):
         # a handoff result restarts the step, resume from context + note alone.
         after = part("After each step")
         self.assertIn(HANDOFF_CALL, after)
-        hand = part("Handoff and summaries only")
+        # SKILL-TRIM: a `handoff` result's steps live in build-exceptions.md.
+        exceptions = read(SKILL.parent / "build-exceptions.md")
+        hand = part("Handoff and summaries only") + " " + normalize(section(exceptions, "Handoff"))
         for needle in (
             "Never paste a subagent's transcript or a step's tool output into this session",
             "`specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again",

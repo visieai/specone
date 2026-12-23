@@ -90,3 +90,8 @@ Step 1 runs it in both lanes, right after the green run (EARLY-SYNC).
   wins; the spec reopens and the pending review fixes stay open findings.
   Otherwise one move to `implementing` carries both, with the note
   `review fixes <ids>; spec sync: <refs>` (on stdin).
+
+## Without subagents or hooks
+
+Run both lenses yourself, inline, spec-compliance first, then security, as
+in step 2, as a stranger to the code. Do the second pass the same way.

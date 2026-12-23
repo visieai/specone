@@ -27,3 +27,10 @@ its `limit`, `max` and `actual`, for example "quick.max_files: 5 files,
 the limit is 3". Then run `specone lane <ID> full --json` (from
 `implementing` or `verifying` the CLI moves the spec back to `approved`, as
 rework with the note `lane switch`) and continue with plan.
+
+## Handoff
+
+A step returned `handoff`: run
+`specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again;
+a fresh agent starts from `specone context <ID> --json` and the handoff
+note only.

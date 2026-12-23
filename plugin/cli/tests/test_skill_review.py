@@ -771,7 +771,10 @@ class SkillTextAC01Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
-        inline = normalize(section(read(SKILL), "Without subagents or hooks"))
+        # SKILL-TRIM: the inline fallback lives in the findings.md part.
+        inline = normalize(
+            section(read(SKILL.parent / "findings.md"), "Without subagents or hooks")
+        )
         self.assertIn("spec-compliance first, then security", inline)
         when = normalize(section(read(SKILL), "When to use"))
         self.assertIn("`reviewing`", when)
@@ -909,9 +912,8 @@ class SkillTextAC04Test(unittest.TestCase):
         self.assertIn('implement step\'s "Fix mode"', text)
         self.assertIn("run this step again from step 1", text)
         self.assertNotIn("no behavior change", normalize(read(SKILL)))
-        fix_mode = normalize(
-            section(read(IMPLEMENT_SKILL), "Fix mode (sent back by review or verify)")
-        )
+        # SKILL-TRIM: the implement step's fix mode lives in its when-stuck.md part.
+        fix_mode = normalize(section(read(IMPLEMENT_SKILL.parent / "when-stuck.md"), "Fix mode"))
         self.assertIn("no behavior change", fix_mode)
         self.assertIn("--force", fix_mode)
 

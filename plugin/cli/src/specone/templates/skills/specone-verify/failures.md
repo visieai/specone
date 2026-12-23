@@ -89,3 +89,10 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 6. **Again.** When the spec is back in `verifying`, run this step again from
    step 1. In the full lane it reaches `verifying` through the review step,
    which `specone-spec` runs.
+
+## Blocked and handoff
+
+Verify runs one helper agent, the sync reviewer; a `blocked` or `handoff`
+result gets one fresh agent. Fixes go to the implement step, which handles
+its own `blocked` and `handoff` results. If the user cannot answer now, run
+`specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.

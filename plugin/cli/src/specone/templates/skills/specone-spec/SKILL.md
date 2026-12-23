@@ -218,10 +218,8 @@ same command.
 
 ### Handoff and summaries only
 
-- A step returns `handoff`: run
-  `specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again;
-  a fresh agent starts from `specone context <ID> --json` and the handoff
-  note only.
+- A step returns `handoff`: read **Handoff** in
+  [build-exceptions.md](build-exceptions.md) and follow it.
 - Never paste a subagent's transcript or a step's tool output into this
   session; keep only the four-field results.
 - A new session resumes from `specone context` and
