@@ -49,16 +49,16 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_state_merge.py)
 
-- [ ] 1.1 Write failing tests for joined runs, order, trim and written form (covers: STATE-MERGE-AC01; reuse: run_cli (plugin/cli/tests/support.py:128), check (plugin/cli/tests/schema_check.py:123))
-- [ ] 1.2 Write failing tests for history, one-side fields, last_review and the state check (covers: STATE-MERGE-AC02; reuse: run_cli (plugin/cli/tests/support.py:128))
-- [ ] 1.3 Write failing tests for conflicts, stderr, JSON and a real git merge (covers: STATE-MERGE-AC03; reuse: git (plugin/cli/tests/git_support.py:62))
-- [ ] 1.4 Write failing tests for init's `.gitattributes` and git config (covers: STATE-MERGE-AC04; reuse: run_cli (plugin/cli/tests/support.py:128))
+- [x] 1.1 Write failing tests for joined runs, order, trim and written form (covers: STATE-MERGE-AC01; reuse: run_cli (plugin/cli/tests/support.py:128), check (plugin/cli/tests/schema_check.py:123))
+- [x] 1.2 Write failing tests for history, one-side fields, last_review and the state check (covers: STATE-MERGE-AC02; reuse: run_cli (plugin/cli/tests/support.py:128))
+- [x] 1.3 Write failing tests for conflicts, stderr, JSON and a real git merge (covers: STATE-MERGE-AC03; reuse: git (plugin/cli/tests/git_support.py:62))
+- [x] 1.4 Write failing tests for init's `.gitattributes` and git config (covers: STATE-MERGE-AC04; reuse: run_cli (plugin/cli/tests/support.py:128))
 
 ### 2. Code
 
-- [ ] 2.1 Merge driver and `state merge` action, schema and docs (covers: STATE-MERGE-AC01, STATE-MERGE-AC02, STATE-MERGE-AC03; reuse: trim_runs (plugin/cli/src/specone/workflow.py:1163), write_text_atomic (plugin/cli/src/specone/state.py:762))
-- [ ] 2.2 Init sets the driver up; specone's `.gitattributes` (covers: STATE-MERGE-AC04; reuse: _gitignore_file (plugin/cli/src/specone/init.py:804))
+- [x] 2.1 Merge driver and `state merge` action, schema and docs (covers: STATE-MERGE-AC01, STATE-MERGE-AC02, STATE-MERGE-AC03; reuse: trim_runs (plugin/cli/src/specone/workflow.py:1163), write_text_atomic (plugin/cli/src/specone/state.py:762))
+- [x] 2.2 Init sets the driver up; specone's `.gitattributes` (covers: STATE-MERGE-AC04; reuse: _gitignore_file (plugin/cli/src/specone/init.py:804))
 
 ### 3. Records
 
-- [ ] 3.1 Amend CLI-INIT-AC02 and CLI-INIT-AC03 (covers: STATE-MERGE-AC04; reuse: specone amend (plugin/cli/src/specone/amend.py))
+- [x] 3.1 Amend CLI-INIT-AC02 and CLI-INIT-AC03 (covers: STATE-MERGE-AC04; reuse: specone amend (plugin/cli/src/specone/amend.py))
