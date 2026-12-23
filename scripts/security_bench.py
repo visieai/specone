@@ -294,7 +294,7 @@ def cli_audit(argv: list[str], folder: Path, stdin: str) -> tuple[int, str]:
     return done.returncode, done.stdout + done.stderr
 
 
-def audit_part(root: Path, py: str, as_json: bool) -> int:
+def audit_part(root: Path, py: str) -> int:
     """The dependency part (SECURITY-BENCH-AC04); returns 0 or 1, raises BenchError."""
     truth = load_truth(root)
     with tempfile.TemporaryDirectory(prefix="security-bench-") as tmp:
@@ -311,11 +311,7 @@ def audit_part(root: Path, py: str, as_json: bool) -> int:
             raise BenchError(f"specone audit exited {code}: {out.strip()[-500:]}")
         result = score(truth, read_report(report))
     result["below_target"] = [] if result["dependency"]["found"] else ["dependency"]
-    if as_json:
-        keys = ("dependency", "not_planted", "below_target")
-        print(json.dumps({k: result[k] for k in keys}, indent=2))
-    else:
-        print("\n".join(render(result, deps_only=True)))
+    print("\n".join(render(result, deps_only=True)))
     return 1 if result["below_target"] else 0
 
 
@@ -333,8 +329,6 @@ def replace_block(text: str, lines: Sequence[str]) -> str:
 def paid_run(root: Path, py: str, model: str | None, dry_run: bool) -> int:
     """The full run (SECURITY-BENCH-AC05, AC06); returns 0 or 1, raises BenchError."""
     argv = [py, "evals/agent/runner.py", "--runs", "1", "--model-main"]
-    if model:
-        argv += ["--agent-arg=--model", f"--agent-arg={model}"]
     if dry_run:
         try:
             code, _ = run_command([*argv, "--dry-run", SCENARIO])
@@ -359,7 +353,7 @@ def paid_run(root: Path, py: str, model: str | None, dry_run: bool) -> int:
     except release_eval.EvalError as exc:
         raise BenchError(str(exc)) from exc
     date = _dt.date.today().isoformat()
-    label = model or "main (Claude Code default)"
+    label = model or "main (Claude Code default)"  # a label only: the run uses the main model
     header = (
         f"Measured on {date} with model {label}, specone {version}, commit {commit[:12]}, 1 run."
     )
@@ -405,10 +399,11 @@ def main(argv: Sequence[str] | None = None, root: Path | None = None) -> int:
     p_score.add_argument("--json", action="store_true")
     p_audit = sub.add_parser("audit", help="the dependency part: specone audit only, no model")
     p_audit.add_argument("--py", default=sys.executable)
-    p_audit.add_argument("--json", action="store_true")
     p_run = sub.add_parser("run", help="the paid run (owner only)")
     p_run.add_argument("--py", default="python3")
-    p_run.add_argument("--model", default=None, help="model for the agent (default: main)")
+    p_run.add_argument(
+        "--model", default=None, help="the main model's name for the result (label only)"
+    )
     p_run.add_argument("--dry-run", action="store_true")
     p_collect = sub.add_parser("collect", help="the scenario's copy step")
     p_collect.add_argument("--project", type=Path, default=Path.cwd())
@@ -423,7 +418,7 @@ def main(argv: Sequence[str] | None = None, root: Path | None = None) -> int:
                 print("\n".join(render(result)))
             return 1 if result["below_target"] else 0
         if args.command == "audit":
-            return audit_part(folder, args.py, args.json)
+            return audit_part(folder, args.py)
         if args.command == "run":
             return paid_run(folder, args.py, args.model, args.dry_run)
         return collect(folder, args.project)

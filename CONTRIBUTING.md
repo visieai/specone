@@ -121,7 +121,8 @@ The full index of docs is [docs/README.md](docs/README.md).
   into `docs/security.md` ("What the security check finds"). It is paid
   (about US$3 per run with Claude Opus 5.5 at list price), so only the owner
   starts it; no CI job, other target or skill runs it. `make security-bench
-  DRY=1` prints the plan and the cost first. Commit the updated
+  DRY=1` prints the plan and the cost first; `MODEL=<name>` writes the name
+  of your main model into the result (a label only). Commit the updated
   `docs/security.md`. A score below target exits 1 but does not block the
   release.
 - After `make release VERSION=X.Y.Z` and before pushing the release pull

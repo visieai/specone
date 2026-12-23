@@ -130,7 +130,8 @@ release-eval:     ## Five eval scenarios once on the built dist; table into CHAN
 	$(PY) scripts/release_eval.py --py "$(PY)"
 
 # SECURITY-BENCH: owner only (a live run costs money; no CI job, other target or skill
-# runs it). DRY=1 prints the plan and the cost; MODEL=<id> names the agent's model.
+# runs it) and uses the main model. DRY=1 prints the plan and the cost; MODEL=<name>
+# names that main model in the result (a label only).
 security-bench:   ## Security audit once on the seeded app; recall and precision into docs/security.md (owner)
 	$(PY) scripts/security_bench.py run --py "$(PY)" $(if $(MODEL),--model "$(MODEL)") $(if $(DRY),--dry-run)
 
