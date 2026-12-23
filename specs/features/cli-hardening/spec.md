@@ -148,14 +148,14 @@ committed run output. This spec fixes them. Only the stored run output
   changed
 - **And** the exit code and the collection-error check use the raw output
 
-### CLI-HARDENING-AC09: CI runs the OS tests unless the change check says docs only
+### CLI-HARDENING-AC09: CI runs the OS tests unless the event is a pull request
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `os-tests` job is read
 - **Then** every step after checkout has
-  `if: needs.changes.outputs.code != 'false'`, and the job has
-  `if: ${{ !cancelled() }}`, so a failed or missing `changes` output still
-  runs the tests
+  `if: github.event_name != 'pull_request'`, and the job has no `needs`
+  and no job-level `if:`, so any event other than `pull_request` runs the
+  tests (fail closed, CI-SPEED-AC01)
 
 ### CLI-HARDENING-AC10: Tests copy the tracked files
 
@@ -215,3 +215,5 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-23: CLI-HARDENING-AC06 amended: INPUT-ROBUST: robust input and clear errors
 - 2026-12-23: CLI-HARDENING-AC01 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
 - 2026-12-23: Amended by CI-SPEED-AC01: CLI-HARDENING-AC09: the `os-tests` steps run unless the event is `pull_request`; there is no `changes` job. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CLI-HARDENING-AC09 amended by CI-SPEED-AC01: the `os-tests` steps run unless the event is `pull_request`; there is no `changes` job.
+- 2026-12-23: CLI-HARDENING-AC09 amended: CI-SPEED-AC01: the os-tests steps run unless the event is pull_request; no changes job

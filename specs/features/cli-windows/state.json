@@ -1,23 +1,9 @@
 {
   "schema_version": 1,
   "id": "CLI-WINDOWS",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-06T20:03:54Z",
-    "hash": "6e283d2da2deeba01676c8bcc99f3452cc4321df6b25e48948d00a1ca61aae77",
-    "ac_hashes": {
-      "CLI-WINDOWS-AC01": "f56805d2a9bf68ee1b2737c71678f1991f1e5a3bc2ddf9ff966447fabf7977f1",
-      "CLI-WINDOWS-AC02": "67a9f24ad30dbfe2dbd3f75f15d741feeb8cb235cd39f6c4201d98ba7f44ce03",
-      "CLI-WINDOWS-AC03": "ba76b4421cf25a8d08abff47ce9fde52783e1801ccaa41e40c044ff7f81fc2a2",
-      "CLI-WINDOWS-AC04": "9609e7b3915b14c41fba683ac1553f8cf142b2e97c0271284cc3f2797d77ba03"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -184,6 +170,24 @@
       "note": "verify passed at HEAD (make check); both review lenses recorded at HEAD; knowledge recorded; open review items are minors and nits kept as follow-ups",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T09:48:04Z",
+      "by": "specone",
+      "note": "CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:48:04Z",
+      "by": "specone",
+      "note": "CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -197,5 +201,11 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 7
+  },
+  "previous_ac_hashes": {
+    "CLI-WINDOWS-AC01": "f56805d2a9bf68ee1b2737c71678f1991f1e5a3bc2ddf9ff966447fabf7977f1",
+    "CLI-WINDOWS-AC02": "67a9f24ad30dbfe2dbd3f75f15d741feeb8cb235cd39f6c4201d98ba7f44ce03",
+    "CLI-WINDOWS-AC03": "ba76b4421cf25a8d08abff47ce9fde52783e1801ccaa41e40c044ff7f81fc2a2",
+    "CLI-WINDOWS-AC04": "9609e7b3915b14c41fba683ac1553f8cf142b2e97c0271284cc3f2797d77ba03"
   }
 }

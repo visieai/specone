@@ -49,7 +49,7 @@ The time gain is small because the repository is small; the main gain is that fe
 - **When** the workflow tests read the `check` and `os-tests` jobs
 - **Then** neither job's checkout sets `fetch-depth` or `fetch-tags`, so it fetches only the triggering commit (the `actions/checkout` default)
 - **And** each job has a step that runs `python scripts/fetch_release_tag.py`, after `setup-python` and before the step that runs the tests
-- **And** in `os-tests` that step has the same `needs.changes.outputs.code != 'false'` condition as the other steps after checkout, so a docs-only pull request skips it (CI-DOCS-FAST-AC01)
+- **And** in `os-tests` that step has the same `github.event_name != 'pull_request'` condition as the other steps after checkout, so a pull request skips it (CI-SPEED-AC01)
 
 ### CI-FETCH-TAGS-AC02: The script fetches the previous release tag
 
@@ -113,3 +113,5 @@ The time gain is small because the repository is small; the main gain is that fe
 - 2026-12-23: Spec review applied: `--no-tags` test clone, 60 s timeout per attempt, one shared rule for the script and the tests, version file named, fork pull requests.
 - 2026-12-23: Redundancy pass: AC01 unchanged-jobs And-line, AC02 git-command And-line (now a Constraint), AC03 `__version__` case and AC04 full-clone example (same rule as AC02, loaded from the script) cut.
 - 2026-12-23: Amended by CI-SPEED-AC01: CI-FETCH-TAGS-AC01: the `os-tests` fetch step's condition is `github.event_name != 'pull_request'`. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CI-FETCH-TAGS-AC01 amended by CI-SPEED-AC01: the `os-tests` fetch step's condition is `github.event_name != 'pull_request'`.
+- 2026-12-23: CI-FETCH-TAGS-AC01 amended: CI-SPEED-AC01: the os-tests fetch step's condition is github.event_name != 'pull_request'

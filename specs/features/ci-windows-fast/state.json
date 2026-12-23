@@ -1,26 +1,9 @@
 {
   "schema_version": 1,
   "id": "CI-WINDOWS-FAST",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-21T20:00:22Z",
-    "hash": "2be239262c32ddf4497129d9168649dbb0e272f0c583a94224d83b99a37cc82d",
-    "ac_hashes": {
-      "CI-WINDOWS-FAST-AC01": "7d225d69b3be2884bf727f8bc9beec2d2f99cbcdb85b3d62c09560343d45b8e4",
-      "CI-WINDOWS-FAST-AC02": "233407eb895e9ae09b80d10c9121012bfece336966791f429151f8368fb9fb64"
-    },
-    "test_hash": "3920ed6e2c90ef70ffb0babad9897344aa1ee31d1042065abf486c1d7eb52da0",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "c510f2a06c36128af063970d340ad30bca2be507d7a0d24ef3e4bcc116439491"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -352,6 +335,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T09:48:01Z",
+      "by": "specone",
+      "note": "CI-SPEED-AC03: the Windows test step also passes --shard <n>/2, on 2 runners",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:48:01Z",
+      "by": "specone",
+      "note": "CI-SPEED-AC03: the Windows test step also passes --shard <n>/2, on 2 runners",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "f145e0fcc935171d2d386404434a4963475502d0",
@@ -366,5 +367,9 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 12
+  },
+  "previous_ac_hashes": {
+    "CI-WINDOWS-FAST-AC01": "7d225d69b3be2884bf727f8bc9beec2d2f99cbcdb85b3d62c09560343d45b8e4",
+    "CI-WINDOWS-FAST-AC02": "233407eb895e9ae09b80d10c9121012bfece336966791f429151f8368fb9fb64"
   }
 }

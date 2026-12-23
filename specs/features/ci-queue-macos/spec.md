@@ -28,11 +28,11 @@ The merge queue re-runs CI before it merges a pull request. Twice during the v0.
 
 ## Acceptance criteria
 
-### CI-QUEUE-MACOS-AC01: The merge queue runs the macOS check on Linux
+### CI-QUEUE-MACOS-AC01: The merge queue runs macOS on macOS, a pull request on Linux
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `os-tests` job is read
-- **Then** its matrix still lists `macos-latest` and `windows-latest` with no `exclude`, and its `runs-on` is `ubuntu-latest` only when `github.event_name` is `merge_group` and `matrix.os` is `macos-latest`, else `matrix.os`; so a merge-queue run reports the required `os-tests (macos-latest)` check from a Linux runner and a pull request run keeps macOS and Windows runners; a comment in the job says why and that the merged result is not tested on macOS
+- **Then** its matrix has the `include` entries `{os: macos-latest}`, `{os: windows-latest, shard: 1}` and `{os: windows-latest, shard: 2}` with no `exclude`, and its `runs-on` is `ubuntu-latest` when `github.event_name` is `pull_request`, else `matrix.os`; so a merge-queue run tests on macOS and Windows, and a pull request run reports `os-tests (macos-latest)` from a Linux runner with its steps skipped; a comment in the job says the merge queue may wait for a free macOS runner and that a pull request gets no macOS result before it is queued (CI-SPEED-AC01, CI-SPEED-AC02)
 
 ## Constraints and non-goals
 
@@ -51,3 +51,5 @@ The merge queue re-runs CI before it merges a pull request. Twice during the v0.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-ci-queue-macos.md.
 - 2026-12-22: Changed by CI-DOCS-FAST (owner-approved, docs/proposals/2026-12-22-v032-plan.md C3): CI-QUEUE-MACOS-AC01: a docs-only pull request also runs the macOS entry on ubuntu-latest; test_ci_queue_macos.py now expects the CI-DOCS-FAST expression.
 - 2026-12-23: Amended by CI-SPEED-AC01/AC02: CI-QUEUE-MACOS-AC01: the macOS entry runs on `macos-latest` in the merge queue and on `ubuntu-latest`, steps skipped, on every pull request. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CI-QUEUE-MACOS-AC01 amended by CI-SPEED-AC01/AC02: the macOS entry runs on `macos-latest` in the merge queue and on `ubuntu-latest`, steps skipped, on every pull request; the matrix gains 2 Windows shards.
+- 2026-12-23: CI-QUEUE-MACOS-AC01 amended: CI-SPEED-AC01/AC02: macOS runs on macOS in the merge queue and on Linux, steps skipped, on every pull request; 2 Windows shards
