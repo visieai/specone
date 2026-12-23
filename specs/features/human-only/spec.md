@@ -100,7 +100,7 @@ for forced moves (decision D0051, item 5).
 - **Then** for the approval or a waiver, the Claude Code skill shows the
   owner the exact command to run (approval: `! <cli> approve <ID> --by
   "<name>"`; waiver: `! <cli> findings waive <ID> <finding> --by "<name>"
-  --why <type> --reason "<their reason>"`) and the portable copy shows the same command
+  --type <type> --reason "<their reason>"`) and the portable copy shows the same command
   without `!`, to run in a terminal; the skill waits, then checks the
   result with `specone state get` or `specone findings list`; when the spec
   is still not approved or the finding still open, it says so, shows the

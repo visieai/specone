@@ -41,7 +41,9 @@ lists the commands; the one next step is shown by `/specone:status`.
   The finding is waived, and the PR text shows "false-positive" with the
   reason.
 - The owner types the old `specone findings accept SIGNIN F3`: it fails and
-  names `specone findings waive SIGNIN F3 --why accepted-risk --reason <text>`.
+  names `specone findings waive SIGNIN F3 --type accepted-risk --reason <text>`.
+- The owner sets aside two minor findings at once:
+  `/specone:waive SIGNIN F4 F5 wont-fix the old page is removed next month`.
 - A project made with an older specone has findings stored as accepted:
   they still load, count as waived and show the type `accepted-risk`.
 - A user types `/specone:help` and gets the list of commands; to see what to
@@ -49,7 +51,7 @@ lists the commands; the one next step is shown by `/specone:status`.
 
 ## Requirements
 
-- When the owner waives a review finding, the system shall require one of
+- When the owner waives one or more review findings, the system shall require one of
   the reason types `false-positive`, `accepted-risk` or `wont-fix` and a
   text reason, and shall store the type with the waiver.
 - When a waiver is shown (findings list, `review.sarif`, pr.md, metrics),
@@ -63,23 +65,28 @@ lists the commands; the one next step is shown by `/specone:status`.
 
 ## Acceptance criteria
 
-### WAIVE-ONE-AC01: A waiver has a reason type
+### WAIVE-ONE-AC01: A waiver has a reason type and may cover several findings
 
-- **Given** a spec with an open finding of any severity
-- **When** `specone findings waive <ID> <finding> --why <type> --reason <text>`
-  runs, or the owner types `/specone:waive <ID> <finding> <type> <reason...>`
-  (`specone owner waive`, the type being the third word)
+- **Given** a spec with open findings of any severity
+- **When** `specone findings waive <ID> <finding>... --type <type> --reason <text>`
+  runs, or the owner types `/specone:waive <ID> <finding>... <type> <reason...>`
+  (`specone owner waive`: the findings are the words between the spec ID and
+  the first word that is a type)
 - **Then** with `<type>` exactly `false-positive`, `accepted-risk` or
-  `wont-fix`, the finding is waived as today and its `waiver` record holds
+  `wont-fix`, each named finding is waived as today with the same type,
+  reason, name and time, and its `waiver` record holds
   `type` next to `by`, `reason` and `at`; in `review.sarif` the result's
   suppression has `properties.type` with the same value and its
   `justification` is the reason as today; the `--json` output,
   `docs/schemas/findings-1.schema.json` and `docs/cli-json.md` name the field
-- **And** a missing `--why`, or any other value (a different letter case
-  included), exits 2, writes nothing and names the three types; for the
-  owner words, a third word that is not one of the three exits 2 with the
-  usage `/specone:waive <ID> <finding> <false-positive|accepted-risk|wont-fix> <reason>`
-  and writes nothing
+- **And** a missing `--type`, or any other value (a different letter case
+  included), exits 2, writes nothing and names the three types; owner words
+  with no type word, no finding before it, or no reason after it exit 2
+  with the usage `/specone:waive <ID> <finding>... <false-positive|accepted-risk|wont-fix> <reason>`
+  and write nothing
+- **And** when any named finding is unknown, fixed or already waived (an old
+  accepted one included, AC04), the command exits 1 naming it and waives
+  none of them; a finding named twice is waived once
 - **And** the advisory form `/specone:waive <advisory ID> <reason>` and
   `specone audit waive` take no type and are unchanged (30 days)
 
@@ -106,9 +113,9 @@ lists the commands; the one next step is shown by `/specone:status`.
 - **When** `specone findings accept <ID> <finding>...` runs, or the owner's
   words reach `specone owner accept`
 - **Then** it exits 2, changes nothing and says the command was removed,
-  naming `specone findings waive <ID> <finding> --why accepted-risk --reason <text>`
-  (for `owner accept`: `/specone:waive <ID> <finding> accepted-risk <reason>`)
-  with the typed spec ID and first finding filled in
+  naming `specone findings waive <ID> <finding>... --type accepted-risk --reason <text>`
+  (for `owner accept`: `/specone:waive <ID> <finding>... accepted-risk <reason>`)
+  with the typed spec ID and findings filled in
 - **And** `specone findings --help` and `specone --help` no longer list
   `accept`; no refusal, `cli_command`, `owner_command` or hint the CLI
   prints names `findings accept` or `/specone:accept` (the `open_majors`
@@ -139,7 +146,7 @@ lists the commands; the one next step is shown by `/specone:status`.
   as a command to run (saying it was removed is allowed in the CHANGELOG
   only)
 - **And** the waive skill's `argument-hint` is
-  `<ID> <finding> <false-positive|accepted-risk|wont-fix> <reason> | <advisory ID> <reason>`,
+  `<ID> <finding>... <false-positive|accepted-risk|wont-fix> <reason> | <advisory ID> <reason>`,
   and its body names the three types in plain words: `false-positive` (the
   finding is wrong), `accepted-risk` (it is real, and we accept the risk),
   `wont-fix` (it is real, and we will not fix it)
@@ -154,10 +161,11 @@ lists the commands; the one next step is shown by `/specone:status`.
   one without specone
 - **When** the user runs `/specone:help` or `/specone:help all`
 - **Then** it does not run `specone next`, and its reply has no `Next:`
-  line and no "what to do next" line: it lists the main commands as
+  line and names no step to take now: it lists the main commands as
   SKILL-HELP-AC02 says (in a project without specone, after the
-  explanation of SKILL-HELP-AC01), and its last line says that
-  `/specone:status` shows what to do next
+  explanation of SKILL-HELP-AC01), and its last line is exactly
+  `` See what to do next: `/specone:status` `` (`specone-status` in the
+  portable copy)
 - **And** the `description` of both copies is exactly `List Specone's main
   commands. Use when the user asks what Specone can do or asks to see all
   CLI commands.`
@@ -169,7 +177,7 @@ lists the commands; the one next step is shown by `/specone:status`.
 - **When** an agent's Bash call runs `specone findings accept ...` or
   `specone owner accept ...` in any form HUMAN-ONLY-AC01 matches
 - **Then** the guard still denies it, and its reason names
-  `/specone:waive <ID> <finding> <false-positive|accepted-risk|wont-fix> <reason>`
+  `/specone:waive <ID> <finding>... <false-positive|accepted-risk|wont-fix> <reason>`
   instead of `/specone:accept`
 - **And** every other guard rule is unchanged
 
@@ -179,8 +187,12 @@ lists the commands; the one next step is shown by `/specone:status`.
   scanning, Dependabot, Semgrep and SonarQube do; `accept` removed now with
   no alias; review findings never expire, only advisory waivers keep their
   30 days; help lists commands, status shows the next step.
-- `--why` takes only the type; `--reason` stays the free text (`-` reads
-  stdin, CLI-CORE-AC04). One finding per waive, as today.
+- `--type` takes only the type; `--reason` stays the free text (`-` reads
+  stdin, CLI-CORE-AC04). One waive may name several findings of one spec;
+  they all get the same type and reason (owner decision 2026-12-23).
+- The help skill keeps the shared next-step block of every skill
+  (NEXT-ONE-STEP-AC03, SIMPLE-NEXT-AC02); it makes no command handoff, so
+  that block adds no `Next:` line to its reply.
 - Old `review.sarif` files keep loading (AC04); old `metrics.json` files with
   `by_status.accepted` stay valid; a re-run of `metrics record` on an old
   spec may rewrite its summary once.
@@ -218,3 +230,7 @@ lists the commands; the one next step is shown by `/specone:status`.
 - 2026-12-23: Created from the owner decisions of 2026-12-23 (one waive
   command with three reason types, accept removed, no expiry for findings,
   help lists commands only).
+- 2026-12-23: Owner answers: the option is `--type`; one waive takes several
+  findings with the same type and reason. Spec review: all-or-nothing for
+  several findings, owner-word errors, the exact last line of help, the
+  shared next-step block.
