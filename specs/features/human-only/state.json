@@ -1,31 +1,9 @@
 {
   "schema_version": 1,
   "id": "HUMAN-ONLY",
-  "state": "approved",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T07:29:24Z",
-    "hash": "4eb53ac2a4833d869c301456884b3835affcda762ce82011076dfa4c49f23ec9",
-    "ac_hashes": {
-      "HUMAN-ONLY-AC01": "7ed70d8f5460719aab8755aa3d8d244d98d3fc3d83708c2e2b7b1d9152641730",
-      "HUMAN-ONLY-AC02": "5edb32b3b7542bee919152a18c34470ec3960fe0e1c6b8b8006afcc226c18b13",
-      "HUMAN-ONLY-AC03": "49a9bb2339dd16d5f17f1b660b76e603c4c08125fc87f49e98ebb66a7c9aa487",
-      "HUMAN-ONLY-AC04": "913f54177b006f83bbf7d06f5ff5c4bbcece4b3c18b08e30889519f6c630b0ff",
-      "HUMAN-ONLY-AC05": "47103b241ea4f955f0899fb2c9f381720ac25f076160218f27d0e2c9f9d640a8",
-      "HUMAN-ONLY-AC06": "a0cd3680040965e3d4eb515b93a60ffc95b895c8fbc5f0884868247def02d7e4"
-    },
-    "hash_version": 2,
-    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -363,6 +341,15 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-23T10:10:35Z",
+      "by": "specone",
+      "note": "WAIVER-HUMAN: audit waive joins the human-only commands in AC01",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -378,11 +365,12 @@
     "move_index": 13
   },
   "previous_ac_hashes": {
-    "HUMAN-ONLY-AC01": "e0cdb917ae54dcdc83e0a2a30e9d3f47031130795bb695a76f870a3f2a9bdabb",
-    "HUMAN-ONLY-AC02": "037f1ae211e8f4cdd7c7277d2a4acac4a2a20500c66d482f61abd1e344309ac1",
+    "HUMAN-ONLY-AC01": "7ed70d8f5460719aab8755aa3d8d244d98d3fc3d83708c2e2b7b1d9152641730",
+    "HUMAN-ONLY-AC02": "5edb32b3b7542bee919152a18c34470ec3960fe0e1c6b8b8006afcc226c18b13",
     "HUMAN-ONLY-AC03": "49a9bb2339dd16d5f17f1b660b76e603c4c08125fc87f49e98ebb66a7c9aa487",
-    "HUMAN-ONLY-AC04": "2309c896a0f12bf9a2ddace3fe3638ca2efee0d174605699bc023f73a61729e8",
-    "HUMAN-ONLY-AC05": "dc2dd9858c255aefec036174ec43e7f696ec1f9ce7ac4ff594717eb56ca3d8d2",
-    "HUMAN-ONLY-AC06": "cbb806e1f68da98045b91496a931fe39cd04946b93638f5db7eda2bbf4a67f73"
-  }
+    "HUMAN-ONLY-AC04": "913f54177b006f83bbf7d06f5ff5c4bbcece4b3c18b08e30889519f6c630b0ff",
+    "HUMAN-ONLY-AC05": "47103b241ea4f955f0899fb2c9f381720ac25f076160218f27d0e2c9f9d640a8",
+    "HUMAN-ONLY-AC06": "a0cd3680040965e3d4eb515b93a60ffc95b895c8fbc5f0884868247def02d7e4"
+  },
+  "previous_hash_version": 2
 }

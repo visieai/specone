@@ -1,33 +1,29 @@
 {
   "schema_version": 1,
   "id": "SKILL-SECURE",
-  "state": "draft",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T07:29:32Z",
-    "hash": "06f809aec66af2cfea02b5e91dbde2cc3aacd88d7e7aa7efc33fbe17a90cb6f9",
-    "ac_hashes": {
-      "SKILL-SECURE-AC01": "5f8fc921e3cb6b4d5142fcd7d27809178c961e13e3845a439925e2d844124f88",
-      "SKILL-SECURE-AC02": "3a00df2f876292641a848225951adeb046bf1e8270f5e3fbca8c1bac9f853a06",
-      "SKILL-SECURE-AC03": "5367e08da305e2d75fcdaecb9486bb20e00827b9aab454dfec9fcbfb1f8d9b00",
-      "SKILL-SECURE-AC04": "98b2b6613f9e1c81b34e19ac3d597a8d1674393a9f757b0ded2273e749208c2a",
-      "SKILL-SECURE-AC05": "045478ac89d471c3f90108c5c8b47055b4826ce6d3f1f26c24d30156f3656436"
-    },
-    "hash_version": 2,
-    "test_hash": "0d0282e3fdd85c2a83bf5363337914e8983a8b2d3d243e7afa16413b1287e690",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "0784175c252ce8a1730324b804fe2357608c29f8eaa69255855b6971ea3ec539"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    },
-    "baseline": true
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [],
-  "history": []
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T10:10:40Z",
+      "by": "specone",
+      "note": "WAIVER-HUMAN: a new advisory waiver is stored only through the owner's command (AC05)",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "SKILL-SECURE-AC01": "5f8fc921e3cb6b4d5142fcd7d27809178c961e13e3845a439925e2d844124f88",
+    "SKILL-SECURE-AC02": "3a00df2f876292641a848225951adeb046bf1e8270f5e3fbca8c1bac9f853a06",
+    "SKILL-SECURE-AC03": "5367e08da305e2d75fcdaecb9486bb20e00827b9aab454dfec9fcbfb1f8d9b00",
+    "SKILL-SECURE-AC04": "98b2b6613f9e1c81b34e19ac3d597a8d1674393a9f757b0ded2273e749208c2a",
+    "SKILL-SECURE-AC05": "045478ac89d471c3f90108c5c8b47055b4826ce6d3f1f26c24d30156f3656436"
+  },
+  "previous_hash_version": 2
 }

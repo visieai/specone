@@ -2333,7 +2333,9 @@ def register(subparsers: Subparsers) -> None:
         parents=[global_flags()],
         help="store one advisory waiver for 30 days (human-only: the owner runs it)",
     )
-    waive.add_argument("advisory", metavar="ID", help="advisory ID, for example GHSA-xxxx-xxxx-xxxx")
+    waive.add_argument(
+        "advisory", metavar="ID", help="advisory ID, for example GHSA-xxxx-xxxx-xxxx"
+    )
     waive.add_argument("--reason", required=True, help="why it is not fixed now")
     waive.add_argument("--by", help="who waives it (default: git config user.name)")
 
@@ -2938,7 +2940,11 @@ def run_waive(args: argparse.Namespace, project: Project) -> Result:
     """
     used = [
         flag
-        for flag, value in (("--sarif", args.sarif), ("--input", args.input), ("--issue", args.issue))
+        for flag, value in (
+            ("--sarif", args.sarif),
+            ("--input", args.input),
+            ("--issue", args.issue),
+        )
         if value
     ]
     if used:

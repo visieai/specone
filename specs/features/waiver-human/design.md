@@ -64,4 +64,4 @@ None.
 
 ### 3. Records
 
-- [ ] 3.1 Amended AC text and History in WAIVER-STORE, HUMAN-ONLY, OWNER-COMMANDS, AUDIT-NO-FIX, CLI-AUDIT, SKILL-SECURE, and their tests (covers: WAIVER-HUMAN-AC02, WAIVER-HUMAN-AC05; reuse: specone amend (plugin/cli/src/specone/amend.py))
+- [x] 3.1 Amended AC text and History in WAIVER-STORE, HUMAN-ONLY, OWNER-COMMANDS, AUDIT-NO-FIX, CLI-AUDIT, SKILL-SECURE, and their tests (covers: WAIVER-HUMAN-AC02, WAIVER-HUMAN-AC05; reuse: specone amend (plugin/cli/src/specone/amend.py))

@@ -24,7 +24,6 @@ from tests.osv_records import (
     LODASH_ID,
     MODERATE_ID,
     REQUESTS_GHSA,
-    REQUESTS_PYSEC,
     UNRATED_ID,
     FakeOsv,
 )
@@ -370,6 +369,7 @@ class GuardAC05(unittest.TestCase):
                 text = reason(call)
                 self.assertIn("only the specone CLI writes", text)
                 self.assertIn("owner edits it by hand", text)
+                self.assertIn("/specone:waive", text)
 
     def test_WAIVER_STORE_AC05_reads_and_git_are_allowed(self) -> None:
         for command in (

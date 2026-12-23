@@ -131,7 +131,11 @@ class AuditWaiveAC01(WaiveCase):
                 code, out, after = self.waive("waive", ident, "--reason", text, "--by", "D")
                 self.assertEqual((code, after), (2, None), out)
         broken = store(entry(LODASH_ID, by=""))
-        for name, kwargs in {"broken": {"waivers": broken}, "folder": {"mkdir_store": True}}.items():
+        cases_file: dict[str, dict[str, Any]] = {
+            "broken": {"waivers": broken},
+            "folder": {"mkdir_store": True},
+        }
+        for name, kwargs in cases_file.items():
             with self.subTest(case=name):
                 code, out, after = self.waive(
                     "waive", NEW_ID, "--reason", "r", "--by", "D", **kwargs
@@ -178,13 +182,13 @@ class OwnerAdvisoryAC03(CloseCase):
 
     def test_WAIVER_HUMAN_AC03_advisory_reason_kept_and_next_shown(self) -> None:
         root = self.repo()
-        words = f"{NEW_ID} it's \"not\" $(reachable)\n  second line\n"
+        words = f'{NEW_ID} it\'s "not" $(reachable)\n  second line\n'
         code, out, err = owner(root, "waive", words)
         self.assertEqual(code, 0, (out, err))
         stored = tomllib.loads((root / STORE).read_text(encoding="utf-8"))["waivers"]
         self.assertEqual(len(stored), 1)
         self.assertEqual(stored[0]["id"], NEW_ID)
-        self.assertEqual(stored[0]["reason"], "it's \"not\" $(reachable) second line")
+        self.assertEqual(stored[0]["reason"], 'it\'s "not" $(reachable) second line')
         today = datetime.now(UTC).date()
         self.assertIn(f"Waived {NEW_ID} until {today + timedelta(days=30)}.", out)
         _c, next_out, _e = run_cli(["next", "--root", str(root), "--json"])
@@ -216,7 +220,8 @@ class OwnerAdvisoryAC03(CloseCase):
         self.assertIn("advisory", description.group(1))
         self.assertIn("<ID> <finding> <reason>", hint.group(1))
         self.assertIn("<advisory ID> <reason>", hint.group(1))
-        tools = 'allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner waive --exit-zero *)'
+        tools = 'Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner waive --exit-zero *)'
+        tools = f"allowed-tools: {tools}"
         self.assertIn(tools, head)
         self.assertIn("<<'SPECONE_OWNER_WORDS_END'", text)
 
@@ -258,9 +263,7 @@ def skill_copies() -> dict[str, str]:
     """The security skill and its portable copy, flattened."""
     return {
         "plugin": flat((SKILLS / "security" / "SKILL.md").read_text(encoding="utf-8")),
-        "portable": flat(
-            (PORTABLE / "specone-security" / "SKILL.md").read_text(encoding="utf-8")
-        ),
+        "portable": flat((PORTABLE / "specone-security" / "SKILL.md").read_text(encoding="utf-8")),
     }
 
 
