@@ -43,7 +43,7 @@ the plan; the plan skill writes the file.
 
 - **Given** a quick-lane spec, or a full-lane spec in a state other than `approved` or `planned`
 - **When** the plan step starts
-- **Then** no `design.md` is written. For a quick-lane spec it reports that the quick lane skips planning (D0017). Otherwise it prints the current state and the next command: `/specone:spec <id>` (before approval and after planning alike).
+- **Then** no `design.md` is written. For a quick-lane spec it reports that the quick lane skips planning (D0017). Otherwise it prints the current state and the next command: `/specone:spec <id>` (before approval and after planning alike), or for `done` and `cancelled` the step from `specone next <id>`.
 
 ### SKILL-PLAN-AC02: Thin design
 
@@ -104,3 +104,4 @@ the plan; the plan skill writes the file.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS sections B, C1 and C5)): AC01 names `/specone:spec` as the next command; AC02 uses a matching host plan without a question; AC05 each task says `reuse:` or `new pattern:`.
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-22: Changed by CLEAR-QUESTIONS (AC03's question to the user ends with `Recommended:`); AC text unchanged.
+- 2026-12-23: SKILL-PLAN-AC01 updated to today's behavior before baseline approval: for a `done` or `cancelled` spec the plan step names the step from `specone next <id>`, not `/specone:spec <id>`.
