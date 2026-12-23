@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "TOOL-LIVE-AGY",
+        "last_review": {
+          "task_reviews": {
+            "2.1": "965e47ae1c8e774f8ca06c78f7425963547f119e"
+          }
+        }
+      }
+    }
+  ]
+}

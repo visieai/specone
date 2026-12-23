@@ -170,6 +170,7 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 | gemini | gemini-3.1-flash-lite | not yet run | - | - | not yet run |
 | opencode | deepseek/deepseek-flash | not yet run | - | - | not yet run |
 | codex | gpt-6.2-sol | not yet run | - | - | not yet run |
+| antigravity | gemini-3.1-flash-lite | not yet run | - | - | not yet run |
 
 When lost, ask for the skill `specone-help`.
 
