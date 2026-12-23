@@ -324,6 +324,15 @@ class OldAcceptedAC04Test(WaiveCase):
             {k: v for k, v in after.items() if k not in rest},
         )
 
+    def test_WAIVE_ONE_AC04_open_with_null_acceptance_lists_valid(self) -> None:
+        data = json.loads(self.sarif.read_text("utf-8"))
+        data["runs"][0]["results"][0]["properties"]["acceptance"] = None
+        self.sarif.write_text(json.dumps(data), encoding="utf-8")
+        payload = self.ok("findings", "list", SPEC)
+        self.assertEqual(check(payload, load_schema("findings-1")), [], payload)
+        self.assertEqual(payload["findings"][0]["status"], "open")
+        self.assertNotIn("acceptance", payload["findings"][0])
+
     def test_WAIVE_ONE_AC04_broken_acceptance_clean_error(self) -> None:
         self.make_old("not an object")
         code, out, err = self.text("findings", "list", SPEC)
