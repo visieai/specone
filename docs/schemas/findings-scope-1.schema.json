@@ -49,6 +49,11 @@
         "type": "string"
       }
     },
+    "left_out": {
+      "description": "Without `--task` and `--full`: the changed files left out of `changed_files` and the diff, changed only by other specs' commits (REVIEW-SCOPE-AC01); otherwise 0.",
+      "type": "integer",
+      "minimum": 0
+    },
     "secret_files": {
       "type": "array",
       "items": {
@@ -229,6 +234,7 @@
     "task",
     "end",
     "changed_files",
+    "left_out",
     "secret_files",
     "diff_file",
     "spec_changed",

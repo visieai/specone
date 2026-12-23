@@ -102,6 +102,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      bullet) so zero findings are recorded, and go to step 5.
    - Otherwise the reviewers read `diff_file` (the CLI wrote it without the
      secret files).
+   - `left_out` above 0: tell the user in one line how many files were left
+     out (changed only by other specs' commits; their own reviews cover them).
    - Then, also with `reuse` true, follow **Spec sync** in
      [findings.md](findings.md).
 2. **Review.** Two lenses: spec-compliance and security.
