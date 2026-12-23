@@ -27,7 +27,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-CORE",
+      "command_sha256": "dc5e7eae556d4b968b5924583cb23184d18a3ed6da25c6d81141f9d6a6e3e3d0",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "99238d6d90600af610e8ce5e45d13a2b944daf23",
+      "dirty": false,
+      "duration_s": 5.135,
+      "started_at": "2026-12-23T17:07:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-CORE\"\nOK: 7 modules, 214 tests, 3 workers (load 7.8 on 10 CPUs)\n",
+      "move_index": 2,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": "draft",
