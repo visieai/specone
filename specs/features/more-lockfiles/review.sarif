@@ -69,7 +69,8 @@
         },
         {
           "ruleId": "spec-compliance/bun-lock-parsed-repeatedly",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An audit parses the same bun.lock up to five times per app (private entries twice, tree once or twice, aliases); correct but repeated work on large lockfiles, as for the other lock readers."
           },
@@ -98,10 +99,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T07:11:27Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:18:33Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+              "at": "2026-12-23T08:18:33Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -113,16 +119,19 @@
       "properties": {
         "spec_id": "MORE-LOCKFILES",
         "last_review": {
-          "commit": "23945a5976a40c1ebcdded0e6c6b481a9c423826",
+          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
           "spec_sha256": "648d1998acea4728da9aacee80bf405e862be04822de8a9326265b77cdada410",
           "ac_sha256": "033aa75c0f16a38773142925a65afbcc9e05feeffd4eee5ba3735f23842480ed",
-          "at": "2026-12-23T07:11:28Z",
+          "at": "2026-12-23T08:18:33Z",
           "lenses": {
-            "spec-compliance": "23945a5976a40c1ebcdded0e6c6b481a9c423826",
-            "security": "23945a5976a40c1ebcdded0e6c6b481a9c423826"
+            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "588b424bd10e39d247ea6f21ed7a9ff80212fcdd",
             "2.2": "3d65c567160871cdea468e091f9d243c26f621dd",
