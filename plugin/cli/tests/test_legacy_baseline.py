@@ -318,11 +318,14 @@ class BaselineAC05Test(BaselineCase):
         self.baseline(root, A)
         self.edit_ac(root, A)  # also when its approval is stale
         row = status_rows(self, root)[A]
+        # LEGACY-SPECS-AC02: a spec whose only record is a baseline gets the legacy row.
         self.assertEqual(
             (row["state"], row["lane"], row["waiting_for"]), ("legacy", "full", "none")
         )
+        # LEGACY-SPECS-AC01: `next` skips it the same way.
         _c, step = self.cli(root, "next")
-        self.assertNotEqual(step.get("id"), A, step)
+        self.assertIn("spec_id", step)
+        self.assertNotEqual(step["spec_id"], A, step)
         _c, got = self.cli(root, "state", "get", A)
         self.assertEqual(got["state"], "draft")
         self.assertIs(got["approval"]["baseline"], True)
