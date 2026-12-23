@@ -53,7 +53,7 @@ adds the same deny rules to the project's Claude Code settings.
 
 - **Given** a tool call on a non-secret file, or hook input that is not valid JSON or lacks the expected fields
 - **When** `specone guard` runs
-- **Then** it prints nothing and exits 0, so the call goes on; it never raises, and it does not wait: it reads only the hook input and the project's `.specone/config.toml` (SECRET-LIST-AC06) and starts no network call or other process
+- **Then** it prints nothing and exits 0, so the call goes on; it never raises, and it does not wait: it reads only the hook input, the project's `.specone/config.toml` (SECRET-LIST-AC06) and, for an Edit or Write of another project's `.specone/config.toml`, that file, to allow an edit that leaves its `[secrets]` unchanged; it starts no network call or other process
 
 ### SECRET-GUARD-AC04: init adds the deny rules for Claude Code
 
@@ -102,3 +102,5 @@ adds the same deny rules to the project's Claude Code settings.
 - 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
 - 2026-12-23: SECRET-GUARD-AC01, SECRET-GUARD-AC03, SECRET-GUARD-AC04 amended: SECRET-LIST (owner scope 2026-12-23): AC01, AC03, AC04 cover path and folder patterns, [secrets] files and the hook reading .specone/config.toml
 - 2026-12-23: Constraints and the open-question note brought in line with SECRET-LIST (end review): one list is the built-in list plus `[secrets] files`; the example env files are allowed. No AC text change.
+- 2026-12-23: AC03 names the hook's read of another project's `.specone/config.toml`, added by the owner's SECRET-LIST F15 decision (end review F8).
+- 2026-12-23: SECRET-GUARD-AC03 amended: Owner's SECRET-LIST F15 decision: the hook also reads another project's .specone/config.toml to allow an edit that leaves [secrets] unchanged (end review F8)

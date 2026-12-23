@@ -75,7 +75,7 @@ When several specs close together, each one runs the same app `check` at the sam
 - **Given** the verify skill (`plugin/skills/verify/SKILL.md`) and an app that sets `check`
 - **When** it runs `check`
 - **Then** it runs `specone testrun <ID> --phase verify --cmd "<check>" --skip-proven --json`, treats `skipped: "proven"` as a pass, and names the `proven_by` spec in its one-line result
-- **And** `specone context <ID>` text adds `, proven by <ID>` to the run line of a reused verify run, and the status skill shows that line unchanged
+- **And** `specone context <ID>` text adds `, proven by <ID>` to the run line of a reused verify run, and the status skill shows `proven by <ID>` on a spec's table row when its last run (the last `runs[]` item in `specone state list --json`) has `proven_by`
 
 ## Constraints and non-goals
 
@@ -119,3 +119,5 @@ When several specs close together, each one runs the same app `check` at the sam
 - 2026-12-22: Spec review applied: failed runs by any spec (also after reuse) refuse reuse and done; unreadable state.json refuses reuse; red runs excluded; re-runs, old runs, schemas and Windows named.
 - 2026-12-22: Owner decision: `specone context` shows a `last run:` line for every spec; AC04 appends `, proven by <ID>` to it. AC text unchanged.
 - 2026-12-23: Review F2, F3: Constraints name the `last run:` line and the raw-command match of a hash-less failed run. AC text unchanged.
+- 2026-12-23: AC04's status-skill clause describes the skill as commit ebf42cf0 changed it: `proven by <ID>` on the table row, read from `specone state list` (end review F7).
+- 2026-12-23: VERIFY-ONCE-AC04 amended: Commit ebf42cf0 changed the status skill to show proven by <ID> from specone state list on table rows (end review F7)

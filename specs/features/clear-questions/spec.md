@@ -42,7 +42,7 @@ The skills ask up to 4 numbered questions in one message, each ending with `Sugg
 - **And** a pick with 0 items is not asked; the skill says "Nothing to fix." and goes on.
 - **And** a pick with 1 item is a yes/no question.
 - **And** a pick with 2 to 4 items is one multi-select picker, one option per item, each suggested item marked "(Recommended)"; picking none is typed as `none` under "Other".
-- **And** a pick with more than 4 items offers sets; for "Which should I fix?" they are "Fix the suggested set (Recommended)", "Only blockers and majors", "Choose items" and "None".
+- **And** a pick with more than 4 items offers sets; for "Which should I fix?" they are "Fix the suggested set (Recommended)", "Only critical, high and unknown", "Choose items" and "None".
 - **And** a set that is empty or the same as an earlier option is left out; when the suggested set is empty, "None" is the recommended option.
 - **And** "Choose items" is followed by one text question that lists the IDs.
 - **And** text typed under the picker's "Other" is read like a text reply (AC03).
@@ -145,3 +145,5 @@ The skills ask up to 4 numbered questions in one message, each ending with `Sugg
 - 2026-12-22: Spec review applied: picker cases for 0, 1, 2 to 4 and more items; picker errors; partial and unclear replies; stated default written at once (amends SKILL-INIT-AC01, AC05); eval runners and docs/guide.md in scope; Then lines split.
 - 2026-12-22: Amended (owner decision 2026-12-22): `recommended` is also an accept word, next to `yes`, `y` and `ok` (AC03).
 - 2026-12-22: CLEAR-QUESTIONS-AC03 amended: Owner decision 2026-12-22: recommended is also an accept word
+- 2026-12-23: AC01's second set is "Only critical, high and unknown", the standard severity words SECURITY-CLARITY-AC02 (owner-approved) gave the security skill (end review F6).
+- 2026-12-23: CLEAR-QUESTIONS-AC01 amended: SECURITY-CLARITY-AC02 (owner-approved) changed the security skill's second set to Only critical, high and unknown (end review F6)
