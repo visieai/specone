@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/round-guard-metrics-unforceable",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The review_round_limit guard reads metrics.json on every reviewing -> implementing move; a damaged metrics.json raises an error instead of a refusal, so the move fails even with --force, while AC02 says the refusal is forceable like the other guards."
           },
@@ -49,11 +50,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Count from the history first; read metrics only at 3 or more, and turn a read error into the forceable refusal.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:25:15Z",
             "seen_commit": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:26:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9c77a64adff25b3e7479a0641c87482812fb7ef4",
+              "at": "2026-12-23T10:26:23Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -63,7 +69,8 @@
         },
         {
           "ruleId": "spec-compliance/scope-docs-task-rounds",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The findings-scope row describes last_review.task_reviews but not the new last_review.task_rounds that the schema now allows."
           },
@@ -92,11 +99,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name task_rounds next to task_reviews.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:25:15Z",
             "seen_commit": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:26:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9c77a64adff25b3e7479a0641c87482812fb7ef4",
+              "at": "2026-12-23T10:26:23Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -108,15 +120,15 @@
       "properties": {
         "spec_id": "REVIEW-LOOP",
         "last_review": {
-          "commit": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c",
+          "commit": "9c77a64adff25b3e7479a0641c87482812fb7ef4",
           "spec_sha256": "cb5cef101e2ae2c829fd68719968efb64991978a8c2ad25986fc74224610644f",
           "ac_sha256": "6805813df43efffcedf364d47e4505df857b86bb01a8a7ebc97acf6a9adfc4c4",
-          "at": "2026-12-23T10:25:15Z",
+          "at": "2026-12-23T10:26:23Z",
           "lenses": {
-            "spec-compliance": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c",
-            "security": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c"
+            "spec-compliance": "9c77a64adff25b3e7479a0641c87482812fb7ef4",
+            "security": "9c77a64adff25b3e7479a0641c87482812fb7ef4"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "1.2": "7bbf5ff476a46efcebdd16feca74068f7d160d86",
