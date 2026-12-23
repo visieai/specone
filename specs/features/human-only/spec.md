@@ -49,7 +49,8 @@ for forced moves (decision D0051, item 5).
   whose last path part is `specone`, a word whose last path part starts
   with `python` followed by `-m specone` or `-m specone.<module>`, or the
   package's `specone/__main__.py`) with `approve`, `findings waive`,
-  `findings accept` or `audit waive` (WAIVER-HUMAN-AC04), or with `--force` (or `--force=...`) on any
+  `findings accept` or `audit waive` (WAIVER-HUMAN-AC04), `state merge`
+  (git's merge driver, STATE-MERGE), or with `--force` (or `--force=...`) on any
   specone command; also when global flags come before the command word
   (`specone --root . approve A --by me`), inside a longer command
   (`cd x && specone approve A --by me`), or when the command cannot be
@@ -57,7 +58,9 @@ for forced moves (decision D0051, item 5).
   `approve`, `waive`, `accept` or `--force`
 - **Then** `specone guard` denies it with `permissionDecision: "deny"` and a
   reason that names the command and tells the agent to ask the owner to
-  run it as `! <command>`; the command never runs
+  run it as `! <command>` (for `state merge`: that git runs it during a
+  merge); a `-h` or `--help` after `--` is a value, not help; the command
+  never runs
 
 ### HUMAN-ONLY-AC02: Other commands are still allowed
 
@@ -194,3 +197,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC01 and AC06 amended by GUARD-GAPS-TWO-AC01 to AC03 (module forms; any letter case; `ln`, `rsync`, `git mv`, `dd of=`, `truncate`) and AC06 by WAIVER-STORE-AC05; the old approval did not see the earlier wrapped-line edit (the AC-HASH-FULL gap), so the owner re-approves.
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): HUMAN-ONLY-AC01's list of human-only commands gains `audit waive`. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: HUMAN-ONLY-AC01 amended: WAIVER-HUMAN: audit waive joins the human-only commands in AC01
+- 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit: `state merge` (git's merge driver) is refused, since an agent running it writes any state.json; a help word after `--` no longer exempts a command.
