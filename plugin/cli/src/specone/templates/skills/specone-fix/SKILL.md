@@ -130,9 +130,11 @@ changed criteria require fresh approval.
 **Resume after approval.** When the arguments are a spec ID (as after
 `specone-approve`), run `specone state get <ID> --json`. In `approved`, the
 fix AC is already written and approved: skip steps 1 to 5 and go on at step 6,
-then step 7 (reproduce). The `fix: <bug>` note in `state.history` gives the
-bug; the fix AC is the AC that bug names (the newest one when unsure). Any
-other state: start at step 1.
+then step 7 (reproduce). The bug is the newest `fix: <bug>` note in
+`state.history` other than `fix: AC ready for approval`; without one, the
+spec's Purpose (step 3 writes it for a new spec). The fix AC is the AC that
+describes that bug (the highest-numbered one when unsure). Any other state:
+start at step 1.
 
 1. **Owning spec.** Find the source files involved in the bug: read and
    grep the code (never secret files). Then run

@@ -46,6 +46,22 @@
       "output_tail": "make: *** No rule to make target `check'.  Stop.\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make check",
+      "command_sha256": "4a5b5cf7d4522d9fa9333a49af09b49b60b3cbcab91159faaa058aae59154d84",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "2844c4fe7828df3481f58fa7d2e309033bba5ddd",
+      "dirty": false,
+      "duration_s": 0.013,
+      "started_at": "2026-12-23T05:46:56Z",
+      "output_tail": "make: *** No rule to make target `check'.  Stop.\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
