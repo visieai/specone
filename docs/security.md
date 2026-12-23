@@ -149,22 +149,28 @@ line after the report path.
 
 ## Stored waivers
 
-When you choose not to fix an advisory and type why, the report run stores
-that waiver in `.specone/audit-waivers.toml`: one `[[waivers]]` entry with
-`id`, `by`, `reason`, `at` and `until`. A waiver lasts 30 days. Until then
-every audit output shows the advisory as `waived until <date>`, the security
-skill does not ask about it again, and the weekly audit issue leaves it out
-of its table. After `until` it is open again and you are asked again. To end
-or extend a waiver, delete the entry or change `until` in your editor. An
-expired or broken entry never hides an advisory: it is listed open with a
-warning.
+Only you store an advisory waiver: run `/specone:waive <advisory ID>
+<reason>` in Claude Code, or `specone audit waive <advisory ID> --reason
+"<text>"` in a terminal. It goes into `.specone/audit-waivers.toml`: one
+`[[waivers]]` entry with `id`, `by`, `reason`, `at` and `until`. A waiver
+lasts 30 days. Until then every audit output shows the advisory as `waived
+until <date>`, the security skill does not ask about it again, and the
+weekly audit issue leaves it out of its table. After `until` it is open
+again and you are asked again. To end or extend a waiver, delete the entry
+or change `until` in your editor. An expired or broken entry never hides an
+advisory: it is listed open with a warning.
 
-The guard refuses direct agent edits of this file, but that alone does not
-control it: the `specone audit` report run that writes it takes the waiver
-from its input, and an agent can run that command. The control is the
-committed file's diff: the file is not git-ignored (`.specone/.gitignore`
-does not cover it), so every new or changed waiver shows in the pull
-request diff. Check who waived what, and why, in that diff in review.
+When you choose not to fix an advisory in `/specone:security` and type why,
+the report run (`specone audit --sarif --input`) keeps that waiver in that
+report only and never writes the file; the summary shows the
+`/specone:waive` command to store it.
+
+In Claude Code the guard refuses an agent's `specone audit waive` and its
+direct edits of the file. The second check is the committed file's diff:
+the file is not git-ignored (`.specone/.gitignore` does not cover it), so
+every new or changed waiver shows in the pull request diff. Outside Claude
+Code there is no hook, so that diff is the only check: look at who waived
+what, and why, in review.
 
 ## Secret files
 
