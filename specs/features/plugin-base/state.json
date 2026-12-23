@@ -80,6 +80,23 @@
       "move_index": 6,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=PLUGIN-BASE",
+      "command_sha256": "9c611928960e1e2c145136f7e1aba548e0bc325a57a29a35fae2245cd5a9b9db",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f675c34423da3ddf94a07cbe4aff694b9dcd35a4",
+      "dirty": false,
+      "duration_s": 25.743,
+      "started_at": "2026-12-23T18:18:05Z",
+      "output_tail": "python3 scripts/test_spec.py \"PLUGIN-BASE\"\n==== FAILED cli: tests.test_plugin_files (exit 1) ====\n.......F...................\n======================================================================\nFAIL: test_PLUGIN_BASE_AC02_project_launcher_falls_back_to_specone_on_path (tests.test_plugin_files.BundledCliAC02Test.test_PLUGIN_BASE_AC02_project_launcher_falls_back_to_specone_on_path)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_plugin_files.py\", line 367, in test_PLUGIN_BASE_AC02_project_launcher_falls_back_to_specone_on_path\n    self.assertEqual(proc.stdout.strip(), \"from-uv-tool\", proc.stderr)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' != 'from-uv-tool'\n+ from-uv-tool\n : specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: none)\n\n\n----------------------------------------------------------------------\nRan 27 tests in 4.125s\n\nFAILED (failures=1)\nFAILED: 1 of 7 modules failed (7 modules, 368 tests, 6 workers (load 4.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
