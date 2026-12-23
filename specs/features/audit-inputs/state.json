@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-INPUTS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -145,6 +145,23 @@
       "move_index": 10,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "956f1baa144fdb0873d04343c3be372d4da59bfb78cfcafe1a6899187c44cb04",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "36f8098cccfadc4c1259563c41d60eda96a1194c",
+      "dirty": true,
+      "duration_s": 5.508,
+      "started_at": "2026-12-23T07:04:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-INPUTS\"\nOK: 3 modules, 77 tests, 1 workers (load 10.6 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -237,10 +254,28 @@
       "note": "review fixes F2: a secret-named include fails closed too",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:04:36Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:04:52Z",
+      "by": "specone",
+      "note": "review fixes done; F1 F2 open for the owner (AC02 choices)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "7ab59d12562879d4a1fc884aa022d7a892c56c5c",
-    "at": "2026-12-23T05:56:49Z"
+    "commit": "36f8098cccfadc4c1259563c41d60eda96a1194c",
+    "at": "2026-12-23T07:04:46Z"
   }
 }
