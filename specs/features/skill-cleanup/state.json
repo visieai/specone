@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-CLEANUP",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -360,11 +360,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:24:12Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "29bed8d0cdc65f32a9e8d4febb79d62acb9649ac",
-    "at": "2026-12-23T00:29:53Z"
+    "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+    "at": "2026-12-23T09:24:06Z"
   },
   "previous_ac_hashes": {
     "SKILL-CLEANUP-AC01": "57d125a82f361f0b3495a80af7875e1e8720d4c073b1177091ee98e77e33fd43",
