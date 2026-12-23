@@ -415,13 +415,13 @@
       "properties": {
         "spec_id": "SECRET-GUARD",
         "last_review": {
-          "commit": "35de983134f6a6031866345d76e95d77078c1800",
-          "spec_sha256": "1af58d888229f11fa9c9ba227030678af2b0eb2dbde446a689559321de4dd91b",
-          "ac_sha256": "bf74e0eb4ef1ef86b65fb8fccd236bf55025749307d89ab2931da78563145b86",
-          "at": "2026-12-23T08:19:42Z",
+          "commit": "355dc30c31fa9de5ea356c2c01909215cca9a0ee",
+          "spec_sha256": "fb1d48a1e412325358f8979c14be6b804cfc28e23c4c405a5265deca41ad3ec3",
+          "ac_sha256": "9a146fe44ab508292c618f9c48f0f2f957059bcb09bb7185f473fdc2ecd4cd34",
+          "at": "2026-12-23T10:40:42Z",
           "lenses": {
-            "spec-compliance": "35de983134f6a6031866345d76e95d77078c1800",
-            "security": "35de983134f6a6031866345d76e95d77078c1800"
+            "spec-compliance": "355dc30c31fa9de5ea356c2c01909215cca9a0ee",
+            "security": "355dc30c31fa9de5ea356c2c01909215cca9a0ee"
           },
           "base_from": "last_review",
           "dirty_lenses": []
