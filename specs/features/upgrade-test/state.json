@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-TEST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -169,6 +169,23 @@
       "started_at": "2026-12-23T11:40:15Z",
       "output_tail": "python3 scripts/test_spec.py \"UPGRADE-TEST\"\nOK: 2 modules, 16 tests, 7 workers (load 3.9 on 10 CPUs)\n",
       "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-TEST",
+      "command_sha256": "ddaad97798338ad52dcd3f06e1cc60f4b2d0c6dfe57bd36e1220e71b73b6dd05",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6fb3479dfaedbb3f7ba80e63ddc4e3da1f15884e",
+      "dirty": false,
+      "duration_s": 5.026,
+      "started_at": "2026-12-23T18:08:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-TEST\"\nOK: 2 modules, 17 tests, 5 workers (load 7.9 on 10 CPUs)\n",
+      "move_index": 30,
       "collection_error": false,
       "scope": "spec"
     }
@@ -446,6 +463,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:08:55Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
