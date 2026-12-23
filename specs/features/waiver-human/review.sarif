@@ -7,13 +7,70 @@
         "driver": {
           "name": "specone",
           "version": "0.31.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/portable-waive-command"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/portable-waive-command",
+          "level": "warning",
+          "message": {
+            "text": "The portable copy renders the Claude Code owner command as `specone-waive <ID> <their reason>`, a skill the portable copies do not ship."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/templates/skills/specone-security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 443
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "portable-waive-command",
+            "file": "plugin/cli/src/specone/templates/skills/specone-security/SKILL.md",
+            "line": 443,
+            "ac": "WAIVER-HUMAN-AC05",
+            "summary": "The portable copy renders the Claude Code owner command as `specone-waive <ID> <their reason>`, a skill the portable copies do not ship.",
+            "evidence": "make skills rewrites `/specone:waive` to `specone-waive` (tools.py PLUGIN_COMMAND_RE); OWNER-COMMANDS-AC02 says the portable copies have no owner skills. In Claude Code with skill copies and no plugin, the shown `/specone-waive` line would not run; the other-tools line `specone audit waive <ID> --reason '...'` is correct.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Accept as is (AC05 requires both copies to say the same), or in a later spec keep `/specone:waive` unrendered in the portable copy.",
+            "status": "open",
+            "first_seen": "2026-12-23T10:14:13Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "e1f045472e54abe5eef7d725ae5e30cf3c6367dd467986022195cbd64bd3ef69"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "WAIVER-HUMAN",
         "last_review": {
+          "commit": "f5bad38d863f9a2c0192ccf2871b47d4c31395f2",
+          "spec_sha256": "6b5c2af8f07c1deb7d92dda05840065c2d316b78e3ad0fd512791e861f3c8bc5",
+          "ac_sha256": "56cdbc283b77c21d5fc824e2ab27b3fa26fafab4f4812cbbc9d445333fc143c6",
+          "at": "2026-12-23T10:14:13Z",
+          "lenses": {
+            "spec-compliance": "f5bad38d863f9a2c0192ccf2871b47d4c31395f2",
+            "security": "f5bad38d863f9a2c0192ccf2871b47d4c31395f2"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
             "2.2": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
