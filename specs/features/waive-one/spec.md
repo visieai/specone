@@ -98,10 +98,13 @@ lists the commands; the one next step is shown by `/specone:status`.
 - **Then** the text list shows each waived finding's type next to its
   reason; the metrics summary has `findings.by_status` with `open`, `fixed`
   and `waived`, and a new `findings.waived_by_type` with `false-positive`,
-  `accepted-risk` and `wont-fix`, each 0 when there are none
+  `accepted-risk`, `wont-fix` and `untyped`, each 0 when there are none
+  (`untyped` counts old waivers stored without a type, so the four add up
+  to `waived`); the text list shows `untyped` as the type of such a waiver
 - **And** `review_text` ends `open <o>, fixed <f>, waived <w>.`, followed,
   when `<w>` is above 0, by
-  ` Waived: false-positive <a>, accepted-risk <b>, wont-fix <c>.`
+  ` Waived: false-positive <a>, accepted-risk <b>, wont-fix <c>.`, with
+  `, untyped <d>` before the final `.` only when `<d>` is above 0
 - **And** the done skill's `## Waivers` section lists each waiver's type
   with its ID, slug, reason and who waived it;
   `docs/schemas/metrics-1.schema.json` names `waived_by_type` and keeps
@@ -234,3 +237,4 @@ lists the commands; the one next step is shown by `/specone:status`.
   findings with the same type and reason. Spec review: all-or-nothing for
   several findings, owner-word errors, the exact last line of help, the
   shared next-step block.
+- 2026-12-23: WAIVE-ONE-AC02 amended: old waivers without a type count as `untyped` (owner, review F2).

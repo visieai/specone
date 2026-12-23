@@ -97,8 +97,8 @@ Never run `specone next` here, and write no `Next:` line.
    reports an unknown command, show the CLI error and supported choices.
    Preserve all existing command gates:
    never run `approve`, `findings waive`, `audit waive` or `owner`
-   (show their `cli_command` to run in a terminal), and never approve a
-   pull request.
+   (human-only: show their `cli_command` to run in a terminal, never offer
+   to run them), and never approve a pull request.
 5. **Last line.** End the reply with exactly this line:
 
    See what to do next: `/specone:status`
@@ -110,25 +110,6 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 - Never list internal steps (plan, implement, review, verify, done).
 - Showing help is read-only. Run another CLI command only when the user asked
   for that operation, and respect its human approval gates.
-
-## Tell the human the next step
-
-Codex progress updates have no `Next:` line. Show a resume command
-only when a stopped run needs resuming.
-Only for a command handoff, end every reply with exactly one `Next:` line
-as the last line: `Next: <text>`, the step `specone next` gives,
-using exactly what the user types: show its `command` (the skill
-`/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
-its `owner_command` in Claude Code (`command` for an open blocker) and
-elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
-and nothing else on the line. Put prerequisites above that line.
-Ask for at most one command per reply, in that `Next:` line; ask for the next
-one in a later reply. Batched questions (D0023) stay allowed.
-A human-only step (approve, developer review, a waive) is shown this way;
-never offer to run it.
-When `specone next` has `update`, show its `text` as the line directly
-before the `Next:` line.
 
 ## Without subagents or hooks
 

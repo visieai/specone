@@ -6,7 +6,7 @@ import unittest
 
 from tests.support import make_project
 from tests.test_context import ContextCase
-from tests.test_human_next_step import skill_texts
+from tests.test_human_next_step import next_rule_texts as skill_texts
 
 UNCONFIRMED = {".specone/knowledge/apps/web/stack.md": "status: unconfirmed\n"}
 CONFIRMED = {".specone/knowledge/apps/web/stack.md": "status: confirmed\n"}

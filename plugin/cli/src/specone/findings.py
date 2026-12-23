@@ -556,12 +556,12 @@ def _upgrade(finding: dict[str, Any]) -> dict[str, Any]:
         finding: A stored finding as read.
 
     Returns:
-        The same finding; an `accepted` one is `waived` with a `waiver` built
-        from its `acceptance`, which is dropped.
+        The same finding without the old `acceptance` key; an `accepted` one
+        is `waived` with a `waiver` built from that `acceptance`.
     """
+    acceptance = finding.pop("acceptance", None) or {}
     if finding["status"] != LEGACY_ACCEPTED:
         return finding
-    acceptance = finding.pop("acceptance", None) or {}
     finding["status"] = "waived"
     finding["waiver"] = {
         "by": acceptance.get("by"),
@@ -1448,7 +1448,7 @@ def _result(
                 if item["status"] == "waived":
                     waiver = item.get("waiver") or {}
                     lines.append(
-                        f"{item['id']} waived ({waiver.get('type') or 'no type'}) by "
+                        f"{item['id']} waived ({waiver.get('type') or 'untyped'}) by "
                         f"{waiver.get('by')}: {waiver.get('reason')}"
                     )
         if task_round is not None and task_round["limit_reached"]:

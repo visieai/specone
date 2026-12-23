@@ -196,7 +196,8 @@ class WaiveShownAC02Test(WaiveCase):
         found = payload["summary"]["findings"]
         self.assertEqual(found["by_status"], {"open": 0, "fixed": 0, "waived": 3})
         self.assertEqual(
-            found["waived_by_type"], {"false-positive": 1, "accepted-risk": 1, "wont-fix": 1}
+            found["waived_by_type"],
+            {"false-positive": 1, "accepted-risk": 1, "wont-fix": 1, "untyped": 0},
         )
         self.assertTrue(
             payload["review_text"].endswith(
@@ -204,6 +205,32 @@ class WaiveShownAC02Test(WaiveCase):
             ),
             payload["review_text"],
         )
+
+    def test_WAIVE_ONE_AC02_old_waiver_without_type_is_untyped(self) -> None:
+        self.ok("findings", "waive", SPEC, "F1", "--type", "wont-fix", "--by", "A", "--reason", "r")
+        self.ok("findings", "waive", SPEC, "F2", "--type", "wont-fix", "--by", "A", "--reason", "r")
+        data = json.loads(self.sarif.read_text("utf-8"))
+        props = data["runs"][0]["results"][1]["properties"]
+        props["waiver"] = {"by": "Old", "at": "2026-01-02T00:00:00Z", "reason": "old"}
+        self.sarif.write_text(json.dumps(data), encoding="utf-8")
+        payload = self.ok("metrics", "record", SPEC)
+        self.assertEqual(check(payload, load_schema("metrics-1")), [], payload)
+        found = payload["summary"]["findings"]
+        self.assertEqual(
+            found["waived_by_type"],
+            {"false-positive": 0, "accepted-risk": 0, "wont-fix": 1, "untyped": 1},
+        )
+        self.assertEqual(sum(found["waived_by_type"].values()), found["by_status"]["waived"])
+        self.assertTrue(
+            payload["review_text"].endswith(
+                "waived 2. Waived: false-positive 0, accepted-risk 0, wont-fix 1, untyped 1."
+            ),
+            payload["review_text"],
+        )
+        code, out, _err = self.text("findings", "list", SPEC)
+        self.assertEqual(code, 0, out)
+        line = next(x for x in out.splitlines() if x.startswith("F2 "))
+        self.assertIn("(untyped)", line)
 
     def test_WAIVE_ONE_AC02_no_waived_part_at_zero(self) -> None:
         summary = {
@@ -324,6 +351,15 @@ class OldAcceptedAC04Test(WaiveCase):
             {k: v for k, v in after.items() if k not in rest},
         )
 
+    def test_WAIVE_ONE_AC04_open_with_null_acceptance_lists_valid(self) -> None:
+        data = json.loads(self.sarif.read_text("utf-8"))
+        data["runs"][0]["results"][0]["properties"]["acceptance"] = None
+        self.sarif.write_text(json.dumps(data), encoding="utf-8")
+        payload = self.ok("findings", "list", SPEC)
+        self.assertEqual(check(payload, load_schema("findings-1")), [], payload)
+        self.assertEqual(payload["findings"][0]["status"], "open")
+        self.assertNotIn("acceptance", payload["findings"][0])
+
     def test_WAIVE_ONE_AC04_broken_acceptance_clean_error(self) -> None:
         self.make_old("not an object")
         code, out, err = self.text("findings", "list", SPEC)
@@ -412,8 +448,9 @@ class HelpAC06Test(DoneCase):
             text = text.replace("\r\n", "\n")
             self.assertIn(self.DESCRIPTION, text, name)
             self.assertNotIn("Run `specone next", text, name)
-            steps = text[: text.index("## Tell the human the next step")]
-            for line in steps.splitlines():
+            self.assertNotIn("## Tell the human the next step", text, name)
+            self.assertNotIn("end every reply with exactly one `Next:` line", flat(text), name)
+            for line in text.splitlines():
                 self.assertFalse(line.strip().startswith("Next:"), (name, line))
             self.assertIn(f"See what to do next: {status}", flat(text), name)
             self.assertIn("/specone:spec <idea>" if name == "plugin" else "specone-spec", text)

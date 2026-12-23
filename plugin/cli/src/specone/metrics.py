@@ -284,14 +284,15 @@ def summarize(
     by_severity = {severity: 0 for severity in SEVERITIES}
     by_lens: dict[str, int] = {}
     by_status = {status: 0 for status in STATUSES}
-    # WAIVE-ONE-AC02: waivers counted by reason type, each 0 when there are none.
-    waived_by_type = {kind: 0 for kind in WAIVER_TYPES}
+    # WAIVE-ONE-AC02: waivers counted by reason type, each 0 when there are none;
+    # an old waiver stored without a type counts as `untyped`.
+    waived_by_type = {kind: 0 for kind in (*WAIVER_TYPES, "untyped")}
     for finding in findings:
         by_severity[finding["severity"]] += 1
         by_status[finding["status"]] += 1
         kind = (finding.get("waiver") or {}).get("type") if finding["status"] == "waived" else None
-        if kind in waived_by_type:
-            waived_by_type[kind] += 1
+        if finding["status"] == "waived":
+            waived_by_type[kind if kind in WAIVER_TYPES else "untyped"] += 1
         by_lens[finding["lens"]] = by_lens.get(finding["lens"], 0) + 1
     history = [h for h in state["history"] if isinstance(h, dict)]
     specs, _failures = load_specs(project)
@@ -346,7 +347,10 @@ def review_text(summary: dict[str, Any]) -> str:
     line = f"Review: {total} {word}; by severity: {by_severity}; by lens: {by_lens}; {by_status}."
     if status.get("waived", 0) > 0:
         kinds = findings.get("waived_by_type") or {}
-        line += " Waived: " + ", ".join(f"{k} {kinds.get(k, 0)}" for k in WAIVER_TYPES) + "."
+        parts = [f"{k} {kinds.get(k, 0)}" for k in WAIVER_TYPES]
+        if kinds.get("untyped", 0) > 0:
+            parts.append(f"untyped {kinds['untyped']}")
+        line += " Waived: " + ", ".join(parts) + "."
     return line
 
 

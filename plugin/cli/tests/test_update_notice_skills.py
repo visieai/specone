@@ -20,7 +20,8 @@ def flat(path: Path) -> str:
 
 class SkillsShowNoticeAC03Test(unittest.TestCase):
     def test_UPDATE_NOTICE_AC03_help_status_spec_show_the_notice(self) -> None:
-        for name in ("help", "status"):
+        # help writes no `Next:` line and never runs `specone next` (WAIVE-ONE-AC06).
+        for name in ("status",):
             for path in (SKILLS / name / "SKILL.md", COPIES / f"specone-{name}" / "SKILL.md"):
                 with self.subTest(path=str(path.relative_to(REPO))):
                     self.assertIn(RULE, flat(path))
@@ -32,7 +33,8 @@ class SkillsShowNoticeAC03Test(unittest.TestCase):
                 self.assertIn("Show `update.text`, when set, right above `Next:`.", finish)
 
     def test_UPDATE_NOTICE_AC03_other_skills_do_not(self) -> None:
-        for name in ("fix", "implement", "review", "done", "plan", "verify", "init", "security"):
+        names = ("fix", "implement", "review", "done", "plan", "verify", "init", "security", "help")
+        for name in names:
             with self.subTest(skill=name):
                 self.assertNotIn(RULE, flat(SKILLS / name / "SKILL.md"))
 

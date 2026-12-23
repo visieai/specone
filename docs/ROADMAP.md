@@ -62,7 +62,8 @@ planned: commands it names that were later removed or renamed
 the current user commands are in
 [D0040](decisions/0040-owner-plan-2026-12-02.md), plus the owner's
 `/specone:approve`, `/specone:waive` and `/specone:accept`
-([D0059](decisions/0059-owner-slash-commands.md)).
+([D0059](decisions/0059-owner-slash-commands.md); `/specone:accept` was
+replaced by waive --type in v0.32, WAIVE-ONE).
 
 Includes the quick lane for small changes (D0017). The pilot
 schedule is in [D0018](decisions/0018-early-pilot.md).

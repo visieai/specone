@@ -30,6 +30,11 @@ def skill_texts() -> dict[str, str]:
     return out
 
 
+def next_rule_texts() -> dict[str, str]:
+    """The copies that end replies with a `Next:` line: all but help (WAIVE-ONE-AC06)."""
+    return {k: v for k, v in skill_texts().items() if not k.endswith("/help")}
+
+
 def payload(action: str) -> dict[str, object]:
     return {
         "action": action,
@@ -66,7 +71,7 @@ class HumanNextStepTest(unittest.TestCase):
         self.assertEqual(text.splitlines()[1:], ["  run: /specone:spec X"])
 
     def test_HUMAN_NEXT_STEP_AC02_skills_show_the_human_the_cli_command(self) -> None:
-        for name, text in skill_texts().items():
+        for name, text in next_rule_texts().items():
             flat = " ".join(text.split())
             self.assertRegex(flat, r"exact `cli_command` from `specone next`", name)
             self.assertIn("its `owner_command` in Claude Code", flat, name)  # OWNER-COMMANDS-AC04
@@ -74,7 +79,7 @@ class HumanNextStepTest(unittest.TestCase):
             self.assertIn("Write that path out in full", flat, name)
 
     def test_HUMAN_NEXT_STEP_AC03_skills_end_with_next_line(self) -> None:
-        for name, text in skill_texts().items():
+        for name, text in next_rule_texts().items():
             flat = " ".join(text.split())
             self.assertTrue(re.search(r"end every reply with exactly one `Next:` line", flat), name)
 
