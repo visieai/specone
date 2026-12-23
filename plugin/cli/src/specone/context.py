@@ -983,8 +983,8 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
         return _step(spec_id, "review spec", "the spec is a draft", spec_command, to_review)
     if current in IN_PROGRESS:
         reason = f"continue from {current}"
-        if current == "verifying":  # FRICTION-FIXES-AC02
-            if not review_at_head(project, spec)[0]:
+        if current == "verifying":  # FRICTION-FIXES-AC02: the reason follows `step`
+            if step == "review":
                 reason = "continue from verifying: run the review (none is current)"
             else:
                 reason = (
