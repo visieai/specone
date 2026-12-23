@@ -105,7 +105,7 @@ The full index of docs is [docs/README.md](docs/README.md).
   empty `## [Unreleased]`; it never commits, tags or pushes. Then commit
   what it changed as the release commit.
 - After the release commit, run `make release-eval` (RELEASE-EVAL) before
-  `make release-check`: it builds the dist and runs five eval
+  `make release-check`: it builds the dist and runs six eval
   scenarios once each with the main model on it, then writes their result
   table into the version's `CHANGELOG.md` section beside the previous
   release's. A live run costs money, so only the owner starts it; commit the

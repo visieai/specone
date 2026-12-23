@@ -60,4 +60,4 @@ None.
 
 - [x] 2.1 The two Go fixtures (covers: GO-FIXTURE-AC01, GO-FIXTURE-AC02, GO-FIXTURE-AC03, GO-FIXTURE-AC04; reuse: python-flask fixture (evals/mass/fixtures/python-flask/expected.json))
 - [x] 2.2 Go scenario, seed and the release eval's sixth row and `skipped` result (covers: GO-FIXTURE-AC05; reuse: build_table (scripts/release_eval.py:237), 02-quick-lane (evals/build/02-quick-lane.toml))
-- [ ] 2.3 Docs (covers: GO-FIXTURE-AC06; reuse: new pattern: prose edits)
+- [x] 2.3 Docs (covers: GO-FIXTURE-AC06; reuse: new pattern: prose edits)
