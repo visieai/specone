@@ -145,7 +145,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    This step shows no advisory line: it only collects the result, and every
    advisory is first shown in the step 5 list, after the summary line.
    Collect each item of `advisories[]` (`package`, `version`, `id`,
-   `severity.level`, `fixed` and `upgrade_to`), each `not_checkable[]`
+   `severity.level`, `fixed` and `upgrade_to`) with its `waiver`, each `not_checkable[]`
    dependency with its `reason`, the `checked` count and every `warnings`
    message. Transitive packages
    are checked for an npm v2 or v3 `package-lock.json`, a `pnpm-lock.yaml`
@@ -236,6 +236,14 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
    `not_checkable[]` items, `warnings` and the project-wide note for a path
    scan are shown as before, after the items.
+
+   An advisory with a non-null `waiver` (stored in
+   `.specone/audit-waivers.toml` by an earlier run) is listed once under
+   `Waived:`, after the items, as
+   `<ID> <package> <version>, until <until> (<by>: <reason>)`; it is not an
+   item to pick, is not in the recommended set and gets no "Why not fix"
+   question; with no other item left to pick, the "Which should I fix?"
+   question is not asked: go to step 8 (report) and step 9.
 
    Ask one question, "Which should I fix?", by questions.md. The
    recommended set is every critical, high and unknown item plus every
@@ -370,6 +378,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    unfinished one `Not fixed: <reason>` (with its spec ID when it has one),
    an untested one `Untested: <reason>`. The waivers as
    `{"id": "F2" or "<advisory ID>", "by": "<name>", "reason": "<the user's words>"}`.
+   Send no input waiver for an advisory with a stored waiver: the CLI
+   applies the stored one. Every advisory waiver sent here, including the
+   `waive` choice of step 6, is stored by the CLI for 30 days in
+   `.specone/audit-waivers.toml` (the user changes `until` or deletes an
+   entry by hand); a code finding's waiver stays in the report only.
    Pipe it on stdin to
    `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json`
    (UTC time from `date -u +%Y%m%d-%H%M%S`; on Windows
@@ -402,6 +415,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    upgrade ran), else the original one. Show a mitigated advisory as
    "Mitigated by <SPEC-ID>-ACnn (still open in the report)", counted apart
    from fixed items and from open items; it is not the `Next:` command.
+   An advisory with a stored waiver counts as waived, not open, and it is
+   never the `Next:` command. For each advisory waived in this run, the
+   summary says `Waived until <until>` (the `waiver.until` of the step 8
+   output).
 
 ## Blocked and handoff
 
