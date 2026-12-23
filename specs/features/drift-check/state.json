@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DRIFT-CHECK",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T09:25:24Z",
+    "hash": "a798dc8bc5dfe50cba4711b01db92d60ce25f19df783a6715b4fea65b7b27a09",
+    "ac_hashes": {
+      "DRIFT-CHECK-AC01": "01eb22c8e9383d5583c0388e2c46fc97feb100aa2de357ed44a019dbdc81b083",
+      "DRIFT-CHECK-AC02": "e5d5c96b34a6e4f46bc2fe6fb37d41b4f580df05d03403b798f26b865d31e995",
+      "DRIFT-CHECK-AC03": "e741d7927ff8556a367094f34d90aa221522a5aa416c0f522919c77d41fe43d9"
+    },
+    "hash_version": 2,
+    "test_hash": "9e927de747561154b5f4d3faefb906fb320a24194a31d99a33f7652de4735986",
+    "test_field_hashes": {
+      "test": "e60dbaa8c347f93283c9b7c5ee8ecf09a26955bb7eb2d8973498c8d70329b411",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-23T09:16:46Z",
       "by": "specone",
       "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:25:24Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

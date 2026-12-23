@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SCOPE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T09:25:24Z",
+    "hash": "838054a8db5b0fd2a3979928fd9d425a93d36298e3db31f9c3c95171bac46342",
+    "ac_hashes": {
+      "REVIEW-SCOPE-AC01": "562f3e4b4d285959f4f4a12afb75db20b9c364eabb79f5a9a7f0b920c87ca9b1",
+      "REVIEW-SCOPE-AC02": "93457f7fb9e6a27139e70da722645267a2ac2613ebb98f9b66b90a61d7052de2",
+      "REVIEW-SCOPE-AC03": "e334073d412b6c0bf7ea3145cd0e97ba79fc494b443c93de98c8332da193e826"
+    },
+    "hash_version": 2,
+    "test_hash": "4f91b0897b8f542002d1c8a12ad19f9b1745fa2c3570beffe7a499172e728c3b",
+    "test_field_hashes": {
+      "test": "1ec81f1970f93f90508316a05c11c1487cf02d497f68d02a5215ddd08d52501c",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-23T09:16:45Z",
       "by": "specone",
       "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:25:24Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

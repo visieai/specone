@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "STATE-MERGE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T09:25:23Z",
+    "hash": "6da9cee88133e93f3d3dff47833df82e3d11f5b1d9e7e27e1d4bb257a3e63206",
+    "ac_hashes": {
+      "STATE-MERGE-AC01": "c3eb79cbf7c28e4ac78d87bb55e4a81a391120532e2917a74caae5ebca5b92df",
+      "STATE-MERGE-AC02": "fb367003f362e0e90acc2b5adf638dd90ef7bf56057b4470e781683ddce8d117",
+      "STATE-MERGE-AC03": "829206c0cdadeba356f54a7d82e8ffb3df325fcc54949f32fdbbcdb6abf4091d",
+      "STATE-MERGE-AC04": "efeefeed1e76554b8db3665ed02e0aec37c873ca30924e7b676eadd9945311f5"
+    },
+    "hash_version": 2,
+    "test_hash": "b2cfaf77d207f9933e34e65dfe7e9a70c4841c13391e67ec60e8d2460a9e35bd",
+    "test_field_hashes": {
+      "test": "e62303f0205b6dfb14a2c7d04e1905714516cce049822f4064610ec1afb485e7",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +43,15 @@
       "at": "2026-12-23T09:18:50Z",
       "by": "specone",
       "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:25:23Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
