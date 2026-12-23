@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CI-FETCH-TAGS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC02 says v0.10.0 is the only local tag, but a plain depth-1 clone may bring tags; the test clone must use --no-tags.",
+      "step": null,
+      "at": "2026-12-23T00:40:39Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: no timeout for a hanging git ls-remote or fetch; added 60 s per attempt.",
+      "step": null,
+      "at": "2026-12-23T00:40:39Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: the tag rule lived in both the script and the tests and could drift; the tests now load it from the script (AC04).",
+      "step": null,
+      "at": "2026-12-23T00:40:39Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC03 did not say which __init__.py holds the version; it now names the checked-out plugin/cli/src/specone/__init__.py.",
+      "step": null,
+      "at": "2026-12-23T00:40:39Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: fork pull requests were not covered; Constraints now say origin is the base repository there.",
+      "step": null,
+      "at": "2026-12-23T00:40:39Z"
+    }
+  ],
+  "summary": null
+}

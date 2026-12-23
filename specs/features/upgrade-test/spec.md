@@ -110,3 +110,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-22: Changed by SKILL-CLEANUP (owner decision 2026-12-22): the Constraint "init never deletes" now reads that an untouched skill a release no longer ships is removed (method `remove`). AC text unchanged.
 - 2026-12-23: Amended (owner decision 2026-12-23): AC01 also allows `.specone/.gitignore`, which INIT-CONFLICT-HELP-AC02 changes on every init.
 - 2026-12-23: UPGRADE-TEST-AC01 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line
+- 2026-12-23: CI-FETCH-TAGS (draft) replaces `fetch-depth: 0` with a one-tag fetch and picks the previous release by version, not by `--merged HEAD`; AC04, its `fetch-depth` Constraint and the Glossary change only through `specone amend` and the owner's approval once CI-FETCH-TAGS is approved.
