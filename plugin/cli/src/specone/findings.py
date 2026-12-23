@@ -587,6 +587,8 @@ Baseline = Callable[[dict[str, Any]], dict[str, Any]]
 KeepOpen = Callable[[dict[str, Any]], str | None]
 """Returns why an unreported finding stays open, or None to close it."""
 
+CLAIMABLE = ("file unchanged", "no feature file changed")
+"""The FINDINGS-CLOSE reasons a fixed claim can overcome (FIX-FIRST-AC01)."""
 CLAIM_FIELDS = ("lens", "fixed", "same_as", "evidence", *INPUT_FIELDS)
 """The fields a fixed claim may carry; only lens, same_as and evidence count (FIX-FIRST-AC02)."""
 
@@ -837,8 +839,8 @@ def _decide(
     evidence = claims.evidence.get(finding["id"]) if claims is not None else None
     finding.pop("fix_claim", None)  # AC02: a run that does not claim it again removes it
     reason = keep_open(finding)
-    if claims is None or evidence is None or reason is None:
-        return reason, False  # unclaimed, or its code changed: FINDINGS-CLOSE as today
+    if claims is None or evidence is None or reason not in CLAIMABLE:
+        return reason, False  # unclaimed, its code changed, or unknown: as today
     if claims.head is None:
         return "claim needs git", False
     seen = claims.seen(finding)

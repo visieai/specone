@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "task/claim-closes-baseline-unknown"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/claim-closes-baseline-unknown",
+          "level": "warning",
+          "message": {
+            "text": "A fixed claim can close a finding FINDINGS-CLOSE keeps open as `baseline unknown`, though AC01's Given limits claims to `file unchanged` or `no feature file changed`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 840
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "claim-closes-baseline-unknown",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 840,
+            "ac": "FIX-FIRST-AC01",
+            "summary": "A fixed claim can close a finding FINDINGS-CLOSE keeps open as `baseline unknown`, though AC01's Given limits claims to `file unchanged` or `no feature file changed`.",
+            "evidence": "`_decide` goes on to the claim steps for any non-None `reason` from keep_open, including `baseline unknown`.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Return the keep_open reason unchanged unless it is `file unchanged` or `no feature file changed`.",
+            "status": "open",
+            "first_seen": "2026-12-23T10:13:31Z",
+            "seen_commit": "652e26fe2700d5ce33eb5e2a4880d52df56401c7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "065a38ef27b6d96e58e9fab75718af45a651cac813bb0dde8421a3d74fbc3e7b"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FIX-FIRST",
+        "last_review": {
+          "task_reviews": {
+            "1.2": "652e26fe2700d5ce33eb5e2a4880d52df56401c7",
+            "1.3": "652e26fe2700d5ce33eb5e2a4880d52df56401c7"
+          }
+        }
+      }
+    }
+  ]
+}
