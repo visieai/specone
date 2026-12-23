@@ -29,26 +29,22 @@ Branch protection requires the `os-tests (macos-latest)` check in `.github/workf
 
 ## Acceptance criteria
 
-### CI-DOCS-FAST-AC01: The macOS entry's runner follows the change kind
+### CI-DOCS-FAST-AC01: The OS runner follows the event
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `os-tests` job is read
-- **Then** its `runs-on` is exactly `${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group' || needs.changes.outputs.code == 'false') && 'ubuntu-latest' || matrix.os }}` (whitespace normalized)
-- **And** `needs.changes.outputs.code == 'false'` is the same comparison as the step conditions (`!= 'false'`), so the runner and the skipped steps always agree
-- **And** evaluated for each case, it gives: pull request with code `'false'` → `ubuntu-latest`, every step after checkout skipped
-- **And** pull request that changes docs and code, or has no changed paths (code `'true'`, CI-HYGIENE-AC01) → `macos-latest`, steps run
-- **And** `changes` failed or cancelled (code `''`) → `macos-latest`, steps run
-- **And** `merge_group` (code always `'true'`, CI-HYGIENE-AC03) → `ubuntu-latest`, steps run; any other event (code `'true'`) → `macos-latest`, steps run
-- **And** the `windows-latest` entry → `windows-latest` in every case
-- **And** the matrix is still `[macos-latest, windows-latest]` with no `exclude`; `needs: changes`, `if: ${{ !cancelled() }}`, `timeout-minutes` and every step condition (`needs.changes.outputs.code != 'false'`) are unchanged
-- **And** `os-tests` has no `name:` key and its matrix value stays `macos-latest`, so the check is still named `os-tests (macos-latest)` when it runs on `ubuntu-latest`
+- **Then** its `runs-on` is exactly `${{ github.event_name == 'pull_request' && 'ubuntu-latest' || matrix.os }}` (whitespace normalized)
+- **And** the runner and the step conditions (`github.event_name != 'pull_request'`) read the same event check, so they always agree
+- **And** evaluated for each case, it gives: `pull_request` → `ubuntu-latest` for every entry, every step after checkout skipped
+- **And** `merge_group` or any other event → `matrix.os` (`macos-latest`, and `windows-latest` for both Windows shards), steps run
+- **And** `os-tests` has no `name:` key and no `exclude`, and `timeout-minutes` is unchanged, so the checks are still named `os-tests (macos-latest)`, `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` when they run on `ubuntu-latest` (CI-SPEED-AC01, CI-SPEED-AC02)
 
 ### CI-DOCS-FAST-AC02: The job says why
 
 - **Given** the `os-tests` job
 - **When** its comment is read
-- **Then** the comment contains "docs-only", "Linux" and "fail closed" (case-insensitive) and names CI-DOCS-FAST
-- **And** it still contains the CI-QUEUE-MACOS text on the merge queue, the macOS runner wait and "not tested on macOS"
+- **Then** the comment contains "pull request", "Linux" and "fail closed" (case-insensitive) and names CI-DOCS-FAST and CI-SPEED
+- **And** it says the merge queue may wait for a free macOS runner (CI-SPEED-AC05)
 
 ## Constraints and non-goals
 
@@ -82,3 +78,5 @@ Branch protection requires the `os-tests (macos-latest)` check in `.github/workf
 - 2026-12-22: Created (v0.32 plan item C3).
 - 2026-12-22: Revised after spec review: exact `runs-on` expression, all cases listed, check name kept, Windows reason, AC03 moved to Constraints (ID retired).
 - 2026-12-23: Amended by CI-SPEED-AC01/AC05: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02: `os-tests` runs on Linux for every pull request, not only docs-only ones, and on `matrix.os` in the merge queue; the matrix gains 2 Windows shards. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CI-DOCS-FAST-AC01 and AC02 amended by CI-SPEED-AC01/AC05: `os-tests` runs on Linux, steps skipped, for every pull request, not only docs-only ones, and on `matrix.os` in the merge queue; the matrix gains 2 Windows shards.
+- 2026-12-23: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02 amended: CI-SPEED-AC01/AC05: os-tests runs on Linux, steps skipped, for every pull request and on matrix.os in the merge queue

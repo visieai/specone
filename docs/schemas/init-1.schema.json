@@ -182,7 +182,9 @@
               "pr_check_workflow_exists",
               "pr_check_workflow_outdated",
               "secret_allow_denied",
-              "secrets_config_invalid"
+              "secrets_config_invalid",
+              "merge_driver_kept",
+              "merge_driver_not_set"
             ]
           },
           "app": {
@@ -209,6 +211,28 @@
         ],
         "additionalProperties": false
       }
+    },
+    "merge_driver": {
+      "type": "object",
+      "description": "The `specone-state` merge driver for `state.json` in the local git config (STATE-MERGE-AC04): `set` (would set, on a dry run), `unchanged`, `kept` (another driver value is kept, warning `merge_driver_kept`) or `skipped` (outside git or not writable, warning `merge_driver_not_set`); `driver` is the command, empty when skipped",
+      "properties": {
+        "action": {
+          "enum": [
+            "set",
+            "unchanged",
+            "kept",
+            "skipped"
+          ]
+        },
+        "driver": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "driver"
+      ],
+      "additionalProperties": false
     },
     "agents_section": {
       "type": [
@@ -339,6 +363,7 @@
     "updated",
     "migrated",
     "warnings",
+    "merge_driver",
     "agents_section",
     "launcher",
     "tools",

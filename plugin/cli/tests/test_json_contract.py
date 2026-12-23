@@ -211,6 +211,7 @@ class CommandMatrixTests(Case):
     def test_JSON_CONTRACT_AC03_every_documented_command_output_matches(self) -> None:
         # JSON-CONTRACT-AC03: each run is checked in `cli`; the table must be covered.
         app = str(self.root / "src" / "app.py")
+        state_file = str((self.root / spec_rel(SPEC)).parent / "state.json")
         hook = json.dumps({"tool_name": "Read", "tool_input": {"file_path": app}})
         steps: list[tuple[str, list[str], str]] = [
             ("guard", ["guard"], hook),
@@ -233,6 +234,8 @@ class CommandMatrixTests(Case):
             ("owner", ["owner", "approve"], "OTHER"),
             ("state", ["state", "get", SPEC], ""),
             ("state-list", ["state", "list"], ""),
+            # STATE-MERGE: one file as base, ours and theirs merges to itself.
+            ("state-merge", ["state", "merge", *[state_file] * 3, "state.json"], ""),
             ("amend", ["amend", SPEC, "--note", "wording"], ""),
             ("context", ["context", SPEC], ""),
             ("context-brief", ["context", SPEC, "--brief"], ""),

@@ -62,13 +62,16 @@ It ends the Windows waiver (D0041).
 
 ### CLI-WINDOWS-AC03: macOS and Windows in CI
 
-- **Given** a pull request to `main` or a push to `main`
+- **Given** a pull request to `main` in the merge queue (`merge_group`)
 - **When** CI runs
-- **Then** a job on `macos-latest` and a job on `windows-latest`, each with
-  Python 3.11 (the oldest supported version) and the dev tools from
-  `requirements-dev.txt` installed with `--require-hashes`, run the CLI tests
-  and the review Action tests with `python -m unittest` (no `make` needed),
-  and the workflow run fails when any job fails
+- **Then** a job on `macos-latest` and 2 jobs on `windows-latest` (2
+  shards, CI-SPEED-AC03), each with Python 3.11 (the oldest supported
+  version) and the dev tools from `requirements-dev.txt` installed with
+  `--require-hashes`, run the CLI tests and the review Action tests with
+  `python -m unittest` workers (no `make` needed), and the workflow run
+  fails when any job fails
+- **And** on a `pull_request` run these checks report from `ubuntu-latest`
+  with their steps skipped (CI-SPEED-AC01)
 
 ### CLI-WINDOWS-AC04: git missing, slow or loud
 
@@ -124,3 +127,5 @@ It ends the Windows waiver (D0041).
 - 2026-12-12: Changed by CI-HYGIENE (owner-approved): AC03 runs on a pull request that changes more than docs (CI-HYGIENE-AC01); for a docs-only pull request the macOS and Windows jobs still run and report but skip their test steps.
 - 2026-12-18: Changed by CI-FAST (owner-approved with CI-FAST): the macOS and Windows jobs run both suites with `python scripts/par_tests.py plugin/cli review` instead of `python -m unittest` (CI-FAST-AC01), and CI no longer runs on a push to `main` (CI-FAST-AC03); AC text kept.
 - 2026-12-23: Amended by CI-SPEED-AC01/AC02: CLI-WINDOWS-AC03: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CLI-WINDOWS-AC03 amended by CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped.
+- 2026-12-23: CLI-WINDOWS-AC03 amended: CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped

@@ -1,8 +1,7 @@
 """CI-DEDUP: CI runs each check once; the clone tests build their fixture once.
 
 Reads `.github/workflows/ci.yml` and the Makefile as text (no YAML library),
-like test_ci_hygiene.py; `scripts/ci_changes.py` is loaded from its file;
-`test_tools.py` and `test_init.py` are read with `ast`.
+like test_ci_hygiene.py; `test_tools.py` and `test_init.py` are read with `ast`.
 """
 
 from __future__ import annotations
@@ -13,9 +12,8 @@ from pathlib import Path
 from unittest import TestCase
 
 from tests.test_ci_fast import ci_text, run_lines
-from tests.test_ci_hygiene import JOB_IF, STEP_IF, job_keys, step_if
+from tests.test_ci_hygiene import STEP_IF, job_keys, step_if
 from tests.test_ci_tool_check import job_block, steps
-from tests.test_test_fast import load
 from tests.test_test_hygiene import make_recipe
 
 REPO = Path(__file__).resolve().parents[3]
@@ -104,19 +102,18 @@ class CheckJobTest(TestCase):
 
 
 class MassJobTest(TestCase):
-    """CI-DEDUP-AC02: mass skips docs-only changes, fail closed."""
+    """CI-DEDUP-AC02 (amended by CI-SPEED-AC01): mass skips its steps on a pull request."""
 
     def setUp(self) -> None:
         self.block = job_block(ci_text(), "mass")
         self.assertTrue(self.block, "no mass job in ci.yml")
 
-    def test_CI_DEDUP_AC02_mass_needs_changes_and_runs_unless_cancelled(self) -> None:
+    def test_CI_DEDUP_AC02_mass_on_ubuntu_with_no_needs_or_job_if(self) -> None:
         keys = job_keys(self.block)
-        self.assertIn("needs: changes", keys, keys)
-        job_ifs = [k for k in keys if k.startswith("if:")]
-        self.assertEqual(job_ifs, [f"if: {JOB_IF}"], keys)
+        self.assertIn("runs-on: ubuntu-latest", keys)
+        self.assertFalse(any(k.startswith(("needs:", "if:")) for k in keys), keys)
 
-    def test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_false(self) -> None:
+    def test_CI_DEDUP_AC02_mass_steps_after_checkout_skip_only_on_pull_request(self) -> None:
         items = steps(self.block)
         self.assertTrue(items, "mass has no steps")
         self.assertTrue(items[0][0].startswith("uses: actions/checkout@"), items[0])
@@ -125,17 +122,6 @@ class MassJobTest(TestCase):
         for step in items[1:]:
             with self.subTest(step=step[0]):
                 self.assertEqual(step_if(step), STEP_IF)
-
-    def test_CI_DEDUP_AC02_evals_changes_count_as_code(self) -> None:
-        mod = load("ci_changes")
-        for paths in (
-            ["evals/README.md"],
-            ["evals/mass/fixtures/a/spec.md"],
-            ["docs/install.md", "evals/seeds/x/README.md"],
-        ):
-            with self.subTest(paths=paths):
-                self.assertIs(mod.code_changed(paths), True, paths)
-        self.assertIs(mod.code_changed(["docs/install.md", "README.md"]), False)
 
 
 def class_node(path: Path, name: str) -> ast.ClassDef:

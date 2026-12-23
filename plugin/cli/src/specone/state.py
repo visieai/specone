@@ -1154,7 +1154,7 @@ def state_payload(state: StateData) -> dict[str, Any]:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone state get|set|list`.
+    """Registers `specone state get|set|list|merge`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -1183,11 +1183,18 @@ def register(subparsers: Subparsers) -> None:
         help="leave implementing after a fix that changes no behavior: waives only the "
         "red/green guard, needs a passing green run and --note",
     )
+    # STATE-MERGE: internal; git runs it as the `specone-state` merge driver.
+    merge = actions.add_parser(
+        "merge", parents=[global_flags()], help="merge driver for state.json (git runs it)"
+    )
+    for name, text in (("base", "%%O"), ("ours", "%%A"), ("theirs", "%%B"), ("path", "%%P")):
+        merge.add_argument(name, metavar=name.upper(), help=f"git's {text}")
+    merge.set_defaults(needs_config=False, config_errors_ok=True)
     parser.set_defaults(run=run)
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone state get|set|list`.
+    """Runs `specone state get|set|list|merge`.
 
     Args:
         args: The parsed arguments.
@@ -1201,6 +1208,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             another state, or `--force` without `--note`.
     """
     action = args.state_action
+    if action == "merge":
+        from specone.state_merge import run_merge  # lazy: only git runs it
+
+        return run_merge(args)
     if action == "list":
         specs, _failures = load_specs(project)
         entries = [state_payload(load_state(project, s.id)) for s in specs if s.id is not None]

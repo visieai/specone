@@ -187,12 +187,14 @@ class RepositoryTest(unittest.TestCase):
         match = re.search(r"\n  os-tests:\n(.*?)(?=\n  [a-z][a-z-]*:\n|\Z)", text, re.S)
         self.assertIsNotNone(match, "no os-tests job in ci.yml")
         job = match.group(1) if match else ""
-        self.assertIn("os: [macos-latest, windows-latest]", job)
+        # CI-SPEED-AC02: macOS and 2 Windows shards, run in the merge queue.
+        self.assertRegex(job, r"- os: macos-latest\n")
+        self.assertEqual(len(re.findall(r"- os: windows-latest\n\s+shard: [12]\n", job)), 2)
         self.assertIn('python-version: "3.11"', job)
         self.assertIn("python -m pip install --require-hashes -r requirements-dev.txt", job)
         # CI-FAST-AC01: both suites run through the parallel runner, not unittest discover.
-        # CI-WINDOWS-FAST-AC02 adds a Windows-only `--jobs 8` before the folders.
-        self.assertRegex(job, r"python scripts/par_tests\.py (\$\{\{[^}]*\}\} )?plugin/cli review")
+        # CI-WINDOWS-FAST-AC02 adds a Windows-only `--jobs 8 --shard <n>/2` before the folders.
+        self.assertRegex(job, r"python scripts/par_tests\.py (\$\{\{.*?\}\} )?plugin/cli review")
         self.assertNotIn("python -m unittest discover", job)
         self.assertNotIn("continue-on-error", job)
 

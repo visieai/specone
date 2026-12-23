@@ -33,11 +33,11 @@ The Windows test job takes about 10 minutes (test step 558 s with 4 workers) whi
 - **When** `par_tests.work_list([A, B])` builds the work list
 - **Then** it returns `(project, module)` pairs of both projects ordered by file size, biggest first, ties by project-relative POSIX path, so B's big module comes before A's small ones; `run_all` runs each module in its own project folder with that project's `src` on `PYTHONPATH`; `discover(project)` keeps its result; a project with no test files still exits 1 with "par_tests: no test files found"
 
-### CI-WINDOWS-FAST-AC02: The Windows test job uses 8 workers
+### CI-WINDOWS-FAST-AC02: The Windows test jobs use 8 workers
 
 - **Given** `.github/workflows/ci.yml`
 - **When** the `os-tests` job runs the suites
-- **Then** its test command passes `--jobs 8` on `windows-latest` and no `--jobs` elsewhere (the default, one per CPU), and still lists `plugin/cli` and `review`
+- **Then** its test command passes `--jobs 8 --shard <n>/2` on the `windows-latest` entries and neither elsewhere (the default, one per CPU, the whole list), and still lists `plugin/cli` and `review` (CI-SPEED-AC03)
 
 ## Constraints and non-goals
 
@@ -62,3 +62,5 @@ The Windows test job takes about 10 minutes (test step 558 s with 4 workers) whi
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-ci-windows-fast.md.
 - 2026-12-23: To be amended by TEST-WORKERS: the Constraint "`make test` keeps one worker per CPU" becomes one per CPU minus the load, or `SPECONE_TEST_JOBS`; CI is unchanged.
 - 2026-12-23: Amended by CI-SPEED-AC03: CI-WINDOWS-FAST-AC02: the Windows test step also passes `--shard <n>/2`, on 2 runners. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CI-WINDOWS-FAST-AC02 amended by CI-SPEED-AC03: the Windows test step also passes `--shard <n>/2`, on 2 runners.
+- 2026-12-23: CI-WINDOWS-FAST-AC02 amended: CI-SPEED-AC03: the Windows test step also passes --shard <n>/2, on 2 runners

@@ -8,6 +8,13 @@ on:
 permissions:
   contents: read
 
+# CI-SPEED-AC04: a new push to a pull request cancels its older run; every
+# merge-queue run has its own group (its run id), so it is never cancelled or
+# held by another run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     # The CLI and the review Action (D0038): lint, strict mypy and the tests
@@ -49,60 +56,36 @@ jobs:
         if: matrix.python == '3.15'
         run: make -j2 --output-sync=target typecheck coverage BIN=
 
-  changes:
-    # Tells os-tests and mass whether a pull request changes more than docs
-    # (CI-HYGIENE-AC01). Any other event, or any git error, gives code=true
-    # (CI-HYGIENE-AC03). Values from the event go through env, never inline.
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      code: ${{ steps.changes.outputs.code }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.11"
-      - name: Docs-only pull request?
-        id: changes
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-        run: python scripts/ci_changes.py
-
   os-tests:
     # The CLI and review test suites on macOS and Windows (CLI-WINDOWS-AC03;
     # it ends the D0041 waiver), on the oldest supported Python. Lint, types, coverage and
     # Python 3.15 stay on the Linux job. No make on Windows runners, so the
     # suites run with scripts/par_tests.py directly (CI-FAST-AC01).
-    # A docs-only pull request skips every step after checkout, but the job
-    # still runs, so its check names still report (CI-HYGIENE-AC02). Only an
-    # explicit `false` skips them, and the job runs even when `changes`
-    # fails, so the tests fail closed (CLI-HARDENING-AC09).
-    # In the merge queue, the macOS entry runs on Linux (CI-QUEUE-MACOS-AC01):
-    # a queued job could wait 15 minutes for a free macOS runner, be cancelled
-    # and drop the pull request from the merge queue, and branch protection
-    # requires the `os-tests (macos-latest)` check, so it must still report.
-    # Residual risk: the merge-queue commit (the pull request on the latest
-    # main and any queued ahead) is not tested on macOS; each pull request
-    # run tested its own changes on macOS.
-    # A docs-only pull request also runs the macOS entry on Linux
-    # (CI-DOCS-FAST-AC01): its steps are skipped anyway, so the required
-    # check reports in seconds instead of waiting for a macOS runner. The
-    # runner uses the same comparison as the step conditions, so both fail
-    # closed together: only an explicit `false` moves it; `true` or an empty
-    # value (`changes` failed or was cancelled) keeps macOS.
-    needs: changes
-    if: ${{ !cancelled() }}
-    runs-on: ${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group' || needs.changes.outputs.code == 'false') && 'ubuntu-latest' || matrix.os }}
+    # Where each check runs (CI-SPEED): a pull request runs lint, types and the
+    # Linux tests (`check`); the merge queue tests the exact commit that lands
+    # and also runs macOS, Windows (2 shards), the fixture matrix, the tool
+    # check and the benchmark. On a pull request every entry runs on Linux
+    # with every step after checkout skipped, so the required checks
+    # `os-tests (macos-latest)`, `os-tests (windows-latest, 1)` and
+    # `os-tests (windows-latest, 2)` report in seconds (the CI-DOCS-FAST
+    # pattern; a job-level `if:` would skip the matrix and its names never
+    # report). The runner and the steps read the same event check, and any
+    # event other than `pull_request` runs every step: fail closed.
+    # In the merge queue a macOS job may wait for a free macOS runner
+    # (CI-QUEUE-MACOS); the queue's 60-minute response timeout covers it.
+    # Residual risk: a pull request gets no macOS or Windows result before it
+    # is queued; a failure drops it from the queue.
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        include:
+          - os: macos-latest
+          - os: windows-latest
+            shard: 1
+          - os: windows-latest
+            shard: 2
     defaults:
       run:
         shell: bash
@@ -112,39 +95,39 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: needs.changes.outputs.code != 'false'
+        if: github.event_name != 'pull_request'
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: needs.changes.outputs.code != 'false'
+        if: github.event_name != 'pull_request'
         with:
           node-version: "26"
       - name: Fetch the previous release tag (upgrade tests, CI-FETCH-TAGS)
-        if: needs.changes.outputs.code != 'false'
+        if: github.event_name != 'pull_request'
         run: python scripts/fetch_release_tag.py
       - name: Install dev tools
-        if: needs.changes.outputs.code != 'false'
+        if: github.event_name != 'pull_request'
         run: python -m pip install --require-hashes -r requirements-dev.txt
       # Both suites run in parallel test modules, as `make test` does
       # (CI-FAST-AC01); par_tests.py sets each suite's cwd and PYTHONPATH.
       # Windows starts processes slowly and the tests mostly wait on them, so
-      # its job runs 8 workers on 4 cores (CI-WINDOWS-FAST-AC02).
+      # each Windows job runs 8 workers on 4 cores (CI-WINDOWS-FAST-AC02) on
+      # its half of the work list (CI-SPEED-AC03: `--shard <n>/2`).
       - name: CLI and review Action tests
-        if: needs.changes.outputs.code != 'false'
-        run: python scripts/par_tests.py ${{ matrix.os == 'windows-latest' && '--jobs 8' || '' }} plugin/cli review
+        if: github.event_name != 'pull_request'
+        run: python scripts/par_tests.py ${{ matrix.shard && format('--jobs 8 --shard {0}/2', matrix.shard) || '' }} plugin/cli review
 
   mass:
     # QA-MASS (D0022): the fixture matrix (AC01), the spec parser fuzz (AC03),
     # the eval tools' own tests and the speed benchmark (AC05, slow medians
     # only warn). No network clones and no model runs here.
-    # CI-DEDUP-AC02: a docs-only pull request skips every step after
-    # checkout, as in os-tests; the job still runs, so its check reports.
-    # Only an explicit `false` skips them and the job runs even when
-    # `changes` fails, so mass fails closed.
-    needs: changes
-    if: ${{ !cancelled() }}
+    # Where each check runs (CI-SPEED): a pull request runs lint, types and the
+    # Linux tests (`check`); the merge queue also runs macOS, Windows (2
+    # shards), the fixture matrix, the tool check and the benchmark. On a pull
+    # request every step after checkout is skipped, but the job still runs,
+    # so its check reports; any other event runs every step (fail closed).
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -152,17 +135,17 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        if: needs.changes.outputs.code != 'false'
+        if: github.event_name != 'pull_request'
         with:
           python-version: "3.11"
       - name: Fixture matrix, fuzz and eval tool tests
-        if: needs.changes.outputs.code != 'false'
+        if: github.event_name != 'pull_request'
         run: make mass PY=python
       - name: Tool check (every supported AI tool, no model)
-        if: needs.changes.outputs.code != 'false'
+        if: github.event_name != 'pull_request'
         run: make tool-check PY=python
       - name: Speed benchmark (warns only)
-        if: needs.changes.outputs.code != 'false'
+        if: github.event_name != 'pull_request'
         run: make bench PY=python
 
   # Runs the review Action itself on Linux and macOS (ACTION-IO-AC01).

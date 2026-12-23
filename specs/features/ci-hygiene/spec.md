@@ -40,35 +40,30 @@ lints `evals/` and adds one test that every version and pin agree.
 
 ## Acceptance criteria
 
-### CI-HYGIENE-AC01: Docs-only changes are recognised
+### CI-HYGIENE-AC01: No docs-only check is left
 
-- **Given** a list of changed paths
-- **When** `scripts/ci_changes.py` sorts them
-- **Then** it reports `code=false` only when the list is not empty and every
-  path either starts with `docs/`, or ends with `.md` (lower case) and does
-  not start with `plugin/` or `review/src/`
-- **And** any other path, or an empty list, gives `code=true`
-- **And** for a renamed file both the old and the new path are in the list,
-  and a deleted file is in the list
+- **Given** the repository
+- **When** its scripts and tests are read
+- **Then** `scripts/ci_changes.py` does not exist and no test loads it:
+  every pull request skips the OS steps (CI-SPEED-AC01), so no change is
+  sorted into docs and code
 
 ### CI-HYGIENE-AC02: The OS jobs still report
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its jobs are read
-- **Then** a `changes` job (on ubuntu, with `timeout-minutes`) outputs
-  `code`, and `os-tests` has `needs: changes` and no job-level `if:`
+- **Then** there is no `changes` job, and `os-tests` has no `needs`, no
+  job-level `if:` and no `name:` key, so its check names still report
 - **And** every `os-tests` step after checkout has
-  `if: needs.changes.outputs.code == 'true'`
-- **And** the `os-tests` matrix is still `[macos-latest, windows-latest]` and
-  its job name is unchanged; `check` and `mass` have no `needs: changes` and
-  no step that reads `needs.changes`
+  `if: github.event_name != 'pull_request'` (CI-SPEED-AC01)
+- **And** `check` has no `needs`, no job-level `if:` and no step that reads
+  the event
 
-### CI-HYGIENE-AC03: Everything runs outside a readable pull request
+### CI-HYGIENE-AC03: Everything runs outside a pull request
 
-- **Given** any event other than `pull_request` (such as `merge_group` or
-  `push`), or a `pull_request` whose changed paths cannot be read
-- **When** the `changes` job runs
-- **Then** it outputs `code=true`
+- **Given** any event other than `pull_request` (such as `merge_group`)
+- **When** CI runs
+- **Then** every step of `os-tests` and `mass` runs (CI-SPEED-AC01)
 
 ### CI-HYGIENE-AC04: evals is linted
 
@@ -154,3 +149,5 @@ lints `evals/` and adds one test that every version and pin agree.
 - 2026-12-18: Changed by CI-FAST (owner-approved with CI-FAST): CI no longer runs on a push to `main` (CI-FAST-AC03), so the push case of AC03 no longer occurs; AC text kept.
 - 2026-12-22: Changed by CI-DEDUP (owner-approved with CI-DEDUP): `mass` now needs `changes` and skips its steps on a docs-only pull request with the same fail-closed rule as `os-tests` (CI-DEDUP-AC02); `evals/` counts as code. AC text unchanged.
 - 2026-12-23: Amended by CI-SPEED-AC01: CI-HYGIENE-AC01, CI-HYGIENE-AC02, CI-HYGIENE-AC03: the `changes` job and `scripts/ci_changes.py` are removed; `os-tests` steps skip on every pull request and run on any other event. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CI-HYGIENE-AC01, AC02 and AC03 amended by CI-SPEED-AC01: the `changes` job and `scripts/ci_changes.py` are removed; the `os-tests` and `mass` steps after checkout skip on every pull request and run on any other event.
+- 2026-12-23: CI-HYGIENE-AC01, CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-SPEED-AC01: the changes job and scripts/ci_changes.py are removed; the os-tests and mass steps skip on every pull request and run on any other event

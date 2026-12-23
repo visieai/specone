@@ -57,6 +57,7 @@ flowchart TD
 | `knowledge.py` | `specone knowledge record` (the knowledge step), the `knowledge_missing` done guard, the `knowledge_source_missing` validate check (a cited path or `file:line` that does not exist) and pattern entries (`patterns.md` and the per-spec `patterns/<spec-id-lower>.md` files) matched to a task's files for `context` | CLI-KNOWLEDGE |
 | `claims.py` | No command: advisory worktree ownership of a spec build, kept under the git common dir; stalled after `[agents] stall_hours`; only `specone handoff --takeover` replaces another owner | SPEC-CLAIM |
 | `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state` | CLI-STATE |
+| `state_merge.py` | No `register`: the `state.json` merge driver behind `specone state merge` (git runs it): joins runs, takes one-side changes, else git's line merge and exit 1 | STATE-MERGE |
 | `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
 | `modules.py` | Module detection for app-based knowledge: framework layouts on the walker's file list, no file opened (D0036) | CLI-INIT |
 | `stack/` | `specone stack detect` (package; inside: cmd > stackmd > detect > python, node, go > locks > apps > files > model) | CLI-STACK |

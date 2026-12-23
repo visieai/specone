@@ -1,4 +1,4 @@
-"""Tests for the os-tests runner on docs-only pull requests (spec: CI-DOCS-FAST).
+"""Tests for the os-tests runner per event (spec: CI-DOCS-FAST, amended by CI-SPEED).
 
 Reads `.github/workflows/ci.yml` as text; no workflow runs. The `runs-on`
 expression and the step conditions are evaluated with a small model of
@@ -12,13 +12,8 @@ import re
 from unittest import TestCase
 
 from tests.test_ci_hygiene import STEP_IF, job_keys, step_if
-from tests.test_ci_queue_macos import os_tests, runs_on
+from tests.test_ci_queue_macos import RUNS_ON, os_tests, runs_on
 from tests.test_ci_tool_check import steps
-
-RUNS_ON = (
-    "${{ matrix.os == 'macos-latest' && (github.event_name == 'merge_group'"
-    " || needs.changes.outputs.code == 'false') && 'ubuntu-latest' || matrix.os }}"
-)
 
 TOKEN = re.compile(r"\s*('(?:[^']|'')*'|==|!=|&&|\|\||[()!]|[A-Za-z_][\w.-]*)")
 
@@ -103,84 +98,61 @@ def evaluate(expr: str, context: dict[str, str]) -> str | bool:
     return value
 
 
-def ctx(os_name: str, event: str, code: str) -> dict[str, str]:
-    return {
-        "matrix.os": os_name,
-        "github.event_name": event,
-        "needs.changes.outputs.code": code,
-    }
+def ctx(os_name: str, event: str) -> dict[str, str]:
+    return {"matrix.os": os_name, "github.event_name": event}
 
 
-# (case, matrix os, event, code, runner, steps run)
+# (case, matrix os, event, runner, steps run): CI-SPEED-AC01 amends AC01, so
+# the runner follows the event alone.
 CASES = [
-    ("docs-only pull request", "macos-latest", "pull_request", "false", "ubuntu-latest", False),
-    ("code pull request", "macos-latest", "pull_request", "true", "macos-latest", True),
-    ("changes failed or cancelled", "macos-latest", "pull_request", "", "macos-latest", True),
-    ("merge queue", "macos-latest", "merge_group", "true", "ubuntu-latest", True),
-    ("other event", "macos-latest", "push", "true", "macos-latest", True),
-    ("windows docs-only", "windows-latest", "pull_request", "false", "windows-latest", False),
-    ("windows code", "windows-latest", "pull_request", "true", "windows-latest", True),
-    ("windows failed changes", "windows-latest", "pull_request", "", "windows-latest", True),
-    ("windows queue", "windows-latest", "merge_group", "true", "windows-latest", True),
-    ("windows other event", "windows-latest", "push", "true", "windows-latest", True),
+    ("macOS pull request", "macos-latest", "pull_request", "ubuntu-latest", False),
+    ("macOS merge queue", "macos-latest", "merge_group", "macos-latest", True),
+    ("macOS other event", "macos-latest", "push", "macos-latest", True),
+    ("Windows pull request", "windows-latest", "pull_request", "ubuntu-latest", False),
+    ("Windows merge queue", "windows-latest", "merge_group", "windows-latest", True),
+    ("Windows other event", "windows-latest", "push", "windows-latest", True),
 ]
 
 
 class DocsFastAC01Test(TestCase):
-    """CI-DOCS-FAST-AC01: the macOS entry's runner follows the change kind."""
+    """CI-DOCS-FAST-AC01 (amended by CI-SPEED-AC01): the OS runner follows the event."""
 
     def setUp(self) -> None:
         self.block = os_tests()
         self.assertTrue(self.block, "no os-tests job in ci.yml")
 
     def test_CI_DOCS_FAST_AC01_runs_on_is_the_expression(self) -> None:
-        self.assertEqual(runs_on(self.block), RUNS_ON, "runs-on is not the CI-DOCS-FAST expression")
+        self.assertEqual(runs_on(self.block), RUNS_ON, "runs-on is not the CI-SPEED expression")
 
     def test_CI_DOCS_FAST_AC01_runner_and_steps_per_case(self) -> None:
         expr = runs_on(self.block)
         conditions = [step_if(step) for step in steps(self.block)[1:]]
         self.assertTrue(conditions, "os-tests has no steps after checkout")
-        for name, os_name, event, code, runner, run in CASES:
+        for name, os_name, event, runner, run in CASES:
             with self.subTest(case=name):
-                context = ctx(os_name, event, code)
+                context = ctx(os_name, event)
                 self.assertEqual(evaluate(expr, context), runner, "wrong runner")
                 for cond in conditions:
                     self.assertEqual(bool(evaluate(cond or "", context)), run, "steps disagree")
+                self.assertEqual(runner == "ubuntu-latest", not evaluate(STEP_IF, context))
 
-    def test_CI_DOCS_FAST_AC01_runner_uses_the_step_comparison(self) -> None:
-        # The runner moves only when the step condition skips the steps.
-        expr = runs_on(self.block)
-        for code in ("false", "FALSE", "true", "", "False"):
-            with self.subTest(code=code):
-                context = ctx("macos-latest", "pull_request", code)
-                skipped = not evaluate(STEP_IF, context)
-                self.assertEqual(evaluate(expr, context) == "ubuntu-latest", skipped)
-
-    def test_CI_DOCS_FAST_AC01_job_otherwise_unchanged(self) -> None:
-        text = "\n".join(self.block)
+    def test_CI_DOCS_FAST_AC01_names_and_timeout_kept(self) -> None:
         keys = job_keys(self.block)
-        self.assertRegex(text, r"os:\s*\[macos-latest,\s*windows-latest\]", "matrix changed")
-        self.assertNotIn("exclude:", text, "the matrix drops a job (required check)")
-        self.assertIn("needs: changes", keys)
-        self.assertIn("if: ${{ !cancelled() }}", keys)
         self.assertIn("timeout-minutes: 30", keys)
         self.assertFalse(any(k.startswith("name:") for k in keys), "os-tests got a job name")
-        after_checkout = steps(self.block)[1:]
-        self.assertTrue(after_checkout)
-        for step in after_checkout:
-            self.assertEqual(step_if(step), STEP_IF, f"step condition changed: {step[0]}")
+        self.assertNotIn("exclude:", "\n".join(self.block), "the matrix drops a job")
 
 
 class DocsFastAC02Test(TestCase):
-    """CI-DOCS-FAST-AC02: the job comment says why."""
+    """CI-DOCS-FAST-AC02 (amended by CI-SPEED-AC05): the job comment says why."""
 
     def test_CI_DOCS_FAST_AC02_comment_says_why(self) -> None:
         comments = " ".join(
             line.strip().lstrip("#").strip() for line in os_tests() if line.strip().startswith("#")
         )
         lower = comments.lower()
-        for word in ("docs-only", "linux", "fail closed"):
+        for word in ("pull request", "linux", "fail closed"):
             self.assertIn(word, lower, f"comment does not say {word!r}")
         self.assertIn("CI-DOCS-FAST", comments, "comment does not name CI-DOCS-FAST")
-        self.assertRegex(lower, r"merge queue.*macos runner", "CI-QUEUE-MACOS text lost")
-        self.assertIn("not tested on macos", lower, "residual risk not named")
+        self.assertIn("CI-SPEED", comments, "comment does not name CI-SPEED")
+        self.assertRegex(lower, r"merge queue.*macos runner", "the macOS runner wait is not named")

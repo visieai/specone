@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "CI-SPEED",
+        "last_review": {
+          "commit": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
+          "spec_sha256": "9928c79d12a75224841c7e01afa4cadfb9531dcdd28ab61884090f8fe5ab9796",
+          "ac_sha256": "2c9ce3139b4f84aa6d976417c522af2bda764d2f14f2e5a039054c8b0b0ad1b0",
+          "at": "2026-12-23T09:49:54Z",
+          "lenses": {
+            "spec-compliance": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
+            "security": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
+            "2.2": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
+            "3.1": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
+            "1.3": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe"
+          }
+        }
+      }
+    }
+  ]
+}

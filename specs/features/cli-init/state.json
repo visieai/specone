@@ -1,33 +1,9 @@
 {
   "schema_version": 1,
   "id": "CLI-INIT",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T07:29:22Z",
-    "hash": "d35229e63ace159ac952ed35c3d2ea2fc90f8e67344dcfa95a8148a9968ca6b4",
-    "ac_hashes": {
-      "CLI-INIT-AC01": "eb6ab9916889c5ab4699b4f2db54d836bc1ce6038f4616e806358cc8cb686a31",
-      "CLI-INIT-AC02": "8444be5311ae3228f243f315d0bf2363b8daef246c7a606f7421b7e2c183d370",
-      "CLI-INIT-AC03": "90f51f656ef52487cbb7b584205832ff20907d4033d2320db4d236cde56dffdd",
-      "CLI-INIT-AC04": "7907ad6ee9567346a176668472bad0d8dc1ee77de23f5d1567d4b7a38552c59e",
-      "CLI-INIT-AC05": "4ae5813119ec739f36a9799701ba164616e162684bf430f0b461c1507a5259c4",
-      "CLI-INIT-AC06": "557ed15cd93838faf0150460fa176aa2bfb033e146b62053b2ddc2812930449a",
-      "CLI-INIT-AC07": "3f16e6bf54de28df0679c857f5ca0f8e0188ba0968cbf63f5e670d41b6978f7a",
-      "CLI-INIT-AC08": "226e2e0f7249be94d1581b6a98bb76f5735ba70e215141ae2867ae5a6fe1e27b"
-    },
-    "hash_version": 2,
-    "test_hash": "2b10861096b1647217386c5e77d1a5ea90949eedfee2d53bd1673d97317176f2",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "2800231e51718a96370c9fbbcf585cbf9c1ff737a6ef103d240dd91163455fc9"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -125,22 +101,6 @@
       "started_at": "2026-12-22T12:08:28Z",
       "output_tail": "  95%   118, 162, 168\nsrc/specone_review/run.py                     445     13    112      8    96%   188, 200, 488, 561->573, 630, 727->725, 1030-1036, 1113, 1219\nsrc/specone_review/sarif.py                   102     10     34      8    87%   119, 124, 126, 133-134, 136, 141, 155, 162, 165\nsrc/specone_review/specdoc.py                 150     13     80     10    89%   81->84, 161->182, 166, 168-169, 173, 176-177, 187, 207-209, 211-212, 220\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5081    196   1350    112    95%\n\n15 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 7 warning(s) in 149 spec(s)\n",
       "move_index": 10,
-      "collection_error": false
-    },
-    {
-      "phase": "green",
-      "command": "make -C ../.. test",
-      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
-      "cwd": "plugin/cli",
-      "exit_code": 0,
-      "timed_out": false,
-      "matched": true,
-      "commit": "96cce45c6bf4c9900ba0bb5d0b80a166a0b568c0",
-      "dirty": false,
-      "duration_s": 304.195,
-      "started_at": "2026-12-23T09:48:19Z",
-      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 4 workers\n",
-      "move_index": 16,
       "collection_error": false
     }
   ],
@@ -273,46 +233,18 @@
     },
     {
       "from": "approved",
-      "to": "planned",
-      "at": "2026-12-23T09:36:23Z",
+      "to": "spec_review",
+      "at": "2026-12-23T09:35:33Z",
       "by": "specone",
-      "note": "amended; plan unchanged",
-      "rework": false,
-      "forced": false
-    },
-    {
-      "from": "planned",
-      "to": "implementing",
-      "at": "2026-12-23T09:36:24Z",
-      "by": "specone",
-      "note": "amended ACs: behavior built and proven by the amending specs",
-      "rework": false,
-      "forced": false
-    },
-    {
-      "from": "implementing",
-      "to": "reviewing",
-      "at": "2026-12-23T09:53:24Z",
-      "by": "specone",
-      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; full suite green",
-      "rework": false,
-      "forced": false,
-      "no_behavior_change": true
-    },
-    {
-      "from": "reviewing",
-      "to": "verifying",
-      "at": "2026-12-23T10:01:55Z",
-      "by": "specone",
-      "note": "review clean",
-      "rework": false,
+      "note": "STATE-MERGE-AC04: init also writes the .gitattributes merge-driver line (added to an existing file) and the local git config",
+      "rework": true,
       "forced": false
     }
   ],
   "previous_ac_hashes": {
     "CLI-INIT-AC01": "eb6ab9916889c5ab4699b4f2db54d836bc1ce6038f4616e806358cc8cb686a31",
     "CLI-INIT-AC02": "8444be5311ae3228f243f315d0bf2363b8daef246c7a606f7421b7e2c183d370",
-    "CLI-INIT-AC03": "4d8a2fbc2bc02613323f7605d76245bedb732946d4f8568f2f93bdcc93302aa8",
+    "CLI-INIT-AC03": "90f51f656ef52487cbb7b584205832ff20907d4033d2320db4d236cde56dffdd",
     "CLI-INIT-AC04": "7907ad6ee9567346a176668472bad0d8dc1ee77de23f5d1567d4b7a38552c59e",
     "CLI-INIT-AC05": "4ae5813119ec739f36a9799701ba164616e162684bf430f0b461c1507a5259c4",
     "CLI-INIT-AC06": "557ed15cd93838faf0150460fa176aa2bfb033e146b62053b2ddc2812930449a",
@@ -320,8 +252,8 @@
     "CLI-INIT-AC08": "226e2e0f7249be94d1581b6a98bb76f5735ba70e215141ae2867ae5a6fe1e27b"
   },
   "last_review": {
-    "commit": "773f40fbe3fac3ce0aef9ae9c616057702697989",
-    "at": "2026-12-23T10:01:50Z"
+    "commit": "a113783cad3ceb1d32c06982b90c8d6f5005c516",
+    "at": "2026-12-22T11:48:50Z"
   },
   "knowledge": {
     "at": "2026-12-22T11:03:38Z",
@@ -330,5 +262,6 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 10
-  }
+  },
+  "previous_hash_version": 2
 }

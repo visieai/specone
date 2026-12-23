@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/commit-step-names-gitattributes"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/commit-step-names-gitattributes",
+          "level": "note",
+          "message": {
+            "text": "The init 'git add' next step now names .gitattributes when init wrote it; no AC requires it (it keeps the driver line committable)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1657
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "commit-step-names-gitattributes",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1657,
+            "ac": null,
+            "summary": "The init 'git add' next step now names .gitattributes when init wrote it; no AC requires it (it keeps the driver line committable).",
+            "evidence": "add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T09:37:00Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "ea4cd3d28b17a46533c59fd3c6ac6e59207538ddbe7e9f027951199fcf7f6597"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "STATE-MERGE",
+        "last_review": {
+          "commit": "276c2ec70875c272e30c1273c6b0be1359d3a259",
+          "spec_sha256": "4f1b496d399c534ef355a9483f2daefec3d3e79a895be15219d2ae950c67fbda",
+          "ac_sha256": "d7025f0d1e9289d9e0b969aad3f195f54e9c6b5777dff2be250a2392327abf46",
+          "at": "2026-12-23T09:37:00Z",
+          "lenses": {
+            "spec-compliance": "276c2ec70875c272e30c1273c6b0be1359d3a259",
+            "security": "276c2ec70875c272e30c1273c6b0be1359d3a259"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "276c2ec70875c272e30c1273c6b0be1359d3a259",
+            "2.2": "276c2ec70875c272e30c1273c6b0be1359d3a259"
+          }
+        }
+      }
+    }
+  ]
+}

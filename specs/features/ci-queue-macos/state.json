@@ -1,25 +1,9 @@
 {
   "schema_version": 1,
   "id": "CI-QUEUE-MACOS",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-21T17:43:55Z",
-    "hash": "484849771271f09671808ecef909363827ed65ef5698fc66a9e1b783a042f723",
-    "ac_hashes": {
-      "CI-QUEUE-MACOS-AC01": "484849771271f09671808ecef909363827ed65ef5698fc66a9e1b783a042f723"
-    },
-    "test_hash": "bac4384b86202c3b69e099f0e2a587d1833a8f07d1972f1e6f0e0058b03143a7",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "19be30831740fc454465a367b4aaeff2a4b81e97f9092cb4c67e8b871e75bc99"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -273,6 +257,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T09:47:59Z",
+      "by": "specone",
+      "note": "CI-SPEED-AC01/AC02: macOS runs on macOS in the merge queue and on Linux, steps skipped, on every pull request; 2 Windows shards",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:48:00Z",
+      "by": "specone",
+      "note": "CI-SPEED-AC01/AC02: macOS runs on macOS in the merge queue and on Linux, steps skipped, on every pull request; 2 Windows shards",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "fe11402ec5969236fccf51df6ae774ad7252565a",
@@ -281,7 +283,7 @@
     "at": "2026-12-21T17:53:54Z"
   },
   "previous_ac_hashes": {
-    "CI-QUEUE-MACOS-AC01": "2a4fea001d81ceee99bf54ba63e8714085200c5a506b06d49f7182a284940873"
+    "CI-QUEUE-MACOS-AC01": "484849771271f09671808ecef909363827ed65ef5698fc66a9e1b783a042f723"
   },
   "knowledge": {
     "at": "2026-12-21T18:02:32Z",

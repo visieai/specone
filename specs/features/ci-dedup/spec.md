@@ -30,11 +30,11 @@ The `check` job runs lint, typecheck and coverage one after another, and lint an
 - **When** the `check` job runs on Python 3.11 and 3.15
 - **Then** the 3.11 entry runs `make check BIN=` (lint, typecheck, coverage and validate-specs in parallel); the 3.15 entry runs typecheck and coverage in parallel only; the coverage floor still applies on both
 
-### CI-DEDUP-AC02: mass skips docs-only changes
+### CI-DEDUP-AC02: mass skips its steps on a pull request
 
-- **Given** the `mass` job and `scripts/ci_changes.py`
-- **When** a pull request changes only docs
-- **Then** `mass` needs `changes`, runs even when `changes` fails, and skips its steps only when `code` is exactly `false`, so its check still reports; a change under `evals/` counts as code
+- **Given** the `mass` job
+- **When** CI runs on a pull request
+- **Then** `mass` runs on `ubuntu-latest` with no `needs` and no job-level `if:`, and every step after checkout has `if: github.event_name != 'pull_request'`, so its check still reports and any other event runs the steps (CI-SPEED-AC01)
 
 ### CI-DEDUP-AC03: The clone tests build their fixture once
 
@@ -61,3 +61,5 @@ The `check` job runs lint, typecheck and coverage one after another, and lint an
 - 2026-12-21: Created.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-ci-dedup.md.
 - 2026-12-23: Amended by CI-SPEED-AC01: CI-DEDUP-AC02: `mass` has no `needs`; its steps skip on every pull request and run on any other event. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CI-DEDUP-AC02 amended by CI-SPEED-AC01: `mass` has no `needs`; its steps skip on every pull request and run on any other event.
+- 2026-12-23: CI-DEDUP-AC02 amended: CI-SPEED-AC01: mass has no needs; its steps skip on every pull request and run on any other event

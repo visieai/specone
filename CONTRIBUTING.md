@@ -163,6 +163,16 @@ The full index of docs is [docs/README.md](docs/README.md).
 - One logical change per pull request. CI must be green. The PR
   description has a summary, the ACs with their tests, red/green
   evidence and the review findings.
+- Where CI runs each check (CI-SPEED): a pull request runs lint, types
+  and the Linux tests (`check (3.11)`, `check (3.15)`); `os-tests` and
+  `mass` report in seconds there with their steps skipped. The merge queue
+  tests the exact commit that lands and also runs macOS, Windows (2 shards),
+  the fixture matrix, the tool check and the benchmark; a failure there
+  drops the pull request from the queue. A new push to a pull request
+  cancels its older run; a merge-queue run is never cancelled. The owner
+  replaces the required check `os-tests (windows-latest)` with
+  `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` in the
+  branch protection of `main` before this change enters the merge queue.
 - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist`
   branch and a GitHub Release with that version's CHANGELOG section. It
   also tags the `dist` commit `dist-vX.Y.Z` (`scripts/slim_tag.sh`) and
