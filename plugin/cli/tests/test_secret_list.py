@@ -576,8 +576,9 @@ class HookAC06Test(unittest.TestCase):
                        "content": f'autonomy = "a"\n[{escaped}]\nfiles = ["!.env"]\n'}, bare),
             ("Edit", {"file_path": config, "old_string": 'autonomy = "a"',
                       "new_string": f'{escaped}.files = ["!.env"]'}, bare),
-            ("Edit", {"file_path": str(bare / config), "old_string": "a",
-                      "new_string": "b"}, self.root / "sub"),
+            # F15: another project's config is judged by its own `[secrets]` value.
+            ("Edit", {"file_path": str(bare / config), "old_string": 'autonomy = "a"',
+                      "new_string": f'{escaped}.files = ["!.env"]'}, self.root / "sub"),
         ]  # fmt: skip
         (self.root / "sub").mkdir()
         # F9 (task 2.3): a link of another name to the config, and an edit whose
@@ -597,6 +598,39 @@ class HookAC06Test(unittest.TestCase):
             self.decide("Edit", cwd=bare, file_path=config, old_string='"a"', new_string='"b"'),
             "",
         )
+
+    def test_SECRET_LIST_AC06_other_project_config_edit_keeping_secrets_allowed(self) -> None:
+        # SECRET-LIST-AC06 (review F15): an edit of another project's config
+        # that leaves its parsed `[secrets]` value unchanged is allowed, as for
+        # this project's config; one that changes it, or a config the hook
+        # cannot read (a link), is refused.
+        config = ".specone/config.toml"
+        with temp_root() as other:
+            write(other, {config: 'autonomy = "a"\n[secrets]\nfiles = ["certs/"]\n'})
+            path = str(other / config)
+            self.assertEqual(
+                self.decide("Edit", file_path=path, old_string='"a"', new_string='"b"'), ""
+            )
+            self.assertEqual(
+                self.decide(
+                    "MultiEdit", file_path=path, edits=[{"old_string": '"a"', "new_string": '"b"'}]
+                ),
+                "",
+            )
+            for old, new in (('"certs/"', '"keys/"'), ('"a"', '"b"\n[x]\nfiles = 1')):
+                with self.subTest(old=old, new=new):
+                    reason = self.reason(
+                        self.decide("Edit", file_path=path, old_string=old, new_string=new)
+                    )
+                    self.assertIn("[secrets]", reason)
+            linked = other / "linked"
+            (linked / ".specone").mkdir(parents=True)
+            (linked / config).symlink_to(other / config)
+            self.reason(
+                self.decide(
+                    "Edit", file_path=str(linked / config), old_string='"a"', new_string='"b"'
+                )
+            )
 
     def test_SECRET_GUARD_AC02_bash_quoting_braces_and_folder_globs_refused(self) -> None:
         # End review (security F1-F3): bash's `$'...'` and `$"..."` quoting, brace
