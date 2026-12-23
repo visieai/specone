@@ -100,7 +100,9 @@ class CleanRunCase(SharedProofCase):
     def worktrees(self, root: Path) -> list[str]:
         """Lists the worktree paths git knows for the project."""
         out = git(root, "worktree", "list", "--porcelain")
-        return [line[len("worktree ") :] for line in out.splitlines() if line.startswith("worktree ")]
+        return [
+            line[len("worktree ") :] for line in out.splitlines() if line.startswith("worktree ")
+        ]
 
     def assert_clean(self, root: Path, seen: dict[str, Any]) -> None:
         """Asserts the command ran in a checkout of HEAD, not in the work tree."""
@@ -345,4 +347,3 @@ def run_records(node: Any) -> Any:
 
 if __name__ == "__main__":
     unittest.main()
-

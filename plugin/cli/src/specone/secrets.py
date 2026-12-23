@@ -256,7 +256,7 @@ def _mask_prefix(text: str, path: Path, mark: str) -> str:
     return text
 
 
-def mask_local_paths(text: str, root: Path) -> str:
+def mask_local_paths(text: str, root: Path, also: Path | None = None) -> str:
     """Masks local folders in text that is committed (CLI-HARDENING-AC08).
 
     The project root becomes `<project>` first, then the user's home folder
@@ -266,10 +266,14 @@ def mask_local_paths(text: str, root: Path) -> str:
     Args:
         text: The text, such as a test run's full output.
         root: The project root.
+        also: Another folder that stands for the project root, such as the
+            project inside a clean checkout (CLEAN-RUN-AC01), masked first.
 
     Returns:
         The masked text.
     """
+    if also is not None:
+        text = _mask_prefix(text, also, "<project>")
     text = _mask_prefix(text, root, "<project>")
     try:
         home = Path.home()

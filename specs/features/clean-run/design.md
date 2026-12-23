@@ -62,5 +62,5 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for CLEAN-RUN-AC01, CLEAN-RUN-AC02 and CLEAN-RUN-AC03 (covers: CLEAN-RUN-AC01, CLEAN-RUN-AC02, CLEAN-RUN-AC03)
-- [ ] 1.2 `checkout.py` and `run_testrun`: clean checkout, links, fallback, removal, record and notes; `clean_run` config check (covers: CLEAN-RUN-AC01, CLEAN-RUN-AC02, CLEAN-RUN-AC03; reuse: `secrets.git` (plugin/cli/src/specone/secrets.py:921), `mask_local_paths` (plugin/cli/src/specone/secrets.py:259), `dirty_feature_files` (plugin/cli/src/specone/workflow.py:1893))
+- [x] 1.2 `checkout.py` and `run_testrun`: clean checkout, links, fallback, removal, record and notes; `clean_run` config check (covers: CLEAN-RUN-AC01, CLEAN-RUN-AC02, CLEAN-RUN-AC03; reuse: `secrets.git` (plugin/cli/src/specone/secrets.py:921), `mask_local_paths` (plugin/cli/src/specone/secrets.py:259), `dirty_feature_files` (plugin/cli/src/specone/workflow.py:1893))
 - [ ] 1.3 Schemas, docs, specone's config; CLI-WORKFLOW-AC04 and HARDENING-AC02 amend text (covers: CLEAN-RUN-AC03, CLEAN-RUN-AC01; new pattern: docs and schema fields only)

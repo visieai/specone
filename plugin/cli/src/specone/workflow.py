@@ -31,6 +31,7 @@ from typing import IO, Any, cast
 from specone import secrets
 from specone.approve import ac_hash, ac_hashes, hash_version, test_field_hashes
 from specone.branch import branch_start, spec_branches
+from specone.checkout import Checkout, clean_checkout
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
@@ -2534,10 +2535,18 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
 
     claims = Claims(project)
     claim = claims.record(spec_id, args.by)
-    started_at = now_iso()
-    clock = time.monotonic()
-    exit_code, timed_out, output = _execute(command, cwd, args.timeout)
-    duration = round(time.monotonic() - clock, 3)
+    rel_cwd = relative(cwd, project.root)
+    # CLEAN-RUN-AC01, AC03: verify runs, and green runs with --skip-proven, of an
+    # app with `clean_run = true` run in a clean checkout of HEAD.
+    clean = (args.phase == "verify" or green_skip) and bool(app and app.get("clean_run") is True)
+    with contextlib.ExitStack() as stack:
+        box = stack.enter_context(clean_checkout(project.root, rel_cwd)) if clean else None
+        run_cwd = box.root / rel_cwd if box is not None and box.root is not None else cwd
+        started_at = now_iso()
+        clock = time.monotonic()
+        exit_code, timed_out, output = _execute(command, run_cwd, args.timeout)
+        duration = round(time.monotonic() - clock, 3)
+    in_checkout = box is not None and box.root is not None
     phase: str = args.phase
     not_run = not_started(exit_code, output)
     collected = collection_error(command, exit_code, output)
@@ -2546,18 +2555,18 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     )
     # The state file is committed (D.3): secret values never reach it (recheck round 3).
     # CLI-HARDENING-AC08: local paths are masked on the full output, then the tail is cut.
-    local = secrets.mask_local_paths(output, project.root)
+    local = secrets.mask_local_paths(output, project.root, box.root if box is not None else None)
     tail = cast(str, secrets.mask_secret_values(local[-OUTPUT_TAIL_CHARS:]))
     record: dict[str, Any] = {
         "phase": phase,
         "command": secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)),
         "command_sha256": command_sha256(command),  # RUN-HASH-AC01
-        "cwd": relative(cwd, project.root),
+        "cwd": rel_cwd,
         "exit_code": exit_code,
         "timed_out": timed_out,
         "matched": matched,
-        "commit": commit,
-        "dirty": None if dirty is None else bool(dirty),
+        "commit": box.head if box is not None and in_checkout else commit,
+        "dirty": False if in_checkout else None if dirty is None else bool(dirty),
         "duration_s": duration,
         "started_at": started_at,
         "output_tail": tail,
@@ -2566,9 +2575,12 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     }
     if scope is not None:
         record["scope"] = scope  # RUN-SCOPE-AC01
-    loaders = ignored_loaders(project)
+    if in_checkout:
+        record["checkout"] = "clean"  # CLEAN-RUN-AC01
+    # HARDENING-AC02; a clean checkout has no git-ignored loader file (CLEAN-RUN-AC01).
+    loaders = [] if in_checkout else ignored_loaders(project)
     if loaders:
-        record["ignored_loaders"] = loaders  # HARDENING-AC02
+        record["ignored_loaders"] = loaders
     update_state(project, spec_id, lambda s: append_run(s, record))
     result = "timed out" if timed_out else f"exit {exit_code}"
     text = f"{spec_id}: {phase} run {result}, {'matched' if matched else 'not matched'}"
@@ -2577,6 +2589,8 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
     if reuse_note:
         text += f"\nnote: {reuse_note}"
+    if box is not None:
+        text += "".join(f"\nnote: {n}" for n in _checkout_notes(box, dirty))
     text += _loader_warning(loaders)
     if not matched:
         text += "\n" + tail
@@ -2586,6 +2600,20 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if message := claims.describe(spec_id, result_data, claim):
         text += "\n" + message
     return Result("specone.testrun/1", result_data, 0 if matched else 1, text)
+
+
+def _checkout_notes(box: Checkout, dirty: list[str] | None) -> list[str]:
+    """Returns the notes of a run that tried a clean checkout (CLEAN-RUN-AC01, AC02)."""
+    if box.root is None:
+        notes = [f"clean checkout not used: {box.reason}"]
+    else:
+        notes = [f"ran in a clean checkout of HEAD {box.head[:7]}"]
+        left_out = [n for n in dirty or [] if n not in (DIRTY_UNKNOWN, DIRTY_OTHER_TREE)]
+        if left_out:
+            notes.append(f"{len(left_out)} uncommitted files were not part of the run")
+    if box.cleanup_error:
+        notes.append(f"could not remove the clean checkout {box.path}: {box.cleanup_error}")
+    return notes
 
 
 def _loader_warning(loaders: list[str]) -> str:
