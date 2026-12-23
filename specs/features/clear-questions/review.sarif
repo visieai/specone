@@ -22,6 +22,9 @@
             },
             {
               "id": "spec-compliance/security-when-to-use-recommended-wording"
+            },
+            {
+              "id": "spec-compliance/set-label-amend-missing"
             }
           ]
         }
@@ -266,24 +269,63 @@
               "file_sha256": "17c48f79afb4ca05c77307acd43e4b3c3224c748a66a79091e9446fec5551403"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/set-label-amend-missing",
+          "level": "warning",
+          "message": {
+            "text": "AC01 still names the set \"Only blockers and majors\", but security/SKILL.md now offers \"Only critical, high and unknown\" (SECURITY-CLARITY-AC02) and this spec has no History line for that amendment."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/clear-questions/spec.md"
+                },
+                "region": {
+                  "startLine": 45
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "set-label-amend-missing",
+            "file": "specs/features/clear-questions/spec.md",
+            "line": 45,
+            "ac": "CLEAR-QUESTIONS-AC01",
+            "summary": "AC01 still names the set \"Only blockers and majors\", but security/SKILL.md now offers \"Only critical, high and unknown\" (SECURITY-CLARITY-AC02) and this spec has no History line for that amendment.",
+            "evidence": "specs/features/clear-questions/spec.md:45 lists \"Only blockers and majors\"; plugin/skills/security/SKILL.md and tests/test_clear_questions.py test_CLEAR_QUESTIONS_AC01_which_should_i_fix_sets pin \"Only critical, high and unknown\"; specs/features/security-clarity/spec.md:106 says the amended AC gets a History line through specone amend.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T08:18:26Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "2eda8be90002aefb239d92d72df99318756a8ce37879a03f5132cb913f2843cf"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CLEAR-QUESTIONS",
         "last_review": {
-          "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
+          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
           "spec_sha256": "2eda8be90002aefb239d92d72df99318756a8ce37879a03f5132cb913f2843cf",
           "ac_sha256": "51483ae4f15b8fbdba05d096d7abe143b3dbb50dad838e0a05976479d88263bc",
-          "at": "2026-12-22T19:28:25Z",
+          "at": "2026-12-23T08:18:26Z",
           "lenses": {
-            "spec-compliance": "c81ba2500b0e463984494db5bd69d0e829d87694",
-            "security": "c81ba2500b0e463984494db5bd69d0e829d87694"
+            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.2": "6f307839dd8bbfab5128343a968b8ed9261b0c8a"
           }
