@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-VERSION-OVERRIDE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -247,6 +247,15 @@
       "by": "specone",
       "note": "review clean after F1/F2 fix",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T17:55:48Z",
+      "by": "specone",
+      "note": "final audit fix (v0.32, 2026-12-23): test-first fix landed on a fix branch",
+      "rework": true,
       "forced": false
     }
   ],
