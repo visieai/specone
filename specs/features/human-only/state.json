@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HUMAN-ONLY",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -361,6 +361,24 @@
       "at": "2026-12-23T07:29:24Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T10:17:14Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T10:17:15Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
     }
