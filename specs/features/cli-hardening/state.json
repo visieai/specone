@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -123,6 +123,23 @@
       "output_tail": ".\nspecs/features/action-hardening/spec.md:47: warning untested_ac: ACTION-HARDENING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains ACTION-HARDENING-AC02.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:19:20Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine; this build's only code task 6.2 gets the end review (owner decision 2026-12-06)\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-trace/spec.md: warning forced_move: CLI-TRACE: forced move implementing -> reviewing at 2026-12-06T15:29:15Z by akmamun: task reviews not possible: tasks 1.3-5.0 predate the state machine (A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-windows/spec.md: warning forced_move: CLI-WINDOWS: forced move implementing -> reviewing at 2026-12-07T01:35:11Z by akmamun: Owner-approved forced move: both reviewers (spec compliance and security) checked the whole change; their findings are fixed; the Windows commits have no per-task commits, so per-task review could not be scoped.\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:10:44Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:29:26Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks 4.4-4.6 have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:40:18Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T16:57:07Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/cli-workflow/spec.md: warning forced_move: CLI-WORKFLOW: forced move implementing -> reviewing at 2026-12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 12 warning(s) in 99 spec(s)\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-HARDENING",
+      "command_sha256": "f6b771f043779acbf1245b9046b13c163a35af2df0b3a419e3350be723bdc812",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fafb6e073a37c03a47424e5b129950f3303a5dac",
+      "dirty": false,
+      "duration_s": 25.807,
+      "started_at": "2026-12-23T11:22:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-HARDENING\"\nOK: 7 modules, 300 tests, 3 workers (load 7.9 on 10 CPUs)\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -260,6 +277,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:23:07Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "87924821e4f5f7c83dedec2c612a0239e788bfa6",
