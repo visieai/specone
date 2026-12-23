@@ -93,6 +93,8 @@ When several specs close together, each one runs the same app `check` at the sam
 - A command that differs only by a trailing `\r` has another hash (`command_sha256` strips only space, tab and newline) and is not reused. Accepted: safe, it just runs.
 - Failure part-way: if writing B's record fails, the command reports the error and nothing is recorded; a re-run decides again.
 - Not covered: git-ignored files that change a run (`ignored_loaders`, HARDENING-AC02). A source run with `ignored_loaders` is still reused; B's record copies that field so the warning stays visible.
+- `specone context` text shows a `last run: <summary>` line for every spec that has a run (owner decision 2026-12-22); AC04's `, proven by <ID>` is appended to that line. Reason: the run line AC04 names did not exist yet.
+- A failed run with no `command_sha256` also matches when its stored `command` equals the raw command as typed (an older CLI that masked less stored it unmasked). Reason: it only refuses reuse more often, never less, so a proof never gets weaker.
 - No new dependency.
 
 ## Glossary
@@ -116,3 +118,4 @@ When several specs close together, each one runs the same app `check` at the sam
 - 2026-12-22: Created (v0.32 plan item B1).
 - 2026-12-22: Spec review applied: failed runs by any spec (also after reuse) refuse reuse and done; unreadable state.json refuses reuse; red runs excluded; re-runs, old runs, schemas and Windows named.
 - 2026-12-22: Owner decision: `specone context` shows a `last run:` line for every spec; AC04 appends `, proven by <ID>` to it. AC text unchanged.
+- 2026-12-23: Review F2, F3: Constraints name the `last run:` line and the raw-command match of a hash-less failed run. AC text unchanged.
