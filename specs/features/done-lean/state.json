@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DONE-LEAN",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -437,12 +437,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:14Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0613f1f4eca0880fda3324610913a1b11d6ec57d",
   "last_review": {
-    "commit": "df8b366c738bebf1ee174645765e46bc986993e8",
-    "at": "2026-12-13T18:22:05Z"
+    "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+    "at": "2026-12-23T12:12:11Z"
   },
   "previous_ac_hashes": {
     "DONE-LEAN-AC01": "3135732bc2cb3952c5316616dda470ffb7f6d8597db3c7a86868b0302ece7745",

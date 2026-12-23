@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "DONE-LEAN",
+        "last_review": {
+          "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+          "spec_sha256": "355300858654714b7ecc234107b147836feac573dc7bd0aec6abba2c34bfd0d2",
+          "ac_sha256": "16638a6db4d78510fb49a687f87fbed078fb2f57863a792a939359bff7eaeb21",
+          "at": "2026-12-23T12:12:11Z",
+          "lenses": {
+            "spec-compliance": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+            "security": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
