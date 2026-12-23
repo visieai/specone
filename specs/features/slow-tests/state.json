@@ -201,6 +201,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 173 modules, 4624 tests, 10 workers\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SLOW-TESTS",
+      "command_sha256": "6e8a5a74ce231665284ceb2f5b42073501497d537fb1967d91191e8ddae4f91d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4cdc8090c0bbd4a3c8ac5b7a0afc567672ce9df6",
+      "dirty": false,
+      "duration_s": 3.363,
+      "started_at": "2026-12-23T06:30:33Z",
+      "output_tail": "python3 scripts/test_spec.py \"SLOW-TESTS\"\nOK: 1 modules, 24 tests, 1 workers (load 12.4 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
