@@ -4,7 +4,7 @@ title: Red and green run only the spec's own tests
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/trace.py, scripts/test_spec.py, docs/cli-json.md, docs/schemas/testrun-1.schema.json, docs/schemas/context-1.schema.json, docs/schemas/handoff-1.schema.json, docs/schemas/state-1.schema.json, docs/schemas/state-list-1.schema.json, docs/schemas/move-1.schema.json, plugin/skills/implement/SKILL.md, plugin/skills/implement/when-stuck.md, plugin/skills/fix/SKILL.md]
+code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/trace.py, plugin/cli/src/specone/project.py, docs/guide.md, docs/contract.md, .specone/config.toml, scripts/test_spec.py, docs/cli-json.md, docs/schemas/testrun-1.schema.json, docs/schemas/context-1.schema.json, docs/schemas/handoff-1.schema.json, docs/schemas/state-1.schema.json, docs/schemas/state-list-1.schema.json, docs/schemas/move-1.schema.json, plugin/skills/implement/SKILL.md, plugin/skills/implement/when-stuck.md, plugin/skills/fix/SKILL.md]
 test: make -C ../.. test-spec SPEC=RUN-SCOPE
 tests: [plugin/cli/tests/]
 depends_on: [CLI-WORKFLOW, RUN-HASH, VERIFY-CHECK, VERIFY-ONCE, FLOW-TRIM, TEST-FAST]
@@ -27,6 +27,7 @@ Every spec records a failing red run and a passing green run before review. Toda
 
 - When `testrun` records a red or green run with no `--cmd` and no front matter `test`, and the app's `test` is a known runner, the system shall run that runner on the spec's test files only and mark the run `scope: "spec"`.
 - When a spec leaves `implementing`, the system shall accept red and green runs marked `scope: "spec"` as well as runs of a configured test command.
+- When an app sets `test_spec` and `testrun` records a red or green run with no `--cmd` and no front matter `test`, the system shall run `test_spec` with `{id}` replaced by the spec ID and mark the run `scope: "spec"`.
 - When `testrun` records a verify run, the system shall never narrow the command.
 
 ## Acceptance criteria
@@ -64,6 +65,15 @@ Every spec records a failing red run and a passing green run before review. Toda
 - **Then** they say the run covers the spec's own tests (`specone testrun <ID> --phase red|green --json`, no `--cmd`), and that the full suite runs once, in verify
 - **And** no step tells an agent to run the full suite, `check` or `make test` before verify
 
+### RUN-SCOPE-AC05: An app may set a spec-scoped test command
+
+- **Given** an app in `.specone/config.toml` whose `test_spec` is a command containing `{id}` (for example `make -C ../.. test-spec SPEC={id}`), and the resolved command: `test_spec` with every `{id}` replaced by the spec ID
+- **When** `specone testrun <ID> --phase red` or `--phase green` runs without `--cmd` for a spec with no front matter `test`
+- **Then** it runs the resolved command, in place of AC01's narrowed command, and records the run with `scope: "spec"`
+- **And** a red or green `--cmd` whose `command_sha256` equals the resolved command's also records `scope: "spec"`, also when the front matter sets `test` (which still runs by default)
+- **And** the red-green guard (AC02) counts a red or green run whose `command_sha256` equals the resolved command's as a `scope: "spec"` run, also when it was recorded before this change with no `scope`
+- **And** verify never runs `test_spec` (AC03); a `test_spec` that is not a string containing `{id}` is a config error that names `test_spec`
+
 ## Constraints and non-goals
 
 - Amends CLI-WORKFLOW-AC04 (the command order gains the narrowed command; the run record gains `scope`), CLI-WORKFLOW-AC05 (red and green may be `scope: "spec"`), RUN-HASH-AC02 (a green run counts by a configured hash or by `scope`) and VERIFY-CHECK (Constraints line "red and green keep using the test command"). Each gets a History line; amend runs later (D0034). SKILL-IMPLEMENT and SKILL-FIX ACs do not name the command and stay as they are.
@@ -73,7 +83,8 @@ Every spec records a failing red run and a passing green run before review. Toda
 - A spec with several apps narrows the app `testrun` already uses (the first listed, as `configured_tests`). Test files in other app folders are not added; when none of the spec's files are in that app, the whole `test` runs, as in AC01.
 - Quick lane and fix specs use the same rules; there is no lane switch.
 - `--no-behavior-change` (NO-BEHAVIOR-CHANGE) is unchanged: its green run still needs a configured test command. Non-goal here.
-- specone's own repo: its `cli` app's `test` (`make -C ../.. test`) is not a known runner. A spec that is not yet past its red run sets `test: make -C ../.. test-spec SPEC=<ID>` (TEST-FAST-AC01); its verify still runs the full `check` (VERIFY-CHECK). Specs past red, and done specs, keep `test: make -C ../.. test`, so their recorded runs stay valid. The `action` app's `test` (`PYTHONPATH=src python3 -m unittest`) narrows by itself.
+- specone's own repo: its `cli` app's `test` (`make -C ../.. test`) is not a known runner, so the app sets `test_spec = "make -C ../.. test-spec SPEC={id}"` (AC05); specs keep their front matter `test` and verify still runs the full `check` (VERIFY-CHECK). The `action` app's `test` (`PYTHONPATH=src python3 -m unittest`) narrows by itself.
+- `test_spec` IDs need no shell quoting: spec IDs use only `A-Z`, `0-9`, `-` and `.`.
 - A front matter `test` that is narrower than the suite also replaces the app's `test` in verify, as today; for an app with no `check`, verify then never runs the full suite. Accepted: the front matter `test` is the owner's explicit choice per spec.
 - No new dependency. Path quoting uses the standard library (`shlex.quote` on POSIX, `subprocess.list2cmdline` on Windows).
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
@@ -82,6 +93,7 @@ Every spec records a failing red run and a passing green run before review. Toda
 ## Glossary
 
 - **Known runner**: an app `test` command that specone knows how to point at single files (see Constraints).
+- **Resolved command**: an app's `test_spec` with `{id}` replaced by the spec ID (AC05).
 - **Narrowed command**: the app's `test` with the spec's test file paths added.
 - **Spec's test files**: test files inside the app folder that name one of the spec's AC IDs.
 - **`scope: "spec"`**: a run record field meaning specone ran the narrowed command.
@@ -94,3 +106,5 @@ Every spec records a failing red run and a passing green run before review. Toda
 - 2026-12-23: Created (owner decision 2026-12-23: red and green run only the spec's own tests; the full suite runs once per verify round).
 - 2026-12-23: Spec review applied: `make test-spec` with no file prints `No tests found` (script change); green may still use the red run's command; several apps narrow the first app.
 - 2026-12-23: Redundancy pass: no overlap with TEST-WORKERS (worker count), SLOW-TESTS or PARALLEL-CHECK; test budget line added.
+- 2026-12-23: AC05 added (owner decision 2026-12-23): an app may set `test_spec`, a spec-scoped red and green command with `{id}`; its runs count by hash, also runs recorded before this change. Constraints line on setting `test: make test-spec` per spec removed.
+- 2026-12-23: RUN-SCOPE-AC05 amended: AC05 added (owner decision 2026-12-23): app test_spec setting for spec-scoped red and green; runs of it count by hash

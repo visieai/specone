@@ -11,6 +11,8 @@ path = "plugin/cli"
 # VERIFY-CHECK: commands run from the app folder; the Makefile is at the root.
 check = "make -C ../.. check"
 test = "make -C ../.. test"
+# RUN-SCOPE-AC05: red and green run only the spec's own tests.
+test_spec = "make -C ../.. test-spec SPEC={id}"
 
 # The spec-aware PR review Action (D0038).
 [[apps]]
