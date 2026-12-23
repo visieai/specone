@@ -1,34 +1,9 @@
 {
   "schema_version": 1,
   "id": "AUDIT-INPUTS",
-  "state": "approved",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T07:29:19Z",
-    "hash": "abd0df2e3ba5a63434c7f8dfcf001adcb93bc372cff98256d5735a914ed91046",
-    "ac_hashes": {
-      "AUDIT-INPUTS-AC01": "31fecb0310242950a1c50548eac9c2caf364c60f9d0ebe52b3e896e88a0c8170",
-      "AUDIT-INPUTS-AC02": "a8b3f714431cab218383322c7d091a8a7bce0ecfb182e86888e4fedf02e129e5",
-      "AUDIT-INPUTS-AC03": "cba9b46c0b9fae172296e2ad88a65a6790d24cb2043a6f85ff26283c31a8c464",
-      "AUDIT-INPUTS-AC04": "a411ac0cc5a0487799ec7b076a82c7fb45f5eb822aef0d3741aa191f812b0233",
-      "AUDIT-INPUTS-AC05": "7e394e28765d8c661a5f9b942946606888028c28e168821ee4c25b48cf94a874",
-      "AUDIT-INPUTS-AC06": "9354660c6572b166097853c6bcdc99bffe9c94183ee83f08fa3fe9cdc61eb302",
-      "AUDIT-INPUTS-AC07": "394f0a07d05d2fa2b4568fd0532086a99a5146d2c08f3fe161ab44380de9aaba",
-      "AUDIT-INPUTS-AC08": "d0f61117ea883d5db2366fb2fb6fc01097b5c55779bba80f66ae49f91f586562",
-      "AUDIT-INPUTS-AC09": "70195f97d868998904f9ed9ccdecbd829075a12b81c7bbfaf56a0afbf1682414"
-    },
-    "hash_version": 2,
-    "test_hash": "c2adcc45b8c573f13e0430df560b7885b039671d14f85cda16b4166f4d7412dc",
-    "test_field_hashes": {
-      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -178,6 +153,15 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "spec_review",
+      "at": "2026-12-23T08:07:06Z",
+      "by": "specone",
+      "note": "AUDIT-INPUTS-AC02 amended (owner 2026-12-23): a URL include is shown as <URL> (AC03); an include on the secret list (secret patterns plus [secrets] files) is never read and counts as unreadable, so the app is private and its packages are not sent to OSV.",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -185,7 +169,7 @@
     "at": "2026-12-23T05:56:49Z"
   },
   "previous_ac_hashes": {
-    "AUDIT-INPUTS-AC01": "7857a66a75c0b727c170efaf7015b8f891fdeb1f94408f9a61bda5e3b22ef6d8",
+    "AUDIT-INPUTS-AC01": "31fecb0310242950a1c50548eac9c2caf364c60f9d0ebe52b3e896e88a0c8170",
     "AUDIT-INPUTS-AC02": "a8b3f714431cab218383322c7d091a8a7bce0ecfb182e86888e4fedf02e129e5",
     "AUDIT-INPUTS-AC03": "cba9b46c0b9fae172296e2ad88a65a6790d24cb2043a6f85ff26283c31a8c464",
     "AUDIT-INPUTS-AC04": "a411ac0cc5a0487799ec7b076a82c7fb45f5eb822aef0d3741aa191f812b0233",
@@ -194,5 +178,6 @@
     "AUDIT-INPUTS-AC07": "394f0a07d05d2fa2b4568fd0532086a99a5146d2c08f3fe161ab44380de9aaba",
     "AUDIT-INPUTS-AC08": "d0f61117ea883d5db2366fb2fb6fc01097b5c55779bba80f66ae49f91f586562",
     "AUDIT-INPUTS-AC09": "70195f97d868998904f9ed9ccdecbd829075a12b81c7bbfaf56a0afbf1682414"
-  }
+  },
+  "previous_hash_version": 2
 }

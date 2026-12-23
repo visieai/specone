@@ -59,7 +59,7 @@ A command check of specone 0.31.0 found small input and message bugs. A spec or 
 - **And** `specone.status/1` gets a `warnings` list and `specone.next/1` uses its existing `warnings` list: one `spec_unreadable` warning per broken spec, with `file` (the `spec.md` path) and a message naming the cause (`invalid spec id 'lower'`, `no id`, `larger than 1 MB`, `not valid UTF-8`, `cannot read the file`) and the fix "run specone validate"
 - **And** the text output prints one `warning: <file>: <cause>; run specone validate` line per broken spec
 - **And** when two specs have the same `id`, `status` still lists both rows and adds one `spec_id_duplicate` warning naming both folders
-- **And** with no broken spec, `warnings` is empty and the output is unchanged
+- **And** with no broken spec, `specone.status/1` has no `warnings` key and the output is unchanged
 - **And** a per-spec command given the folder of a spec with an invalid `id` (such as `specone next lower`) exits 1 with a message that names its `spec.md` path, not only "invalid spec id 'lower'"
 
 ### INPUT-ROBUST-AC03: A duplicate spec ID is refused by every per-spec command
@@ -146,3 +146,4 @@ A command check of specone 0.31.0 found small input and message bugs. A spec or 
 - 2026-12-23: Spec review applied: findings exit code, duplicate-ID command list, per-spec bad-id message, same-name init case, schema enum, requirement form, digit cap.
 - 2026-12-23: Redundancy pass: the non-UTF-8 config rule (Purpose, Requirement, AC01 And-line, outcome counts) moved to STATE-SIZE-AC07 only.
 - 2026-12-23: Open questions closed: the owner accepted every recommended answer (4); moved to Constraints.
+- 2026-12-23: INPUT-ROBUST-AC02 amended: INPUT-ROBUST-AC02 amended (owner 2026-12-23, review finding F1): with no warnings, status --json has no warnings key; the code already does this and FAST-STATUS-AC02 outputs stay.

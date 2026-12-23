@@ -254,12 +254,16 @@ def read_requirements(
     return found
 
 
+DENIED_INCLUDE = "the name matches the secret denylist; not opened"
+
+
 def _include_problem(folder: str, include: str) -> tuple[str | None, str | None]:
     """Resolves an include from the including file's root-relative folder.
 
     Returns:
-        `(root-relative target, None)`, or `(None, reason)` when the include
-        is a URL, leaves the project root or has a secret name.
+        `(root-relative target, None)`; `(None, reason)` when the include
+        is a URL or leaves the project root; `(target, DENIED_INCLUDE)` when
+        its name or path is on the secret list (never opened).
     """
     if "://" in include or include.lower().startswith(("file:", *VCS_PREFIXES)):
         return None, "a URL include is never fetched"
@@ -268,8 +272,8 @@ def _include_problem(folder: str, include: str) -> tuple[str | None, str | None]
     target = posixpath.normpath(posixpath.join(folder, include))
     if target == ".." or target.startswith("../"):
         return None, "outside the project root"
-    if is_secret(posixpath.basename(target)):
-        return None, "the name matches the secret denylist; not opened"
+    if is_secret(posixpath.basename(target)) or is_secret(target):
+        return target, DENIED_INCLUDE
     return target, None
 
 
@@ -282,8 +286,9 @@ def requirement_files(app: AppFiles) -> tuple[list[tuple[str, str, str]], list[S
     top-level files only by themselves), so a cycle ends. An include that is
     a URL, leaves the project root, has a secret name, is missing or cannot
     be read is never opened or fetched and gives a
-    `requirements_include_unread` warning; one that exists but cannot be
-    read is also kept in `app.unread_includes`.
+    `requirements_include_unread` warning; one with a secret name, or that
+    exists but cannot be read, is also kept in `app.unread_includes`, so
+    audit treats the app as private (AUDIT-INPUTS-AC02, amended).
 
     Args:
         app: The app's file reader (top-level read errors go to `invalid`).
@@ -311,7 +316,11 @@ def requirement_files(app: AppFiles) -> tuple[list[tuple[str, str, str]], list[S
                 target, reason = _include_problem(posixpath.dirname(path), include)
                 if target is not None and target in seen:
                     continue
-                if target is not None:
+                if reason == DENIED_INCLUDE and target is not None:
+                    # Never opened; counts as unreadable, so the app is private.
+                    seen.add(target)
+                    app.unread_includes.append(target)
+                elif target is not None:
                     seen.add(target)
                     if target not in app.files:
                         reason = "not found"

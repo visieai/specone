@@ -1,33 +1,9 @@
 {
   "schema_version": 1,
   "id": "INPUT-ROBUST",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T00:48:29Z",
-    "hash": "69396243509c5bd29a2ddc2c6f1c90cb3f5113cf177d0caf1b9a60d8215bad06",
-    "ac_hashes": {
-      "INPUT-ROBUST-AC01": "4a8f39ecf629e1137b0965cb8d7c0b5cd72b134e12490ba3573973daf3152252",
-      "INPUT-ROBUST-AC02": "7fc15300a1aadbb03505d8b104fed93aeae9a544487c20cb2b5648ab1b4b959d",
-      "INPUT-ROBUST-AC03": "cd4b71662da4438fbd2098335245fa447c45827394dc2b8a372d9420210b8302",
-      "INPUT-ROBUST-AC04": "83b2f2d73beeab563d33bb07a64c9c4900c6cc7587215bd5a437e9162451d0d5",
-      "INPUT-ROBUST-AC05": "f12758a035c7dcd0c33c90c9897af1bdac10bd30ad0dad13e048935f7fad79b3",
-      "INPUT-ROBUST-AC06": "099869c3c3801da6a4874d357acfb927f6e70b92952da51701ae1f4dccb02db5",
-      "INPUT-ROBUST-AC07": "02d6dc2945465a628fea3ffcc48fb51a49c4a5acccd09bbac192b322a090a158",
-      "INPUT-ROBUST-AC08": "58c893bb869eb227659eb5dcb7a792ef85098d3cf917e93372e0bd203dca020e",
-      "INPUT-ROBUST-AC09": "7c0980a0dba49cb6d8c5529a9be61a0c887749d05f6895782f78d2e489aaa02c"
-    },
-    "test_hash": "b6e34daaaae1edccc1bd17c5838a033c0f82865ba2b12932ba4c724bcaae6b59",
-    "test_field_hashes": {
-      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
-      "tests": "d2ca2615c4d4b4b0225e3d12d827c0d754045832dfb67f676f92c3ef1073ac3c"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -249,10 +225,30 @@
       "note": "review fixes done; F1 open for the owner (AC02 wording)",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T08:07:05Z",
+      "by": "specone",
+      "note": "INPUT-ROBUST-AC02 amended (owner 2026-12-23, review finding F1): with no warnings, status --json has no warnings key; the code already does this and FAST-STATUS-AC02 outputs stay.",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "696a078fc384949fd5389042defc9b4c5633c2e4",
     "at": "2026-12-23T07:15:07Z"
+  },
+  "previous_ac_hashes": {
+    "INPUT-ROBUST-AC01": "4a8f39ecf629e1137b0965cb8d7c0b5cd72b134e12490ba3573973daf3152252",
+    "INPUT-ROBUST-AC02": "7fc15300a1aadbb03505d8b104fed93aeae9a544487c20cb2b5648ab1b4b959d",
+    "INPUT-ROBUST-AC03": "cd4b71662da4438fbd2098335245fa447c45827394dc2b8a372d9420210b8302",
+    "INPUT-ROBUST-AC04": "83b2f2d73beeab563d33bb07a64c9c4900c6cc7587215bd5a437e9162451d0d5",
+    "INPUT-ROBUST-AC05": "f12758a035c7dcd0c33c90c9897af1bdac10bd30ad0dad13e048935f7fad79b3",
+    "INPUT-ROBUST-AC06": "099869c3c3801da6a4874d357acfb927f6e70b92952da51701ae1f4dccb02db5",
+    "INPUT-ROBUST-AC07": "02d6dc2945465a628fea3ffcc48fb51a49c4a5acccd09bbac192b322a090a158",
+    "INPUT-ROBUST-AC08": "58c893bb869eb227659eb5dcb7a792ef85098d3cf917e93372e0bd203dca020e",
+    "INPUT-ROBUST-AC09": "7c0980a0dba49cb6d8c5529a9be61a0c887749d05f6895782f78d2e489aaa02c"
   }
 }

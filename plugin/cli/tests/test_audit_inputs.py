@@ -125,9 +125,8 @@ INCLUDING = "\n".join(
         "--requirement more.txt",  # 2
         "-r missing.txt",  # 3
         "-r ../../outside.txt",  # 4
-        f"-r {SECRET_NAME}",  # 5
-        "-r https://tok@host.example.com/r.txt",  # 6
-        "jinja2==2.11.2",  # 7
+        "-r https://tok@host.example.com/r.txt",  # 5
+        "jinja2==2.11.2",  # 6
         "",
     ]
 )
@@ -137,7 +136,6 @@ INCLUDE_FILES = {
     "requirements/base.txt": "urllib3==1.26.4\n-r ../requirements.txt\n-r sub.txt\n",
     "requirements/sub.txt": "certifi==2019.1.1\n",
     "more.txt": "idna==2.8\n",
-    SECRET_NAME: "leaked==1.0\n",
 }
 
 
@@ -165,17 +163,16 @@ class IncludeTest(Case):
         fake = FakeOsv(hits={}, records={})
         _code, data = self.audit_json(root, fake)
         found = [w for w in data["warnings"] if w["code"] == "requirements_include_unread"]
-        self.assertEqual(len(found), 4)
+        self.assertEqual(len(found), 3)
         for warning, line, include in zip(
             found,
-            (3, 4, 5, 6),
-            ("missing.txt", "../../outside.txt", SECRET_NAME, "<URL>"),
+            (3, 4, 5),
+            ("missing.txt", "../../outside.txt", "<URL>"),
             strict=True,
         ):
             self.assertEqual(warning["files"], ["requirements.txt"])
             self.assertIn(f"requirements.txt:{line}:", warning["message"])
             self.assertIn(include, warning["message"])
-        self.assertNotIn("leaked", json.dumps(data) + json.dumps(fake.calls))
         self.assertNotIn("host.example.com", json.dumps(data))
 
     def test_AUDIT_INPUTS_AC02_unreadable_include_fails_closed(self) -> None:
@@ -192,6 +189,35 @@ class IncludeTest(Case):
         self.assertEqual(len(found), 1, data["warnings"])
         self.assertIn("base.txt", found[0]["files"])
         self.assertTrue(found[0]["message"].endswith("; base.txt could not be read"), found[0])
+
+    def test_AUDIT_INPUTS_AC02_secret_include_counts_as_unreadable(self) -> None:
+        # AUDIT-INPUTS-AC02 (amended 2026-12-23): an include on the secret list
+        # (built-in patterns or a `[secrets] files` entry) is never read; it
+        # counts as unreadable, so the app is private and nothing is sent.
+        hidden = "deps/" + "private" + ".txt"
+        for include, config in (
+            (SECRET_NAME, ""),
+            (hidden, f'[secrets]\nfiles = ["{hidden}"]\n'),
+        ):
+            with self.subTest(include=include):
+                root = self.project(
+                    {
+                        ".specone/config.toml": config,
+                        "requirements.txt": f"-r {include}\nrequests==2.31.0\n",
+                        include: "leaked==1.0\n",
+                    }
+                )
+                fake = FakeOsv(hits={}, records={})
+                _code, data = self.audit_json(root, fake)
+                names = {name for _eco, name, _version in sent(fake)}
+                self.assertFalse(names & {"requests", "leaked"}, names)
+                codes = [w["code"] for w in data["warnings"]]
+                self.assertIn("requirements_include_unread", codes)
+                self.assertNotIn("leaked", json.dumps(fake.calls))
+                found = [w for w in data["warnings"] if w["code"] == "registry_unrecorded"]
+                self.assertEqual(len(found), 1, data["warnings"])
+                self.assertIn(include, found[0]["files"])
+                self.assertNotIn("leaked", json.dumps(data))
 
 
 URL_LINES = "\n".join(

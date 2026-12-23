@@ -17,7 +17,7 @@ import json
 import os
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from unittest import mock
 
 from specone import approve as approve_mod
@@ -119,7 +119,9 @@ class BaselineAC01Test(BaselineCase):
     def test_LEGACY_BASELINE_AC01_validates_the_project_once(self) -> None:
         # Review nit validate-per-spec: one validate for every spec of the baseline.
         root = self.project({spec_rel("CHARLIE"): spec_md("CHARLIE")})
-        with mock.patch.object(approve_mod, "validate", wraps=approve_mod.validate) as spy:
+        with mock.patch.object(
+            approve_mod, "validate", wraps=cast(Any, approve_mod).validate
+        ) as spy:
             code, payload = self.baseline(root)
         self.assertEqual(code, 0, payload)
         self.assertEqual(len(payload["results"]), 3)

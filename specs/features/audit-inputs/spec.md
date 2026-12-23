@@ -69,7 +69,8 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - **When** `specone audit --json` and `specone stack detect --json` run
 - **Then** `urllib3 1.26.4` is checked and listed by `stack detect` with source `requirements/base.txt`, its own line number and the group of the file that includes it; `jinja2` is checked as before
 - **And** each file is read once, so the cycle ends and no dependency is listed twice
-- **And** a warning `requirements_include_unread` names the including file and line and the include as written, for `missing.txt`, for the path outside the project root, for a secret file name, and for a URL include; none of them is opened or fetched
+- **And** a warning `requirements_include_unread` names the including file and line and the include as written (a URL include as `<URL>`, never its text, as AC03 requires), for `missing.txt`, for the path outside the project root, and for a URL include; none of them is opened or fetched
+- **And** an include whose name or path is on the secret list (specone's secret patterns plus `[secrets] files`) gets the same warning and is never opened: it counts as unreadable, so the app is private and its packages are not sent to OSV
 - **And** an include path resolves from the folder of the file that names it
 
 ### AUDIT-INPUTS-AC03: URL and VCS requirement lines are listed, not dropped
@@ -163,3 +164,4 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC01: npm aliases are also read from `npm-shrinkwrap.json` and `bun.lock`; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
 - 2026-12-23: AUDIT-INPUTS-AC01 amended by MORE-LOCKFILES (built): npm aliases are also read from `npm-shrinkwrap.json` and `bun.lock`.
 - 2026-12-23: AUDIT-INPUTS-AC01 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
+- 2026-12-23: AUDIT-INPUTS-AC02 amended: AUDIT-INPUTS-AC02 amended (owner 2026-12-23): a URL include is shown as <URL> (AC03); an include on the secret list (secret patterns plus [secrets] files) is never read and counts as unreadable, so the app is private and its packages are not sent to OSV.
