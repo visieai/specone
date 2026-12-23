@@ -43,17 +43,17 @@ DROP = ("PYTHONPYCACHEPREFIX", "PYTHONDONTWRITEBYTECODE", "PYTHONPATH", "XDG_CAC
 DROP_HOME = ("HOME", "LOCALAPPDATA", "USERPROFILE")
 
 
-def cache_folder_function() -> Any:
-    """Returns the launcher's `cache_folder` function, compiled on its own."""
+def cache_folder_function(name: str = "cache_folder") -> Any:
+    """Returns one launcher function (default `cache_folder`), compiled on its own."""
     tree = ast.parse(LAUNCHER.read_text(encoding="utf-8"))
     nodes: list[ast.stmt] = [
-        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "cache_folder"
+        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name
     ]
-    assert nodes, "the launcher has no cache_folder function"
+    assert nodes, f"the launcher has no {name} function"
     module = ast.Module(body=nodes, type_ignores=[])
     scope: dict[str, Any] = {"os": os}
     exec(compile(module, str(LAUNCHER), "exec"), scope)  # noqa: S102 - our own launcher
-    return scope["cache_folder"]
+    return scope[name]
 
 
 def expected_cache(home: Path) -> Path:
@@ -235,6 +235,18 @@ class GuardCacheAC01Test(LauncherCase):
                 self.assert_no_pycache()
                 for folder in (self.project / "sub", self.project / "~"):
                     self.assertFalse(folder.exists(), folder)
+
+    def test_FINISH_TOUCHES_AC01_cache_on_another_drive_is_used(self) -> None:
+        # FINISH-TOUCHES-AC01 (v0.32 final re-audit): on Windows a cache on
+        # another drive than the project makes commonpath raise ValueError;
+        # that is "not inside", so the cache stays on.
+        import ntpath
+
+        inside = cache_folder_function("inside")
+        cache = r"D:\Users\me\AppData\Local\specone\Cache"
+        self.assertFalse(inside(cache, r"C:\work\project", ntpath))
+        self.assertTrue(inside(r"C:\work\project\sub", r"C:\work\project", ntpath))
+        self.assertFalse(inside("/home/me/.cache/specone", "/work/project", os.path))
 
     def test_FINISH_TOUCHES_AC01_other_commands_and_user_prefix(self) -> None:
         # FINISH-TOUCHES-AC01 (owner decision 2026-12-23, v0.32 speed audit):

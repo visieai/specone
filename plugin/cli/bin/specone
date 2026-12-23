@@ -54,6 +54,18 @@ def cache_folder(env, platform):
     return os.path.join(base, "specone")
 
 
+def inside(path, base, pathmod=os.path):
+    """True when `path` is `base` or inside it (FINISH-TOUCHES-AC01).
+
+    Paths on different Windows drives make commonpath raise ValueError:
+    that is "not inside".
+    """
+    try:
+        return pathmod.commonpath([path, base]) == base
+    except ValueError:
+        return False
+
+
 # No __pycache__ next to the source: in a git submodule it would show the
 # submodule as changed in the parent repository.
 sys.dont_write_bytecode = True
@@ -70,7 +82,7 @@ if not sys.flags.dont_write_bytecode:
                 real = os.path.realpath(folder)
                 for base in (os.getcwd(), os.path.join(HERE, "..", "..")):
                     base = os.path.realpath(base)
-                    if os.path.commonpath([real, base]) == base:
+                    if inside(real, base):
                         folder = None
             if folder:
                 os.makedirs(folder, exist_ok=True)

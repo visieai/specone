@@ -293,5 +293,22 @@ class FixTextAC03(StdlibCase):
         )
 
 
+class FixTextNoAppsAC03(unittest.TestCase):
+    """GO-VERSION-OVERRIDE-AC03: the setting text needs at least one app."""
+
+    def test_GO_VERSION_OVERRIDE_AC03_no_apps_gives_plain_go_text(self) -> None:
+        # GO-VERSION-OVERRIDE-AC03 (v0.32 final re-audit): a stdlib advisory with
+        # missing or empty `apps` names no setting (`all([])` is True).
+        from specone.audit import STDLIB, fix_text
+
+        base = {"ecosystem": "Go", "package": STDLIB, "upgrade_to": "1.22.5", "id": STDLIB_ID}
+        extras: list[dict[str, Any]] = [{}, {"apps": []}]
+        for apps in extras:
+            with self.subTest(apps=apps):
+                self.assertEqual(
+                    fix_text({**base, **apps}), f"use Go 1.22.5 or later ({STDLIB_ID})"
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
