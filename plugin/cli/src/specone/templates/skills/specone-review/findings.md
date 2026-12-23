@@ -12,10 +12,21 @@ Show the open findings, blockers first, one line each:
 `<id> <severity> <file>:<line> <summary>` (no file when it names only an
 AC). Then, without asking:
 - fix every open blocker and major, and each minor in a file the change
-  already touches;
+  already touches, except a `drift_ac` finding (asked below);
 - leave every other finding open: minor and nit findings stay open and
   do not block `done`. Never run `specone findings accept` (the plugin's
   hook refuses it); accepting is the owner's choice.
+
+A finding with `drift_ac` (another spec's AC that the change makes untrue,
+DRIFT-CHECK) is never fixed without asking. Ask "<id>: <drift_ac> no
+longer matches. Amend <drift_ac>, or revert the change? Recommended: <one,
+with a reason>".
+- "amend": edit that AC's text in the other spec's `spec.md` to match the
+  code, then run `specone amend <other ID> --note - --json` (stdin: the
+  reason); it sends that spec to its owner for approval again.
+- "revert": the finding goes to fix mode as any fix (step 5).
+A later spec-compliance run that does not report it closes it when its
+file or that AC's text changed; otherwise it stays open.
 
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:

@@ -14,7 +14,9 @@ gives you only:
   and the list of changed files;
 - the knowledge file paths and the `patterns` entries from `specone
   context <ID> --role review --json`;
-- the open findings of your lens (`id`, `slug`, `file`, `line`, `summary`).
+- the open findings of your lens (`id`, `slug`, `file`, `line`, `summary`);
+- `other_specs`: other specs whose files the change touches, each with
+  `id`, `file` (its `spec.md`), `files` and `acs` (AC IDs and titles).
 
 The diff covers only the change since the last review. An open finding that
 is still present must be reported again with the same `slug`, `file` and
@@ -44,6 +46,15 @@ was rejected, fix each field it names.
    paths. Code that breaks a rule written there is a `minor` finding that
    quotes the rule and names the `file:line`. Style that no written rule
    covers is not reported (linters cover it).
+7. **Other specs' ACs still true (drift).** For each entry of
+   `other_specs`, read in its `file` the text of only the listed `acs`,
+   and check the diff of its `files` against each. For each AC whose text
+   the change makes untrue, report a finding with `drift_ac` set to that AC
+   ID, severity `minor`, slug `drift-<ac-id-lower>` (for example
+   `drift-cli-findings-ac01`), `file` and `line` in the changed file, `ac`
+   null, and a `summary` that quotes what the AC says and what the code now
+   does. Never report drift for an AC not listed, and never fix it: the
+   owner decides to amend that AC or revert the change.
 
 Report only what you can point to. Do not report security (except in task mode); another
 reviewer covers it.
@@ -124,7 +135,8 @@ most 300 words. `findings` is the input for `specone findings add <ID> --lens
 spec-compliance`; the CLI checks every field. Each finding (schema `specone.findings/1`) has only
 these fields: `lens`, `severity`, `slug`,
 `file`, `line`, `ac`, `summary`, `evidence`, `verified`, and optionally
-`cwe`, `fix` and `same_as`. Never add `task`, `id`, `status` or other
+`cwe`, `fix`, `same_as` and `drift_ac` (another spec's AC ID; only for
+drift, item 7, with severity `minor`). Never add `task`, `id`, `status` or other
 fields: the CLI sets them (`task` from `--task`). One example:
 
 ```json

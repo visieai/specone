@@ -118,6 +118,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
        `conventions.md` and the matching module notes);
      - for spec-compliance: the `patterns` from the same call (each
        `title`, `file`, `line`), to flag a duplicated helper;
+     - for spec-compliance: `other_specs` from `specone findings scope`
+       (each other spec's `id`, `file`, `files` and `acs` IDs and titles),
+       so it checks those ACs for drift (DRIFT-CHECK);
      - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
        `summary`, from `specone findings scope` or `specone findings list`),
        so a finding still present is reported with the same `slug`; tell it
