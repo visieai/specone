@@ -114,9 +114,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 6. **Red run.** Before the first code change, unless a valid red run is
    already recorded since the spec last entered `implementing` (see
    `specone state get <ID> --json`, `runs` and `history`), run
-   `specone testrun <ID> --phase red --json`. Never add `--cmd` to it when
-   the app has a `test` command: a red run of another command does not
-   count (CLI-WORKFLOW-AC05).
+   `specone testrun <ID> --phase red --json`. It runs the spec's own tests
+   (the CLI narrows the app's `test` to them when it can); the full suite
+   runs once, in verify. Never add `--cmd` to it when the app has a `test`
+   command: a red run of another command does not count (CLI-WORKFLOW-AC05).
    - Tests for code that does not exist yet, a run that does not count
      (`run.collection_error`, a `SyntaxError`, a `timed_out` run) or a new
      test that passes on red: read **Red run problems** in
@@ -128,9 +129,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      read **Agent results** in [when-stuck.md](when-stuck.md).
    - Never run a green testrun per task: the one green run is step 8.
 8. **Green run.** After the last code task, run
-   `specone testrun <ID> --phase green --json`. Never add `--cmd` to it: the
-   green run uses the same command as the red run (when the red run had a
-   `--cmd`, pass exactly the red run's `--cmd`).
+   `specone testrun <ID> --phase green --json`, again the spec's own tests.
+   Never add `--cmd` to it, except exactly the red run's `--cmd` when it had one.
    - Fail: read **Green run failures** in [when-stuck.md](when-stuck.md).
    - Pass: check off the finished code tasks (`- [ ]` to `- [x]`) in
      `design.md` and commit (see **Commits**; `<n>` the last task).

@@ -71,15 +71,15 @@ class ScopeCase(GuardHelpers):
     """A project whose app `app` runs `python3 -m unittest`, with DEMO's tests."""
 
     def scope_project(self, spec: str | None = None, *, cites: bool = True) -> Path:
-        acs = f"{AC1}" if cites else "OTHER-AC01"
+        acs = f"{AC1}" if cites else "no spec"
         extra = {
             "app/tests/test_b.py": cited_file(acs),
             "app/tests/test_a.py": cited_file(f"{AC2}"),
-            "app/tests/test_other.py": cited_file("OTHER-AC01"),
+            "app/tests/test_other.py": cited_file("no spec"),
             "elsewhere/test_out.py": cited_file(AC1),
         }
         if not cites:
-            extra["app/tests/test_a.py"] = cited_file("OTHER-AC02")
+            extra["app/tests/test_a.py"] = cited_file("no spec either")
         root = self.project(spec=spec, config=CONFIG, extra=extra)
         write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         return root
@@ -97,7 +97,9 @@ class NarrowAC01Test(ScopeCase):
         root = self.scope_project()
         narrowed = f"{APP_TEST} tests/test_a.py tests/test_b.py"
         red = self.record(root, "--phase", "red")
-        self.assertEqual((red["command"], red.get("scope"), red["matched"]), (narrowed, "spec", True))
+        self.assertEqual(
+            (red["command"], red.get("scope"), red["matched"]), (narrowed, "spec", True)
+        )
         self.assertIn("FAILED (failures=2)", red["output_tail"])  # only the two spec files ran
         green = self.record(root, "--phase", "green")
         self.assertEqual((green["command"], green.get("scope")), (narrowed, "spec"))
@@ -119,7 +121,9 @@ class NarrowAC01Test(ScopeCase):
 
     def test_RUN_SCOPE_AC01_cmd_with_the_narrowed_hash_gets_scope_other_cmd_none(self) -> None:
         root = self.scope_project()
-        same = self.record(root, "--phase", "red", "--cmd", f"{APP_TEST} tests/test_a.py tests/test_b.py")
+        same = self.record(
+            root, "--phase", "red", "--cmd", f"{APP_TEST} tests/test_a.py tests/test_b.py"
+        )
         self.assertEqual(same.get("scope"), "spec")
         other = self.record(root, "--phase", "red", "--cmd", f"{APP_TEST} tests/test_a.py")
         self.assertNotIn("scope", other)

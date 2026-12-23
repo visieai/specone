@@ -75,13 +75,13 @@ None.
 ## Tasks
 
 Phase 1: narrow
-- [ ] 1.1 Write failing tests: red/green narrow a known runner to the spec's files with `scope`; note names the command; `--cmd` equal hash gets `scope`; full run when front matter `test`, unknown runner, no file or too long; schemas and cli-json list `scope` (covers: RUN-SCOPE-AC01)
-- [ ] 1.2 Add `narrowed_test` and use it in `run_testrun`; schemas and docs (covers: RUN-SCOPE-AC01; reuse: `scan_tests` (plugin/cli/src/specone/trace.py:598), `configured_tests` (plugin/cli/src/specone/workflow.py:460))
+- [x] 1.1 Write failing tests: red/green narrow a known runner to the spec's files with `scope`; note names the command; `--cmd` equal hash gets `scope`; full run when front matter `test`, unknown runner, no file or too long; schemas and cli-json list `scope` (covers: RUN-SCOPE-AC01)
+- [x] 1.2 Add `narrowed_test` and use it in `run_testrun`; schemas and docs (covers: RUN-SCOPE-AC01; reuse: `scan_tests` (plugin/cli/src/specone/trace.py:598), `configured_tests` (plugin/cli/src/specone/workflow.py:460))
 
 Phase 2: guard
-- [ ] 2.1 Write failing tests: scoped red then scoped green pass the guard with a different file list; verify-phase scoped run never counts; `test_spec.py` prints `No tests found` and exits 2; verify never narrows; scoped run is no done/skip-proven proof (covers: RUN-SCOPE-AC02, RUN-SCOPE-AC03)
-- [ ] 2.2 Accept `scope` in `_red_green_guard`; change the `test_spec.py` message (covers: RUN-SCOPE-AC02; reuse: `_red_green_guard` (plugin/cli/src/specone/workflow.py:1187))
+- [x] 2.1 Write failing tests: scoped red then scoped green pass the guard with a different file list; verify-phase scoped run never counts; `test_spec.py` prints `No tests found` and exits 2; verify never narrows; scoped run is no done/skip-proven proof (covers: RUN-SCOPE-AC02, RUN-SCOPE-AC03)
+- [x] 2.2 Accept `scope` in `_red_green_guard`; change the `test_spec.py` message (covers: RUN-SCOPE-AC02; reuse: `_red_green_guard` (plugin/cli/src/specone/workflow.py:1187))
 
 Phase 3: skills and specs
-- [ ] 3.1 Write failing tests: implement and fix skills describe red/green as the spec's own tests and the full suite once in verify; no pre-verify full-suite step (covers: RUN-SCOPE-AC04)
-- [ ] 3.2 Edit the three skill files; amend History lines in CLI-WORKFLOW, RUN-HASH, VERIFY-CHECK (covers: RUN-SCOPE-AC04; reuse: step 6 and step 8 text (plugin/skills/implement/SKILL.md:114), dated History line format (specs/features/run-hash/spec.md))
+- [x] 3.1 Write failing tests: implement and fix skills describe red/green as the spec's own tests and the full suite once in verify; no pre-verify full-suite step (covers: RUN-SCOPE-AC04)
+- [x] 3.2 Edit the three skill files; amend History lines in CLI-WORKFLOW, RUN-HASH, VERIFY-CHECK (covers: RUN-SCOPE-AC04; reuse: step 6 and step 8 text (plugin/skills/implement/SKILL.md:114), dated History line format (specs/features/run-hash/spec.md))

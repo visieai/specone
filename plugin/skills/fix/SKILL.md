@@ -209,8 +209,9 @@ changed criteria require fresh approval.
    subagents, write it yourself. Change no other file. Run
    `specone testrun <ID> --phase red --json` before any code change. It
    runs the spec's own `test` command when its front matter sets one, else
-   the app's. Pass `--cmd "<cmd>"` only when neither is set; then the green
-   run must use exactly that `--cmd`.
+   the app's, narrowed by the CLI to the spec's own tests when it can; the
+   full suite runs once, in verify. Pass `--cmd "<cmd>"` only when neither
+   is set; then the green run must use exactly that `--cmd`.
    - `run.collection_error` is true: the tests did not load (the CLI never
      counts it). Fix the test and run red again.
    - `run.matched` is true (specone exits 0; the tests failed): read
