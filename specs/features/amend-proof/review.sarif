@@ -61,16 +61,19 @@
       "properties": {
         "spec_id": "AMEND-PROOF",
         "last_review": {
-          "commit": "0ee2479e86ebb6654062ef35a69ff010ec34bd08",
-          "spec_sha256": "3941f5f844ec87f329a3e739ce946c7fefc419fd10bd52f8e8f136e5e4cfadd7",
-          "ac_sha256": "23374500015d115e38454c688a1154cf323d7fada2223a583ce64d87555bfdb5",
-          "at": "2026-12-23T09:48:39Z",
+          "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+          "spec_sha256": "8a302b94dfe272fb42deb6744b0b0fd9b6c0dcaafe4a813a175d0f356d6925c8",
+          "ac_sha256": "cbc9e13113e390e53c060cbf20e81694671735ea044ce6264361cd8c7b35023b",
+          "at": "2026-12-23T12:12:25Z",
           "lenses": {
-            "spec-compliance": "0ee2479e86ebb6654062ef35a69ff010ec34bd08",
-            "security": "0ee2479e86ebb6654062ef35a69ff010ec34bd08"
+            "spec-compliance": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+            "security": "dcb98a311234373741e1f2395cc17a10f332923b"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "0ee2479e86ebb6654062ef35a69ff010ec34bd08",
             "1.3": "c54835b98179ebc69309fafb42928f1c3563011d"
