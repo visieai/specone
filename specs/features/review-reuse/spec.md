@@ -103,3 +103,5 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 - 2026-12-22: Created (v0.32 plan item B2).
 - 2026-12-22: Spec review applied: done files exempt in own folder; outside git, --base, list changes, bad entries, per-lens commits, dirty tree and case named; import gap kept by owner.
 - 2026-12-22: Amended by EARLY-SYNC-AC04: the Constraints line on the verify sync skip no longer holds; verify skips only on `sync_reuse`. AC text unchanged. No AC changed.
+- 2026-12-23: Amended by REVIEW-SCOPE-AC01: REVIEW-REUSE-AC01: `changed_files` lists only the review's kept files, not every changed file; `left_out` counts the rest. Applies only through `specone amend` after the owner approves REVIEW-SCOPE. AC text unchanged.
+- 2026-12-23: Amended by REVIEW-SKIP-AC01/AC03: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02, REVIEW-REUSE-AC03: reuse uses REVIEW-SCOPE's kept-file rule (files B's commits changed or that name B's AC IDs also block reuse; a spec with no `code` or `tests` may reuse), and the done guard uses the same rule. Applies only through `specone amend` after the owner approves REVIEW-SKIP. AC text unchanged.
