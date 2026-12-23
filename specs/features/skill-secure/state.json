@@ -27,7 +27,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-SECURE",
+      "command_sha256": "daf6b965ff833a91ba0ff2293fbc246523279b715573de783970f807d5bc64a4",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b9868c2e32a8b00224cbe019c13328d16774897e",
+      "dirty": false,
+      "duration_s": 5.856,
+      "started_at": "2026-12-23T11:39:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-SECURE\"\nOK: 3 modules, 104 tests, 5 workers (load 5.4 on 10 CPUs)\n",
+      "move_index": 2,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": "draft",
