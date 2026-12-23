@@ -1,0 +1,51 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "go-module",
+  "description": "One Go module: go 1.22.0 on line 3, toolchain go1.22.5 on line 5, packages greet/ and cmd/greeter/, a require block with one direct and one // indirect module, both resolved from go.sum.",
+  "covers": [
+    "GO-FIXTURE-AC01",
+    "GO-STACK-AC01",
+    "GO-AUDIT-AC01"
+  ],
+  "apps": [
+    {
+      "name": "go-module",
+      "path": ".",
+      "language": "go",
+      "kind": "other",
+      "runtime": {
+        "name": "go",
+        "value": "1.22.0",
+        "source": "go.mod",
+        "line": 3
+      },
+      "frameworks": [],
+      "dependencies": [
+        {
+          "name": "github.com/google/uuid",
+          "group": "main",
+          "constraint": "v1.6.0",
+          "resolved": "v1.6.0",
+          "source": "go.mod",
+          "line": 8,
+          "resolved_from": "go.sum"
+        },
+        {
+          "name": "golang.org/x/sys",
+          "group": "indirect",
+          "constraint": "v0.15.0",
+          "resolved": "v0.15.0",
+          "source": "go.mod",
+          "line": 9,
+          "resolved_from": "go.sum"
+        }
+      ],
+      "commands": {
+        "test": "go test ./...",
+        "lint": "go vet ./...",
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": []
+}
