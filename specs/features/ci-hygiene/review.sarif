@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/stale-ci-changes-constraints"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/stale-ci-changes-constraints",
+          "level": "warning",
+          "message": {
+            "text": "After the CI-SPEED amendment, the Requirements, the Constraints (git diff / code=true, GITHUB_OUTPUT) and the code: list still describe scripts/ci_changes.py and a docs-only skip, which AC01 now says must not exist."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/ci-hygiene/spec.md"
+                },
+                "region": {
+                  "startLine": 101
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "stale-ci-changes-constraints",
+            "file": "specs/features/ci-hygiene/spec.md",
+            "line": 101,
+            "ac": "CI-HYGIENE-AC01",
+            "summary": "After the CI-SPEED amendment, the Requirements, the Constraints (git diff / code=true, GITHUB_OUTPUT) and the code: list still describe scripts/ci_changes.py and a docs-only skip, which AC01 now says must not exist.",
+            "evidence": "AC01 (line 47): `scripts/ci_changes.py` does not exist; lines 101-103 and 113-114 still specify its behavior, line 7 code: lists it, and the first Requirement still skips only on docs-only PRs; ci.yml and the tests follow the amended ACs.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T12:11:44Z",
+            "seen_commit": "96c20a3d498f86268db6ac3a55ea2495cc726f15",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "52a2ddadbb7f40e2168db673e00f8a23a89db96ece73852298153ecdc67afd09"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CI-HYGIENE",
+        "last_review": {
+          "commit": "96c20a3d498f86268db6ac3a55ea2495cc726f15",
+          "spec_sha256": "52a2ddadbb7f40e2168db673e00f8a23a89db96ece73852298153ecdc67afd09",
+          "ac_sha256": "1bb9460e6a02378d82a7f3ae30c560ccfa7eeceb6f4f283c1e19a35a24017ddb",
+          "at": "2026-12-23T12:11:45Z",
+          "lenses": {
+            "spec-compliance": "96c20a3d498f86268db6ac3a55ea2495cc726f15",
+            "security": "96c20a3d498f86268db6ac3a55ea2495cc726f15"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
