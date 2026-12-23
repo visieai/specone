@@ -289,6 +289,25 @@ class ActionMirrorTest(SecretRunCase):
         self.assertIn(KEPT["config.json"], text)
 
 
+class BoundedPatternsTest(unittest.TestCase):
+    def test_SECRET_LIST_AC07_crafted_entry_cannot_stall_the_action(self) -> None:
+        # SECRET-LIST-AC07 (review F12): a head-config entry with many
+        # wildcards matches in linear time; an entry over 256 characters,
+        # which the CLI reports as a config error, is not applied.
+        import time
+
+        from specone_review import secrets
+
+        crafted = "*a" * 8 + "b"
+        secrets.use_entries([crafted, "/" + crafted, "a" * 257])
+        self.addCleanup(secrets.use_entries, [])
+        started = time.monotonic()
+        self.assertFalse(secrets.is_secret("x/" + "a" * 50 + "/" + "a" * 50))
+        self.assertLess(time.monotonic() - started, 0.5)
+        self.assertTrue(secrets.is_secret("a" * 20 + "b"))
+        self.assertFalse(secrets.is_secret("a" * 257))
+
+
 class SecretValuesTest(SecretRunCase):
     def test_REVIEW_HARDEN_AC08_code_hunk_values_masked(self) -> None:
         text = self.sent()

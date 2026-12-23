@@ -347,6 +347,29 @@ class FailSafeAC05Test(unittest.TestCase):
             not_table = secrets.parse_rules({"secrets": ["certs/"]}, root)
             self.assertIsNotNone(not_table.error)
 
+    def test_SECRET_LIST_AC05_long_pattern_is_an_error_and_matching_stays_fast(self) -> None:
+        # SECRET-LIST-AC05 (review F12): an entry over 256 characters is a
+        # config error naming it; a crafted pattern within the bound matches
+        # in linear time, as Git's wildmatch does.
+        import time
+
+        with temp_root() as root:
+            long_entry = "a" * 257
+            rules = rules_for(root, ["certs/", long_entry])
+            self.assertIsNotNone(rules.error)
+            self.assertIn(f"`{long_entry}`", rules.error)
+            self.assertIn("256 characters", rules.error)
+            self.assertTrue(secrets.is_secret("certs/a.crt", rules))
+            self.assertIsNone(rules_for(root, ["a" * 256]).error)
+            crafted = "*a" * 8 + "b"
+            for entry in (crafted, "/" + crafted, "x/**/" + crafted + "/"):
+                rules = rules_for(root, [entry])
+                self.assertIsNone(rules.error)
+                started = time.monotonic()
+                self.assertFalse(secrets.is_secret("x/" + "a" * 50 + "/" + "a" * 50, rules))
+                self.assertLess(time.monotonic() - started, 0.5, entry)
+            self.assertTrue(secrets.is_secret("a" * 20 + "b", rules_for(root, [crafted])))
+
     def test_SECRET_LIST_AC05_bad_entry_turns_off_every_allow(self) -> None:
         with temp_root() as root:
             rules = rules_for(root, ["certs/", "!pip.conf", "!*.key"])
