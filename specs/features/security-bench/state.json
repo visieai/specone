@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-BENCH",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -63,6 +63,15 @@
       "at": "2026-12-23T09:36:12Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T09:36:24Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
