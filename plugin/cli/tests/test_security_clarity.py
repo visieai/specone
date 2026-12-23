@@ -181,7 +181,7 @@ class SeverityWordsAC02(ClarityCase):
             r"advisory shows its own `severity\.level`",
             r"missing or `unknown` level shows as \"unknown\"",
             r"next to high",
-            r"specone's level is not shown next to the word on item lines",
+            r"specone's level is not shown next to the word on item, summary or open-item lines",
             r"ordered critical, high, unknown, medium, low",
         )
 

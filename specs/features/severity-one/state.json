@@ -56,6 +56,22 @@
       "output_tail": "python3 scripts/test_spec.py \"SEVERITY-ONE\"\nOK: 1 modules, 9 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SEVERITY-ONE",
+      "command_sha256": "0aea454e1a8e8ec5c83e48206eae9c01c8b1360f67463e85e0aef37cfec99364",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3202fa041feb4e39ecc4895d84aa236c36544a54",
+      "dirty": true,
+      "duration_s": 0.527,
+      "started_at": "2026-12-23T05:18:23Z",
+      "output_tail": "python3 scripts/test_spec.py \"SEVERITY-ONE\"\nOK: 1 modules, 9 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [

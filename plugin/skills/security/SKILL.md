@@ -191,7 +191,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    (note). A code finding shows its stored level by that mapping; an
    advisory shows its own `severity.level`, and a missing or `unknown`
    level shows as "unknown", ordered and counted next to high. specone's
-   level is not shown next to the word on item lines. The report (step 8)
+   level is not shown next to the word on item, summary or open-item
+   lines. The report (step 8)
    keeps the stored levels blocker, major, minor and nit, and
    `/specone:status` and code review keep specone's levels blocker, major,
    minor and nit.
