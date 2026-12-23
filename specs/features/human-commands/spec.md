@@ -60,32 +60,31 @@ spec also gives no next step. D0056 items 1 and 6.
 ### HUMAN-COMMANDS-AC01: waive and accept take the name from git
 
 - **Given** a project whose `git config user.name` is set
-- **When** the owner runs `specone findings waive <ID> <finding> --reason
-  <text>` or `specone findings accept <ID> <finding>...` without `--by`
-- **Then** each named finding is waived or accepted, and `waiver.by` or
-  `acceptance.by` in the `--json` output and in `review.sarif` is the
+- **When** the owner runs `specone findings waive <ID> <finding>... --reason
+  <text>` (with `--type <type>`, WAIVE-ONE-AC01) without `--by`
+- **Then** each named finding is waived, and `waiver.by` in the `--json` output and in `review.sarif` is the
   trimmed git name, as with `--by "<that name>"`
 - **And** when `--by` is missing or blank and there is no usable git name
   (unset, only spaces, no git repository, or git not found), the command
   exits 2 with a message that names `--by` with an example, and
   `review.sarif` is unchanged
 - **And** a non-blank `--by` wins over the git name
-- **And** every waive or accept command the CLI prints (the `cli_command`
+- **And** every waive command the CLI prints (the `cli_command`
   of `specone next` for open blockers, and the hints in refusal messages)
-  has no `--by`; the waive command keeps `--reason <text>`
+  has no `--by`; the waive command keeps `--reason <text>` and has `--type <type>`
 
 ### HUMAN-COMMANDS-AC02: Skills never show a full CLI path to the human
 
 - **Given** the skill texts in `plugin/skills/` and their portable copies
-- **When** a skill asks the human to run approve, waive or accept
+- **When** a skill asks the human to run approve or waive
 - **Then** it tells the agent to show the `cli_command` from `specone
   next`, and, when `specone next` gives no matching command, to build it
   with the launcher `.specone/bin/specone`; with `! ` before it in Claude
   Code and without `!` in the portable copies
 - **And** a test checks that no skill file or portable copy contains
-  "write the CLI path in full", that each shown approve, waive or accept
+  "write the CLI path in full", that each shown approve or waive
   command starts with `.specone/bin/specone` or `specone` (after `! ` in
-  Claude Code), and that no shown waive or accept command has `--by`
+  Claude Code), and that no shown waive command has `--by`
 
 ### HUMAN-COMMANDS-AC03: A cancelled spec names the next step
 
@@ -137,3 +136,5 @@ spec also gives no next step. D0056 items 1 and 6.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-human-commands.md.
 - 2026-12-22: Constraint wording follows the new "Find the CLI" sentence (HUMAN-NEXT-STEP-AC04); meaning unchanged.
 - 2026-12-23: Amended by OWNER-COMMANDS-AC04 (owner-approved with that spec): HUMAN-COMMANDS-AC02: owner steps show `owner_command` (the slash form in Claude Code), no `! `. AC text unchanged.
+- 2026-12-23: HUMAN-COMMANDS-AC01 amended: WAIVE-ONE: findings accept removed; waive takes a reason type; waive takes several findings
+- 2026-12-23: HUMAN-COMMANDS-AC02 amended: WAIVE-ONE: findings accept removed

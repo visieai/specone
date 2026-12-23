@@ -66,8 +66,9 @@ on single runs.
     there is no tokens entry or any tokens entry has no `agents`;
   - `build_seconds`: from the last move into `approved` to the last move;
     null when the spec was never approved;
-  - `findings.by_status`: `open`, `fixed`, `waived` and `accepted`, each 0
-    when there are none;
+  - `findings.by_status`: `open`, `fixed` and `waived`, each 0 when there
+    are none (an old accepted finding counts as waived, WAIVE-ONE-AC04), and
+    `findings.waived_by_type` (WAIVE-ONE-AC02);
   - `verify_rounds_total`: the number of moves from `verifying` back to
     `implementing` whose note starts with `verify failed:`
 - **And** every existing field is unchanged, and a second run with no new
@@ -151,3 +152,4 @@ on single runs.
 - 2026-12-23: METRICS-SINCE (draft) adds `--since <ref>` and the `since` field to METRICS-BASELINE-AC03; the AC text here changes only through `specone amend` after METRICS-SINCE is built and approved.
 - 2026-12-23: AC03 amended by METRICS-SINCE (built): the `since` field (null without `--since`; with it, values over the specs finished since the ref) and the extra text line. Needs the owner's re-approval.
 - 2026-12-23: METRICS-BASELINE-AC03 amended: METRICS-SINCE: AC03 gains the since field and the --since text line
+- 2026-12-23: METRICS-BASELINE-AC02 amended: WAIVE-ONE: accepted is no longer a status; waivers counted by type

@@ -100,7 +100,7 @@ for forced moves (decision D0051, item 5).
 - **Then** for the approval or a waiver, the Claude Code skill shows the
   owner the exact command to run (approval: `! <cli> approve <ID> --by
   "<name>"`; waiver: `! <cli> findings waive <ID> <finding> --by "<name>"
-  --reason "<their reason>"`) and the portable copy shows the same command
+  --type <type> --reason "<their reason>"`) and the portable copy shows the same command
   without `!`, to run in a terminal; the skill waits, then checks the
   result with `specone state get` or `specone findings list`; when the spec
   is still not approved or the finding still open, it says so, shows the
@@ -109,7 +109,7 @@ for forced moves (decision D0051, item 5).
   run `specone approve`, `findings waive`, `findings accept` or `--force`
   itself (a sentence forbidding it, or a command shown with `!` for the
   owner, is allowed); and the review skill leaves minor and nit findings
-  it does not fix open instead of accepting them
+  it does not fix open instead of waiving them
 
 ### HUMAN-ONLY-AC06: Agents cannot write the proof files
 
@@ -199,3 +199,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC01 amended: WAIVER-HUMAN: audit waive joins the human-only commands in AC01
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit: `state merge` (git's merge driver) is refused, since an agent running it writes any state.json; a help word after `--` no longer exempts a command.
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit fix (2026-12-23): AC text or test command aligned with the code
+- 2026-12-23: HUMAN-ONLY-AC05 amended: WAIVE-ONE: findings accept removed; waive takes a reason type

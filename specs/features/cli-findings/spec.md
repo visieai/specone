@@ -48,7 +48,7 @@ while a blocker finding is still open.
 
 - **Given** open blocker findings
 - **When** the spec is moved from `reviewing` to `verifying`, a quick-lane spec from `implementing` to `verifying`, or any spec to `done`
-- **Then** the move exits 1 and lists the open blocker IDs; after `specone findings waive <id> <finding> --by <name> --reason <text>` the finding records the name, reason and date and no longer blocks; when a review was recorded for the spec (`specone findings add` also notes it in the spec's state file) but `review.sarif` is missing, each of these moves exits 1 with "review.sarif is missing; run the review again"; open major findings refuse the move to `done` with the forceable refusal `open_majors` until fixed, accepted (`specone findings accept`) or waived; and moves from `reviewing` back to `implementing` or `spec_review` are never refused because of findings
+- **Then** the move exits 1 and lists the open blocker IDs; after `specone findings waive <id> <finding>... --by <name> --type <type> --reason <text>` each named finding records the name, reason type, reason and date and no longer blocks; when a review was recorded for the spec (`specone findings add` also notes it in the spec's state file) but `review.sarif` is missing, each of these moves exits 1 with "review.sarif is missing; run the review again"; open major findings refuse the move to `done` with the forceable refusal `open_majors` until fixed or waived; and moves from `reviewing` back to `implementing` or `spec_review` are never refused because of findings
 
 ### CLI-FINDINGS-AC04: Generic secret assignments masked
 
@@ -109,3 +109,4 @@ while a blocker finding is still open.
 - 2026-12-23: Amended by FIX-FIRST-AC01/AC02: CLI-FINDINGS-AC01: an input item may carry `"fixed": true` with `same_as`; findings store `seen_commit` and `fix_claim`. Applies only through `specone amend` after the owner approves FIX-FIRST. AC text unchanged.
 - 2026-12-23: Changed by DRIFT-CHECK-AC02: CLI-FINDINGS-AC01 text now says a finding may carry `drift_ac` (another spec's AC; lens spec-compliance, severity minor or nit).
 - 2026-12-23: Changed by FIX-FIRST-AC01/AC02: CLI-FINDINGS-AC01 text now names the input field `fixed` and the stored fields `seen_commit` and `fix_claim`.
+- 2026-12-23: CLI-FINDINGS-AC03 amended: WAIVE-ONE: findings accept removed; waive takes a reason type; waive takes several findings

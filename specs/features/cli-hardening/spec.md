@@ -73,7 +73,7 @@ committed run output. This spec fixes them. Only the stored run output
   or a `review.sarif` finding without a text `summary` or with a `waiver` or
   `accepted` that is not an object
 - **When** `specone metrics record`, `specone metrics add`, `specone next`,
-  `specone findings waive` or `specone findings accept` runs on it
+  `specone findings waive` runs on it
 - **Then** it exits 1 with a message naming the file, and never prints
   `internal error`
 - **And** `specone init` and `specone next` on a `metrics.json` or
@@ -118,7 +118,7 @@ committed run output. This spec fixes them. Only the stored run output
 - **Given** two spec folders whose `spec.md` have the same `id`
 - **When** any command that takes one spec ID or folder name runs for that
   ID, read-only or not (among others `specone state get|set`, `next <ID>`,
-  `context`, `testrun`, `findings add|waive|accept|list|scope`, `metrics
+  `context`, `testrun`, `findings add|waive|list|scope`, `metrics
   record|add`, `lane`, `handoff`, `branch`, `knowledge record` and `map
   --fill`)
 - **Then** it exits 1 naming both folders and changes nothing; commands that
@@ -218,3 +218,5 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-23: Amended by CI-SPEED-AC01: CLI-HARDENING-AC09: the `os-tests` steps run unless the event is `pull_request`; there is no `changes` job. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CLI-HARDENING-AC09 amended by CI-SPEED-AC01: the `os-tests` steps run unless the event is `pull_request`; there is no `changes` job.
 - 2026-12-23: CLI-HARDENING-AC09 amended: CI-SPEED-AC01: the os-tests steps run unless the event is pull_request; no changes job
+- 2026-12-23: CLI-HARDENING-AC02 amended: WAIVE-ONE: findings accept removed; an old `accepted` record is still checked when read
+- 2026-12-23: CLI-HARDENING-AC06 amended: WAIVE-ONE: findings accept removed

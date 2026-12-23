@@ -98,9 +98,9 @@ Code loads in every session.
 
 - **Given** the `help` skill and its portable copy
 - **When** a tool reads their front matter
-- **Then** the `description` of both copies is exactly `Say what to do next
-  and list Specone's main workflows. Use when the user asks what Specone
-  can do, which command to run next, or asks to see all CLI commands.`;
+- **Then** the `description` of both copies is exactly `List Specone's main
+  commands. Use when the user asks what Specone can do or asks to see all
+  CLI commands.` (WAIVE-ONE-AC06);
   the body still tells Codex to show the full CLI inventory when the user
   asks for all commands (CODEX-COMMAND-DISCOVERY-AC01 and AC02 unchanged)
 
@@ -145,3 +145,4 @@ Code loads in every session.
 - 2026-12-21: Review F2 (brace expansion and escaped `$'...'`) closed by FIX-BATCH-FIVE-AC01; the CLI word of AC01 widened to the Windows launcher names by FIX-BATCH-FIVE-AC02. AC text unchanged.
 - 2026-12-23: GUARD-GAPS-TWO (draft) removes the non-goal that `python3 -m specone.__main__ ...` and other submodule forms are not caught (GUARD-GAPS-TWO-AC01); this text changes only through `specone amend` and the owner's approval once GUARD-GAPS-TWO is approved.
 - 2026-12-23: The constraint that `python3 -m specone.__main__ ...` and other submodule forms are not caught is lifted by GUARD-GAPS-TWO-AC01 (owner approval of GUARD-GAPS-TWO, D0034): they are refused like `python -m specone`.
+- 2026-12-23: GUARD-GAPS-AC03 amended: WAIVE-ONE: help lists commands only; its description no longer says what to do next
