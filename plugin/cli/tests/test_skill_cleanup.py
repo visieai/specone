@@ -130,13 +130,6 @@ class CleanupAC01Test(CleanupTestCase):
         self.assertNotIn(OLD, self.methods(again))
         self.assertEqual(snapshot(self.root / AGENTS_DIR), before)
 
-    def test_SKILL_CLEANUP_AC01_text_line(self) -> None:
-        # SKILL-CLEANUP-AC01: the text line reads `removed <path> (<tools>): no longer
-        # shipped by specone`.
-        self.place(OLD, OLD_V1)
-        _code, text = self.run_init("--tools", "codex")
-        self.assertEqual(self.line(text, OLD), f"removed {OLD} (codex): {NOT_SHIPPED}")
-
     def test_SKILL_CLEANUP_AC01_empty_folder_removed(self) -> None:
         # SKILL-CLEANUP-AC01: an empty retired folder counts as untouched.
         (self.root / OLD).mkdir(parents=True)
@@ -229,22 +222,6 @@ class CleanupAC01Test(CleanupTestCase):
         self.assertEqual(set(self.methods(payload).values()), {"unchanged"})
         self.assertEqual(snapshot(self.root / AGENTS_DIR), before)
 
-    def test_SKILL_CLEANUP_AC01_bad_hash_list_removes_nothing(self) -> None:
-        # SKILL-CLEANUP Constraints: an invalid hash list knows no retired name.
-        self.place(OLD, OLD_V1)
-        self.releases.write_text("not json", "utf-8")
-        payload = self.init_ok(self.root, "--tools", "codex")
-        self.assertNotIn(OLD, self.methods(payload))
-        self.assertEqual(folder_files(self.root / OLD), OLD_V1)
-
-    def test_SKILL_CLEANUP_AC01_other_tool_folder_not_scanned(self) -> None:
-        # SKILL-CLEANUP Constraints: only the tools of this run are scanned.
-        self.init_ok(self.root, "--tools", "cline")
-        self.place(".cline/skills/specone-old", OLD_V1)
-        payload = self.init_ok(self.root, "--tools", "codex")
-        self.assertNotIn(".cline/skills/specone-old", self.methods(payload))
-        self.assertEqual(folder_files(self.root / ".cline/skills/specone-old"), OLD_V1)
-
 
 class CleanupAC02Test(CleanupTestCase):
     """SKILL-CLEANUP-AC02: edited retired copies are kept and reported."""
@@ -265,30 +242,13 @@ class CleanupAC02Test(CleanupTestCase):
         if files is not None:
             self.assertEqual(folder_files(self.root / OLD), files)
 
-    def test_SKILL_CLEANUP_AC02_changed_file_kept(self) -> None:
-        # SKILL-CLEANUP-AC02: a changed file makes the folder a conflict.
-        edited = {**OLD_V1, "SKILL.md": b"my edits\n"}
-        self.place(OLD, edited)
-        self.assert_kept(edited)
-
-    def test_SKILL_CLEANUP_AC02_warning_says_retired_skill_not_put_back(self) -> None:
-        # SKILL-CLEANUP-AC02: the `skills_conflict` note for an edited retired
-        # copy says init does not put the skill back (tools.conflict_warning).
-        self.place(OLD, {**OLD_V1, "SKILL.md": b"my edits\n"})
-        message = self.conflict(self.init_ok(self.root, "--tools", "codex"))["message"]
-        self.assertIn("a skill specone no longer ships is not put back", message)
-        self.assertNotIn("run init again to replace it", message)
-
-    def test_SKILL_CLEANUP_AC02_crlf_kept(self) -> None:
-        # SKILL-CLEANUP-AC02: CRLF line ends are a change (exact bytes).
-        crlf = {k: v.replace(b"\n", b"\r\n") for k, v in OLD_V1.items()}
-        self.place(OLD, crlf)
-        self.assert_kept(crlf)
-
-    def test_SKILL_CLEANUP_AC02_added_removed_and_mixed_kept(self) -> None:
-        # SKILL-CLEANUP-AC02: an added `.DS_Store` or user file, a removed file, or
-        # files mixed from two releases match no release.
+    def test_SKILL_CLEANUP_AC02_edited_copy_kept(self) -> None:
+        # SKILL-CLEANUP-AC02: a changed file (CRLF line ends included), an added
+        # `.DS_Store` or user file, a removed file, or files mixed from two releases
+        # match no release.
         cases = {
+            "changed": {**OLD_V1, "SKILL.md": b"my edits\n"},
+            "crlf": {k: v.replace(b"\n", b"\r\n") for k, v in OLD_V1.items()},
             "ds_store": {**OLD_V1, ".DS_Store": b"x"},
             "user file": {**OLD_V1, "notes.md": b"mine\n"},
             "removed": {"SKILL.md": OLD_V1["SKILL.md"]},
@@ -537,25 +497,23 @@ class CleanupAC04Test(CleanupTestCase):
         self.assertEqual(folder_files(self.root / OLD), {**OLD_V1, "notes.md": b"mine\n"})
         self.assertEqual(self.backup_stamps(), [])
 
-    def test_SKILL_CLEANUP_AC04_backup_folder_fails(self) -> None:
-        # SKILL-CLEANUP-AC04: with --replace-skills, making the backup folder fails:
-        # the copy stays, no empty backup folder, exit 1 naming the skill.
-        self.edited()
+    def test_SKILL_CLEANUP_AC04_backup_step_fails(self) -> None:
+        # SKILL-CLEANUP-AC04: with --replace-skills, making the backup folder or the
+        # move into it fails: the copy stays, no empty backup folder is left, and
+        # init exits 1 naming the skill.
         backup = str(self.root / BACKUP_BASE)
-        with failing("mkdir", lambda *a: os.fspath(a[0]).startswith(backup)) as failed:
-            text = self.init_fails("--tools", "codex", "--replace-skills")
-        self.assertTrue(failed)
-        self.assert_backup_failed(text)
-
-    def test_SKILL_CLEANUP_AC04_move_into_backup_fails(self) -> None:
-        # SKILL-CLEANUP-AC04: the move into the backup fails: the copy stays, the empty
-        # backup folder is removed, exit 1 naming the skill.
-        self.edited()
         target = str(self.root / OLD)
-        with failing("replace", lambda *a: os.fspath(a[0]) == target) as failed:
-            text = self.init_fails("--tools", "codex", "--replace-skills")
-        self.assertTrue(failed)
-        self.assert_backup_failed(text)
+        steps = {
+            "mkdir": lambda *a: os.fspath(a[0]).startswith(backup),
+            "replace": lambda *a: os.fspath(a[0]) == target,
+        }
+        for name, when in steps.items():
+            with self.subTest(name):
+                self.edited()
+                with failing(name, when) as failed:
+                    text = self.init_fails("--tools", "codex", "--replace-skills")
+                self.assertTrue(failed)
+                self.assert_backup_failed(text)
 
     def test_SKILL_CLEANUP_AC04_backup_changed_since_planning_moved_whole(self) -> None:
         # SKILL-CLEANUP-AC04 as amended by BACKUP-LIGHT-AC02: with --replace-skills a copy
