@@ -104,3 +104,4 @@ while a blocker finding is still open.
 - 2026-12-21: Changed by HUMAN-COMMANDS-AC01 (D0056 item 1): `--by` of `findings waive` and `findings accept` is optional; missing or blank, it is the trimmed `git config user.name`, and with no usable git name the command exits 2. The hints the CLI prints have no `--by`. AC text unchanged.
 - 2026-12-22: Amended by FLOW-SHIP-AC04: AC02 a `fixed` finding is written to SARIF with `kind` `pass` and `level` `none`. AC text unchanged.
 - 2026-12-22: Amended by REVIEW-REUSE: AC05's `reuse` is also true when no file changed since the last end review is under the spec's `code` or `tests` or in its folder (besides its done files), and false with `--base` (owner approval of REVIEW-REUSE, D0034). AC text unchanged.
+- 2026-12-23: JSON-CONTRACT (draft): AC05's `last_review.task_reviews` is added to `findings-scope-1`, and `findings add` writes no file when it exits 1 because `state.json` cannot be read. AC text unchanged.

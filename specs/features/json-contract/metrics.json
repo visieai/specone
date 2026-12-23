@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "JSON-CONTRACT",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "minor (testable, AC01): \"every field the CLI writes\" was open-ended; Given now lists the optional fields the fixture must hold at least",
+      "step": null,
+      "at": "2026-12-23T00:41:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor (edge-case, AC05): a per-task review (--task) that exits 1 was not covered; AC05 now says the no-write rule holds for it too",
+      "step": null,
+      "at": "2026-12-23T00:41:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor (contradiction, AC02): \"null outside git\" contradicted findings scope, which exits 1 outside git; now \"a string or null\"",
+      "step": null,
+      "at": "2026-12-23T00:41:43Z"
+    }
+  ],
+  "summary": null
+}
