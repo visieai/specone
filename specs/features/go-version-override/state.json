@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-VERSION-OVERRIDE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -172,6 +172,22 @@
       "output_tail": "python3 scripts/test_spec.py \"GO-VERSION-OVERRIDE\"\nOK: 1 modules, 15 tests, 5 workers (load 21.3 on 10 CPUs)\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GO-VERSION-OVERRIDE",
+      "command_sha256": "f96cada19c337278658b4acb70c9a933eacd254a6180aec5608c3605a36eb527",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "91dd887f144134752e082d311f1cbe5779a7c794",
+      "dirty": false,
+      "duration_s": 0.816,
+      "started_at": "2026-12-23T18:14:46Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-VERSION-OVERRIDE\"\nOK: 1 modules, 16 tests, 5 workers (load 6.3 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -292,6 +308,16 @@
       "note": "final re-audit fix (v0.32, 2026-12-24): test-first fix merged from track/fb-re",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:14:47Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the re-audit fix branch track/fb-re (failing test commit, then fix); spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_sync": {
