@@ -1349,10 +1349,11 @@ def _proof_file(value: str, cwd: str) -> str | None:
     path = value.strip().strip("'\"").replace("\\", "/")
     if _proof_name(path, cwd):
         return path
-    full = posixpath.normpath(os.path.expanduser(_full(path, cwd)))
+    raw = os.path.expanduser(_full(path, cwd))
+    full = posixpath.normpath(raw)
     if not posixpath.isabs(full) or any(char in path for char in "*?[{"):
         return None
-    real = _realpath(full)
+    real = _realpath(raw)  # `link/../x`: bash follows the link before `..` (final audit re-check)
     return path if real and real != full and _proof_name(real.replace("\\", "/"), "") else None
 
 
@@ -1512,6 +1513,34 @@ def _write_targets(words: list[str]) -> list[str]:
     return []
 
 
+def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
+    """The link path and the path it points to for an `ln` command, or None.
+
+    A later write under the link in the same command reaches the source:
+    `ln -s <spec dir> l && echo x > l/state.json` (final audit re-check).
+    """
+    words = _unwrap(words)
+    if not words or words[0].rsplit("/", 1)[-1].lower() != "ln":
+        return None
+    files: list[str] = []
+    symbolic = skip = False
+    for word in words[1:]:
+        if skip:
+            skip = False
+        elif word in LN_VALUE_FLAGS:
+            skip = True
+        elif word.startswith("-"):
+            symbolic = symbolic or word == "--symbolic" or ("s" in word and not word.startswith("--"))
+        else:
+            files.append(word)
+    if len(files) not in (1, 2):
+        return None
+    source, link = files[0], files[-1] if len(files) == 2 else posixpath.basename(files[0])
+    link = posixpath.normpath(posixpath.join(cwd, link.rstrip("/")))
+    base = posixpath.dirname(link) if symbolic else cwd
+    return link, posixpath.normpath(posixpath.join(base, source))
+
+
 def _bash_writes(
     command: str,
     cwd: str,
@@ -1530,6 +1559,7 @@ def _bash_writes(
     if len(command) > MAX_COMMAND:
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
+    links: dict[str, str] = {}  # links this command makes: link path -> source
     for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
@@ -1546,6 +1576,15 @@ def _bash_writes(
                 found = match(target, cwd)
                 if found:
                     return found
+                place = posixpath.normpath(posixpath.join(cwd, target)) if links else ""
+                for link, source in links.items():
+                    if place == link or place.startswith(link + "/"):
+                        found = match(source + place[len(link) :], "")
+                        if found:
+                            return found
+            made = _link_made(words, cwd.replace("\\", "/"))
+            if made:
+                links[made[0]] = made[1]
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
             found = _bash_writes(inner, cwd, match, names, more, depth + 1)
