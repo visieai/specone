@@ -288,7 +288,9 @@ class SkillAC05(unittest.TestCase):
         def one(text: str) -> None:
             step9 = text[text.index("9. **Summary.**") : text.index("## Blocked and handoff")]
             self.assertIn("`Kept in this report only. To keep a waiver for 30 days, type:`", step9)
-            self.assertRegex(step9, r"`(/specone:|specone-)waive <ID> <their reason>`")
+            # waive is owner-only with no portable copy, so both copies keep the
+            # Claude Code slash command (OWNER-COMMANDS-AC02).
+            self.assertIn("in Claude Code `/specone:waive <ID> <their reason>`", step9)
             self.assertIn("`specone audit waive <ID> --reason '<their reason>'`", step9)
             self.assertIn("`'\\''`", step9)
             self.assertNotIn("Waived until <until>", text)

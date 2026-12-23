@@ -419,15 +419,47 @@ PORTABLE_RULE = (
 )
 
 
+def owner_only(path: Path) -> bool:
+    """Tells whether a skill only a person may start (`disable-model-invocation: true`).
+
+    Such a skill is Claude Code only and has no portable copy (OWNER-COMMANDS-AC02).
+
+    Args:
+        path: A `SKILL.md` file.
+
+    Returns:
+        True when its front matter turns model invocation off.
+    """
+    head = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    return "\ndisable-model-invocation: true\n" in f"{head}\n"
+
+
+def _portable_commands(skills: Path, text: bytes) -> bytes:
+    """Rewrites `/specone:<name>` to `specone-<name>` (INSTALL-ANY-TOOL-AC06).
+
+    An owner-only skill has no portable copy, so its Claude Code slash command
+    stays as it is (OWNER-COMMANDS-AC02).
+    """
+
+    def one(match: re.Match[bytes]) -> bytes:
+        skill = skills / match.group(1).decode() / "SKILL.md"
+        if skill.is_file() and owner_only(skill):
+            return match.group(0)
+        return PREFIX.encode() + match.group(1)
+
+    return PLUGIN_COMMAND_RE.sub(one, text)
+
+
 def render_portable(skill_dir: Path) -> dict[str, bytes]:
     """Renders the portable copy of one plugin skill (D0028).
 
     Agent Skills require `name` to equal the folder name, so the copy in
     `specone-<skill>/` gets `name: specone-<skill>`. Its `SKILL.md` also names
     commands the way other tools call them: `/specone:<name>` becomes
-    `specone-<name>`, and the plugin's conditional "if this skill is named"
-    sentence becomes one plain rule for the CLI's own output
-    (INSTALL-ANY-TOOL-AC06). Every other byte and file stays as
+    `specone-<name>`, except for an owner-only skill, which has no portable
+    copy and keeps its Claude Code command (OWNER-COMMANDS-AC02), and the
+    plugin's conditional "if this skill is named" sentence becomes one plain
+    rule for the CLI's own output (INSTALL-ANY-TOOL-AC06). Every other byte and file stays as
     it is. Each plugin file the skill names as
     `${CLAUDE_PLUGIN_ROOT}/agents/<file>` or `.../templates/<file>` is added
     as `references/<file>`, because outside the plugin that variable is not
@@ -473,11 +505,11 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
             if lines[i].startswith(b"name:"):
                 lines[i] = f"name: {PREFIX}{skill_dir.name}".encode()
                 break
-        body = PLUGIN_COMMAND_RE.sub(rb"specone-\1", b"\n".join(lines))
+        body = _portable_commands(skill_dir.parent, b"\n".join(lines))
         files["SKILL.md"] = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
         for name in [n for n in own if n.endswith(".md") and n != "SKILL.md"]:
             # The skill's own parts read on demand name commands the same way.
-            files[name] = PLUGIN_COMMAND_RE.sub(rb"specone-\1", files[name])
+            files[name] = _portable_commands(skill_dir.parent, files[name])
     return dict(sorted(files.items()))
 
 

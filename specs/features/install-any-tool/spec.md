@@ -64,6 +64,7 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - **Given** the plugin skills, which name commands as `/specone:<name>`
 - **When** the portable `specone-*` copies are rendered (`make skills`)
 - **Then** each `/specone:<name>` in a copy's `SKILL.md` is written as `specone-<name>`, the plugin's conditional "if this skill is named `specone-…`" sentence becomes one plain rule ("The CLI may name a command as `/specone:<name>` …; in this tool always write it as `specone-<name>`"), agent names such as `specone:spec-reviewer` stay as they are, and the plugin's own skills keep `/specone:<name>`
+- **And** an owner-only command with no portable copy (a skill with `disable-model-invocation: true`, OWNER-COMMANDS-AC02: `waive`, `approve`, `accept`) keeps its `/specone:<name>` form in the copies, since only Claude Code has it
 
 ## Constraints and non-goals
 
@@ -102,3 +103,4 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - 2026-12-21: INSTALL-ANY-TOOL-AC04's test reads the `dist` push in `scripts/slim_tag.sh` (SLIM-TAG-AC01, owner approval of SLIM-TAG): the workflow pushes `dist` and the `dist-vX.Y.Z` tag in one atomic push after `make dist` and before the GitHub Release. AC text unchanged.
 - 2026-12-22: INSTALL-ANY-TOOL-AC03 amended by INIT-CONFLICT-HELP (owner approval): "no file is modified" holds only without `--replace-skills`; the `skills_conflict` text now names the exact `--replace-skills` command and each conflict's reason. AC text unchanged.
 - 2026-12-22: INSTALL-ANY-TOOL-AC03 narrowed by SKILL-CLEANUP (owner approval): an untouched copy of a skill the release no longer ships is a copy init wrote, so init may remove it (method `remove`); every other existing file is still left as it is. AC text unchanged.
+- 2026-12-23: AC06 amended by WAIVER-HUMAN (owner): owner-only commands keep /specone:<name>.

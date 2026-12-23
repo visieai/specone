@@ -440,7 +440,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    An advisory with a stored waiver counts as waived, not open, and it is
    never the `Next:` command. When the user waived advisories in this run,
    list them under `Kept in this report only. To keep a waiver for 30 days, type:`
-   with one line per advisory: in Claude Code `specone-waive <ID> <their reason>`,
+   with one line per advisory: in Claude Code `/specone:waive <ID> <their reason>`,
    in other tools `specone audit waive <ID> --reason '<their reason>'`, the
    reason being the user's typed words in single quotes, each `'` in it
    written as `'\''`. The `Next:` line follows its own rules.
