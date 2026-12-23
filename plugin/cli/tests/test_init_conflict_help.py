@@ -475,26 +475,22 @@ class ConflictHelpAC04Test(ConflictHelpTestCase):
         self.assertEqual(self.hidden_entries(), [])
         self.assertEqual(self.backup_stamps(), [])
 
-    def test_INIT_CONFLICT_HELP_AC04_backup_folder_fails(self) -> None:
-        # INIT-CONFLICT-HELP-AC04: making the backup folder fails: old copy in place.
-        self.place(ALPHA, ALPHA_EDITED)
-        with failing("mkdir", lambda *a: self.under_backup(a[0])) as failed:
-            code, text = self.run_init("--tools", "codex", "--replace-skills")
-        self.assert_failed_before_move(code, text, failed)
-
-    def test_INIT_CONFLICT_HELP_AC04_new_copy_fails(self) -> None:
-        # INIT-CONFLICT-HELP-AC04: writing the new copy into staging fails.
-        self.place(ALPHA, ALPHA_EDITED)
-        with failing("copytree", lambda *a: Path(a[0]).name == "specone-alpha") as failed:
-            code, text = self.run_init("--tools", "codex", "--replace-skills")
-        self.assert_failed_before_move(code, text, failed)
-
-    def test_INIT_CONFLICT_HELP_AC04_move_to_backup_fails(self) -> None:
-        # INIT-CONFLICT-HELP-AC04: moving the old copy to the backup fails.
-        self.place(ALPHA, ALPHA_EDITED)
-        with failing("replace", lambda *a: self.under_backup(*a)) as failed:
-            code, text = self.run_init("--tools", "codex", "--replace-skills")
-        self.assert_failed_before_move(code, text, failed)
+    def test_INIT_CONFLICT_HELP_AC04_step_before_move_fails(self) -> None:
+        # INIT-CONFLICT-HELP-AC04: making the backup folder, writing the new copy into
+        # staging, or moving the old copy to the backup fails: old copy in place.
+        steps: dict[str, tuple[str, Callable[..., bool]]] = {
+            "backup folder": ("mkdir", lambda *a: self.under_backup(a[0])),
+            "new copy": ("copytree", lambda *a: Path(a[0]).name == "specone-alpha"),
+            "move to backup": ("replace", lambda *a: self.under_backup(*a)),
+        }
+        for step, (name, when) in steps.items():
+            with self.subTest(step=step):
+                shutil.rmtree(self.root)
+                self.root.mkdir()
+                self.place(ALPHA, ALPHA_EDITED)
+                with failing(name, when) as failed:
+                    code, text = self.run_init("--tools", "codex", "--replace-skills")
+                self.assert_failed_before_move(code, text, failed)
 
     def test_INIT_CONFLICT_HELP_AC04_move_into_place_fails_puts_old_back(self) -> None:
         # INIT-CONFLICT-HELP-AC04: the move into place fails: the old copy is moved
