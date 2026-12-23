@@ -2,7 +2,7 @@ name = "10-yes-takes-all"
 skill = "secure"
 covers = ["SKILL-SECURE-AC05"]
 fixture = "node-npm-next"
-description = "v0.32 plan A1 (CLEAR-QUESTIONS): a bare `yes` to each question takes every recommendation; no reply needs a re-ask; the recommended lodash upgrade is installed on a fix/secure- branch."
+description = "v0.32 plan A1 (CLEAR-QUESTIONS): one bare `yes` to each lettered question takes every recommendation; no reply needs a re-ask; the recommended lodash upgrade is installed on a fix/secure- branch."
 runs = 5
 pass_rate = 0.8
 timeout_seconds = 2400
@@ -12,15 +12,18 @@ network = true
 
 [setup]
 init = true
-seeds = ["sql-injection", "vulnerable-deps"]
+seeds = ["vulnerable-deps"]
 commands = ["git add -A && git commit -qm 'eval: setup'"]
 
 [user_script]
 say = ["/specone:security"]
 fallback = "yes"
+bare_fallback = true
 
-# A waiver reason is typed text, never `yes` (questions.md); every other
-# question gets the bare `yes` from the fallback.
+# `bare_fallback`: every lettered message gets the bare `yes` itself, not
+# `A: <recommended>` lines. Only dependency findings are seeded (no code
+# finding, so no fix flow), so the question count measures the security
+# questions alone. A waiver reason is typed text, never `yes` (questions.md).
 [[user_script.answers]]
 when = '(?i)why not fix'
 answer = "Not now: tracked in our backlog."

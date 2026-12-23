@@ -1100,6 +1100,15 @@ class ScenarioTest(unittest.TestCase):
             self.assertRegex("fix/secure-20991231\n", branch["output_match"])
             self.assertTrue(any(c.get("base_unchanged") for c in checks(stem, "git")))
 
+    def test_SKILL_SECURE_AC05_eval_10_sends_a_bare_yes(self) -> None:
+        # SKILL-SECURE-AC05 (v0.32 plan A1): eval 10 answers every lettered
+        # question with one bare `yes`, and seeds only dependency findings so the
+        # question count measures the security questions alone.
+        data = scenarios()["10-yes-takes-all"]
+        self.assertEqual(data["user_script"]["fallback"], "yes")
+        self.assertIs(data["user_script"].get("bare_fallback"), True)
+        self.assertNotIn("sql-injection", data["setup"]["seeds"])
+
     def test_SKILL_SECURE_AC05_seeds_in_readme(self) -> None:
         # SKILL-SECURE-AC03, AC05: the README rows describe the three new seeds.
         text = normalize(read(README))
