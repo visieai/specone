@@ -25,6 +25,7 @@ from __future__ import annotations
 import bisect
 import fnmatch
 import functools
+import itertools
 import json
 import os
 import posixpath
@@ -226,20 +227,86 @@ def shell_words(command: str) -> list[str]:
     return [w for w in words if w and not SHELL_SPLIT.fullmatch(w)]
 
 
-def _bash_secret_words(command: str) -> list[str]:
+def _bash_secret_words(command: str, rules: SecretRules) -> list[str]:
     """The words a Bash command can open a file by, as bash reads them (SECRET-GUARD-AC02).
 
     Each `$'...'` is decoded, the `$` of `$"..."` dropped and each brace list
-    expanded (`.{a,b}`), within the brace limits; past them the words stay
-    as written.
+    expanded (`.{a,b}`). Past the brace limits, or in a very long command, a
+    braced word is matched as a pattern instead: the secret sample it can
+    make is added as a word.
     """
-    words = shell_words(_ansi_c(command) if len(command) <= MAX_COMMAND else command)
+    words = shell_words(_ansi_c(command))
     words += [word[1:] for word in words if word.startswith("$") and len(word) > 1]
-    if any("{" in word and "}" in word for word in words):
+    braced = [word for word in words if "{" in word and "}" in word]
+    if len(command) > MAX_COMMAND:
+        braced = [w for w in _ansi_c(command).split() if "{" in w and "}" in w]
+    if not braced:
+        return words
+    expanded = None
+    if len(command) <= MAX_COMMAND:
         expanded = _expand_words(words, [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS])
-        if expanded is not None:
-            words = list(dict.fromkeys([*words, *expanded]))
-    return words
+    if expanded is not None:
+        return list(dict.fromkeys([*words, *expanded]))
+    hits = (_brace_hit(word, rules) for word in braced)
+    return [*words, *(hit for hit in hits if hit)]
+
+
+def _brace_regex(text: str) -> str:
+    """A regex for the names bash's brace expansion makes of one word part."""
+    out: list[str] = []
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char == "{":
+            depth, end, cuts = 1, index + 1, [index]
+            while end < len(text) and depth:
+                if text[end] == "{":
+                    depth += 1
+                elif text[end] == "}":
+                    depth -= 1
+                elif text[end] == "," and depth == 1:
+                    cuts.append(end)
+                end += 1
+            if depth or len(cuts) == 1:  # no list: `{1..300}` or a literal brace
+                out.append(".*" if not depth and ".." in text[index:end] else re.escape(char))
+                index = end if not depth and ".." in text[index:end] else index + 1
+                continue
+            cuts.append(end - 1)
+            items = [text[a + 1 : b] for a, b in itertools.pairwise(cuts)]
+            out.append("(?:" + "|".join(_brace_regex(item) for item in items) + ")")
+            index = end
+        elif char in "*?":
+            out.append(".*" if char == "*" else ".")
+            index += 1
+        else:
+            out.append(re.escape(char))
+            index += 1
+    return "".join(out)
+
+
+MAX_BRACE_PART = 4096  # characters of one braced path part matched as a pattern
+FOLDER_SAMPLES = tuple(
+    dict.fromkeys(
+        p.strip("/").split("/")[0] for p in DENYLIST if "/" in p.strip("/") or p.endswith("/")
+    )
+)
+
+
+def _brace_hit(word: str, rules: SecretRules) -> str | None:
+    """The secret name or folder sample a braced word can make, or None (linear)."""
+    for part in word.strip("'\"").replace("\\", "/").split("/"):
+        if "{" not in part or len(part) > MAX_BRACE_PART:
+            continue  # SECRET-GUARD-AC03: the scan stays fast
+        try:
+            pattern = re.compile(_brace_regex(part.lower()))
+        except re.error:
+            continue
+        if any(pattern.fullmatch(s) for s in ORDINARY_SAMPLES):
+            continue
+        for sample in (*_samples(rules.adding), *FOLDER_SAMPLES):
+            if pattern.fullmatch(sample):
+                return sample if sample not in FOLDER_SAMPLES else sample + "/"
+    return None
 
 
 # The search values that are patterns: a `!` entry never applies to them,
@@ -260,7 +327,7 @@ def named_secret(
     values: Iterable[tuple[Any, bool, bool]]
     if tool == "Bash":
         command = tool_input.get("command")
-        words = _bash_secret_words(command) if isinstance(command, str) else []
+        words = _bash_secret_words(command, rules) if isinstance(command, str) else []
         values = [(word, True, False) for word in words]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -1056,7 +1123,8 @@ def _bash_writes(
 
 SECRETS_WORD = re.compile(r"secrets", re.IGNORECASE)
 # Commands that change or remove a file named anywhere in their arguments.
-CONFIG_CHANGERS = frozenset({"ln", "mv", "truncate", "dd", "chmod", "unlink", "shred"})
+CONFIG_CHANGERS = frozenset({"ln", "mv", "rm", "truncate", "dd", "chmod", "unlink", "shred"})
+HOLDS = "\0"  # marks an argument that also counts when it is a folder above the config
 GIT_RESTORES = frozenset({"checkout", "restore", "mv", "rm", "reset", "stash"})
 
 
@@ -1074,9 +1142,11 @@ def _config_changes(words: list[str]) -> list[str]:
     tool = words[0].rsplit("/", 1)[-1]
     args = [word.split("=", 1)[-1] for word in words[1:]]
     if tool in CONFIG_CHANGERS:
-        return args
+        return [HOLDS + arg for arg in args]
     if tool == "git" and any(word in GIT_RESTORES for word in words[1:]):
-        return args
+        # `git -C <dir> restore config.toml`: a path is taken from that folder too.
+        folders = [words[i + 1] for i in range(1, len(words) - 1) if words[i] == "-C"]
+        return [HOLDS + a for a in (*args, *(posixpath.join(f, a) for f in folders for a in args))]
     return []
 
 
@@ -1109,10 +1179,14 @@ def setting_write(
             return None
 
         def config(value: str, where: str) -> str | None:
-            # By name, or a link of any name that resolves to the project config.
-            return _config_file(value, where) or (
-                value if _own_config(value.strip("'\""), where, rules) else None
-            )
+            # By name, a link of any name that resolves to the project config, or
+            # its `.specone` folder or a folder above it (linked, moved, removed).
+            holds = value.startswith(HOLDS)
+            value = value.removeprefix(HOLDS)
+            plain = value.strip("'\"")
+            if _config_file(value, where) or _own_config(plain, where, rules):
+                return value
+            return value if holds and _holds_config(plain, where, rules) else None
 
         return _bash_writes(command, cwd, config, (secrets.CONFIG_FILE,), _config_changes)
     if tool not in ("Edit", "Write", "MultiEdit"):
@@ -1143,6 +1217,18 @@ def _secrets_value(text: str) -> object:
         return tomllib.loads(text).get("secrets")
     except (ValueError, RecursionError):
         return _BROKEN
+
+
+def _holds_config(path: str, cwd: str, rules: SecretRules) -> bool:
+    """Whether a path is the project's `.specone` folder or a folder above it."""
+    if not path:
+        return False
+    target = posixpath.normpath(os.path.realpath(_full(path, cwd)))
+    for root in rules.roots:
+        folder = posixpath.normpath(os.path.realpath(posixpath.join(root, ".specone")))
+        if folder == target or folder.startswith(target.rstrip("/") + "/"):
+            return True
+    return False
 
 
 def _own_config(path: str, cwd: str, rules: SecretRules) -> bool:

@@ -593,6 +593,14 @@ class HookAC06Test(unittest.TestCase):
         for command in ("cat {README,notes}.md", "cat */config.json", "ls $HOME/src"):
             with self.subTest(command=command):
                 self.assertEqual(self.decide("Bash", command=command), "")
+        # Second pass: past the brace limits, or in a very long command, a braced
+        # word is matched as a pattern; `$'...'` is decoded in a long command too.
+        for command in (
+            "echo {1..300} && cat .{e" + "nv,x}",
+            "echo " + "a " * 40000 + "&& cat $'.e\\x6ev'",
+        ):
+            with self.subTest(command=command[:40]):
+                self.assertIn(".e" + "nv", self.reason(self.decide("Bash", command=command)))
 
     def test_SECRET_GUARD_AC01_config_link_move_and_restore_refused(self) -> None:
         # End review (security F4, F5): a link of another name to the config, and
@@ -604,10 +612,18 @@ class HookAC06Test(unittest.TestCase):
             "mv .specone/config.toml old.toml",
             "truncate -s0 .specone/config.toml",
             "git checkout HEAD~1 -- .specone/config.toml",
+            # Second pass: the config's folder, a folder above it, `git -C`.
+            "ln -s .specone s && printf x >> s/config.toml",
+            "mv .specone old",
+            "rm -rf .specone",
+            "git checkout HEAD~1 -- .",
+            "git -C .specone restore config.toml",
         ):
             with self.subTest(command=command):
                 self.assertIn("[secrets]", self.reason(self.decide("Bash", command=command)))
-        self.assertEqual(self.decide("Bash", command="cp .specone/config.toml /tmp/x.toml"), "")
+        for command in ("cp .specone/config.toml /tmp/x.toml", "cp notes.txt .", "rm -rf build"):
+            with self.subTest(command=command):
+                self.assertEqual(self.decide("Bash", command=command), "")
 
     def test_SECRET_LIST_AC06_link_target_checked(self) -> None:
         with temp_root() as home:

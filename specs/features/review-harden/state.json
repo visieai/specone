@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-HARDEN",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -508,11 +508,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T06:21:38Z",
+      "by": "specone",
+      "note": "end review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d09710336bd6b9c635e147611f636855105723d5",
-    "at": "2026-12-23T06:16:13Z"
+    "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+    "at": "2026-12-23T06:21:31Z"
   },
   "knowledge": {
     "at": "2026-12-22T11:03:41Z",
