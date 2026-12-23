@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/owner-baseline-untested",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The amended --baseline clause of AC01 is tested only by the usage string; no test runs `specone owner approve` with --baseline end to end."
           },
@@ -46,13 +47,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T12:12:39Z",
             "seen_commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T17:15:08Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+              "at": "2026-12-23T17:15:08Z"
+            },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "52fa6b429c217c95af5e8c56fc72715b784b7b1108bf6594af6ca78bf924fa26"
             }
@@ -62,19 +67,16 @@
       "properties": {
         "spec_id": "OWNER-COMMANDS",
         "last_review": {
-          "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
-          "spec_sha256": "729c8824dc753822d4d3ad79a0f782ae34146bb8b502fbcd327a8640173ea3b0",
-          "ac_sha256": "742818f864dbb72306a10b66b3fbfa14b636f75e0f6af3f3f59b7fae29d00bb5",
-          "at": "2026-12-23T12:12:39Z",
+          "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+          "spec_sha256": "4bb84d72c7aed4a1dcb41455c5621bf7119f89d238990476ee8d7ddf83339985",
+          "ac_sha256": "112705db991069e0791f9dac6491409d0c8b6e3d13481cbc50162358f6f59068",
+          "at": "2026-12-23T17:15:09Z",
           "lenses": {
-            "spec-compliance": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
-            "security": "d37617f7c31051337ccf06f90dbbbacdfeb708b4"
+            "spec-compliance": "f14b27b21b4ed71fab413c73952b180c17562906",
+            "security": "f14b27b21b4ed71fab413c73952b180c17562906"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

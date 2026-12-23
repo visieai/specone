@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "OWNER-COMMANDS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -624,11 +624,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:15:13Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
-    "at": "2026-12-23T12:12:39Z"
+    "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+    "at": "2026-12-23T17:15:09Z"
   },
   "previous_ac_hashes": {
     "OWNER-COMMANDS-AC01": "6ab9682f6eabec0397b9cdb477b9495bbe28995d8baadcd5b939daa23e3e0832",
