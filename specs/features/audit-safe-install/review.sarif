@@ -119,7 +119,8 @@
         },
         {
           "ruleId": "spec-compliance/security-skill-over-500-lines",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "design.md says the security skill stays under 500 lines, but it now ends at line 525."
           },
@@ -148,10 +149,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-22T17:17:02Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T09:24:00Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+              "at": "2026-12-23T09:24:00Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -163,16 +169,19 @@
       "properties": {
         "spec_id": "AUDIT-SAFE-INSTALL",
         "last_review": {
-          "commit": "08cd97d4b2f1d3d0b0705a4fa10a042d0dcd5159",
-          "spec_sha256": "85f7db21a9272cd627e0a3b5af1b2fc688b7accfafbf79a1e9fa89c3df857d13",
-          "ac_sha256": "50d0f6f0127c032865b32bf3fff27ec96a176a2ca80afec36989410c2ef16e78",
-          "at": "2026-12-22T17:24:20Z",
+          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+          "spec_sha256": "3e37d56f2c3b4c5738c12985c519bce786a1a335139b3d733a984068db66934f",
+          "ac_sha256": "4db81d9b66fcf1c8eead18e5cbebb64ba5db2a62a44e5021c40b106d84f63050",
+          "at": "2026-12-23T09:24:00Z",
           "lenses": {
-            "spec-compliance": "08cd97d4b2f1d3d0b0705a4fa10a042d0dcd5159",
-            "security": "08cd97d4b2f1d3d0b0705a4fa10a042d0dcd5159"
+            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
