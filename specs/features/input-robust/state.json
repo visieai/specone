@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INPUT-ROBUST",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -231,10 +231,28 @@
       "note": "review fixes: undo F1 (FAST-STATUS-AC02 goldens keep status output unchanged)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:15:06Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:15:07Z",
+      "by": "specone",
+      "note": "review fixes done; F1 open for the owner (AC02 wording)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d7ba51d447020160b3cc1a57ecdcb666d56605ce",
-    "at": "2026-12-23T07:02:36Z"
+    "commit": "696a078fc384949fd5389042defc9b4c5633c2e4",
+    "at": "2026-12-23T07:15:07Z"
   }
 }
