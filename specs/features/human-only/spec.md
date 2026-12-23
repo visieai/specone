@@ -207,3 +207,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC05 amended: the skills show the owner slash commands (OWNER-NEXT) and no `--by` (HUMAN-COMMANDS) (v0.32 consistency pass).
 - 2026-12-23: HUMAN-ONLY-AC05 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit: the refusal names the owner's slash command (OWNER-COMMANDS-AC04), or a terminal run for `--force` and a `gh` approval, not `! <command>`; AC text now matches the guard and its tests.
+- 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval

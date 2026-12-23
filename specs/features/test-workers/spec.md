@@ -100,3 +100,4 @@ last_reviewed: 2026-12-23
 - 2026-12-23: Spec review applied: the flag skips the variable, `--jobs` errors use argparse, the load reason shows only for the default, scenarios match the load lag.
 - 2026-12-23: Redundancy pass: AC04 (CONTRIBUTING row test) cut to a Constraint; And-lines on spaces, above-CPU counts, digit-only and `cpu_count() is None` (today's behaviour) cut; bad-value list shortened.
 - 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 speed audit: owner decision 2026-12-23 ("Floor at half the CPUs"): a busy machine still starts at least half the CPUs as workers, so a full test run fits the 900 s limit.
+- 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval

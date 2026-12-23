@@ -1,35 +1,31 @@
 {
   "schema_version": 1,
   "id": "PLUGIN-BASE",
-  "state": "draft",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T16:27:04Z",
-    "hash": "5311f25fa61504aeeb8fdbfa40638a933a0aa039ab4adf54b8c29dc144a54728",
-    "ac_hashes": {
-      "PLUGIN-BASE-AC01": "5a6183d1711117108e51c2073c0d22f126a536f82d2a893378425071eca9df0a",
-      "PLUGIN-BASE-AC02": "3b941aba4616c022e10696236de33257d39449ff2414c67b5e622b465282bb62",
-      "PLUGIN-BASE-AC03": "b117ca5e97e07c55973d4ce8bc4f24d34a55b65a3307a31b8d5458e81013b44a",
-      "PLUGIN-BASE-AC04": "e6375ca1133c0cf90691a3adc348805547aa50414432c041c693e3b013250914",
-      "PLUGIN-BASE-AC05": "852aa2ae89e9ec00889671c89232f7a732e8885a1895043060ef9b97c4b23196",
-      "PLUGIN-BASE-AC06": "bc47dd294c58e435ea440160571f01692978fcad7e9cc0da1bd567e3e4f8478d",
-      "PLUGIN-BASE-AC07": "d7399fa66269ba38714fed334f38a0925ea38ca93caacc43f691c97ca1657005"
-    },
-    "hash_version": 2,
-    "test_hash": "d74fe4227226e9334ce76c26cf25a8a17bada984555d34dcdafcb4b7c321305c",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "b72d3da8a7d1822baf6f5f63057fe79289e5d04764fd6fa8c65f83039283ed5f"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    },
-    "baseline": true
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [],
-  "history": []
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T17:54:49Z",
+      "by": "specone",
+      "note": "v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "PLUGIN-BASE-AC01": "5a6183d1711117108e51c2073c0d22f126a536f82d2a893378425071eca9df0a",
+    "PLUGIN-BASE-AC02": "3b941aba4616c022e10696236de33257d39449ff2414c67b5e622b465282bb62",
+    "PLUGIN-BASE-AC03": "b117ca5e97e07c55973d4ce8bc4f24d34a55b65a3307a31b8d5458e81013b44a",
+    "PLUGIN-BASE-AC04": "e6375ca1133c0cf90691a3adc348805547aa50414432c041c693e3b013250914",
+    "PLUGIN-BASE-AC05": "852aa2ae89e9ec00889671c89232f7a732e8885a1895043060ef9b97c4b23196",
+    "PLUGIN-BASE-AC06": "bc47dd294c58e435ea440160571f01692978fcad7e9cc0da1bd567e3e4f8478d",
+    "PLUGIN-BASE-AC07": "d7399fa66269ba38714fed334f38a0925ea38ca93caacc43f691c97ca1657005"
+  },
+  "previous_hash_version": 2
 }

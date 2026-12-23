@@ -80,3 +80,4 @@ command, and the agent should end every reply with it.
 - 2026-12-23: HUMAN-NEXT-STEP-AC02 amended: help shows no next step (WAIVE-ONE-AC06) (v0.32 consistency pass).
 - 2026-12-23: HUMAN-NEXT-STEP-AC02 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
 - 2026-12-23: HUMAN-NEXT-STEP-AC04 amended: v0.32 final audit: help never runs `specone next` (WAIVE-ONE-AC06), so its sentence names `specone` for a command shown to the user instead of the `cli_command` from `specone next`.
+- 2026-12-23: HUMAN-NEXT-STEP-AC04 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval

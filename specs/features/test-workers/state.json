@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "TEST-WORKERS",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T00:47:58Z",
-    "hash": "298529eb84144e24a5f41c3e6e597b09018792b1bc42d4aa7e30ceea3d391e83",
-    "ac_hashes": {
-      "TEST-WORKERS-AC01": "2669e1c25b25c5ccff19f01c1fdcf33ce62c5a54afa7518c834e7f8a12f43e2c",
-      "TEST-WORKERS-AC02": "d33cbcd46dcbe96491e4202e1cca545a45d3e8845ee9b6b27483b2631f11172d",
-      "TEST-WORKERS-AC03": "b507076c48e8620344e02d517b541315a6240cc785050a218a51342335ea85a9"
-    },
-    "test_hash": "4a6577558a4f6eb289ff3db1bccfe4dd9a301d7f1bb839bf697a526fd1d842df",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "06c7a74520a876d270dcbca7505c7bf784c1fd36ecdca1bf3c0bd926cb9f1e9e"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -299,6 +281,15 @@
       "note": "review clean (fix diff)",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T17:54:50Z",
+      "by": "specone",
+      "note": "v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -309,5 +300,10 @@
     "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
     "ac_sha256": "1fd794bba671cbffa1a07461422617c5d590f4f738fb2177f49f6497575e96f8",
     "at": "2026-12-23T05:55:45Z"
+  },
+  "previous_ac_hashes": {
+    "TEST-WORKERS-AC01": "2669e1c25b25c5ccff19f01c1fdcf33ce62c5a54afa7518c834e7f8a12f43e2c",
+    "TEST-WORKERS-AC02": "d33cbcd46dcbe96491e4202e1cca545a45d3e8845ee9b6b27483b2631f11172d",
+    "TEST-WORKERS-AC03": "b507076c48e8620344e02d517b541315a6240cc785050a218a51342335ea85a9"
   }
 }

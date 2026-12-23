@@ -142,3 +142,4 @@ verify note); the other rows by the AC tests and
 - 2026-12-23: FINISH-TOUCHES-AC03 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
 - 2026-12-23: FINISH-TOUCHES-AC01 amended: v0.32 final audit: a relative `HOME` or `LOCALAPPDATA`, or a cache folder inside the current folder or the plugin folder, gives no cache, so no `.pyc` file lands in the project.
 - 2026-12-23: FINISH-TOUCHES-AC01 amended: v0.32 speed audit: owner decision 2026-12-23 ("Cache for all commands"): every specone command uses the user cache, not only `guard`.
+- 2026-12-23: FINISH-TOUCHES-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval

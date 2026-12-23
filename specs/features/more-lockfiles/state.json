@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "MORE-LOCKFILES",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T06:29:04Z",
-    "hash": "fca57fede4e5970d7c1e88e4032e20eb35f019850676f3e70e998e710431e94b",
-    "ac_hashes": {
-      "MORE-LOCKFILES-AC01": "60936499fc8c947fe863f3be07a051d3ab22c798ea1a6e4437246fcdd9171425",
-      "MORE-LOCKFILES-AC02": "15137163d29a328219d460c910527c2bbda2b356fa7723c068cd09d09924a61c",
-      "MORE-LOCKFILES-AC03": "28de236eb48ec8a79dcf359aabf224b78119e8b78dfcd19310cb14b40454d76a",
-      "MORE-LOCKFILES-AC04": "89696b47976e54cf257ced144c1acee3a1448c89598c3ff3fe86c2a36de6e317",
-      "MORE-LOCKFILES-AC05": "794205cf38521d67d881c6088b20ebb9dcd397d09e90da403d9cd87d06340c7b"
-    },
-    "test_hash": "dadedc1c835e91230fd00cf597634e824c8c44d67e59e07d90ca8e3304618e88",
-    "test_field_hashes": {
-      "test": "9b670e33105f6e67dad138607619dcd8c1c21f73da170b62ec70277d418afad4",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -223,10 +203,26 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T17:54:48Z",
+      "by": "specone",
+      "note": "v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
     "at": "2026-12-23T08:18:33Z"
+  },
+  "previous_ac_hashes": {
+    "MORE-LOCKFILES-AC01": "60936499fc8c947fe863f3be07a051d3ab22c798ea1a6e4437246fcdd9171425",
+    "MORE-LOCKFILES-AC02": "15137163d29a328219d460c910527c2bbda2b356fa7723c068cd09d09924a61c",
+    "MORE-LOCKFILES-AC03": "28de236eb48ec8a79dcf359aabf224b78119e8b78dfcd19310cb14b40454d76a",
+    "MORE-LOCKFILES-AC04": "89696b47976e54cf257ced144c1acee3a1448c89598c3ff3fe86c2a36de6e317",
+    "MORE-LOCKFILES-AC05": "794205cf38521d67d881c6088b20ebb9dcd397d09e90da403d9cd87d06340c7b"
   }
 }

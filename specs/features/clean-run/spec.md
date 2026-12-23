@@ -103,3 +103,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
 - 2026-12-23: CLEAN-RUN-AC01 amended: a dependency folder that is itself a link to a folder (common in git worktrees) is linked too; found when the verify round failed in a worktree.
 - 2026-12-23: CLEAN-RUN-AC01 amended: v0.32 final audit: a run with a linked dependency folder records the work tree's `dirty`, so an editable install that loads uncommitted code never counts as clean proof at HEAD.
+- 2026-12-23: CLEAN-RUN-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval

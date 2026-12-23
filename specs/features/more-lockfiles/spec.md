@@ -125,3 +125,4 @@ last_reviewed: 2026-12-23
 - 2026-12-23: Created (v0.32 proposal S3, owner moved all proposals into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: bun walk lists named as the npm walk; pylock name with only non-registry entries; unknown `bun.lock` version; empty file case; vague OSV clause removed.
 - 2026-12-23: MORE-LOCKFILES-AC03 amended: v0.32 final audit: an entry with no `index` whose `sdist` or `wheels` file is a local `path` was sent to OSV as a PyPI package; it is now not a registry entry.
+- 2026-12-23: MORE-LOCKFILES-AC03 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval

@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-TEST",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T11:21:07Z",
-    "hash": "63d0a3fe2d09603a2db6776c6f791b3879b53bb58690217d7a7116465d788cad",
-    "ac_hashes": {
-      "UPGRADE-TEST-AC01": "08e45479475f8a407a75fa4f695878e1bf83f2513c649174e14e8f397f778fad",
-      "UPGRADE-TEST-AC02": "19486e7bc00c218c2ac52cafb49ca71175b73a21e273f2fb582c5d514583a724",
-      "UPGRADE-TEST-AC03": "ae7c0225837d49566a157ef264349e256a127002aefaa5ad01b41b8fd8d0dd4b",
-      "UPGRADE-TEST-AC04": "8d055e7e4ce8d151d544e8d11112e294cc3c7eff5e4a70c8e7c9064678d2add1"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -410,6 +390,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T17:54:50Z",
+      "by": "specone",
+      "note": "v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -417,7 +406,7 @@
     "at": "2026-12-23T12:14:04Z"
   },
   "previous_ac_hashes": {
-    "UPGRADE-TEST-AC01": "2a3eb5a7e0abc4eedee57adc837a099b56c5f9178fccbc94589dd01197a2d7ea",
+    "UPGRADE-TEST-AC01": "08e45479475f8a407a75fa4f695878e1bf83f2513c649174e14e8f397f778fad",
     "UPGRADE-TEST-AC02": "19486e7bc00c218c2ac52cafb49ca71175b73a21e273f2fb582c5d514583a724",
     "UPGRADE-TEST-AC03": "ae7c0225837d49566a157ef264349e256a127002aefaa5ad01b41b8fd8d0dd4b",
     "UPGRADE-TEST-AC04": "8d055e7e4ce8d151d544e8d11112e294cc3c7eff5e4a70c8e7c9064678d2add1"
