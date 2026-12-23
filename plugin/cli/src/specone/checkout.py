@@ -61,7 +61,8 @@ def linked_folders(top: Path) -> list[str]:
     found: list[str] = []
     for raw in (out or b"").split(b"\0"):
         name = os.fsdecode(raw)
-        if not name.endswith("/"):
+        # CLEAN-RUN-AC01: git lists a link to a folder without the slash.
+        if not name.endswith("/") and not ((top / name).is_symlink() and (top / name).is_dir()):
             continue
         parts = name.rstrip("/").split("/")
         if parts[-1] in LINKED_FOLDERS and not LINKED_FOLDERS & set(parts[:-1]):
