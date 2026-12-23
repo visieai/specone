@@ -108,7 +108,7 @@ class TaskRoundsAC01Test(LoopCase):
                 {"task": "1.1", "fix_rounds": 0, "open": ["F1"], "limit_reached": False},
             )
             # Another lens of the same round adds nothing.
-            self.task(root, [major()], lens="security")
+            self.task(root, [], lens="security")
             items = self.last_review(root)["task_rounds"]["1.1"]
             self.assertEqual([i["commit"] for i in items], [first])
             self.assertTrue(items[0]["at"])
@@ -150,11 +150,12 @@ class TaskRoundsAC01Test(LoopCase):
             write_metrics(
                 root, ("implement", "2020-01-01T11:30:00Z"), ("review", "2020-01-01T12:30:00Z")
             )
-            payload = self.task(root, [major()], lens="security")
+            payload = self.task(root, [], lens="security")
             self.assertEqual(payload["task_round"]["fix_rounds"], 2)
             # A later move into approved (12:30) leaves only 13:00.
-            write_state(root, SPEC, history=[move("spec_review", "approved", "2020-01-01T12:30:00Z")])
-            payload = self.task(root, [major()], lens="security")
+            approved = move("spec_review", "approved", "2020-01-01T12:30:00Z")
+            write_state(root, SPEC, history=[approved])
+            payload = self.task(root, [], lens="security")
             self.assertEqual(payload["task_round"]["fix_rounds"], 1)
             self.assertFalse(payload["task_round"]["limit_reached"])
 
@@ -175,7 +176,7 @@ class TaskRoundsAC01Test(LoopCase):
             # task_reviews is kept as before.
             self.assertEqual(last["task_reviews"]["1.1"], head)
             self.set_last_review(root, task_rounds={"1.1": [{"commit": 3}, "x"]})
-            payload = self.task(root, [major()], lens="security")
+            payload = self.task(root, [], lens="security")
             self.assertEqual(payload["task_round"]["fix_rounds"], 0)
 
     def test_REVIEW_LOOP_AC01_end_review_keeps_rounds_and_has_no_task_round(self) -> None:

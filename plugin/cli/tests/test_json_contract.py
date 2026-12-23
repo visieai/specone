@@ -28,7 +28,7 @@ ACS = ac_ids(SPEC, 2)
 CLI_JSON_DOC = SCHEMAS_DIR.parent / "cli-json.md"
 ROW_RE = re.compile(r"^\| `specone\.([a-z0-9-]+)/1` \| `specone ", re.MULTILINE)
 # Record keys only `state get` prints (`verify_rounds` it computes).
-STATE_ONLY = {"schema", "ok", "verify_rounds"}
+STATE_ONLY = {"schema", "ok", "verify_rounds", "review_fix_rounds"}
 
 
 def git(root: Path, *argv: str) -> str:
