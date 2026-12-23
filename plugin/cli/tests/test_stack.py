@@ -916,6 +916,19 @@ class NodeTest(StackTestCase):
                 self.assertEqual(app["package_manager"]["name"], "npm")
                 self.assertIsNone(self.dep(app, "next")["resolved"])
 
+    def test_CLI_STACK_AC03_yarn_entry_with_many_specs_reads_in_linear_time(self) -> None:
+        # CLI-STACK-AC03: a yarn.lock header naming many specs stays fast.
+        import time
+
+        from specone.stack.locks import read_yarn_lock
+
+        specs = ", ".join(f'"a@^1.{n}"' for n in range(5000))
+        text = f'{specs}:\n  version "1.0.0"\n  resolved "https://r/a/-/a-1.0.0.tgz"\n'
+        started = time.monotonic()
+        found = read_yarn_lock(text)
+        self.assertLess(time.monotonic() - started, 1.0)
+        self.assertEqual(found["a@^1.4999"], "1.0.0")
+
     def test_CLI_STACK_AC03_pnpm_and_yarn_lockfiles(self) -> None:
         # CLI-STACK-AC03: pnpm-lock.yaml (v9) and yarn.lock (v1) resolve
         # versions; the manager comes from packageManager or the lockfile.
