@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FLOW-SHIP",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -300,6 +300,23 @@
       "dirty": false,
       "move_index": 34,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FLOW-SHIP",
+      "command_sha256": "3729fde8b938316e13a76fefe494580bb7d96d5116935811f94cb888f8078c89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6ad35e453db128e346e3b5c190e942ae8bc2fb12",
+      "dirty": false,
+      "duration_s": 18.333,
+      "started_at": "2026-12-23T16:39:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"FLOW-SHIP\"\nOK: 2 modules, 49 tests, 1 workers (load 9.7 on 10 CPUs)\n",
+      "move_index": 38,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -644,6 +661,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:39:35Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
