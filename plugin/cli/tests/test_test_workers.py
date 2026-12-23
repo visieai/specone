@@ -48,7 +48,7 @@ class WorkersTest(unittest.TestCase):
     def test_TEST_WORKERS_AC01_variable_sets_the_count_in_both_scripts(self) -> None:
         # TEST-WORKERS-AC01: SPECONE_TEST_JOBS=3 gives 3 workers and `3 workers` in the summary.
         os.environ[ENV] = "3"
-        project = make_project(self.root, {"test_a.py": PASSING + "# FOO-AC01\n"})
+        project = make_project(self.root, {"test_a.py": PASSING + "# FOO" + "-AC01\n"})
         code, out = quiet(self.par.main, [str(project)])
         self.assertEqual(code, 0, out)
         self.assertIn("1 tests, 3 workers\n", out)
