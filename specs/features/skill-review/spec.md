@@ -58,14 +58,14 @@ stops the spec, is in CLI-FINDINGS.
 
 - **Given** blocker, major, minor and nit findings
 - **When** the review step decides
-- **Then** every blocker and major, and each minor in a file the change already touches, is fixed without a question; the owner is asked only about a finding that needs their choice (its fix would change an approved AC, or it needs a product decision). Fixes send the spec back to `implementing`, counted as rework; after 3 such fix rounds the CLI refuses the move with `review_round_limit` (REVIEW-LOOP-AC02), and the step asks the owner and returns `stopped`, never forcing past it. A fix that changes behavior first gets a test that fails without it, and its red and green runs are recorded as usual. A fix that changes no behavior (a minor or nit finding, or a removal from AC03) runs the green test run. It then leaves `implementing` with `--force --note "review fix <finding-id>, no behavior change"` (CLI-APPROVE-AC04), which is logged. The other findings stay open; only the owner waives one (`/specone:waive`).
+- **Then** every blocker and major, and each minor in a file the change already touches, is fixed without a question; the owner is asked only about a finding that needs their choice (its fix would change an approved AC, or it needs a product decision). Fixes send the spec back to `implementing`, counted as rework; after 3 such fix rounds the CLI refuses the move with `review_round_limit` (REVIEW-LOOP-AC02), and the step asks the owner and returns `stopped`, never forcing past it. A fix that changes behavior first gets a test that fails without it, and its red and green runs are recorded as usual. A fix that changes no behavior (a minor or nit finding, or a removal from AC03) is committed and runs the green test run. It then leaves `implementing` with `--no-behavior-change --note "review fix <finding-id>, no behavior change"` (CLI-APPROVE-AC04), which is logged; the step never uses `--force`. The other findings stay open; only the owner waives one (`/specone:waive`).
 - **And** when nothing is to be fixed and no blocker is open, including when there are no findings, the spec moves to `verifying` through the CLI (CLI-FINDINGS-AC03).
 
 ### SKILL-REVIEW-AC05: Waivers come from the user
 
 - **Given** an open blocker finding the owner chose not to fix
-- **When** the skill waives it
-- **Then** it runs `specone findings waive` only with a reason the user typed in this session, never with a reason it wrote itself.
+- **When** the owner wants it waived
+- **Then** the skill shows the owner's waive command (`/specone:waive`, with a reason type and reason, WAIVE-ONE-AC01) holding only a reason the user typed in this session, never a reason it wrote itself; the skill never runs `specone findings waive` itself (HUMAN-ONLY).
 
 ### SKILL-REVIEW-AC06: Written conventions are checked
 
@@ -113,3 +113,5 @@ stops the spec, is in CLI-FINDINGS.
 - 2026-12-23: Amended by REVIEW-LOOP-AC02/AC04: SKILL-REVIEW-AC04: review fixes stop after 3 rounds (`review_round_limit`); the owner is asked. Applies only through `specone amend` after the owner approves REVIEW-LOOP. AC text unchanged.
 - 2026-12-23: Changed by REVIEW-LOOP-AC04: SKILL-REVIEW-AC04: review fixes stop after 3 rounds (`review_round_limit`); the owner is asked.
 - 2026-12-23: SKILL-REVIEW-AC04 amended: WAIVE-ONE: findings accept removed (the text still named it; HUMAN-ONLY had already stopped it)
+- 2026-12-23: SKILL-REVIEW-AC04 updated to today's behavior before baseline approval: a no-behavior fix is committed and leaves `implementing` with `--no-behavior-change`, never `--force` (the AC text still named `--force`).
+- 2026-12-23: SKILL-REVIEW-AC05 updated to today's behavior before baseline approval: the owner runs the waiver (`/specone:waive` with a reason type, WAIVE-ONE); the skill only shows it with the user's own reason and never runs `findings waive`.
