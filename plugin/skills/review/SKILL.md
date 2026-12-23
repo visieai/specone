@@ -89,21 +89,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `state`), then `specone findings scope <ID> --json` before any reviewer
    starts. Never compute the base, the changed files or the diff with git
    yourself.
-   - Exit 1 "... needs a git repository ...": write nothing, show the
-     message and ask what to do.
-   - `base` is `null`: use `main` (or `master` when only that branch
-     exists), say so in one line, and run
-     `specone findings scope <ID> --base <ref> --json`.
+   - Exit 1, or `base` is `null`: follow **Scope** in
+     [findings.md](findings.md).
    - `reuse` is true: say "nothing changed since the last review; reusing
      its result". Run no reviewer and record nothing; go to step 4 with
      `open_findings`.
    - `changed_files` is empty and `last_review` is `null`: run no reviewer,
-     say "nothing to review", record `[]` for each lens (step 3, second
-     bullet) so zero findings are recorded, and go to step 5.
+     say "nothing to review", record `[]` for each lens (step 3) so zero
+     findings are recorded, and go to step 5.
    - Otherwise the reviewers read `diff_file` (the CLI wrote it without the
      secret files).
-   - `left_out` above 0: tell the user in one line how many files were left
-     out (changed only by other specs' commits; their own reviews cover them).
+   - `left_out` above 0: say in one line how many files were left out
+     (only other specs' commits changed them).
    - Then, also with `reuse` true, follow **Spec sync** in
      [findings.md](findings.md).
 2. **Review.** Two lenses: spec-compliance and security.
@@ -118,9 +115,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
        `conventions.md` and the matching module notes);
      - for spec-compliance: the `patterns` from the same call (each
        `title`, `file`, `line`), to flag a duplicated helper;
-     - for spec-compliance: `other_specs` from `specone findings scope`
-       (each other spec's `id`, `file`, `files` and `acs` IDs and titles),
-       so it checks those ACs for drift (DRIFT-CHECK);
+     - for spec-compliance: `other_specs` from `specone findings scope`,
+       to check those specs' ACs for drift (DRIFT-CHECK);
      - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
        `summary`, from `specone findings scope` or `specone findings list`),
        so a finding still present is reported with the same `slug`; tell it
@@ -133,7 +129,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
        `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
        is `app.name` from `specone context`).
    - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance`
-     agent for both lenses (the change is small, D0017). Give it the inputs
+     agent for both lenses (D0017). Give it the inputs
      of both lenses above, the path
      `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`, and say "both
      lenses". It returns `findings` with one list per lens:
@@ -170,13 +166,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `specone findings add <ID> --lens <lens> --json`.
      A lens with no findings is still recorded with `[]` (it marks the
      lens's old open findings fixed and stores the last review).
-   - Rejected (exit 1 with `errors[]`): run that lens's verify-mode reviewer
-     once more with each `field: message` from `errors[]`, then record
-     again. Rejected again: stop. Show both error lists and ask the user
-     what to do. Do not change the state. Inline: redo the list once
-     yourself, then ask.
-4. **Decide.** With open findings, read **Decide** in [findings.md](findings.md)
-   and follow it (it also says what to ask the user); with none, go to step 5.
+   - Rejected (exit 1 with `errors[]`): follow **Rejected** in
+     [findings.md](findings.md).
+4. **Decide.** With open findings, follow **Decide** in
+   [findings.md](findings.md); with none, go to step 5.
 5. **Act.**
    - Fixes chosen:
      `specone state set <ID> implementing --by specone --note - --json`
@@ -185,11 +178,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      finding ids to the implement step's "Fix mode", which alone holds the
      test and move rules for fixes. After fix mode moves the spec back, run
      this step again from step 1: the scope then starts at the last review.
-   - Refused with `review_round_limit` (3 end review fix rounds, counted by
-     the CLI): record the question with
-     `specone metrics add <ID> --question - --step review --json`, ask the
-     owner with the open finding IDs and a recommended answer, and return
-     `stopped`. Never force past `review_round_limit`.
+   - Refused with `review_round_limit`: follow **Round limit** in
+     [findings.md](findings.md).
    - No fix chosen and no open blocker, also with no findings: full lane
      `specone state set <ID> verifying --by specone --note "review clean" --json`;
      quick lane, the spec is already in `verifying`, so no move. A refusal
@@ -198,12 +188,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Blocked and handoff
 
-A reviewer that returns `blocked` or `handoff`: read **Blocked and handoff** in
-[findings.md](findings.md) and follow it.
+A reviewer returns `blocked` or `handoff`: follow **Blocked and handoff** in
+[findings.md](findings.md).
 
 ## Without subagents or hooks
 
-Read **Without subagents or hooks** in [findings.md](findings.md) and follow it.
+Follow **Without subagents or hooks** in [findings.md](findings.md).
 
 ## Finish
 

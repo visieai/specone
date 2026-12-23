@@ -6,6 +6,14 @@ written there.
 Ask every question as [questions.md](questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+## Scope
+
+- `specone findings scope` exits 1 "... needs a git repository ...": write
+  nothing, show the message and ask what to do.
+- `base` is `null`: use `main` (or `master` when only that branch exists),
+  say so in one line, and run
+  `specone findings scope <ID> --base <ref> --json`.
+
 ## Decide
 
 Show the open findings, blockers first, one line each:
@@ -103,6 +111,21 @@ Step 1 runs it in both lanes, right after the green run (EARLY-SYNC).
   wins; the spec reopens and the pending review fixes stay open findings.
   Otherwise one move to `implementing` carries both, with the note
   `review fixes <ids>; spec sync: <refs>` (on stdin).
+
+## Rejected
+
+`specone findings add` exits 1 with `errors[]`: run that lens's verify-mode
+reviewer once more with each `field: message` from `errors[]`, then record
+again. Rejected again: stop. Show both error lists and ask the user what to
+do. Do not change the state. Inline: redo the list once yourself, then ask.
+
+## Round limit
+
+The move to `implementing` is refused with `review_round_limit` (3 end
+review fix rounds, counted by the CLI): record the question with
+`specone metrics add <ID> --question - --step review --json`, ask the owner
+with the open finding IDs and a recommended answer, and return `stopped`.
+Never force past `review_round_limit`.
 
 ## Without subagents or hooks
 

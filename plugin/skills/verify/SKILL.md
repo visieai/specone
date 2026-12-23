@@ -10,8 +10,8 @@ metadata:
 # specone verify (internal step)
 
 The last check before done. Every check must pass, and the spec must still
-describe the code. The CLI runs and records every check and guards every
-move; you read its JSON, compare the diff with the ACs, ask, and report.
+describe the code. The CLI runs, records and guards; you read its JSON,
+compare the diff with the ACs, ask and report.
 
 Work in one go: pause only to ask a question, put last, by
 [questions.md](questions.md) (AskUserQuestion tool when it is present).

@@ -330,7 +330,10 @@ class SkillsTest(LoopCase):
         self.assertIn("`stopped`", item)
 
     def test_REVIEW_LOOP_AC04_review_skill_stops_at_limit(self) -> None:
-        text = flat("review/SKILL.md")
+        # The skill names the refusal and reads its rule from the findings.md part.
+        self.assertIn("`review_round_limit`: follow **Round limit**", flat("review/SKILL.md"))
+        raw = (SKILLS / "review/findings.md").read_text("utf-8")
+        text = normalize(section(raw, "Round limit"))
         start = text.index("`review_round_limit`")
         part = text[start - 200 : start + 600]
         self.assertIn("--step review", part)

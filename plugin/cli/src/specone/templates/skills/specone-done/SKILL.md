@@ -9,9 +9,9 @@ metadata:
 
 # specone done (internal step)
 
-Finish the feature so the project learns from it. The CLI checks the state,
-the trace, the stack, the metrics, the knowledge record and the done
-guard; you write prose. Never push and never open the PR.
+Finish the feature so the project learns from it. The CLI checks and
+records (state, trace, done guard); you write prose. Never push and never
+open the PR.
 
 Work in one go: pause only to ask a question, put last, by
 [questions.md](questions.md) (AskUserQuestion tool when it is present).
