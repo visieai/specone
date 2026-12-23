@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.30.0",
+          "version": "0.31.0",
           "rules": [
             {
               "id": "security/force-rule-flag-window-bypass"
@@ -16,6 +16,9 @@
             },
             {
               "id": "spec-compliance/f6-test-cites-wrong-ac"
+            },
+            {
+              "id": "spec-compliance/stale-submodule-non-goal"
             }
           ]
         }
@@ -23,7 +26,8 @@
       "results": [
         {
           "ruleId": "security/force-rule-flag-window-bypass",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The guard reads only 8 words after a specone word; 8 repeated global flags (`--json`) push the command name out of the window, so `eval specone --json x8 state set A done --force` and `specone --json x8 approve A` are let through."
           },
@@ -62,7 +66,6 @@
               "at": "2026-12-21T10:11:31Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "f9eb4d2c3961890ff0d039e17a9c1ebcd959e32015a9c092a7c5c1d8cf765276"
             }
@@ -70,7 +73,8 @@
         },
         {
           "ruleId": "security/shell-expansion-force-not-seen",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Only a leading `$` is dropped, so words bash turns into `--force` through brace expansion (`{--force,}`) or ANSI-C escapes (`$'\\x2d\\x2dforce'`) still get past the force rule (deliberate obfuscation; the guard is best effort)."
           },
@@ -109,7 +113,6 @@
               "at": "2026-12-21T13:39:16Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "656197b7bfc4ba12a7536a7de5103e1748c0513edafef0e3da27045cd13d7127"
             }
@@ -117,7 +120,8 @@
         },
         {
           "ruleId": "spec-compliance/f6-test-cites-wrong-ac",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The F6 done-move test comment cites GUARD-GAPS-AC01, but F6 is a test-only constraint of GUARD-GAPS, not AC01."
           },
@@ -156,9 +160,50 @@
               "at": "2026-12-21T10:10:48Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "f33e404c48d17d73e3f8fe2ad3aec6dd9d9291df73add1fb6c0b5c6550769f19"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stale-submodule-non-goal",
+          "level": "note",
+          "message": {
+            "text": "Constraints still say `python3 -m specone.__main__ ...` and other submodule forms are not caught, but History (line 147) says GUARD-GAPS-TWO-AC01 lifted that and the guard now refuses them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/guard-gaps/spec.md"
+                },
+                "region": {
+                  "startLine": 119
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "stale-submodule-non-goal",
+            "file": "specs/features/guard-gaps/spec.md",
+            "line": 119,
+            "ac": null,
+            "summary": "Constraints still say `python3 -m specone.__main__ ...` and other submodule forms are not caught, but History (line 147) says GUARD-GAPS-TWO-AC01 lifted that and the guard now refuses them.",
+            "evidence": "spec.md:118-119 `python3 -m specone.__main__ ...` and other submodule forms are not caught.; `specone guard --json` on `python3 -m specone.__main__ approve A` returns a deny decision.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T17:16:03Z",
+            "seen_commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "24f582e622bdc28db88d3297f9cf768d08ff22990947dd4254e361c299b6c05f"
             }
           }
         }
@@ -166,16 +211,18 @@
       "properties": {
         "spec_id": "GUARD-GAPS",
         "last_review": {
-          "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
-          "spec_sha256": "833aa74507e028bfa4a3fd66f6326fc3d6ff548751b7f0dee6a6765e4091196e",
-          "ac_sha256": "72446166e8581a231af24022d89f321aa646d3ee546a47cbd866d94549a0a0d0",
-          "at": "2026-12-21T13:39:16Z",
+          "commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+          "spec_sha256": "24f582e622bdc28db88d3297f9cf768d08ff22990947dd4254e361c299b6c05f",
+          "ac_sha256": "4424755d9c71b9f7255fd64da550993e79fa1d619b870761c32ef17cc17462da",
+          "at": "2026-12-23T17:16:03Z",
           "lenses": {
-            "security": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
-            "spec-compliance": "34473874a299a3700c89ff6842dc160bc6b8d93c"
+            "security": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+            "spec-compliance": "4deea9eeb4709d8e47229bab5c63969bc48679bd"
           },
+          "base_from": "last_review",
           "dirty_lenses": [
-            "security"
+            "security",
+            "spec-compliance"
           ]
         }
       }
