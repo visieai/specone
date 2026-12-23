@@ -273,7 +273,7 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
     return "".join(lines)
 
 
-def _not_usable(project: Project, branch: str) -> tuple[str, str] | None:
+def _not_usable(project: Project, branch: str) -> tuple[str, str, bool] | None:
     """Tells why a spec branch is not used by `--fill` (MAP-FILL-BRANCH-AC01, AC02).
 
     The base is the first of `main`, `master` that exists and shares history
@@ -287,7 +287,8 @@ def _not_usable(project: Project, branch: str) -> tuple[str, str] | None:
     Returns:
         None when the branch is used, or when neither `main` nor `master`
         exists (no base tip to check; `branch_base` decides then); else
-        `(base, reason)`.
+        `(base, reason, old)`, where `old` is true when the branch shares
+        history with the base but lacks its tip (METRICS-SINCE-AC04).
     """
     root = project.root
     ref = f"refs/heads/{branch}"
@@ -302,7 +303,7 @@ def _not_usable(project: Project, branch: str) -> tuple[str, str] | None:
         (n for n in bases if git(root, "merge-base", ref, f"refs/heads/{n}") is not None), None
     )
     if base is None:
-        return bases[0], f"{branch} has no merge base with {bases[0]}"
+        return bases[0], f"{branch} has no merge base with {bases[0]}", False
     tips = [f"refs/heads/{base}", f"refs/remotes/origin/{base}"]
     if any(
         git(root, "rev-parse", "--verify", "--quiet", tip) is not None
@@ -310,7 +311,7 @@ def _not_usable(project: Project, branch: str) -> tuple[str, str] | None:
         for tip in tips
     ):
         return None
-    return base, f"{branch} is not based on the current {base}"
+    return base, f"{branch} is not based on the current {base}", True
 
 
 def _usable_branch(project: Project, spec_id: str) -> str:
@@ -342,8 +343,8 @@ def _usable_branch(project: Project, spec_id: str) -> str:
         why = _not_usable(project, name)
         if why is None:
             return name
-        refused.append(why)
-        old = old or why[1] == f"{name} is not based on the current {why[0]}"
+        refused.append(why[:2])
+        old = old or why[2]
     if not refused:
         return names[0]
     base = refused[0][0]
