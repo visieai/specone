@@ -152,3 +152,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-23: CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC05 amended: Amended by RUN-SCOPE: AC04 red and green may run the app's test narrowed to the spec's own test files and record scope: spec; AC05 a red or green run with scope: spec counts
 - 2026-12-23: Amended by AC-HASH-FULL-AC04: AC02 compares with `previous_ac_hashes` by the rule of `previous_hash_version` (absent means version 1). AC text unchanged.
 - 2026-12-23: AC04: make's missing-target error (`No rule to make target`, `don't know how to make`) counts as a command that could not run, never red or green, like exit 127 (owner decision 2026-12-23).
+- 2026-12-23: To be amended by CLEAN-RUN (CLEAN-RUN-AC01): with an app's `clean_run`, CLI-WORKFLOW-AC04's verify runs run in a clean checkout of HEAD and the record may have `checkout`. Applies only through `specone amend` after the owner approves CLEAN-RUN; AC text unchanged now.
