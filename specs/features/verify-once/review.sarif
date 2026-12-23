@@ -24,6 +24,9 @@
               "id": "spec-compliance/failed-by-raw-command-match"
             },
             {
+              "id": "spec-compliance/status-skill-proven-by-differs-from-ac04"
+            },
+            {
               "id": "spec-compliance/status-skill-run-line-missing"
             }
           ]
@@ -80,7 +83,8 @@
         },
         {
           "ruleId": "spec-compliance/context-last-run-line-undescribed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "run_context adds a 'last run: ...' line for every last run; the spec only says ', proven by <ID>' is added to an existing run line."
           },
@@ -109,10 +113,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-22T14:59:52Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:19:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+              "at": "2026-12-23T08:19:07Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -122,7 +131,8 @@
         },
         {
           "ruleId": "spec-compliance/failed-by-raw-command-match",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "failed_by also matches a hash-less failed run whose stored command equals the raw unmasked command text, beyond the masked-text match AC02 defines."
           },
@@ -151,10 +161,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-22T14:59:52Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:19:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+              "at": "2026-12-23T08:19:07Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -305,21 +320,66 @@
               "file_sha256": "467d245bf686ea3e0ac672a035f27288483d57422be6d92fa20332edda8a7797"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/status-skill-proven-by-differs-from-ac04",
+          "level": "error",
+          "message": {
+            "text": "AC04 says the status skill shows the `specone context <ID>` run line (with `, proven by <ID>`) unchanged, but the status skill now reads `proven_by` from `specone state list --json` and puts `proven by <ID>` on its table row, and the AC04 test asserts the context line is not used; the spec has no amendment or History line for this owner decision."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/status/SKILL.md"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "status-skill-proven-by-differs-from-ac04",
+            "file": "plugin/skills/status/SKILL.md",
+            "line": 78,
+            "ac": "VERIFY-ONCE-AC04",
+            "summary": "AC04 says the status skill shows the `specone context <ID>` run line (with `, proven by <ID>`) unchanged, but the status skill now reads `proven_by` from `specone state list --json` and puts `proven by <ID>` on its table row, and the AC04 test asserts the context line is not used; the spec has no amendment or History line for this owner decision.",
+            "evidence": "plugin/skills/status/SKILL.md:78-81 'A spec whose last run has proven_by gets proven by <ID> ... in specone state list --json'; plugin/cli/tests/test_verify_once.py test_VERIFY_ONCE_AC04_status_skill_shows_proven_by asserts NotIn '`specone context <ID>`'. AC04 And: 'the status skill shows that line unchanged'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T08:19:07Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "2b2dc48c6b48f8b4585dd64e1dd135769455a7fc86a5726caec25abea17c6c00"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "VERIFY-ONCE",
         "last_review": {
-          "commit": "9ba6609bc7ab92cde161a37370eae644e115756c",
-          "spec_sha256": "fee01f43c657cf81cc242e4a2820e3c58f7686d8f2b798c6ec49fd8c412f5ec2",
+          "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+          "spec_sha256": "0f8e44a49afdb9da33ef0569cf9f1fc3a17dac3e29ee2ad0f0736807a3674588",
           "ac_sha256": "1b3d06b963fa5dff1ad3fc622e5064a7d83ce43fc401b0dcc58c83edd824d93a",
-          "at": "2026-12-22T15:45:36Z",
+          "at": "2026-12-23T08:19:07Z",
           "lenses": {
-            "spec-compliance": "9ba6609bc7ab92cde161a37370eae644e115756c",
-            "security": "9ba6609bc7ab92cde161a37370eae644e115756c"
+            "spec-compliance": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+            "security": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
