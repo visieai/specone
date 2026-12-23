@@ -106,3 +106,4 @@ each makes an existing behavior correct, clearer or cheaper.
   AC01-AC05, portable done copy in `code:`, Requirement 5 narrowed.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-fix-batch-two.md.
 - 2026-12-23: AC01: GREEN-ONCE-AC01 made `--skip-proven` work with `--phase green`, so the unsupported phase is now `red` and the usage error names green or verify.
+- 2026-12-23: FIX-BATCH-TWO-AC01 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)

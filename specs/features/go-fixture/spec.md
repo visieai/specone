@@ -113,3 +113,4 @@ specone detects Go apps (GO-STACK) and audits Go modules (GO-AUDIT, AUDIT-GO-STD
 - 2026-12-23: Created (owner: Go end-to-end coverage in v0.32).
 - 2026-12-23: Owner: installs Go 1.22+ locally (`brew install go`); until then the local Go row is skipped, CI runs it.
 - 2026-12-23: AC02: the required modules are named in `stack-deps.md`, which `stack.md` links (the code's split). AC03: the stored fixture test names no AC; the test gives the copy's test the GREET AC name, so the repository's validate stays clean. Front matter `test:` also runs `evals/mass/tests/test_go_fixture.py`.
+- 2026-12-23: GO-FIXTURE-AC02, GO-FIXTURE-AC03 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)

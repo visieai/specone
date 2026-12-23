@@ -78,3 +78,4 @@ A finding closes only when a later review leaves it out and its file changed sin
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
 - 2026-12-23: AC02: `claim dropped` also names a claim made in a dirty end review, which is not stored (review F2; docs/cli-json.md already says so).
+- 2026-12-23: FIX-FIRST-AC02 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)

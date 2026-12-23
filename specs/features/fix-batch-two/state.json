@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-TWO",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-14T05:09:31Z",
-    "hash": "6bd1f0317fc4589df54851b5fe4e1849426db388809b8a659d1bf8529b87787a",
-    "ac_hashes": {
-      "FIX-BATCH-TWO-AC01": "73b74363e9f3cc8ad378f58681ad186694a74ab3bc18612ed04b9b694e544359",
-      "FIX-BATCH-TWO-AC02": "b7ce6c17724f656252c044708b82abadadd5013e7975c961c6fbe7e4e4d2ccaf",
-      "FIX-BATCH-TWO-AC03": "83d19be0d772895828d0632795dd06d433c6b8153ebdcab148c5521cdcf872e8",
-      "FIX-BATCH-TWO-AC04": "649840d86c4d9904d37c8ad59242a81519a604c83b0f6dd7b8420bc8e42e5f27",
-      "FIX-BATCH-TWO-AC05": "2be91765c0762bd09e835608aeefa530ea3ba8af994d055e0f0daef9715c66c6"
-    },
-    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -199,6 +179,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T11:13:04Z",
+      "by": "specone",
+      "note": "AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T11:13:04Z",
+      "by": "specone",
+      "note": "AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "01302d2bba6e704cd7db91c30eb5e3ab3b6353e4",
@@ -213,5 +211,12 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 9
+  },
+  "previous_ac_hashes": {
+    "FIX-BATCH-TWO-AC01": "73b74363e9f3cc8ad378f58681ad186694a74ab3bc18612ed04b9b694e544359",
+    "FIX-BATCH-TWO-AC02": "b7ce6c17724f656252c044708b82abadadd5013e7975c961c6fbe7e4e4d2ccaf",
+    "FIX-BATCH-TWO-AC03": "83d19be0d772895828d0632795dd06d433c6b8153ebdcab148c5521cdcf872e8",
+    "FIX-BATCH-TWO-AC04": "649840d86c4d9904d37c8ad59242a81519a604c83b0f6dd7b8420bc8e42e5f27",
+    "FIX-BATCH-TWO-AC05": "2be91765c0762bd09e835608aeefa530ea3ba8af994d055e0f0daef9715c66c6"
   }
 }

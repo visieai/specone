@@ -1,26 +1,9 @@
 {
   "schema_version": 1,
   "id": "DONE-LEAN",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-13T18:09:35Z",
-    "hash": "aebcd17806501797979dae63bd2fcbef45b82c7b32b49427eb246587c6f8a70d",
-    "ac_hashes": {
-      "DONE-LEAN-AC01": "3135732bc2cb3952c5316616dda470ffb7f6d8597db3c7a86868b0302ece7745",
-      "DONE-LEAN-AC02": "010c9d81a034f4f603689bf5f4c1b08fae928e95582feddf557bb6525afdc405"
-    },
-    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -365,6 +348,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T11:13:16Z",
+      "by": "specone",
+      "note": "AC text changed by a v0.32 spec (old v1 approval hash does not see continuation lines); needs owner re-approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T11:13:16Z",
+      "by": "specone",
+      "note": "ready for owner re-approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "0613f1f4eca0880fda3324610913a1b11d6ec57d",
@@ -373,8 +374,8 @@
     "at": "2026-12-13T18:22:05Z"
   },
   "previous_ac_hashes": {
-    "DONE-LEAN-AC01": "ffcb17be1bea05f525ff2eda2e20dd89a15719872039087a748ae357e235da50",
-    "DONE-LEAN-AC02": "392ca2ea95105627241515e8048b22258b940dd956ee1d0705e5e8d54d61cab0"
+    "DONE-LEAN-AC01": "3135732bc2cb3952c5316616dda470ffb7f6d8597db3c7a86868b0302ece7745",
+    "DONE-LEAN-AC02": "010c9d81a034f4f603689bf5f4c1b08fae928e95582feddf557bb6525afdc405"
   },
   "knowledge": {
     "at": "2026-12-13T18:27:48Z",

@@ -115,3 +115,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-23: Amended (owner decision 2026-12-23): AC01 also allows `.claude/settings.json`, where SECRET-LIST-AC08 appends the new deny rules on upgrade.
 - 2026-12-23: UPGRADE-TEST-AC01 amended: AC01: the porcelain list also allows .claude/settings.json, where SECRET-LIST-AC08 appends the new deny rules (owner decision 2026-12-23)
 - 2026-12-23: AC01: `.gitattributes` may change too, since STATE-MERGE-AC04 adds the `state.json` merge line on init.
+- 2026-12-23: UPGRADE-TEST-AC01 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)

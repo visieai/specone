@@ -109,3 +109,4 @@ How measured: CLI tests for AC01 to AC04; in the next batch, count the amended s
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32; owner decision 2026-12-23: an amended spec needs a proof link and the end review before done).
 - 2026-12-23: AC02: `move_index` wording made exact: the history length right after the move, as every recorded run gets (review F1).
+- 2026-12-23: AMEND-PROOF-AC02 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)
