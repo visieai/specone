@@ -194,7 +194,7 @@ class GuardAC02Test(ScopeCase):
         with contextlib.redirect_stderr(err):
             code = test_spec.main(["NOPE"], projects=[])
         self.assertEqual(code, 2)
-        self.assertIn(NO_TESTS, err.getvalue())
+        self.assertTrue(NO_TESTS in err.getvalue(), "test-spec printed no no-tests line")
         command = "make -C ../.. test-spec SPEC=NOPE"
         self.assertTrue(collection_error(command, code, err.getvalue()))
 
