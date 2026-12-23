@@ -59,7 +59,7 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Waiver store, matching, report and outputs in `audit.py`, schema and docs (covers: WAIVER-STORE-AC01, WAIVER-STORE-AC02, WAIVER-STORE-AC04; reuse: report (plugin/cli/src/specone/audit.py:1926), write_text_atomic (plugin/cli/src/specone/state.py:743))
+- [x] 2.1 Waiver store, matching, report and outputs in `audit.py`, schema and docs (covers: WAIVER-STORE-AC01, WAIVER-STORE-AC02, WAIVER-STORE-AC04; reuse: report (plugin/cli/src/specone/audit.py:1926), write_text_atomic (plugin/cli/src/specone/state.py:743))
 - [ ] 2.2 Guard denies writes to the waiver file (covers: WAIVER-STORE-AC05; reuse: _proof_file (plugin/cli/src/specone/guard.py:842))
 - [ ] 2.3 Security skill steps 4, 5, 8, 9 and `make skills` (covers: WAIVER-STORE-AC03; reuse: render_portable)
 

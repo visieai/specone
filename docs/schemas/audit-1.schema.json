@@ -140,6 +140,34 @@
             "type": "boolean",
             "description": "True for a package locked only because a direct dependency pulls it in, or a Go // indirect module (AUDIT-TRANSITIVE-AC01, AC02)"
           },
+          "waiver": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "by",
+              "at",
+              "reason",
+              "until"
+            ],
+            "additionalProperties": false,
+            "description": "The active stored waiver from .specone/audit-waivers.toml (WAIVER-STORE-AC02): by, at, reason and until (YYYY-MM-DD, UTC); null when none. Always set by the CLI"
+          },
           "via": {
             "type": "array",
             "items": {

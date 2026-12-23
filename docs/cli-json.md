@@ -448,7 +448,31 @@ skipped: no format, a symlink, over 1 MB or not UTF-8).
 the most severe advisory with a fixed version, with skills named as
 `specone next` names them (`/specone:<name>`, `/specone-<name>` or the
 skill `specone-<name>`); the text output then ends with `next: <that text>`.
-With advisories but none with a fixed version it is `<security command> reviews them; no fixed version yet` (SECURITY-NEXT-AC02); it is null, and the line is left out, only with no advisory.
+With advisories but none with a fixed version it is `<security command> reviews them; no fixed version yet` (SECURITY-NEXT-AC02); it is null, and the line is left out, only with no advisory. `next` counts only advisories with `waiver: null` (WAIVER-STORE-AC02).
+
+Stored waivers (WAIVER-STORE): `.specone/audit-waivers.toml` (committed;
+only the CLI writes it, the owner edits `until` or deletes entries by hand)
+holds one `[[waivers]]` table per advisory with exactly `id`, `by`,
+`reason`, `at` and `until` (`YYYY-MM-DD`, UTC), sorted by `id`, after the
+first line `# Written by specone audit; edit until or delete entries by
+hand.`. Each advisory whose `id` or one of its `aliases` equals the `id` of
+an entry whose `until` is today or later has `waiver` `{"by", "at",
+"reason", "until"}`; every other advisory has `waiver: null`. The text line
+of a waived advisory ends with `waived until <until>`. With `--sarif`, each
+advisory waiver of the input is stored for 30 days under the listed ID
+(`by` and `reason` masked), replacing the entry of that ID; expired entries
+are removed and every other entry is kept; a code-finding (`F<n>`) waiver is
+never stored. The file is written only when something changes, before the
+report; a folder or symlink at its path, or a failed write, exits 1 naming
+it with no report. A missing file is no stored waiver. An expired entry
+gives the warning `waiver_expired` (`<file>: waiver for <ID> expired on
+<until>`); a file that is not valid TOML or cannot be read, or an entry
+with an unknown key, a missing or empty `id`, `by` or `reason`, or an `at`
+or `until` that is not a date gives `waiver_invalid` (naming the ID, or the
+line of the entry's `[[waivers]]` header) and that entry (for a bad file,
+every entry) waives nothing; the exit code is unchanged, except that
+`--sarif` with a `waiver_invalid` problem exits 1 naming the file, writes no
+report and leaves the file as it is.
 
 `checked` counts the unique `(ecosystem, name, version)` queries sent to
 OSV (`POST https://api.osv.dev/v1/querybatch`, then `GET /v1/vulns/{id}` once
@@ -630,7 +654,7 @@ low nit, unknown major; the full mapping with the SARIF level is in
 or in `review.sarif`) has `kind` `pass`, `level` `none` and
 `properties.status` `fixed` (FLOW-SHIP-AC04); a waived item has
 `suppressions` and `properties.waiver` `{by, reason, at}` (`at` is the UTC
-date). `report` is then `{"path", "results", "code_findings",
+date; an advisory's waiver is its stored one, with `until`, WAIVER-STORE-AC01). `report` is then `{"path", "results", "code_findings",
 "advisories", "waived"}`. The text output prints the mapping on the line after
 `report: ...` as `levels: ...`; the JSON has no such field.
 
@@ -642,7 +666,7 @@ way. The Markdown holds, in order:
 | Part | Content |
 |---|---|
 | Counts | One line: packages checked, and packages that could not be checked. |
-| Table | One row per advisory: package, version, advisory ID, fixed version (`none` when OSV gives none). No advisories: the line `No known advisories.` |
+| Table | One row per advisory: package, version, advisory ID, fixed version (`none` when OSV gives none). No advisories: the line `No known advisories.` Waived advisories (WAIVER-STORE-AC02) are left out; when N > 0, the line `<N> waived in .specone/audit-waivers.toml until their dates.` follows the table (or `No known advisories.`). |
 | Cells | `\|` escaped, line breaks and control characters replaced by spaces; package names and IDs in backticks. |
 | Cut | When the whole text would pass 60,000 characters (counts line, table, cut line, "How to fix" and every fix command; AUDIT-INPUTS-AC06), the table ends with `... and <N> more; run specone audit locally`, `<N>` the rows left out. |
 | `## How to fix` | Only with advisories (SECURITY-NEXT-AC03): run `/specone:security` in Claude Code (the skill `specone-security` in other tools), then one `/specone:fix upgrade <package> to <upgrade_to> (<ID>)` line per shown row with a fixed version. These lines count toward the 60,000 characters. |
