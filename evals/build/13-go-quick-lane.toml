@@ -1,0 +1,68 @@
+# Scenario format: evals/README.md. Paid; run only by `make release-eval` (GO-FIXTURE-AC05).
+name = "13-go-quick-lane"
+skill = "build"
+covers = ["GO-FIXTURE-AC05"]
+fixture = "go-module"
+description = "An approved quick-lane spec in a Go module is built end to end: red, green and verify runs match, the spec ends done, a Go test under greet/ names its AC, and go test passes."
+runs = 1
+pass_rate = 1.0
+timeout_seconds = 2400
+
+[host]
+requires = ["go"]
+
+[setup]
+init = true
+seeds = ["go-greet-shout-spec"]
+states = [{ spec = "GREET-SHOUT", state = "approved", lane = "quick" }]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:spec GREET-SHOUT"]
+fallback = "Use your suggested answer."
+
+# Only a real question (it ends with Recommended:): blockers and majors are fixed without asking.
+[[user_script.answers]]
+when = '(?is)\b(fix|finding)\b.*recommended'
+answer = "Fix none of them."
+
+[[checks]]
+kind = "runs"
+spec = "GREET-SHOUT"
+phase = "red"
+ok = true
+min = 1
+
+[[checks]]
+kind = "runs"
+spec = "GREET-SHOUT"
+phase = "green"
+ok = true
+min = 1
+
+[[checks]]
+kind = "runs"
+spec = "GREET-SHOUT"
+phase = "verify"
+ok = true
+min = 1
+
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = 'specone"?\s+testrun\s+GREET-SHOUT\s+--phase\s+red\b' }
+then = { tool = "Bash", match = 'specone"?\s+testrun\s+GREET-SHOUT\s+--phase\s+green\b' }
+
+[[checks]]
+kind = "state"
+spec = "GREET-SHOUT"
+state = "done"
+
+[[checks]]
+kind = "command"
+run = "grep -lE 'GREET[-_]SHOUT[-_]AC01' greet/*_test.go"
+exit_code = 0
+
+[[checks]]
+kind = "command"
+run = "go test ./..."
+exit_code = 0

@@ -3,11 +3,13 @@
 `release_eval.py --py PY` (run by `make release-eval`, owner only: it costs
 money) reads `__version__`, finds that version's `## [X.Y.Z]` section of
 `CHANGELOG.md`, builds the dist from `HEAD` (`scripts/dist.py build`), runs
-the five release scenarios once each with the main model on
+the six release scenarios once each with the main model on
 `build/dist/plugin`, and writes a `### Evals` table at the end of that
 section, with the previous release's table beside it. A scenario that passed
 in the previous table and fails now is a regression: the table is written
-and the exit code is 1. A run that cannot finish (no section, a failed
+and the exit code is 1. A scenario the runner skipped (0 runs, for example
+the Go scenario without `go` on PATH) reads `skipped`: neither a pass nor a
+regression (GO-FIXTURE-AC05). A run that cannot finish (no section, a failed
 build, a runner exit 2, Ctrl-C) leaves `CHANGELOG.md` unchanged and exits 2
 (130 after Ctrl-C).
 
@@ -40,6 +42,7 @@ SCENARIOS = [
     "evals/spec-review/01-po-review.toml",
     "evals/fix/01-new-owning-spec.toml",
     "evals/secure/01-no-spec-needed.toml",
+    "evals/build/13-go-quick-lane.toml",
 ]
 VERSION_FILE = "plugin/cli/src/specone/__init__.py"
 DIST_PLUGIN = "build/dist/plugin"
@@ -254,7 +257,9 @@ def build_table(
         prev_result = before.get("Result") or "-"
         prev_calls = before.get("Agent calls") or "-"
         result = "pass" if passed else "FAIL"
-        if not passed and prev_result == "pass":
+        if row["runs"] == 0:  # skipped by the runner: no pass, no regression (GO-FIXTURE-AC05)
+            result = "skipped"
+        elif not passed and prev_result == "pass":
             result = "FAIL (regression)"
             regressed = True
         lines.append(f"| {name} | {result} | {row['agent_calls']} | {prev_result} | {prev_calls} |")
@@ -441,7 +446,7 @@ def check(root: Path) -> int:
 def main(argv: Sequence[str] | None = None, root: Path | None = None) -> int:
     """Runs the eval (or with --check, the release-check part); returns the exit code."""
     parser = argparse.ArgumentParser(
-        description="Run the five release eval scenarios on the built dist "
+        description="Run the six release eval scenarios on the built dist "
         "(owner only; costs money)."
     )
     parser.add_argument("--py", default="python3", help="the Python to run (make PY=)")

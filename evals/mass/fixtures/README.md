@@ -25,6 +25,8 @@ the code is one or two lines at most.
 | `monorepo` | `apps/api` (Python), `apps/web` (Node), `docs-site` (mkdocs) | three apps found, none at the root; docs-site is `docs` with `no_test_command` |
 | `broken-manifests` | invalid `api/pyproject.toml`, cut-off `web/package.json` | `manifest_invalid` warnings; values from other files still listed; exit 0 |
 | `python-stdlib` | stdlib-only package (`tasklib/__init__.py`, `tests/test_*.py`), no manifest | a Python app (CLI-INIT-AC01); test command `python3 -m unittest` (CLI-STACK-AC02) |
+| `go-module` | one Go module `example.com/greeter`: `go 1.22.0` (line 3), `toolchain go1.22.5` (line 5), packages `greet/` and `cmd/greeter/`, a `require` block with one direct and one `// indirect` module, `go.sum` | runtime `go` `1.22.0` from `go.mod`; the indirect module in group `indirect`, both resolved from `go.sum`; `go test ./...` and `go vet ./...`; init, validate, a spec-scoped `go test ./greet` run and an offline audit (GO-FIXTURE) |
+| `go-workspace` | a root `go.work` that uses `./api` and `./worker`, each its own module with its own `go` line | two apps `api` and `worker`, none at the root, each with its own Go version; `go.work` is never read (GO-FIXTURE) |
 | `empty` | README only | no apps, `no_apps` warning, config still written |
 | `secret-values` | every denylist pattern (CLI-PROJECT-AC03), some under `tests/`; the files are written at test time from `never_open`, not stored | no denylisted file is opened; the marker `NOT-A-REAL-SECRET` never shows up in any output |
 

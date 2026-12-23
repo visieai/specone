@@ -1,6 +1,7 @@
 """One paid eval run per release on the built dist (spec: RELEASE-EVAL).
 
-AC01: `make release-eval` builds the dist and runs the five release scenarios on it.
+AC01: `make release-eval` builds the dist and runs the six release scenarios on it
+(the sixth, the Go scenario, since GO-FIXTURE-AC05).
 AC02: the result table ends the version's CHANGELOG section; a re-run replaces it.
 AC03: a scenario that passed before and fails now is a regression (exit 1).
 AC04: a run that cannot finish leaves CHANGELOG.md unchanged (exit 2, or 130).
@@ -24,10 +25,12 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import tomllib
 import unittest
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from tests.git_support import git
 
@@ -36,20 +39,24 @@ SCRIPT = REPO / "scripts" / "release_eval.py"
 CHECK_SCRIPT = REPO / "scripts" / "release_check.py"
 RUNNER_PATH = REPO / "evals" / "agent" / "runner.py"
 CONTRIBUTING = REPO / "CONTRIBUTING.md"
-FIVE = [
+SCENARIOS = [
     "evals/init/01-confirm-stack.toml",
     "evals/spec/05-valid-draft.toml",
     "evals/spec-review/01-po-review.toml",
     "evals/fix/01-new-owning-spec.toml",
     "evals/secure/01-no-spec-needed.toml",
+    "evals/build/13-go-quick-lane.toml",
 ]
+GO_SCENARIO = REPO / "evals" / "build" / "13-go-quick-lane.toml"
 LABELS = [
     "init/01-confirm-stack",
     "spec/05-valid-draft",
     "spec-review/01-po-review",
     "fix/01-new-owning-spec",
     "secure/01-no-spec-needed",
+    "build/13-go-quick-lane",
 ]
+GO_LABEL = "build/13-go-quick-lane"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls |"
 
@@ -111,11 +118,13 @@ def rows(text: str, version: str) -> dict[str, list[str]]:
     return found
 
 
-def outcome(passed: bool, calls: int = 3, skipped: list[str] | None = None) -> dict[str, Any]:
-    """One scenario of the runner's JSON for one run."""
+def outcome(
+    passed: bool, calls: int = 3, skipped: list[str] | None = None, runs: int = 1
+) -> dict[str, Any]:
+    """One scenario of the runner's JSON for one run (`runs=0`: the runner skipped it)."""
     return {
         "name": "x",
-        "runs": 1,
+        "runs": runs,
         "passed": 1 if passed else 0,
         "pass_rate": 1.0 if passed else 0.0,
         "accepted": passed,
@@ -158,7 +167,7 @@ class Eval:
         stop: bool = False,
         argv: list[str] | None = None,
     ) -> tuple[int, str, str]:
-        results = results if results is not None else [outcome(True) for _ in FIVE]
+        results = results if results is not None else [outcome(True) for _ in SCENARIOS]
 
         def fake_run(command: list[str], env: Any = None, capture: bool = False) -> Any:
             self.calls.append(list(command))
@@ -180,15 +189,15 @@ class Eval:
         return code, out.getvalue(), err.getvalue()
 
 
-def five(*results: str) -> list[tuple[str, ...]]:
-    """Rows for the five scenarios with the given results."""
+def every(*results: str) -> list[tuple[str, ...]]:
+    """Rows for the release scenarios with the given results, in order."""
     return [(label, result, "4") for label, result in zip(LABELS, results, strict=True)]
 
 
 class OneTargetAC01(unittest.TestCase):
     """RELEASE-EVAL-AC01: one target runs the release scenarios on the built dist."""
 
-    def test_RELEASE_EVAL_AC01_builds_then_runs_five_scenarios_in_order(self) -> None:
+    def test_RELEASE_EVAL_AC01_builds_then_runs_six_scenarios_in_order(self) -> None:
         run = Eval(self)
         project = Project(self, changelog())
         code, _out, err = run.main(project)
@@ -205,10 +214,10 @@ class OneTargetAC01(unittest.TestCase):
                 "--json",
                 "--plugin-dir",
                 "build/dist/plugin",
-                *FIVE,
+                *SCENARIOS,
             ],
         )
-        for path in FIVE:
+        for path in SCENARIOS:
             self.assertTrue((REPO / path).is_file(), path)
 
     @unittest.skipUnless(shutil.which("make"), "make not installed")
@@ -325,7 +334,7 @@ class TableAC02(unittest.TestCase):
     def test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table(self) -> None:
         run = Eval(self)
         project = Project(self, changelog())
-        results = [outcome(True, calls=i + 2) for i in range(5)]
+        results = [outcome(True, calls=i + 2) for i in range(len(SCENARIOS))]
         results[2] = outcome(False, calls=9)
         code, _out, err = run.main(project, results)
         self.assertEqual(code, 0, err)
@@ -344,17 +353,17 @@ class TableAC02(unittest.TestCase):
     def test_RELEASE_EVAL_AC02_skipped_checks_count_neither_way(self) -> None:
         run = Eval(self)
         project = Project(self, changelog())
-        results = [outcome(True, skipped=["check 3:subagent"]) for _ in FIVE]
+        results = [outcome(True, skipped=["check 3:subagent"]) for _ in SCENARIOS]
         code, _out, err = run.main(project, results)
         self.assertEqual(code, 0, err)
         self.assertEqual({r[1] for r in rows(project.text(), "0.3.0").values()}, {"pass"})
 
     def test_RELEASE_EVAL_AC02_rerun_replaces_table_other_lines_unchanged(self) -> None:
         run = Eval(self)
-        original = changelog(older=table(five("pass", "pass", "pass", "pass", "pass")))
+        original = changelog(older=table(every(*["pass"] * len(LABELS))))
         project = Project(self, original)
         self.assertEqual(run.main(project)[0], 0)
-        fails = [outcome(False, calls=7) for _ in FIVE]
+        fails = [outcome(False, calls=7) for _ in SCENARIOS]
         run.main(project, fails)
         text = project.text()
         self.assertEqual(section(text, "0.3.0").count("### Evals"), 1)
@@ -391,10 +400,8 @@ class RegressionAC03(unittest.TestCase):
 
     def test_RELEASE_EVAL_AC03_pass_then_fail_is_regression_exit_1(self) -> None:
         run = Eval(self)
-        project = Project(
-            self, changelog(older=table(five("pass", "pass", "pass", "pass", "pass")))
-        )
-        results = [outcome(True) for _ in FIVE]
+        project = Project(self, changelog(older=table(every(*["pass"] * len(LABELS)))))
+        results = [outcome(True) for _ in SCENARIOS]
         results[3] = outcome(False)
         code, _out, _err = run.main(project, results)
         self.assertEqual(code, 1)
@@ -410,7 +417,7 @@ class RegressionAC03(unittest.TestCase):
             (LABELS[2], "FAIL (accepted: flaky model)", "1"),
         ]
         project = Project(self, changelog(older=table(previous)))
-        results = [outcome(False) for _ in FIVE]
+        results = [outcome(False) for _ in SCENARIOS]
         code, _out, _err = run.main(project, results)
         self.assertEqual(code, 0)
         self.assertEqual({r[1] for r in rows(project.text(), "0.3.0").values()}, {"FAIL"})
@@ -420,7 +427,7 @@ class RegressionAC03(unittest.TestCase):
         broken = "### Evals\n\nBuilt dist from aaaaaaaaaaaa, 1 run per scenario, model main.\n\n"
         broken += "| Name | Outcome |\n|---|---|\n| init/01-confirm-stack | pass |\n"
         project = Project(self, changelog(older=broken))
-        results = [outcome(False) for _ in FIVE]
+        results = [outcome(False) for _ in SCENARIOS]
         code, out, err = run.main(project, results)
         self.assertEqual(code, 0)
         self.assertRegex(out + err, r"(?i)warning.*0\.2\.0")
@@ -497,7 +504,7 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         return code, out.getvalue()
 
     def good(self, *results: str) -> str:
-        rows_ = five(*results) if results else five("pass", "pass", "pass", "pass", "pass")
+        rows_ = every(*results) if results else every(*["pass"] * len(LABELS))
         return table(rows_, commit="{c}")
 
     def test_RELEASE_EVAL_AC05_sixth_part_last_reads_only(self) -> None:
@@ -516,7 +523,9 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         code, out = self.check(project)
         self.assertEqual(code, 1)
         self.assertIn("make release-eval", out)
-        project, _head = self.repo(self.good("pass", "FAIL (regression)", "pass", "pass", "pass"))
+        project, _head = self.repo(
+            self.good("pass", "FAIL (regression)", "pass", "pass", "pass", "pass")
+        )
         code, out = self.check(project)
         self.assertEqual(code, 1)
         self.assertIn("spec/05-valid-draft", out)
@@ -536,9 +545,7 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         self.assertIn("plugin/skill.md", out)
 
     def test_RELEASE_EVAL_AC05_unknown_commit_or_no_git_is_stale_with_reason(self) -> None:
-        project, _head = self.repo(
-            table(five("pass", "pass", "pass", "pass", "pass"), "deadbeef0000")
-        )
+        project, _head = self.repo(table(every(*["pass"] * len(LABELS)), "deadbeef0000"))
         code, out = self.check(project)
         self.assertEqual(code, 1)
         self.assertRegex(out, r"(?i)stale.*not in the history")
@@ -548,13 +555,100 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         self.assertRegex(out, r"(?i)stale.*git cannot run")
 
     def test_RELEASE_EVAL_AC05_accepted_with_reason_passes_plain_fail_too(self) -> None:
-        accepted = self.good("pass", "FAIL (accepted: flaky model)", "FAIL", "pass", "pass")
+        accepted = self.good("pass", "FAIL (accepted: flaky model)", "FAIL", "pass", "pass", "pass")
         project, _head = self.repo(accepted)
         code, out = self.check(project)
         self.assertEqual(code, 0, out)
-        empty = self.good("pass", "FAIL (accepted: )", "pass", "pass", "pass")
+        empty = self.good("pass", "FAIL (accepted: )", "pass", "pass", "pass", "pass")
         project, _head = self.repo(empty)
         self.assertEqual(self.check(project)[0], 1)
+
+    def test_GO_FIXTURE_AC05_release_check_passes_with_a_skipped_row(self) -> None:
+        results = ["pass"] * (len(LABELS) - 1) + ["skipped"]
+        project, _head = self.repo(table(every(*results), commit="{c}"))
+        code, out = self.check(project)
+        self.assertEqual(code, 0, out)
+
+
+class GoScenarioAC05(unittest.TestCase):
+    """GO-FIXTURE-AC05: one live Go scenario in the release eval (no model starts)."""
+
+    def scenario(self) -> dict[str, Any]:
+        return tomllib.loads(GO_SCENARIO.read_text(encoding="utf-8"))
+
+    def test_GO_FIXTURE_AC05_scenario_names_fixture_seed_go_and_script(self) -> None:
+        data = self.scenario()
+        self.assertEqual(data["fixture"], "go-module")
+        self.assertEqual(data["setup"]["seeds"], ["go-greet-shout-spec"])
+        self.assertEqual(
+            data["setup"]["states"], [{"spec": "GREET-SHOUT", "state": "approved", "lane": "quick"}]
+        )
+        self.assertEqual(data["host"]["requires"], ["go"])
+        self.assertEqual(data["user_script"]["say"], ["/specone:spec GREET-SHOUT"])
+        seed = REPO / "evals" / "seeds" / "go-greet-shout-spec" / "specs" / "features"
+        spec = (seed / "greet-shout" / "spec.md").read_text(encoding="utf-8")
+        self.assertIn("id: GREET-SHOUT\n", spec)
+        self.assertEqual(re.findall(r"^### (GREET-SHOUT-AC\d+)", spec, re.M), ["GREET-SHOUT-AC01"])
+        self.assertIn('greet.Shout("ana")', spec)
+        self.assertIn('"HELLO ANA!"', spec)
+
+    def test_GO_FIXTURE_AC05_checks_runs_done_test_file_and_go_test(self) -> None:
+        checks = self.scenario()["checks"]
+        phases = {
+            c["phase"]
+            for c in checks
+            if c["kind"] == "runs" and c["spec"] == "GREET-SHOUT" and c.get("ok") is True
+        }
+        self.assertEqual(phases, {"red", "green", "verify"})
+        self.assertIn({"kind": "state", "spec": "GREET-SHOUT", "state": "done"}, checks)
+        commands = [c for c in checks if c["kind"] == "command"]
+        self.assertTrue(
+            any("GREET[-_]SHOUT[-_]AC01" in c["run"] and "greet/" in c["run"] for c in commands)
+        )
+        self.assertIn({"kind": "command", "run": "go test ./...", "exit_code": 0}, commands)
+        order = [c for c in checks if c["kind"] == "order"]
+        self.assertTrue(
+            any("red" in c["first"]["match"] and "green" in c["then"]["match"] for c in order)
+        )
+
+    def test_GO_FIXTURE_AC05_without_go_the_runner_skips_with_needs_go(self) -> None:
+        runner = load(RUNNER_PATH, "agent_runner_go_skip")
+
+        def no_agent(*_args: Any) -> Any:
+            raise AssertionError("an agent started without go")
+
+        with mock.patch.object(runner.shutil, "which", lambda _name: None):
+            got = runner.run_scenario(GO_SCENARIO, 1, no_agent).to_dict()
+        self.assertEqual((got["runs"], got["passed"]), (0, 0))
+        self.assertEqual(got["skipped"], ["needs go"])
+
+    def test_GO_FIXTURE_AC05_go_row_is_sixth_and_first_previous_is_dash(self) -> None:
+        run = Eval(self)
+        older = table([(label, "pass", "4") for label in LABELS[:5]])
+        project = Project(self, changelog(older=older))
+        code, _out, err = run.main(project)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(SCENARIOS[-1], "evals/build/13-go-quick-lane.toml")
+        got = rows(project.text(), "0.3.0")
+        self.assertEqual(list(got)[-1], GO_LABEL)
+        self.assertEqual(got[GO_LABEL][1], "pass")
+        self.assertEqual(got[GO_LABEL][3:5], ["-", "-"])
+
+    def test_GO_FIXTURE_AC05_skipped_is_neither_pass_nor_regression(self) -> None:
+        run = Eval(self)
+        project = Project(self, changelog(older=table(every(*["pass"] * len(LABELS)))))
+        results = [outcome(True) for _ in SCENARIOS]
+        results[-1] = outcome(False, calls=0, runs=0, skipped=["needs go"])
+        results[-1]["accepted"] = True  # the runner accepts a skipped scenario
+        code, out, err = run.main(project, results)
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual(rows(project.text(), "0.3.0")[GO_LABEL][1:3], ["skipped", "0"])
+        later = Project(self, changelog(older=table([(GO_LABEL, "skipped", "0")])))
+        results = [outcome(True) for _ in SCENARIOS]
+        results[-1] = outcome(False)
+        code, _out, _err = run.main(later, results)
+        self.assertEqual(code, 0)
+        self.assertEqual(rows(later.text(), "0.3.0")[GO_LABEL][1], "FAIL")
 
 
 class ReleaseRulesAC06(unittest.TestCase):

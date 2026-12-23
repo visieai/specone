@@ -1,0 +1,48 @@
+{
+  "schema": "specone.mass-fixture/1",
+  "fixture": "go-workspace",
+  "description": "A go.work workspace using ./api and ./worker, each its own module with its own go line; no app at the root, and go.work (go 1.23.4) is never read.",
+  "covers": [
+    "GO-FIXTURE-AC01",
+    "AUDIT-GO-STDLIB-AC02"
+  ],
+  "apps": [
+    {
+      "name": "api",
+      "path": "api",
+      "language": "go",
+      "kind": "other",
+      "runtime": {
+        "name": "go",
+        "value": "1.22.3",
+        "source": "go.mod",
+        "line": 3
+      },
+      "dependencies": [],
+      "commands": {
+        "test": "go test ./...",
+        "lint": "go vet ./...",
+        "typecheck": null
+      }
+    },
+    {
+      "name": "worker",
+      "path": "worker",
+      "language": "go",
+      "kind": "other",
+      "runtime": {
+        "name": "go",
+        "value": "1.21.6",
+        "source": "go.mod",
+        "line": 3
+      },
+      "dependencies": [],
+      "commands": {
+        "test": "go test ./...",
+        "lint": "go vet ./...",
+        "typecheck": null
+      }
+    }
+  ],
+  "warnings": []
+}

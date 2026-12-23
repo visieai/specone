@@ -83,7 +83,8 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
 ## Quick start
 
 You need Python 3.11 or newer and git. specone detects Python, Node
-(JavaScript and TypeScript) and Go projects. In Claude Code, install once:
+(JavaScript and TypeScript) and Go projects. Python, Node and Go projects are
+each tested end to end in CI on fixture projects. In Claude Code, install once:
 
 ```text
 /plugin install specone --marketplace visieai/specone#dist-v0.31.0
