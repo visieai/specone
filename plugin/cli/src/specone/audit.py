@@ -1987,9 +1987,10 @@ def load_waivers(root: Path, today: str) -> WaiverStore:
         return WaiverStore([], [warning], True)
     try:
         data = tomllib.loads(text)
-    except tomllib.TOMLDecodeError as err:
+    except (tomllib.TOMLDecodeError, RecursionError) as err:
+        reason = "nested too deeply" if isinstance(err, RecursionError) else str(err)
         warning = _waiver_warning(
-            "waiver_invalid", f"not valid TOML ({err}); no stored waiver applies"
+            "waiver_invalid", f"not valid TOML ({reason}); no stored waiver applies"
         )
         return WaiverStore([], [warning], True)
     items = data.get("waivers", [])
