@@ -882,18 +882,29 @@ RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 
 
-def _drop_heredocs(command: str) -> str:
-    """Removes heredoc bodies: their lines are data, not commands."""
+def _drop_heredocs(command: str, quoted_only: bool = False) -> str:
+    """Removes heredoc bodies: their lines are data, not commands.
+
+    With `quoted_only`, only bodies whose delimiter is quoted (`<<'EOF'`) go:
+    bash expands `$(...)` in the others (final audit re-check).
+    """
     lines = command.split("\n")
     kept: list[str] = []
-    ends: deque[str] = deque()
+    ends: deque[tuple[str, bool]] = deque()
     for line in lines:
         if ends:
-            if line.strip() == ends[0]:
+            end, drop = ends[0]
+            if line.strip() == end:
                 ends.popleft()
+            if drop:
+                continue
+            kept.append(line)
             continue
         kept.append(line)
-        ends.extend(match.group(2) for match in HEREDOC.finditer(line))
+        ends.extend(
+            (match.group(2), not quoted_only or bool(match.group(1)))
+            for match in HEREDOC.finditer(line)
+        )
     return "\n".join(kept)
 
 
@@ -966,16 +977,22 @@ def _close_paren(text: str, index: int) -> int:
     return size
 
 
+CASE_WORD = re.compile(r"(?<![\w-])case\s")
+WORD_START = " \t\n;&|()"
+
+
 def quoted_substitutions(command: str) -> list[str]:
     """The text of each `$(...)` or backtick inside double quotes (final audit).
 
     Bash runs them, but `shlex` keeps a double-quoted word whole, so the
-    checks read each one as its own command. Single-quoted text is never
-    run, so it is skipped. One left-to-right scan; nested ones are found
-    when the caller reads the returned text.
+    checks read each one as its own command. Single-quoted text, `$'...'`,
+    comments and quoted-heredoc bodies are never run, so they are skipped.
+    One left-to-right scan; nested ones are found when the caller reads the
+    returned text.
     """
     if "$(" not in command and "`" not in command:
         return []
+    command = _drop_heredocs(command, quoted_only=True)
     found: list[str] = []
     index = 0
     size = len(command)
@@ -985,20 +1002,35 @@ def quoted_substitutions(command: str) -> list[str]:
         if char == "\\":
             index += 2
             continue
+        if not double and command.startswith("$'", index):  # `$'\''`: escapes inside
+            index += 2
+            while index < size and command[index] != "'":
+                index += 2 if command[index] == "\\" else 1
+            index += 1
+            continue
         if char == "'" and not double:
             closing = command.find("'", index + 1)
             index = size if closing < 0 else closing + 1
+            continue
+        if char == "#" and not double and (index == 0 or command[index - 1] in WORD_START):
+            closing = command.find("\n", index)  # a comment runs to the end of its line
+            index = size if closing < 0 else closing
             continue
         if char == '"':
             double = not double
         elif double and command.startswith("$(", index):
             end = _close_paren(command, index + 2)
-            found.append(command[index + 2 : end])
+            inner = command[index + 2 : end]
+            if CASE_WORD.search(inner):  # a `case` pattern's `)` ends the scan early
+                inner = command[index + 2 :]
+            found.append(inner)
             index = end
         elif double and char == "`":
-            end = command.find("`", index + 1)
-            end = size if end < 0 else end
-            found.append(command[index + 1 : end])
+            end = index + 1
+            while end < size and command[end] != "`":
+                end += 2 if command[end] == "\\" else 1
+            end = min(end, size)
+            found.append(command[index + 1 : end].replace("\\`", "`").replace("\\\\", "\\"))
             index = end
         index += 1
     return found

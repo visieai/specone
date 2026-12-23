@@ -360,7 +360,7 @@ class ReauditQuotedTextTest(unittest.TestCase):
             'echo "$(case x in x) specone approve X;; esac)"',
         ):
             with self.subTest(command=command):
-                self.assertIn("human-only", reason(bash(command)))
+                self.assertIn("human-only", reason(bash(command)).lower())
 
     def test_SECRET_GUARD_AC02_hidden_secret_and_write_are_refused(self) -> None:
         self.assertIn("secret", reason(bash(f"echo $'\\'' \"$(cat {ENV})\"")))
