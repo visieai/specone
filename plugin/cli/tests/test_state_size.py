@@ -408,6 +408,15 @@ class ConfigAC07Test(Case):
         self.assertIn("UTF-8", payload["error"])
         self.assertNotIn("internal error", payload["error"])
 
+    def test_STATE_SIZE_AC07_too_deeply_nested_config_named(self) -> None:
+        root = self.project()
+        deep = "x = " + "[" * 5000 + "]" * 5000 + "\n"
+        (root / ".specone/config.toml").write_text(deep, encoding="utf-8")
+        code, payload = self.call("status", "--root", root)
+        self.assertEqual(code, 1, payload)
+        self.assertIn("invalid TOML", payload["error"])
+        self.assertNotIn("internal error", payload["error"])
+
     def test_STATE_SIZE_AC07_guard_hook_still_allows(self) -> None:
         from specone.guard import hook_main
 
