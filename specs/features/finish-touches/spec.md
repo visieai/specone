@@ -80,7 +80,7 @@ verify note); the other rows by the AC tests and
 - **Then** it holds exactly `design.md` and `change-note.md` (the files the plan and done skills read through `${CLAUDE_PLUGIN_ROOT}/templates/`); `AGENTS.md`, `feature-spec.md` and `knowledge/common/` are gone, and the CLI's `templates/AGENTS.md`, `templates/knowledge/common/` and the spec template in `workflow.py` (`SPEC_TEMPLATE`) are unchanged and remain the one source; `decision.md`, which only maintainers use, moves to `docs/decisions/TEMPLATE.md` (not shipped), and `CONTRIBUTING.md` and `docs/decisions/README.md` point there
 - **And** `specone init` and `specone new` write the same files as before, the portable skills built by `make dist` are unchanged, and no skill, agent, hook, script (`scripts/tool_check.py` fills `SPEC_TEMPLATE`), test or current doc (`plugin/cli/ARCHITECTURE.md`, `docs/PROJECT_BRIEF.md`) names a removed path; dated history, research and archive files are left as written
 - **And** decision D0060 records the change; D0013, D0029 and D0035 each get a "superseded in part by D0060" note in their Status line and no other change
-- Measured by: a test listing `plugin/templates/`; a test that no file under `plugin/`, `scripts/` or `plugin/cli/tests/`, and none of `CONTRIBUTING.md`, `README.md`, `plugin/cli/ARCHITECTURE.md`, `docs/PROJECT_BRIEF.md`, `docs/decisions/README.md` or the D0013, D0029 and D0035 text outside the Status line names `plugin/templates/AGENTS.md`, `plugin/templates/feature-spec.md`, `plugin/templates/decision.md`, `plugin/templates/knowledge/` or `templates/decision.md`; the existing init and new tests
+- Measured by: a test listing `plugin/templates/`; a test that no file under `plugin/`, `scripts/` or `plugin/cli/tests/`, and none of `CONTRIBUTING.md`, `README.md`, `plugin/cli/ARCHITECTURE.md`, `docs/PROJECT_BRIEF.md`, or `docs/decisions/README.md` names `plugin/templates/AGENTS.md`, `plugin/templates/feature-spec.md`, `plugin/templates/decision.md`, `plugin/templates/knowledge/` or `templates/decision.md`; the existing init and new tests
 
 ### FINISH-TOUCHES-AC03: `next` is listed with the commands the skills use
 
@@ -136,3 +136,4 @@ verify note); the other rows by the AC tests and
 ## History
 
 - 2026-12-23: Created (owner: "do all in 32"; v0.32 leftovers: hook bytecode cache, unused plugin templates, help grouping, reuse note, DIST-SMOKE F3).
+- 2026-12-23: FINISH-TOUCHES-AC02 amended: the removed-path scan leaves out the bodies of D0013, D0029 and D0035, which stay unchanged as records; their Status line carries the note (build found the two rules conflicted).
