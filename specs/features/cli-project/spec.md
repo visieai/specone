@@ -59,7 +59,7 @@ Every specone command must know which project it works on. A developer often run
 
 - An invalid `.specone/config.toml` (bad TOML, or `specs_dir` that is not a string or points outside the root) exits 1 with a message naming the file.
 - The denylist is defined in one module and is the same list as brief section 14. Commands use that module and never keep their own copy.
-- Patterns match the file name only, not the folder path.
+- Name patterns match the file name; the path and folder patterns of SECRET-LIST-AC03 match the path inside that folder.
 - Commands that do not need `.specone/config.toml`: `specone --version`, `specone init` and `specone next` (which returns the action `init` when there is no config, CLI-CONTEXT). Every other command exits 2 as in AC02.
 - AC03 tests the shared module directly. Each command that walks files (`validate`, `trace`, `stack detect`, `init`) checks end to end in its own spec that it uses this module.
 - Non-goal: scanning file contents for secrets. That is the security reviewer's job.
