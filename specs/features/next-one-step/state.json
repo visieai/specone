@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "NEXT-ONE-STEP",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -320,11 +320,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T18:16:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ef756f0036c90ba0ef99c8cfc350e98289aee40b",
-    "at": "2026-12-11T06:58:56Z"
+    "commit": "db224462077f080bba06b4621883426cd483bfa0",
+    "at": "2026-12-23T18:16:06Z"
   },
   "knowledge": {
     "at": "2026-12-11T06:58:42Z",
