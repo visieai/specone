@@ -253,6 +253,26 @@ class ListedFilesTest(SecretRunCase):
             with self.subTest(path=path):
                 self.assertEqual(secrets.is_secret(path), cli.is_secret(path))
 
+    def test_REVIEW_HARDEN_AC08_entries_match_the_clis(self) -> None:
+        # End review F1: the `[secrets] files` entry forms (anchored, folder,
+        # `**`, name glob) decide the same in the Action and the CLI.
+        from specone_review import secrets
+
+        cli = _load_cli_secrets()
+        entries = ["/top.txt", "conf/app.ini", "cache/", "deep/**/key.txt", "*.secret.txt"]
+        root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        rules = cli.parse_rules({"secrets": {"files": entries}}, root)
+        secrets.use_entries(entries)
+        self.addCleanup(secrets.use_entries, [])
+        samples = (
+            "top.txt", "sub/top.txt", "conf/app.ini", "x/conf/app.ini", "cache/a.bin",
+            "x/cache/a.bin", "deep/key.txt", "deep/a/b/key.txt", "key.txt", "a/b.secret.txt",
+            "notes.txt",
+        )  # fmt: skip
+        for path in samples:
+            with self.subTest(path=path):
+                self.assertEqual(secrets.is_secret(path), cli.is_secret(root / path, rules))
+
 
 class ActionMirrorTest(SecretRunCase):
     def test_SECRET_LIST_AC07_action_mirror_and_config_entries(self) -> None:

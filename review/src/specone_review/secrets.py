@@ -189,7 +189,8 @@ def _entry(item: object) -> _Entry | None:
     body = item[:-1] if folder else item
     anchored = "/" in body
     try:
-        regex = re.compile(_glob(body.lstrip("/").lower()))
+        # One leading `/` anchors the entry, as in the CLI (REVIEW-HARDEN-AC08).
+        regex = re.compile(_glob((body[1:] if body.startswith("/") else body).lower()))
     except re.error:
         return None
     return _Entry(regex, folder, anchored)
