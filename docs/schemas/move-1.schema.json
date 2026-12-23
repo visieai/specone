@@ -189,6 +189,10 @@
                 "email"
               ],
               "additionalProperties": false
+            },
+            "baseline": {
+              "type": "boolean",
+              "description": "A baseline approval of a legacy spec (LEGACY-BASELINE-AC01): recorded without moving the spec."
             }
           },
           "required": [

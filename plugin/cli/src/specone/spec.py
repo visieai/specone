@@ -317,6 +317,8 @@ def decode_text(data: bytes) -> str:
         UnicodeDecodeError: When the bytes are not valid UTF-8.
     """
     return data.decode("utf-8-sig")
+
+
 # The History amend-line form (AMENDED-BY): the one place that defines it.
 _AMEND_START_RE = re.compile(r"^- \d{4}-\d{2}-\d{2}: (?:Amended|Changed) by ")
 _SOURCE_RE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:\.\d+)?(?:/AC\d{2,3})*")

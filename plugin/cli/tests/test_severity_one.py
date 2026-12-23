@@ -80,7 +80,8 @@ def step(text: str, number: int) -> str:
 class DocsTableTest(unittest.TestCase):
     def test_SEVERITY_ONE_AC01_security_doc_has_the_five_rows_in_order(self) -> None:
         # SEVERITY-ONE-AC01: one table, five rows, in this order.
-        body = section((REPO / "docs" / "security.md").read_text(encoding="utf-8"), "Severity levels")
+        doc = (REPO / "docs" / "security.md").read_text(encoding="utf-8")
+        body = section(doc, "Severity levels")
         self.assertEqual(table_rows(body), ROWS)
 
     def test_SEVERITY_ONE_AC01_rows_equal_the_code_maps(self) -> None:
@@ -120,7 +121,10 @@ class SkillTest(unittest.TestCase):
 
     def test_SEVERITY_ONE_AC03_step5_states_the_line_and_keeps_specone_levels(self) -> None:
         # SEVERITY-ONE-AC03: step 5 holds the line in place of the old sentence.
-        old = "a code finding shows blocker as critical, major as high, minor as medium and nit as low"
+        old = (
+            "a code finding shows blocker as critical, major as high, "
+            "minor as medium and nit as low"
+        )
         for label, text in self.texts().items():
             with self.subTest(copy=label):
                 five = step(text, 5)

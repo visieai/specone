@@ -22,7 +22,7 @@ from specone.branch import spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.project import Project
-from specone.spec import AC, SARIF_NAME, Spec, load_specs
+from specone.spec import AC, SARIF_NAME, Spec, load_specs, select
 from specone.state import (
     Move,
     MoveResult,
@@ -838,17 +838,19 @@ def _baseline_one(
             "state": state["state"] if state is not None else None,
         }
 
+    loaded = load_specs(project)
+    found = [s for s in select(*loaded, [ref])[0] if s.id is not None]
     try:
-        spec = find_spec(project, ref)
+        spec = find_spec(project, ref, loaded)
     except SpeconeError as error:
-        return entry(ref, "refused", [], [Refusal("unknown_spec", str(error), False)], None)
+        if not found:
+            return entry(ref, "refused", [], [Refusal("unknown_spec", str(error), False)], None)
+        # INPUT-ROBUST-AC03: an ID two specs share (or an invalid ID) is never written
+        acs = [ac.id for ac in found[0].acs if ac.id is not None]
+        refusal = Refusal("validation_errors", str(error), False)
+        return entry(cast(str, found[0].id), "refused", acs, [refusal], None)
     spec_id = cast(str, spec.id)
     acs = [ac.id for ac in spec.acs if ac.id is not None]
-    try:
-        find_spec(project, ref, writes=True)  # an ID two specs share is never written
-    except SpeconeError as error:
-        refusal = Refusal("validation_errors", str(error), False)
-        return entry(spec_id, "refused", acs, [refusal], None)
     try:
         path = state_path(project, spec_id, spec=spec)
         exists = path.exists()
