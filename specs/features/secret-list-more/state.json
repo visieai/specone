@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-LIST-MORE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,22 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-LIST-MORE",
+      "command_sha256": "26874023230cd906d28b858cadf41e9614617e442dbd7c9cd7ad5071fd7ba6a1",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4bfad05aeb13aa2d55be47fe2db308d68f3237a6",
+      "dirty": false,
+      "duration_s": 4.299,
+      "started_at": "2026-12-23T13:09:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-LIST-MORE\"\nOK: 3 modules, 97 tests, 1 workers (load 10.6 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -158,6 +174,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T13:09:39Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
