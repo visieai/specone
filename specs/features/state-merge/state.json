@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STATE-MERGE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,22 @@
       "started_at": "2026-12-23T09:35:45Z",
       "output_tail": "python3 scripts/test_spec.py \"STATE-MERGE\"\nOK: 1 modules, 25 tests, 1 workers (load 25.6 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=STATE-MERGE",
+      "command_sha256": "7467a892acf4b66604a0a0666e0dbc84542321f670fd79f43715de74c5e2d349",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8abd265244138582e80d50372f660d4ddc882b69",
+      "dirty": false,
+      "duration_s": 4.973,
+      "started_at": "2026-12-23T11:39:44Z",
+      "output_tail": "python3 scripts/test_spec.py \"STATE-MERGE\"\nOK: 3 modules, 46 tests, 6 workers (load 4.8 on 10 CPUs)\n",
+      "move_index": 11,
       "collection_error": false
     }
   ],
@@ -159,6 +175,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:39:49Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
