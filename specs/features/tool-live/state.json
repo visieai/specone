@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TOOL-LIVE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,22 @@
       "started_at": "2026-12-23T09:52:37Z",
       "output_tail": "python3 scripts/test_spec.py \"TOOL-LIVE\"\nOK: 1 modules, 27 tests, 1 workers (load 25.1 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TOOL-LIVE",
+      "command_sha256": "e7a2958f27c6e193889fce5ef1c21c968686df37e91fc63f1eb0e4277deb1a4a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0c3fddf6c3327c87aa552698ab7927dcecdbd5b6",
+      "dirty": false,
+      "duration_s": 23.76,
+      "started_at": "2026-12-23T11:39:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"TOOL-LIVE\"\nOK: 1 modules, 27 tests, 6 workers (load 4.9 on 10 CPUs)\n",
+      "move_index": 11,
       "collection_error": false
     }
   ],
@@ -160,6 +176,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:40:14Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
