@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STATE-SIZE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -132,10 +132,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:56:37Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "6dbab238261a02206c35ba6e9bdd8a95475e607b",
-    "at": "2026-12-23T05:02:34Z"
+    "commit": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
+    "at": "2026-12-23T05:56:27Z"
   }
 }
