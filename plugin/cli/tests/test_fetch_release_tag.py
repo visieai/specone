@@ -10,6 +10,7 @@ import contextlib
 import functools
 import importlib.util
 import io
+import re
 import subprocess
 import sys
 import tempfile
@@ -116,6 +117,30 @@ class WorkflowTest(unittest.TestCase):
                 self.assertLess(fetch, index(test_run))
                 if job == "os-tests":
                     self.assertIn(CODE_IF, items[fetch])
+
+    def test_UPGRADE_TEST_AC04_every_workflow_job_running_tests_fetches_the_tag_first(
+        self,
+    ) -> None:
+        # Any job in any workflow (release.yml too) that runs the CLI suite
+        # needs the tag, or the upgrade tests fail closed in CI.
+        checked = 0
+        for path in sorted((REPO / ".github" / "workflows").glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            jobs = re.findall(r"^  ([\w-]+):\s*$", text.split("\njobs:", 1)[-1], re.M)
+            for job in jobs:
+                items = steps(job_block(text, job))
+                runs = [
+                    i
+                    for i, s in enumerate(items)
+                    if any(re.search(r"run:.*(make check|par_tests\.py)", k) for k in s)
+                ]
+                if not runs:
+                    continue
+                checked += 1
+                with self.subTest(workflow=path.name, job=job):
+                    fetch = [i for i, s in enumerate(items) if any(FETCH_RUN in k for k in s)]
+                    self.assertTrue(fetch and fetch[0] < runs[0], "no tag fetch before tests")
+        self.assertGreaterEqual(checked, 3)
 
 
 class ScriptTest(unittest.TestCase):

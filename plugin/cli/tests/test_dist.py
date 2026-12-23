@@ -960,6 +960,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
         want = [
             "Tag is on main",
             "Tag matches the version",
+            "Fetch the previous release tag",
             "Install dev tools",
             "make check",
             "make mass",
