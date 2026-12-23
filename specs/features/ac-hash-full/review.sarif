@@ -10,6 +10,9 @@
           "rules": [
             {
               "id": "spec-compliance/baseline-not-on-branch"
+            },
+            {
+              "id": "spec-compliance/fence-inside-comment-hashed"
             }
           ]
         }
@@ -62,21 +65,67 @@
               "file_sha256": "e8cc99b1eb3e211213a7b49a48cf649151d9153e5a7fe2db4c7faefa28c5bafa"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/fence-inside-comment-hashed",
+          "level": "note",
+          "message": {
+            "text": "A fenced code block inside a multi-line HTML comment is hashed in version 2, because fenced lines bypass the open-comment check, so an edit inside the comment makes the approval stale although AC02 says a change inside the comment does not."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 135
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "fence-inside-comment-hashed",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 135,
+            "ac": "AC-HASH-FULL-AC02",
+            "summary": "A fenced code block inside a multi-line HTML comment is hashed in version 2, because fenced lines bypass the open-comment check, so an edit inside the comment makes the approval stale although AC02 says a change inside the comment does not.",
+            "evidence": "_clauses: `if not code and (comment or ...)` skips comment handling for fenced lines; checked: changing `exit 1` to `exit 2` in a ``` block inside `<!-- ... -->` changes the v2 hash. AC02: 'a change inside the comment does not' (make it stale). Errs toward stale (safe).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T12:12:20Z",
+            "seen_commit": "dcb98a311234373741e1f2395cc17a10f332923b",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "3f53b223ddccc582ec5a7be8be3b03719cdbed85ca635a28e5d344e7bbf8600b"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "AC-HASH-FULL",
         "last_review": {
-          "commit": "8116699c120f05ac02c6bd6888de9b85198b8bbe",
-          "spec_sha256": "4295c0f4535c3a2ab41d323b364deac670ed65b614635354b3bfe957a9ce67d6",
-          "ac_sha256": "ff96c145ed6bb7f2c976eb144cf867339364f36f9cd367e143b33f1d45ef6c09",
-          "at": "2026-12-23T08:17:08Z",
+          "commit": "dcb98a311234373741e1f2395cc17a10f332923b",
+          "spec_sha256": "efb0632b4d3e5662ab456983aad52c7938957181df2b405a955bea44fe8c543c",
+          "ac_sha256": "cecb260ef0de531885b5178c498895b8599138438d5423b5457cdd6153e5f29e",
+          "at": "2026-12-23T12:12:21Z",
           "lenses": {
-            "spec-compliance": "8116699c120f05ac02c6bd6888de9b85198b8bbe",
-            "security": "8116699c120f05ac02c6bd6888de9b85198b8bbe"
+            "spec-compliance": "dcb98a311234373741e1f2395cc17a10f332923b",
+            "security": "dcb98a311234373741e1f2395cc17a10f332923b"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

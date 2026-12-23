@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AC-HASH-FULL",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -229,11 +229,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:47Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8116699c120f05ac02c6bd6888de9b85198b8bbe",
-    "at": "2026-12-23T08:17:08Z"
+    "commit": "dcb98a311234373741e1f2395cc17a10f332923b",
+    "at": "2026-12-23T12:12:21Z"
   },
   "previous_ac_hashes": {
     "AC-HASH-FULL-AC01": "81d0ce30944fc56790a3a279892cb6b91beb9b9ec3f14ce1919e0913c0d1a363",
