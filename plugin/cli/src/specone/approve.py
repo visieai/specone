@@ -845,6 +845,11 @@ def _baseline_one(
     spec_id = cast(str, spec.id)
     acs = [ac.id for ac in spec.acs if ac.id is not None]
     try:
+        find_spec(project, ref, writes=True)  # an ID two specs share is never written
+    except SpeconeError as error:
+        refusal = Refusal("validation_errors", str(error), False)
+        return entry(spec_id, "refused", acs, [refusal], None)
+    try:
         path = state_path(project, spec_id, spec=spec)
         exists = path.exists()
         state = load_state(project, spec_id, spec=spec, path=path)
@@ -910,7 +915,7 @@ def _baseline_ids(project: Project) -> list[str]:
         except SpeconeError:
             continue
         ids.append(spec_id)
-    return ids
+    return list(dict.fromkeys(ids))  # a shared ID once; it is refused, never written twice
 
 
 def _run_baseline(args: argparse.Namespace, project: Project, ids: list[str]) -> Result:

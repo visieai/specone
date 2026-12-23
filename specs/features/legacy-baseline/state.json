@@ -59,6 +59,22 @@
       "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\nOK: 2 modules, 48 tests, 6 workers (load 4.3 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a46d0a6375b847f7637217ff3800e845f92882d1",
+      "dirty": true,
+      "duration_s": 4.965,
+      "started_at": "2026-12-23T05:25:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\nOK: 2 modules, 49 tests, 1 workers (load 14.2 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [

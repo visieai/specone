@@ -254,6 +254,14 @@ class BaselineAC04Test(BaselineCase):
         after.pop(spec_rel(A, "state.json"))
         self.assertEqual(after, before)
 
+    def test_LEGACY_BASELINE_AC04_shared_id_written_for_none(self) -> None:
+        # Review F1: two folders with one ID are refused, never written.
+        root = self.project({"specs/features/alpha-copy/spec.md": spec_md(A, acs=0)})
+        code, payload = self.baseline(root, A)
+        self.assertEqual(code, 1, payload)
+        self.assertEqual(payload["results"][0]["refusals"][0]["code"], "validation_errors")
+        self.assertFalse(state_file(root, A).exists())
+
     def test_LEGACY_BASELINE_AC04_usage_errors_write_nothing(self) -> None:
         root = self.project()
         before = self.files(root)
