@@ -52,11 +52,11 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_more_lockfiles.py)
 
-- [ ] 1.1 Write failing tests for `npm-shrinkwrap.json` (covers: MORE-LOCKFILES-AC01; reuse: Case (plugin/cli/tests/test_fix_deps_init.py:66))
-- [ ] 1.2 Write failing tests for `bun.lock` (covers: MORE-LOCKFILES-AC02; reuse: sent (plugin/cli/tests/test_fix_deps_init.py:117))
-- [ ] 1.3 Write failing tests for `pylock.toml` (covers: MORE-LOCKFILES-AC03; reuse: FakeOsv (plugin/cli/tests/osv_records.py:110))
-- [ ] 1.4 Write failing tests for broken, newer, empty and CRLF files (covers: MORE-LOCKFILES-AC04; reuse: Case)
-- [ ] 1.5 Write failing tests for the skill and docs wording (covers: MORE-LOCKFILES-AC05; reuse: copies (plugin/cli/tests/test_skill_wording.py))
+- [x] 1.1 Write failing tests for `npm-shrinkwrap.json` (covers: MORE-LOCKFILES-AC01; reuse: Case (plugin/cli/tests/test_fix_deps_init.py:66))
+- [x] 1.2 Write failing tests for `bun.lock` (covers: MORE-LOCKFILES-AC02; reuse: sent (plugin/cli/tests/test_fix_deps_init.py:117))
+- [x] 1.3 Write failing tests for `pylock.toml` (covers: MORE-LOCKFILES-AC03; reuse: FakeOsv (plugin/cli/tests/osv_records.py:110))
+- [x] 1.4 Write failing tests for broken, newer, empty and CRLF files (covers: MORE-LOCKFILES-AC04; reuse: Case)
+- [x] 1.5 Write failing tests for the skill and docs wording (covers: MORE-LOCKFILES-AC05; reuse: copies (plugin/cli/tests/test_skill_wording.py))
 
 ### 2. Code
 
