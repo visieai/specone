@@ -118,13 +118,13 @@
       "properties": {
         "spec_id": "STATE-SIZE",
         "last_review": {
-          "commit": "00cfc9daca2f8679bb25917233b57f4100eaf279",
-          "spec_sha256": "2e9a5d5bccb6ea7b8bbaf906e1400a1048070e2cbc38f3f9589b138c01d2552d",
-          "ac_sha256": "70701bdbc96770acc1e7c4f0c2a42594f04dc8bf8bb21180689c077be7bb6ba0",
-          "at": "2026-12-23T12:14:03Z",
+          "commit": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+          "spec_sha256": "ac6a15393af39771dc997f58db89a6d027777ba4bdca4e97d1577f5ff08b9301",
+          "ac_sha256": "c33059d177e75208882bfce60720769c8bca403f4130ec59ad16268059a49847",
+          "at": "2026-12-23T13:11:26Z",
           "lenses": {
-            "spec-compliance": "00cfc9daca2f8679bb25917233b57f4100eaf279",
-            "security": "00cfc9daca2f8679bb25917233b57f4100eaf279"
+            "spec-compliance": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+            "security": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e"
           },
           "base_from": "last_review",
           "dirty_lenses": [
