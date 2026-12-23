@@ -7,23 +7,73 @@
         "driver": {
           "name": "specone",
           "version": "0.31.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/ac01-retired-skill-breaks-method-compare"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac01-retired-skill-breaks-method-compare",
+          "level": "warning",
+          "message": {
+            "text": "When the previous release ships a skill HEAD no longer ships, init reports `remove` items for it, but `expected_methods` lists only HEAD's skills, so `assertEqual(methods, expected)` fails before the `gone` check runs."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_upgrade_release.py"
+                },
+                "region": {
+                  "startLine": 297
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac01-retired-skill-breaks-method-compare",
+            "file": "plugin/cli/tests/test_upgrade_release.py",
+            "line": 297,
+            "ac": "UPGRADE-TEST-AC01",
+            "summary": "When the previous release ships a skill HEAD no longer ships, init reports `remove` items for it, but `expected_methods` lists only HEAD's skills, so `assertEqual(methods, expected)` fails before the `gone` check runs.",
+            "evidence": "expected_methods iterates HEAD_SKILLS only; methods comes from all out['tools'] items including SKILL-CLEANUP `remove` items; Constraints say such a skill is removed and the test lists it in its message.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T09:24:08Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "6c7ae9779a60122540a8a117151447754b2328e98c5fa83609e72963da1b95ab"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "UPGRADE-TEST",
         "last_review": {
-          "commit": "63986bbf91c63484a474dff1179608b59569c781",
-          "spec_sha256": "50084b715b427d523ac6e167af88832e5ae96ce530a47bd00d034f591f3b73a2",
-          "ac_sha256": "0616c71c1a58d41cf367085c0bfc450c3eff1a8c984646b6c89c16677215fe66",
-          "at": "2026-12-23T00:31:09Z",
+          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+          "spec_sha256": "1353d5dcff85c9d6f3e60d554c8e809fff65e6ed93d13e14ed82e8db606dbea6",
+          "ac_sha256": "87daa9bbb46e5f3ed52c064071ce424e3a85c02204dfd119092bdff19042add3",
+          "at": "2026-12-23T09:24:08Z",
           "lenses": {
-            "spec-compliance": "63986bbf91c63484a474dff1179608b59569c781",
-            "security": "63986bbf91c63484a474dff1179608b59569c781"
+            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
