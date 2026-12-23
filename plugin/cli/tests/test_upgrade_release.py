@@ -2,14 +2,19 @@
 
 Each test extracts the previous release's own CLI with `git archive`, sets a
 temp project up with it, commits, then runs the CLI at `HEAD` in it. The
-previous release is the newest `v*` tag merged into `HEAD` that is not on
-`HEAD` and has no `-` suffix. Without that tag (or without git) the tests
-fail in CI and skip outside it (UPGRADE-TEST-AC04); a failed setup step with
-the previous release always fails.
+previous release is chosen among the local tags by the rule of
+`scripts/fetch_release_tag.py` (CI-FETCH-TAGS-AC04): the newest `vX.Y.Z` tag
+not above `HEAD`'s version and not on `HEAD`, without reading history. Without
+that tag (or without git) the tests fail in CI and skip outside it
+(UPGRADE-TEST-AC04); a failed setup step with the previous release always
+fails.
 """
 
 from __future__ import annotations
 
+import functools
+import importlib.util
+import inspect
 import json
 import re
 import shutil
@@ -22,22 +27,39 @@ import unittest
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from types import ModuleType
+from typing import Any, NoReturn
 
 from tests.git_support import CLI_DIR, REPO, commit_all, git, git_env
-from tests.test_ci_tool_check import CI, job_block, steps
+from tests.test_ci_tool_check import CI, job_block
 
 HEAD_SRC = CLI_DIR / "src"
 HEAD_SKILLS = HEAD_SRC / "specone" / "templates" / "skills"
 SKILL_DIRS = (".claude/skills", ".agents/skills")
 TOOLS = "claude,codex"
-NO_TAG = "no v* tag merged into HEAD (shallow clone? set fetch-depth: 0)"
+NO_TAG = "no previous v* release tag (run python scripts/fetch_release_tag.py)"
 NO_GIT = "git not found"
 SPEC_DIR = "specs/features/demo"
 EDITED = ".claude/skills/specone-help/SKILL.md"
 
 # Template lines of `specone new` and the real text that replaces them, so
 # `validate` can report 0 errors (UPGRADE-TEST-AC02).
+
+
+@functools.cache
+def load_rule() -> ModuleType:
+    """Imports `scripts/fetch_release_tag.py`, whose `pick` CI uses too (CI-FETCH-TAGS-AC04)."""
+    script = REPO / "scripts" / "fetch_release_tag.py"
+    if not script.is_file():
+        raise AssertionError("scripts/fetch_release_tag.py missing")
+    spec = importlib.util.spec_from_file_location("specone_release_rule", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["specone_release_rule"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 FILL = {
     "- When ..., the system shall ...": "- When a user opens the demo, the system shall show it.",
     "<short title>": "Shows the demo",
@@ -47,7 +69,7 @@ FILL = {
 }
 
 
-def fail_or_skip(message: str, env: Mapping[str, str]) -> None:
+def fail_or_skip(message: str, env: Mapping[str, str]) -> NoReturn:
     """Fails closed in CI (`CI` set), else skips with the same message (UPGRADE-TEST-AC04)."""
     if env.get("CI"):
         raise AssertionError(message)
@@ -55,23 +77,26 @@ def fail_or_skip(message: str, env: Mapping[str, str]) -> None:
 
 
 def previous_release(repo: Path, env: Mapping[str, str]) -> str:
-    """Finds the previous release tag (UPGRADE-TEST-AC04).
+    """Finds the previous release tag (UPGRADE-TEST-AC04, CI-FETCH-TAGS-AC04).
 
     Args:
         repo: The repository under test.
         env: The environment; its `PATH` finds git and its `CI` decides fail or skip.
 
     Returns:
-        The newest `v*` tag merged into `HEAD`, not on `HEAD`, without a `-` suffix.
+        The tag `scripts/fetch_release_tag.py`'s rule picks among the local tags.
     """
     if shutil.which("git", path=env.get("PATH", "")) is None:
         fail_or_skip(NO_GIT, env)
-    merged = git(repo, "tag", "--merged", "HEAD", "--list", "v*", "--sort=v:refname", env=env)
-    at_head = set(git(repo, "tag", "--points-at", "HEAD", env=env).splitlines())
-    tags = [t for t in merged.splitlines() if t and t not in at_head and "-" not in t]
-    if not tags:
+    rule = load_rule()
+    try:
+        tags = rule.local_tags(repo, env)
+        tag: str | None = rule.pick(tags, rule.head_version(repo), rule.head_commit(repo, env))
+    except rule.ReleaseTagError as exc:
+        raise AssertionError(str(exc)) from exc
+    if tag is None:
         fail_or_skip(NO_TAG, env)
-    return tags[-1]
+    return tag
 
 
 def old_step(
@@ -356,20 +381,23 @@ class FailClosedTest(unittest.TestCase):
         self.text = CI.read_text(encoding="utf-8")
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
 
-    def checkout(self, job: str) -> list[str]:
-        block = job_block(self.text, job)
-        self.assertTrue(block, f"no {job} job in ci.yml")
-        found = [s for s in steps(block) if s and s[0].startswith("uses: actions/checkout@")]
-        self.assertTrue(found, f"the {job} job has no checkout step")
-        return found[0]
+    def test_CI_FETCH_TAGS_AC04_shallow_clone_with_one_tag_finds_it(self) -> None:
+        from tests.test_fetch_release_tag import make_clone
 
-    def test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history(self) -> None:
-        for job in ("check", "os-tests"):
-            with self.subTest(job=job):
-                self.assertTrue(
-                    any(re.fullmatch(r"fetch-depth:\s*0", k) for k in self.checkout(job)),
-                    f"the {job} job checkout has no fetch-depth: 0",
-                )
+        clone = make_clone(self.tmp)
+        env = git_env()
+        git(
+            clone,
+            "fetch",
+            "-q",
+            "--no-tags",
+            "--depth=1",
+            "origin",
+            "+refs/tags/v0.10.0:refs/tags/v0.10.0",
+            env=env,
+        )
+        self.assertEqual(previous_release(clone, env), "v0.10.0")
+        self.assertNotIn("--merged", inspect.getsource(previous_release))
 
     def test_UPGRADE_TEST_AC04_both_jobs_run_the_cli_suite_with_these_tests(self) -> None:
         self.assertEqual(Path(__file__).resolve().parent, CLI_DIR / "tests")
@@ -383,12 +411,15 @@ class FailClosedTest(unittest.TestCase):
         repo = self.tmp / "repo"
         repo.mkdir()
         git(repo, "init", "-q")
-        (repo / "a.txt").write_text("a\n", encoding="utf-8")
+        version = repo / "plugin" / "cli" / "src" / "specone" / "__init__.py"
+        version.parent.mkdir(parents=True)
+        version.write_text('__version__ = "1.0.0"\n', encoding="utf-8")
         commit_all(repo, "one")
         git(repo, "tag", "v1.0.0")  # on HEAD itself: not a previous release
         return repo
 
     def test_UPGRADE_TEST_AC04_no_tag_fails_in_ci_and_skips_outside(self) -> None:
+        # CI-FETCH-TAGS-AC04 (amends UPGRADE-TEST-AC04): the new no-tag message.
         repo = self.untagged_repo()
         with self.assertRaises(AssertionError) as failed:
             previous_release(repo, git_env({"CI": "true"}))

@@ -4,8 +4,9 @@ title: CI fetches only the previous release tag for the upgrade tests
 status: draft
 owner: akmamun
 app: cli
-code: []
-tests: []
+code: [scripts/fetch_release_tag.py, .github/workflows/ci.yml]
+tests: [plugin/cli/tests/test_fetch_release_tag.py, plugin/cli/tests/test_upgrade_release.py]
+test: make -C ../.. test-spec SPEC=CI-FETCH-TAGS
 depends_on: [UPGRADE-TEST, CI-HYGIENE, CI-DOCS-FAST, CI-FAST]
 last_reviewed: 2026-12-23
 ---

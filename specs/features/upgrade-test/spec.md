@@ -61,8 +61,8 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 
 - **Given** `.github/workflows/ci.yml`
 - **When** the `check` job (Linux) and `os-tests` job (macOS, Windows) run the CLI test suite on a code pull request
-- **Then** the upgrade tests run in both (they live in `plugin/cli/tests/`), and both jobs' checkouts set `fetch-depth: 0`
-- **And** when no previous release tag is found, the tests fail with `no v* tag merged into HEAD (shallow clone? set fetch-depth: 0)`
+- **Then** the upgrade tests run in both (they live in `plugin/cli/tests/`), and both jobs fetch the previous release tag with `python scripts/fetch_release_tag.py` (CI-FETCH-TAGS-AC01)
+- **And** when no previous release tag is found, the tests fail with `no previous v* release tag (run python scripts/fetch_release_tag.py)`
 - **And** when `git` is missing, they fail with `git not found`
 - **And** when `CI` is unset (a local clone without tags), they are skipped with the same message
 - **And** when any setup step with the previous release fails (`git archive`, old `init`, old `new`, old `state set`), the test fails and names the tag, the step and its stderr; it never skips
@@ -70,8 +70,8 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 ## Constraints and non-goals
 
 - Only the previous release is tested, not every older one; older copies are covered by `skill-releases.json` and the SKILL-UPGRADE tests.
-- The `check` and `os-tests` checkouts set `fetch-depth: 0`, because `release_tags` (`git tag --merged HEAD`) needs the history between HEAD and each tag; a tag-only fetch is not enough.
-- Setting `fetch-depth: 0` keeps CI-FAST-AC01 and CI-HYGIENE-AC02 as written (same steps, matrix and conditions); a docs-only pull request still skips the tests.
+- The `check` and `os-tests` checkouts fetch one commit, and `scripts/fetch_release_tag.py` fetches only the previous release tag at depth 1; the tests pick it by version among the local tags, without history (CI-FETCH-TAGS).
+- The one-tag fetch keeps CI-FAST-AC01 and CI-HYGIENE-AC02 as written (same steps, matrix and conditions); a docs-only pull request still skips the tests.
 - The tests run on every code pull request as part of the CLI suite (owner decision 2026-12-22), with a budget under 30 s per OS, so no workflow filter is needed.
 - Config keys keep their values, but `config.toml` need not be byte-identical (owner decision 2026-12-22): a new release may legitimately add config lines on init.
 - Only a committed, clean project is tested (owner decision 2026-12-22), matching how teams work. A dirty tree is not tested separately: init does not read git status for skills.
@@ -88,7 +88,7 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 
 ## Glossary
 
-- **Previous release**: the newest `v*` tag that `HEAD` contains, other than a tag on `HEAD` itself. The project creates no pre-release tags; if one appears, the test skips tags with a `-` suffix.
+- **Previous release**: the newest `vX.Y.Z` tag whose version is not above `HEAD`'s `__version__`, other than a tag on `HEAD` itself (CI-FETCH-TAGS). The project creates no pre-release tags; if one appears, the test skips tags with a `-` suffix.
 - **HEAD**: the commit under test.
 - **Skill copy**: a `specone-*` skill folder that `init` copied into a tool's skill folder (SKILL-UPGRADE).
 - **Untouched copy**: a skill copy whose bytes equal a released version of that skill (SKILL-UPGRADE).
@@ -111,3 +111,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-23: Amended (owner decision 2026-12-23): AC01 also allows `.specone/.gitignore`, which INIT-CONFLICT-HELP-AC02 changes on every init.
 - 2026-12-23: UPGRADE-TEST-AC01 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line
 - 2026-12-23: CI-FETCH-TAGS (draft) replaces `fetch-depth: 0` with a one-tag fetch and picks the previous release by version, not by `--merged HEAD`; AC04, its `fetch-depth` Constraint and the Glossary change only through `specone amend` and the owner's approval once CI-FETCH-TAGS is approved.
+- 2026-12-23: UPGRADE-TEST-AC04 amended: CI-FETCH-TAGS: AC04 now names the one-tag fetch (scripts/fetch_release_tag.py) instead of fetch-depth: 0, and the new no-tag message
