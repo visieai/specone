@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVER-STORE",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-STORE",
+      "command_sha256": "d86fc5af51b3d3cdc42b3a3c980fb091b0679f4ed3dc6f6e995e7b753450dccc",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "13dfbb1c4838ec558e22f11f3491f36244587058",
+      "dirty": true,
+      "duration_s": 0.934,
+      "started_at": "2026-12-23T06:34:05Z",
+      "output_tail": "everity word and one fix command: a code finding as `specone-fix <summary> (<file>:<line>)`; an advisory with an `upgrade_to` as `specone-fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an advisory with none (not picked and not waived, or picked but unanswered, failed or stopped) as `specone-fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)` (no line: the source alone). For a Go `stdlib` row it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command. ## Blocked and handoff - The reviewer returns `{\"status\": \"blocked\", \"question\": ...}`: ask the user, then run a fresh reviewer with the answer. - `{\"status\": \"handoff\", \"done\": [...], \"next\": \"...\", \"notes\": \"...\"}`: there is no spec, so nothing is handed off through the CLI. Start a fresh reviewer for the folders in `next`, with the notes. Keep only findings and short summaries. ## Tell the human the next step Codex progress updates have no `Next:` line. Show a resume command only when a stopped run needs resuming. Only for a command handoff, end every reply with exactly one `Next:` line as the last line: `Next: <text>`, the step `specone next` gives, using exactly what the user types: show its `command` (the skill `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step, its `owner_command` in Claude Code (`command` for an open blocker) and elsewhere the exact `cli_command` from `specone next`, bare, never your own full CLI path. Show it whole, on one line, in a code span. No condition word (\"if\", \"first\", \"after\") and nothing else on the line. Put prerequisites above that line. Ask for at most one command per reply, in that `Next:` line; ask for the next one in a later reply. Batched questions (D0023) stay allowed. ## Without subagents or hooks Do the code scan yourself, inline, one app folder at a time, with the same rules: secret files never opened, Grep always with a `glob` or a narrow path, secrets masked, `.specone/knowledge/common/security.md` as the checklist (in Claude Code, also re-read `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`; in other tools, `references/reviewer-security.md` in this skill\\'s folder). Do the second pass yourself: re-read only the file and line of each finding and keep the ones you reproduce. ## Finish When open items remain (step 9), the one next step is the fix command of the most severe open item, as the `Next:` line; do not run `specone next`. With no open item: when step 6 made fixes, do not run `specone next`. For each spec branch whose spec reached `done` in this run, ask \"Push `<branch>` and open a PR? Recommended: yes\" and run `specone pr <ID> --json` only on the user\\'s yes and show its output; on a no, say \"Branch `<branch>` is ready: push it and open a PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest as the description.\" Then, only with the branch `fix/secure-<YYYYMMDD>` when step 6 made it, end with \"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`\" (its real name). Otherwise: A human-only step (approve, developer review, a waive) is shown as in **Tell the human the next step**; never offer to run it. Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step.'\n\n----------------------------------------------------------------------\nRan 18 tests in 0.463s\n\nFAILED (failures=37, errors=8)\nFAILED: 1 of 1 modules failed (1 modules, 18 tests, 3 workers (load 7.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -61,6 +78,15 @@
       "at": "2026-12-23T06:32:19Z",
       "by": "specone",
       "note": "plan",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T06:32:22Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

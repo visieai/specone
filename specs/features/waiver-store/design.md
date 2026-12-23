@@ -51,11 +51,11 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_waiver_store.py)
 
-- [ ] 1.1 Write failing tests for the report run storing waivers and the write rules (covers: WAIVER-STORE-AC01; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
-- [ ] 1.2 Write failing tests for stored waivers in JSON, text, report, next and issue (covers: WAIVER-STORE-AC02; reuse: FakeOsv (plugin/cli/tests/osv_records.py:110))
-- [ ] 1.3 Write failing tests for the skill wording and both copies (covers: WAIVER-STORE-AC03; reuse: render_portable (plugin/cli/src/specone/tools.py))
-- [ ] 1.4 Write failing tests for expired and broken waivers (covers: WAIVER-STORE-AC04; reuse: AuditTestCase)
-- [ ] 1.5 Write failing tests for the guard (covers: WAIVER-STORE-AC05; reuse: proof_file_write (plugin/cli/src/specone/guard.py:978))
+- [x] 1.1 Write failing tests for the report run storing waivers and the write rules (covers: WAIVER-STORE-AC01; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
+- [x] 1.2 Write failing tests for stored waivers in JSON, text, report, next and issue (covers: WAIVER-STORE-AC02; reuse: FakeOsv (plugin/cli/tests/osv_records.py:110))
+- [x] 1.3 Write failing tests for the skill wording and both copies (covers: WAIVER-STORE-AC03; reuse: render_portable (plugin/cli/src/specone/tools.py))
+- [x] 1.4 Write failing tests for expired and broken waivers (covers: WAIVER-STORE-AC04; reuse: AuditTestCase)
+- [x] 1.5 Write failing tests for the guard (covers: WAIVER-STORE-AC05; reuse: proof_file_write (plugin/cli/src/specone/guard.py:978))
 
 ### 2. Code
 
