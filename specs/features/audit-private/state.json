@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-PRIVATE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -108,6 +108,23 @@
       "dirty": false,
       "move_index": 15,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-PRIVATE",
+      "command_sha256": "a33e35691c43c7472d45aa6eed08216d9bc6c38b33fc06a80c6c43cacd57515a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "50cfab43be9eb9643ea7f84ea1168ae368b048d5",
+      "dirty": false,
+      "duration_s": 7.406,
+      "started_at": "2026-12-23T17:56:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-PRIVATE\"\nOK: 3 modules, 142 tests, 5 workers (load 16.6 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -255,6 +272,16 @@
       "note": "final audit fix (v0.32, 2026-12-23): test-first fix landed on a fix branch",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:56:29Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
