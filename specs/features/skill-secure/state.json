@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-SECURE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -109,6 +109,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:16Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -118,5 +127,9 @@
     "SKILL-SECURE-AC04": "98b2b6613f9e1c81b34e19ac3d597a8d1674393a9f757b0ded2273e749208c2a",
     "SKILL-SECURE-AC05": "045478ac89d471c3f90108c5c8b47055b4826ce6d3f1f26c24d30156f3656436"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "108759da9aea5be02228fa2b5b511964db313bb9",
+    "at": "2026-12-23T12:12:16Z"
+  }
 }

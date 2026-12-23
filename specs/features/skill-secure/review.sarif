@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "SKILL-SECURE",
+        "last_review": {
+          "commit": "108759da9aea5be02228fa2b5b511964db313bb9",
+          "spec_sha256": "8b38a71b9e84e641894436bc4a495f6fbfdea94fe6774457c39f57f30a4cdfa1",
+          "ac_sha256": "5e7173f338199c354cac610c5427355181aa87b3f491010723ebf0d79fcfddd4",
+          "at": "2026-12-23T12:12:16Z",
+          "lenses": {
+            "spec-compliance": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+            "security": "108759da9aea5be02228fa2b5b511964db313bb9"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
