@@ -127,7 +127,7 @@ refusal code says why:
 
 When you approve a spec, specone records the approver name in the spec's
 `state.json`, which you commit. The name is your git `user.name`, or the
-name you pass with `--by`. It also records `user.name` and `user.email`
+name you pass with `--by` to approve under another name. It also records `user.name` and `user.email`
 from your git config. Every git commit already carries the same
 email, so this shows nothing new. To keep your email private, use GitHub's
 noreply address in git (`git config user.email

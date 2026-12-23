@@ -3,8 +3,9 @@
 Finds the test files of the CLI and review suites that name one of the spec's
 AC IDs (`<ID>-AC..` or `<ID_WITH_UNDERSCORES>_AC..`) and runs them through
 the strict runner like `make test` does. Exits 1 when they fail and 2 when no
-file names the spec. The worker count follows par_tests (TEST-WORKERS);
-a bad SPECONE_TEST_JOBS exits 2. Standard library only.
+file names the spec (printing `No tests found`, RUN-SCOPE-AC02). The worker
+count follows par_tests (TEST-WORKERS); a bad SPECONE_TEST_JOBS exits 2.
+Standard library only.
 """
 
 from __future__ import annotations
@@ -58,7 +59,10 @@ def main(argv: list[str], projects: list[Path] | None = None) -> int:
         return 2
     found = find_modules(spec_id, projects or default_projects())
     if not found:
-        print(f"test-spec: no test file names the ACs of {spec_id}", file=sys.stderr)
+        # RUN-SCOPE-AC02: "No tests found" makes a red run of it a collection error.
+        print(
+            f"test-spec: No tests found: no test file names the ACs of {spec_id}", file=sys.stderr
+        )
         return 2
     by_project: dict[Path, list[str]] = {}
     for project, module in found:

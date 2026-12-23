@@ -283,6 +283,10 @@
                 "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
                 "type": "string"
               },
+              "scope": {
+                "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
+                "type": "string"
+              },
               "move_index": {
                 "type": "integer",
                 "minimum": 0

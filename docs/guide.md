@@ -250,6 +250,7 @@ defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
 | Setting | Default | What it does |
 |---|---|---|
 | `[[apps]]` `test`, `lint`, `typecheck`, `check` | from `specone stack detect` | The commands red, green and verify run, from the app's folder |
+| `[[apps]]` `test_spec` | not written | A command that runs one spec's tests, with `{id}` for the spec ID, for example `"make test-spec SPEC={id}"`: red and green run it when the spec sets no `test`; verify never does |
 | `[quick]` `max_acs`, `max_apps`, `max_files` | 2, 1, 3 | Limits for the quick lane |
 | `[size]` `max_acs`, `max_apps`, `max_estimated_files` | 7, 1, 15 | Above these, specone suggests splitting the spec (a warning only) |
 | `[quick]` `allow_new_dependencies` | `false` | The agent keeps a change that needs a new package out of the quick lane |

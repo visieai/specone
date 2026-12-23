@@ -64,11 +64,13 @@ uses the hash.
   command or with another run
 - **Then** they are the same command only when the hashes are equal (for
   the green run of the red-to-green rule: equal to the red run's hash or to
-  a configured test command's hash, as CLI-WORKFLOW-AC05 allows; for the
+  a configured test command's hash, as CLI-WORKFLOW-AC05 allows, or a run
+  with `scope: "spec"`, RUN-SCOPE-AC02; for the
   `--no-behavior-change` green check: equal to a configured test command's
   hash only)
 - **And** when a test command is configured, a green run that has a hash
-  counts only when its hash equals a configured test command's hash; it is
+  counts only when its hash equals a configured test command's hash or it
+  has `scope: "spec"` (RUN-SCOPE-AC02); it is
   never matched to a red run by masked text
 - **And** for "the last run of each command passed", runs are grouped by
   hash, so a later passing run with the same masked text and another hash
@@ -156,3 +158,4 @@ uses the hash.
 - 2026-12-12: Reopened after verify spec sync (owner: change the spec): AC01 names all six run schemas; AC02 green may also match a configured test command (CLI-WORKFLOW-AC05) and names `green_missing`; AC03 states the grouping limit for runs from before v0.21.0. Code change kept: the mismatch message on the `--no-behavior-change` refusal, only for a run that matches no configured command.
 - 2026-12-12: Reopened after the final verify spec sync (owner: make the hint best-effort): AC02 the "different command" hint is best-effort help, never part of the refusal decision; AC03 a malformed-hash run is its own group and can only refuse. No code change.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-run-hash.md.
+- 2026-12-23: AC02 amended by RUN-SCOPE: a green run counts by a configured hash or by `scope: "spec"`. `specone amend` saw no AC change (only wrapped continuation lines changed, which the AC hash does not cover); the owner re-approves with RUN-SCOPE (D0034).
