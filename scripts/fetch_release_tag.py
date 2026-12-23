@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -23,12 +24,14 @@ from typing import Any
 VERSION_FILE = Path("plugin") / "cli" / "src" / "specone" / "__init__.py"
 ATTEMPTS = 3
 TIMEOUT_S = 60
+PAUSE_S = 5  # between attempts, as actions/checkout waits before it retries
 NO_TAG = "no previous v* release tag on origin"
 TAG_RE = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
 VERSION_RE = re.compile(r'^__version__\s*=\s*["\']([^"\']+)["\']', re.MULTILINE)
 CREDENTIALS_RE = re.compile(r"(://)[^/@\s]+@")
 
 Runner = Callable[..., Any]
+pause: Callable[[float], None] = time.sleep  # tests replace it
 
 
 class ReleaseTagError(Exception):
@@ -115,7 +118,7 @@ def run_git(
     tag: str | None = None,
     attempts: int = 1,
 ) -> str:
-    """Runs `git <args>` up to `attempts` times; a timeout is a failed attempt.
+    """Runs `git <args>` up to `attempts` times, `PAUSE_S` apart; a timeout is a failed attempt.
 
     Returns:
         Stdout of the first successful attempt.
@@ -124,7 +127,9 @@ def run_git(
         ReleaseTagError: `git not found`, or the step, the tag and git's stderr.
     """
     stderr = ""
-    for _ in range(attempts):
+    for attempt in range(attempts):
+        if attempt:
+            pause(PAUSE_S)
         try:
             proc = runner(
                 ["git", *args],

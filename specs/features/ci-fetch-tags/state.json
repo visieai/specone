@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FETCH-TAGS",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -121,6 +121,23 @@
       "output_tail": "python3 scripts/test_spec.py \"CI-FETCH-TAGS\"\nOK: 2 modules, 15 tests, 6 workers (load 4.6 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d395c63851f0563bd78203b2803bc5c5ff3df8d4",
+      "dirty": true,
+      "duration_s": 4.827,
+      "started_at": "2026-12-23T07:05:32Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-FETCH-TAGS\"\n==== FAILED cli: tests.test_fetch_release_tag (exit 1) ====\n..F....\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC03_failures_retry_3_times_then_name_step_tag_stderr (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_failures_retry_3_times_then_name_step_tag_stderr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 167, in test_CI_FETCH_TAGS_AC03_failures_retry_3_times_then_name_step_tag_stderr\n    self.assertEqual([c.args for c in pause.call_args_list], [(5,), (5,)])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [(5,), (5,)]\n\nSecond list contains 2 additional elements.\nFirst extra element 0:\n(5,)\n\n- []\n+ [(5,), (5,)]\n\n----------------------------------------------------------------------\nRan 7 tests in 0.637s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 15 tests, 4 workers (load 6.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -185,6 +202,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:05:32Z",
+      "by": "specone",
+      "note": "review fixes F1 retry-without-backoff",
+      "rework": true,
       "forced": false
     }
   ],
