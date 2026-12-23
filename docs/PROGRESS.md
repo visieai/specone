@@ -36,48 +36,63 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   parallel agents.
 - Re-runs (SLOW-TESTS): green runs were re-run on 2026-12-23 because
   timing tests failed under a load average of 130-420; fixed by
-  TRACE-TIMING, SECRET-GUARD relative checks and TEST-WORKERS.
+  TRACE-TIMING, SECRET-GUARD relative checks and TEST-WORKERS. The
+  failing test IDs were not written down at the time; from now on each
+  re-run gets its own line with the test ID.
 - Batch rules (E4, E5): after the first full verify round the batch is
   frozen (only fixes for its findings).
 
 ### Spec states
 
-Snapshot of `v032` at `a32d93d4` (2026-12-23). The source of truth is
-`specone state list --json` on `v032`; it changes as the rebuilds land.
+Snapshot of `v032` at `90346839` (2026-12-23, after the `track/docs`
+merge). The source of truth is `specone state list --json` on `v032`.
 
-- `verifying` (55): AMENDED-BY, AUDIT-GO-STDLIB, AUDIT-INPUTS, AUDIT-MAJOR, AUDIT-PRIVATE, AUDIT-SAFE-INSTALL, AUDIT-TRANSITIVE, BACKUP-LIGHT, CI-SPEED, CLEAN-RUN, CLEAR-QUESTIONS, CLI-APPROVE, CLI-KNOWLEDGE, CLI-TRACE, DIST-SMOKE, DONE-SHARED-FILES, DRIFT-CHECK, FIX-DEPS-INIT, FLOW-SHIP, GO-AUDIT, GO-VERSION-OVERRIDE, GREEN-ONCE, GUARD-GAPS-TWO, INIT-CONFLICT-HELP, INPUT-ROBUST, JSON-CONTRACT, LEGACY-BASELINE, LEGACY-SPECS, MAP-FILL-BRANCH, METRICS-BASELINE, METRICS-SINCE, MORE-LOCKFILES, OWNER-NEXT, PARALLEL-CHECK, PR-TEXT-FROM-METRICS, PRIVATE-REGISTRY, README-SECURITY (now `spec_review` on `track/docs`, see below), REVIEW-HARDEN, REVIEW-LOOP, REVIEW-SCOPE, REVIEW-SKIP, RUN-SCOPE, SCHEDULED-AUDIT, SECRET-GUARD, SECRET-LIST-MORE, SECURITY-BENCH, SECURITY-CLARITY, SECURITY-NEXT, SEVERITY-ONE, SKILL-CLEANUP, SLOW-TESTS, TEST-WORKERS, TOOL-LIVE-AGY, TRACE-TIMING, WAIVER-HUMAN.
-- `reviewing` (7): AMEND-PROOF, AUDIT-NO-FIX, CI-DOCS-FAST, CI-FETCH-TAGS, CLI-HARDENING, CLI-INIT, VERIFY-ONCE.
-- `approved`, to rebuild after the owner's re-approval (17): AC-HASH-FULL, EARLY-SYNC, FIX-FIRST, GO-FIXTURE, HUMAN-ONLY, NO-BEHAVIOR-CHANGE, OWNER-COMMANDS, RELEASE-CHECK, RELEASE-EVAL, REVIEW-REUSE, SECRET-LIST, SPEC-AMEND, STATE-MERGE, STATE-SIZE, TOOL-LIVE, UPGRADE-TEST, WAIVER-STORE.
-- `implementing` (1): CLI-WORKFLOW. `draft` (1): CLI-PROJECT (legacy).
-- Waiting for the owner's re-approval: README-SECURITY (AC01: the Security check section moves after Commands; AC02: waiver wording).
+- `verifying` (91): every v0.32 spec except the one below, all rebuilt
+  and end-reviewed (`chore(<ID>): end review after rebuild`).
+- `spec_review` (1): README-SECURITY, waiting for the owner's
+  re-approval (AC01: the Security check section moves after Commands;
+  AC02: waiver wording).
+- `done` (79), `draft` (34, legacy specs), `cancelled` (2: DONE-LESSON,
+  REDACT-PATHS). None in `approved`, `implementing` or `reviewing`.
+- Final audit fixes (2026-12-23): the front matter `test` of STATE-SIZE,
+  AUDIT-INPUTS, INPUT-ROBUST and SECRET-LIST-MORE changed from
+  `make check` (no Makefile in `plugin/cli`) to
+  `make -C ../.. test-spec SPEC=<ID>`. `specone validate` reports
+  `approval_stale` for these four until the owner re-approves them; then
+  record their verify runs.
 
 ### Branches
 
-Every `track/*` branch is merged into `v032` except these, each one commit
-("commit review findings (were gitignored)", `review.sarif` files only):
-`track/achash`, `track/audit`, `track/audit2`, `track/core`, `track/guard`,
-`track/initmap`, `track/release`, `track/runscope`, `track/security`,
-`track/tooling`, `track/tooling2`. Merge them into `v032` (any order; they
-touch different spec folders), then `track/docs` (this docs pass). Each
-track has a worktree in `~/specone-wt/v032-<track>`; remove it once its
-branch is merged. Once all are merged this list is empty.
+Every `track/*` branch with work is merged into `v032`. The 11 one-commit
+branches `track/achash`, `track/audit`, `track/audit2`, `track/core`,
+`track/guard`, `track/initmap`, `track/release`, `track/runscope`,
+`track/security`, `track/tooling` and `track/tooling2` ("commit review
+findings (were gitignored)", `review.sarif` only) are **superseded**: they
+hold older review rounds than the rebuilds on `v032`, and every file
+conflicts (add/add). Do not merge them; delete each branch and its
+worktree (`~/specone-wt/v032-<track>`). The `track/fa-*` branches hold the
+final audit fixes and are merged into `v032`.
 
 ### Release steps
 
-1. Merge the branches above into `v032`.
-2. Owner re-approves the amended specs (`specone state list`: every
-   `spec_review` spec that was approved before).
-3. Rebuild the re-approved specs; verify round (VERIFY-ONCE: one check run
-   per commit).
-4. Final batch review (Fable, with a standards lens); fix blockers and
-   real majors.
+1. Done: all builds merged into `v032`; the superseded branches above
+   are not merged.
+2. Done: the owner re-approved the amended specs, except README-SECURITY
+   and the four specs whose `test` field changed (Spec states).
+3. Done: rebuild and end review of every re-approved spec.
+4. Done: final batch audit (Fable). In progress: its fixes on the
+   `track/fa-*` branches, then the owner's re-approvals of step 2.
 5. Done steps (closing several specs: commit all done files once, then
    re-review and verify one by one, then move each to done).
 6. `make release VERSION=0.32.0`, commit; owner runs `make release-eval`
    (and, once per release, `make security-bench` and `make tool-live`);
    then `make release-check` on a clean tree; record the result here.
-7. Owner: push and open one PR, enqueue it; after the merge, tag the merge
-   commit (`git tag v0.32.0 <merge-sha> && git push origin v0.32.0`).
+   `python3 scripts/release_check.py --changelog` already exits 0.
+7. Owner: in the branch protection of `main`, replace the required check
+   `os-tests (windows-latest)` with `os-tests (windows-latest, 1)` and
+   `os-tests (windows-latest, 2)` (CI-SPEED; CONTRIBUTING.md), then push
+   and open one PR, enqueue it; after the merge, tag the merge commit
+   (`git tag v0.32.0 <merge-sha> && git push origin v0.32.0`).
 8. Refresh the installs and the pilot projects' skill copies.
 
 ## Open follow-ups (owner)
@@ -107,7 +122,7 @@ runs on every pull request.
 
 0. `git worktree list` and `git branch --list 'track/*'`, then
    `git rev-list --count v032..<branch>` for each branch to see unmerged
-   work.
+   work (the superseded branches under "Branches" show 1: delete them).
 1. `git status`, `git log --oneline -5`, and `gh pr list` for open PRs.
 2. `specone status` for the spec table and `specone validate
    --require-tests` for problems.
