@@ -89,8 +89,8 @@ can move it to the backup with `--replace-skills` (INIT-CONFLICT-HELP).
   the note names the `--replace-skills` command as in INIT-CONFLICT-HELP-AC01;
   the exit code stays 0
 - **And** with `--replace-skills` the folder is moved whole to the backup
-  folder as in INIT-CONFLICT-HELP-AC02 (same path layout, numbered suffix,
-  re-check before the move), nothing is put in its place, the method is
+  folder as in INIT-CONFLICT-HELP-AC02 (same path layout, numbered suffix),
+  nothing is put in its place, the method is
   `remove` with `backup` set, and the text line reads `removed <path>
   (<tools>): old copy kept in <backup>`; links and special files inside are
   moved, never opened; a failed move follows AC04
@@ -136,8 +136,7 @@ can move it to the backup with `--replace-skills` (INIT-CONFLICT-HELP).
 - **And** with `--replace-skills`, a failure while making the backup folder
   or moving a retired conflict into it leaves the copy in place, removes any
   empty backup folder and exits 1 naming the skill; a copy changed since
-  planning (lstat re-check, INIT-CONFLICT-HELP Constraints) is left as it is
-  and exits 1
+  planning is moved whole to the backup with its changes (BACKUP-LIGHT-AC02)
 - **And** when a link, copy or update of the run fails, no retired copy is
   removed and init exits 1 as before
 
@@ -245,3 +244,4 @@ can move it to the backup with `--replace-skills` (INIT-CONFLICT-HELP).
 
 - 2026-12-22: Created at the owner's request (leftover skills after a release drops or renames one).
 - 2026-12-22: Spec review applied: real-path dedupe, `-rm-` staging name, backup and failed-write cases in AC04, empty and unlistable folders, moved-submodule links, item order, untagged names out of scope.
+- 2026-12-23: SKILL-CLEANUP-AC04 amended: BACKUP-LIGHT: with --replace-skills no re-check before the move to the backup (AC02); a copy changed since planning is moved whole with its changes (AC04)

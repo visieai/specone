@@ -50,12 +50,19 @@
               "line": {
                 "type": "integer",
                 "minimum": 1
+              },
+              "amended_by": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
               "id",
               "title",
-              "line"
+              "line",
+              "amended_by"
             ],
             "additionalProperties": false
           }

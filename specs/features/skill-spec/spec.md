@@ -102,5 +102,5 @@ approval is in SKILL-BUILD (owner plan 2026-12-02, section B).
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 0: AC04 the draft has one AC per behaviour.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-11: Front matter `app: plugin` (not an app in `.specone/config.toml`, warning `app_unknown`) changed to `app: cli`, which owns the skill text and its tests (front matter only, no AC change). The other `app: plugin` specs are unchanged.
-- 2026-12-22: Amended by FLOW-SHIP-AC02: after a spec reaches done, the spec and fix skills ask to push and open the PR and run `specone pr <ID>` only on yes. AC text unchanged.
+- 2026-12-22: Amended by FLOW-SHIP-AC02: after a spec reaches done, the spec and fix skills ask to push and open the PR and run `specone pr <ID>` only on yes. AC text unchanged. No AC changed.
 - 2026-12-22: Changed by CLEAR-QUESTIONS (AC01 questions use the picker or lettered form and end with `Recommended:`, not `Suggested:`); AC text unchanged.

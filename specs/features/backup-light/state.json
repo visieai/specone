@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BACKUP-LIGHT",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,56 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=BACKUP-LIGHT",
+      "command_sha256": "cfb66e8e772db595e0f42696c7dbb146d0753e8bec3c9bcafcbd74653a40c453",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bd9d9ec7fb22384c85864ce1c1d2750e6c8037d0",
+      "dirty": true,
+      "duration_s": 9.74,
+      "started_at": "2026-12-23T05:02:51Z",
+      "output_tail": "CONFLICT_HELP_AC04_double_failure_names_restore_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 539, in test_INIT_CONFLICT_HELP_AC04_double_failure_names_restore_line\n    self.assertNotIn(BETA_BACKUP, self.line(again, BETA))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '.specone/backup/skills/20261222T120000Z/.agents__skills/specone-beta' unexpectedly found in 'copied .agents/skills/specone-beta (codex): an old copy is kept in .specone/backup/skills/20261222T120000Z/.agents__skills/specone-beta'\n\n----------------------------------------------------------------------\nRan 26 tests in 2.835s\n\nFAILED (failures=2)\n==== FAILED cli: tests.test_skill_cleanup (exit 1) ====\n........................F.......\n======================================================================\nFAIL: test_SKILL_CLEANUP_AC04_backup_changed_since_planning_moved_whole (tests.test_skill_cleanup.CleanupAC04Test.test_SKILL_CLEANUP_AC04_backup_changed_since_planning_moved_whole)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_cleanup.py\", line 573, in test_SKILL_CLEANUP_AC04_backup_changed_since_planning_moved_whole\n    self.assertEqual(code, 0, text)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : specone: error: cannot remove .agents/skills/specone-old: it changed since planning; it is left as it is\nalready removed in this run: .agents/skills/specone-gone\n\n\n----------------------------------------------------------------------\nRan 32 tests in 5.156s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_backup_light (exit 1) ====\n...FF\n======================================================================\nFAIL: test_BACKUP_LIGHT_AC02_unlistable_current_skill_replaced (tests.test_backup_light.BackupLightAC02Test.test_BACKUP_LIGHT_AC02_unlistable_current_skill_replaced)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_backup_light.py\", line 84, in test_BACKUP_LIGHT_AC02_unlistable_current_skill_replaced\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        [(i[\"method\"], i.get(\"backup\")) for i in self.items(payload, ALPHA)],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        [(\"update\", ALPHA_BACKUP)],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Lists differ: [('conflict', None)] != [('update', '.specone/backup/skills/20261222[36 chars]ha')]\n\nFirst differing element 0:\n('conflict', None)\n('update', '.specone/backup/skills/20261222[35 chars]pha')\n\n- [('conflict', None)]\n+ [('update',\n+   '.specone/backup/skills/20261222T120000Z/.agents__skills/specone-alpha')]\n\n======================================================================\nFAIL: test_BACKUP_LIGHT_AC03_later_init_plain_line (tests.test_backup_light.BackupLightAC03Test.test_BACKUP_LIGHT_AC03_later_init_plain_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_backup_light.py\", line 120, in test_BACKUP_LIGHT_AC03_later_init_plain_line\n    self.assertEqual(self.line(text, BETA), f\"copied {BETA} (codex)\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'copi[33 chars]odex): an old copy is kept in .specone/backup/[48 chars]beta' != 'copi[33 chars]odex)'\n- copied .agents/skills/specone-beta (codex): an old copy is kept in .specone/backup/skills/20261222T120000Z/.agents__skills/specone-beta\n+ copied .agents/skills/specone-beta (codex)\n\n\n----------------------------------------------------------------------\nRan 5 tests in 0.472s\n\nFAILED (failures=2)\nFAILED: 3 of 3 modules failed (3 modules, 63 tests, 1 workers (load 29.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BACKUP-LIGHT",
+      "command_sha256": "cfb66e8e772db595e0f42696c7dbb146d0753e8bec3c9bcafcbd74653a40c453",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "bd9d9ec7fb22384c85864ce1c1d2750e6c8037d0",
+      "dirty": true,
+      "duration_s": 5.487,
+      "started_at": "2026-12-23T05:04:31Z",
+      "output_tail": "python3 scripts/test_spec.py \"BACKUP-LIGHT\"\n==== FAILED cli: tests.test_init_conflict_help (exit 1) ====\n....................F.....\n======================================================================\nFAIL: test_INIT_CONFLICT_HELP_AC04_changed_since_planning_moved_whole (tests.test_init_conflict_help.ConflictHelpAC04Test.test_INIT_CONFLICT_HELP_AC04_changed_since_planning_moved_whole)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_conflict_help.py\", line 589, in test_INIT_CONFLICT_HELP_AC04_changed_since_planning_moved_whole\n    self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'SKI[41 chars]alpha now\\n', 'late.md': b'late\\n', 'references/r.md': b'r3\\n'} != {'SKI[41 chars]alpha now\\n', 'references/r.md': b'r3\\n'}\n  {'SKILL.md': b'---\\nname: specone-alpha\\n---\\nalpha now\\n',\n-  'late.md': b'late\\n',\n   'references/r.md': b'r3\\n'}\n\n----------------------------------------------------------------------\nRan 26 tests in 1.639s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 63 tests, 1 workers (load 21.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BACKUP-LIGHT",
+      "command_sha256": "cfb66e8e772db595e0f42696c7dbb146d0753e8bec3c9bcafcbd74653a40c453",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bd9d9ec7fb22384c85864ce1c1d2750e6c8037d0",
+      "dirty": true,
+      "duration_s": 5.83,
+      "started_at": "2026-12-23T05:04:43Z",
+      "output_tail": "python3 scripts/test_spec.py \"BACKUP-LIGHT\"\nOK: 3 modules, 63 tests, 1 workers (load 20.3 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +101,37 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:02:48Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:02:48Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:47:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "bd9d9ec7fb22384c85864ce1c1d2750e6c8037d0",
+    "at": "2026-12-23T05:05:31Z"
+  }
 }

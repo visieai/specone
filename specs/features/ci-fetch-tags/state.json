@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FETCH-TAGS",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,104 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "d7af9e4b6eaaefc0f005cd42ee01c61d10891e7b",
+      "dirty": true,
+      "duration_s": 0.502,
+      "started_at": "2026-12-23T00:56:51Z",
+      "output_tail": "t):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 37, in load_script\n    spec.loader.exec_module(module)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 747, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 880, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 926, in get_data\nFileNotFoundError: [Errno 2] No such file or directory: '<project>/scripts/fetch_release_tag.py'\n\n======================================================================\nERROR: test_CI_FETCH_TAGS_AC03_no_fitting_tag_prints_and_fetches_nothing (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_no_fitting_tag_prints_and_fetches_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 37, in load_script\n    spec.loader.exec_module(module)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 747, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 880, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 926, in get_data\nFileNotFoundError: [Errno 2] No such file or directory: '<project>/scripts/fetch_release_tag.py'\n\n======================================================================\nERROR: test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests (tests.test_fetch_release_tag.WorkflowTest.test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests) (job='check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 113, in test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests\n    fetch = index(FETCH_RUN)\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 111, in index\n    return next(i for i, s in enumerate(items) if any(text in k for k in s))\nStopIteration\n\n======================================================================\nERROR: test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests (tests.test_fetch_release_tag.WorkflowTest.test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests) (job='os-tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 113, in test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests\n    fetch = index(FETCH_RUN)\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 111, in index\n    return next(i for i, s in enumerate(items) if any(text in k for k in s))\nStopIteration\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags (tests.test_fetch_release_tag.WorkflowTest.test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 103, in test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags\n    self.assertEqual(keys, [], job)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['fetch-depth: 0'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'fetch-depth: 0'\n\n- ['fetch-depth: 0']\n+ [] : check\n\n----------------------------------------------------------------------\nRan 7 tests in 0.012s\n\nFAILED (failures=1, errors=7)\nFAILED: 2 of 2 modules failed (2 modules, 7 tests, 4 workers (load 6.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": true
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "d7af9e4b6eaaefc0f005cd42ee01c61d10891e7b",
+      "dirty": true,
+      "duration_s": 0.459,
+      "started_at": "2026-12-23T00:56:56Z",
+      "output_tail": "t):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 37, in load_script\n    spec.loader.exec_module(module)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 747, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 880, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 926, in get_data\nFileNotFoundError: [Errno 2] No such file or directory: '<project>/scripts/fetch_release_tag.py'\n\n======================================================================\nERROR: test_CI_FETCH_TAGS_AC03_no_fitting_tag_prints_and_fetches_nothing (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_no_fitting_tag_prints_and_fetches_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 37, in load_script\n    spec.loader.exec_module(module)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 747, in exec_module\n  File \"<frozen importlib._bootstrap_external>\", line 880, in get_code\n  File \"<frozen importlib._bootstrap_external>\", line 926, in get_data\nFileNotFoundError: [Errno 2] No such file or directory: '<project>/scripts/fetch_release_tag.py'\n\n======================================================================\nERROR: test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests (tests.test_fetch_release_tag.WorkflowTest.test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests) (job='check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 113, in test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests\n    fetch = index(FETCH_RUN)\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 111, in index\n    return next(i for i, s in enumerate(items) if any(text in k for k in s))\nStopIteration\n\n======================================================================\nERROR: test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests (tests.test_fetch_release_tag.WorkflowTest.test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests) (job='os-tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 113, in test_CI_FETCH_TAGS_AC01_fetch_step_between_setup_python_and_tests\n    fetch = index(FETCH_RUN)\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 111, in index\n    return next(i for i, s in enumerate(items) if any(text in k for k in s))\nStopIteration\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags (tests.test_fetch_release_tag.WorkflowTest.test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 103, in test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags\n    self.assertEqual(keys, [], job)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['fetch-depth: 0'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'fetch-depth: 0'\n\n- ['fetch-depth: 0']\n+ [] : check\n\n----------------------------------------------------------------------\nRan 7 tests in 0.014s\n\nFAILED (failures=1, errors=7)\nFAILED: 2 of 2 modules failed (2 modules, 7 tests, 4 workers (load 6.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": true
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7af9e4b6eaaefc0f005cd42ee01c61d10891e7b",
+      "dirty": true,
+      "duration_s": 1.171,
+      "started_at": "2026-12-23T00:57:06Z",
+      "output_tail": "      ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC02_rule_uses_peeled_commit_skips_head_and_caps_version (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC02_rule_uses_peeled_commit_skips_head_and_caps_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 126, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC03_failures_retry_3_times_then_name_step_tag_stderr (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_failures_retry_3_times_then_name_step_tag_stderr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 126, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC03_missing_git_exits_1 (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_missing_git_exits_1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 126, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC03_no_fitting_tag_prints_and_fetches_nothing (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_no_fitting_tag_prints_and_fetches_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 126, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags (tests.test_fetch_release_tag.WorkflowTest.test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 105, in test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags\n    self.assertEqual(keys, [], job)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['fetch-depth: 0'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'fetch-depth: 0'\n\n- ['fetch-depth: 0']\n+ [] : check\n\n----------------------------------------------------------------------\nRan 7 tests in 0.013s\n\nFAILED (failures=6, errors=2)\nFAILED: 2 of 2 modules failed (2 modules, 15 tests, 4 workers (load 6.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7af9e4b6eaaefc0f005cd42ee01c61d10891e7b",
+      "dirty": true,
+      "duration_s": 4.858,
+      "started_at": "2026-12-23T00:58:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-FETCH-TAGS\"\nOK: 2 modules, 15 tests, 4 workers (load 6.1 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7af9e4b6eaaefc0f005cd42ee01c61d10891e7b",
+      "dirty": true,
+      "duration_s": 1.001,
+      "started_at": "2026-12-23T00:59:17Z",
+      "output_tail": "      ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC02_rule_uses_peeled_commit_skips_head_and_caps_version (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC02_rule_uses_peeled_commit_skips_head_and_caps_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC03_failures_retry_3_times_then_name_step_tag_stderr (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_failures_retry_3_times_then_name_step_tag_stderr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC03_missing_git_exits_1 (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_missing_git_exits_1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC03_no_fitting_tag_prints_and_fetches_nothing (tests.test_fetch_release_tag.ScriptTest.test_CI_FETCH_TAGS_AC03_no_fitting_tag_prints_and_fetches_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 124, in setUp\n    self.mod = load_script()\n               ~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 34, in load_script\n    raise AssertionError(\"scripts/fetch_release_tag.py missing\")\nAssertionError: scripts/fetch_release_tag.py missing\n\n======================================================================\nFAIL: test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags (tests.test_fetch_release_tag.WorkflowTest.test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fetch_release_tag.py\", line 103, in test_CI_FETCH_TAGS_AC01_checkouts_set_no_fetch_depth_or_tags\n    self.assertEqual(keys, [], job)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['fetch-depth: 0'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'fetch-depth: 0'\n\n- ['fetch-depth: 0']\n+ [] : check\n\n----------------------------------------------------------------------\nRan 7 tests in 0.011s\n\nFAILED (failures=6, errors=2)\nFAILED: 2 of 2 modules failed (2 modules, 15 tests, 6 workers (load 4.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7af9e4b6eaaefc0f005cd42ee01c61d10891e7b",
+      "dirty": true,
+      "duration_s": 4.33,
+      "started_at": "2026-12-23T00:59:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-FETCH-TAGS\"\nOK: 2 modules, 15 tests, 6 workers (load 4.6 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -53,6 +150,37 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T00:55:39Z",
+      "by": "claude",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T00:55:39Z",
+      "by": "claude",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:47:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "d7af9e4b6eaaefc0f005cd42ee01c61d10891e7b",
+    "at": "2026-12-23T00:58:46Z"
+  }
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AMENDED-BY",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,56 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AMENDED-BY",
+      "command_sha256": "c0497c76a4bcdb0096be252c5f00c3b9fa36e6c0696c4d2da131ca38b346e991",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "8422528deda9dac9f80d91885fbaeafa1b912c69",
+      "dirty": true,
+      "duration_s": 0.434,
+      "started_at": "2026-12-23T05:09:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMENDED-BY\"\n==== FAILED cli: tests.test_amended_by (exit 1) ====\nE\n======================================================================\nERROR: test_amended_by (unittest.loader._FailedTest.test_amended_by)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_amended_by\nTraceback (most recent call last):\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/unittest/loader.py\", line 141, in loadTestsFromName\n    module = __import__(module_name)\n  File \"<project>/plugin/cli/tests/test_amended_by.py\", line 15, in <module>\n    from specone.spec import amended_by, parse_spec\nImportError: cannot import name 'amended_by' from 'specone.spec' (<project>/plugin/cli/src/specone/spec.py)\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 1 tests, 5 workers (load 5.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": true
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AMENDED-BY",
+      "command_sha256": "c0497c76a4bcdb0096be252c5f00c3b9fa36e6c0696c4d2da131ca38b346e991",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8422528deda9dac9f80d91885fbaeafa1b912c69",
+      "dirty": true,
+      "duration_s": 0.788,
+      "started_at": "2026-12-23T05:09:21Z",
+      "output_tail": "------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_amended_by.py\", line 131, in test_AMENDED_BY_AC02_context_rows_with_and_without_role\n    got = {row[\"id\"]: row[\"amended_by\"] for row in payload[\"spec\"][\"acs\"]}\n                      ~~~^^^^^^^^^^^^^^\nKeyError: '***'\n\n======================================================================\nERROR: test_AMENDED_BY_AC02_context_rows_with_and_without_role (tests.test_amended_by.AmendedByAC02Test.test_AMENDED_BY_AC02_context_rows_with_and_without_role) (extra=['--role', 'implement'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_amended_by.py\", line 131, in test_AMENDED_BY_AC02_context_rows_with_and_without_role\n    got = {row[\"id\"]: row[\"amended_by\"] for row in payload[\"spec\"][\"acs\"]}\n                      ~~~^^^^^^^^^^^^^^\nKeyError: '***'\n\n======================================================================\nERROR: test_AMENDED_BY_AC03_json_rows_counts_and_schema (tests.test_amended_by.AmendedByAC03Test.test_AMENDED_BY_AC03_json_rows_counts_and_schema)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_amended_by.py\", line 156, in test_AMENDED_BY_AC03_json_rows_counts_and_schema\n    self.assertEqual([row[\"amended_by\"] for row in other[\"acs\"]], [[], [], []])\n                      ~~~^^^^^^^^^^^^^^\nKeyError: '***'\n\n======================================================================\nFAIL: test_AMENDED_BY_AC02_text_lines_and_brief_unchanged (tests.test_amended_by.AmendedByAC02Test.test_AMENDED_BY_AC02_text_lines_and_brief_unchanged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_amended_by.py\", line 141, in test_AMENDED_BY_AC02_text_lines_and_brief_unchanged\n    self.assertEqual(len(lines), 3)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 0 != 3\n\n======================================================================\nFAIL: test_AMENDED_BY_AC03_text_line_ends_with_amenders (tests.test_amended_by.AmendedByAC03Test.test_AMENDED_BY_AC03_text_line_ends_with_amenders)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_amended_by.py\", line 165, in test_AMENDED_BY_AC03_text_line_ends_with_amenders\n    self.assertIn(\n    ~~~~~~~~~~~~~^\n        f\"  {ac(TRACE, 4)} Title 4: no tests (amended by {ac(SHIP, 2)}, {ac(SHIP, 3)})\", lines\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: '  CLI-TRACE-AC04 Title 4: no tests (amended by FLOW-SHIP-AC02, FLOW-SHIP-AC03)' not found in ['CLI-TRACE: 0/6 tested (specs/features/cli-trace/spec.md)', '  CLI-TRACE-AC01 Title 1: no tests', '  CLI-TRACE-AC02 Title 2: no tests', '  CLI-TRACE-AC03 Title 3: no tests', '  CLI-TRACE-AC04 Title 4: no tests', '  CLI-TRACE-AC05 Title 5: no tests', '  CLI-TRACE-AC06 Title 6: no tests', '0/6 acceptance criteria tested']\n\n======================================================================\nFAIL: test_AMENDED_BY_AC04_warns_with_line_message_hint_same_exit (tests.test_amended_by.AmendedByAC04Test.test_AMENDED_BY_AC04_warns_with_line_message_hint_same_exit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_amended_by.py\", line 200, in test_AMENDED_BY_AC04_warns_with_line_message_hint_same_exit\n    self.assertEqual(len(found), 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 10 tests in 0.373s\n\nFAILED (failures=3, errors=6)\nFAILED: 1 of 1 modules failed (1 modules, 10 tests, 5 workers (load 5.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AMENDED-BY",
+      "command_sha256": "c0497c76a4bcdb0096be252c5f00c3b9fa36e6c0696c4d2da131ca38b346e991",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8422528deda9dac9f80d91885fbaeafa1b912c69",
+      "dirty": true,
+      "duration_s": 0.81,
+      "started_at": "2026-12-23T05:13:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMENDED-BY\"\nOK: 1 modules, 10 tests, 1 workers (load 78.0 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -53,6 +102,37 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:08:15Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:08:18Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:47:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "30c1798b98bb342d5a9f29f5340f53b4ccf05820",
+    "at": "2026-12-23T05:15:01Z"
+  }
 }

@@ -12,6 +12,9 @@ With the `CI` environment variable set and non-empty (as GitHub Actions sets
 it), it prints the 10 slowest tests of the run after the summary (SLOW-TESTS):
 each worker writes its tests' times to its own file in one temp folder per
 run, removed at the end. Without `CI` nothing is measured or printed.
+Worker count (TEST-WORKERS): `--jobs N`, else `SPECONE_TEST_JOBS`, else one
+per CPU minus the whole part of the 1-minute load (at least 1); with `CI` set
+or no readable load, one per CPU. A bad value exits 2 before any test runs.
 Standard library only.
 """
 
@@ -25,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,6 +37,7 @@ STRICT = Path(__file__).resolve().parent / "strict_tests.py"
 STRICT_FLAGS = ["-X", "dev", "-W", "error::ResourceWarning"]
 RAN = re.compile(r"^Ran (\d+) tests?", re.MULTILINE)
 SLOWEST = 10
+JOBS_ENV = "SPECONE_TEST_JOBS"
 # The timing file of the worker this pool thread runs (run_module keeps its 3 arguments).
 _worker = threading.local()
 
@@ -47,9 +52,60 @@ class Outcome:
     output: str
 
 
+class JobsError(ValueError):
+    """A bad SPECONE_TEST_JOBS value (TEST-WORKERS-AC02)."""
+
+
 def default_jobs() -> int:
     """One worker per CPU."""
     return os.cpu_count() or 1
+
+
+def whole(text: str) -> int:
+    """Returns a whole number of 1 or more written in ASCII digits; else ValueError."""
+    value = text.strip()
+    if not (value.isascii() and value.isdigit()) or int(value) < 1:
+        raise ValueError(text)
+    return int(value)
+
+
+def jobs_arg(text: str) -> int:
+    """The argparse type of `--jobs` (TEST-WORKERS-AC02)."""
+    try:
+        return whole(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"must be a whole number of 1 or more, got {text!r}"
+        ) from None
+
+
+def pick_jobs(environ: Mapping[str, str]) -> tuple[int, str | None]:
+    """Returns the worker count without `--jobs` and the summary note (TEST-WORKERS).
+
+    A non-blank SPECONE_TEST_JOBS sets it (JobsError when bad). Else, outside
+    CI and with a readable 1-minute load, it is the CPU count minus the whole
+    part of the load, at least 1; the note names the load only when it lowered
+    the count. In CI, or with no readable load, it is one per CPU.
+    """
+    raw = environ.get(JOBS_ENV, "")
+    if raw.strip():
+        try:
+            return whole(raw), None
+        except ValueError:
+            raise JobsError(
+                f"{JOBS_ENV} must be a whole number of 1 or more, got {raw!r}"
+            ) from None
+    cpus = default_jobs()
+    if environ.get("CI"):
+        return cpus, None
+    try:
+        load = os.getloadavg()[0]
+        jobs = min(cpus, max(1, cpus - int(load)))
+    except (AttributeError, OSError, ValueError, OverflowError):  # no load, or not finite
+        return cpus, None
+    if jobs < cpus:
+        return jobs, f"load {load:.1f} on {cpus} CPUs"
+    return jobs, None
 
 
 def discover(project: Path) -> list[str]:
@@ -105,20 +161,25 @@ def run_module(project: Path, module: str, coverage: bool) -> Outcome:
     return Outcome(project, module, result.returncode, result.stdout + result.stderr)
 
 
-def run_all(projects: list[Path], jobs: int, coverage: bool) -> int:
+def run_all(projects: list[Path], jobs: int, coverage: bool, note: str | None = None) -> int:
     """Runs every test file of the projects in `jobs` workers; returns the exit code."""
     if not all(discover(p) for p in projects):
         print("par_tests: no test files found", file=sys.stderr)
         return 1
-    return run_work(work_list(projects), jobs, coverage)
+    return run_work(work_list(projects), jobs, coverage, note)
 
 
-def run_modules(modules: dict[Path, list[str]], jobs: int, coverage: bool) -> int:
+def run_modules(
+    modules: dict[Path, list[str]], jobs: int, coverage: bool, note: str | None = None
+) -> int:
     """Runs the given modules of each project folder; prints failures; returns the exit code."""
-    return run_work([(p, m) for p, names in modules.items() for m in names], jobs, coverage)
+    work = [(p, m) for p, names in modules.items() for m in names]
+    return run_work(work, jobs, coverage, note)
 
 
-def run_work(work: list[tuple[Path, str]], jobs: int, coverage: bool) -> int:
+def run_work(
+    work: list[tuple[Path, str]], jobs: int, coverage: bool, note: str | None = None
+) -> int:
     """Runs the (project, module) pairs in order in `jobs` workers; returns the exit code.
 
     Only with `CI` set and non-empty (SLOW-TESTS-AC02) the workers time their
@@ -127,11 +188,11 @@ def run_work(work: list[tuple[Path, str]], jobs: int, coverage: bool) -> int:
     reads old times (SLOW-TESTS-AC03).
     """
     if not os.environ.get("CI"):
-        return report(run_pool(work, jobs, coverage, None), jobs)
+        return report(run_pool(work, jobs, coverage, None), jobs, note)
     folder = Path(tempfile.mkdtemp(prefix="par_tests-"))
     try:
         files = [folder / f"{i}.txt" for i in range(len(work))]
-        code = report(run_pool(work, jobs, coverage, files), jobs)
+        code = report(run_pool(work, jobs, coverage, files), jobs, note)
         print_slowest([(p, m, f) for (p, m), f in zip(work, files, strict=True)])
         return code
     finally:
@@ -154,14 +215,18 @@ def run_pool(
         return list(pool.map(task, range(len(work))))
 
 
-def report(outcomes: list[Outcome], jobs: int) -> int:
-    """Prints each failed module's output and the summary; returns the exit code."""
+def report(outcomes: list[Outcome], jobs: int, note: str | None = None) -> int:
+    """Prints each failed module's output and the summary; returns the exit code.
+
+    `note` says why the count is lower than the CPU count (TEST-WORKERS-AC03).
+    """
     failed = [o for o in outcomes if o.code != 0]
     for o in failed:
         print(f"==== FAILED {o.project.name}: {o.module} (exit {o.code}) ====")
         print(o.output.rstrip())
     tests = sum(int(n) for o in outcomes for n in RAN.findall(o.output))
-    summary = f"{len(outcomes)} modules, {tests} tests, {jobs} workers"
+    workers = f"{jobs} workers" + (f" ({note})" if note else "")
+    summary = f"{len(outcomes)} modules, {tests} tests, {workers}"
     if failed:
         print(f"FAILED: {len(failed)} of {len(outcomes)} modules failed ({summary})")
         return 1
@@ -216,11 +281,19 @@ def main(argv: list[str] | None = None) -> int:
     """Parses the command line and runs the projects."""
     parser = argparse.ArgumentParser(description="Run each test file in its own worker process.")
     parser.add_argument("projects", nargs="*", help="project folders (src/ and tests/)")
-    parser.add_argument("--jobs", type=int, default=default_jobs())
+    parser.add_argument("--jobs", type=jobs_arg, default=None)
     parser.add_argument("--coverage", action="store_true")
     args = parser.parse_args(argv)
+    note = None
+    jobs = args.jobs
+    if jobs is None:  # the flag wins; the variable is read only without it
+        try:
+            jobs, note = pick_jobs(os.environ)
+        except JobsError as error:
+            print(f"par_tests: {error}", file=sys.stderr)
+            return 2
     projects = [Path(p).resolve() for p in args.projects] or [Path.cwd()]
-    return run_all(projects, jobs=args.jobs, coverage=args.coverage)
+    return run_all(projects, jobs=jobs, coverage=args.coverage, note=note)
 
 
 if __name__ == "__main__":

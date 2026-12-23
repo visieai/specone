@@ -39,8 +39,6 @@ from specone.project import CONFIG_PATH
 from specone.secrets import git, git_text
 
 Method = Literal["link", "copy", "update", "unchanged", "conflict", "remove"]
-# One lstat entry of a folder: relative POSIX name, file type, size, mtime in ns.
-Listing = tuple[tuple[str, int, int, int], ...]
 PREFIX = "specone-"
 # INIT-CONFLICT-HELP-AC02: where `--replace-skills` keeps the old copies.
 BACKUP_DIR = ".specone/backup/skills"
@@ -179,12 +177,9 @@ class ToolItem:
         reason: For a `conflict` `--replace-skills` cannot replace, why
             (`a link`, `not a folder`, ...); None for a real folder inside
             the project (INIT-CONFLICT-HELP-AC03).
-        backup: For an `update` made by `--replace-skills`, where the old copy
-            goes (or went), root-relative POSIX (INIT-CONFLICT-HELP-AC02).
-        listing: For that `update`, the target's lstat listing at planning;
-            it must be the same just before the move.
-        kept: For a fresh `link` or `copy`, a backup folder that still holds
-            an old copy of this skill (INIT-CONFLICT-HELP-AC04).
+        backup: For an `update` or `remove` made by `--replace-skills`, where
+            the old copy goes (or went), root-relative POSIX
+            (INIT-CONFLICT-HELP-AC02, SKILL-CLEANUP-AC02).
         retired: For a skill this release no longer ships (SKILL-CLEANUP), what
             the target was at planning: `folder`, `link` or `file`; None for a
             current skill.
@@ -198,8 +193,6 @@ class ToolItem:
     leftover: str | None = field(default=None, compare=False, repr=False)
     reason: str | None = field(default=None, compare=False, repr=False)
     backup: str | None = field(default=None, compare=False, repr=False)
-    listing: Listing | None = field(default=None, compare=False, repr=False)
-    kept: str | None = field(default=None, compare=False, repr=False)
     retired: str | None = field(default=None, compare=False, repr=False)
 
     def to_dict(self) -> dict[str, str]:
@@ -718,25 +711,30 @@ def _flat(rel: str) -> str:
     return Path(rel).parent.as_posix().replace("/", "__")
 
 
-def check_backup_dir(root: Path) -> None:
-    """Checks that `.specone/backup/skills` and its parents are real folders inside the project.
+def _backup_root(root: Path, name: str, made: list[Path] | None = None) -> str:
+    """Checks the backup folder and returns the first free `<stamp>[-n]` from `name` on.
 
-    A missing folder is fine (it is made when needed). Only the three names
-    are looked at; nothing behind a link is read (INIT-CONFLICT-HELP-AC03).
-
-    Args:
-        root: The resolved project root.
+    The three `BACKUP_DIR` names must be real folders inside the project, or
+    missing; nothing behind a link is read (INIT-CONFLICT-HELP-AC03). Without
+    `made` nothing is written (planning). With `made`, the missing parents and
+    the numbered folder are made with an exclusive `os.mkdir` and added to
+    `made`: a name taken meanwhile gets the next number, never a stacked
+    suffix, and an earlier backup is never merged into (BACKUP-LIGHT-AC01).
 
     Raises:
-        SpeconeError: When one is a link, not a folder, or resolves outside
-            the project (exit 1).
+        SpeconeError: When a name is a link, not a folder, or outside the project.
+        OSError: When a folder cannot be made.
     """
     parts = Path(BACKUP_DIR).parts
     for n in range(1, len(parts) + 1):
         rel = "/".join(parts[:n])
         path = root / rel
         if not os.path.lexists(path):
-            return
+            if made is None:
+                break
+            os.mkdir(path)
+            made.append(path)
+            continue
         if path.is_symlink():
             why = "is a link"
         elif not path.is_dir():
@@ -749,40 +747,49 @@ def check_backup_dir(root: Path) -> None:
             f"cannot keep old skill copies: {rel} {why}; make it a real folder inside "
             "the project (or remove it), then run init again; nothing was replaced"
         )
-
-
-def _free_backup(root: Path, stamp: str) -> str:
-    """Returns the first backup folder name not taken: `<stamp>`, `<stamp>-2`, ..."""
-    name, n = stamp, 1
-    while os.path.lexists(root / BACKUP_DIR / name):
+    stamp, _, suffix = name.partition("-")
+    n = int(suffix) if suffix.isdigit() else 1
+    while True:
+        path = root / BACKUP_DIR / name
+        if made is None:
+            if not os.path.lexists(path):
+                return f"{BACKUP_DIR}/{name}"
+        else:
+            with contextlib.suppress(FileExistsError):
+                os.mkdir(path)
+                made.append(path)
+                return f"{BACKUP_DIR}/{name}"
         n += 1
         name = f"{stamp}-{n}"
-    return f"{BACKUP_DIR}/{name}"
 
 
-def _listing(folder: Path) -> Listing | None:
-    """Lists every entry below a real folder by lstat, never following links.
+def _backup_move(root: Path, target: Path, planned: str, made: list[Path]) -> str:
+    """Moves `target` whole into the run's backup folder with one rename (BACKUP-LIGHT-AC02).
 
-    File contents are not read, so links and FIFOs are safe (INIT-CONFLICT-HELP
-    Constraints).
-
-    Returns:
-        Sorted (name, type, size, mtime) entries, or None when the folder is
-        not a real folder or a part of it cannot be listed.
+    The run's backup folder is made when the first old copy moves (AC01);
+    `planned` is the backup path named at planning. The target is not compared
+    with planning: a change made since moves with it; a link is moved, never
+    followed. Returns where it went, root-relative POSIX; raises OSError or
+    SpeconeError when a folder cannot be made or the move fails.
     """
-    entries: list[tuple[str, int, int, int]] = []
-    try:
-        if not stat.S_ISDIR(os.lstat(folder).st_mode):
-            return None
-        for current, dirs, names in os.walk(folder, onerror=_raise, followlinks=False):
-            for name in (*dirs, *names):
-                path = Path(current) / name
-                info = os.lstat(path)
-                rel = path.relative_to(folder).as_posix()
-                entries.append((rel, stat.S_IFMT(info.st_mode), info.st_size, info.st_mtime_ns))
-    except OSError:
-        return None
-    return tuple(sorted(entries))
+    plan = Path(planned)
+    run = next((p for p in made if p.parent == root / BACKUP_DIR), None)
+    if run is None:
+        run = root / _backup_root(root, plan.parent.parent.name, made)
+    flat = run / plan.parent.name
+    if not os.path.lexists(flat):
+        os.mkdir(flat)
+        made.append(flat)
+    os.replace(target, flat / target.name)
+    return (flat / target.name).relative_to(root).as_posix()
+
+
+def _clean(made: list[Path]) -> None:
+    """Removes the folders this run made that are still empty, newest first (BACKUP-LIGHT-AC01)."""
+    for path in reversed(made):
+        with contextlib.suppress(OSError):
+            os.rmdir(path)
+    made[:] = [p for p in made if os.path.lexists(p)]
 
 
 def _conflict_reason(root: Path, rel: str) -> str | None:
@@ -795,50 +802,6 @@ def _conflict_reason(root: Path, rel: str) -> str | None:
     if not target.is_dir():
         return "not a folder"
     return None
-
-
-def _kept_backup(root: Path, rel: str) -> str | None:
-    """Finds the newest backup folder holding an old copy of a target (INIT-CONFLICT-HELP-AC04).
-
-    Only folder names are listed; nothing is read when the backup folder is a
-    link or not a real folder.
-    """
-    base = root / BACKUP_DIR
-    try:
-        check_backup_dir(root)
-        if not base.is_dir():
-            return None
-        name = Path(rel).name
-        found = sorted(
-            p.name
-            for p in base.iterdir()
-            if not p.is_symlink()
-            and p.is_dir()
-            and not (p / _flat(rel)).is_symlink()
-            and (p / _flat(rel) / name).is_dir()
-        )
-    except (OSError, SpeconeError):
-        return None
-    return f"{BACKUP_DIR}/{found[-1]}/{_flat(rel)}/{name}" if found else None
-
-
-def _retired_listing(folder: Path) -> Listing | None:
-    """The lstat listing of a retired folder, or of the folder alone when a part cannot be listed.
-
-    A retired folder that cannot be listed is still moved whole by
-    `--replace-skills` (SKILL-CLEANUP Constraints), so its own lstat entry is
-    the re-check then.
-    """
-    listing = _listing(folder)
-    if listing is not None:
-        return listing
-    try:
-        info = os.lstat(folder)
-    except OSError:
-        return None
-    if not stat.S_ISDIR(info.st_mode):
-        return None
-    return (("", stat.S_IFMT(info.st_mode), info.st_size, info.st_mtime_ns),)
 
 
 def _dangling_init_link(target: Path, source: Path, real_parent: Path) -> bool:
@@ -864,7 +827,7 @@ def _plan_retired(
     Returns:
         A `remove` item for an untouched copy, an empty folder, or init's own
         dangling link (or link file); else a `conflict`, with `reason` for a
-        link or a file, and the lstat listing for a real folder.
+        link or a file.
     """
     target = root / rel
     real_parent = target.parent.resolve()
@@ -880,9 +843,7 @@ def _plan_retired(
     hashes = _release_hashes(target, strict=True)
     if hashes is not None and (not hashes or hashes in known):
         return replace(item, method="remove", retired="folder", planned=hashes)
-    listing = _retired_listing(target)
-    reason = None if listing is not None else "cannot be listed"
-    return replace(item, retired="folder", listing=listing, reason=reason)
+    return replace(item, retired="folder")
 
 
 def plan_tools(
@@ -931,8 +892,7 @@ def plan_tools(
     def backup_path(rel: str, skill: str) -> str:
         nonlocal backup_root
         if backup_root is None:
-            check_backup_dir(base)
-            backup_root = _free_backup(base, utc_stamp())
+            backup_root = _backup_root(base, utc_stamp())
         real = (base / rel).parent.resolve() / skill
         return backups.setdefault(real, f"{backup_root}/{_flat(rel)}/{skill}")
 
@@ -951,14 +911,9 @@ def plan_tools(
                 item = ToolItem(name, rel, method, source, _planned_hashes(base, rel, method))
                 if method == "conflict":
                     reason = LEFTOVER_REASON if leftover else _conflict_reason(base, rel)
-                    listing = None if reason else _listing(base / rel)
-                    if reason is None and listing is None:
-                        reason = "cannot be listed"
-                    item = replace(item, leftover=leftover, reason=reason, listing=listing)
+                    item = replace(item, leftover=leftover, reason=reason)
                     if reason is None and replace_skills:
                         item = replace(item, method="update", backup=backup_path(rel, skill))
-                elif method in ("link", "copy"):
-                    item = replace(item, kept=_kept_backup(base, rel))
                 planned[rel] = item
             items.append(replace(planned[rel], tool=name))
         folder = (base / table[name].folder).resolve()
@@ -1147,127 +1102,52 @@ def _update(root: Path, item: ToolItem, updated: Sequence[str] = ()) -> Method:
     return "update"
 
 
-@dataclass
-class _Backups:
-    """The one backup folder of a `--replace-skills` run (INIT-CONFLICT-HELP-AC02).
-
-    It is made with an exclusive mkdir when the first old copy moves; a taken
-    name gets the next suffix, so an earlier backup is never merged into.
-    `clean` removes the empty folders this run made after a failure.
-    """
-
-    root: Path
-    made: str | None = None
-    created: list[Path] = field(default_factory=list)
-
-    def _mkdir(self, path: Path) -> None:
-        os.mkdir(path)
-        self.created.append(path)
-
-    def folder(self, planned: str, flat: str) -> str:
-        """Makes (once) the backup folder and its flattened tool folder.
-
-        Args:
-            planned: The backup folder named at planning, root-relative.
-            flat: The flattened tool folder.
-
-        Returns:
-            The backup folder really used, root-relative POSIX.
-        """
-        if self.made is None:
-            check_backup_dir(self.root)
-            parts = Path(BACKUP_DIR).parts
-            for n in range(1, len(parts) + 1):
-                path = self.root.joinpath(*parts[:n])
-                if not os.path.lexists(path):
-                    self._mkdir(path)
-            # The planned name may already carry a suffix (`<stamp>-3`): count on
-            # from it, never stack a second one (`<stamp>-3-2`).
-            name = Path(planned).name
-            stamp, _, suffix = name.partition("-")
-            n = int(suffix) if suffix.isdigit() else 1
-            while True:
-                try:
-                    self._mkdir(self.root / BACKUP_DIR / name)
-                    break
-                except FileExistsError:
-                    n += 1
-                    name = f"{stamp}-{n}"
-            self.made = f"{BACKUP_DIR}/{name}"
-        flat_dir = self.root / self.made / flat
-        if not os.path.lexists(flat_dir):
-            self._mkdir(flat_dir)
-        return self.made
-
-    def clean(self) -> None:
-        """Removes the folders this run made that are still empty, newest first."""
-        for path in reversed(self.created):
-            with contextlib.suppress(OSError):
-                os.rmdir(path)
-        self.created = [p for p in self.created if os.path.lexists(p)]
-        if self.made is not None and not os.path.lexists(self.root / self.made):
-            self.made = None
-
-
-def _replace(
-    root: Path, item: ToolItem, backup_plan: str, backups: _Backups, done: Sequence[str]
-) -> str:
+def _replace(root: Path, item: ToolItem, made: list[Path], done: Sequence[str]) -> str:
     """Replaces a conflicting copy, keeping the old one in the backup folder (INIT-CONFLICT-HELP).
 
     The flow is `_update`'s: the new copy goes into a hidden staging folder
-    next to the target first; the target's lstat listing is checked against
-    the one taken at planning; the old folder is moved whole into the backup
-    with one `os.replace` (links inside it are moved, never followed); the
-    new one is moved into place. A failure before the old copy moved leaves
-    it in place; a failed move into place moves it back; when that fails too
-    the error names the backup and the restore line (AC04).
+    next to the target first; the old folder is moved whole into the backup
+    with one `os.replace`, with no re-check (BACKUP-LIGHT-AC02); the new one
+    is moved into place. A failure before the old copy moved leaves it in
+    place; a failed move into place moves it back; when that fails too the
+    error names the backup and the restore line (AC04).
 
     Args:
         root: The resolved project root.
         item: The `update` item with a `backup`.
-        backup_plan: That `backup`, the old copy's path named at planning.
-        backups: The run's backup folder.
+        made: The backup folders this run made.
         done: The paths already replaced or updated in this run, for errors.
 
     Returns:
         The backup path of the old copy, root-relative POSIX.
 
     Raises:
-        SpeconeError: When the target changed since planning, or a step fails (exit 1).
+        SpeconeError: When a step fails (exit 1).
     """
     real_parent = _inside_parent(root, item)
     target = real_parent / Path(item.path).name
-    planned = Path(backup_plan)
-    flat = planned.parent.name
     so_far = f"\nalready replaced or updated in this run: {', '.join(done) or 'none'}"
-    made = ""
+    backup = ""
 
     def fail(exc: OSError) -> SpeconeError:
         return SpeconeError(f"cannot replace {item.path}: {exc}{so_far}")
 
     def aside(staging: Path) -> Path:
-        nonlocal made
-        if item.listing is None or _listing(target) != item.listing:
-            raise SpeconeError(
-                f"cannot replace {item.path}: it changed since planning; it is left as it is"
-                + so_far
-            )
-        made = backups.folder(planned.parent.parent.as_posix(), flat)
-        old = root / made / flat / target.name
-        os.replace(target, old)
-        return old
+        nonlocal backup
+        backup = _backup_move(root, target, str(item.backup), made)
+        return root / backup
 
     def both_failed(exc: OSError, staging: Path, old: Path) -> SpeconeError:
         shutil.rmtree(staging, ignore_errors=True)
         return SpeconeError(
             f"cannot replace {item.path}: {exc.strerror or exc}; putting the old copy "
-            f"back failed too; the old copy is kept in {made}\n"
+            f"back failed too; the old copy is kept in "
+            f"{old.parent.parent.relative_to(root).as_posix()}\n"
             f"to restore: remove {item.path} if present, then run: "
             f"mv {old.relative_to(root).as_posix()} {item.path}" + so_far
         )
 
-    staging = _swap(item.source, target, fail, aside, both_failed, backups.clean)
-    backup = f"{made}/{flat}/{target.name}"
+    staging = _swap(item.source, target, fail, aside, both_failed, lambda: _clean(made))
     try:
         shutil.rmtree(staging)
     except OSError as exc:
@@ -1284,16 +1164,16 @@ def _still_retired(target: Path, item: ToolItem, real_parent: Path) -> bool:
         return target.is_symlink() and _dangling_init_link(target, item.source, real_parent)
     if item.retired == "file":
         return _is_link_file(target, item.source, real_parent)
-    if item.backup is not None:
-        return item.listing is not None and _retired_listing(target) == item.listing
     return item.planned is not None and _release_hashes(target, strict=True) == item.planned
 
 
-def _remove(root: Path, item: ToolItem, backups: _Backups, removed: Sequence[str]) -> str | None:
+def _remove(root: Path, item: ToolItem, made: list[Path], removed: Sequence[str]) -> str | None:
     """Removes a retired skill's target, or moves it to the backup (SKILL-CLEANUP).
 
-    The target is checked again first; a target changed since planning is
-    left as it is. A link (or link file) is deleted. A folder moves with one
+    With a backup the target moves whole, with no re-check, so a change made
+    since planning is kept (BACKUP-LIGHT-AC02). Else it is checked again
+    first; a target changed since planning is left as it is. A link (or link
+    file) is deleted. A folder moves with one
     `os.replace`, whole, into a fresh hidden `.<skill>-rm-<suffix>` folder
     next to it, which is then deleted, so the skill's name is never left
     half-deleted; with a backup it moves into the run's backup folder instead.
@@ -1301,7 +1181,7 @@ def _remove(root: Path, item: ToolItem, backups: _Backups, removed: Sequence[str
     Args:
         root: The resolved project root.
         item: The `remove` item.
-        backups: The run's backup folder.
+        made: The backup folders this run made.
         removed: The paths already removed in this run, for errors.
 
     Returns:
@@ -1314,20 +1194,16 @@ def _remove(root: Path, item: ToolItem, backups: _Backups, removed: Sequence[str
     real_parent = _inside_parent(root, item)
     target = real_parent / Path(item.path).name
     so_far = f"\nalready removed in this run: {', '.join(removed) or 'none'}"
+    if item.backup is not None:
+        try:
+            return _backup_move(root, target, item.backup, made)
+        except (OSError, SpeconeError) as exc:
+            _clean(made)
+            raise SpeconeError(f"cannot remove {item.path}: {exc}" + so_far) from exc
     if not _still_retired(target, item, real_parent):
         raise SpeconeError(
             f"cannot remove {item.path}: it changed since planning; it is left as it is" + so_far
         )
-    if item.backup is not None:
-        planned = Path(item.backup)
-        flat = planned.parent.name
-        try:
-            made = backups.folder(planned.parent.parent.as_posix(), flat)
-            os.replace(target, root / made / flat / target.name)
-        except (OSError, SpeconeError) as exc:
-            backups.clean()
-            raise SpeconeError(f"cannot remove {item.path}: {exc}" + so_far) from exc
-        return f"{made}/{flat}/{target.name}"
     if item.retired != "folder":
         try:
             os.unlink(target)
@@ -1384,14 +1260,14 @@ def apply_tools(
     kept: dict[str, str] = {}
     real_done: dict[Path, str] = {}
     history: list[str] = []
-    backups = _Backups(base)
+    made: list[Path] = []  # the backup folders this run made (BACKUP-LIGHT-AC01)
     for item in items:
         if item.method == "remove":
             continue
         if item.backup is not None and item.path not in done:
             real = _inside_parent(base, item) / Path(item.path).name
             if real not in real_done:
-                real_done[real] = _replace(base, item, item.backup, backups, history)
+                real_done[real] = _replace(base, item, made, history)
                 history.append(f"{item.path} (old copy in {real_done[real]})")
             done[item.path], kept[item.path] = "update", real_done[real]
         elif item.method == "update" and item.path not in done:
@@ -1406,7 +1282,7 @@ def apply_tools(
             continue
         real = _inside_parent(base, item) / Path(item.path).name
         if real not in real_removed:
-            real_removed[real] = _remove(base, item, backups, removed)
+            real_removed[real] = _remove(base, item, made, removed)
             removed.append(item.path)
         done[item.path] = "remove"
         if real_removed[real] is not None:
@@ -1579,8 +1455,6 @@ def report_lines(
             line += f": {NOT_SHIPPED}"
         elif item.method == "update" and item.backup:  # INIT-CONFLICT-HELP-AC02
             line += f": old copy {'would be ' if dry_run else ''}kept in {item.backup}"
-        elif item.kept:  # INIT-CONFLICT-HELP-AC04: the old copy is safe in a backup
-            line += f": an old copy is kept in {item.kept}"
         elif item.leftover and replace_skills:  # INIT-CONFLICT-HELP-AC03
             line += f": not replaced ({LEFTOVER_REASON})"
             extra.append(f"    {_restore_step(path, item.leftover)}")
@@ -1618,13 +1492,11 @@ def _fix_step(item: ToolItem) -> str:
         return f"{head}; remove the link (what it points to stays) and run init again"
     if item.reason == "not a folder":
         return f"{head}; move the file away (after saving it) and run init again"
-    if item.reason == "outside the project":
-        folder = Path(item.path).parent.as_posix()
-        return (
-            f"{head}; {folder} resolves outside the project: make it a real folder "
-            "inside the project and run init again"
-        )
-    return f"{head}; fix its permissions and run init again"
+    folder = Path(item.path).parent.as_posix()  # outside the project
+    return (
+        f"{head}; {folder} resolves outside the project: make it a real folder "
+        "inside the project and run init again"
+    )
 
 
 def conflict_warning(

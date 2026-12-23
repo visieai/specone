@@ -144,7 +144,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-20: CLI-WORKFLOW-AC09 amended by FIX-BATCH-FOUR-AC06 (owner approval of FIX-BATCH-FOUR, D0034).
 - 2026-12-22: Amended by DONE-SHARED-FILES: AC03's "counts as at HEAD" also allows commits of only shared batch files, and the at-HEAD diff turns off rename detection (owner approval of DONE-SHARED-FILES, D0034). AC text unchanged.
 - 2026-12-22: Amended by REVIEW-REUSE: AC03's "counts as at HEAD" for the end review also allows changes outside the spec's `code`, `tests` and folder, per lens, by the rule `findings scope` reuses by (owner approval of REVIEW-REUSE, D0034). AC text unchanged.
-- 2026-12-22: Changed by DONE-SHARED-FILES (owner decision 2026-12-22): shared batch files (no longer `docs/PROGRESS.md`) count for the verify run only; the review follows REVIEW-REUSE-AC03. AC text unchanged.
+- 2026-12-22: Changed by DONE-SHARED-FILES (owner decision 2026-12-22): CLI-WORKFLOW-AC03: shared batch files (no longer `docs/PROGRESS.md`) count for the verify run only; the review follows REVIEW-REUSE-AC03. AC text unchanged.
 - 2026-12-23: STATE-SIZE (draft) refuses titles over 200 characters or with control characters (AC01) and trims old test runs when one is added (AC04); the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
 - 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC06 `specone.status/1` gets `warnings` for specs it cannot show and for duplicate IDs.
 - 2026-12-23: CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC04 amended: STATE-SIZE: text and title limits, run trimming, size refusal

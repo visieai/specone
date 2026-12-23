@@ -124,5 +124,5 @@ without secret files, and the verify skill uses it instead of `git diff`
   `changed_files` keeps its meaning, `.specone/config.toml` kept masked,
   own-folder exclusion as in the task scope, working tree stated, empty
   diff handled in verify, glossary.
-- 2026-12-22: Amended by EARLY-SYNC-AC01, AC04: the full scope also gives `diff_sha256` and `sync_reuse`, and verify reads `sync_reuse`. AC text unchanged.
-- 2026-12-22: Changed by EARLY-SYNC (owner decision 2026-12-22): the full scope gives `sync_reuse` only; `diff_sha256` and `--synced` are dropped. AC text unchanged.
+- 2026-12-22: Amended by EARLY-SYNC-AC01/AC04: FULL-DIFF-AC01, FULL-DIFF-AC04: the full scope also gives `diff_sha256` and `sync_reuse`, and verify reads `sync_reuse`. AC text unchanged.
+- 2026-12-22: Changed by EARLY-SYNC (owner decision 2026-12-22): FULL-DIFF-AC01, FULL-DIFF-AC04: the full scope gives `sync_reuse` only; `diff_sha256` and `--synced` are dropped. AC text unchanged.

@@ -82,6 +82,24 @@ Each AC is a `### ` heading under Acceptance criteria:
 One line per change, newest last: `- YYYY-MM-DD: <what changed and why>`.
 A change to an approved AC names who decided it.
 
+When a later spec changes how an approved AC works, the AC text stays and
+the older spec gets an amend line (AMENDED-BY; this is the one place that
+defines the form):
+
+`- YYYY-MM-DD: Amended by <SPEC>[-ACnn]: <ID>-ACnn[, <ID>-ACnn]: <what changed>. AC text unchanged.`
+
+- `Changed by` is read the same way. Several sources are joined by `, ` or
+  ` and `; `<SPEC>-ACnn/ACmm` names two ACs of the source. A source must be
+  another spec of the project.
+- The amended ACs are named by full ID (`LOGIN-AC03`) or short form
+  (`AC03`) after the sources; they must be ACs of this spec. A line that
+  changes no AC says `no AC changed`.
+- An item may wrap onto the next lines; it ends at the next `- ` item or
+  `## ` heading.
+- `specone context` and `specone trace` list the sources per AC
+  (`amended_by`); `specone validate` warns `amend_line_no_ac` when a spec
+  in progress writes a line that names no AC.
+
 ## How tests cite AC IDs
 
 A test is linked to an AC by naming its ID in the test file: in a test name

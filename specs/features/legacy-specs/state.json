@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "LEGACY-SPECS",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-16T00:22:18Z",
-    "hash": "77b6a7e83f3acda50bc72941102d07aec442182823e0e9dbd5dce02d5fa41130",
-    "ac_hashes": {
-      "LEGACY-SPECS-AC01": "f5ea91348df22b7d1bb40fbff5820b6a5cb4760afc512b63fceabb20727651af",
-      "LEGACY-SPECS-AC02": "01e89bb763a7a1e5a94a7947e7dfcf89500eaadbe301f395b045e4d9a203ffe5",
-      "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4",
-      "LEGACY-SPECS-AC04": "e8fcc75b371aca9f906446040cdda6c85b698f2919d34d07e894fffe0d44c19b"
-    },
-    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -430,6 +411,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T05:23:31Z",
+      "by": "specone",
+      "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T05:23:32Z",
+      "by": "specone",
+      "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "7603e3a0a75fb1e03528d5fc2f09d4b5ab215525",
@@ -448,6 +447,7 @@
   "previous_ac_hashes": {
     "LEGACY-SPECS-AC01": "f5ea91348df22b7d1bb40fbff5820b6a5cb4760afc512b63fceabb20727651af",
     "LEGACY-SPECS-AC02": "01e89bb763a7a1e5a94a7947e7dfcf89500eaadbe301f395b045e4d9a203ffe5",
-    "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4"
+    "LEGACY-SPECS-AC03": "5611a1a572a88f8610241803a410172f89e84ec87d37070890a0eb30c2d828a4",
+    "LEGACY-SPECS-AC04": "e8fcc75b371aca9f906446040cdda6c85b698f2919d34d07e894fffe0d44c19b"
   }
 }
