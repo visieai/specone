@@ -38,13 +38,16 @@ from specone.project import Project
 from specone.secrets import read_text_bounded
 from specone.spec import SARIF_NAME, Spec, relative
 from specone.state import (
+    REVIEW_ROUND_LIMIT,
     Move,
     Refusal,
+    asked_at,
     find_spec,
     load_state,
     local_file,
     locked,
     now_iso,
+    parse_time,
     register_guard,
     state_path,
     update_state,
@@ -1352,6 +1355,7 @@ def _result(
     accepted: Sequence[str] = (),
     counts: bool = True,
     kept_open: Sequence[dict[str, str]] = (),
+    task_round: dict[str, Any] | None = None,
 ) -> Result:
     """Builds the `specone.findings/1` result.
 
@@ -1366,12 +1370,13 @@ def _result(
             a waiver, which adds and fixes nothing).
         kept_open: `{id, reason}` of the findings this run kept open
             (FINDINGS-CLOSE-AC01).
+        task_round: The task review's fix rounds (REVIEW-LOOP-AC01), only with `--task`.
 
     Returns:
         The result.
     """
     blockers = _blocker_ids(findings)
-    data = {
+    data: dict[str, Any] = {
         "id": spec.id,
         "file": _sarif_rel(spec),
         "errors": [e.to_dict() for e in errors],
@@ -1383,6 +1388,8 @@ def _result(
         "findings": [{**f, "fixed_by": f.get("fixed_by")} for f in findings],
         "open_blockers": blockers,
     }
+    if task_round is not None:
+        data["task_round"] = task_round
     if errors:
         lines = [
             f"finding {'' if e.index is None else e.index + 1}: {e.field}: {e.message}"
@@ -1399,6 +1406,11 @@ def _result(
         lines = [line]
         if blockers:
             lines.append(f"open blockers: {', '.join(blockers)}")
+        if task_round is not None and task_round["limit_reached"]:
+            lines.append(
+                f"task {task_round['task']}: {task_round['fix_rounds']} fix rounds and still "
+                f"open: {', '.join(task_round['open'])}; ask the owner"
+            )
     return Result("specone.findings/1", data, 1 if errors else 0, "\n".join(lines))
 
 
@@ -1701,12 +1713,16 @@ def _add(
         previous = load_last_review(spec)
         if task is not None and head is None:
             last_review = previous
-        elif task is not None:
+        elif task is not None and head is not None:
             # The commit of each task review, so the CLI can check the review
             # next to the build (owner plan C.6, recheck round 3).
             kept_tasks = previous.get("task_reviews") if previous else None
             reviews = dict(kept_tasks) if isinstance(kept_tasks, dict) else {}
-            last_review = {**(previous or {}), "task_reviews": {**reviews, task: head}}
+            last_review = {
+                **(previous or {}),
+                "task_reviews": {**reviews, task: head},
+                "task_rounds": _add_round(previous, task, head),
+            }
         else:
             # The commit of each lens's last review (owner plan C.6): done needs
             # every end-review lens at HEAD, not just one.
@@ -1728,6 +1744,9 @@ def _add(
             tasks = previous.get("task_reviews") if previous else None
             if isinstance(tasks, dict):
                 last_review["task_reviews"] = dict(tasks)
+            rounds = previous.get("task_rounds") if previous else None
+            if isinstance(rounds, dict):
+                last_review["task_rounds"] = dict(rounds)
         kept_open: list[dict[str, str]] = []
         baseline_of = _baseline(project, _feature_state(project, spec, head))
         stored = load_findings(spec)
@@ -1752,7 +1771,79 @@ def _add(
             claims=settled,
         )
         _write(spec, stored, last_review)
-    return _result(spec, stored, added=added, fixed=fixed, kept_open=kept_open)
+    task_round = None
+    if task is not None:
+        task_round = _task_round(project, spec, last_review, stored, task)
+    return _result(
+        spec, stored, added=added, fixed=fixed, kept_open=kept_open, task_round=task_round
+    )
+
+
+def _round_items(last_review: dict[str, Any] | None, task: str) -> list[dict[str, str]]:
+    """The stored `{commit, at}` items of one task's reviews; anything else counts as empty."""
+    rounds = last_review.get("task_rounds") if last_review else None
+    items = rounds.get(task) if isinstance(rounds, dict) else None
+    if not isinstance(items, list):
+        return []
+    return [
+        {"commit": i["commit"], "at": i["at"]}
+        for i in items
+        if isinstance(i, dict) and isinstance(i.get("commit"), str) and isinstance(i.get("at"), str)
+    ]
+
+
+def _add_round(
+    previous: dict[str, Any] | None, task: str, head: str
+) -> dict[str, list[dict[str, str]]]:
+    """`task_rounds` with one more item for the task when HEAD is new (REVIEW-LOOP-AC01).
+
+    Another lens of the same round (the same HEAD) adds nothing.
+    """
+    rounds = previous.get("task_rounds") if previous else None
+    names = [str(k) for k in rounds] if isinstance(rounds, dict) else []
+    kept = {name: _round_items(previous, name) for name in names}
+    items = kept.get(task, [])
+    if not items or items[-1]["commit"] != head:
+        items = [*items, {"commit": head, "at": now_iso()}]
+    return {**kept, task: items}
+
+
+def _task_round(
+    project: Project,
+    spec: Spec,
+    last_review: dict[str, Any] | None,
+    stored: Sequence[dict[str, Any]],
+    task: str,
+) -> dict[str, Any]:
+    """The `task_round` of a task review's result (REVIEW-LOOP-AC01).
+
+    `fix_rounds` counts the task's review items but the first that were added
+    after the last move into `approved` and after the latest metrics
+    `question` with step `implement`.
+    """
+    state = load_state(project, cast(str, spec.id), spec=spec)
+    cutoffs = [asked_at(project, state, "implement")]
+    approved = [h for h in state.get("history") or [] if isinstance(h, dict)]
+    approved = [h for h in approved if h.get("to") == "approved"]
+    if approved:
+        cutoffs.append(parse_time(approved[-1].get("at")))
+    cutoff = max((c for c in cutoffs if c is not None), default=None)
+    fix_rounds = 0
+    for item in _round_items(last_review, task)[1:]:
+        when = parse_time(item["at"])
+        if cutoff is None or (when is not None and when > cutoff):
+            fix_rounds += 1
+    open_ids = [
+        f["id"]
+        for f in stored
+        if f.get("task") == task and f["status"] == "open" and f["severity"] in ("blocker", "major")
+    ]
+    return {
+        "task": task,
+        "fix_rounds": fix_rounds,
+        "open": open_ids,
+        "limit_reached": fix_rounds >= REVIEW_ROUND_LIMIT and bool(open_ids),
+    }
 
 
 def _error_order(error: FieldError) -> int:

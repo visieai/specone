@@ -1011,6 +1011,54 @@ def is_verify_failure(item: dict[str, Any]) -> bool:
     )
 
 
+def asked_at(project: Project, state: StateData, step: str) -> datetime | None:
+    """The latest metrics `question` entry with a step, or None (CLI-STATE-AC06, REVIEW-LOOP).
+
+    A retry count starts again from 0 after it.
+
+    Args:
+        project: The project.
+        state: The state data.
+        step: The metrics `question` step.
+
+    Returns:
+        Its time, or None.
+
+    Raises:
+        SpeconeError: When metrics.json is damaged or refused (CLI-HARDENING-AC02).
+    """
+    from specone.metrics import load_metrics  # metrics imports this module
+
+    asked: datetime | None = None
+    for entry in load_metrics(project, str(state["id"]))["entries"]:
+        if entry.get("kind") == "question" and entry.get("step") == step:
+            when = parse_time(entry.get("at"))
+            if when is not None and (asked is None or when > asked):
+                asked = when
+    return asked
+
+
+def _rounds_after(
+    project: Project, state: StateData, step: str, is_round: Callable[[dict[str, Any]], bool]
+) -> int:
+    """Counts the moves `is_round` accepts since approval and the step's last question."""
+    history = [h for h in state.get("history", []) if isinstance(h, dict)]
+    start = 0
+    for index, item in enumerate(history):
+        if item.get("to") == "approved":
+            start = index + 1
+    cutoff = asked_at(project, state, step)
+    count = 0
+    for item in history[start:]:
+        if not is_round(item):
+            continue
+        when = parse_time(item.get("at"))
+        if cutoff is not None and (when is None or when <= cutoff):
+            continue
+        count += 1
+    return count
+
+
 def verify_rounds(project: Project, state: StateData) -> int:
     """Counts the failed verify rounds the user has not answered yet (CLI-STATE-AC06).
 
@@ -1028,28 +1076,61 @@ def verify_rounds(project: Project, state: StateData) -> int:
     Raises:
         SpeconeError: When metrics.json is damaged or refused (CLI-HARDENING-AC02).
     """
-    from specone.metrics import load_metrics  # metrics imports this module
+    return _rounds_after(project, state, "verify", is_verify_failure)
 
-    history = [h for h in state.get("history", []) if isinstance(h, dict)]
-    start = 0
-    for index, item in enumerate(history):
-        if item.get("to") == "approved":
-            start = index + 1
-    asked: datetime | None = None
-    for entry in load_metrics(project, str(state["id"]))["entries"]:
-        if entry.get("kind") == "question" and entry.get("step") == "verify":
-            when = parse_time(entry.get("at"))
-            if when is not None and (asked is None or when > asked):
-                asked = when
-    count = 0
-    for item in history[start:]:
-        if not is_verify_failure(item):
-            continue
-        when = parse_time(item.get("at"))
-        if asked is not None and (when is None or when <= asked):
-            continue
-        count += 1
-    return count
+
+REVIEW_ROUND_LIMIT = 3
+"""Fix rounds of one review loop before the owner is asked (REVIEW-LOOP)."""
+
+
+def review_fix_rounds(project: Project, state: StateData) -> int:
+    """Counts the end review fix rounds the owner has not answered yet (REVIEW-LOOP-AC02).
+
+    Counts `reviewing -> implementing` moves after the last move into
+    `approved` and after the latest metrics `question` entry with step
+    `review`.
+
+    Args:
+        project: The project.
+        state: The state data.
+
+    Returns:
+        The count.
+
+    Raises:
+        SpeconeError: When metrics.json is damaged or refused.
+    """
+    return _rounds_after(
+        project,
+        state,
+        "review",
+        lambda h: h.get("from") == "reviewing" and h.get("to") == "implementing",
+    )
+
+
+@register_guard
+def _review_round_guard(move: Move) -> list[Refusal]:
+    """Refuses a fourth move back to implementing from the end review (REVIEW-LOOP-AC02).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        One forceable `review_round_limit` refusal, or nothing.
+    """
+    if move.frm != "reviewing" or move.to != "implementing":
+        return []
+    if review_fix_rounds(move.project, move.state) < REVIEW_ROUND_LIMIT:
+        return []
+    return [
+        Refusal(
+            "review_round_limit",
+            f"the end review already sent the spec back for fixes {REVIEW_ROUND_LIMIT} "
+            "rounds; ask the owner what to do and record the question with "
+            f"`specone metrics add {move.spec.id} --question - --step review --json`",
+            True,
+        )
+    ]
 
 
 def state_payload(state: StateData) -> dict[str, Any]:
@@ -1121,7 +1202,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     spec_id = cast(str, spec.id)
     if action == "get":
         loaded = load_state(project, spec_id)
-        payload = {**state_payload(loaded), "verify_rounds": verify_rounds(project, loaded)}
+        payload = {
+            **state_payload(loaded),
+            "verify_rounds": verify_rounds(project, loaded),
+            "review_fix_rounds": review_fix_rounds(project, loaded),
+        }
         text = f"{spec_id}: {payload['state']} ({payload['lane']})"
         if payload["state"] == "blocked":
             text += f"\nblocked from {payload['blocked_from']}: {payload['question']}"

@@ -335,6 +335,35 @@
       "items": {
         "type": "string"
       }
+    },
+    "task_round": {
+      "description": "Only with `findings add --task`: the task review's fix rounds (REVIEW-LOOP-AC01). `fix_rounds` counts the task's reviews at a new commit after its first, since the last move into `approved` and the latest metrics `question` with step `implement`; `open` lists the task's open blocker and major finding IDs; `limit_reached` is true when `fix_rounds` is 3 or more and `open` is not empty.",
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string"
+        },
+        "fix_rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limit_reached": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "task",
+        "fix_rounds",
+        "open",
+        "limit_reached"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

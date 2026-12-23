@@ -47,6 +47,7 @@ from specone.state import (
     locked,
     lost_state,
     now_iso,
+    review_fix_rounds,
     runtime_dir,
     spec_warnings,
     state_path,
@@ -1704,6 +1705,7 @@ def _brief(project: Project, spec: Spec, data: dict[str, Any]) -> Result:
         "lane": data["state"]["lane"],
         "question": data["state"]["question"],
         "verify_rounds": verify_rounds(project, state),
+        "review_fix_rounds": review_fix_rounds(project, state),
         "step": next_for_spec(project, spec, state)["step"],
         "design": None
         if design is None

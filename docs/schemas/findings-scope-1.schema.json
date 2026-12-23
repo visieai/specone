@@ -125,6 +125,10 @@
               "null"
             ]
           }
+        },
+        "task_rounds": {
+          "description": "Per-task review rounds: plan task number to a list of `{commit, at}`, one per task review at a new HEAD (REVIEW-LOOP-AC01).",
+          "type": "object"
         }
       },
       "required": [

@@ -63,5 +63,5 @@ None.
 
 ### Phase 1: CLI and skills
 - [x] 1.1 Write failing tests: task_rounds items and task_round result, cutoffs, no HEAD, old data; review_fix_rounds in state get and brief, review_round_limit refusal and reset; schema and cli-json text; skill text (covers: REVIEW-LOOP-AC01, REVIEW-LOOP-AC02, REVIEW-LOOP-AC03, REVIEW-LOOP-AC04)
-- [ ] 1.2 Task rounds in findings add, review_fix_rounds and its guard, schemas and cli-json (covers: REVIEW-LOOP-AC01, REVIEW-LOOP-AC02; reuse: `verify_rounds`, `register_guard`, `load_metrics`, `parse_time` (plugin/cli/src/specone/state.py), `_add`, `_result` (plugin/cli/src/specone/findings.py))
+- [x] 1.2 Task rounds in findings add, review_fix_rounds and its guard, schemas and cli-json (covers: REVIEW-LOOP-AC01, REVIEW-LOOP-AC02; reuse: `verify_rounds`, `register_guard`, `load_metrics`, `parse_time` (plugin/cli/src/specone/state.py), `_add`, `_result` (plugin/cli/src/specone/findings.py))
 - [ ] 1.3 Implement, review and spec skills, amends of SKILL-IMPLEMENT-AC07, SKILL-REVIEW-AC04 and SKILL-BUILD-AC01 (covers: REVIEW-LOOP-AC03, REVIEW-LOOP-AC04; reuse: the **Review next to the build** item (plugin/skills/implement/full-lane.md), **When to stop and ask** (plugin/skills/spec/SKILL.md))
