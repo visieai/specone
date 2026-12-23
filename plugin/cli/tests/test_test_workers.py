@@ -108,35 +108,35 @@ class WorkersTest(unittest.TestCase):
     def test_TEST_WORKERS_AC03_default_is_cpus_minus_the_load(self) -> None:
         # TEST-WORKERS-AC03: on 10 CPUs, load 0.0, 8.4 and 290.0 give 10, 2 and 1 workers.
         for load_1m, want in ((0.0, 10), (8.4, 2), (290.0, 1)):
-            with mock.patch("os.getloadavg", return_value=(load_1m, 0.0, 0.0)):
+            with mock.patch("os.getloadavg", create=True, return_value=(load_1m, 0.0, 0.0)):
                 self.assertEqual(self.par.pick_jobs(os.environ)[0], want, load_1m)
 
     def test_TEST_WORKERS_AC03_summary_names_the_load_only_when_it_lowered(self) -> None:
         # TEST-WORKERS-AC03: `2 workers (load 8.4 on 10 CPUs)`; else today's summary.
-        with mock.patch("os.getloadavg", return_value=(8.4, 0.0, 0.0)):
+        with mock.patch("os.getloadavg", create=True, return_value=(8.4, 0.0, 0.0)):
             jobs, note = self.par.pick_jobs(os.environ)
         outcome = self.par.Outcome(self.root, "tests.test_a", 0, "Ran 1 test\n")
         _, out = quiet(self.par.report, [outcome], jobs, note=note)
         self.assertIn("2 workers (load 8.4 on 10 CPUs)", out)
-        with mock.patch("os.getloadavg", return_value=(0.5, 0.0, 0.0)):
+        with mock.patch("os.getloadavg", create=True, return_value=(0.5, 0.0, 0.0)):
             self.assertEqual(self.par.pick_jobs(os.environ), (10, None))
         os.environ[ENV] = "2"
-        with mock.patch("os.getloadavg", return_value=(8.4, 0.0, 0.0)):
+        with mock.patch("os.getloadavg", create=True, return_value=(8.4, 0.0, 0.0)):
             self.assertEqual(self.par.pick_jobs(os.environ), (2, None))
 
     def test_TEST_WORKERS_AC03_ci_reads_no_load(self) -> None:
         # TEST-WORKERS-AC03: with CI set, one worker per CPU at any load, and no load read.
         os.environ["CI"] = "true"
-        with mock.patch("os.getloadavg", return_value=(290.0, 0.0, 0.0)) as loadavg:
+        with mock.patch("os.getloadavg", create=True, return_value=(290.0, 0.0, 0.0)) as loadavg:
             self.assertEqual(self.par.pick_jobs(os.environ), (10, None))
         loadavg.assert_not_called()
 
     def test_TEST_WORKERS_AC03_unreadable_load_gives_one_per_cpu(self) -> None:
         # TEST-WORKERS-AC03: no os.getloadavg (Windows) or an OSError gives 10 workers.
-        with mock.patch("os.getloadavg", side_effect=OSError("no load")):
+        with mock.patch("os.getloadavg", create=True, side_effect=OSError("no load")):
             self.assertEqual(self.par.pick_jobs(os.environ), (10, None))
-        with mock.patch.object(os, "getloadavg", create=True):
-            del os.getloadavg
+        no_load = mock.Mock(spec=["cpu_count"], cpu_count=mock.Mock(return_value=10))
+        with mock.patch.object(self.par, "os", no_load):
             self.assertEqual(self.par.pick_jobs(os.environ), (10, None))
 
 

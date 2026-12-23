@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-WORKERS",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -128,10 +128,24 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-23T05:55:45Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
-    "at": "2026-12-23T00:54:03Z"
+    "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
+    "at": "2026-12-23T05:55:41Z"
+  },
+  "last_sync": {
+    "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
+    "ac_sha256": "1fd794bba671cbffa1a07461422617c5d590f4f738fb2177f49f6497575e96f8",
+    "at": "2026-12-23T05:55:45Z"
   }
 }
