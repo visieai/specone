@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from specone.command import SpeconeError, UsageError
+from specone.secrets import find_project
 
 if TYPE_CHECKING:
     from specone.spec import Spec
@@ -49,11 +50,8 @@ def find_root(start: Path) -> Path | None:
     Returns:
         The resolved project root, or None when no folder holds the config.
     """
-    start = start.resolve()
-    for folder in (start, *start.parents):
-        if (folder / CONFIG_PATH).is_file():
-            return folder
-    return None
+    found = find_project(start.resolve())  # the one upward search (SECRET-LIST)
+    return found.resolve() if found is not None else None
 
 
 def load_config(path: Path) -> dict[str, Any]:

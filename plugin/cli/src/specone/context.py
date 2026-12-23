@@ -1223,6 +1223,7 @@ def secret_renames(
         Root-relative paths; empty outside git.
     """
     pairs: list[tuple[str, str]] = []
+    checked: dict[str, str] = {}  # a status path outside the project -> its matcher form
     commits = [c for c in (base, end) if c and COMMIT_RE.fullmatch(c)]
     if base in commits:
         args = ["diff", "--raw", "--no-abbrev", "-z", "-M", "-C", "--find-copies-harder", "-l0"]
@@ -1258,9 +1259,10 @@ def secret_renames(
             # is never diffed, and its partner inside is still hidden.
             inside = [p[len(prefix) :] if p.startswith(prefix) else p for p in (old, new)]
             pairs.append((inside[0], inside[1]))
+            checked.update(zip(inside, (_match_path(prefix, p) for p in (old, new)), strict=True))
     found: set[str] = set()
     for old, new in pairs:
-        if is_secret(old) or is_secret(new):
+        if is_secret(checked.get(old, old)) or is_secret(checked.get(new, new)):
             found.update((old, new))
     found |= _secret_copies(project, [*commits, "HEAD"], list(candidates), end)
     return found
@@ -1276,6 +1278,17 @@ EMPTY_BLOBS = (
 def _project_path(prefix: str, path: str) -> str:
     """A repository path relative to the project folder when it is inside."""
     return path[len(prefix) :] if prefix and path.startswith(prefix) else path
+
+
+def _match_path(prefix: str, path: str) -> str:
+    """The form of a repository path the secret matcher reads (SECRET-LIST-AC03, AC04).
+
+    Inside the project folder: root-relative. Outside: under `../`, so every
+    folder part counts and no `!` or anchored entry applies to it.
+    """
+    if not prefix or path.startswith(prefix):
+        return path[len(prefix) :]
+    return "../" + path
 
 
 def _blob_ids(project: Project, chunk: list[str]) -> list[tuple[str, str]]:
@@ -1306,12 +1319,12 @@ def _secret_copies(
         out = git(project.root, "ls-tree", "-r", "-z", "--full-tree", tree)
         for line in os.fsdecode(out or b"").split("\0"):
             meta, _, path = line.partition("\t")
-            if path and is_secret(_project_path(prefix, path)) and meta.split()[1:2] == ["blob"]:
+            if path and is_secret(_match_path(prefix, path)) and meta.split()[1:2] == ["blob"]:
                 blobs.setdefault(meta.split()[2], _project_path(prefix, path))
     staged = git(project.root, "ls-files", "-s", "-z")
     for line in os.fsdecode(staged or b"").split("\0"):
         meta, _, path = line.partition("\t")
-        if path and is_secret(_project_path(prefix, path)) and len(meta.split()) >= 2:
+        if path and is_secret(_match_path(prefix, path)) and len(meta.split()) >= 2:
             blobs.setdefault(meta.split()[1], _project_path(prefix, path))
     # Untracked and ignored secret files on disk: git reads them and returns
     # only their IDs, so the CLI still never opens a secret file.
