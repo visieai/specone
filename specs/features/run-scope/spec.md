@@ -76,6 +76,7 @@ Every spec records a failing red run and a passing green run before review. Toda
 - specone's own repo: its `cli` app's `test` (`make -C ../.. test`) is not a known runner. A spec that is not yet past its red run sets `test: make -C ../.. test-spec SPEC=<ID>` (TEST-FAST-AC01); its verify still runs the full `check` (VERIFY-CHECK). Specs past red, and done specs, keep `test: make -C ../.. test`, so their recorded runs stay valid. The `action` app's `test` (`PYTHONPATH=src python3 -m unittest`) narrows by itself.
 - A front matter `test` that is narrower than the suite also replaces the app's `test` in verify, as today; for an app with no `check`, verify then never runs the full suite. Accepted: the front matter `test` is the owner's explicit choice per spec.
 - No new dependency. Path quoting uses the standard library (`shlex.quote` on POSIX, `subprocess.list2cmdline` on Windows).
+- Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - Measure: for specs built after this change, count red and green runs without `scope` (full runs) per spec in `state.json`, and their `duration_s`; target 0 full runs when the runner is known.
 
 ## Glossary
@@ -92,3 +93,4 @@ Every spec records a failing red run and a passing green run before review. Toda
 
 - 2026-12-23: Created (owner decision 2026-12-23: red and green run only the spec's own tests; the full suite runs once per verify round).
 - 2026-12-23: Spec review applied: `make test-spec` with no file prints `No tests found` (script change); green may still use the red run's command; several apps narrow the first app.
+- 2026-12-23: Redundancy pass: no overlap with TEST-WORKERS (worker count), SLOW-TESTS or PARALLEL-CHECK; test budget line added.

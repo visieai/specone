@@ -84,4 +84,4 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-owner-commands.md.
 - 2026-12-22: OWNER-COMMANDS-AC01 amended: owner (v0.31): the slash command approves several IDs, as specone approve does (CLI-APPROVE F1)
 - 2026-12-22: Changed by OWNER-NEXT (OWNER-NEXT-AC01): the next step after an owner step is now the next step of the spec it acted on, in the plugin form (OWNER-COMMANDS-AC01's "the next step as `specone next` gives it"). AC text unchanged.
-- 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC07): the owner's approve words take `--baseline` and `--dry-run`; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
+- 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC07): the owner's approve words take `--baseline`; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
