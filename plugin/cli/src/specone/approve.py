@@ -83,32 +83,75 @@ HASH_VERSION = 2
 """The hash version new approvals record (AC-HASH-FULL-AC01)."""
 
 
-def _visible(text: str, comment: bool) -> tuple[str, bool]:
-    """Drops HTML comments from a line that starts or continues one.
+def _visible(text: str) -> str:
+    """Drops the HTML comments that open and close on one line.
+
+    `<!-->` and `<!--->` are whole comments; an opener with no `-->` after it
+    on the line is kept as text (AC-HASH-FULL-AC02).
 
     Args:
         text: The stripped line.
-        comment: Whether a comment is open before the line.
 
     Returns:
-        The text outside comments, stripped, and whether a comment is still
-        open after the line.
+        The text outside those comments, stripped.
     """
     kept: list[str] = []
-    while text:
-        if comment:
-            end = text.find("-->")
-            if end < 0:
-                break
-            text, comment = text[end + 3 :], False
-        else:
-            start = text.find("<!--")
-            if start < 0:
-                kept.append(text)
-                break
-            kept.append(text[:start])
-            text, comment = text[start + 4 :], True
-    return "".join(kept).strip(), comment
+    while (start := text.find("<!--")) >= 0:
+        end = text.find("-->", start + 2)
+        if end < 0:
+            break
+        kept.append(text[:start])
+        text = text[end + 3 :]
+    kept.append(text)
+    return "".join(kept).strip()
+
+
+def _indent(line: str) -> int:
+    """Returns the columns of white space a line starts with (tab = 4)."""
+    wide = line.expandtabs(4)
+    return len(wide) - len(wide.lstrip())
+
+
+def _uncommented(ac: AC) -> list[tuple[str, bool]]:
+    """Returns an AC's body lines without HTML comment blocks (AC-HASH-FULL-AC02).
+
+    Only a line starting with `<!--`, indented under 4 columns and outside
+    fenced code, opens a comment. It hides every line, fenced ones too, up to
+    the first line with `-->`, whose visible rest is kept. A comment hides
+    nothing (its lines are kept as text) when it is not closed in the AC, or
+    when a line indented less than an indented opener ends its list item
+    before the close.
+
+    Args:
+        ac: The AC.
+
+    Returns:
+        Each kept line, stripped, with whether it is fenced code.
+    """
+    fenced = {number for number, _ in ac.fenced}
+    kept: list[tuple[str, bool]] = []
+    opened: list[tuple[str, bool]] | None = None
+    indent = 0
+    for number, line in sorted(ac.body + ac.fenced):
+        text, code = line.strip(), number in fenced
+        if opened is not None:
+            if indent and text and _indent(line) < indent:
+                kept.extend(opened)
+                opened = None
+            elif (end := text.find("-->")) < 0:
+                opened.append((text, code))
+                continue
+            else:
+                kept.append((_visible(text[end + 3 :]), False))
+                opened = None
+                continue
+        if not code and text.startswith("<!--") and _indent(line) < 4:
+            if (end := text.find("-->", 2)) < 0:
+                opened, indent = [(text, False)], _indent(line)
+                continue
+            text = _visible(text[end + 3 :])
+        kept.append((text, code))
+    return kept + (opened or [])
 
 
 def _clauses(ac: AC) -> list[str]:
@@ -116,7 +159,7 @@ def _clauses(ac: AC) -> list[str]:
 
     A Given/When/Then/And/But line starts a clause; every other non-blank
     line joins the current one (text before the first keyword line is its own
-    clause). HTML comments (`<!--` to `-->`) are skipped, but visible text
+    clause). HTML comments are skipped (`_uncommented`), but visible text
     after `-->` on the same line is kept. Fenced code lines, markers
     included, join the current clause.
 
@@ -127,17 +170,10 @@ def _clauses(ac: AC) -> list[str]:
         Each clause's lines joined by one space, whitespace runs collapsed.
     """
     clauses: list[list[str]] = []
-    comment = False
-    fenced = {number for number, _ in ac.fenced}
-    for number, line in sorted(ac.body + ac.fenced):
-        text = line.strip()
-        code = number in fenced
-        if not code and (comment or text.startswith("<!--")):
-            text, comment = _visible(text, comment)
-            line = text
+    for text, code in _uncommented(ac):
         if not text:
             continue
-        if not clauses or (not code and _KEYWORD_RE.match(bare_line(line))):
+        if not clauses or (not code and _KEYWORD_RE.match(bare_line(text))):
             clauses.append([])
         clauses[-1].append(text)
     return [_collapse(" ".join(clause)) for clause in clauses]

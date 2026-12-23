@@ -298,6 +298,7 @@ class BrokenAC04(StoreCase):
     def test_WAIVER_STORE_AC04_broken_entries_and_file_waive_nothing(self) -> None:
         cases = {
             "not toml": (HEADER + "\n[[waivers]\nid = \n", "line"),
+            "too deep": ("waivers = " + "[" * 5000 + "]" * 5000 + "\n", "not valid TOML"),
             "no reason": (store(entry(LODASH_ID, reason="")), LODASH_ID),
             "bad date": (store(entry(LODASH_ID, until="2099-13-40")), LODASH_ID),
             "unknown key": (store(entry(LODASH_ID) + 'extra = "x"\n'), LODASH_ID),

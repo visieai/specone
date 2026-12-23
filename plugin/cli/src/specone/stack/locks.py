@@ -349,12 +349,12 @@ def read_yarn_lock(text: str) -> dict[str, str]:
         Specs (`name@range`) mapped to their versions; "" for an entry that
         is not a registry one (file or git: FIX-DEPS-INIT-AC02).
     """
-    return {
-        spec: entry.version if _yarn_key(entry) is not None else ""
-        for entry in _yarn_entries(text)
-        if entry.version is not None
-        for spec in entry.specs
-    }
+    found: dict[str, str] = {}
+    for entry in _yarn_entries(text):
+        if entry.version is not None:
+            version = entry.version if _yarn_key(entry) is not None else ""
+            found.update(dict.fromkeys(entry.specs, version))  # one key per entry: linear
+    return found
 
 
 def yarn_version(entries: dict[str, str], name: str, constraint: str) -> str | None:
