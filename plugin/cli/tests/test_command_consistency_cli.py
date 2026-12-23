@@ -125,6 +125,22 @@ class CliMessagesAC03Test(ApproveCase):
         out = self.next_out(root)
         self.assertIn(f"you run: specone state set {DEMO} draft --by <name>", out)
 
+    def test_COMMAND_CONSISTENCY_AC03_stale_done_cli_line_runs_as_typed(self) -> None:
+        # A human-only cli_command holds no `<placeholder>` (a shell redirect); --by is optional.
+        root = self.stale()
+        data = read_state(root, DEMO)
+        write_state(root, DEMO, state="done", approval=data["approval"], history=path_to("done"))
+        payload = self.next_json(root)
+        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} draft")
+        self.assertNotIn("<", self.next_out(root))
+
+    def test_COMMAND_CONSISTENCY_AC03_next_cli_commands_have_no_by_placeholder(self) -> None:
+        # Sweep: the stale active and approved steps run as typed too.
+        payload = self.next_json(self.stale())
+        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} spec_review")
+        payload = self.next_json(self.approved_project())
+        self.assertNotIn("<", payload["cli_command"] or "")
+
     def test_COMMAND_CONSISTENCY_AC03_no_config_error_names_spec_skill(self) -> None:
         from specone.command import UsageError
         from specone.project import load_project
