@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -395,6 +395,16 @@
       "note": "test trim",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T08:04:39Z",
+      "by": "specone",
+      "note": "test trim: redundant cases removed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
