@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AMENDED-BY",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -129,10 +129,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:57:08Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "30c1798b98bb342d5a9f29f5340f53b4ccf05820",
-    "at": "2026-12-23T05:15:01Z"
+    "commit": "c884890dc00095c86b28ce3fa0b3359c18e1b532",
+    "at": "2026-12-23T05:57:05Z"
   }
 }
