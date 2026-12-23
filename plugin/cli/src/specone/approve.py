@@ -107,9 +107,9 @@ def _visible(text: str) -> str:
 
 
 def _indent(line: str) -> int:
-    """Returns the columns of white space a line starts with (tab = 4)."""
+    """Returns the columns of spaces and tabs a line starts with (tab = 4)."""
     wide = line.expandtabs(4)
-    return len(wide) - len(wide.lstrip())
+    return len(wide) - len(wide.lstrip(" "))
 
 
 def _uncommented(ac: AC) -> list[tuple[str, bool]]:
@@ -145,7 +145,8 @@ def _uncommented(ac: AC) -> list[tuple[str, bool]]:
                 kept.append((_visible(text[end + 3 :]), False))
                 opened = None
                 continue
-        if not code and text.startswith("<!--") and _indent(line) < 4:
+        # Only spaces and tabs may come before an opener (AC-HASH-FULL-AC02).
+        if not code and line.lstrip(" \t").startswith("<!--") and _indent(line) < 4:
             if (end := text.find("-->", 2)) < 0:
                 opened, indent = [(text, False)], _indent(line)
                 continue

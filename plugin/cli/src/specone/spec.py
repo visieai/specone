@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from specone.frontmatter import FrontMatter, FrontMatterError, parse_frontmatter
+from specone.frontmatter import FrontMatter, FrontMatterError, md_lines, parse_frontmatter
 from specone.project import Project
 from specone.secrets import is_regular_file, memo, read_bounded
 
@@ -32,7 +32,8 @@ HISTORY = "history"
 # `(.*)` plus `.strip()` instead of `(.*?)\s*$`, which takes quadratic time.
 _SECTION_RE = re.compile(r"^##(?!#)\s+(.*)$")
 _SUBHEADING_RE = re.compile(r"^###(?!#)\s*(.*)$")
-_FENCE_RE = re.compile(r"^\s*(```|~~~)")
+# A fence marker run and the rest of its line (AC-HASH-FULL-AC02).
+_FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})(.*)$")
 
 
 @dataclass(frozen=True)
@@ -231,8 +232,31 @@ def _body_lines(text: str, start: int) -> list[tuple[int, str]]:
         (line, text) pairs for the lines from `start` on.
     """
     return [
-        (number, line) for number, line in enumerate(text.splitlines(), start=1) if number >= start
+        (number, line) for number, line in enumerate(md_lines(text), start=1) if number >= start
     ]
+
+
+def _fence_after(fence: str | None, match: re.Match[str] | None) -> str | None:
+    """Returns the open fence after a line, as CommonMark reads it (AC-HASH-FULL-AC02).
+
+    A backtick opener's info string has no backtick. A closer is a run of the
+    opener's character, at least as long, with only spaces or tabs after it.
+
+    Args:
+        fence: The open fence's marker run, or None.
+        match: The line's `_FENCE_RE` match, or None.
+
+    Returns:
+        The marker run of the fence still open after the line, or None.
+    """
+    if match is None:
+        return fence
+    run, rest = match.group(1), match.group(2)
+    if fence is None:
+        return None if run[0] == "`" and "`" in rest else run
+    if run[0] == fence[0] and len(run) >= len(fence) and not rest.strip(" \t"):
+        return None
+    return fence
 
 
 def parse_spec(text: str, path: Path, root: Path) -> Spec:
@@ -266,14 +290,11 @@ def parse_spec(text: str, path: Path, root: Path) -> Spec:
     for number, line in _body_lines(text, start):
         # Fenced code blocks, markers included, are left out of section and
         # AC bodies, so sample text cannot satisfy or trip a check.
-        fence_match = _FENCE_RE.match(line)
-        if fence is not None or fence_match:
+        after = _fence_after(fence, _FENCE_RE.match(line))
+        if fence is not None or after is not None:
             if current_ac is not None:
                 current_ac.fenced.append((number, line))  # AC-HASH-FULL-AC02
-            if fence_match and fence is None:
-                fence = fence_match.group(1)
-            elif fence_match and fence_match.group(1) == fence:
-                fence = None
+            fence = after
             continue
         section_match = _SECTION_RE.match(line)
         if section_match:

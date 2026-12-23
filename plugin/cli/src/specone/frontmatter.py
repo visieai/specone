@@ -91,6 +91,22 @@ def _parse_value(raw: str) -> FrontValue:
     return _unquote(raw)
 
 
+def md_lines(text: str) -> list[str]:
+    """Splits text into lines where Markdown does: at LF, CRLF or CR only.
+
+    `str.splitlines` also splits at form feed, U+2028 and other characters
+    that a Markdown renderer keeps inside one line (AC-HASH-FULL-AC02).
+
+    Args:
+        text: The text.
+
+    Returns:
+        The lines, without their line ends.
+    """
+    lines = re.split(r"\r\n|\r|\n", text)
+    return lines[:-1] if lines[-1] == "" else lines
+
+
 def parse_frontmatter(text: str) -> FrontMatter | None:
     """Parses the front matter at the top of a Markdown file.
 
@@ -104,7 +120,7 @@ def parse_frontmatter(text: str) -> FrontMatter | None:
         FrontMatterError: When the front matter is outside the subset or has
             no closing `---`.
     """
-    lines = text.splitlines()
+    lines = md_lines(text)
     if not lines or lines[0].rstrip() != _DELIMITER:
         return None
     values: dict[str, FrontValue] = {}
