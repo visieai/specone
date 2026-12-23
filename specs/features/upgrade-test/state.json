@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-TEST",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -401,11 +401,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:14:17Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-    "at": "2026-12-23T09:24:08Z"
+    "commit": "00cfc9daca2f8679bb25917233b57f4100eaf279",
+    "at": "2026-12-23T12:14:04Z"
   },
   "previous_ac_hashes": {
     "UPGRADE-TEST-AC01": "2a3eb5a7e0abc4eedee57adc837a099b56c5f9178fccbc94589dd01197a2d7ea",

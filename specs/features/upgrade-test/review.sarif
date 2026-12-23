@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/ac01-retired-skill-breaks-method-compare",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When the previous release ships a skill HEAD no longer ships, init reports `remove` items for it, but `expected_methods` lists only HEAD's skills, so `assertEqual(methods, expected)` fails before the `gone` check runs."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T09:24:08Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T12:13:59Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "00cfc9daca2f8679bb25917233b57f4100eaf279",
+              "at": "2026-12-23T12:13:59Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "UPGRADE-TEST",
         "last_review": {
-          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-          "spec_sha256": "1353d5dcff85c9d6f3e60d554c8e809fff65e6ed93d13e14ed82e8db606dbea6",
-          "ac_sha256": "87daa9bbb46e5f3ed52c064071ce424e3a85c02204dfd119092bdff19042add3",
-          "at": "2026-12-23T09:24:08Z",
+          "commit": "00cfc9daca2f8679bb25917233b57f4100eaf279",
+          "spec_sha256": "cb27377156a4952a12eee71fa1e832fc77718ade3cad3bc8c659e734b813063b",
+          "ac_sha256": "ee4c1476f72dc9fb53dedb5e2cc4273bffb919dcdfa96e2023b833002601d1ab",
+          "at": "2026-12-23T12:14:04Z",
           "lenses": {
-            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
+            "spec-compliance": "00cfc9daca2f8679bb25917233b57f4100eaf279",
+            "security": "00cfc9daca2f8679bb25917233b57f4100eaf279"
           },
           "base_from": "last_review",
           "dirty_lenses": [
