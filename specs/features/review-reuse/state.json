@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-REUSE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -219,6 +219,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T06:27:48Z",
+      "by": "specone",
+      "note": "test trim",
+      "rework": true,
       "forced": false
     }
   ],
