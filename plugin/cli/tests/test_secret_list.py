@@ -744,6 +744,15 @@ class HookAC06Test(unittest.TestCase):
                 self.reason(self.decide("Grep", pattern="x", glob=glob))
                 self.reason(self.decide("Bash", command=f"ls {glob}"))
 
+    def test_SECRET_LIST_AC06_allow_entry_not_applied_after_cd(self) -> None:
+        # SECRET-LIST-AC06 (release audit): after `cd`, `pip.conf` may be another
+        # folder's file, so the `!pip.conf` entry does not allow it.
+        self.assertEqual(self.decide("Bash", command="cat pip.conf"), "")
+        for command in ("cd sub && cat pip.conf", "cd /etc; cat pip.conf",
+                        "pushd sub && cat pip.conf"):  # fmt: skip
+            with self.subTest(command=command):
+                self.assertIn("pip.conf", self.reason(self.decide("Bash", command=command)))
+
     def test_SECRET_LIST_AC06_reads_only_the_input_and_the_config(self) -> None:
         sub = self.root / "src"
         sub.mkdir()

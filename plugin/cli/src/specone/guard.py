@@ -69,6 +69,7 @@ ORDINARY_SAMPLES = (
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 UNQUOTE = str.maketrans("", "", "'\"")
 DRIVE = re.compile(r"[A-Za-z]:/")
+CHANGES_FOLDER = re.compile(r"(?:^|[\s;&|(`])(?:cd|pushd)(?=[\s;&|)]|$)")
 
 
 @functools.lru_cache(maxsize=8)
@@ -414,7 +415,9 @@ def named_secret(
     if tool == "Bash":
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
-        values = [(word, True, False) for word in [*words, *_resolved(words, cwd)]]
+        # After `cd` a word may name another folder's file: no `!` entry applies.
+        allow = not (isinstance(command, str) and CHANGES_FOLDER.search(command))
+        values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
         paths = [
