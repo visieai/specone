@@ -164,6 +164,9 @@ OWNER_SUB = re.compile(r"\bowner\s+(approve|waive|accept)\b")
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
 HELP_WORDS = ("-h", "--help")
 PROOF_FILES = ("state.json", "review.sarif")
+# WAIVER-STORE-AC05: the stored audit waivers; only the CLI writes them, anywhere in the tree.
+WAIVER_STORE = "audit-waivers.toml"
+WRITE_GUARDED = (*PROOF_FILES, WAIVER_STORE)
 # Shell operators inside one command: subshells, substitutions and redirects.
 OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
@@ -846,7 +849,10 @@ def _proof_file(value: str, cwd: str) -> str | None:
     on it is named `specs` or a `spec.md` sits next to it.
     """
     path = value.strip().strip("'\"").replace("\\", "/")
-    if posixpath.basename(path).lower() not in PROOF_FILES:  # any case (GUARD-GAPS-TWO-AC02)
+    name = posixpath.basename(path).lower()
+    if name == WAIVER_STORE:  # WAIVER-STORE-AC05: any folder, any case
+        return path
+    if name not in PROOF_FILES:  # any case (GUARD-GAPS-TWO-AC02)
         return None
     full = posixpath.normpath(posixpath.join(cwd.replace("\\", "/"), path)) if cwd else path
     if "specs" in full.lower().split("/")[:-1]:
@@ -892,7 +898,7 @@ def _copy_targets(
         if one_here and len(files) == 1:
             return [posixpath.basename(files[0].rstrip("/"))]
         *sources, last = files
-        if posixpath.basename(last.rstrip("/")).lower() in PROOF_FILES and not last.endswith("/"):
+        if posixpath.basename(last.rstrip("/")).lower() in WRITE_GUARDED and not last.endswith("/"):
             return [last]
         folder, files = last, sources
     return [posixpath.join(folder, posixpath.basename(source)) for source in files]
@@ -959,7 +965,7 @@ def _bash_writes(command: str, cwd: str) -> str | None:
     """The proof file a Bash command writes, following `cd` (HUMAN-ONLY-AC06)."""
     if len(command) > MAX_COMMAND:
         lowered = command.lower()  # any case (GUARD-GAPS-TWO-AC02)
-        return next((name for name in PROOF_FILES if name in lowered), None)
+        return next((name for name in WRITE_GUARDED if name in lowered), None)
     for part in _parts(command):
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
@@ -1025,6 +1031,12 @@ def human_only_reason(name: str, command: str) -> str:
 
 def proof_file_reason(path: str) -> str:
     """The refusal reason for a write to a proof file (HUMAN-ONLY-AC06)."""
+    if posixpath.basename(path.replace("\\", "/")).lower() == WAIVER_STORE:  # WAIVER-STORE-AC05
+        return (
+            f"specone: {path} holds the stored audit waivers; only the specone CLI writes "
+            "this file (`specone audit --sarif` with the user's typed reasons) and the owner "
+            "edits it by hand. An agent never writes it."
+        )
     return (
         f"specone: {path} holds the approval or the findings and is written only by the "
         "specone CLI; an agent never edits it by hand. Use the specone command that "
