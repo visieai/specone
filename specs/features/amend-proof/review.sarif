@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/amend-proof-move-index"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/amend-proof-move-index",
+          "level": "note",
+          "message": {
+            "text": "The proven_by green run gets move_index len(history) after the move (the index testrun records right after it, so the run counts since entering verifying), not the history index of the move itself (len - 1); AC02's wording 'that move's index' can read either way."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/shared_proof.py"
+                },
+                "region": {
+                  "startLine": 382
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "amend-proof-move-index",
+            "file": "plugin/cli/src/specone/shared_proof.py",
+            "line": 382,
+            "ac": "AMEND-PROOF-AC02",
+            "summary": "The proven_by green run gets move_index len(history) after the move (the index testrun records right after it, so the run counts since entering verifying), not the history index of the move itself (len - 1); AC02's wording 'that move's index' can read either way.",
+            "evidence": "shared_proof.py amend_mutate calls reused_record(run, source, len(state['history']), 'green') after apply_move appended the verifying entry; test_amend_proof asserts len(history).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T09:48:39Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f3dce73f68e3bceae04b682631001e6c42f387729aedf5f9e7d1298671b36c1b"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "AMEND-PROOF",
+        "last_review": {
+          "commit": "0ee2479e86ebb6654062ef35a69ff010ec34bd08",
+          "spec_sha256": "3941f5f844ec87f329a3e739ce946c7fefc419fd10bd52f8e8f136e5e4cfadd7",
+          "ac_sha256": "23374500015d115e38454c688a1154cf323d7fada2223a583ce64d87555bfdb5",
+          "at": "2026-12-23T09:48:39Z",
+          "lenses": {
+            "spec-compliance": "0ee2479e86ebb6654062ef35a69ff010ec34bd08",
+            "security": "0ee2479e86ebb6654062ef35a69ff010ec34bd08"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "0ee2479e86ebb6654062ef35a69ff010ec34bd08",
+            "1.3": "c54835b98179ebc69309fafb42928f1c3563011d"
+          }
+        }
+      }
+    }
+  ]
+}

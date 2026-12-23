@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AMEND-PROOF",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -130,6 +130,19 @@
       "note": "build done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:48:40Z",
+      "by": "specone",
+      "note": "end review: no blocker or major",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "0ee2479e86ebb6654062ef35a69ff010ec34bd08",
+    "at": "2026-12-23T09:48:39Z"
+  }
 }
