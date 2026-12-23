@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -174,6 +174,23 @@
       "dirty": false,
       "move_index": 17,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-HARDENING",
+      "command_sha256": "f6b771f043779acbf1245b9046b13c163a35af2df0b3a419e3350be723bdc812",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ab4e289828401935afa5a3f1eb2ee2b172983877",
+      "dirty": false,
+      "duration_s": 67.113,
+      "started_at": "2026-12-23T16:36:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-HARDENING\"\nOK: 7 modules, 299 tests, 1 workers (load 17.5 on 10 CPUs)\n",
+      "move_index": 21,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -366,6 +383,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:38:02Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "87924821e4f5f7c83dedec2c612a0239e788bfa6",
