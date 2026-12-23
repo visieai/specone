@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "INPUT-ROBUST",
         "last_review": {
-          "commit": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
-          "spec_sha256": "0553a3aa2ea25f2d21d281630a9c11992ff1458de43ede9c7609c08e95930e5c",
-          "ac_sha256": "317295995bc7e6ee99ac54ffad545043e91cca5273e91e5b45dee4b7d1f05699",
-          "at": "2026-12-23T05:56:31Z",
+          "commit": "67b7e5a64d3aaecdec63df678878213c10ca4baf",
+          "spec_sha256": "c41a8e899b82b279bcdb4abd63ca4ebb7e8def1fec58ea04db4ba9c6d1bb18ec",
+          "ac_sha256": "9ead406a8ecac8d494f37cdda31ef4ebcb5a03fd8cceb6c1a1c8d4c294f577da",
+          "at": "2026-12-23T08:45:57Z",
           "lenses": {
-            "spec-compliance": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
-            "security": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5"
+            "spec-compliance": "67b7e5a64d3aaecdec63df678878213c10ca4baf",
+            "security": "67b7e5a64d3aaecdec63df678878213c10ca4baf"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
