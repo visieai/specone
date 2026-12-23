@@ -30,7 +30,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make check",
+      "command_sha256": "4a5b5cf7d4522d9fa9333a49af09b49b60b3cbcab91159faaa058aae59154d84",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2df0c16c318b0e09cd69fea4a08cb91a366b3128",
+      "dirty": false,
+      "duration_s": 0.013,
+      "started_at": "2026-12-23T00:46:02Z",
+      "output_tail": "make: *** No rule to make target `check'.  Stop.\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

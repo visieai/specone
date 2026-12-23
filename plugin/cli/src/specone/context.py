@@ -147,7 +147,7 @@ def file_tokens(project: Project, path: Path, *, text: str | None = None) -> dic
     full = path if path.is_absolute() else project.root / path
     if text is None:
         text = read_text(project, full)
-    elif is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+    elif is_secret(full) or not _inside(project, full) or not is_regular_file(full):
         return None
     if text is None:
         return None
@@ -165,7 +165,7 @@ def read_text(project: Project, full: Path) -> str | None:
         The text (invalid UTF-8 replaced), or None for a secret name, a path
         outside the root, or a missing, non-regular or unreadable file.
     """
-    if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+    if is_secret(full) or not _inside(project, full) or not is_regular_file(full):
         return None
     try:
         data = read_bounded(full, MAX_FILE_BYTES)[:MAX_FILE_BYTES]
@@ -452,9 +452,7 @@ def _test_helpers(project: Project, app_path: str, test_files: set[str]) -> list
     for path in walk_files(top):
         rel = relative(path, project.root)
         parts = PurePosixPath(rel).parts
-        if is_secret(path.name) or any(
-            part in HELPER_SKIPPED or part.startswith(".") for part in parts
-        ):
+        if is_secret(path) or any(part in HELPER_SKIPPED or part.startswith(".") for part in parts):
             continue
         if path.name == "conftest.py" or (
             rel not in test_files
@@ -1262,7 +1260,7 @@ def secret_renames(
             pairs.append((inside[0], inside[1]))
     found: set[str] = set()
     for old, new in pairs:
-        if is_secret(PurePosixPath(old).name) or is_secret(PurePosixPath(new).name):
+        if is_secret(old) or is_secret(new):
             found.update((old, new))
     found |= _secret_copies(project, [*commits, "HEAD"], list(candidates), end)
     return found
@@ -1308,12 +1306,12 @@ def _secret_copies(
         out = git(project.root, "ls-tree", "-r", "-z", "--full-tree", tree)
         for line in os.fsdecode(out or b"").split("\0"):
             meta, _, path = line.partition("\t")
-            if path and is_secret(PurePosixPath(path).name) and meta.split()[1:2] == ["blob"]:
+            if path and is_secret(_project_path(prefix, path)) and meta.split()[1:2] == ["blob"]:
                 blobs.setdefault(meta.split()[2], _project_path(prefix, path))
     staged = git(project.root, "ls-files", "-s", "-z")
     for line in os.fsdecode(staged or b"").split("\0"):
         meta, _, path = line.partition("\t")
-        if path and is_secret(PurePosixPath(path).name) and len(meta.split()) >= 2:
+        if path and is_secret(_project_path(prefix, path)) and len(meta.split()) >= 2:
             blobs.setdefault(meta.split()[1], _project_path(prefix, path))
     # Untracked and ignored secret files on disk: git reads them and returns
     # only their IDs, so the CLI still never opens a secret file.
@@ -1323,7 +1321,7 @@ def _secret_copies(
         {
             os.fsdecode(raw)
             for raw in ((loose or b"") + b"\0" + (ignored or b"")).split(b"\0")
-            if raw and is_secret(PurePosixPath(os.fsdecode(raw)).name)
+            if raw and is_secret(os.fsdecode(raw))
         }
     )
     for start in range(0, len(on_disk), 200):
@@ -1333,7 +1331,7 @@ def _secret_copies(
         blobs.pop(empty, None)
     if not blobs:
         return set()
-    plain = [c for c in candidates if not is_secret(PurePosixPath(c).name)]
+    plain = [c for c in candidates if not is_secret(c)]
     found: set[str] = set()
     if end and COMMIT_RE.fullmatch(end):
         for path in plain:

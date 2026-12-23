@@ -29,7 +29,21 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
 from specone.project import DEFAULT_CONFIG, Project, load_config
-from specone.secrets import MAX_TEXT_BYTES, git, is_regular_file, read_bounded, read_text_bounded
+from specone.secrets import (
+    ENV_EXAMPLES,
+    MAX_TEXT_BYTES,
+    SecretRules,
+    config_warning,
+    current_rules,
+    deny_forms,
+    deny_rule_matches,
+    git,
+    is_regular_file,
+    is_secret,
+    read_bounded,
+    read_text_bounded,
+    walk_files,
+)
 from specone.stack.apps import AppRef
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
@@ -811,15 +825,74 @@ CLAUDE_SETTINGS_PATH = ".claude/settings.json"
 PROMPT_SUGGESTION_KEY = "promptSuggestionEnabled"
 
 
-def claude_deny_rules() -> list[str]:
-    """The Claude Code deny rules for the CLI's secret list (SECRET-GUARD-AC04).
+def claude_deny_rules(rules: SecretRules | None = None) -> list[str]:
+    """The Claude Code deny rules for the secret list (SECRET-GUARD-AC04, SECRET-LIST-AC08).
 
-    Bare patterns match at any depth (gitignore syntax); `Read` also covers
-    Grep and Glob, `Edit` every editing tool.
+    The built-in patterns in list order, then the project's adding
+    `[secrets] files` entries in config order, in Claude Code's rule forms
+    (`secrets.deny_forms`): bare names match at any depth (gitignore syntax);
+    `Read` also covers Grep and Glob, `Edit` every editing tool.
+
+    Args:
+        rules: The project's rules (default: the active rules).
     """
-    from specone.secrets import DENYLIST
+    return [f"{tool}({form})" for form in deny_forms(rules) for tool in ("Read", "Edit")]
 
-    return [f"{tool}({pattern})" for pattern in DENYLIST for tool in ("Read", "Edit")]
+
+def secret_allow_warnings(
+    root: Path, settings: PlannedFile | None, rules: SecretRules
+) -> list[dict[str, Any]]:
+    """One `secret_allow_denied` warning per allowed file a deny rule still refuses (AC08).
+
+    Claude Code deny rules have no exceptions, so an example env file or a
+    file a `!` entry allows stays refused there while such a rule is kept.
+
+    Args:
+        root: The project root.
+        settings: The planned `.claude/settings.json` (None: not wanted).
+        rules: The project's rules.
+
+    Returns:
+        The warnings, by file.
+    """
+    if settings is None:
+        return []
+    try:
+        text = (
+            settings.content
+            if settings.content is not None
+            else read_text(root / CLAUDE_SETTINGS_PATH)
+        )
+        data = json.loads(text)
+    except (ReadError, ValueError, RecursionError):
+        return []
+    permissions = data.get("permissions") if isinstance(data, dict) else None
+    deny = permissions.get("deny") if isinstance(permissions, dict) else None
+    if not isinstance(deny, list):
+        return []
+    files = sorted(
+        {
+            path.relative_to(root).as_posix()
+            for path in walk_files(root)
+            if path.name.lower() in ENV_EXAMPLES
+        }
+    )
+    allowed = [entry.text[1:] for entry in rules.entries if entry.allow]
+    files += [rel for rel in allowed if os.path.lexists(root / rel) and not is_secret(rel, rules)]
+    warnings: list[dict[str, Any]] = []
+    for rel in dict.fromkeys(files):
+        rule = next((r for r in deny if isinstance(r, str) and deny_rule_matches(r, rel)), None)
+        if rule is None:
+            continue
+        message = (
+            f"{rel} is allowed by specone, but the Claude Code deny rule {rule} in "
+            f"{CLAUDE_SETTINGS_PATH} still refuses it (deny rules have no exceptions); the "
+            "rule is kept. Narrow or remove it yourself if agents should read this file."
+        )
+        warnings.append(
+            {"code": "secret_allow_denied", "app": None, "files": [rel], "message": message}
+        )
+    return warnings
 
 
 PLUGIN_KEY = "specone@specone"
@@ -854,7 +927,7 @@ def _plugin_warning() -> dict[str, Any]:
 
 
 def claude_settings_file(
-    root: Path, want: bool
+    root: Path, want: bool, rules: SecretRules | None = None
 ) -> tuple[PlannedFile | None, dict[str, Any] | None]:
     """Plans `.claude/settings.json` with the secret deny rules (SECRET-GUARD-AC04).
 
@@ -864,6 +937,7 @@ def claude_settings_file(
         root: The project root.
         want: Whether the project uses Claude Code (`--tools claude`, or a
             `.claude/` folder exists).
+        rules: The project's secret rules (default: the active rules).
 
     Returns:
         The planned file (None when not wanted) and a warning (None, or
@@ -872,9 +946,9 @@ def claude_settings_file(
     if not want:
         return None, None
     path = root / CLAUDE_SETTINGS_PATH
-    rules = claude_deny_rules()
+    deny_rules = claude_deny_rules(rules)
     if not os.path.lexists(path):
-        fresh = {"permissions": {"deny": rules}, PROMPT_SUGGESTION_KEY: True}
+        fresh = {"permissions": {"deny": deny_rules}, PROMPT_SUGGESTION_KEY: True}
         text = json.dumps(fresh, indent=2) + "\n"
         return PlannedFile(CLAUDE_SETTINGS_PATH, "create", text, None), None
     skip = PlannedFile(CLAUDE_SETTINGS_PATH, "skip", None, None)
@@ -894,7 +968,7 @@ def claude_settings_file(
             "message": message,
         }
         return skip, warning
-    missing = [rule for rule in rules if rule not in deny]
+    missing = [rule for rule in deny_rules if rule not in deny]
     if not isinstance(data, dict) or not isinstance(permissions, dict):  # pragma: no cover
         return skip, None  # unreachable: `deny` is a list only inside a dict
     suggest = PROMPT_SUGGESTION_KEY not in data
@@ -1771,14 +1845,21 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     duplicated = tools.duplicate_warning(items)
     if duplicated is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, duplicated))
+    rules = current_rules()
     settings, settings_warning = claude_settings_file(
-        root, wants_claude or (root / ".claude").is_dir()
+        root, wants_claude or (root / ".claude").is_dir(), rules
     )
     if settings is not None:
         extra_warnings = (settings_warning,) if settings_warning else ()
+        allow_warnings = secret_allow_warnings(root, settings, rules)
         plan = dataclasses.replace(
-            plan, files=(*plan.files, settings), warnings=(*plan.warnings, *extra_warnings)
+            plan,
+            files=(*plan.files, settings),
+            warnings=(*plan.warnings, *extra_warnings, *allow_warnings),
         )
+    secrets_warning = config_warning(rules)  # SECRET-LIST-AC05
+    if secrets_warning is not None:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, secrets_warning))
     # INIT-NUDGE-AC01: the rule block, with the tools line as it stands after this run.
     # INIT-NUDGE-AC03: only `[init] rule = false` turns the block off.
     rule_on = rule_enabled(project.config)

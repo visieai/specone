@@ -15,7 +15,7 @@ from collections.abc import Callable, Sequence
 from importlib import import_module
 from typing import Any, NoReturn, cast
 
-from specone import __version__
+from specone import __version__, secrets
 from specone.command import (
     Result,
     Subparsers,
@@ -315,7 +315,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         read_free_text(args)
         project = load_project(getattr(args, "root", None), need_config=args.needs_config)
-        result: Result = args.run(args, project)
+        # SECRET-LIST-AC04: every check in this command applies `[secrets] files`.
+        with secrets.active(secrets.parse_rules(project.config, project.root)):
+            result: Result = args.run(args, project)
     except SpeconeError as err:
         _report_error(str(err), want_json)
         return err.exit_code

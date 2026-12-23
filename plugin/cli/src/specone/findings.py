@@ -280,7 +280,7 @@ def check_locations(root: Path, findings: Sequence[dict[str, Any]]) -> list[Fiel
             errors.append(FieldError(index, "file", f"{rel} is a folder, not a file"))
             continue
         line = item.get("line")
-        if not isinstance(line, int) or secrets.is_secret(full.name):
+        if not isinstance(line, int) or secrets.is_secret(full):
             continue
         if not secrets.is_regular_file(full):
             continue
@@ -1167,7 +1167,7 @@ def _read_input(source: str) -> str:
             return data.decode("utf-8")
         except UnicodeDecodeError as err:
             raise SpeconeError(f"findings input: stdin is not UTF-8 text: {err}") from err
-    if secrets.is_secret(Path(source).name):
+    if secrets.is_secret(os.path.abspath(source)):
         raise SpeconeError(f"--input {source}: the name matches the secret denylist; not opened")
     try:
         return secrets.read_text_bounded(Path(source), limit)
@@ -1281,7 +1281,7 @@ def _file_sha256(root: Path, rel: str) -> str | None:
         return UNREADABLE
     try:
         info = path.stat()
-        if secrets.is_secret(posix.name) or secrets.is_secret(path.name):
+        if secrets.is_secret(posix) or secrets.is_secret(path):
             return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
         if info.st_size > MAX_LOCATION_BYTES:
             return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
@@ -1989,7 +1989,7 @@ def review_untouched(
             return False
     if CONFIG_FILE in names or _entries_at(project, spec, commit) != [code, tests]:
         return False
-    if any(secrets.is_secret(PurePosixPath(p).name) for p in paths):
+    if any(secrets.is_secret(p) for p in paths):
         return False
     if secret_renames(project, commit, end, paths):
         return False
@@ -2131,7 +2131,7 @@ def _scope(
     # HARDENING-AC01: a rename or copy touching a secret file hides both paths.
     renamed = secret_renames(project, base, end if task is not None else None, changed)
     changed = sorted(set(changed) | renamed)
-    secret = [p for p in changed if p in renamed or secrets.is_secret(PurePosixPath(p).name)]
+    secret = [p for p in changed if p in renamed or secrets.is_secret(p)]
     shown = [p for p in changed if p not in secret]
     reuse = False
     if reuse_ok and last is not None and not spec_changed:
@@ -2179,6 +2179,7 @@ def _scope(
         "last_review": last,
         "open_findings": open_findings,
         "sync_reuse": sync_reuse,
+        "warnings": [w for w in (secrets.config_warning(secrets.current_rules()),) if w],
     }
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
     if base_from:

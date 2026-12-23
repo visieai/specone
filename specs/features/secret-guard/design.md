@@ -49,6 +49,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for amended SECRET-GUARD-AC01, SECRET-GUARD-AC03 and SECRET-GUARD-AC04 (covers: SECRET-GUARD-AC01, SECRET-GUARD-AC03, SECRET-GUARD-AC04; reuse: call (plugin/cli/tests/test_guard.py:55))
+- [x] 1.1 Write failing tests for amended SECRET-GUARD-AC01, SECRET-GUARD-AC03 and SECRET-GUARD-AC04 (covers: SECRET-GUARD-AC01, SECRET-GUARD-AC03, SECRET-GUARD-AC04; reuse: call (plugin/cli/tests/test_guard.py:55))
 - [ ] 1.2 The code comes from SECRET-LIST tasks 2.1, 2.3 and 2.5; this task only checks the green run (covers: SECRET-GUARD-AC01, SECRET-GUARD-AC03, SECRET-GUARD-AC04; new pattern: none, no own code change)
 - [x] 1.3 SECRET-GUARD-AC02 and SECRET-GUARD-AC05 are unchanged; their built code and tests stay as they are (covers: SECRET-GUARD-AC02, SECRET-GUARD-AC05; new pattern: none, no change)

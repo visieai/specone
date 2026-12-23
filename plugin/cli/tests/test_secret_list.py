@@ -415,8 +415,7 @@ class FailSafeAC05Test(unittest.TestCase):
                     config.symlink_to(root / "real.toml")
                 elif text == "unreadable":
                     config.write_text(good, encoding="utf-8")
-                    config.chmod(0)
-                    self.addCleanup(config.chmod, 0o600)
+                    config.chmod(0)  # removed with its folder; no write needed
                 elif text is not None:
                     config.write_text(text, encoding="utf-8")
                 self.assertEqual(self.hook(root, read_cert), (0, ""))

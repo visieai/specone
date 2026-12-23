@@ -173,6 +173,40 @@
     "sync_reuse": {
       "description": "With `--full`: true only when `state.json` `last_sync` has the spec's current AC hash and no file in the spec's own files changed since its `commit` (REVIEW-REUSE's rule; committed or not): the spec sync may be skipped (EARLY-SYNC-AC01). False without `--full`.",
       "type": "boolean"
+    },
+    "warnings": {
+      "description": "Setting problems found while scoping, such as `secrets_config_invalid` for a bad `[secrets] files` entry (SECRET-LIST-AC05).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "app": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "app",
+          "files",
+          "message"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -191,7 +225,8 @@
     "reuse",
     "last_review",
     "open_findings",
-    "sync_reuse"
+    "sync_reuse",
+    "warnings"
   ],
   "additionalProperties": false
 }

@@ -177,7 +177,9 @@
               "audit_workflow_exists",
               "audit_workflow_outdated",
               "pr_check_workflow_exists",
-              "pr_check_workflow_outdated"
+              "pr_check_workflow_outdated",
+              "secret_allow_denied",
+              "secrets_config_invalid"
             ]
           },
           "app": {

@@ -45,7 +45,7 @@ def read_text(path: Path) -> str:
             the file is larger than `MAX_FILE_BYTES`, is not valid UTF-8 or
             cannot be read.
     """
-    if is_secret(path.name):
+    if is_secret(path):
         raise ReadError(f"refusing to open a secret file: {path.name}")
     try:
         data = read_bounded(path, MAX_FILE_BYTES)

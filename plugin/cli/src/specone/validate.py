@@ -28,7 +28,7 @@ from specone.command import (
     modules_calling,
 )
 from specone.project import Project, app_for, skill_ref, spec_test
-from specone.secrets import walk_files
+from specone.secrets import CONFIG_FILE, parse_rules, walk_files
 from specone.spec import (
     AC,
     ACCEPTANCE_CRITERIA,
@@ -770,6 +770,49 @@ def _check_duplicates(specs: list[Spec], selected: list[Spec]) -> list[Issue]:
     return issues
 
 
+def _check_secrets(project: Project) -> list[Issue]:
+    """Checks `[secrets] files` (SECRET-LIST-AC05).
+
+    Args:
+        project: The project.
+
+    Returns:
+        A `secrets_config_invalid` error naming the first bad entry, and one
+        `secrets_entry_ignored` warning per entry that would hide specone's
+        own files.
+    """
+    rules = parse_rules(project.config, project.root)
+    issues: list[Issue] = []
+    if rules.error is not None:
+        issues.append(
+            Issue(
+                "error",
+                "secrets_config_invalid",
+                None,
+                CONFIG_FILE,
+                None,
+                rules.error,
+                "Fix that entry in `[secrets] files`; until then no `!` entry applies, "
+                "while the built-in list and the other adding entries still do.",
+            )
+        )
+    issues.extend(
+        Issue(
+            "warning",
+            "secrets_entry_ignored",
+            None,
+            CONFIG_FILE,
+            None,
+            f"[secrets] files: `{entry}` matches specone's own files (`.specone/`, or "
+            "spec.md, design.md, state.json or review.sarif under specs_dir); it never "
+            "applies to them",
+            "Narrow the entry so it names only your secret files.",
+        )
+        for entry in rules.ignored
+    )
+    return issues
+
+
 def _read_error(failure: SpecLoadError) -> Issue:
     """Builds the issue for a spec that could not be read (AC05).
 
@@ -878,6 +921,7 @@ def validate(
         issues.extend(_check_requirement_form(context, spec))
         issues.extend(_check_multi_app(context, spec))
     issues.extend(_check_duplicates(specs, selected))
+    issues.extend(_check_secrets(project))
     known_ids = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
     issues.extend(
         Issue(

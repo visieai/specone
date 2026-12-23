@@ -36,7 +36,13 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.findings import FieldError
 from specone.metrics import METRICS_FILE
 from specone.project import Project, skill_ref
-from specone.secrets import find_program, is_secret, mask_secret_values
+from specone.secrets import (
+    config_warning,
+    current_rules,
+    find_program,
+    is_secret,
+    mask_secret_values,
+)
 from specone.spec import SARIF_NAME
 from specone.stack import locks
 from specone.stack.detect import apps_from_config, detect
@@ -354,7 +360,7 @@ def private_settings(
             for where in folders:
                 prefix = "" if where == "." else f"{where}/"
                 names = {f[len(prefix) :] for f in files if f.startswith(prefix)}
-                names = {n for n in names if "/" not in n}
+                names = {n for n in names if "/" not in n} | _hidden_names(root, prefix)
                 if ecosystem == "node":
                     candidates = [PNPM_WORKSPACE] if PNPM_WORKSPACE in names else []
                 else:
@@ -378,6 +384,26 @@ def private_settings(
             if named or unread:
                 found[(app.name, ecosystem)] = (sorted({*named, *unread}), unread)
     return found
+
+
+def _hidden_names(root: Path, prefix: str) -> set[str]:
+    """The setting files in a folder that `[secrets] files` hides (SECRET-LIST-AC07).
+
+    They are never opened: `read_text` refuses them, so each counts as
+    unreadable and its ecosystem's packages are withheld (fail closed).
+    Only the folder's names are listed; no file is opened.
+    """
+    wanted = (PNPM_WORKSPACE, PYPROJECT)
+    try:
+        listed = os.listdir(root / prefix) if prefix else os.listdir(root)
+    except OSError:
+        return set()
+    return {
+        name
+        for name in listed
+        if (name in wanted or name.lower().startswith("requirements"))
+        and is_secret(f"{prefix}{name}")
+    }
 
 
 GO_ENV_TIMEOUT = 10
@@ -1921,7 +1947,7 @@ def _sarif_target(project: Project, raw: str) -> tuple[Path, str]:
     root = project.root.resolve()
     if not path.is_relative_to(root) or path == root:
         raise SpeconeError(f"--sarif {raw}: must be a file inside the project root {root}")
-    if is_secret(path.name):
+    if is_secret(path):
         raise SpeconeError(f"--sarif {raw}: the name matches the secret denylist")
     rel = path.relative_to(root).as_posix()
     if _specone_owned(project, root, path):
@@ -2262,6 +2288,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     detection = detect(project.root, refs, files=files)
     go_all = False
     env_warnings: list[dict[str, Any]] = []
+    secrets_warning = config_warning(current_rules())  # SECRET-LIST-AC05
+    secrets_warnings = [secrets_warning] if secrets_warning else []
     go_mods = [root_rel(a.path, GO_MOD) for a in detection.apps if "go" in a.languages]
     if go_mods and not os.environ.get("GOPRIVATE"):  # AUDIT-PRIVATE-AC03
         value, problem = go_env_private()
@@ -2325,7 +2353,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         detection,
         (),
         report_info,
-        [*tree_warnings, *unrecorded, *env_warnings, *go_warnings],
+        [*tree_warnings, *unrecorded, *env_warnings, *go_warnings, *secrets_warnings],
         stdlib_items,
     )
     data["next"] = next_step(project, advisories)
