@@ -60,7 +60,7 @@ None.
 - [x] 2.1 `audit waive`, the report run, schema and docs (covers: WAIVER-HUMAN-AC01, WAIVER-HUMAN-AC02; reuse: new_store (plugin/cli/src/specone/audit.py:2061), write_waivers (plugin/cli/src/specone/audit.py:2076))
 - [x] 2.2 `owner waive` with an advisory and the waive skill (covers: WAIVER-HUMAN-AC03; reuse: waive_argv (plugin/cli/src/specone/owner.py:98))
 - [x] 2.3 Guard refuses `audit waive` (covers: WAIVER-HUMAN-AC04; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:423))
-- [ ] 2.4 Security skill steps 8 and 9 and `make skills` (covers: WAIVER-HUMAN-AC05; reuse: render_portable (plugin/cli/src/specone/tools.py:422))
+- [x] 2.4 Security skill steps 8 and 9 and `make skills` (covers: WAIVER-HUMAN-AC05; reuse: render_portable (plugin/cli/src/specone/tools.py:422))
 
 ### 3. Records
 

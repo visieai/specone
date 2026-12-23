@@ -254,7 +254,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    scan are shown as before, after the items.
 
    An advisory with a non-null `waiver` (stored in
-   `.specone/audit-waivers.toml` by an earlier run) is listed once under
+   `.specone/audit-waivers.toml` by the owner) is listed once under
    `Waived:`, after the items, as
    `<ID> <package> <version>, until <until> (<by>: <reason>)`; it is not an
    item to pick, is not in the recommended set and gets no "Why not fix"
@@ -397,10 +397,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    an untested one `Untested: <reason>`. The waivers as
    `{"id": "F2" or "<advisory ID>", "by": "<name>", "reason": "<the user's words>"}`.
    Send no input waiver for an advisory with a stored waiver: the CLI
-   applies the stored one. Every advisory waiver sent here, including the
-   `waive` choice of step 6, is stored by the CLI for 30 days in
-   `.specone/audit-waivers.toml` (the user changes `until` or deletes an
-   entry by hand); a code finding's waiver stays in the report only.
+   applies the stored one. Send every waiver the user typed in this run,
+   including the `waive` choice of step 6: each input waiver is kept in this
+   report only. Only the owner keeps an advisory waiver for 30 days, with
+   the command step 9 shows; never run `specone audit waive` or `specone owner`.
    Pipe it on stdin to
    `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json`
    (UTC time from `date -u +%Y%m%d-%H%M%S`; on Windows
@@ -438,9 +438,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    "Mitigated by <SPEC-ID>-ACnn (still open in the report)", counted apart
    from fixed items and from open items; it is not the `Next:` command.
    An advisory with a stored waiver counts as waived, not open, and it is
-   never the `Next:` command. For each advisory waived in this run, the
-   summary says `Waived until <until>` (the `waiver.until` of the step 8
-   output).
+   never the `Next:` command. When the user waived advisories in this run,
+   list them under `Kept in this report only. To keep a waiver for 30 days, type:`
+   with one line per advisory: in Claude Code `specone-waive <ID> <their reason>`,
+   in other tools `specone audit waive <ID> --reason '<their reason>'`, the
+   reason being the user's typed words in single quotes, each `'` in it
+   written as `'\''`. The `Next:` line follows its own rules.
 
 ## Blocked and handoff
 

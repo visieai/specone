@@ -269,12 +269,12 @@ class SkillAC03(unittest.TestCase):
             r"with no other item left to pick, the \"Which should I fix\?\" question is not asked",
         )
 
-    def test_WAIVER_STORE_AC03_step8_and_9_use_the_store(self) -> None:
+    def test_WAIVER_STORE_AC03_step8_and_9_use_the_store_and_show_the_owner_command(self) -> None:
         self.each(
             r"(?i)send no input waiver for an advisory with a stored waiver",
             r"counts as waived, not open, and it is never the `Next:` command",
-            r"`waive` choice[^.]*stored[^.]*30 days",
-            re.escape("`Waived until <until>`"),
+            r"`waive` choice of step 6: each input waiver is kept in this report only",
+            re.escape("`Kept in this report only. To keep a waiver for 30 days, type:`"),
         )
 
     def test_WAIVER_STORE_AC03_both_copies_say_the_same(self) -> None:
