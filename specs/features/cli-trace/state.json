@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -617,11 +617,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:15:26Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "56008afd8c482fcaa3c395987195dd78ef550c8e",
-    "at": "2026-12-19T05:11:11Z"
+    "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+    "at": "2026-12-23T10:15:22Z"
   },
   "knowledge": {
     "at": "2026-12-19T05:15:16Z",
