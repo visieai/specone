@@ -194,7 +194,7 @@ class BrokenSpecsAC02Test(Case):
     def test_INPUT_ROBUST_AC02_no_broken_spec_no_warning(self) -> None:
         root = self.project()
         _code, payload = self.cli(root, "status")
-        self.assertEqual(payload["warnings"], [])
+        self.assertNotIn("warnings", payload)  # output unchanged (FAST-STATUS-AC02 goldens)
         _code, out, _err = self.text(root, "status")
         self.assertNotIn("warning:", out)
         _code, payload = self.cli(root, "next")

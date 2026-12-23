@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INPUT-ROBUST",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -187,6 +187,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:13:52Z",
+      "by": "specone",
+      "note": "review fixes: undo F1 (FAST-STATUS-AC02 goldens keep status output unchanged)",
+      "rework": true,
       "forced": false
     }
   ],
