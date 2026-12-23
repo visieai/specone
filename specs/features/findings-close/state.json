@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "FINDINGS-CLOSE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:04Z",
+    "hash": "731df3f833ff47ee56c093a013aa72cdd4c8bc112219af379e73e187a3d3620d",
+    "ac_hashes": {
+      "FINDINGS-CLOSE-AC01": "bb2fad3ecdf39247fc69fc75757b511bf1faf5f4d8e3a3a77032aa488c1e680e",
+      "FINDINGS-CLOSE-AC02": "e7879977843f96249c535c218ca18bc69b372cf4b723c3a373fee172332f55d7",
+      "FINDINGS-CLOSE-AC03": "f77e26aa2ebf68d2da71382d2758fd8e35beabcfe169c948a1939c2a2606acf6",
+      "FINDINGS-CLOSE-AC04": "7c5c663d0983dd4c8e6eb52946e03aac79e0290e9b5f1ee299fb102de3ce950e",
+      "FINDINGS-CLOSE-AC05": "fc992a528dbbc81b98fc3e42076c4eb21c8fdc5e3c5858cf97b54f0d45f049d0",
+      "FINDINGS-CLOSE-AC06": "77843548ca1042f740574f5242e319b0e5120b01c1402cba458dc60a830079f0"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -216,6 +238,15 @@
       "at": "2026-12-23T09:58:39Z",
       "by": "specone",
       "note": "DRIFT-CHECK-AC03: an unreported drift_ac finding also closes when that AC's text changed since it was last reported.",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:04Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

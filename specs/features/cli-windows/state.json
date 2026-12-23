@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "CLI-WINDOWS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:03Z",
+    "hash": "e55e2e597292932e4405d457b12dfa8e1aa8372dc7e5e0de147d16977b278abc",
+    "ac_hashes": {
+      "CLI-WINDOWS-AC01": "ace983ec2c601c69b1076448efd0a4017c2b9109735b4a481e6402c233ad54c6",
+      "CLI-WINDOWS-AC02": "4fd47cfa7a1c8b20b18bbb3b46b61a6f9a176ce013cfbf4ca727a0dcf2c06631",
+      "CLI-WINDOWS-AC03": "9bbb4be51f65b530d93e8914afad332e5a9e9d73b3a44300464f0ad8d03c5feb",
+      "CLI-WINDOWS-AC04": "390478f69ac543387698439382b9617c2cd485b9edcc498d0fc1c0f8a8928582"
+    },
+    "hash_version": 2,
+    "test_hash": "2dde5a14b9b5f5c4dfb3dec0fdb1d6048c7a424e59b7a2846309e4c7967cffc8",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "62cd720ab37cc14b8b237ccff4bb124cdb23c13fbc4ab73b3d3d6274f8bfea71"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -186,6 +206,15 @@
       "at": "2026-12-23T09:48:04Z",
       "by": "specone",
       "note": "CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:03Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

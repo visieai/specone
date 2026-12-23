@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "CI-WINDOWS-FAST",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:02Z",
+    "hash": "e0f3dc20a88f994c5f7611a95d581764ad631d36a520c8780b6cd5f687a49176",
+    "ac_hashes": {
+      "CI-WINDOWS-FAST-AC01": "7d225d69b3be2884bf727f8bc9beec2d2f99cbcdb85b3d62c09560343d45b8e4",
+      "CI-WINDOWS-FAST-AC02": "e7f8d76f6390aee454a3504b614a2e3fb3df40813ba6353d8b5cce5bb64ab2cd"
+    },
+    "hash_version": 2,
+    "test_hash": "3920ed6e2c90ef70ffb0babad9897344aa1ee31d1042065abf486c1d7eb52da0",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "c510f2a06c36128af063970d340ad30bca2be507d7a0d24ef3e4bcc116439491"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -351,6 +369,15 @@
       "at": "2026-12-23T09:48:01Z",
       "by": "specone",
       "note": "CI-SPEED-AC03: the Windows test step also passes --shard <n>/2, on 2 runners",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:02Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

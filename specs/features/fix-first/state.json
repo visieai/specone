@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "FIX-FIRST",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:04Z",
+    "hash": "282a0cd5592802522f8188684ae2e8bc166c4768aa0db8db41c0d0559396e5fb",
+    "ac_hashes": {
+      "FIX-FIRST-AC01": "eec4d6e09ebc5b6cd4699ea31cf120c3ee56693aebfe5ee7b4da18409f5c882e",
+      "FIX-FIRST-AC02": "4e0d252243fabd64add7c01dfc2e57a03eb93cf2780b9ce20feb5db592b135b0",
+      "FIX-FIRST-AC03": "924fd42d9ffcd92cd4e206e610c31196f1fdbe1158a550dea177cab75595ca23"
+    },
+    "hash_version": 2,
+    "test_hash": "6d926af245ad7eab043ac9f0f99e408e2354114c3a17227706b4a1f7071fe049",
+    "test_field_hashes": {
+      "test": "6a2f00b69f4f5257d70f94a7ce1839ecdd81093bc30c3c3e707b2284a79ad438",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -127,6 +146,15 @@
       "by": "specone",
       "note": "AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:04Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

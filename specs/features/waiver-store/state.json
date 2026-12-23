@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "WAIVER-STORE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:08Z",
+    "hash": "ac866bbea3f3b3b2d1d4e3e037527e9bf9239e03a83ed8a30bab60762e504596",
+    "ac_hashes": {
+      "WAIVER-STORE-AC01": "9bef4e079978c70dbdad53ea1e5be4e683ec01bbbbb2616100476f6f92cde82c",
+      "WAIVER-STORE-AC02": "be0e2c98239fa303c2de7d4768d1e0104c218349aedf6830ab97374ab2983bd2",
+      "WAIVER-STORE-AC03": "15ad46e3c2cbfe3b9efa428adf3b95dcd75f9757e69eb085806a6322ad0456ca",
+      "WAIVER-STORE-AC04": "b5dcb1f12800d29d6266eb2aec6265b9cc7f654ad39376f290ed4a0d6d3d0f6d",
+      "WAIVER-STORE-AC05": "2ff7671f2ce398618dc59186e9a46cc497d285cb092a2875daf387d8be172e4e"
+    },
+    "hash_version": 2,
+    "test_hash": "d68687bfd269e4345c60f86f95a14e71f9ebb6f1c50255136ff5782b84845f83",
+    "test_field_hashes": {
+      "test": "6ea6bdb6014ac2ad5cb888b8f57c09f06cfbfe65f20f30b5faa2a752957f8983",
+      "tests": "7a6c2d5fa55b74396aa9aba3dc807ba5ec9d7ae99e398cabfb3eeb6b77941828"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -155,6 +176,15 @@
       "by": "specone",
       "note": "WAIVER-HUMAN: only the owner stores an advisory waiver (specone audit waive or /specone:waive); the report run keeps input waivers in the report only; AC01, AC03, AC05 and the Constraints follow",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:08Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

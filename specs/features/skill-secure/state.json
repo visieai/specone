@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "SKILL-SECURE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:06Z",
+    "hash": "797398bededde4c0ab4e2658aa73824bc6a56d3ebb111e0d692c17aa47597d6f",
+    "ac_hashes": {
+      "SKILL-SECURE-AC01": "5f8fc921e3cb6b4d5142fcd7d27809178c961e13e3845a439925e2d844124f88",
+      "SKILL-SECURE-AC02": "3a00df2f876292641a848225951adeb046bf1e8270f5e3fbca8c1bac9f853a06",
+      "SKILL-SECURE-AC03": "5367e08da305e2d75fcdaecb9486bb20e00827b9aab454dfec9fcbfb1f8d9b00",
+      "SKILL-SECURE-AC04": "98b2b6613f9e1c81b34e19ac3d597a8d1674393a9f757b0ded2273e749208c2a",
+      "SKILL-SECURE-AC05": "c31fe0237d297cb1ec01d7c3ed483da2f7a3bf9fc675c3bec1d75f6373ae90c0"
+    },
+    "hash_version": 2,
+    "test_hash": "0d0282e3fdd85c2a83bf5363337914e8983a8b2d3d243e7afa16413b1287e690",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "0784175c252ce8a1730324b804fe2357608c29f8eaa69255855b6971ea3ec539"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -14,6 +35,15 @@
       "at": "2026-12-23T10:10:40Z",
       "by": "specone",
       "note": "WAIVER-HUMAN: a new advisory waiver is stored only through the owner's command (AC05)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:06Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

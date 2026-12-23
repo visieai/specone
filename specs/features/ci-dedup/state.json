@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "CI-DEDUP",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:00Z",
+    "hash": "2a4be1a8bd5c24bccfd7d4cd95ed1c407c270fd0279f74c69cb483e03454eca6",
+    "ac_hashes": {
+      "CI-DEDUP-AC01": "7965c2ff5d08e6890bae8c3d0a4df60477202c13a9694e37776d954df81d2182",
+      "CI-DEDUP-AC02": "d0b50e15d86463b7ce03a215a5e9014f1db47ffb0882fcefa4f5470e452e99b5",
+      "CI-DEDUP-AC03": "6576befafed56c334329e03fde51403814b8cd19f41da40bbbdcdeb35c4610c9"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -192,6 +211,15 @@
       "at": "2026-12-23T09:47:59Z",
       "by": "specone",
       "note": "CI-SPEED-AC01: mass has no needs; its steps skip on every pull request and run on any other event",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:00Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

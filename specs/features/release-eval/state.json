@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:06Z",
+    "hash": "be9d02c8284bdc3875546622c4fd6bf7d04e6fd63b983f27919b88c1580bf9cb",
+    "ac_hashes": {
+      "RELEASE-EVAL-AC01": "68d75cba0eafac426efb5887a67f4626bf6c54f0fe98b4618124c37891f263b4",
+      "RELEASE-EVAL-AC02": "feea8210b2018d2b28e6fa156997a4b65ac5f39845c0c8d31db5563aad1a3da8",
+      "RELEASE-EVAL-AC03": "cea8386ffd01eada773880dd844788d389db370f7628d0d2d42bc1841a4e297d",
+      "RELEASE-EVAL-AC04": "028b836d9cccc94ee040139e97d4d0bfbbbef343a0ecc4a738d29587b1268781",
+      "RELEASE-EVAL-AC05": "3f0f7c5bc23a3e0283ef1595e22c07d6c31ee79358aa8d2fa055fd75db303edf",
+      "RELEASE-EVAL-AC06": "2fb85fceb523a533cdf3df9ad95eb41a9635e2b23c69a98c6b91bf46611a4df0"
+    },
+    "hash_version": 2,
+    "test_hash": "a27e2d9bed54043bbae6492941a8514f80f12c791f540b798463faaf843ab643",
+    "test_field_hashes": {
+      "test": "d0e0f7096974d6dbf34b5bf8652026cde59a96236a27b84dd8c4cb71e606a927",
+      "tests": "0bb27158c3f0de7889d48a33dc0ed2b0d3d87f10686431eba6d12884b027f1e3"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -170,6 +192,15 @@
       "by": "specone",
       "note": "GO-FIXTURE (v0.32): RELEASE-EVAL-AC01 runs six scenarios with evals/build/13-go-quick-lane.toml last; AC02, AC03 and AC05 add the result skipped (0 runs), neither a pass nor a regression.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:06Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

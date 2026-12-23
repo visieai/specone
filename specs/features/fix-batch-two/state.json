@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "FIX-BATCH-TWO",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:04Z",
+    "hash": "d99e9239580f995c37c98318fc80783f29bdd3daa01b8f2cb9fca626b7cb34e8",
+    "ac_hashes": {
+      "FIX-BATCH-TWO-AC01": "656d894185047f1c3a3fb805abcf9692cb0b92402bd6b468d722a4130dfbd259",
+      "FIX-BATCH-TWO-AC02": "d125f97dfbc1209b7957721f5e43982ad4122e9c9d1de60a10aae8ad6a92dc13",
+      "FIX-BATCH-TWO-AC03": "c337500dd914869be2b045ca82f1a9a9e4079bdb7dbb8ecbbb1350350ca8d51b",
+      "FIX-BATCH-TWO-AC04": "5d1979279cca20ba8073fc822afb719f54b72af81c95abf2af991ac29db73b7e",
+      "FIX-BATCH-TWO-AC05": "1e9c652a9af66e133ce8d03ed8d32f9616834d910d8b2fcb85407fb40efd7826"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -195,6 +216,15 @@
       "at": "2026-12-23T11:13:04Z",
       "by": "specone",
       "note": "AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:04Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

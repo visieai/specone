@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "REVIEW-REUSE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:06Z",
+    "hash": "cb7b99c190360a3082e42e26769e2a2856c14e4eab5514b39e942d7870b2794b",
+    "ac_hashes": {
+      "REVIEW-REUSE-AC01": "c06d8aa48733009569154514261bd705ced54b772b607733d8f748d6b9098235",
+      "REVIEW-REUSE-AC02": "7aac52846dbee3e42442d196128b5e2293233c4a9fa6cbe1e83197e337184dea",
+      "REVIEW-REUSE-AC03": "442805064b32942dc252d9deb56275aeb8ac3325765e6e80a6ba71697aee2256"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -271,6 +290,15 @@
       "by": "specone",
       "note": "REVIEW-SCOPE-AC01 (approved): the default review's changed_files now lists only the kept files, and left_out counts the rest, so REVIEW-REUSE-AC01's clause \"changed_files still lists every changed file\" is updated to match.",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:06Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
