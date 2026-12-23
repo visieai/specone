@@ -48,7 +48,20 @@ def history(*moves: str) -> list[dict[str, Any]]:
 
 def run(name: str, at: str | None, **extra: Any) -> dict[str, Any]:
     """Builds a minimal run record."""
-    item: dict[str, Any] = {"phase": "green", "command": name, "matched": True, **extra}
+    item: dict[str, Any] = {
+        "phase": "green",
+        "command": name,
+        "cwd": ".",
+        "exit_code": 0,
+        "timed_out": False,
+        "matched": True,
+        "commit": None,
+        "dirty": False,
+        "duration_s": 1.0,
+        "output_tail": "",
+        "move_index": 2,
+        **extra,
+    }
     if at is not None:
         item["started_at"] = at
     return item
@@ -161,8 +174,8 @@ class RunsTests(MergeCase):
     def test_STATE_MERGE_AC01_result_trimmed_as_append_run_trims(self) -> None:
         from specone.workflow import trim_runs
 
-        ours_runs = [run(f"o{i}", f"2026-12-10T00:{i:02d}:00Z") for i in range(40)]
-        theirs_runs = [run(f"t{i}", f"2026-12-10T01:{i:02d}:00Z") for i in range(40)]
+        ours_runs = [run("t", f"2026-12-10T00:{i:02d}:00Z", n=i) for i in range(40)]
+        theirs_runs = [run("t", f"2026-12-10T01:{i:02d}:00Z", n=i) for i in range(40)]
         expected = state(runs=ours_runs + theirs_runs)
         trim_runs(expected)
         got = self.merged(state(), state(runs=ours_runs), state(runs=theirs_runs))
@@ -178,7 +191,9 @@ class RunsTests(MergeCase):
         data = json.loads(text)
         self.assertEqual(text, json.dumps(data, indent=2) + "\n")
         self.assertEqual(list(data), [*ours, "knowledge"])  # ours' order, then theirs' new keys
-        shown = {k: v for k, v in data.items() if k != "schema_version"}
+        # The schema describes `state get`: the file's fields, without `schema_version`.
+        shown = {"schema": "specone.state/1", "ok": True, **data}
+        del shown["schema_version"]
         self.assertEqual(check(shown, load_schema("state-1")), [])
 
     def test_STATE_MERGE_AC01_added_run_without_started_at_on_both_sides_conflicts(self) -> None:
