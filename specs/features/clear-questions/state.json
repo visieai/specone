@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAR-QUESTIONS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -350,6 +350,23 @@
       "dirty": false,
       "move_index": 24,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAR-QUESTIONS",
+      "command_sha256": "8795d234a05f4dad84cf79cb4646498c8dfc98530ae33f818f6f52aad66a1c3c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c03946ea9e86102022f015cb88e8fc1070f589a2",
+      "dirty": false,
+      "duration_s": 16.621,
+      "started_at": "2026-12-23T16:36:37Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAR-QUESTIONS\"\nOK: 6 modules, 166 tests, 1 workers (load 10.5 on 10 CPUs)\n",
+      "move_index": 28,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -606,6 +623,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:36:54Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
