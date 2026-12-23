@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "FINDINGS-CLOSE",
         "last_review": {
-          "commit": "fa01e0eb19b7faf4ea41ae571885ef55f076bc02",
-          "spec_sha256": "5db2167ab04efa03b0a9af0b81b698ac84a6eff9d70f55a3c8e4d231e91479cd",
-          "ac_sha256": "eada5a59914a5ea7e09812f3e81da6aeef23c3588633394e7249f4adefd52f72",
-          "at": "2026-12-23T12:11:36Z",
+          "commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+          "spec_sha256": "5322c12c554a76ef9e5f758383d19290e18f72eb9c3adcfe20bd5e6257f41b23",
+          "ac_sha256": "266e9e3b63e86366102171d07fd4824638c8b66a8747e25c0b41f613d32b955f",
+          "at": "2026-12-23T17:16:01Z",
           "lenses": {
-            "spec-compliance": "fa01e0eb19b7faf4ea41ae571885ef55f076bc02",
-            "security": "fa01e0eb19b7faf4ea41ae571885ef55f076bc02"
+            "spec-compliance": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+            "security": "4deea9eeb4709d8e47229bab5c63969bc48679bd"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
