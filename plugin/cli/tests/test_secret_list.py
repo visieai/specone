@@ -671,6 +671,17 @@ class HookAC06Test(unittest.TestCase):
             (self.root / "notes.txt").symlink_to(target)
             self.reason(self.decide("Read", file_path="notes.txt"))
 
+    def test_SECRET_LIST_AC06_link_to_secret_folder_resolved(self) -> None:
+        # SECRET-LIST-AC06 (review F13): a file reached through a link to a
+        # secret folder is refused, by a file tool and as a Bash word.
+        write(self.root, {"certs/a.crt": "fake\n", "src/a.py": "x = 1\n"})
+        (self.root / "public").symlink_to(self.root / "certs", target_is_directory=True)
+        (self.root / "code").symlink_to(self.root / "src", target_is_directory=True)
+        self.reason(self.decide("Read", file_path="public/a.crt"))
+        self.reason(self.decide("Bash", command="cat public/a.crt"))
+        self.reason(self.decide("Bash", command=f"cat {self.root}/public/a.crt"))
+        self.assertEqual(self.decide("Bash", command="cat code/a.py"), "")
+
     def test_SECRET_LIST_AC06_ordinary_and_allowed_files_pass(self) -> None:
         for path in (".env.example", "config.json", "docker/config.json", "src/secrets.py",
                      "pip.conf", str(self.root / "pip.conf")):  # fmt: skip
@@ -790,6 +801,21 @@ class ReadersAC07Test(AuditTestCase):
             run_cli(["--root", str(root), "stack", "detect", "--json"])
         self.assertEqual(self.token_opened(opened), [])
         self.assertEqual([p for p in opened if Path(p).name.lower().startswith(".env")], [])
+
+    def test_SECRET_LIST_AC07_reader_resolves_links_to_secret_folders(self) -> None:
+        # SECRET-LIST-AC07 (review F13): a CLI read of a file reached through
+        # a link to a secret folder (built-in or added) is refused.
+        root = self.project({CONFIG: AC04_CONFIG, "certs/a.crt": "fake\n", "src/a.py": "x\n"})
+        hidden = "." + "aws"
+        write(root, {f"{hidden}/config": "fake\n"})
+        (root / "public").symlink_to(root / "certs", target_is_directory=True)
+        (root / "keys").symlink_to(root / hidden, target_is_directory=True)
+        (root / "code").symlink_to(root / "src", target_is_directory=True)
+        with secrets.active(secrets.load_rules(root)):
+            for rel in ("public/a.crt", "keys/config"):
+                with self.subTest(rel=rel), self.assertRaises(PermissionError):
+                    secrets.read_bounded(root / rel, 100)
+            self.assertEqual(secrets.read_bounded(root / "code" / "a.py", 100), b"x\n")
 
     def test_SECRET_LIST_AC07_audit_result_equals_the_result_without_them(self) -> None:
         with_files = self.audit(self.project({**APPS, **TOKEN_FILES}))
