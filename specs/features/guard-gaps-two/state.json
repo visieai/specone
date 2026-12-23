@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -89,6 +89,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4778 tests, 1 workers (load 96.1 on 10 CPUs)\n",
       "move_index": 6,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dc3d4bbc073ba226b443884adc6c5dca541317dd",
+      "dirty": true,
+      "duration_s": 264.9,
+      "started_at": "2026-12-23T07:00:28Z",
+      "output_tail": "tate\": \"implementing\",\n       \"lane\": \"full\",\n       \"acs\": 2,\n       \"tested_acs\": 1,\n       \"open_questions\": 0,\n       \"tasks_done\": 0,\n       \"tasks_total\": 1,\n       \"waiting_for\": \"none\",\n       \"adopted\": false\n      }\n-    ],\n?     -\n+    ]\n-    \"warnings\": []\n    },\n    \"stderr\": \"\"\n   },\n   \"text\": {\n    \"exit\": 0,\n    \"stdout\": \"ID     SPEC STATUS  STATE         LANE  TESTED  WAITING FOR\\nALPHA  draft        verifying     full  1/2     none\\nBETA   draft        planned       full  1/2     none\\nDELTA  draft        draft         full  1/2     none\\nGAMMA  draft        implementing  full  1/2     none\\n\",\n    \"stderr\": \"\"\n   }\n  }\n : status: output changed\n\n----------------------------------------------------------------------\nRan 19 tests in 3.752s\n\nFAILED (failures=4)\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n..F.....F\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC01_help_version_and_other_modules_are_allowed (tests.test_guard_gaps_two.ModuleFormTest.test_GUARD_GAPS_TWO_AC01_help_version_and_other_modules_are_allowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 77, in test_GUARD_GAPS_TWO_AC01_help_version_and_other_modules_are_allowed\n    self.assertEqual(hook(bash(command)), \"\", command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\"hookSpecificOutput\": {\"hookEventName\": [333 chars]}}\\n' != ''\n- {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"specone: `approve` is a human-only command (approve, findings waive, findings accept, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `/specone:approve [<ID>...] [--pr <N>] [--baseline]`, then check the result.\"}}\n : git commit -m specone.notes approve\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC03_wrapped_and_upper_case_tools_are_refused (tests.test_guard_gaps_two.WriteToolsTest.test_GUARD_GAPS_TWO_AC03_wrapped_and_upper_case_tools_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 128, in test_GUARD_GAPS_TWO_AC03_wrapped_and_upper_case_tools_are_refused\n    self.assertIn(\"written only by the specone CLI\", reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'written only by the specone CLI' not found in '' : sudo dd if=/tmp/x of=specs/features/login/state.json\n\n----------------------------------------------------------------------\nRan 9 tests in 0.041s\n\nFAILED (failures=2)\n==== FAILED cli: tests.test_test_workers (exit 1) ====\n....F....\n======================================================================\nFAIL: test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test (tests.test_test_workers.WorkersTest.test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_workers.py\", line 90, in test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test\n    self.assertIn(f\"par_tests: {ENV} must be a whole number of 1 or more, got '0'\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"par_tests: SPECONE_TEST_JOBS must be a whole number of 1 or more, got '0'\" not found in \"test-spec: SPECONE_TEST_JOBS must be a whole number of 1 or more, got '0'\\n\"\n\n----------------------------------------------------------------------\nRan 9 tests in 0.109s\n\nFAILED (failures=1)\nFAILED: 4 of 191 modules failed (191 modules, 4895 tests, 3 workers (load 7.2 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
@@ -153,6 +169,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:00:15Z",
+      "by": "specone",
+      "note": "review fixes F1 F2 (security: write-tool-behind-wrapper, commit-message-module-word)",
+      "rework": true,
       "forced": false
     }
   ],

@@ -68,6 +68,7 @@ class ModuleFormTest(unittest.TestCase):
 
     def test_GUARD_GAPS_TWO_AC01_help_version_and_other_modules_are_allowed(self) -> None:
         for command in (
+            "git commit -m specone.notes approve",  # review F2: no python before `-m`
             "python3 -m specone.__main__ --version",
             "python3 -m specone.__main__ approve --help",
             "python3 -m specone_review.cli",
@@ -112,6 +113,17 @@ class WriteToolsTest(unittest.TestCase):
             "rsync -t /tmp/state.json specs/features/login/",
             "git mv old.json specs/features/login/state.json",
             "git -C specs/features/login mv old.json state.json",
+        ):
+            self.assertIn("written only by the specone CLI", reason(bash(command)), command)
+
+    def test_GUARD_GAPS_TWO_AC03_wrapped_and_upper_case_tools_are_refused(self) -> None:
+        # Review F1: a wrapper or an upper-case tool name still writes the file.
+        for command in (
+            "sudo dd if=/tmp/x of=specs/features/login/state.json",
+            "doas -u root rm specs/features/login/review.sarif",
+            "env A=1 rm specs/features/login/state.json",
+            "RM specs/features/login/state.json",
+            "sudo CP /tmp/x specs/features/login/review.sarif",
         ):
             self.assertIn("written only by the specone CLI", reason(bash(command)), command)
 

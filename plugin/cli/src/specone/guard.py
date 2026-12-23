@@ -892,18 +892,30 @@ def _cli_starts(words: list[str]) -> list[int]:
     command's length.
     """
     starts: list[int] = []
-    module_next = False
+    module_next = python = False
     for index, word in enumerate(words):
         joined = PYTHON_MODULE_FLAG.fullmatch(word) if word.startswith("-") else None
         if (
             _cli_name(word)
             or _main_file(word)
-            or (joined is not None and _specone_module(joined[1]))
-            or (module_next and _specone_module(word))
+            or (joined is not None and _module_word(joined[1], python))
+            or (module_next and _module_word(word, python))
         ):
             starts.append(index + 1)
         module_next = joined is not None and not joined[1]
+        python = python or bool(
+            PYTHON.fullmatch(word.replace("\\", "/").rsplit("/", 1)[-1].lower())
+        )
     return starts
+
+
+def _module_word(name: str, python: bool) -> bool:
+    """Tells whether a `-m` value runs the CLI (GUARD-GAPS-TWO review F2).
+
+    `specone` always; `specone.<x>` only after a python word, so
+    `git commit -m specone.notes` is not the CLI.
+    """
+    return name == "specone" or (python and _specone_module(name))
 
 
 # FIX-BATCH-FOUR-AC07: words that run the next word as the command.
@@ -1187,13 +1199,44 @@ def _truncate_targets(args: list[str]) -> list[str]:
     return files
 
 
+# Tools `_write_targets` reads; a wrapper word is skipped up to the first of them.
+WRITE_TOOLS = frozenset(
+    {"tee", "rm", "cp", "mv", "install", "dd", "truncate", "ln", "rsync", "git", "sed", "perl"}
+)
+
+
+def _unwrap(words: list[str]) -> list[str]:
+    """The words from the real command on, past assignments and wrappers.
+
+    After a wrapper (`sudo`, `doas`, `env`, the FIX-BATCH-FOUR-AC07 list) the
+    words up to the first write tool are its options and values, so they are
+    skipped, failing closed (GUARD-GAPS-TWO review F1).
+    """
+    index = 0
+    while index < len(words) and ASSIGNMENT.fullmatch(words[index]):
+        index += 1
+    name = words[index].replace("\\", "/").rsplit("/", 1)[-1].lower() if index < len(words) else ""
+    if name not in WRAPPERS and name != "doas":
+        return words[index:]
+    rest = words[index + 1 :]
+    for place, word in enumerate(rest):
+        if word.replace("\\", "/").rsplit("/", 1)[-1].lower() in WRITE_TOOLS:
+            return rest[place:]
+    return []
+
+
 def _write_targets(words: list[str]) -> list[str]:
-    """The files one simple command writes by its arguments (HUMAN-ONLY-AC06)."""
+    """The files one simple command writes by its arguments (HUMAN-ONLY-AC06).
+
+    Wrappers are skipped and the tool name matches in any letter case, as on a
+    case-insensitive disk (GUARD-GAPS-TWO review F1).
+    """
     while words and "=" in words[0] and not words[0].startswith("-"):
         words = words[1:]
+    words = _unwrap(words)
     if not words:
         return []
-    tool = words[0].rsplit("/", 1)[-1]
+    tool = words[0].rsplit("/", 1)[-1].lower()
     args = [word for word in words[1:] if not word.startswith("-")]
     if tool in ("tee", "rm"):
         return args
