@@ -1,9 +1,32 @@
 {
   "schema_version": 1,
   "id": "REVIEW-HARDEN",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:28:52Z",
+    "hash": "2dc76620c8939a857aff8bb0a33c69f2cadcd0ca2fda95e0f94d9fa5ef4b32f5",
+    "ac_hashes": {
+      "REVIEW-HARDEN-AC01": "6e168cb59a1fe3fa0e831e07c9b4e5b536b467ad6062a50b30e8522405009d35",
+      "REVIEW-HARDEN-AC02": "3980303c7aa953b144b571bfd245964d863800aa0edf2de2cf32b4503f7da4da",
+      "REVIEW-HARDEN-AC03": "0fb9562b457f214a0cc6860ab37c77c7e41650f8de24addb3ac2aa86ddb3604d",
+      "REVIEW-HARDEN-AC04": "f04d6d67e0877f50bab8b5ffdb46ded162a619fb31501cd0d7b4144a9a68886a",
+      "REVIEW-HARDEN-AC05": "7f1fde5005b1f4d859212ad2dae9a3150061f9ce3716a6b821aed05e8c43b5d5",
+      "REVIEW-HARDEN-AC06": "59bd918afa05cdec50261fd0a4e62aef9388ab015b581ddf0aa0caff63827194",
+      "REVIEW-HARDEN-AC07": "d1069b760f0b0a1629a0dbf1847aebc7c2017c45d126840c2e9854ef7d86d038",
+      "REVIEW-HARDEN-AC08": "9f9aa5692afcc161145bf8e5cf09c1e219c04c8bccd5f54b9727f958932f7bd0"
+    },
+    "test_hash": "3d9c9d0dcafe353d5b45bad947fa529908b15d98244249360476fb04ce103976",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "ca75eb3253a7daeab1cf5366fad5d7bb60e6aba83c933ba7c75bbcc8ef04046a"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -399,6 +422,15 @@
       "at": "2026-12-23T00:27:42Z",
       "by": "specone",
       "note": "SECRET-LIST (owner scope 2026-12-23): AC08 covers path and folder rules and [secrets] files adding entries from base and head",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:28:52Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "FLOW-SHIP",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:28:51Z",
+    "hash": "623d34924a27e18a2172f7febaf54aa40b784ff257a46c77b67120b28960adde",
+    "ac_hashes": {
+      "FLOW-SHIP-AC01": "d5a7db784e260cd7029c378a396c995a83beae0ce6075c3fea9ff49cf66bc53e",
+      "FLOW-SHIP-AC02": "45a2ebd4ba7b885177afa216dbc2a9c3f4d145eb9670b340d0f954a848aeef5f",
+      "FLOW-SHIP-AC03": "47f29e523d7620231213154699bf353eb291bf9d4c7569ec99055e59dacbca6e",
+      "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
+    },
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -460,6 +479,15 @@
       "by": "specone",
       "note": "owner decision 2026-12-23: after approve, a fix spec continues with the fix skill",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:28:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

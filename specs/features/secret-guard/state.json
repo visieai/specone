@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "SECRET-GUARD",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:28:52Z",
+    "hash": "29942eebe46a7d3513c6a2f01185f7c7597ff93ba65c91fb0eda7c3aa30f8abc",
+    "ac_hashes": {
+      "SECRET-GUARD-AC01": "e31bdbe50c0f56beda08d2dc02c359e1a1061b8450f79cd95794f84038aa7b04",
+      "SECRET-GUARD-AC02": "5a753b50bb1e1bc13f8bc16323cb93909459aa31260e0565e6300743488a42a7",
+      "SECRET-GUARD-AC03": "b36734e729d51acf86c66085d210b455e898553843f7d787d897a746b01774e3",
+      "SECRET-GUARD-AC04": "1962dca25fc0f5e093ba2d77f2c1541e2fb21d0aedb62eeaa640db8e64ebb71f",
+      "SECRET-GUARD-AC05": "49ffd64ca3e9aba161d4f28672a3aad80e80c40d5ce0bd07bd7ba4b07fa00719"
+    },
+    "test_hash": "c2adcc45b8c573f13e0430df560b7885b039671d14f85cda16b4166f4d7412dc",
+    "test_field_hashes": {
+      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -455,6 +475,15 @@
       "by": "specone",
       "note": "SECRET-LIST (owner scope 2026-12-23): AC01, AC03, AC04 cover path and folder patterns, [secrets] files and the hook reading .specone/config.toml",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:28:52Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
