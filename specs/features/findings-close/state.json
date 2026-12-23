@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINDINGS-CLOSE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -294,11 +294,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:11:36Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "71836395930e9f3dcb849d34bb9216d64487d244",
-    "at": "2026-12-07T08:38:34Z"
+    "commit": "fa01e0eb19b7faf4ea41ae571885ef55f076bc02",
+    "at": "2026-12-23T12:11:36Z"
   },
   "knowledge": {
     "at": "2026-12-07T08:43:51Z",
