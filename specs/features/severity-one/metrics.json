@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SEVERITY-ONE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 'says in plain sentences' had no checkable text; now four exact sentences",
+      "step": null,
+      "at": "2026-12-23T00:40:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 did not say the line is absent when OSV cannot be reached",
+      "step": null,
+      "at": "2026-12-23T00:40:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 step 5 mapping would sit next to the old blocker-as-critical sentence; it now replaces it",
+      "step": null,
+      "at": "2026-12-23T00:40:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC03 'no other line restates the mapping' was not checkable; now critical = blocker appears exactly once",
+      "step": null,
+      "at": "2026-12-23T00:40:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC03 Levels line vs SECURITY-CLARITY-AC02 'level not shown next to the word'; item lines stay unchanged",
+      "step": null,
+      "at": "2026-12-23T00:40:06Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: outcome row claimed 0 docs with the mapping while cli-json names the stored level; reworded",
+      "step": null,
+      "at": "2026-12-23T00:40:06Z"
+    }
+  ],
+  "summary": null
+}

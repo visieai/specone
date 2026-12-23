@@ -132,3 +132,4 @@ last_reviewed: 2026-12-22
 
 - 2026-12-22: Created (v0.32 plan item A2).
 - 2026-12-22: Spec review applied: step 4 in scope; offline, `checked` 0 and warning summaries; package count by `packages[]` row; unknown in the fix sets; fix lines for transitive and multi-advisory packages; plan picker, failures and order; AC05 dropped (moved to AC04 and Constraints).
+- 2026-12-23: To be changed by SEVERITY-ONE (AC02: step 5 states the full mapping once; step 9 shows it after the report path; item lines keep the standard word alone); pending owner approval.

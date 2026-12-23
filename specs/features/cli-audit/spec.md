@@ -77,3 +77,4 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Prose only, no AC text changed (owner plan 2026-12-02 (PROGRESS section B.3)): names the build flow of `/specone:spec` and `/specone:security` instead of the removed `/specone:build` and the old `/specone:secure`.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.3, recheck round 2): AC02's "checked as in CLI-FINDINGS-AC01" now includes the real file and line check (text unchanged).
 - 2026-12-21: `not_checkable` gains the reason `private registry` and `audit` reads `[audit] public_registries` and `GOPRIVATE` (PRIVATE-REGISTRY). AC text unchanged.
+- 2026-12-23: To be changed by SEVERITY-ONE (AC02: `specone audit --sarif` text output adds one `levels:` mapping line after the report line); pending owner approval.
