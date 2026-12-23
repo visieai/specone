@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "JSON-CONTRACT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -114,10 +114,24 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:55:49Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "1e94aa6b4713d5b9ef8aa054c1c53cd8d6ac8b4d",
-    "at": "2026-12-23T05:14:36Z"
+    "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
+    "at": "2026-12-23T05:55:45Z"
+  },
+  "last_sync": {
+    "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
+    "ac_sha256": "1a868a593af1d60e0b50b031bc1a8c458ad6df7880b92933074c9efe2b2e14ae",
+    "at": "2026-12-23T05:55:44Z"
   }
 }
