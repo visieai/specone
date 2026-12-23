@@ -85,7 +85,10 @@ class OwnerApproveAC01Test(ApproveCase):
 
     def test_OWNER_COMMANDS_AC01_usage_names_several_ids(self) -> None:
         # OWNER-COMMANDS-AC01 (amended): the usage is written as the slash command.
-        self.assertEqual(owner_mod.USAGES["approve"], "/specone:approve [<ID>...] [--pr <N>]")
+        # LEGACY-BASELINE-AC07: the owner's words also take --baseline.
+        self.assertEqual(
+            owner_mod.USAGES["approve"], "/specone:approve [<ID>...] [--pr <N>] [--baseline]"
+        )
 
     def test_OWNER_COMMANDS_AC01_approve_with_id_then_next_step(self) -> None:
         root = self.waiting()

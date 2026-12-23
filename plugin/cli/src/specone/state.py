@@ -484,6 +484,27 @@ def default_state(spec_id: str) -> StateData:
     }
 
 
+def is_baseline_only(state: StateData) -> bool:
+    """Tells whether a state holds only a baseline approval (LEGACY-BASELINE-AC05).
+
+    Such a spec is still a legacy spec: state `draft`, empty `history` and
+    `approval.baseline` true.
+
+    Args:
+        state: The state data.
+
+    Returns:
+        True for a baselined spec that never moved.
+    """
+    approval = state.get("approval")
+    return (
+        state.get("state") == "draft"
+        and not state.get("history")
+        and isinstance(approval, dict)
+        and approval.get("baseline") is True
+    )
+
+
 def load_state(
     project: Project, spec_id: str, *, spec: Spec | None = None, path: Path | None = None
 ) -> StateData:

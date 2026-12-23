@@ -38,6 +38,7 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - **Given** a spec in `spec_review` with no validation errors and no `- [ ]` lines under Open questions
 - **When** `specone approve <id> --by <name>` runs
 - **Then** the spec moves to `approved`, and the state file's `approval` has `by`, `at` (UTC ISO 8601), `hash` (the AC hash of the whole Acceptance criteria section) and `ac_hashes` (one AC hash per AC ID) and `git` (`{name, email}` from `git config user.name` and `user.email`, each null when not set or outside git); for a spec not in `spec_review`, or with a validation error or an open question, it exits 1, names each reason and leaves the state file unchanged; missing or empty `--by` exits 2 and gives the example `--by "Your Name"`; and `specone state set <id> approved`, with or without `--force`, exits 1 with a hint to use `specone approve`, except a spec returning from `blocked` to `approved` whose approval is not stale: that move is an unblock, not an approval
+- **And** `specone approve --baseline [<id>...]` records the same `approval` fields plus `baseline: true` for legacy specs, without moving them (LEGACY-BASELINE)
 
 ### CLI-APPROVE-AC02: ACs changed after approval
 
@@ -106,3 +107,4 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-22: AC06 added (owner, v0.31): approve several specs in one command.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-approve.md.
 - 2026-12-23: To be amended by LEGACY-BASELINE (AC01 to AC04): `specone approve --baseline [<ID>...]` records a baseline approval for legacy specs without a move; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
+- 2026-12-23: CLI-APPROVE-AC01 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval

@@ -1,30 +1,9 @@
 {
   "schema_version": 1,
   "id": "CLI-APPROVE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T07:04:35Z",
-    "hash": "c07f0c32f73788104af0fdcfb01a93988a4050f98cb2a811c929284d0d363ae1",
-    "ac_hashes": {
-      "CLI-APPROVE-AC01": "2783f2fcd4fe5e44491adde6fda262847e377bf05a90108854d864e79c1c5a9e",
-      "CLI-APPROVE-AC02": "ffe5a83c025670903474685ac980ec6d2b1632036083663e67e6179b37c6c0d6",
-      "CLI-APPROVE-AC03": "303af7f83d4f44407297ff8c61a78b79bf0108f72969a9b78f5752537f19413b",
-      "CLI-APPROVE-AC04": "640a4adff44df0818af365c36d050224a66d1bee4133d92644ad6d6d9a234705",
-      "CLI-APPROVE-AC05": "a9e11693cbf1c8639dbd19b5dfd509a34ea6c8aeb848386e2db967429d89b962",
-      "CLI-APPROVE-AC06": "a4da34be8a9006b369dd43565e30197c95ac75e7db418482dc87cbdf2a4f8e13"
-    },
-    "test_hash": "0830ff61cc2b804cfbd8d9c759bbbc37e35f44f2cea2d6c4295b1cd7781e4b32",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "d1a11a63ecb70453480992399e9f8591716b5f782dcc2550b8e5b6518f25b7d6"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -188,6 +167,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T05:23:32Z",
+      "by": "specone",
+      "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T05:23:33Z",
+      "by": "specone",
+      "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -201,5 +198,13 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 6
+  },
+  "previous_ac_hashes": {
+    "CLI-APPROVE-AC01": "2783f2fcd4fe5e44491adde6fda262847e377bf05a90108854d864e79c1c5a9e",
+    "CLI-APPROVE-AC02": "ffe5a83c025670903474685ac980ec6d2b1632036083663e67e6179b37c6c0d6",
+    "CLI-APPROVE-AC03": "303af7f83d4f44407297ff8c61a78b79bf0108f72969a9b78f5752537f19413b",
+    "CLI-APPROVE-AC04": "640a4adff44df0818af365c36d050224a66d1bee4133d92644ad6d6d9a234705",
+    "CLI-APPROVE-AC05": "a9e11693cbf1c8639dbd19b5dfd509a34ea6c8aeb848386e2db967429d89b962",
+    "CLI-APPROVE-AC06": "a4da34be8a9006b369dd43565e30197c95ac75e7db418482dc87cbdf2a4f8e13"
   }
 }

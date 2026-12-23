@@ -11,7 +11,14 @@ from specone.command import Result, Subparsers, add_command
 from specone.findings import open_blockers
 from specone.project import Project, skill_ref
 from specone.spec import Spec, load_specs
-from specone.state import StateData, cli_launcher, load_state, lost_state, state_path
+from specone.state import (
+    StateData,
+    cli_launcher,
+    is_baseline_only,
+    load_state,
+    lost_state,
+    state_path,
+)
 from specone.trace import scan_tests
 from specone.workflow import load_design
 
@@ -61,10 +68,12 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
     design = load_design(spec)
     title = spec.frontmatter.values.get("title") if spec.frontmatter else None
     host_tool = generated_tool(spec.frontmatter.values if spec.frontmatter else None)
-    legacy = (
-        host_tool is None
-        and not state_path(project, spec_id, spec=spec).exists()
-        and not lost_state(project, spec_id, spec=spec)  # LEGACY-SPECS-AC04
+    legacy = host_tool is None and (
+        is_baseline_only(state)  # LEGACY-BASELINE-AC05
+        or (
+            not state_path(project, spec_id, spec=spec).exists()
+            and not lost_state(project, spec_id, spec=spec)  # LEGACY-SPECS-AC04
+        )
     )
     return {
         "id": spec_id,

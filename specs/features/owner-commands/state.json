@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "OWNER-COMMANDS",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T11:42:16Z",
-    "hash": "fb37e8110d5b2f8f6c81346f889ea86d2b516ff2a9308a021b0ed6475b6b7a78",
-    "ac_hashes": {
-      "OWNER-COMMANDS-AC01": "4d44e9d2ef9e53c5b2258c9b3846d63bcf7bb2260981ab866bd389044cd416ac",
-      "OWNER-COMMANDS-AC02": "bc9e1daaf0ec392c52a7a877db26fabd35a79ea9007460cc1346aeaf0c5c3542",
-      "OWNER-COMMANDS-AC03": "196ce8f8a10c33323527a9869adf0b46dd2d8611c40396031253e9337b4ba645",
-      "OWNER-COMMANDS-AC04": "337eb0653bdde1e28d0c4338a7984dfe4f6ef23c2785e701157e984a786bcb9c"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -427,6 +408,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T05:23:34Z",
+      "by": "specone",
+      "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T05:23:35Z",
+      "by": "specone",
+      "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -434,7 +433,7 @@
     "at": "2026-12-22T11:49:20Z"
   },
   "previous_ac_hashes": {
-    "OWNER-COMMANDS-AC01": "b35dafee09267ca381c696fa545e4791bc45e33ba01da38d9c5e44038278f8bc",
+    "OWNER-COMMANDS-AC01": "4d44e9d2ef9e53c5b2258c9b3846d63bcf7bb2260981ab866bd389044cd416ac",
     "OWNER-COMMANDS-AC02": "bc9e1daaf0ec392c52a7a877db26fabd35a79ea9007460cc1346aeaf0c5c3542",
     "OWNER-COMMANDS-AC03": "196ce8f8a10c33323527a9869adf0b46dd2d8611c40396031253e9337b4ba645",
     "OWNER-COMMANDS-AC04": "337eb0653bdde1e28d0c4338a7984dfe4f6ef23c2785e701157e984a786bcb9c"

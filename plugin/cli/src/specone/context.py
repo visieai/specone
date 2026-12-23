@@ -42,6 +42,7 @@ from specone.state import (
     StateData,
     allowed_moves,
     find_spec,
+    is_baseline_only,
     load_state,
     locked,
     lost_state,
@@ -1106,9 +1107,14 @@ def next_for_project(project: Project) -> dict[str, Any]:
     steps = [
         step
         for s in own
-        if (step := next_for_spec(project, s, load_state(project, cast(str, s.id))))["action"]
+        if (step := next_for_spec(project, s, state := load_state(project, cast(str, s.id))))[
+            "action"
+        ]
         == "fix blockers"
-        or state_path(project, cast(str, s.id), spec=s).exists()
+        or (
+            state_path(project, cast(str, s.id), spec=s).exists()
+            and not is_baseline_only(state)  # LEGACY-BASELINE-AC05
+        )
         or _lost(project, s, step)
     ]  # LEGACY-SPECS-AC01: a spec without a state file is legacy, not waiting work
     for group in GROUPS:
