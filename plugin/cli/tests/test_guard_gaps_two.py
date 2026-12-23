@@ -109,6 +109,7 @@ class WriteToolsTest(unittest.TestCase):
             "ln -s -t specs/features/login /tmp/state.json",
             "cd specs/features/login && ln -s /tmp/review.sarif",
             "rsync /tmp/state.json specs/features/login/",
+            "rsync -t /tmp/state.json specs/features/login/",
             "git mv old.json specs/features/login/state.json",
             "git -C specs/features/login mv old.json state.json",
         ):

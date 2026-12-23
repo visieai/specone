@@ -859,13 +859,17 @@ def _proof_file(value: str, cwd: str) -> str | None:
 
 
 def _copy_targets(
-    args: list[str], value_flags: tuple[str, ...] = (), one_here: bool = False
+    args: list[str],
+    value_flags: tuple[str, ...] = (),
+    one_here: bool = False,
+    target_flag: bool = True,
 ) -> list[str]:
     """The files a `cp`, `mv`, `install`, `ln`, `rsync` or `git mv` writes, folder targets included.
 
     `value_flags` take the next word as their value. With `one_here` (`ln`), a
     single file argument makes a link of the same name in the current folder
-    (GUARD-GAPS-TWO-AC03).
+    (GUARD-GAPS-TWO-AC03). Without `target_flag` (`rsync`, where `-t` keeps
+    times), `-t` is a plain flag, not a target folder.
     """
     folder: str | None = None
     files: list[str] = []
@@ -873,10 +877,10 @@ def _copy_targets(
     for index, word in enumerate(args):
         if skip:
             skip = False
-        elif word in ("-t", "--target-directory"):
+        elif target_flag and word in ("-t", "--target-directory"):
             folder = args[index + 1] if index + 1 < len(args) else None
             skip = True
-        elif word.startswith("--target-directory="):
+        elif target_flag and word.startswith("--target-directory="):
             folder = word.split("=", 1)[1]
         elif word in value_flags:
             skip = True
@@ -943,7 +947,7 @@ def _write_targets(words: list[str]) -> list[str]:
     if tool == "ln":
         return _copy_targets(words[1:], LN_VALUE_FLAGS, one_here=True)
     if tool == "rsync":
-        return _copy_targets(words[1:], RSYNC_VALUE_FLAGS)
+        return _copy_targets(words[1:], RSYNC_VALUE_FLAGS, target_flag=False)
     if tool == "git":
         return _git_mv_targets(words[1:])
     if tool in ("sed", "perl") and any(IN_PLACE.match(word) for word in words[1:]):
