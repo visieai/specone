@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SEVERITY-ONE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -272,11 +272,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T08:46:27Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "60ca8b3e366cd4c3a44185ce70fcd6dd891b431e",
-    "at": "2026-12-23T05:56:10Z"
+    "commit": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
+    "at": "2026-12-23T08:46:24Z"
   },
   "last_sync": {
     "commit": "961f932d034839797b2a98835f2fe29100628cc7",

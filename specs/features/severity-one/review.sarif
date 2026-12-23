@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/code-major-shown-word-ambiguous",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Step 5 says a code finding shows its stored level by the mapping, but major maps to both high and unknown, so the word for a major code finding is ambiguous (the old text said major as high)."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T05:55:34Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:46:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
+              "at": "2026-12-23T08:46:24Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "SEVERITY-ONE",
         "last_review": {
-          "commit": "60ca8b3e366cd4c3a44185ce70fcd6dd891b431e",
+          "commit": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
           "spec_sha256": "fd61d48be56af773f17518a932b3b2cd913f800cd7d26f5adfa925f0f1595126",
           "ac_sha256": "bb7b35085f166911f6442fa3e75bfce8a185c0aa8c224ac93129949a0cc67754",
-          "at": "2026-12-23T05:56:10Z",
+          "at": "2026-12-23T08:46:24Z",
           "lenses": {
-            "spec-compliance": "60ca8b3e366cd4c3a44185ce70fcd6dd891b431e",
-            "security": "60ca8b3e366cd4c3a44185ce70fcd6dd891b431e"
+            "spec-compliance": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
+            "security": "693467a55bd660a6565694b1bfeeaebf20ad54c1"
           },
           "base_from": "last_review",
           "dirty_lenses": [
