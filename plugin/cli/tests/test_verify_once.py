@@ -579,16 +579,36 @@ class SkillAndContextTest(SharedProofCase):
         self.assertIn("--skip-proven --json", normalize(SKILL.read_text(encoding="utf-8")))
 
     def test_VERIFY_ONCE_AC04_status_skill_shows_proven_by(self) -> None:
-        # VERIFY-ONCE-AC04 (owner decision): the status skill reads `proven_by`
-        # of a spec's last run from `specone state list --json` and shows
-        # `proven by <ID>` on that spec's row.
+        # VERIFY-ONCE-AC04 (owner decision, amended 2026-12-23): the status
+        # skill reads `proven_by` of a spec's last run from the row of
+        # `specone status --json` it already reads, not the large `state list`.
         skills = Path(__file__).resolve().parents[2] / "skills"
         text = normalize((skills / "status" / "SKILL.md").read_text(encoding="utf-8"))
         rule = next((part for part in text.split(" - ") if "`proven by <ID>`" in part), "")
-        for needle in ("`specone state list --json`", "`proven_by`", "last run", "table row"):
+        for needle in ("`specone status --json`", "`proven_by`", "last run", "table row"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, rule)
         self.assertNotIn("`specone context <ID>`", text)
+        self.assertNotIn("state list", text)
+
+    def test_VERIFY_ONCE_AC04_status_row_has_last_run_proven_by(self) -> None:
+        # VERIFY-ONCE-AC04: `specone status --json` gives the last run's
+        # `proven_by` on the spec's row, and only when that run has one.
+        root = self.committed()
+        self.verifying(root, [clean_run(CHECK, self.head(root), proven_by=OTHER)])
+        code, payload = json_out(["status", "--root", str(root)])
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(check(payload, load_schema("status-1")), [], payload)
+        rows = {row["id"]: row for row in payload["specs"]}
+        self.assertEqual(rows[SPEC]["proven_by"], OTHER)
+        self.assertNotIn("proven_by", rows[OTHER])
+        self.verifying(
+            root,
+            [clean_run(CHECK, self.head(root), proven_by=OTHER)]
+            + [clean_run(CHECK, self.head(root))],
+        )
+        _code, payload = json_out(["status", "--root", str(root)])
+        self.assertNotIn("proven_by", {row["id"]: row for row in payload["specs"]}[SPEC])
         portable = PORTABLE.parent / "specone-status" / "SKILL.md"
         self.assertEqual(portable.read_text(encoding="utf-8"), portable_skill_text("status"))
 

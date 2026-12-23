@@ -75,7 +75,7 @@ When several specs close together, each one runs the same app `check` at the sam
 - **Given** the verify skill (`plugin/skills/verify/SKILL.md`) and an app that sets `check`
 - **When** it runs `check`
 - **Then** it runs `specone testrun <ID> --phase verify --cmd "<check>" --skip-proven --json`, treats `skipped: "proven"` as a pass, and names the `proven_by` spec in its one-line result
-- **And** `specone context <ID>` text adds `, proven by <ID>` to the run line of a reused verify run, and the status skill shows `proven by <ID>` on a spec's table row when its last run (the last `runs[]` item in `specone state list --json`) has `proven_by`
+- **And** `specone context <ID>` text adds `, proven by <ID>` to the run line of a reused verify run, and the status skill shows `proven by <ID>` on a spec's table row when its last run (the last `runs[]` item) has `proven_by`, which `specone status --json` gives as that row's `proven_by`
 
 ## Constraints and non-goals
 
@@ -121,3 +121,4 @@ When several specs close together, each one runs the same app `check` at the sam
 - 2026-12-23: Review F2, F3: Constraints name the `last run:` line and the raw-command match of a hash-less failed run. AC text unchanged.
 - 2026-12-23: AC04's status-skill clause describes the skill as commit ebf42cf0 changed it: `proven by <ID>` on the table row, read from `specone state list` (end review F7).
 - 2026-12-23: VERIFY-ONCE-AC04 amended: Commit ebf42cf0 changed the status skill to show proven by <ID> from specone state list on table rows (end review F7)
+- 2026-12-23: VERIFY-ONCE-AC04 amended: v0.32 final audit: `specone state list --json` is megabytes on a large project, so the status skill reads `proven_by` from the `specone status --json` row it already reads
