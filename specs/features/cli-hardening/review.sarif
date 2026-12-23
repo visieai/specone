@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/constraints-contradict-amended-ac06",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Constraints still say read-only commands (status, context, validate) are not changed by AC06, but amended AC06 makes `context` (and other read-only per-spec commands) refuse a duplicate ID."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:01:49Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T12:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+              "at": "2026-12-23T12:12:03Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,19 +67,16 @@
       "properties": {
         "spec_id": "CLI-HARDENING",
         "last_review": {
-          "commit": "773f40fbe3fac3ce0aef9ae9c616057702697989",
-          "spec_sha256": "0efa2ee6e7fd14cec3897ffe5ea37d8eb74691d99c28de60f52ca4077bea8d44",
-          "ac_sha256": "1b42fbe0e0ef4b2578e5fab7ac18504ddf32afc6d79e8eb474e5c0ee8d71be62",
-          "at": "2026-12-23T10:01:49Z",
+          "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+          "spec_sha256": "7a9e0e08f10e52cc9764c946960be5b1404134468a46401f4678735c91a690ba",
+          "ac_sha256": "2da968753c0f93654afed73952e444620e9c7fed97ce132fb73179d3078a9497",
+          "at": "2026-12-23T12:12:03Z",
           "lenses": {
-            "spec-compliance": "773f40fbe3fac3ce0aef9ae9c616057702697989",
-            "security": "773f40fbe3fac3ce0aef9ae9c616057702697989"
+            "spec-compliance": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+            "security": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }
