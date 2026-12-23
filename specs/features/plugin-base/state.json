@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PLUGIN-BASE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -97,6 +97,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=PLUGIN-BASE",
+      "command_sha256": "9c611928960e1e2c145136f7e1aba548e0bc325a57a29a35fae2245cd5a9b9db",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a3130f6e735b21421154691192e4b52fc823a4f5",
+      "dirty": false,
+      "duration_s": 26.746,
+      "started_at": "2026-12-23T18:18:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"PLUGIN-BASE\"\nOK: 7 modules, 368 tests, 7 workers (load 4.0 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -181,6 +198,15 @@
       "by": "specone",
       "note": "end review F1 project-launcher-no-path-specone-fallback",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:19:25Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
