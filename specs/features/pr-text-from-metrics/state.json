@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PR-TEXT-FROM-METRICS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -122,6 +122,23 @@
       "dirty": false,
       "move_index": 9,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=PR-TEXT-FROM-METRICS",
+      "command_sha256": "39d9e1195c39a7b1089bb89784893563493de1e157c51c3e237134afb2bae0fd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "29eb24e936961ac73ecf668863c1f1a2447b2f90",
+      "dirty": false,
+      "duration_s": 8.495,
+      "started_at": "2026-12-23T16:56:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"PR-TEXT-FROM-METRICS\"\nOK: 2 modules, 48 tests, 5 workers (load 5.7 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -241,6 +258,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:56:29Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
