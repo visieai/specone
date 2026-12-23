@@ -183,6 +183,36 @@ agent starts can still open a file the hook never sees. To close that gap,
 use the host's sandbox; in Claude Code, list the files under
 `sandbox.filesystem.denyRead` in `.claude/settings.json`.
 
+- **The plugin's hook** refuses any Read, Edit, MultiEdit, Write,
+  NotebookEdit, Grep, Glob or Bash call that names one of these files, in
+  the main session and in subagents. Claude is told why and asks you to
+  handle the file yourself. It also refuses an agent's change to
+  `[secrets]`: you change it yourself.
+- **`specone init`** adds matching `Read(...)` and `Edit(...)` deny rules
+  to `.claude/settings.json` when the project uses Claude Code
+  (`--tools claude` or an existing `.claude/` folder), also for your
+  `[secrets] files` entries (not for one that would hide specone's own
+  files, which `specone validate` reports as `secrets_entry_ignored`). Your
+  other settings are kept, and no rule is ever removed: a deny rule has no
+  exceptions, so init warns (`secret_allow_denied`) when one still refuses
+  an allowed file.
+
+This is not airtight: a script that opens the file itself, or a search over
+a whole folder, is not caught. For a hard boundary use Claude Code's
+sandbox.
+
+Other AI tools have their own controls. specone sets none of them up; its
+rule there is the instruction in each skill.
+
+- **OpenAI Codex** has a sandbox mode (`read-only`, `workspace-write` or
+  `danger-full-access`) and an approval policy (`on-request` or `never`).
+  Together they decide what Codex may run and when it asks you first. Even
+  `workspace-write` lets Codex read the files in the project folder, so it
+  does not keep secret files away. See OpenAI's
+  [Agent approvals & security](https://learn.chatgpt.com/docs/agent-approvals-security)
+  (checked 2026-12-09).
+- **GitHub Copilot** has its own content exclusion setting.
+
 ## Run it on every pull request
 
 Add this file as `.github/workflows/specone-audit-pr.yml`. Replace `<tag>`
