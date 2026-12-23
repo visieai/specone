@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINISH-TOUCHES",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -89,6 +89,22 @@
       "duration_s": 37.425,
       "started_at": "2026-12-23T17:57:14Z",
       "output_tail": "python3 scripts/test_spec.py \"FINISH-TOUCHES\"\n==== FAILED cli: tests.test_cli_core (exit 1) ====\nspecone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: 3.10)\nF.............................................\n======================================================================\nFAIL: test_CLI_CORE_AC01_launcher_rejects_old_python (tests.test_cli_core.CliCoreAC01Test.test_CLI_CORE_AC01_launcher_rejects_old_python)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_cli_core.py\", line 94, in test_CLI_CORE_AC01_launcher_rejects_old_python\n    self.assertIn(\"3.11\", str(code))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: '3.11' not found in '2'\n\n----------------------------------------------------------------------\nRan 46 tests in 6.281s\n\nFAILED (failures=1)\nFAILED: 1 of 4 modules failed (4 modules, 239 tests, 5 workers (load 26.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 18,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FINISH-TOUCHES",
+      "command_sha256": "02fa87aba0ef10c131d25ed9595ada58842c6e40250c7543735d4f8b46314d0d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1aee9db75e22f740a486699ee8c37599512d8c57",
+      "dirty": false,
+      "duration_s": 19.099,
+      "started_at": "2026-12-23T18:10:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"FINISH-TOUCHES\"\nOK: 4 modules, 239 tests, 5 workers (load 6.4 on 10 CPUs)\n",
       "move_index": 18,
       "collection_error": false
     }
@@ -256,6 +272,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:10:35Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
