@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "CLEAN-RUN",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T09:25:23Z",
-    "hash": "39498896199f454bb7fd99bacdffb4fc94ce33c360dd0e480ce0b57258154297",
-    "ac_hashes": {
-      "CLEAN-RUN-AC01": "bc4cc5b014dbe110126e42b8f02996b651418f0796189ea404e284174082d7e2",
-      "CLEAN-RUN-AC02": "5c40613083f29b8a0fb1136e55d43ba5725b35183588a7de33afa1a71cda8b39",
-      "CLEAN-RUN-AC03": "fe1f8e8ce5b669b0a992847e9aedd45cff05d6dc3fcedf3a51ab5e74a138d77c"
-    },
-    "hash_version": 2,
-    "test_hash": "95dc0f1abd6992896faad439d3d5061f514cb7fc8a846bae8ce2d022cbb6cb54",
-    "test_field_hashes": {
-      "test": "8b9f92869269604b80b3efde3a303ca04664cb9662b9bcf95d53f27af34bb7b1",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -154,6 +135,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T13:16:49Z",
+      "by": "specone",
+      "note": "fix: a .venv or node_modules that is a link to a folder is not linked into the clean checkout, so verify fails in git worktrees",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -164,5 +154,11 @@
     "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
     "ac_sha256": "2ab3722ba7b9e026dbec082689f3029afa7bb3f1911851d5e2695f5ba24d25e5",
     "at": "2026-12-23T09:59:27Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "CLEAN-RUN-AC01": "bc4cc5b014dbe110126e42b8f02996b651418f0796189ea404e284174082d7e2",
+    "CLEAN-RUN-AC02": "5c40613083f29b8a0fb1136e55d43ba5725b35183588a7de33afa1a71cda8b39",
+    "CLEAN-RUN-AC03": "fe1f8e8ce5b669b0a992847e9aedd45cff05d6dc3fcedf3a51ab5e74a138d77c"
+  },
+  "previous_hash_version": 2
 }
