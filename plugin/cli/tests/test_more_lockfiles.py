@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -542,6 +543,16 @@ class BrokenAC04(LockCase):
         self.assertEqual([w["files"] for w in tree], [["bun.lock"]])
         self.assertIn(("npm", "express", "4.18.0"), sent(fake))
         self.assertNotIn(("npm", "qs", "6.0.0"), sent(fake))
+
+    def test_MORE_LOCKFILES_AC04_hostile_bun_lock_fails_fast(self) -> None:
+        # An unterminated string or comment is unreadable, in linear time.
+        opener = "/" + "*"  # a comment start, never closed
+        for text in ('"\\' * 8000, (opener + "q") * 8000):
+            with self.subTest(start=text[:3]):
+                started = time.monotonic()
+                with self.assertRaises(ValueError):
+                    locks.read_bun_lock(text, "", ["lodash"])
+                self.assertLess(time.monotonic() - started, 1.0)
 
     def test_MORE_LOCKFILES_AC04_crlf_and_minor_lock_version(self) -> None:
         def detect(crlf: bool) -> dict[str, Any]:
