@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -185,6 +185,22 @@
       "started_at": "2026-12-15T06:37:20Z",
       "output_tail": "12-06T17:21:17Z by akmamun: task reviews not possible for tasks from the original build (predate the state machine, A11); new tasks have recorded task reviews; owner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/done-lesson/spec.md:34: warning untested_ac: DONE-LESSON-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC01.\nspecs/features/done-lesson/spec.md:43: warning untested_ac: DONE-LESSON-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DONE-LESSON-AC02.\nspecs/features/redact-paths/spec.md:32: warning untested_ac: REDACT-PATHS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC01.\nspecs/features/redact-paths/spec.md:40: warning untested_ac: REDACT-PATHS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains REDACT-PATHS-AC02.\nspecs/features/spec-claim/spec.md:40: warning untested_ac: SPEC-CLAIM-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC01.\nspecs/features/spec-claim/spec.md:49: warning untested_ac: SPEC-CLAIM-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC02.\nspecs/features/spec-claim/spec.md:58: warning untested_ac: SPEC-CLAIM-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC03.\nspecs/features/spec-claim/spec.md:65: warning untested_ac: SPEC-CLAIM-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SPEC-CLAIM-AC04.\nspecs/features/stack-drift/spec.md:45: warning untested_ac: STACK-DRIFT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC01.\nspecs/features/stack-drift/spec.md:62: warning untested_ac: STACK-DRIFT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC02.\nspecs/features/stack-drift/spec.md:78: warning untested_ac: STACK-DRIFT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC03.\nspecs/features/stack-drift/spec.md:84: warning untested_ac: STACK-DRIFT-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC04.\nspecs/features/stack-drift/spec.md:95: warning untested_ac: STACK-DRIFT-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC05.\nspecs/features/stack-drift/spec.md:115: warning untested_ac: STACK-DRIFT-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC06.\nspecs/features/stack-drift/spec.md:127: warning untested_ac: STACK-DRIFT-AC07 has no test that mentions it\n  hint: Add a test whose name or comment contains STACK-DRIFT-AC07.\nspecs/features/step-knowledge/spec.md:36: warning untested_ac: STEP-KNOWLEDGE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC01.\nspecs/features/step-knowledge/spec.md:47: warning untested_ac: STEP-KNOWLEDGE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC02.\nspecs/features/step-knowledge/spec.md:58: warning untested_ac: STEP-KNOWLEDGE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC03.\nspecs/features/step-knowledge/spec.md:68: warning untested_ac: STEP-KNOWLEDGE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains STEP-KNOWLEDGE-AC04.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 28 warning(s) in 111 spec(s)\n",
       "move_index": 22,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6817ee2addb8ec3f1b2eb35703cdbb45440885d1",
+      "dirty": false,
+      "duration_s": 281.692,
+      "started_at": "2026-12-23T17:07:49Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 213 modules, 5278 tests, 3 workers (load 7.0 on 10 CPUs)\n",
+      "move_index": 28,
       "collection_error": false
     }
   ],
@@ -442,6 +458,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:12:31Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
