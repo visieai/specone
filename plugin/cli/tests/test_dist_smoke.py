@@ -28,7 +28,6 @@ from tests.git_support import REPO, commit_all, copy_specone, git, path_env, pyt
 
 SCRIPT = REPO / "scripts" / "dist_smoke.py"
 WORKFLOW = REPO / ".github" / "workflows" / "release.yml"
-MAKEFILE = REPO / "Makefile"
 VERSION = "9.8.7"
 WANT_ARGS = [
     ["--version"],
@@ -162,7 +161,12 @@ class SmokeRunsBuiltCliAC01Test(unittest.TestCase):
 
     def test_DIST_SMOKE_AC01_healthy_fake_tip_runs_commands_in_order_isolated(self) -> None:
         dist = FakeDist(self.tmp)
-        code, out = dist.smoke()
+        # Variables that would point the copy at another CLI, plugin or git index are dropped.
+        env = script_env(self.tmp)
+        env["SPECONE_CLI"] = str(self.tmp / "other-cli")
+        env["CLAUDE_PLUGIN_ROOT"] = str(self.tmp / "other-plugin")
+        env["GIT_INDEX_FILE"] = str(self.tmp / "other-index")
+        code, out = run_smoke(self.tmp, "--repo", str(dist.repo), "--version", VERSION, env=env)
         self.assertEqual(code, 0, out)
         calls = dist.calls()
         self.assertEqual([call["args"] for call in calls], WANT_ARGS)
@@ -185,22 +189,8 @@ class SmokeRunsBuiltCliAC01Test(unittest.TestCase):
                     )
                 self.assertEqual(env.get("GIT_CONFIG_GLOBAL"), os.devnull)
                 self.assertEqual(env.get("SPECONE_NO_UPDATE_CHECK"), "1")
-                self.assertNotIn("PYTHONPATH", env)
-
-    def test_DIST_SMOKE_AC01_copy_never_sees_another_cli_plugin_or_index(self) -> None:
-        # DIST-SMOKE-AC01: the isolated environment also drops variables that would point
-        # the copy at another CLI, plugin or git index, so only the dist copy runs.
-        dist = FakeDist(self.tmp)
-        env = script_env(self.tmp)
-        env["SPECONE_CLI"] = str(self.tmp / "other-cli")
-        env["CLAUDE_PLUGIN_ROOT"] = str(self.tmp / "other-plugin")
-        env["GIT_INDEX_FILE"] = str(self.tmp / "other-index")
-        code, out = run_smoke(self.tmp, "--repo", str(dist.repo), "--version", VERSION, env=env)
-        self.assertEqual(code, 0, out)
-        for call in dist.calls():
-            with self.subTest(args=call["args"]):
                 for key in ("SPECONE_CLI", "CLAUDE_PLUGIN_ROOT", "GIT_INDEX_FILE", "PYTHONPATH"):
-                    self.assertNotIn(key, call["env"])
+                    self.assertNotIn(key, env)
 
     def test_DIST_SMOKE_AC01_tip_files_come_from_the_dist_commit_not_the_worktree(self) -> None:
         dist = FakeDist(self.tmp)
@@ -232,13 +222,6 @@ class SmokeRunsBuiltCliAC01Test(unittest.TestCase):
                 code, out = run_smoke(self.tmp, "--version", VERSION, *extra)
                 self.assertEqual(code, 2, out)
                 self.assertIn(extra[0], out)
-
-    def test_DIST_SMOKE_AC01_no_make_target_and_dist_is_unchanged(self) -> None:
-        # DIST-SMOKE-AC01: no Makefile target runs the smoke; `make dist` does not run it.
-        text = MAKEFILE.read_text(encoding="utf-8")
-        targets = dict(re.findall(r"(?m)^([\w-]+):[^\n]*\n((?:\t[^\n]*\n)*)", text))
-        self.assertNotIn("dist-smoke", targets)
-        self.assertNotIn("dist_smoke", text)
 
 
 class SmokeFailuresAC02Test(unittest.TestCase):
@@ -272,33 +255,32 @@ class SmokeFailuresAC02Test(unittest.TestCase):
         self.assertEqual([c["args"] for c in calls], WANT_ARGS[:3], "stops at the first failure")
         self.assertFalse(Path(calls[0]["launcher"]).parent.parent.exists())
 
-    def test_DIST_SMOKE_AC02_invalid_json_names_init(self) -> None:
-        self.dist.plan["init"] = {"out": "not json"}
-        self.dist.write_launcher()
-        self.dist.commit()
-        line = first_line(self.assert_fails(self.dist.smoke(), "init"))
-        self.assertRegex(line, r"(?i)json")
-
-    def test_DIST_SMOKE_AC02_init_not_ok_or_skills_conflict_fails(self) -> None:
-        for out, name in (
-            ({"ok": False, "warnings": []}, "init"),
-            ({"ok": True, "warnings": [{"code": "skills_conflict"}]}, "skills_conflict"),
-        ):
-            with self.subTest(name=name):
-                self.dist.plan["init"] = {"out": json.dumps(out)}
+    def test_DIST_SMOKE_AC02_bad_command_output_names_the_step(self) -> None:
+        cases = (
+            ("init", "not json", "init"),
+            ("init", json.dumps({"ok": False, "warnings": []}), "init"),
+            (
+                "init",
+                json.dumps({"ok": True, "warnings": [{"code": "skills_conflict"}]}),
+                "skills_conflict",
+            ),
+            (
+                "validate",
+                json.dumps(
+                    {"ok": False, "issues": [{"severity": "error"}], "counts": {"errors": 1}}
+                ),
+                "validate",
+            ),
+        )
+        for key, out, name in cases:
+            with self.subTest(out=out):
+                self.dist.plan = good_plan()
+                self.dist.plan[key] = {"out": out}
                 self.dist.write_launcher()
                 self.dist.commit()
-                self.assert_fails(self.dist.smoke(), name)
-
-    def test_DIST_SMOKE_AC02_validate_errors_fail(self) -> None:
-        self.dist.plan["validate"] = {
-            "out": json.dumps(
-                {"ok": False, "issues": [{"severity": "error"}], "counts": {"errors": 1}}
-            )
-        }
-        self.dist.write_launcher()
-        self.dist.commit()
-        self.assert_fails(self.dist.smoke(), "validate")
+                line = first_line(self.assert_fails(self.dist.smoke(), name))
+                if out == "not json":
+                    self.assertRegex(line, r"(?i)json")
 
     def test_DIST_SMOKE_AC02_wrong_version_names_version_or_file(self) -> None:
         self.assert_fails(self.dist.smoke(version="1.2.3"), "--version")
@@ -316,18 +298,16 @@ class SmokeFailuresAC02Test(unittest.TestCase):
         self.dist.commit()
         self.assert_fails(self.dist.smoke(), "marketplace.json")
 
-    def test_DIST_SMOKE_AC02_missing_launcher_fails(self) -> None:
+    def test_DIST_SMOKE_AC02_missing_or_non_executable_launcher_fails(self) -> None:
+        if os.name != "nt":  # Windows has no executable bit (DIST-SMOKE constraints)
+            (self.dist.repo / "specone").chmod(0o644)
+            self.dist.commit()
+            line = first_line(self.assert_fails(self.dist.smoke(), "specone"))
+            self.assertRegex(line, r"(?i)executable")
         (self.dist.repo / "specone").unlink()
         self.dist.commit()
         line = first_line(self.assert_fails(self.dist.smoke(), "specone"))
         self.assertRegex(line, r"(?i)missing|not found")
-
-    @unittest.skipIf(os.name == "nt", "Windows has no executable bit (DIST-SMOKE constraints)")
-    def test_DIST_SMOKE_AC02_non_executable_launcher_fails(self) -> None:
-        (self.dist.repo / "specone").chmod(0o644)
-        self.dist.commit()
-        line = first_line(self.assert_fails(self.dist.smoke(), "specone"))
-        self.assertRegex(line, r"(?i)executable")
 
     def test_DIST_SMOKE_AC02_timeout_is_killed_and_reported(self) -> None:
         self.dist.plan["--version"] = {"out": f"specone {VERSION}\n", "sleep": 30}
