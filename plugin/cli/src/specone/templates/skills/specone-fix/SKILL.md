@@ -90,7 +90,8 @@ tools: the user's request)
 
 If the description is empty or too vague to test, ask what happens, what
 should happen and how to trigger it: one batch, at most 4 questions, each
-with `Recommended:`.
+with `Recommended:`. A spec ID alone is not vague: see **Resume after
+approval** below.
 
 ## Evidence and outcomes
 
@@ -129,7 +130,9 @@ changed criteria require fresh approval.
 **Resume after approval.** When the arguments are a spec ID (as after
 `specone-approve`), run `specone state get <ID> --json`. In `approved`, the
 fix AC is already written and approved: skip steps 1 to 5 and go on at step 6,
-then step 7 (reproduce). Any other state: start at step 1.
+then step 7 (reproduce). The `fix: <bug>` note in `state.history` gives the
+bug; the fix AC is the AC that bug names (the newest one when unsure). Any
+other state: start at step 1.
 
 1. **Owning spec.** Find the source files involved in the bug: read and
    grep the code (never secret files). Then run
