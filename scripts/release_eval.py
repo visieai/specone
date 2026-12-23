@@ -70,7 +70,12 @@ def run(argv: list[str], env: dict[str, str] | None = None, capture: bool = Fals
     full = dict(os.environ)
     full.update(env or {})
     proc = subprocess.Popen(  # noqa: S603 (argv built here, no shell)
-        argv, stdout=subprocess.PIPE if capture else None, env=full, text=capture or None
+        argv,
+        stdout=subprocess.PIPE if capture else None,
+        env=full,
+        text=capture,
+        encoding="utf-8" if capture else None,
+        errors="replace" if capture else None,
     )
     try:
         out, _ = proc.communicate()
