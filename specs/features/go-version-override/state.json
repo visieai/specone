@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "GO-VERSION-OVERRIDE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T06:29:03Z",
+    "hash": "aad881d80d0d8d2d091bf9011b7eba475b27076d5778afbc6a7d22f35c2edca6",
+    "ac_hashes": {
+      "GO-VERSION-OVERRIDE-AC01": "4fb354a4badededb49da3fbdc85e9036071640b36a0fbac2728fe4f69388e791",
+      "GO-VERSION-OVERRIDE-AC02": "fc552c616ffcb23bd4995912bf182ca3419405c16548d277b40e0144ca2b84d4",
+      "GO-VERSION-OVERRIDE-AC03": "9e0245c7c4409f100029101b2e8ea9c009a5feea48e642da586fe6655c147411"
+    },
+    "test_hash": "117a5493bc5ab7868b8855cb3af9149793c935ae70e52896bb4ab9b5f226ddc9",
+    "test_field_hashes": {
+      "test": "ccf54480998d029324a80636a17ee11c491434d6f2180e4c49b4f9136e837590",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +41,15 @@
       "at": "2026-12-23T06:26:39Z",
       "by": "specone",
       "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T06:29:03Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

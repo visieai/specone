@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "WAIVER-STORE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T06:29:04Z",
+    "hash": "e0396f999d047d7a82a98b643cf927fd20dd224d04d5434815ee49cf9b6654d3",
+    "ac_hashes": {
+      "WAIVER-STORE-AC01": "e1846bfdc1edc083298084cdffcfca07355cc509aca2811f6d59633ab256d379",
+      "WAIVER-STORE-AC02": "be0e2c98239fa303c2de7d4768d1e0104c218349aedf6830ab97374ab2983bd2",
+      "WAIVER-STORE-AC03": "324059b571205ae718ca836cbe658958cac15c862c6b1ef2a990774061f39022",
+      "WAIVER-STORE-AC04": "b5dcb1f12800d29d6266eb2aec6265b9cc7f654ad39376f290ed4a0d6d3d0f6d",
+      "WAIVER-STORE-AC05": "f5768ba8796c853e9853f7c50a7b58c35bcc09a6c828f4ed2af3099e69f2882f"
+    },
+    "test_hash": "d68687bfd269e4345c60f86f95a14e71f9ebb6f1c50255136ff5782b84845f83",
+    "test_field_hashes": {
+      "test": "6ea6bdb6014ac2ad5cb888b8f57c09f06cfbfe65f20f30b5faa2a752957f8983",
+      "tests": "7a6c2d5fa55b74396aa9aba3dc807ba5ec9d7ae99e398cabfb3eeb6b77941828"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +43,15 @@
       "at": "2026-12-23T06:28:03Z",
       "by": "specone",
       "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T06:29:04Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
