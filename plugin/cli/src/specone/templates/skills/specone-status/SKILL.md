@@ -80,8 +80,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 - Only read. This command changes no file.
 - A spec whose last run has `proven_by` gets `proven by <ID>` (that
   `proven_by` value) on its table row: its verify run was reused from that
-  spec. The last run is the last `runs[]` item in
-  `specone state list --json`, read once for all specs.
+  spec. Its row in `specone status --json` has that `proven_by`.
 
 ## Tell the human the next step
 

@@ -90,6 +90,8 @@ class BaselineAC01Test(BaselineCase):
             state = read_state(root, spec_id)
             _c, got = self.cli(root, "state", "get", spec_id)
             self.schema_ok(got, "state-1")
+            _c, got = self.cli(root, "context", spec_id)
+            self.schema_ok(got, "context-1")  # the baseline flag in context too
             self.assertEqual(
                 (state["state"], state["lane"], state["history"]), ("draft", "full", [])
             )

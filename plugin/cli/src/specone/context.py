@@ -31,6 +31,7 @@ from specone.secrets import (
     is_regular_file,
     is_secret,
     read_bounded,
+    read_only,
     walk_files,
 )
 from specone.spec import Spec, SpecLoadError, amended_by, load_specs, relative
@@ -1782,6 +1783,12 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
     Returns:
         The `specone.next/1` result (exit 0).
     """
+    with read_only():  # one git call per question, not per spec (QA-MASS-AC05)
+        return _run_next(args, project)
+
+
+def _run_next(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone next` (see `run_next`)."""
     if not project.has_config:
         data = _step(
             None,

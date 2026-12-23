@@ -43,6 +43,10 @@
             }
           },
           "warnings": {"type": "array", "items": {"type": "object"}},
+          "proven_by": {
+            "type": "string",
+            "description": "VERIFY-ONCE-AC04: the `proven_by` spec of the spec's last run (the last `runs[]` item), when it has one; left out otherwise."
+          },
           "id": {
             "type": "string"
           },

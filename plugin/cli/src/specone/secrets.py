@@ -22,10 +22,12 @@ import subprocess
 import threading
 import time
 import tomllib
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar, cast
+
+T = TypeVar("T")
 
 DENYLIST: tuple[str, ...] = (
     ".env",
@@ -1025,8 +1027,50 @@ def in_git_tree(root: Path) -> bool:
     return any((folder / ".git").exists() for folder in (root, *root.parents))
 
 
+_READ_ONLY: list[dict[tuple[Any, ...], Any]] = []
+"""One cache per running read-only command (`read_only`); empty otherwise."""
+
+
+@contextlib.contextmanager
+def read_only() -> Iterator[None]:
+    """Caches git output and `memo` results while a read-only command runs (QA-MASS-AC05).
+
+    `specone next` asks the same git questions for every spec (the review
+    diff, the rename list, the commit log); in this block each is asked once.
+    Only a command that changes no file and no git data may use it.
+
+    Yields:
+        None.
+    """
+    _READ_ONLY.append({})
+    try:
+        yield
+    finally:
+        _READ_ONLY.pop()
+
+
+def memo(key: tuple[Any, ...], compute: Callable[[], T]) -> T:
+    """Returns `compute()`, cached by `key` inside a `read_only` block.
+
+    Args:
+        key: The cache key (hashable); name the caller in it.
+        compute: Makes the value.
+
+    Returns:
+        The value; outside `read_only`, always a fresh one.
+    """
+    if not _READ_ONLY:
+        return compute()
+    cache = _READ_ONLY[-1]
+    if key not in cache:
+        cache[key] = compute()
+    return cast(T, cache[key])
+
+
 def git(root: Path, *args: str) -> bytes | None:
     """Runs git and returns its raw stdout (the one git runner of the CLI).
+
+    Inside `read_only` the same call in the same folder runs once.
 
     Args:
         root: The folder to run in.
@@ -1035,6 +1079,11 @@ def git(root: Path, *args: str) -> bytes | None:
     Returns:
         The stdout, or None when git is missing, fails or times out.
     """
+    return memo(("git", str(root), args), lambda: _git(root, *args))
+
+
+def _git(root: Path, *args: str) -> bytes | None:
+    """Runs git once (see `git`)."""
     program = find_program("git")
     if program is None:
         return None
