@@ -55,3 +55,4 @@ Changing an approved AC takes six hand steps today: edit, History line, a move b
 - 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC06): a `draft` spec with a baseline approval is amendable; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
 - 2026-12-23: Amended by AC-HASH-FULL-AC03: AC01 compares the ACs with the hash version the approval was made with (absent means version 1). AC text unchanged.
 - 2026-12-23: SPEC-AMEND-AC01 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval
+- 2026-12-23: To be amended by AMEND-PROOF (AMEND-PROOF-AC01, AC02): SPEC-AMEND-AC01 gains the `--source` History line form; SPEC-AMEND-AC02 resumes the build at `verifying` with the source's proof, without a new red and green run. Applies only through `specone amend` after the owner approves AMEND-PROOF; AC text unchanged now.
