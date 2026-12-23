@@ -159,9 +159,11 @@ class CleanCheckoutAC01Test(CleanRunCase):
         self.assertTrue((root / ".venv" / "v.txt").is_file())
 
     def test_CLEAN_RUN_AC01_record_matches_work_tree_run(self) -> None:
-        # CLEAN-RUN-AC01: checkout clean, dirty false, commit HEAD; command,
-        # hash and cwd as a work-tree run records them.
+        # CLEAN-RUN-AC01: checkout clean, dirty false (no dependency folder
+        # linked), commit HEAD; command, hash and cwd as a work-tree run records them.
         root = self.repo()
+        shutil.rmtree(root / "app" / "node_modules")
+        shutil.rmtree(root / ".venv")
         head = self.head(root)
         code, payload = self.run_phase(root)
         self.assertEqual(code, 0, payload)
@@ -176,6 +178,19 @@ class CleanCheckoutAC01Test(CleanRunCase):
         self.assertEqual(run["command"], mask_local_paths(self.cmd, root))
         self.assertEqual(check(payload, load_schema("testrun-1")), [], payload)
         self.assertEqual(read_state(root, SPEC)["runs"][-1], run)
+
+    @unittest.skipIf(sys.platform == "win32", "links need a privilege on Windows")
+    def test_CLEAN_RUN_AC01_linked_folder_keeps_work_tree_dirty(self) -> None:
+        # CLEAN-RUN-AC01 (v0.32 final audit): a linked `.venv` or `node_modules`
+        # can load uncommitted work-tree code (an editable install), so the run
+        # records the work tree's `dirty` and is never clean proof at HEAD.
+        root = self.repo()
+        code, payload = self.run_phase(root)
+        self.assertEqual(code, 0, payload)
+        run = payload["run"]
+        self.assertEqual(run.get("checkout"), "clean", run)
+        self.assertIs(run["dirty"], True)
+        self.assertEqual(read_state(root, SPEC)["runs"][-1]["dirty"], True)
 
     def test_CLEAN_RUN_AC01_checkout_path_masked_and_no_loaders(self) -> None:
         # CLEAN-RUN-AC01: the checkout path is `<project>` in output_tail; no

@@ -48,7 +48,7 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - **When** `specone testrun <ID> --phase verify --json` runs (or `--phase green --skip-proven`, when no run is reused)
 - **Then** the command runs in the app's folder inside a new checkout of HEAD made with `git worktree add --detach` in the system temp folder, and the run sees neither the uncommitted change nor the untracked file
 - **And** each git-ignored folder named `node_modules`, `.venv` or `venv` in the work tree, or a link with that name to a folder (as `git ls-files --others --ignored --directory` lists it, not inside another such folder), is linked into the checkout at the same path, so installed dependencies are found
-- **And** the run record has `checkout: "clean"`, `dirty` false, `commit` HEAD, and the same `command`, `command_sha256` and `cwd` (the app folder, relative to the project root) as a work-tree run, so VERIFY-ONCE and GREEN-ONCE match it
+- **And** the run record has `checkout: "clean"`, `dirty` false (or, when a folder was linked, the work tree's `dirty` as a work-tree run records it, since an editable install in it can load uncommitted work-tree code), `commit` HEAD, and the same `command`, `command_sha256` and `cwd` (the app folder, relative to the project root) as a work-tree run, so VERIFY-ONCE and GREEN-ONCE match it
 - **And** the checkout's path is masked in `output_tail` as the project root is (`<project>`, CLI-HARDENING-AC08); the record has no `ignored_loaders` and the text no loader warning, because no git-ignored loader file of the work tree is in the checkout (HARDENING-AC02)
 - **And** the text adds a note "ran in a clean checkout of HEAD <short sha>", and, when the work tree has uncommitted feature files, "<n> uncommitted files were not part of the run"
 - **And** after the run, also after a timeout or a failure to start, the checkout is removed with `git worktree remove --force`, and `git worktree list` no longer shows it
@@ -102,3 +102,4 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
 - 2026-12-23: CLEAN-RUN-AC01 amended: a dependency folder that is itself a link to a folder (common in git worktrees) is linked too; found when the verify round failed in a worktree.
+- 2026-12-23: CLEAN-RUN-AC01 amended: v0.32 final audit: a run with a linked dependency folder records the work tree's `dirty`, so an editable install that loads uncommitted code never counts as clean proof at HEAD.
