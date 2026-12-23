@@ -15,6 +15,9 @@
               "id": "security/secrets-entry-redos"
             },
             {
+              "id": "spec-compliance/ac08-ignored-entry-untested"
+            },
+            {
               "id": "spec-compliance/config-edit-refused-without-secrets"
             },
             {
@@ -549,7 +552,8 @@
         },
         {
           "ruleId": "task/ignored-entry-no-deny-rule",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "deny_forms leaves out adding entries listed in rules.ignored (such as `*.md`), so init writes no Read/Edit rule for them; AC08 says a rule for each adding entry, and the spec does not describe this exception."
           },
@@ -578,10 +582,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T06:16:53Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:15:19Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.5",
+              "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+              "at": "2026-12-23T10:15:19Z"
+            },
             "waiver": null,
             "acceptance": null,
             "task": "2.5",
@@ -592,7 +601,8 @@
         },
         {
           "ruleId": "security/secrets-entry-redos",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Head-config [secrets] files entries become backtracking regexes fullmatched against every diff path, so a PR with many wildcards and long file names can stall the Action."
           },
@@ -621,10 +631,15 @@
             "verified": false,
             "cwe": "CWE-1333",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T06:27:35Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:15:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+              "at": "2026-12-23T10:15:02Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -634,7 +649,8 @@
         },
         {
           "ruleId": "security/secret-folder-symlink-bypass",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Folder and anchored rules match the literal path text, and read_bounded refuses only a link in the last part, so a file reached through a linked folder inside the project is opened (counts and search hits only)."
           },
@@ -663,10 +679,15 @@
             "verified": false,
             "cwe": "CWE-59",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T06:27:35Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:15:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+              "at": "2026-12-23T10:15:02Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -724,7 +745,8 @@
         },
         {
           "ruleId": "spec-compliance/config-edit-refused-without-secrets",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "setting_write refuses any Edit, Write or MultiEdit of a .specone/config.toml that is not the config the hook read, or whose old_string is not in the read text, even when the new text never names secrets; the spec does not describe this."
           },
@@ -753,14 +775,61 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T06:28:53Z",
+            "fixed_at": "2026-12-23T10:15:08Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+              "at": "2026-12-23T10:15:08Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "8296035a9952fb8394734673da3dd6a5c35918a7251211613c49dcfc59bd0eb5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac08-ignored-entry-untested",
+          "level": "warning",
+          "message": {
+            "text": "Amended SECRET-LIST-AC08 says an adding entry that would hide specone's own files (such as `*.md`) gets no deny rule; deny_forms does this (secrets.py:785) but no test citing AC08 runs init with such an entry and checks that no Read/Edit rule is written."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_secret_list.py"
+                },
+                "region": {
+                  "startLine": 934
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac08-ignored-entry-untested",
+            "file": "plugin/cli/tests/test_secret_list.py",
+            "line": 934,
+            "ac": "SECRET-LIST-AC08",
+            "summary": "Amended SECRET-LIST-AC08 says an adding entry that would hide specone's own files (such as `*.md`) gets no deny rule; deny_forms does this (secrets.py:785) but no test citing AC08 runs init with such an entry and checks that no Read/Edit rule is written.",
+            "evidence": "The four test_SECRET_LIST_AC08_* tests (test_secret_list.py:*** use AC04_CONFIG only; ignored entries are tested only via rules.ignored and validate (AC05 tests, lines 380-408); no test references deny_forms with an ignored entry.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T10:15:08Z",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
             "acceptance": null,
             "baseline": {
-              "file_sha256": "8296035a9952fb8394734673da3dd6a5c35918a7251211613c49dcfc59bd0eb5"
+              "file_sha256": "0aa94afd6586b016e6751f2976df5b4649a57cf7f86dbd58e8303f8b36917f6e"
             }
           }
         }
@@ -768,13 +837,13 @@
       "properties": {
         "spec_id": "SECRET-LIST",
         "last_review": {
-          "commit": "1fae3b0172695049c371137aa85f4c357c6a1b98",
-          "spec_sha256": "1d5e827396b20a14b493dcc4194bed38a1f105934bd5307329e350a0d9dbc1ad",
-          "ac_sha256": "b1b8165a51faa45663cd0627f6ffddf7da8e3d3de12b4baab19f7d629570c11c",
-          "at": "2026-12-23T06:34:10Z",
+          "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+          "spec_sha256": "294cc2e5f8927ec5322389ce30db6fa64b9cbe80d2b01989367a1e0499cdc98d",
+          "ac_sha256": "d38b5e6d5a98e2c0bae5665fe220016ded8d9b203270beee0609199b722ba3df",
+          "at": "2026-12-23T10:15:09Z",
           "lenses": {
-            "security": "dc81c921ea919759e3abea2d72b36a839c0f7972",
-            "spec-compliance": "1fae3b0172695049c371137aa85f4c357c6a1b98"
+            "security": "d7a64651d51fc380cebe83c4f859ada750629b27",
+            "spec-compliance": "d7a64651d51fc380cebe83c4f859ada750629b27"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
@@ -784,7 +853,7 @@
             "2.6": "dc81c921ea919759e3abea2d72b36a839c0f7972",
             "2.1": "81b406131ca81eb6e67c061500af22e2716d14d9",
             "2.2": "9906ab310029fead0e102b9197f8871dec15d84a",
-            "2.5": "d09710336bd6b9c635e147611f636855105723d5"
+            "2.5": "d7a64651d51fc380cebe83c4f859ada750629b27"
           }
         }
       }
