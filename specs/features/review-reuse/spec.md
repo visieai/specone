@@ -34,7 +34,7 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 - **And** B's front matter `code` and `tests` have at least one entry, and are the same as at C
 - **And** files changed since C (committed or not), none of which is under B's entries or in B's folder
 - **When** `specone findings scope B --json` runs (no `--task`, `--full` or `--base`)
-- **Then** `reuse` is true, the text says "no change to this spec's files since the last review; reuse its result", and `changed_files` still lists every changed file
+- **Then** `reuse` is true, the text says "no change to this spec's files since the last review; reuse its result", and `changed_files` lists the review's kept files (REVIEW-SCOPE-AC02), with `left_out` counting the rest
 - **And** when no file changed at all, the text stays "nothing changed since the last review; reuse its result"
 - **And** an entry matches as in `module_files` (`_folder_glob`): a file path exactly, a folder (with or without a trailing `/`) everything below it, a glob by its pattern
 - **And** an entry with no glob characters also matches every path below `<entry>/`, whether or not that folder exists now
@@ -105,3 +105,5 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 - 2026-12-22: Amended by EARLY-SYNC-AC04: the Constraints line on the verify sync skip no longer holds; verify skips only on `sync_reuse`. AC text unchanged. No AC changed.
 - 2026-12-23: Amended by REVIEW-SCOPE-AC01: REVIEW-REUSE-AC01: `changed_files` lists only the review's kept files, not every changed file; `left_out` counts the rest. Applies only through `specone amend` after the owner approves REVIEW-SCOPE. AC text unchanged.
 - 2026-12-23: Amended by REVIEW-SKIP-AC01/AC03: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02, REVIEW-REUSE-AC03: reuse uses REVIEW-SCOPE's kept-file rule (files B's commits changed or that name B's AC IDs also block reuse; a spec with no `code` or `tests` may reuse), and the done guard uses the same rule. Applies only through `specone amend` after the owner approves REVIEW-SKIP. AC text unchanged.
+- 2026-12-23: Changed by REVIEW-SCOPE-AC01: REVIEW-REUSE-AC01: AC text now says `changed_files` lists the review's kept files and `left_out` counts the rest.
+- 2026-12-23: REVIEW-REUSE-AC01 amended: REVIEW-SCOPE-AC01 (approved): the default review's changed_files now lists only the kept files, and left_out counts the rest, so REVIEW-REUSE-AC01's clause "changed_files still lists every changed file" is updated to match.

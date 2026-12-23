@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "REVIEW-REUSE",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T14:12:08Z",
-    "hash": "84fd92dd2e2cf19a315a517d426b25eef3d2cb70f63fcd922cdbf404fff8886e",
-    "ac_hashes": {
-      "REVIEW-REUSE-AC01": "06a1df3fc4a75afcfb3bdc243a893fdcec8625be644ac47d036c14ef4d1c62f1",
-      "REVIEW-REUSE-AC02": "7aca0e8ed5a3bd9e2cc3cc7a06f14a8707ab043fad5f0ce89fb16f36caefdaeb",
-      "REVIEW-REUSE-AC03": "706bf3f99519dc3b9e780832c1952849d94c2228c5d4bae18052e4387f67d273"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -281,10 +263,24 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T09:33:23Z",
+      "by": "specone",
+      "note": "REVIEW-SCOPE-AC01 (approved): the default review's changed_files now lists only the kept files, and left_out counts the rest, so REVIEW-REUSE-AC01's clause \"changed_files still lists every changed file\" is updated to match.",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
     "at": "2026-12-23T08:19:05Z"
+  },
+  "previous_ac_hashes": {
+    "REVIEW-REUSE-AC01": "06a1df3fc4a75afcfb3bdc243a893fdcec8625be644ac47d036c14ef4d1c62f1",
+    "REVIEW-REUSE-AC02": "7aca0e8ed5a3bd9e2cc3cc7a06f14a8707ab043fad5f0ce89fb16f36caefdaeb",
+    "REVIEW-REUSE-AC03": "706bf3f99519dc3b9e780832c1952849d94c2228c5d4bae18052e4387f67d273"
   }
 }
