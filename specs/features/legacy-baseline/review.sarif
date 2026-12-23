@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/not-legacy-message-names-state",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The not_legacy refusal message says '(state draft); the baseline is only for specs without state.json' also for a generated spec or one that lost its state, which have no state.json, so the reason shown can mislead."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T05:57:20Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T07:05:48Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3945c276fe5b4624222d5cd33438825e447d9dec",
+              "at": "2026-12-23T07:05:48Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,15 +67,15 @@
       "properties": {
         "spec_id": "LEGACY-BASELINE",
         "last_review": {
-          "commit": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
+          "commit": "3945c276fe5b4624222d5cd33438825e447d9dec",
           "spec_sha256": "5dfd6d7395a8014253cc2b52f755ebf8a9bbfed2406e9c397ede55f4e9f5d033",
           "ac_sha256": "a2629a6ced74c2fd2d13bb174a2d5efc6f796e8da4e01af9dd7947ca7f8514d0",
-          "at": "2026-12-23T05:57:20Z",
+          "at": "2026-12-23T07:05:48Z",
           "lenses": {
-            "spec-compliance": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
-            "security": "b8aea9e4790f7107848dca73568a6acc88dc5d16"
+            "spec-compliance": "3945c276fe5b4624222d5cd33438825e447d9dec",
+            "security": "3945c276fe5b4624222d5cd33438825e447d9dec"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
