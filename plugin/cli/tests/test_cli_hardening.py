@@ -111,9 +111,10 @@ class SarifTargetAC01Test(AuditTestCase):
             f"{spec_folder}/review.sarif": sarif_text([]),
             f"{spec_folder}/state.json": json.dumps({"schema_version": 1, "id": SPEC}),
             f"{spec_folder}/metrics.json": metrics_doc(SPEC, []),
-            ".specone/reports/old.sarif": "{}\n",
+            # An existing report is replaced only when specone wrote it (AUDIT-INPUTS-AC05).
+            ".specone/reports/old.sarif": sarif_text([]),
             ".git/HEAD": "ref: refs/heads/main\n",
-            "out/old.sarif": "{}\n",
+            "out/old.sarif": sarif_text([]),
             "input.json": json.dumps({"findings": []}),
             "app.py": "x = 1\n",
         }
@@ -771,11 +772,13 @@ class DuplicateIdsAC06Test(HardeningCase):
                 self.assertEqual(snapshot(root, skip_locks=True), before, "a file changed")
 
     def test_CLI_HARDENING_AC06_read_only_commands_unchanged(self) -> None:
-        # CLI-HARDENING-AC06 (Constraints): `status` is not changed by the check.
+        # CLI-HARDENING-AC06 (Constraints): `status` does not refuse; INPUT-ROBUST-AC02
+        # amends it to list both rows and warn once, naming both folders.
         root = self.project({"specs/features/second/spec.md": spec_md(SPEC)})
-        _code, output = self.cli(root, "status")
+        code, output = self.cli(root, "status")
+        self.assertEqual(code, 0, output)
         self.assertNotIn("internal error", output)
-        self.assertNotIn("specs/features/second", output)
+        self.assertIn("spec_id_duplicate", output)
 
 
 # --- CLI-HARDENING-AC07 ---------------------------------------------------

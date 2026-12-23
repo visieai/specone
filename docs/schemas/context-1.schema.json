@@ -50,12 +50,19 @@
               "line": {
                 "type": "integer",
                 "minimum": 1
+              },
+              "amended_by": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
               "id",
               "title",
-              "line"
+              "line",
+              "amended_by"
             ],
             "additionalProperties": false
           }
@@ -115,6 +122,10 @@
             },
             "ac_hashes": {
               "type": "object"
+            },
+            "hash_version": {
+              "type": "integer",
+              "description": "The AC hash rule of this approval: 2 hashes whole clauses (AC-HASH-FULL); absent means 1, the keyword-line rule."
             },
             "test_hash": {
               "type": "string"
@@ -233,6 +244,10 @@
             },
             "command_sha256": {
               "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
+              "type": "string"
+            },
+            "scope": {
+              "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
               "type": "string"
             },
             "move_index": {

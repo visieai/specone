@@ -7,6 +7,21 @@
     "schema": {
       "const": "specone.status/1"
     },
+    "warnings": {
+      "description": "INPUT-ROBUST-AC02: one spec_unreadable per spec status cannot show (file, message) and one spec_id_duplicate per shared ID (folders, message); left out when there is none",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {"enum": ["spec_unreadable", "spec_id_duplicate"]},
+          "file": {"type": "string"},
+          "folders": {"type": "array", "items": {"type": "string"}},
+          "message": {"type": "string"}
+        },
+        "required": ["code", "message"],
+        "additionalProperties": false
+      }
+    },
     "ok": {
       "type": "boolean"
     },

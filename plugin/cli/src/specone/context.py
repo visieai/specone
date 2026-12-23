@@ -33,7 +33,7 @@ from specone.secrets import (
     read_bounded,
     walk_files,
 )
-from specone.spec import Spec, SpecLoadError, load_specs, relative
+from specone.spec import Spec, SpecLoadError, amended_by, load_specs, relative
 from specone.state import (
     ACTIVE,
     CANCELLED_CLI,
@@ -42,13 +42,16 @@ from specone.state import (
     StateData,
     allowed_moves,
     find_spec,
+    is_baseline_only,
     load_state,
     locked,
     lost_state,
     now_iso,
     runtime_dir,
+    spec_warnings,
     state_path,
     verify_rounds,
+    warning_lines,
     write_text_atomic,
 )
 from specone.tools import not_feature_file, not_proof_file
@@ -649,6 +652,7 @@ def build_context(
         for ac in spec.acs
         if ac.id is not None
     ]
+    amends = amended_by(spec, {s.id for s in specs if s.id is not None})
     app = _app_entry(project, spec)
     names = spec.list_field("app")
     app_name = names[0] if names else (app["name"] if app else None)
@@ -717,8 +721,13 @@ def build_context(
         "spec": {
             "file": spec.rel_path,
             "frontmatter": dict(spec.frontmatter.values) if spec.frontmatter else {},
-            "acs": [
-                {"id": ac.id, "title": ac.title, "line": ac.line}
+            "acs": [  # AMENDED-BY-AC02: the later specs that amend each AC
+                {
+                    "id": ac.id,
+                    "title": ac.title,
+                    "line": ac.line,
+                    "amended_by": amends.get(ac.id, []),
+                }
                 for ac in spec.acs
                 if ac.id is not None
             ],
@@ -1075,9 +1084,18 @@ def next_for_project(project: Project) -> dict[str, Any]:
         project: The project (with a config).
 
     Returns:
-        The `specone.next/1` payload fields.
+        The `specone.next/1` payload fields; `warnings` lists the specs it
+        cannot show and shared IDs, when there are any (INPUT-ROBUST-AC02).
     """
-    specs, _failures = load_specs(project)
+    specs, warnings = spec_warnings(project, *load_specs(project))
+    step = _project_step(project, specs)
+    if warnings:
+        step["warnings"] = warnings
+    return step
+
+
+def _project_step(project: Project, specs: list[Spec]) -> dict[str, Any]:
+    """Picks the project step from the specs with a valid ID (see `next_for_project`)."""
     old = migrate(project, write=False, specs=specs)
     if old:  # CLI-CONTEXT-AC03, CLI-INIT-AC07: records from before 0.6
         return _step(
@@ -1098,9 +1116,14 @@ def next_for_project(project: Project) -> dict[str, Any]:
     steps = [
         step
         for s in own
-        if (step := next_for_spec(project, s, load_state(project, cast(str, s.id))))["action"]
+        if (step := next_for_spec(project, s, state := load_state(project, cast(str, s.id))))[
+            "action"
+        ]
         == "fix blockers"
-        or state_path(project, cast(str, s.id), spec=s).exists()
+        or (
+            state_path(project, cast(str, s.id), spec=s).exists()
+            and not is_baseline_only(state)  # LEGACY-BASELINE-AC05
+        )
         or _lost(project, s, step)
     ]  # LEGACY-SPECS-AC01: a spec without a state file is legacy, not waiting work
     for group in GROUPS:
@@ -1652,9 +1675,9 @@ def _unknown_app_warnings(project: Project, spec: Spec, names: list[str]) -> lis
             "code": "app_unknown",
             "file": spec.rel_path,
             "message": (
-                f"app {name!r} is not in [[apps]] of .specone/config.toml "
-                f"(known apps: {', '.join(known) or 'none'}), so its knowledge and commands "
-                "are not loaded; fix `app:` in the spec or add the app"
+                f"app {name} is not in [[apps]] of .specone/config.toml "
+                f"(known apps: {', '.join(known) or 'none'}), so its commands are not "
+                "loaded; fix `app:` in the spec or add the app"  # INPUT-ROBUST-AC08
             ),
         }
         for name in names
@@ -1728,6 +1751,11 @@ def run_context(args: argparse.Namespace, project: Project) -> Result:
         return _brief(project, spec, data)
     text = [f"{data['id']}: {data['state']['state']} ({data['state']['lane']})"]
     text += [f"  {row['path']}  {row['tokens']} tokens" for row in data["files"]]
+    text += [
+        f"  {row['id']} amended by {', '.join(row['amended_by'])}"
+        for row in data["spec"]["acs"]
+        if row["amended_by"]
+    ]
     text.append(
         f"estimated tokens: {data['estimated_tokens']} of {data['max_context_tokens']}"
         + (" (over budget)" if data["over_budget"] else "")
@@ -1756,7 +1784,9 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
         data = _step(
             None,
             "init",
-            f"specone is not set up in {project.root} or any parent folder",
+            # INPUT-ROBUST-AC06: --root does not search parent folders.
+            f"specone is not set up in {project.root}"
+            + ("" if getattr(args, "root", None) is not None else " or any parent folder"),
             "/specone:spec <idea>",  # owner plan 2026-12-02 (B.2): it sets up on first use
             "specone init",
         )
@@ -1775,6 +1805,8 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
     want = getattr(args, "update", True)
     data["update"] = update.check(project.config, project.root) if want else None
     text = next_text(data)
+    if data.get("warnings"):  # INPUT-ROBUST-AC02: broken specs above the step
+        text = "\n".join([*warning_lines(data["warnings"]), text])
     if data["update"] is not None:
         lines = text.split("\n")
         text = "\n".join([*lines[:-1], data["update"]["text"], lines[-1]])

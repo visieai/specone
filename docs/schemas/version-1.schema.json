@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.version/1",
+  "description": "Output of `specone --version --json` and of `specone --json` with no command (INPUT-ROBUST-AC07).",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.version/1"
+    },
+    "ok": {
+      "const": true
+    },
+    "version": {
+      "type": "string"
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The command names in help order"
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "version",
+    "commands"
+  ],
+  "additionalProperties": false
+}

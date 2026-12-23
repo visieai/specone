@@ -13,8 +13,11 @@ import argparse
 import contextlib
 import getpass
 import hashlib
+import json
 import os
+import posixpath
 import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -26,12 +29,19 @@ from pathlib import Path
 from typing import IO, Any, cast
 
 from specone import secrets
-from specone.approve import ac_hash, ac_hashes, test_field_hashes
+from specone.approve import ac_hash, ac_hashes, hash_version, test_field_hashes
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
-from specone.shared_proof import all_runs, failed_by, reused_record, source_run, spoiled
+from specone.shared_proof import (
+    _is_failed,
+    all_runs,
+    failed_by,
+    reused_record,
+    source_run,
+    spoiled,
+)
 from specone.spec import (
     SPEC_ID_MAX_LEN,
     SPEC_ID_MIN_LEN,
@@ -58,7 +68,7 @@ from specone.state import (
     update_state,
 )
 from specone.tools import not_feature_file, not_proof_file
-from specone.trace import find_ac_refs
+from specone.trace import find_ac_refs, scan_tests
 from specone.validate import validate
 
 SPEC_TEMPLATE = """---
@@ -474,6 +484,23 @@ def configured_tests(project: Project, spec: Spec) -> list[tuple[str, str]]:
     return _command_pairs([spec_test(spec), app.get("test") if app else None])
 
 
+def spec_scoped_test(project: Project, spec: Spec) -> str | None:
+    """Returns the app's `test_spec` with `{id}` replaced by the spec ID (RUN-SCOPE-AC05).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The resolved command, or None when the app sets no `test_spec`.
+    """
+    app = app_for(project, spec)
+    value = app.get("test_spec") if app else None
+    if not isinstance(value, str) or not value.strip() or spec.id is None:
+        return None
+    return value.replace("{id}", spec.id)
+
+
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -564,17 +591,24 @@ def acs_to_approve(spec: Spec, state: StateData) -> list[str]:
 
     Returns:
         AC IDs whose hash differs from the approval's per-AC hash (or, with
-        no approval, from `previous_ac_hashes`); every AC when the spec was
-        never approved.
+        no approval, from `previous_ac_hashes`), hashed with the version
+        stored with those hashes (AC-HASH-FULL-AC04); every AC when the spec
+        was never approved or the version is unknown.
     """
     approval = state.get("approval")
     stored = approval.get("ac_hashes") if isinstance(approval, dict) else None
+    version = hash_version(approval) if isinstance(approval, dict) else None
     if not isinstance(stored, dict):
         # CLI-WORKFLOW-AC02: after a move to spec_review, the cleared approval's hashes.
         stored = state.get("previous_ac_hashes")
-    if not isinstance(stored, dict):
+        version = hash_version(state, "previous_hash_version")  # AC-HASH-FULL-AC04
+    if not isinstance(stored, dict) or version is None:
         stored = {}
-    return [ac.id for ac in spec.acs if ac.id is not None and stored.get(ac.id) != ac_hash(ac)]
+    return [
+        ac.id
+        for ac in spec.acs
+        if ac.id is not None and stored.get(ac.id) != ac_hash(ac, version or 1)
+    ]
 
 
 # --- guards ------------------------------------------------------------------
@@ -1117,6 +1151,64 @@ def implementing_start(state: StateData) -> int:
     return start
 
 
+KEPT_RUNS = 50  # the newest runs a trim always keeps (STATE-SIZE-AC04)
+
+
+def _group_key(run: dict[str, Any]) -> str:
+    """Groups runs by phase, command and `dirty` for `trim_runs` (STATE-SIZE-AC04)."""
+    command = run["command_sha256"] if "command_sha256" in run else run.get("command")
+    return json.dumps([run.get("phase"), command, run.get("dirty")], default=repr)
+
+
+def trim_runs(state: StateData) -> None:
+    """Bounds the run history without changing what any guard decides (STATE-SIZE-AC04).
+
+    With more than `KEPT_RUNS` runs it keeps the newest `KEPT_RUNS`; per
+    phase, command (`command_sha256`, else the masked `command`) and `dirty`
+    value the latest run, the latest matched run and the first matched red
+    run since implementing began; and every failed green or verify run at
+    the newest run's commit (VERIFY-ONCE-AC03). Kept runs keep their order
+    and fields; `history` is never trimmed.
+
+    Args:
+        state: The spec's state data, changed in place.
+    """
+    runs = state["runs"]
+    if len(runs) <= KEPT_RUNS:
+        return
+    start = implementing_start(state)
+    newest = runs[-1].get("commit") if isinstance(runs[-1], dict) else None
+    keep = set(range(len(runs) - KEPT_RUNS, len(runs)))
+    latest: dict[str, int] = {}
+    matched: dict[str, int] = {}
+    first_red: dict[str, int] = {}
+    for index, run in enumerate(runs):
+        if not isinstance(run, dict):
+            continue
+        key = _group_key(run)
+        latest[key] = index
+        if run.get("matched"):
+            matched[key] = index
+            index_at = run.get("move_index")
+            if (
+                run.get("phase") == "red"
+                and isinstance(index_at, int)
+                and index_at >= start
+                and key not in first_red
+            ):
+                first_red[key] = index
+        if isinstance(newest, str) and _is_failed(run) and run.get("commit") == newest:
+            keep.add(index)
+    keep.update(latest.values(), matched.values(), first_red.values())
+    state["runs"] = [runs[index] for index in sorted(keep)]
+
+
+def append_run(state: StateData, run: dict[str, Any]) -> None:
+    """Adds a run to a state and trims the history in the same write (STATE-SIZE-AC04)."""
+    state["runs"].append(run)
+    trim_runs(state)
+
+
 def green_since_implementing(project: Project, spec: Spec, state: StateData) -> bool:
     """Tells whether the last green run since implementing began passed (NO-BEHAVIOR-CHANGE-AC03).
 
@@ -1201,6 +1293,8 @@ def _red_green_guard(move: Move) -> list[Refusal]:
     start = implementing_start(move.state)
     configured = configured_tests(move.project, move.spec)
     masked_configured = [masked for masked, _sha in configured]
+    resolved = spec_scoped_test(move.project, move.spec)
+    resolved_sha = command_sha256(resolved) if resolved is not None else None
     reds: list[dict[str, Any]] = []
     green_other = False
     red_other = False
@@ -1209,16 +1303,26 @@ def _red_green_guard(move: Move) -> list[Refusal]:
         index = item.get("move_index")
         if not isinstance(index, int) or index < start or not item.get("matched"):
             continue
+        spec_scoped = (  # RUN-SCOPE-AC02; AC05 by hash, also for runs before it
+            item.get("scope") == "spec"
+            or (resolved_sha is not None and item.get("command_sha256") == resolved_sha)
+        )
         if item.get("phase") == "red":
-            if configured and not any(same_command(item, m, s) for m, s in configured):
+            if (
+                configured
+                and not spec_scoped
+                and not any(same_command(item, m, s) for m, s in configured)
+            ):
                 red_other = True  # AC05: with a configured test, only its red run counts
                 mismatch = mismatch or item.get("command") in masked_configured
                 continue
             reds.append(item)
         elif item.get("phase") == "green" and reds:
             hashed = _valid_sha(item.get("command_sha256"))
-            if any(same_command(item, m, s) for m, s in configured) or (
-                not (configured and hashed) and any(same_run(item, red) for red in reds)
+            if (
+                spec_scoped
+                or any(same_command(item, m, s) for m, s in configured)
+                or (not (configured and hashed) and any(same_run(item, red) for red in reds))
             ):
                 return []
             green_other = True
@@ -1230,11 +1334,14 @@ def _red_green_guard(move: Move) -> list[Refusal]:
         f"green run (`specone testrun {spec_id} --phase green`), since entering implementing"
     )
     if red_other:
-        message += f"; the red run must use the configured test command {_named(masked_configured)}"
+        message += (
+            f"; the red run must use the configured test command {_named(masked_configured)} "
+            "or the spec's own tests"
+        )
     if green_other:
         message += (
-            "; the green run must use the same command as the red run or the app's "
-            "configured test command"
+            "; the green run must use the same command as the red run, the app's "
+            "configured test command or the spec's own tests"
         )
     if mismatch:
         message += f"; {MASKED_MISMATCH}"
@@ -1548,7 +1655,7 @@ def run_lane(args: argparse.Namespace, project: Project) -> Result:
     """
     if args.check and args.lane != "quick":
         raise UsageError("--check works with the quick lane only")
-    spec = find_spec(project, args.id, writes=True)
+    spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     previous = state["lane"]
@@ -2058,7 +2165,7 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
             "no failing red run yet since entering implementing; this green run counts "
             "only after one"
         )
-    elif phase == "green" and reds and not same_run(reds[-1], record):
+    elif phase == "green" and reds and not same_run(reds[-1], record) and "scope" not in record:
         notes.append(
             f"the green command differs from the red run's command `{reds[-1].get('command')}`"
         )
@@ -2165,6 +2272,116 @@ def command_sha256(command: str) -> str:
     return hashlib.sha256(command.strip(" \t\n").encode("utf-8", "surrogateescape")).hexdigest()
 
 
+# RUN-SCOPE-AC01: a narrowed command longer than this runs the whole `test`.
+NARROW_MAX_CHARS = 8000
+_ENV_WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.S)
+_PYTHON = ("python", "python3")
+_CMD_SPECIAL = frozenset('&|<>^%!"()')
+
+
+def _runner_kind(words: list[str]) -> str | None:
+    """Names the known runner of a split `test` command (RUN-SCOPE Constraints).
+
+    Args:
+        words: The command's words after its leading `NAME=value` words.
+
+    Returns:
+        `files` (add the paths), `go` (replace `./...`) or None when unknown.
+    """
+    if words[:1] == ["pytest"]:
+        rest = words[1:]
+    elif len(words) >= 3 and words[0] in _PYTHON and words[1:3] == ["-m", "pytest"]:
+        rest = words[3:]
+    elif len(words) == 3 and words[0] in _PYTHON and words[1:3] == ["-m", "unittest"]:
+        return "files"
+    elif words == ["go", "test", "./..."]:
+        return "go"
+    elif words in (["npx", "jest"], ["npx", "vitest", "run"], ["jest"], ["vitest", "run"]):
+        return "files"
+    else:
+        return None
+    return "files" if all(word.startswith("-") for word in rest) else None
+
+
+def narrow_command(test: str, files: list[str]) -> str | None:
+    """Adds the spec's test files to a known runner command (RUN-SCOPE-AC01).
+
+    Args:
+        test: The app's `test` command.
+        files: The spec's test files, relative to the app folder, POSIX.
+
+    Returns:
+        The narrowed command, or None when the runner is unknown, there is no
+        file, or the result is longer than `NARROW_MAX_CHARS`.
+    """
+    kind = _runner_kind_of(test)
+    if not files or kind is None:
+        return None
+    base = test.rstrip()
+    paths = sorted(set(files))
+    if kind == "go":
+        base = base.removesuffix("./...").rstrip()
+        paths = sorted({"./" + d if (d := posixpath.dirname(f)) else "." for f in paths})
+    # A path read as an option or argument file, or one cmd.exe would read as an operator, is
+    # never added: the whole `test` runs instead (RUN-SCOPE-AC01 security).
+    if any(p.startswith(("-", "@")) or (os.name == "nt" and _CMD_SPECIAL & set(p)) for p in paths):
+        return None
+    quoted = subprocess.list2cmdline(paths) if os.name == "nt" else shlex.join(paths)
+    narrowed = f"{base} {quoted}"
+    return narrowed if len(narrowed) <= NARROW_MAX_CHARS else None
+
+
+def narrowed_test(project: Project, spec: Spec) -> str | None:
+    """Returns the app's `test` narrowed to the spec's test files (RUN-SCOPE-AC01).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The narrowed command; None when the spec sets its own `test`, the app
+        has no `test` or an unknown runner, or no test file inside the app
+        folder names one of the spec's AC IDs.
+    """
+    app = app_for(project, spec)
+    test = app.get("test") if app else None
+    if spec_test(spec) or not isinstance(test, str) or not test.strip() or app is None:
+        return None
+    if _runner_kind_of(test) is None:
+        return None
+    own = {ac.id for ac in spec.acs if ac.id is not None}
+    app_path = app.get("path")
+    folder = posixpath.normpath(app_path) if isinstance(app_path, str) and app_path else "."
+    prefix = "" if folder == "." else folder + "/"
+    specs, _failures = load_specs(project)
+    scan = scan_tests(project, specs)
+    files = {
+        mention.file.removeprefix(prefix)
+        for mention in scan.mentions
+        if mention.ac_id in own and mention.file.startswith(prefix)
+    }
+    return narrow_command(test, sorted(files))
+
+
+def _runner_kind_of(test: str) -> str | None:
+    """Names the known runner of a raw `test` command, or None (RUN-SCOPE Constraints).
+
+    Shell operators (`;`, `&`, `|`, `<`, `>`, `(`, `)`) and `#` are words of
+    their own, so a command list, a redirect or a comment is never a known
+    runner and nothing is appended after them.
+    """
+    lexer = shlex.shlex(test, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        words = list(lexer)
+    except ValueError:
+        return None
+    while words and _ENV_WORD_RE.fullmatch(words[0]):
+        words = words[1:]
+    return _runner_kind(words)
+
+
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone testrun` (AC04).
 
@@ -2176,14 +2393,31 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         The `specone.testrun/1` result: exit 0 when the result matches the phase.
 
     Raises:
-        UsageError: When there is no test command.
+        UsageError: When there is no test command, or `--cmd` is blank.
     """
-    spec = find_spec(project, args.id, writes=True)
+    spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     app = app_for(project, spec)
     if args.skip_proven and args.phase != "verify":
         raise UsageError("--skip-proven works with --phase verify only")
+    if args.cmd is not None and not args.cmd.strip():  # INPUT-ROBUST-AC06
+        raise UsageError(
+            "--cmd is empty: give a test command, or leave out --cmd to use the spec's or "
+            "app's test command"
+        )
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
+    scope: str | None = None
+    resolved = spec_scoped_test(project, spec) if args.phase in ("red", "green") else None
+    if resolved is not None and not args.cmd and not spec_test(spec):  # RUN-SCOPE-AC05
+        command, scope = resolved, "spec"
+    elif resolved is not None and args.cmd and command_sha256(args.cmd) == command_sha256(resolved):
+        scope = "spec"
+    elif args.phase in ("red", "green") and isinstance(command, str):  # RUN-SCOPE-AC01, AC03
+        narrowed = narrowed_test(project, spec)
+        if narrowed is not None and not args.cmd:
+            command, scope = narrowed, "spec"
+        elif narrowed is not None and command_sha256(command) == command_sha256(narrowed):
+            scope = "spec"
     if not isinstance(command, str) or not command.strip():
         name = app.get("name", "(none)") if app else "(none)"
         raise UsageError(
@@ -2255,12 +2489,16 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         "move_index": move_index,
         "collection_error": collected,
     }
+    if scope is not None:
+        record["scope"] = scope  # RUN-SCOPE-AC01
     loaders = ignored_loaders(project)
     if loaders:
         record["ignored_loaders"] = loaders  # HARDENING-AC02
-    update_state(project, spec_id, lambda s: s["runs"].append(record))
+    update_state(project, spec_id, lambda s: append_run(s, record))
     result = "timed out" if timed_out else f"exit {exit_code}"
     text = f"{spec_id}: {phase} run {result}, {'matched' if matched else 'not matched'}"
+    if scope is not None:
+        text += f"\nnote: ran the spec's own tests: `{record['command']}`"
     text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
     if reuse_note:
         text += f"\nnote: {reuse_note}"
@@ -2372,7 +2610,7 @@ def _shared_proof(
 
     def append(data: StateData) -> None:
         holder["run"] = reused_record(source, other, len(data["history"]))
-        data["runs"].append(holder["run"])
+        append_run(data, holder["run"])
 
     update_state(project, spec_id, append)
     record = holder["run"]

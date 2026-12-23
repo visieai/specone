@@ -232,6 +232,24 @@
     },
     {
       "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T00:31:09Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T00:59:40Z",
+      "by": "claude",
+      "note": "CI-FETCH-TAGS: AC04 now names the one-tag fetch (scripts/fetch_release_tag.py) instead of fetch-depth: 0, and the new no-tag message",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
       "to": "spec_review",
       "at": "2026-12-23T05:46:41Z",
       "by": "specone",
@@ -241,8 +259,8 @@
     }
   ],
   "last_review": {
-    "commit": "407611a64bd10bbf8dc559af26e3edb50e52dd36",
-    "at": "2026-12-22T16:41:34Z"
+    "commit": "63986bbf91c63484a474dff1179608b59569c781",
+    "at": "2026-12-23T00:31:09Z"
   },
   "previous_ac_hashes": {
     "UPGRADE-TEST-AC01": "e27299dd9ee5d6ebe731b916711305061eef9231881e7159c4339e0dffbcf5fa",

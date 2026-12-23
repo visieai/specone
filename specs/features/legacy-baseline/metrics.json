@@ -1,0 +1,56 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "LEGACY-BASELINE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "major: AC01 results lacked approved/approval/state required by approve-1.schema.json results items; added them and schema validation",
+      "step": null,
+      "at": "2026-12-23T00:40:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "major: approval schemas (approve-1, state-1) forbid extra keys; spec now adds approval.baseline to both and lists state-1 schema in code",
+      "step": null,
+      "at": "2026-12-23T00:40:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: dry run did not show the hashes it would record; dry-run results now carry the would-be approval",
+      "step": null,
+      "at": "2026-12-23T00:40:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: missing edge case of an unreadable state.json; refused as state_unreadable",
+      "step": null,
+      "at": "2026-12-23T00:40:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: deprecated legacy spec with no AC was not covered; recorded with empty ac_hashes",
+      "step": null,
+      "at": "2026-12-23T00:40:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: unclear why a stale baselined spec is skipped by next; constraint gives the reason (validate and CI report it)",
+      "step": null,
+      "at": "2026-12-23T00:40:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC06 mixed state get and the after-move rule in one line; split into two And lines",
+      "step": null,
+      "at": "2026-12-23T00:40:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: size warning (8 ACs > size.max_acs 7); folded the no-ID variant into AC01",
+      "step": null,
+      "at": "2026-12-23T00:40:58Z"
+    }
+  ],
+  "summary": null
+}

@@ -75,7 +75,7 @@ CODE_SEEDS = (
     "todo-important-secret-code",
 )
 SCOPE_CALL = "`specone findings scope <ID> --json`"
-ADD_CALL = "`specone findings add <ID> --lens <lens> --input <file> --json`"
+ADD_CALL = "`specone findings add <ID> --lens <lens> --json`"
 # HUMAN-ONLY-AC05 amended SKILL-REVIEW-AC05: the owner runs the waiver; the name
 # comes from git (HUMAN-COMMANDS-AC01).
 # OWNER-COMMANDS-AC04: the skill shows the waive command once the owner chooses to waive
@@ -968,7 +968,7 @@ class SkillTextAC05Test(unittest.TestCase):
         # keeps the blocker open.
         text = steps()
         for needle in (
-            '"<id>: fix it, change the spec, or waive it?',
+            '"<id>: fix it or change the spec?',
             WAIVE_CALL,
             "A waiver needs a reason the user typed in this session",
             "Never write, shorten or improve the reason yourself",

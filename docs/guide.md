@@ -53,12 +53,12 @@ with a recommended answer. In Claude Code you pick in a picker, the
 recommended option first. Elsewhere the questions are lettered `A.`, `B.`,
 ...; reply `yes` to accept every recommendation, or answer each by letter
 (`A: F1`, `B: no`). Then you approve the ACs. That is your main job:
-the ACs are the contract. You run the approval yourself: in Claude Code
-type the command the agent shows, `/specone:approve CHECKOUT` (only a person
-can start it; the approver name comes from git `user.name`; the ID can be
-left out when only one spec waits, or your branch names it). In other tools
-run `specone approve CHECKOUT` in a terminal (`--by "<name>"` approves under
-another name). `/specone:waive` and `/specone:accept` close review findings
+the ACs are the contract. You run the approval yourself. In Claude Code,
+type the command the agent shows: `/specone:approve CHECKOUT`. Only a
+person can start it. The approver name comes from git `user.name`. You can
+leave out the ID when only one spec waits, or when your branch names it.
+In other tools, run `specone approve CHECKOUT` in a terminal; `--by
+"<name>"` approves under another name. `/specone:waive` and `/specone:accept` close review findings
 the same way. In
 Claude Code, a hook stops the agent from approving, waiving or accepting a
 finding, or forcing a move, on its own.
@@ -113,8 +113,9 @@ security, customer data).
 2. **Spec review.** A teammate who is not the author reviews the ACs in
    the pull request, like any code review, and comments until they are
    right. To approve, a reviewer with write access approves the spec's
-   pull request on GitHub and the owner runs `/specone:approve <ID> --pr <n>`
-   in Claude Code (`specone approve <ID> --pr <n>` in a terminal) (the reviewer's GitHub login is recorded), or the reviewer runs
+   pull request on GitHub. Then the owner runs `/specone:approve <ID> --pr <n>`
+   in Claude Code, or `specone approve <ID> --pr <n>` in a terminal. The
+   reviewer's GitHub login is recorded. The reviewer may also run
    `specone approve <ID>` themselves. Commit the changed `state.json`. Then the spec PR is merged.
 3. **Code PR.** On the updated `main`, an engineer runs `/specone:spec
    <ID>`. It builds on branch `feat/<id>` (`fix/<id>` for a fix), with the
@@ -249,6 +250,7 @@ defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
 | Setting | Default | What it does |
 |---|---|---|
 | `[[apps]]` `test`, `lint`, `typecheck`, `check` | from `specone stack detect` | The commands red, green and verify run, from the app's folder |
+| `[[apps]]` `test_spec` | not written | A command that runs one spec's tests, with `{id}` for the spec ID, for example `"make test-spec SPEC={id}"`: red and green run it when the spec sets no `test`; verify never does |
 | `[quick]` `max_acs`, `max_apps`, `max_files` | 2, 1, 3 | Limits for the quick lane |
 | `[size]` `max_acs`, `max_apps`, `max_estimated_files` | 7, 1, 15 | Above these, specone suggests splitting the spec (a warning only) |
 | `[quick]` `allow_new_dependencies` | `false` | The agent keeps a change that needs a new package out of the quick lane |

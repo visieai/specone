@@ -28,9 +28,9 @@ Changing an approved AC takes six hand steps today: edit, History line, a move b
 
 ### SPEC-AMEND-AC01: amend records the change and asks for approval
 
-- **Given** a spec in `approved`, `planned`, `implementing`, `reviewing`, `verifying` or `done` whose ACs differ from the approved `ac_hashes` (an AC changed or added)
+- **Given** a spec in `approved`, `planned`, `implementing`, `reviewing`, `verifying` or `done`, or a `draft` spec whose only record is a baseline approval (LEGACY-BASELINE), whose ACs differ from the approved `ac_hashes` (an AC changed or added)
 - **When** `specone amend <ID> --note -` runs with the reason on stdin
-- **Then** it adds one History line `- <today>: <AC IDs> amended: <reason>` (the changed and added AC IDs, computed from the hashes), moves the spec to `spec_review` (through `draft` from `done`) with that reason as the note, and prints the changed AC IDs and the approve command from `specone next`
+- **Then** it adds one History line `- <today>: <AC IDs> amended: <reason>` (the changed and added AC IDs, computed from the hashes), moves the spec to `spec_review` (through `draft` from `done`, straight from a baselined `draft`) with that reason as the note, and prints the changed AC IDs and the approve command from `specone next`
 - **And** with no AC changed since approval it exits 1 with "no AC changed since approval" and writes nothing; an empty reason exits 2
 
 ### SPEC-AMEND-AC02: After approval the build resumes
@@ -52,3 +52,6 @@ Changing an approved AC takes six hand steps today: edit, History line, a move b
 - 2026-12-22: Created (owner: v0.31 improvement, one command for an AC change).
 - 2026-12-22: Review fixes: amend checks every move and the spec's validation before any write; the reason is masked in History; the Constraints line on the build after approval now matches AC02.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-spec-amend.md.
+- 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC06): a `draft` spec with a baseline approval is amendable; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
+- 2026-12-23: Amended by AC-HASH-FULL-AC03: AC01 compares the ACs with the hash version the approval was made with (absent means version 1). AC text unchanged.
+- 2026-12-23: SPEC-AMEND-AC01 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval

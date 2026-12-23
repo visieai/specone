@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "id": "SEVERITY-ONE",
+  "state": "verifying",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:47:57Z",
+    "hash": "30ff9462a0ca9c62e95b28b205852717cc28fe78756e43a34533c25f1703b287",
+    "ac_hashes": {
+      "SEVERITY-ONE-AC01": "52f475ba30b739935184c94cc3ebe4356ab7fdf3f6cfd9930917b95f5411fcc6",
+      "SEVERITY-ONE-AC02": "b188d43e4fac73049190bfcd5420f5c1a715b0c90c46b53fce03930a834fcfe5",
+      "SEVERITY-ONE-AC03": "13fdc01520ce6ab1528843eea9416e21a9646874001db5e715f64a2a858f1af6"
+    },
+    "test_hash": "9a7d7cc7868cb95a389cf2cb8ea983dd0e8aea1791b9dab7f57800739459e9a6",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "bfec75dae27f07369bf77613a5902eabed0b3c2e6cc0fbf1c469dcd2dc63f82f"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SEVERITY-ONE",
+      "command_sha256": "0aea454e1a8e8ec5c83e48206eae9c01c8b1360f67463e85e0aef37cfec99364",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "224781956973314734c6a9821d7cacb8d032a1b5",
+      "dirty": true,
+      "duration_s": 0.921,
+      "started_at": "2026-12-23T05:01:51Z",
+      "output_tail": "C03_step9_shows_levels_after_the_report_path (tests.test_severity_one.SkillTest.test_SEVERITY_ONE_AC03_step9_shows_levels_after_the_report_path) (copy='plugin')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_severity_one.py\", line 143, in test_SEVERITY_ONE_AC03_step9_shows_levels_after_the_report_path\n    self.assertIn(\"Levels: \", nine)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 'Levels: ' not found in '**Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; each spec branch and the `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item (found, not fixed or waived in this run), most severe first by shown severity (critical, high, unknown, medium, low, as in step 5), with its shown severity word and one fix command: a code finding as `/specone:fix <summary> (<file>:<line>)`; an advisory with an `upgrade_to` as `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an advisory with none (not picked and not waived, or picked but unanswered, failed or stopped) as `/specone:fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)` (no line: the source alone). For a Go `stdlib` row it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command.'\n\n======================================================================\nFAIL: test_SEVERITY_ONE_AC03_step9_shows_levels_after_the_report_path (tests.test_severity_one.SkillTest.test_SEVERITY_ONE_AC03_step9_shows_levels_after_the_report_path) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_severity_one.py\", line 143, in test_SEVERITY_ONE_AC03_step9_shows_levels_after_the_report_path\n    self.assertIn(\"Levels: \", nine)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 'Levels: ' not found in '**Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; each spec branch and the `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item (found, not fixed or waived in this run), most severe first by shown severity (critical, high, unknown, medium, low, as in step 5), with its shown severity word and one fix command: a code finding as `specone-fix <summary> (<file>:<line>)`; an advisory with an `upgrade_to` as `specone-fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an advisory with none (not picked and not waived, or picked but unanswered, failed or stopped) as `specone-fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)` (no line: the source alone). For a Go `stdlib` row it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command.'\n\n----------------------------------------------------------------------\nRan 9 tests in 0.110s\n\nFAILED (failures=7, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 9 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SEVERITY-ONE",
+      "command_sha256": "0aea454e1a8e8ec5c83e48206eae9c01c8b1360f67463e85e0aef37cfec99364",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "224781956973314734c6a9821d7cacb8d032a1b5",
+      "dirty": true,
+      "duration_s": 0.809,
+      "started_at": "2026-12-23T05:02:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"SEVERITY-ONE\"\nOK: 1 modules, 9 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SEVERITY-ONE",
+      "command_sha256": "0aea454e1a8e8ec5c83e48206eae9c01c8b1360f67463e85e0aef37cfec99364",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3202fa041feb4e39ecc4895d84aa236c36544a54",
+      "dirty": true,
+      "duration_s": 0.527,
+      "started_at": "2026-12-23T05:18:23Z",
+      "output_tail": "python3 scripts/test_spec.py \"SEVERITY-ONE\"\nOK: 1 modules, 9 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SEVERITY-ONE",
+      "command_sha256": "0aea454e1a8e8ec5c83e48206eae9c01c8b1360f67463e85e0aef37cfec99364",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "961f932d034839797b2a98835f2fe29100628cc7",
+      "dirty": true,
+      "duration_s": 1.53,
+      "started_at": "2026-12-23T05:55:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"SEVERITY-ONE\"\nOK: 1 modules, 9 tests, 1 workers (load 69.1 on 10 CPUs)\n",
+      "move_index": 6,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:38:24Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:40:25Z",
+      "by": "specone",
+      "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:47:57Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:01:11Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:01:14Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:46:59Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:56:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "60ca8b3e366cd4c3a44185ce70fcd6dd891b431e",
+    "at": "2026-12-23T05:56:10Z"
+  },
+  "last_sync": {
+    "commit": "961f932d034839797b2a98835f2fe29100628cc7",
+    "ac_sha256": "bb7b35085f166911f6442fa3e75bfce8a185c0aa8c224ac93129949a0cc67754",
+    "at": "2026-12-23T05:55:51Z"
+  }
+}

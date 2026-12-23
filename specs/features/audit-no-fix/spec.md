@@ -126,3 +126,4 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
 - 2026-12-22: Created (v0.32 security gap 2: advisory with no fixed version).
 - 2026-12-22: Amended (owner decision 2026-12-22): AC01's three choices are the plain words `replace`, `mitigate` and `waive`, with no option letters, because CLEAR-QUESTIONS uses letters for questions.
 - 2026-12-22: AUDIT-NO-FIX-AC01, AUDIT-NO-FIX-AC02 amended: Owner decision 2026-12-22: choices are the words replace, mitigate, waive
+- 2026-12-23: To be changed by WAIVER-STORE (draft): AC02 (the `waive` choice is stored for 30 days, so the "Re-runs ... asks again" corner case no longer holds). AC text unchanged until `specone amend` and the owner's approval.

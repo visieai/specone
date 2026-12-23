@@ -110,6 +110,16 @@
             "string",
             "null"
           ]
+        },
+        "task_reviews": {
+          "description": "Per-task reviews: plan task number to the commit it reviewed (`findings add --task`).",
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       },
       "required": [

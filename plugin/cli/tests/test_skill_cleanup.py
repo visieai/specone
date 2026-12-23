@@ -271,6 +271,14 @@ class CleanupAC02Test(CleanupTestCase):
         self.place(OLD, edited)
         self.assert_kept(edited)
 
+    def test_SKILL_CLEANUP_AC02_warning_says_retired_skill_not_put_back(self) -> None:
+        # SKILL-CLEANUP-AC02: the `skills_conflict` note for an edited retired
+        # copy says init does not put the skill back (tools.conflict_warning).
+        self.place(OLD, {**OLD_V1, "SKILL.md": b"my edits\n"})
+        message = self.conflict(self.init_ok(self.root, "--tools", "codex"))["message"]
+        self.assertIn("a skill specone no longer ships is not put back", message)
+        self.assertNotIn("run init again to replace it", message)
+
     def test_SKILL_CLEANUP_AC02_crlf_kept(self) -> None:
         # SKILL-CLEANUP-AC02: CRLF line ends are a change (exact bytes).
         crlf = {k: v.replace(b"\n", b"\r\n") for k, v in OLD_V1.items()}
@@ -549,9 +557,10 @@ class CleanupAC04Test(CleanupTestCase):
         self.assertTrue(failed)
         self.assert_backup_failed(text)
 
-    def test_SKILL_CLEANUP_AC04_backup_changed_since_planning(self) -> None:
-        # SKILL-CLEANUP-AC04: with --replace-skills a copy changed since planning (lstat
-        # re-check) is left as it is and init exits 1.
+    def test_SKILL_CLEANUP_AC04_backup_changed_since_planning_moved_whole(self) -> None:
+        # SKILL-CLEANUP-AC04 as amended by BACKUP-LIGHT-AC02: with --replace-skills a copy
+        # changed since planning is moved whole to the backup with its changes, nothing
+        # is put in its place and init exits 0.
         self.edited()
         real = tools_module.apply_tools
 
@@ -560,10 +569,10 @@ class CleanupAC04Test(CleanupTestCase):
             return real(*args, **kwargs)
 
         with mock.patch.object(tools_module, "apply_tools", side_effect=edit_then_apply):
-            text = self.init_fails("--tools", "codex", "--replace-skills")
-        self.assertIn("changed since planning", text)
-        self.assertTrue((self.root / OLD / "late.md").is_file())
-        self.assertEqual(self.backup_stamps(), [])
+            code, text = self.run_init("--tools", "codex", "--replace-skills")
+        self.assertEqual(code, 0, text)
+        self.assertTrue((self.root / OLD_BACKUP / "late.md").is_file())
+        self.assertFalse(os.path.lexists(self.root / OLD))
 
     def test_SKILL_CLEANUP_AC04_failed_write_removes_nothing(self) -> None:
         # SKILL-CLEANUP-AC04: when a copy of a current skill fails, no retired copy is

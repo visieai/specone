@@ -146,3 +146,4 @@ None.
 ## History
 - 2026-12-21: Review fixes, no AC change: a Pipfile `index` that names no source with a URL counts as private unless it is `pypi` (fails closed); an npm `npm:` alias from a private host is kept out under its folder name, for direct dependencies only.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-private-registry.md.
+- 2026-12-23: MORE-LOCKFILES (draft) changes AC01 and AC02: `bun.lock`'s registry field and `pylock.toml`'s `index` and file URLs are read as recorded sources; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.

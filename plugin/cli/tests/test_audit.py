@@ -268,6 +268,7 @@ class CollectTest(AuditTestCase):
             resolved="git+https://user:pw@h/r.git#x",
             source="package.json",
             line=3,
+            direct_url=False,
         )
         detection = SimpleNamespace(
             apps=[SimpleNamespace(name="web", path=".", dependencies=[dep])]

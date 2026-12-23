@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "GUARD-GAPS-TWO",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC01 module and __main__.py forms behind a prefix (eval, stdbuf) not stated",
+      "step": "spec_review",
+      "at": "2026-12-23T00:40:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC01 __main__.py path letter case not stated",
+      "step": "spec_review",
+      "at": "2026-12-23T00:40:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC03 ln with one argument and folder rsync not covered",
+      "step": "spec_review",
+      "at": "2026-12-23T00:40:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC04 --json with empty or invalid stdin not covered",
+      "step": "spec_review",
+      "at": "2026-12-23T00:40:26Z"
+    }
+  ],
+  "summary": null
+}

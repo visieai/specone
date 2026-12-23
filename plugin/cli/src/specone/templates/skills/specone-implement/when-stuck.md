@@ -16,7 +16,8 @@ Python `<interpreter> -m pytest` when `<interpreter> -m pytest
 `interpreter` from `specone stack detect --app <app> --json`; when it is
 null, propose no Python command. Write it with `specone stack detect
 --app <app> --test-command "<cmd>" --json`. The red and green runs
-then both use the command in use, `test_command.command`. When this
+then both use the command in use, `test_command.command`, narrowed by the
+CLI to the spec's own tests when it can. When this
 step changes `.specone/config.toml` (for example the test command),
 tell the user to commit that change on the main branch too (or in a
 separate small pull request), so other branches get it.

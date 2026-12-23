@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "id": "LEGACY-BASELINE",
+  "state": "verifying",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:47:59Z",
+    "hash": "8594c3306310f28a67cbc7a9734762ed45d014ae57063aaba3fd01e7801f965b",
+    "ac_hashes": {
+      "LEGACY-BASELINE-AC01": "b713caf4837fc7177501ae2e628f7eb3a951675f624875ebd5c6e076e58ee8a4",
+      "LEGACY-BASELINE-AC03": "5574c177990b1883e946de2f3b860a5a92b34c5315f931f970ac58c1be663185",
+      "LEGACY-BASELINE-AC04": "b6791fe4556f7ab6e669be31b6b7d222205a0fba67c210ba7e530c8e13bc4d01",
+      "LEGACY-BASELINE-AC05": "f7a0edbafbe1cd2b72a19887d9be127d9e7ac1cc105fc62b4282facc0e2a308d",
+      "LEGACY-BASELINE-AC06": "27fad966911067459d90d7f11bdedc96cffecdfbeac02875633020f077e48bda",
+      "LEGACY-BASELINE-AC07": "a0392b3233987a2122e98fe4ee0616dcb5c5eff15ba27d6e2d5bf06798a25018"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "de67f6ece64b8ecf99aad15dd609661e75cca178",
+      "dirty": true,
+      "duration_s": 0.93,
+      "started_at": "2026-12-23T05:18:27Z",
+      "output_tail": "tests.test_legacy_baseline.BaselineAC04Test.test_LEGACY_BASELINE_AC04_each_refused_in_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_baseline.py\", line 231, in test_LEGACY_BASELINE_AC04_each_refused_in_order\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --baseline'}\n\n======================================================================\nFAIL: test_LEGACY_BASELINE_AC06_no_change_and_plain_draft_refused (tests.test_legacy_baseline.BaselineAC06Test.test_LEGACY_BASELINE_AC06_no_change_and_plain_draft_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_baseline.py\", line 329, in test_LEGACY_BASELINE_AC06_no_change_and_plain_draft_refused\n    self.assertIn(\"no AC changed since approval\", out + err)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no AC changed since approval' not found in 'specone: error: ALPHA is in draft; amend needs an approved spec\\n'\n\n======================================================================\nFAIL: test_LEGACY_BASELINE_AC06_validate_stale_then_amend (tests.test_legacy_baseline.BaselineAC06Test.test_LEGACY_BASELINE_AC06_validate_stale_then_amend)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_baseline.py\", line 311, in test_LEGACY_BASELINE_AC06_validate_stale_then_amend\n    self.assertEqual(len(stale), 1, report)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : {'schema': 'specone.validate/1', 'ok': True, 'issues': [{'severity': 'warning', 'code': 'untested_ac', 'spec_id': 'ALPHA', 'file': 'specs/features/alpha/spec.md', 'line': 16, 'message': 'ALPHA-AC01 has no test that mentions it', 'hint': 'Add a test whose name or comment contains ALPHA-AC01.'}, {'severity': 'warning', 'code': 'untested_ac', 'spec_id': 'ALPHA', 'file': 'specs/features/alpha/spec.md', 'line': 22, 'message': 'ALPHA-AC02 has no test that mentions it', 'hint': 'Add a test whose name or comment contains ALPHA-AC02.'}], 'counts': {'errors': 0, 'warnings': 2, 'specs': 1}}\n\n======================================================================\nFAIL: test_LEGACY_BASELINE_AC07_argument_hint_names_baseline (tests.test_legacy_baseline.BaselineAC07Test.test_LEGACY_BASELINE_AC07_argument_hint_names_baseline)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_baseline.py\", line 362, in test_LEGACY_BASELINE_AC07_argument_hint_names_baseline\n    self.assertIn(\"--baseline\", hint)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: '--baseline' not found in 'argument-hint: \"[<ID>...] [--pr <N>]\"'\n\n======================================================================\nFAIL: test_LEGACY_BASELINE_AC07_owner_words_pass_baseline (tests.test_legacy_baseline.BaselineAC07Test.test_LEGACY_BASELINE_AC07_owner_words_pass_baseline)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_baseline.py\", line 351, in test_LEGACY_BASELINE_AC07_owner_words_pass_baseline\n    self.assertEqual(code, 0, (out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : ('{\\n  \"schema\": \"specone.error/1\",\\n  \"ok\": false,\\n  \"error\": \"unknown option \\'--baseline\\'; usage: /specone:approve [<ID>...] [--pr <N>]\"\\n}\\n', '')\n\n----------------------------------------------------------------------\nRan 18 tests in 0.429s\n\nFAILED (failures=10, errors=5)\nFAILED: 1 of 1 modules failed (1 modules, 18 tests, 1 workers (load 25.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "de67f6ece64b8ecf99aad15dd609661e75cca178",
+      "dirty": true,
+      "duration_s": 3.769,
+      "started_at": "2026-12-23T05:22:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\nOK: 2 modules, 48 tests, 6 workers (load 4.3 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a46d0a6375b847f7637217ff3800e845f92882d1",
+      "dirty": true,
+      "duration_s": 4.965,
+      "started_at": "2026-12-23T05:25:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\nOK: 2 modules, 49 tests, 1 workers (load 14.2 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:38:56Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:40:58Z",
+      "by": "specone",
+      "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:47:59Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:16:45Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:16:45Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:47:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:57:25Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
+    "at": "2026-12-23T05:57:20Z"
+  }
+}

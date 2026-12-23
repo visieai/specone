@@ -17,14 +17,14 @@ it on every pull request in CI.
   When the `go` tool is installed, the audit runs `go mod graph` offline
   to name the direct modules that pull in each `// indirect` one.
 - Each version is checked against OSV (osv.dev), a free public database
-  of known vulnerabilities. specone uses the network in four places:
-  `specone audit` (OSV), `specone approve --pr`, which reads the pull
-  request from GitHub through `gh`, `specone pr`, which (only after your
-  yes) pushes the spec branch with `git` and opens a pull request with the
-  spec's `pr.md` through `gh`, and `specone next`, which asks
-  GitHub's releases API for the latest release at most once a day (no
-  project data; off with `SPECONE_NO_UPDATE_CHECK=1`, in CI, or with
-  `[updates] check = false`). The weekly audit workflow
+  of known vulnerabilities. specone uses the network in four places.
+  `specone audit` asks OSV. `specone approve --pr` reads the pull request
+  from GitHub through `gh`. `specone pr` pushes the spec branch with `git`
+  and opens a pull request with the spec's `pr.md` through `gh`, only
+  after your yes. `specone next` asks GitHub's releases API for the latest
+  release, at most once a day. It sends no project data. Turn it off with
+  `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; CI never asks.
+  The weekly audit workflow
   ([Install details](install.md#weekly-dependency-check)) runs
   `specone audit` in GitHub Actions.
 - The package names and versions sent to OSV are those from the public
@@ -73,6 +73,29 @@ version jump from the installed version:
 Each `packages[]` row has its own `upgrade_major` for its `upgrade_to`.
 The text output adds `(major)` to each such upgrade line. The JSON
 fields are in [CLI JSON output](cli-json.md#speconeaudit1).
+
+## Severity levels
+
+specone uses two severity scales and one fixed mapping between them:
+
+| Shown | Stored | SARIF level |
+|---|---|---|
+| critical | blocker | error |
+| high | major | error |
+| unknown | major | error |
+| medium | minor | warning |
+| low | nit | note |
+
+Why two scales: specone's stored levels (blocker, major, minor, nit) say
+what blocks a merge; review, `/specone:status` and the merge gates use
+them, and they are not CVSS ratings. The security result shows the words
+OSV, Snyk and GitHub use (critical, high, medium, low). An advisory's word
+comes from its OSV severity (`unknown` when it has none, stored as major so
+an unrated advisory never looks harmless); a code finding's word comes from
+its stored level, by the same table. SARIF 2.1.0 has only the levels
+`error`, `warning` and `note`, so GitHub code scanning shows the report as
+Error, Warning or Note. `specone audit --sarif` prints this mapping on the
+line after the report path.
 
 ## Secret files
 
@@ -123,6 +146,9 @@ jobs:
 - `[]` on stdin is an empty list of code findings, so the report holds
   only dependency advisories.
 - `security-events: write` is the permission the SARIF upload needs.
+- GitHub shows each result as Error, Warning or Note; see
+  [Severity levels](#severity-levels) for how critical, high, medium and
+  low map to them.
 - Third-party actions are pinned to a full commit SHA; keep it that way.
 - For stricter pinning, replace `<tag>` in the `pip install` line with
   the full commit SHA of that release.

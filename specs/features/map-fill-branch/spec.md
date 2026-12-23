@@ -94,3 +94,4 @@ last_reviewed: 2026-12-22
 
 - 2026-12-22: Created (v0.32 plan item C2).
 - 2026-12-22: Revised after spec review: either base tip accepted, no-main fill from `branch_base` kept, reasons listed, detached HEAD and deleted remote branch named.
+- 2026-12-23: METRICS-SINCE (draft) makes an old-branch refusal add one `fill_refused` entry to the spec's `metrics.json` (MAP-FILL-BRANCH-AC01's "every other file is unchanged" then excludes that entry); the AC text here changes only through `specone amend` after METRICS-SINCE is built and approved.

@@ -87,4 +87,4 @@ Verify is the last check before a spec is done. It proves the change works: the 
 - 2026-12-13: CLI-HARDENING-AC08 masks local paths in the stored `command` and `output_tail` (`<project>`, `~`); AC text unchanged.
 - 2026-12-22: Amended by FLOW-TRIM-AC04 (AC01: the test command runs with `--skip-proven`) and FLOW-TRIM-AC05 (AC02: the spec sync is skipped when the end review covers the diff). AC text unchanged.
 - 2026-12-22: Amended by EARLY-SYNC-AC04: AC02's spec sync is skipped when `sync_reuse` is true (a clean sync of the same own-file diff and ACs is recorded). AC text unchanged.
-- 2026-12-22: Changed by EARLY-SYNC (owner decision 2026-12-22): `sync_reuse` is true when no own file changed since the recorded clean sync's commit and the ACs are the same. AC text unchanged.
+- 2026-12-22: Changed by EARLY-SYNC (owner decision 2026-12-22): SKILL-VERIFY-AC02: `sync_reuse` is true when no own file changed since the recorded clean sync's commit and the ACs are the same. AC text unchanged.

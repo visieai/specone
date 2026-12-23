@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "STATE-SIZE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "major: AC04 keep set missed the latest clean (dirty false) green run that green_since_implementing needs; key now includes dirty",
+      "step": null,
+      "at": "2026-12-23T00:41:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC06 promised no other file changes on a refused write, overlapping flow finding 5 (findings add writes review.sarif first); clause dropped",
+      "step": null,
+      "at": "2026-12-23T00:41:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "minor: AC05 named a vague 'verify guard'; now names _verify_problems and done_verify_missing",
+      "step": null,
+      "at": "2026-12-23T00:41:14Z"
+    }
+  ],
+  "summary": null
+}

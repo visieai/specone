@@ -138,6 +138,46 @@ only when you need the reason behind an old choice.
 - Owner decisions 2026-12-22 after the build (simplifications, details in the plan's "Owner decisions after the build"): A DONE-SHARED-FILES one rule, no `docs/PROGRESS.md`, verify run only, the review follows REVIEW-REUSE-AC03; B EARLY-SYNC `last_sync` keeps the commit, reuse by REVIEW-REUSE's rule, no `diff_sha256` or `--synced` (internal `findings synced <ID>` records a clean sync); C PR-TEXT-FROM-METRICS AC03 guard dropped; D PARALLEL-CHECK `mktemp -d` and shell `trap` in the Makefile; E DIST-SMOKE no `make dist-smoke`, no `--timeout`/`--ref`; F SLOW-TESTS list only when `CI` is set; G AUDIT-PRIVATE AC02 one rule and one warning order with AUDIT-SAFE-INSTALL; H README-SECURITY matches AUDIT-NO-FIX and AUDIT-PRIVATE; I AUDIT-NO-FIX choices `replace`/`mitigate`/`waive`; J INIT-CONFLICT-HELP adds `backup/` to `.specone/.gitignore`; K CLEAR-QUESTIONS also accepts `recommended`.
 - Specs amended for these (state `spec_review`, waiting for the owner's re-approval): DONE-SHARED-FILES, EARLY-SYNC, PARALLEL-CHECK, DIST-SMOKE, SLOW-TESTS, AUDIT-NO-FIX, INIT-CONFLICT-HELP, CLEAR-QUESTIONS, and the older AUDIT-GO-STDLIB, AUDIT-MAJOR, FLOW-SHIP, SCHEDULED-AUDIT, SECURITY-NEXT (AC wording that the new specs changed). PR-TEXT-FROM-METRICS, AUDIT-PRIVATE and README-SECURITY (not built yet) were sent back to spec review for these changes. SKILL-INIT (legacy) got the same wording fix and a History line; `amend` refuses legacy specs. Code and skill text for A, B, D, E, F, I, J and K still have to follow the amended ACs.
 
+### v0.32 status (2026-12-23)
+
+Specs added 2026-12-23 (owner, late): SECRET-LIST, SECRET-LIST-MORE, SEVERITY-ONE, BACKUP-LIGHT, CI-FETCH-TAGS, TEST-WORKERS, LEGACY-BASELINE, AMENDED-BY, GUARD-GAPS-TWO, STATE-SIZE, JSON-CONTRACT, AUDIT-INPUTS, INPUT-ROBUST, RUN-SCOPE, AC-HASH-FULL (plus SECRET-GUARD, REVIEW-HARDEN, FLOW-SHIP, TRACE-TIMING).
+
+Branches: SECRET-LIST, SECRET-GUARD, REVIEW-HARDEN, FLOW-SHIP and SECRET-LIST-MORE build on `track/core`; AC-HASH-FULL on `track/achash`. Both still have to merge into `v032`.
+
+State of the late specs (from `specone state list --json`):
+
+- SECRET-LIST, SECRET-GUARD, REVIEW-HARDEN, FLOW-SHIP, SECRET-LIST-MORE: `approved`; build on `track/core` (plan, red, green).
+- AC-HASH-FULL: `approved`; build on `track/achash`.
+- TEST-WORKERS: `implementing`; finish green, then review.
+- GUARD-GAPS-TWO: `reviewing`; fix review findings, then verify.
+- SEVERITY-ONE, BACKUP-LIGHT, CI-FETCH-TAGS, LEGACY-BASELINE, AMENDED-BY, STATE-SIZE, JSON-CONTRACT, AUDIT-INPUTS, INPUT-ROBUST, RUN-SCOPE: `verifying`; wait for the verify round.
+- TRACE-TIMING: `verifying`; wait for the verify round.
+- The other v0.32 specs are `verifying` (built) or `spec_review` (amended, waiting for the owner's re-approval).
+
+Owner decisions 2026-12-23:
+
+- Lean tests: 1-2 tests per Then/And clause. Trim the v0.32 tests before verify.
+- Red/green run only the spec's own tests (RUN-SCOPE; app setting `test_spec`).
+- All fixes go into v0.32 (scope "Fixes + P1, P2").
+- 24 recommended answers accepted for the late specs.
+- AC hash v2 for new approvals; old approvals keep the old check (AC-HASH-FULL).
+- SECRET-LIST route skill text moved to on-demand parts to meet SKILL-TRIM-AC01.
+- UPGRADE-TEST-AC01 allows `.claude/settings.json`.
+- Done steps run in 4 parallel agents.
+- Re-runs: green runs were re-run because timing tests failed under load average 130-420. Fixed by TRACE-TIMING, SECRET-GUARD relative checks and TEST-WORKERS.
+
+Next steps:
+
+1. Merge `track/core` and `track/achash` into `v032`.
+2. Owner re-approves the amended specs (every spec in `spec_review` that was approved before; list them with `specone state list`).
+3. Trim the v0.32 tests.
+4. Verify round.
+5. Final batch review (Fable, with a standards lens).
+6. Done steps.
+7. release-check.
+8. Push and PR (owner approval needed).
+9. Tag v0.32.0.
+
 ## v0.31.0 (released 2026-12-22, #149)
 
 - SIMPLE-NEXT done (PR #148, with the `chore(release): v0.31.0` bump; the tag waits): `specone next` prints one command line; skills ask for one command per reply. Owner choices: keep the launcher, `/specone:spec <ID>` for AI steps, batched questions stay. Built by a workflow in two parallel worktree tracks; the separate verify spec sync was skipped (each track's reviewer checked its AC).
@@ -160,7 +200,7 @@ only when you need the reason behind an old choice.
 
 ## Next (owner decides at a checkpoint)
 
-- Open proposals (after v0.32): docs/proposals/2026-12-22-harness-measure.md (H1, H2) and docs/proposals/2026-12-22-standards-followups.md (S1-S4). The proposals audit on 2026-12-20 closed the 11
+- Open proposals (after v0.32): docs/proposals/2026-12-22-harness-measure.md (H1, H2) and docs/proposals/2026-12-22-standards-followups.md (S1-S4; S5-S7 went into v0.32). The proposals audit on 2026-12-20 closed the 11
   older proposals (shipped, superseded or rejected; each file says which).
   Rejected by the owner that day: the moving `v0` tag, CI on PRs into
   non-main branches, paid eval tiers, the spec template's "Where in the

@@ -58,9 +58,12 @@ committed run output. This spec fixes them. Only the stored run output
 - **Then** it exits 2 with a message naming the path, and the file is
   unchanged
 - **And** a path under `.specone/reports/` (SKILL-SECURE) and any other path
-  inside the project are written as before, new or existing
+  inside the project are written as before, new, or a specone SARIF report
 - **And** when the specs folder is the project root, only the four spec file
   names above and `.git/` and `.specone/` (outside `reports/`) are refused
+- **And** an existing file is overwritten only when it is a specone SARIF
+  report, and a folder, a path under a file and `-` are refused, before any
+  OSV call (AUDIT-INPUTS-AC04, AC05)
 
 ### CLI-HARDENING-AC02: Damaged specone files give a clean error
 
@@ -113,10 +116,14 @@ committed run output. This spec fixes them. Only the stored run output
 ### CLI-HARDENING-AC06: Duplicate spec IDs are refused
 
 - **Given** two spec folders whose `spec.md` have the same `id`
-- **When** `specone state set`, `specone testrun`, `specone findings
-  add|waive|accept`, `specone metrics record|add` or `specone lane` runs for
-  that ID
-- **Then** it exits 1 naming both folders and changes nothing
+- **When** any command that takes one spec ID or folder name runs for that
+  ID, read-only or not (among others `specone state get|set`, `next <ID>`,
+  `context`, `testrun`, `findings add|waive|accept|list|scope`, `metrics
+  record|add`, `lane`, `handoff`, `branch`, `knowledge record` and `map
+  --fill`)
+- **Then** it exits 1 naming both folders and changes nothing; commands that
+  take a list of IDs or none (`validate`, `trace`, `status`, project-wide
+  `next`) do not refuse (INPUT-ROBUST-AC03)
 
 ### CLI-HARDENING-AC07: The config test line lands in its table
 
@@ -203,3 +210,7 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-13: Spec review applied (`.specone/reports/` stays writable; command masked too; exact limits and commands).
 - 2026-12-13: Task review: Constraints say the clean error reaches every command that loads a damaged record.
 - 2026-12-13: Done (full lane); change note changes/2026-12-13-cli-hardening.md.
+- 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC01 (a folder, a path under a file and `-` are refused; an existing file is overwritten only when it is a specone SARIF report). AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC06 every command that takes one spec ID refuses a duplicate ID, read-only commands included.
+- 2026-12-23: CLI-HARDENING-AC06 amended: INPUT-ROBUST: robust input and clear errors
+- 2026-12-23: CLI-HARDENING-AC01 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)

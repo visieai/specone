@@ -126,3 +126,4 @@ Plans and reviews can then check against facts, not guesses.
 - 2026-12-06: Changed after the v0.7 security review (CWE-59): AC04 never writes through a symlink.
 - 2026-12-07: Changed by FRONTEND-READY (owner-approved): the warning codes add `ui_test_runner_missing` for a `frontend-web` app with no UI test runner.
 - 2026-12-15: STACK-DRIFT-AC05 and AC06 amend CLI-STACK-AC04: `stack detect --write` without --app adds [[apps]] blocks for new folders, and keeps a confirmed date when only dependencies changed.
+- 2026-12-23: MORE-LOCKFILES (draft) changes AC02 and AC03: versions also come from `pylock.toml`, `npm-shrinkwrap.json` and `bun.lock`, and `bun.lock` names the `bun` manager; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.

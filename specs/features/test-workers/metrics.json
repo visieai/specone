@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "TEST-WORKERS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: Requirement said a bad SPECONE_TEST_JOBS always exits 2, but --jobs wins; said the variable is not read when --jobs is given",
+      "step": null,
+      "at": "2026-12-23T00:39:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 promised one stderr line, but a bad --jobs goes through argparse (usage plus error line); AC02 now says so",
+      "step": null,
+      "at": "2026-12-23T00:39:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 did not say whether the load reason shows for a count from --jobs or SPECONE_TEST_JOBS; now only for a lowered default",
+      "step": null,
+      "at": "2026-12-23T00:39:18Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Scenario and Expected outcome claimed builds started at the same moment all get fewer workers, contradicting the load-lag Constraint; reworded to builds already running",
+      "step": null,
+      "at": "2026-12-23T00:39:19Z"
+    }
+  ],
+  "summary": null
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "MORE-LOCKFILES",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC02: bun.lock walk lists were not tied to the existing npm walk lists",
+      "step": null,
+      "at": "2026-12-23T06:27:34Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03: pylock name with only non-registry entries was undefined",
+      "step": null,
+      "at": "2026-12-23T06:27:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC04: bun.lock unknown lockfileVersion not covered",
+      "step": null,
+      "at": "2026-12-23T06:27:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC04: empty file case unstated",
+      "step": null,
+      "at": "2026-12-23T06:27:35Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC04: 'no OSV call for its unread packages' was vague; exact pins are still queried",
+      "step": null,
+      "at": "2026-12-23T06:27:35Z"
+    }
+  ],
+  "summary": null
+}

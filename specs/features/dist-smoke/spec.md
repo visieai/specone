@@ -70,6 +70,7 @@ last_reviewed: 2026-12-22
 - No command in the list reaches the network: the update check is off and `init`, `next` and `validate` work offline. This is a design rule, not a tested claim.
 - The smoke step runs on the publish job's Ubuntu runner only; the `dist` tree is the same on every OS, and macOS and Windows behavior is covered by `os-tests` on the source tree.
 - On Windows (`os.name == "nt"`) the script runs the launcher as `python3 <copy>/specone`, the documented Windows form, so its tests pass in `os-tests`; the non-executable-launcher case is skipped there, with a reason, because Windows has no executable bit.
+- `python3` above is the documented form; the script runs the launcher with `sys.executable` (`scripts/dist_smoke.py`), because `python3` may be missing on Windows. The interpreter is the same one that runs the smoke.
 - Each run uses its own `tempfile.mkdtemp` folder, so runs at the same time do not clash; release.yml's `concurrency: release` group serializes publishes.
 - A job or process killed from outside (job timeout, SIGKILL) may leave its temp folder: the CI runner is discarded, and a local leftover sits in the system temp folder, never in the repository.
 - The smoke reads no git state of the source checkout besides the `dist` ref, so a dirty working tree does not change its result.
@@ -100,3 +101,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Revised after spec review: smoke the `dist` tip, `make dist-smoke`, isolated HOME, time limit, exit codes, Windows, owner answers.
 - 2026-12-22: Amended (owner decision 2026-12-22): no `make dist-smoke` target; CI runs `scripts/dist_smoke.py`, a maintainer may run it by hand; `--timeout` and `--ref` dropped (fixed 60 s limit, always the `dist` branch).
 - 2026-12-22: DIST-SMOKE-AC01, DIST-SMOKE-AC03 amended: Owner decision 2026-12-22: no make dist-smoke target; --timeout and --ref dropped
+- 2026-12-23: Constraint note: on Windows the launcher runs with `sys.executable`, as `python3` may be missing there (review nit F3). AC text unchanged.

@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "id": "RUN-SCOPE",
+  "state": "verifying",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T05:47:06Z",
+    "hash": "2b6ccc8bf41c61226b7044b65f8c4cba21d9a5cb96876cab7bece65dc12b12fa",
+    "ac_hashes": {
+      "RUN-SCOPE-AC01": "679fec0c7859372226bbaf3eaead86b7239996fbff236f9d88478c50c487514a",
+      "RUN-SCOPE-AC02": "11120d033edfec9f83f34d1d2fc3a4bffc8ad37513240365db213cda93b41242",
+      "RUN-SCOPE-AC03": "0ee936e69ca4fee8356e852bbb8954d9e51029f343f865b63da66ca7ecae0270",
+      "RUN-SCOPE-AC04": "6c1de5b9e81543962499513863addec9ec79cfdd3b43297488ea43894edf44db",
+      "RUN-SCOPE-AC05": "24f6164a930e24ad2ec6b64cdc165379e5ff159d4205d333147b8a16ae45632c"
+    },
+    "test_hash": "2f00c7ab8cd9accdb514a459ab6db37c2b07c270af83ba90a4c279e6d07eb88f",
+    "test_field_hashes": {
+      "test": "012eecc7155fc0ac7a7d5335c04c85195cac0036d88ea83468c444431de5ce63",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "96b009081ff0a8def7be1ddfa66fd6ec4cfd8a16",
+      "dirty": false,
+      "duration_s": 1.97,
+      "started_at": "2026-12-23T00:52:05Z",
+      "output_tail": " `design.md`. - specone exits 1 with `run.exit_code` 0 (the tests passed on the current code): say \"Bug not reproduced\", show what the test checks, and ask for exact steps or input (Recommended: the input the test used), and name the evidence that would reproduce it: the exact request or input, the logs from when it happened, the data involved, with secrets and personal data removed, and the version or commit that ran. Change no code. With new steps, change the test and run red again. If the user has none, run `specone state set <ID> blocked --by specone --question \"Bug not reproduced: exact steps or input?\" --json` and go to Finish. 8. **Finish the build.** Say one line: `red recorded: <ID>-ACnn, lane <lane>, command <the red command>`. Then load `specone:spec` with the Skill tool (in other tools `specone-spec`) and run its **Build** section for the spec, as `/specone:spec <ID>` would, but skip its Finish; fix\\'s Finish is the last message. It resumes from `implementing` with the recorded red run: green with the same command, review, verify, knowledge and done. Pass `type: fix` to the done step: the change note has the line `- Type: fix` and names the fix AC as `<ID>-ACnn`. The `fix:` note in the state history keeps the type when the run resumes in another session. ## Blocked and handoff Agents run inside the build steps, and the **Build** section of `specone:spec` handles their `blocked` and `handoff` results. The fix stops only for the reasons in the **When to stop and ask** list of `specone:spec`. If the user cannot answer a question now, run `specone state set <ID> blocked --by specone --question - --json` (stdin: <text>) and go to Finish. Every move out of `blocked` passes the user\\'s answer as `--note`. ## Tell the human the next step Codex progress updates have no `Next:` line. Show a resume command only when a stopped run needs resuming. Only for a command handoff, end every reply with exactly one `Next:` line as the last line: `Next: <text>`, the step `specone next` gives, using exactly what the user types: show its `command` (the skill `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step, its `owner_command` in Claude Code (`command` for an open blocker) and elsewhere the exact `cli_command` from `specone next`, bare, never your own full CLI path. Show it whole, on one line, in a code span. No condition word (\"if\", \"first\", \"after\") and nothing else on the line. Put prerequisites above that line. Ask for at most one command per reply, in that `Next:` line; ask for the next one in a later reply. Batched questions (D0023) stay allowed. ## Without subagents or hooks Write the test, record the red run, then write the fix yourself, in that order: never edit a non-test file before the red run is recorded. Run reviews inline. Everything else is the same. ## Finish A human-only step (approve, developer review, a waive) is shown as in **Tell the human the next step**; never offer to run it. Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step. Once the run has a spec (the one picked, or the one `specone new` made), run `specone next <ID> --json` instead, so another spec that waits cannot take the step. Before that, or when that result has no `command` (the spec is `done`), use `specone next --json`. Copy the command word for word. When the spec reached `done` in this run, ask \"Push `<branch>` and open a PR? Recommended: yes\" (`<branch>` from `specone branch <ID> --dry-run --json`). Run `specone pr <ID> --json` only on the user\\'s yes in this run, then show its PR link, or its error and the commands to run by hand. On a no, end with the branch line of the done step. Never push or open a PR any other way.'\n\n----------------------------------------------------------------------\nRan 19 tests in 1.516s\n\nFAILED (failures=13, errors=10)\nFAILED: 1 of 1 modules failed (1 modules, 19 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": true
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "3a9be5a2b82538baa6d0bf681edfd3fd4ea9dfef",
+      "dirty": false,
+      "duration_s": 1.848,
+      "started_at": "2026-12-23T00:52:34Z",
+      "output_tail": "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'python -m unittest a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='npx vitest run')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 148, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'npx vitest run a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='jest')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 148, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'jest a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='vitest run')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 148, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'vitest run a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify (tests.test_run_scope.SkillsAC04Test.test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify) (path='SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 240, in test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify\n    self.assertTrue(\"the spec's own tests\" in text, \"red/green scope missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : red/green scope missing\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify (tests.test_run_scope.SkillsAC04Test.test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify) (path='SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 240, in test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify\n    self.assertTrue(\"the spec's own tests\" in text, \"red/green scope missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : red/green scope missing\n\n----------------------------------------------------------------------\nRan 15 tests in 1.419s\n\nFAILED (failures=19)\nFAILED: 1 of 1 modules failed (1 modules, 15 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": true
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "3c2ad08851574080fff2a3c83c3555fe45290709",
+      "dirty": false,
+      "duration_s": 1.911,
+      "started_at": "2026-12-23T00:52:50Z",
+      "output_tail": "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'python -m unittest a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='npx vitest run')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 151, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'npx vitest run a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='jest')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 151, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'jest a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='vitest run')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 151, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'vitest run a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify (tests.test_run_scope.SkillsAC04Test.test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify) (path='SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 243, in test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify\n    self.assertTrue(\"the spec's own tests\" in text, \"red/green scope missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : red/green scope missing\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify (tests.test_run_scope.SkillsAC04Test.test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify) (path='SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 243, in test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify\n    self.assertTrue(\"the spec's own tests\" in text, \"red/green scope missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : red/green scope missing\n\n----------------------------------------------------------------------\nRan 15 tests in 1.491s\n\nFAILED (failures=19)\nFAILED: 1 of 1 modules failed (1 modules, 15 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": true
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "80d404cf7942754d83e7f2a952f58bf5d58da263",
+      "dirty": false,
+      "duration_s": 1.79,
+      "started_at": "2026-12-23T00:53:01Z",
+      "output_tail": "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'python -m unittest a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='npx vitest run')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 151, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'npx vitest run a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='jest')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 151, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'jest a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed (tests.test_run_scope.NarrowAC01Test.test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed) (command='vitest run')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 151, in test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed\n    self.assertEqual(narrow_command(command, [\"a.test.ts\"]), f\"{command} a.test.ts\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'vitest run a.test.ts'\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify (tests.test_run_scope.SkillsAC04Test.test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify) (path='SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 243, in test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify\n    self.assertTrue(\"the spec's own tests\" in text, \"red/green scope missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : red/green scope missing\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify (tests.test_run_scope.SkillsAC04Test.test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify) (path='SKILL.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 243, in test_RUN_SCOPE_AC04_red_green_cover_spec_tests_full_suite_in_verify\n    self.assertTrue(\"the spec's own tests\" in text, \"red/green scope missing\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true : red/green scope missing\n\n----------------------------------------------------------------------\nRan 15 tests in 1.381s\n\nFAILED (failures=19)\nFAILED: 1 of 1 modules failed (1 modules, 15 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "123f2efd8919b3cf19594d97e6b5ea6d7619a496",
+      "dirty": false,
+      "duration_s": 2.116,
+      "started_at": "2026-12-23T00:58:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"RUN-SCOPE\"\nOK: 1 modules, 15 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9ac913dd5d459c4159614e71bdd2c84293d2ba7f",
+      "dirty": false,
+      "duration_s": 3.146,
+      "started_at": "2026-12-23T05:48:07Z",
+      "output_tail": "'', 'move_index': 5, 'command_sha256': '81f8c17f9fc659ccf0d647ee8648837e11b9cc0bbfb236c8b713bbfb1253e658'}, {'phase': 'green', 'command': 'python3 -c \"import sys; sys.exit(1)\" DEMO', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': None, 'dirty': None, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5, 'command_sha256': '81f8c17f9fc659ccf0d647ee8648837e11b9cc0bbfb236c8b713bbfb1253e658'}], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}]}}\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope (tests.test_run_scope.TestSpecAC05Test.test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope) (phase='red')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 281, in test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope\n    self.assertEqual((found[\"command\"], found.get(\"scope\")), (RESOLVED, \"spec\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('python3 -m unittest tests/test_b.py', 'spec') != ('python3 -c \"import sys; sys.exit(1)\" DEMO', 'spec')\n\nFirst differing element 0:\n'python3 -m unittest tests/test_b.py'\n'python3 -c \"import sys; sys.exit(1)\" DEMO'\n\n- ('python3 -m unittest tests/test_b.py', 'spec')\n+ ('python3 -c \"import sys; sys.exit(1)\" DEMO', 'spec')\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope (tests.test_run_scope.TestSpecAC05Test.test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope) (phase='green')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 281, in test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope\n    self.assertEqual((found[\"command\"], found.get(\"scope\")), (RESOLVED, \"spec\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('python3 -m unittest tests/test_b.py', 'spec') != ('python3 -c \"import sys; sys.exit(1)\" DEMO', 'spec')\n\nFirst differing element 0:\n'python3 -m unittest tests/test_b.py'\n'python3 -c \"import sys; sys.exit(1)\" DEMO'\n\n- ('python3 -m unittest tests/test_b.py', 'spec')\n+ ('python3 -c \"import sys; sys.exit(1)\" DEMO', 'spec')\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC05_verify_skips_it_and_a_value_without_id_is_refused (tests.test_run_scope.TestSpecAC05Test.test_RUN_SCOPE_AC05_verify_skips_it_and_a_value_without_id_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 313, in test_RUN_SCOPE_AC05_verify_skips_it_and_a_value_without_id_is_refused\n    self.assertNotEqual(code, 0)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 == 0\n\n----------------------------------------------------------------------\nRan 19 tests in 2.661s\n\nFAILED (failures=5)\nFAILED: 1 of 1 modules failed (1 modules, 19 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cc381521de40018e6c279939d162f9cb5df47d37",
+      "dirty": false,
+      "duration_s": 2.879,
+      "started_at": "2026-12-23T05:48:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"RUN-SCOPE\"\nOK: 1 modules, 19 tests, 10 workers\n",
+      "move_index": 11,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:43:07Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:45:40Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:47:57Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T00:50:17Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T00:50:18Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T00:58:57Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T01:00:47Z",
+      "by": "specone",
+      "note": "review recorded; minor ac03-skip-proven-untested left open",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T05:44:50Z",
+      "by": "specone",
+      "note": "AC05 added (owner decision 2026-12-23): app test_spec setting for spec-scoped red and green; runs of it count by hash",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T05:47:06Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:47:59Z",
+      "by": "specone",
+      "note": "design updated with AC05 task",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:47:59Z",
+      "by": "specone",
+      "note": "AC05",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:50:09Z",
+      "by": "specone",
+      "note": "AC05 green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:50:09Z",
+      "by": "specone",
+      "note": "AC05 review recorded; minors ac05-tests-after-main-guard, ac03-skip-proven-untested left open",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "4ac8d7f85e5fe4f6fe9cf3ed55fd49243d8e50b6",
+    "at": "2026-12-23T05:50:03Z"
+  },
+  "previous_ac_hashes": {
+    "RUN-SCOPE-AC01": "679fec0c7859372226bbaf3eaead86b7239996fbff236f9d88478c50c487514a",
+    "RUN-SCOPE-AC02": "11120d033edfec9f83f34d1d2fc3a4bffc8ad37513240365db213cda93b41242",
+    "RUN-SCOPE-AC03": "0ee936e69ca4fee8356e852bbb8954d9e51029f343f865b63da66ca7ecae0270",
+    "RUN-SCOPE-AC04": "6c1de5b9e81543962499513863addec9ec79cfdd3b43297488ea43894edf44db"
+  }
+}

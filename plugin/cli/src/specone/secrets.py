@@ -971,6 +971,10 @@ def is_regular_file(path: Path) -> bool:
     return stat.S_ISREG(mode)
 
 
+class TooLargeError(OSError):
+    """A file is larger than the limit it is read with (STATE-SIZE-AC06)."""
+
+
 def read_text_bounded(path: Path, limit: int = MAX_TEXT_BYTES) -> str:
     """Reads a small UTF-8 file that specone itself owns (design.md, review.sarif).
 
@@ -984,12 +988,13 @@ def read_text_bounded(path: Path, limit: int = MAX_TEXT_BYTES) -> str:
         The decoded text.
 
     Raises:
-        OSError: When `read_bounded` refuses the file or it is too large.
+        OSError: When `read_bounded` refuses the file; `TooLargeError` when
+            it is too large.
         UnicodeDecodeError: When the file is not valid UTF-8.
     """
     data = read_bounded(path, limit)
     if len(data) > limit:
-        raise OSError(f"larger than {limit} bytes: {path.name}")
+        raise TooLargeError(f"larger than {limit} bytes: {path.name}")
     return data.decode("utf-8")
 
 

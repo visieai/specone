@@ -58,6 +58,10 @@
         "ac_hashes": {
           "type": "object"
         },
+        "hash_version": {
+          "type": "integer",
+          "description": "The AC hash rule of this approval: 2 hashes whole clauses (AC-HASH-FULL); absent means 1, the keyword-line rule."
+        },
         "test_hash": {
           "type": "string"
         },
@@ -88,6 +92,10 @@
             "email"
           ],
           "additionalProperties": false
+        },
+        "baseline": {
+          "type": "boolean",
+          "description": "A baseline approval of a legacy spec (LEGACY-BASELINE-AC01): recorded without moving the spec."
         }
       },
       "required": [
@@ -104,6 +112,10 @@
         "null"
       ],
       "description": "The per-AC hashes of the approval a move to spec_review cleared (CLI-APPROVE-AC02); used by `specone lane` (CLI-WORKFLOW-AC02)."
+    },
+    "previous_hash_version": {
+      "type": "integer",
+      "description": "The hash_version of the approval whose per-AC hashes are in previous_ac_hashes; absent for a version 1 approval (AC-HASH-FULL-AC04)."
     },
     "blocked_from": {
       "enum": [
@@ -180,6 +192,10 @@
           },
           "command_sha256": {
             "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
+            "type": "string"
+          },
+          "scope": {
+            "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
             "type": "string"
           },
           "move_index": {

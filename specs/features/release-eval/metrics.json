@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "RELEASE-EVAL",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC03: a FAIL with no previous result was not said to keep exit 0; stated as plain FAIL that does not change the exit code.",
+      "step": null,
+      "at": "2026-12-23T06:26:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC05: the eval commit missing from HEAD's history or git not runnable was not covered; now counts as stale with the reason logged.",
+      "step": null,
+      "at": "2026-12-23T06:26:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Constraints: uncommitted changes are not evaluated (dist builds from HEAD); now named, with RELEASE-CHECK-AC03's warning.",
+      "step": null,
+      "at": "2026-12-23T06:26:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Constraints: two release-eval runs in one folder at once were not addressed; now stated as not supported.",
+      "step": null,
+      "at": "2026-12-23T06:26:46Z"
+    }
+  ],
+  "summary": null
+}

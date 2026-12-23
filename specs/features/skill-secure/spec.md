@@ -99,3 +99,5 @@ last_reviewed: 2026-11-30
 - 2026-12-22: Changed by SECURITY-CLARITY (AC03 shows the standard severity word); AC text unchanged.
 - 2026-12-22: Changed by AUDIT-NO-FIX (AC05: a picked advisory with no fixed version may also be waived with the user's reason); AC text unchanged.
 - 2026-12-22: Changed by AUDIT-SAFE-INSTALL (AC05: a dependency upgrade runs without install scripts); AC text unchanged.
+- 2026-12-23: To be changed by SEVERITY-ONE (step 9 summary shows the severity mapping line after the report path); pending owner approval.
+- 2026-12-23: To be changed by WAIVER-STORE (draft): AC05 (an advisory with an unexpired stored waiver is listed as waived, not offered and not asked about; a new advisory waiver is stored for 30 days). AC text unchanged until `specone amend` and the owner's approval.

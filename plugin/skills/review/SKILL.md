@@ -158,8 +158,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      reproduced, complete, with `"verified": false`. Inline: do the second pass yourself after
      re-reading only the code each finding points at. Tell the user how
      many blocker and major findings were dropped.
-   - Write the reproduced list to a temp file in the session scratch folder
-     and run `specone findings add <ID> --lens <lens> --input <file> --json`.
+   - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to
+     `specone findings add <ID> --lens <lens> --json`.
      A lens with no findings is still recorded with `[]` (it marks the
      lens's old open findings fixed and stores the last review).
    - Rejected (exit 1 with `errors[]`): run that lens's verify-mode reviewer

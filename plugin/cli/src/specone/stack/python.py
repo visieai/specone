@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import os
+import posixpath
 import re
 import subprocess
 import tomllib
@@ -12,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from specone.secrets import find_program
+from specone.secrets import find_program, is_secret
 from specone.stack.apps import (
     REQUIREMENTS_RE,
     AppRef,
@@ -22,12 +23,15 @@ from specone.stack.apps import (
 )
 from specone.stack.files import (
     AppFiles,
+    ReadError,
     docker_versions,
     find_key_line,
     find_line,
     find_up,
     header_line,
     pep503,
+    read_text,
+    root_rel,
 )
 from specone.stack.locks import PYTHON_LOCKS, read_python_lock
 from specone.stack.model import (
@@ -35,6 +39,7 @@ from specone.stack.model import (
     Dependency,
     EcosystemResult,
     RuntimeValue,
+    StackWarning,
     invalid_warning,
     is_exact,
 )
@@ -45,6 +50,12 @@ VERSION_TIMEOUT = 5.0
 REQUIREMENT_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(\[[^\]]*\])?\s*(.*)$")
 PIN_RE = re.compile(r"^===?([^,*\s]+)$")
 COMMENT_RE = re.compile(r"(?:^|\s)#.*$")
+INCLUDE_RE = re.compile(r"^(?:-r\s*|--requirement(?:\s*=\s*|\s+))(\S+)$")
+EDITABLE_RE = re.compile(r"^(?:-e\s*|--editable(?:\s*=\s*|\s+))(\S+)$")
+DIRECT_REF_RE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*@\s*\S")
+EGG_RE = re.compile(r"[#&]egg=([A-Za-z0-9][A-Za-z0-9._-]*)")
+VCS_PREFIXES = ("git+", "hg+", "svn+", "bzr+")
+ARCHIVE_SUFFIXES = (".whl", ".zip", ".tar.gz", ".tgz", ".tar.bz2")
 
 
 @dataclass(frozen=True)
@@ -66,6 +77,7 @@ class Declared:
     source: str
     line: int | None
     extras: frozenset[str] = frozenset()
+    direct_url: bool = False
 
 
 def runtime(value: str, source: str, line: int | None) -> RuntimeValue:
@@ -174,13 +186,38 @@ def logical_lines(text: str) -> list[tuple[int, str]]:
     return joined
 
 
-def read_requirements(text: str, source: str, group: str) -> list[Declared]:
+def _remote(value: str) -> bool:
+    """Tells whether a requirement value is a URL or VCS reference (not `file:`)."""
+    lowered = value.lower()
+    return not lowered.startswith("file:") and ("://" in value or lowered.startswith(VCS_PREFIXES))
+
+
+def _local_path(value: str) -> bool:
+    """Tells whether a requirement value is a local path or archive (AUDIT-INPUTS-AC03)."""
+    first = value.split()[0]
+    return (
+        first.startswith((".", "/", "~", "file:"))
+        or "/" in first
+        or "\\" in first
+        or first.lower().endswith(ARCHIVE_SUFFIXES)
+    )
+
+
+def read_requirements(
+    text: str, source: str, group: str, unnamed: list[int] | None = None
+) -> list[Declared]:
     """Reads the dependencies of one requirements file.
+
+    A `name @ <url>` line and a URL or VCS line with `#egg=<name>` give a
+    `direct_url` dependency with no constraint; a URL or VCS line with no
+    name adds its line number to `unnamed`; local paths are skipped
+    (AUDIT-INPUTS-AC03). Includes and other options are skipped here.
 
     Args:
         text: The file text.
         source: The file name.
         group: The group of every dependency in it.
+        unnamed: Gets the line numbers of unnamed URL or VCS lines.
 
     Returns:
         The declared dependencies, in file order.
@@ -188,12 +225,112 @@ def read_requirements(text: str, source: str, group: str) -> list[Declared]:
     found: list[Declared] = []
     for number, raw in logical_lines(text):
         line = COMMENT_RE.sub("", raw).split(" --", 1)[0].split(";", 1)[0].strip()
-        if not line or line.startswith("-") or "://" in line:
+        if not line:
+            continue
+        editable = EDITABLE_RE.match(line)
+        if line.startswith("-") and editable is None:
+            continue
+        target = editable.group(1) if editable else line
+        direct = None if editable else DIRECT_REF_RE.match(line)
+        if direct is not None:
+            found.append(
+                Declared(pep503(direct.group(1)), group, "", source, number, direct_url=True)
+            )
+            continue
+        if _remote(target):
+            egg = EGG_RE.search(target)
+            if egg is not None:
+                found.append(
+                    Declared(pep503(egg.group(1)), group, "", source, number, direct_url=True)
+                )
+            elif unnamed is not None:
+                unnamed.append(number)
+            continue
+        if editable or _local_path(target):
             continue
         parsed = parse_requirement(line)
         if parsed:
             found.append(Declared(parsed[0], group, parsed[1], source, number))
     return found
+
+
+def _include_problem(folder: str, include: str) -> tuple[str | None, str | None]:
+    """Resolves an include from the including file's root-relative folder.
+
+    Returns:
+        `(root-relative target, None)`, or `(None, reason)` when the include
+        is a URL, leaves the project root or has a secret name.
+    """
+    if "://" in include or include.lower().startswith(("file:", *VCS_PREFIXES)):
+        return None, "a URL include is never fetched"
+    if include.startswith("/") or "\\" in include or re.match(r"[A-Za-z]:", include):
+        return None, "outside the project root"
+    target = posixpath.normpath(posixpath.join(folder, include))
+    if target == ".." or target.startswith("../"):
+        return None, "outside the project root"
+    if is_secret(posixpath.basename(target)):
+        return None, "the name matches the secret denylist; not opened"
+    return target, None
+
+
+def requirement_files(app: AppFiles) -> tuple[list[tuple[str, str, str]], list[StackWarning]]:
+    """Reads an app's requirements files and the files they include (AUDIT-INPUTS-AC02).
+
+    The top-level files come in `requirements_files` order, each followed by
+    the files it includes with `-r` or `--requirement`, resolved from the
+    including file's folder as pip does. Each file is read once (the
+    top-level files only by themselves), so a cycle ends. An include that is
+    a URL, leaves the project root, has a secret name, is missing or cannot
+    be read is never opened or fetched and gives a
+    `requirements_include_unread` warning.
+
+    Args:
+        app: The app's file reader (top-level read errors go to `invalid`).
+
+    Returns:
+        `(app-relative path, group, text)` per file read, and the warnings.
+    """
+    tops = requirements_files(app.names)
+    seen = {root_rel(app.app_path, name) for name, _group in tops}
+    read: list[tuple[str, str, str]] = []
+    warnings: list[StackWarning] = []
+    for name, group in tops:
+        text = app.read(name)
+        stack = [] if text is None else [(root_rel(app.app_path, name), text)]
+        while stack:
+            path, body = stack.pop()
+            base = "." if app.app_path == "." else app.app_path
+            read.append((posixpath.relpath(path, base), group, body))
+            found: list[tuple[str, str]] = []
+            for number, raw in logical_lines(body):
+                match = INCLUDE_RE.match(COMMENT_RE.sub("", raw).strip())
+                if match is None:
+                    continue
+                include = match.group(1)
+                target, reason = _include_problem(posixpath.dirname(path), include)
+                if target is not None and target in seen:
+                    continue
+                if target is not None:
+                    seen.add(target)
+                    if target not in app.files:
+                        reason = "not found"
+                    else:
+                        try:
+                            found.append((target, read_text(app.root / target)))
+                            continue
+                        except ReadError as exc:
+                            reason = str(exc)
+                shown = "<URL>" if reason == "a URL include is never fetched" else include
+                warnings.append(
+                    StackWarning(
+                        "requirements_include_unread",
+                        app.app,
+                        (path,),
+                        f"{path}:{number}: the include {shown} was not read: {reason}",
+                    )
+                )
+            stack += reversed(found)
+    return read, warnings
 
 
 def as_table(value: Any, where: str) -> dict[str, Any]:
@@ -396,7 +533,9 @@ def resolve(declared: Declared, locked: dict[str, str], lock: str | None) -> Dep
     """
     resolved: str | None = None
     resolved_from: str | None = None
-    if lock is not None and declared.name in locked:
+    if declared.direct_url:
+        pass  # a URL or VCS line has no registry version (AUDIT-INPUTS-AC03)
+    elif lock is not None and declared.name in locked:
         # "" marks a locked entry that is not a registry one (FIX-DEPS-INIT-AC02).
         resolved, resolved_from = locked[declared.name] or None, lock
     else:
@@ -412,6 +551,7 @@ def resolve(declared: Declared, locked: dict[str, str], lock: str | None) -> Dep
         source=declared.source,
         line=declared.line,
         resolved_from=resolved_from,
+        direct_url=declared.direct_url,
     )
 
 
@@ -505,10 +645,20 @@ def detect_python(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemRe
         candidates += versions[:1]
         docker_extra += versions[1:]
 
-    for name, group in requirements_files(app.names):
-        text = app.read(name)
-        if text is not None:
-            declared += read_requirements(text, name, group)
+    files_read, extra_warnings = requirement_files(app)
+    for name, group, text in files_read:
+        unnamed: list[int] = []
+        declared += read_requirements(text, name, group, unnamed)
+        path = root_rel(ref.path, name)
+        extra_warnings += [
+            StackWarning(
+                "requirement_unnamed",
+                ref.name,
+                (path,),
+                f"{path}:{number}: a URL or VCS requirement names no package; it was not checked",
+            )
+            for number in unnamed
+        ]
     for name, reader in (("pyproject.toml", read_pyproject), ("Pipfile", read_pipfile)):
         text = app.read(name)
         if text is None:
@@ -537,6 +687,9 @@ def detect_python(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemRe
         commands=python_commands(
             dependencies, interpreter if has_test_folder(files, ref.path) else None
         ),
-        warnings=tuple(invalid_warning(ref.name, f, r) for f, r in app.invalid),
+        warnings=(
+            *(invalid_warning(ref.name, f, r) for f, r in app.invalid),
+            *extra_warnings,
+        ),
         interpreter=interpreter,
     )

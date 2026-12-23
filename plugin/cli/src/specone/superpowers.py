@@ -231,7 +231,8 @@ def register(subparsers: Subparsers) -> None:
         parents=[global_flags()],
         help="read a PostToolUse hook input on stdin; adopt a written plan (always exit 0)",
     )
-    hook.set_defaults(needs_config=False)
+    # JSON-CONTRACT-AC04: a broken config never fails the hook; hook_context names it.
+    hook.set_defaults(needs_config=False, config_errors_ok=True)
     actions.add_parser(
         "newest", parents=[global_flags()], help="print the newest plan in docs/superpowers/plans/"
     )

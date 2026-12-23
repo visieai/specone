@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "id": "AC-HASH-FULL",
+  "state": "verifying",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T05:47:05Z",
+    "hash": "7c486ffd94c86812089020bf92196faa417a734a0a8a1053446afd2850080fc7",
+    "ac_hashes": {
+      "AC-HASH-FULL-AC01": "81d0ce30944fc56790a3a279892cb6b91beb9b9ec3f14ce1919e0913c0d1a363",
+      "AC-HASH-FULL-AC02": "82fe027c573915f05de913665e76b3ab7b324d65bfda1e342b862f9086518f02",
+      "AC-HASH-FULL-AC03": "b817ec72c47614c27d1a31e3a59da2ee50254b17db3bb20260339a603bc45e31",
+      "AC-HASH-FULL-AC04": "db7f57c8592d02686c54ab91fcfb8f5ae173372e9d711cb20cc9916e2401bb20"
+    },
+    "test_hash": "da5abdd51f5408161bd8c8d1659d3310ed65e9a97c987dafd58c22c408b39081",
+    "test_field_hashes": {
+      "test": "d019197f144ba2f588bdad696adf6be2913eea509cdd15231a5734f702462efa",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AC-HASH-FULL",
+      "command_sha256": "c7ac77e166721597e2502855382e5cd8438e1595180e3c1729265568a3109e3e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "279edb7eb1e74e83cc1efa0c8eb7a5e6d6e92b18",
+      "dirty": false,
+      "duration_s": 3.674,
+      "started_at": "2026-12-23T05:50:47Z",
+      "output_tail": "_hash_full.py\", line 217, in test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale\n    self.assertEqual(len(found), 1, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n======================================================================\nFAIL: test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale (tests.test_ac_hash_full.OldApprovalAC03Test.test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale) (value=0)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ac_hash_full.py\", line 217, in test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale\n    self.assertEqual(len(found), 1, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n======================================================================\nFAIL: test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale (tests.test_ac_hash_full.OldApprovalAC03Test.test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale) (value='2')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ac_hash_full.py\", line 217, in test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale\n    self.assertEqual(len(found), 1, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n======================================================================\nFAIL: test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale (tests.test_ac_hash_full.OldApprovalAC03Test.test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale) (value=None)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ac_hash_full.py\", line 217, in test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale\n    self.assertEqual(len(found), 1, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n======================================================================\nFAIL: test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale (tests.test_ac_hash_full.OldApprovalAC03Test.test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale) (value=True)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ac_hash_full.py\", line 217, in test_AC_HASH_FULL_AC03_unknown_hash_version_is_stale\n    self.assertEqual(len(found), 1, found)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : []\n\n======================================================================\nFAIL: test_AC_HASH_FULL_AC01_pr_approval_records_version_2 (tests.test_ac_hash_full.PrApprovalAC01Test.test_AC_HASH_FULL_AC01_pr_approval_records_version_2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_ac_hash_full.py\", line 121, in test_AC_HASH_FULL_AC01_pr_approval_records_version_2\n    self.assertEqual(data[\"approval\"].get(\"hash_version\"), 2, data[\"approval\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 2 : {'by': 'rita-reviewer', 'at': '2026-12-23T05:50:50Z', 'hash': 'bd4717566a1a95955131d103dde3278ac74739e111ea53f814bf638e85dcc07a', 'ac_hashes': {'DEMO-AC01': '1c64efdf8b4730e96cc0e2c3a6438b24f1708d780802d286216b7e63f40c34d5', 'DEMO-AC02': 'e0c0c876cff8a1c88809dea613fd0a35d613c4a6d30e1130792d697f9c650481'}, 'test_hash': '8aae9e7317f57f3fdab75082b133fa9409265fc15469a694458e306d75a8ef4e', 'test_field_hashes': {'test': '74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b', 'tests': '74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b'}, 'git': {'name': None, 'email': None}}\n\n----------------------------------------------------------------------\nRan 10 tests in 2.798s\n\nFAILED (failures=11)\nFAILED: 1 of 1 modules failed (1 modules, 10 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AC-HASH-FULL",
+      "command_sha256": "c7ac77e166721597e2502855382e5cd8438e1595180e3c1729265568a3109e3e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "268a8db0e0628a2f9d9976c790df4ddf214c60cc",
+      "dirty": false,
+      "duration_s": 2.372,
+      "started_at": "2026-12-23T05:53:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"AC-HASH-FULL\"\nOK: 1 modules, 10 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T05:44:42Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T05:45:41Z",
+      "by": "specone",
+      "note": "fix: wrapped AC lines not hashed; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T05:47:05Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:49:06Z",
+      "by": "specone",
+      "note": "design ready",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:49:09Z",
+      "by": "specone",
+      "note": "start tests",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:54:35Z",
+      "by": "specone",
+      "note": "build done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:54:48Z",
+      "by": "specone",
+      "note": "review: 1 minor (F1), no blocker or major",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "dafb1045a4076da3e25088e19a14ed39f1aecf4a",
+    "at": "2026-12-23T05:54:45Z"
+  }
+}

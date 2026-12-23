@@ -190,13 +190,17 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `/specone:security` again when online."
 5. **One list, user picks.** Number the code findings `F1`, `F2`, ... in
    the order you will send them to the CLI; advisories keep their `id`.
-   Shown severity is the standard word alone: a code finding shows blocker
-   as critical, major as high, minor as medium and nit as low; an advisory
-   shows its own `severity.level` (critical, high, medium, low), and a
-   missing or `unknown` level shows as "unknown", ordered and counted next
-   to high. specone's level is not shown next to the word. The report (step
-   8) keeps the stored levels blocker, major, minor and nit, and
-   `/specone:status` and code review keep specone's levels.
+   Shown severity is the standard word alone. The one mapping (as
+   `specone audit --sarif` prints it): critical = blocker (SARIF error),
+   high and unknown = major (error), medium = minor (warning), low = nit
+   (note). A code finding shows its stored level by that mapping (major as high); an
+   advisory shows its own `severity.level`, and a missing or `unknown`
+   level shows as "unknown", ordered and counted next to high. specone's
+   level is not shown next to the word on item, summary or open-item
+   lines. The report (step 8)
+   keeps the stored levels blocker, major, minor and nit, and
+   `/specone:status` and code review keep specone's levels blocker, major,
+   minor and nit.
    The first line of the list counts code findings and vulnerable packages
    by shown severity, in the form "3 code issues (1 critical, 2 high) and 4
    vulnerable packages (2 high, 2 medium)." The vulnerable-package count is
@@ -385,7 +389,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
    Never write or edit a `.sarif` file yourself.
 9. **Summary.** Counts of found (code findings and advisories), fixed and
-   waived; the report path, or why there is none; each spec branch and the
+   waived; the report path, or why there is none; when a report was
+   written, on the line after the report path, step 5's mapping prefixed
+   `Levels: ` (never when there is no report); each spec branch and the
    `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item
    (found, not fixed or waived in this run), most severe first by shown
    severity (critical, high, unknown, medium, low, as in step 5), with its

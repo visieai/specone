@@ -517,7 +517,7 @@ class ConflictHelpAC04Test(ConflictHelpTestCase):
         # INIT-CONFLICT-HELP-AC04: alpha is replaced; for beta both the move into place
         # and the move back fail: staging removed, exit 1 naming beta's backup folder,
         # alpha (already replaced) with its backup and the restore line. A later plain
-        # init places beta fresh and names the backup holding the old copy.
+        # init places beta fresh (its line: BACKUP-LIGHT-AC03) and keeps the backup.
         self.place(ALPHA, ALPHA_EDITED)
         self.place(BETA, BETA_EDITED)
         target = str(self.root / BETA)
@@ -536,7 +536,7 @@ class ConflictHelpAC04Test(ConflictHelpTestCase):
         self.assertNotIn(str(self.root), text)
         again = self.init_text(self.root)
         self.assertEqual(folder_files(self.root / BETA), BETA_NOW)
-        self.assertIn(BETA_BACKUP, self.line(again, BETA))
+        self.assertNotIn(BETA_BACKUP, self.line(again, BETA))
         self.assertEqual(folder_files(self.root / BETA_BACKUP), BETA_EDITED)
 
     def test_INIT_CONFLICT_HELP_AC04_second_copy_fails_first_stays_replaced(self) -> None:
@@ -568,20 +568,24 @@ class ConflictHelpAC04Test(ConflictHelpTestCase):
                 if step != "into place":
                     self.assertEqual(folder_files(self.root / BETA), BETA_EDITED)
 
-    def test_INIT_CONFLICT_HELP_AC04_changed_since_planning_left_as_is(self) -> None:
-        # INIT-CONFLICT-HELP-AC04: a copy changed between planning and the move is left
-        # as it is and init exits 1; no backup is made.
+    def test_INIT_CONFLICT_HELP_AC04_changed_since_planning_moved_whole(self) -> None:
+        # INIT-CONFLICT-HELP-AC04 as amended by BACKUP-LIGHT-AC02: a copy changed between
+        # planning and the move is moved whole to the backup with its changes, the
+        # current skill is put in place and init exits 0.
         self.place(ALPHA, ALPHA_EDITED)
         real = shutil.copytree
 
         def edit_then_copy(src: Any, dst: Any, *args: Any, **kwargs: Any) -> Any:
-            (self.root / ALPHA / "late.md").write_text("late\n", "utf-8")
+            if Path(src).name == "specone-alpha":
+                (self.root / ALPHA / "late.md").write_text("late\n", "utf-8")
             return real(src, dst, *args, **kwargs)
 
         with mock.patch("shutil.copytree", side_effect=edit_then_copy):
             code, text = self.run_init("--tools", "codex", "--replace-skills")
-        self.assertEqual(code, 1, text)
-        self.assertIn("changed since planning", text)
-        self.assertEqual(folder_files(self.root / ALPHA), {**ALPHA_EDITED, "late.md": b"late\n"})
+        self.assertEqual(code, 0, text)
+        self.assertNotIn("changed since planning", text)
+        self.assertEqual(
+            folder_files(self.root / ALPHA_BACKUP), {**ALPHA_EDITED, "late.md": b"late\n"}
+        )
+        self.assertEqual(folder_files(self.root / ALPHA), ALPHA_NOW)
         self.assertEqual(self.hidden_entries(), [])
-        self.assertEqual(self.backup_stamps(), [])

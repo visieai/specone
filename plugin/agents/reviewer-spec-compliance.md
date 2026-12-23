@@ -121,11 +121,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 Return only this JSON (the specone agent envelope, D0027). `summary` is at
 most 300 words. `findings` is the input for `specone findings add <ID> --lens
-spec-compliance`; the CLI checks every field. The fields are defined once,
-in the `findings` items of schema `specone.findings/1`
-(`docs/schemas/findings-1.schema.json` in specone; the CLI adds `id`,
-`status`, `first_seen`, `fixed_at`, `fixed_by`, `baseline`, `waiver` and `acceptance`). One
-example:
+spec-compliance`; the CLI checks every field. Each finding (schema `specone.findings/1`) has only
+these fields: `lens`, `severity`, `slug`,
+`file`, `line`, `ac`, `summary`, `evidence`, `verified`, and optionally
+`cwe`, `fix` and `same_as`. Never add `task`, `id`, `status` or other
+fields: the CLI sets them (`task` from `--task`). One example:
 
 ```json
 {"status": "ok",

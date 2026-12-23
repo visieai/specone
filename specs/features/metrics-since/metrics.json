@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "METRICS-SINCE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: STATE-SIZE-AC06 named in AC04 but STATE-SIZE missing from depends_on; added",
+      "step": null,
+      "at": "2026-12-23T06:27:00Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC02 fill_refused_specs counted over picked specs, unclear for specs without a summary; now counted over since.specs",
+      "step": null,
+      "at": "2026-12-23T06:27:00Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 did not say what happens when findings.by_severity is not an object; now listed in unreadable",
+      "step": null,
+      "at": "2026-12-23T06:27:01Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 did not cover a metrics lock that cannot be taken; now the refusal is the same and nothing is written",
+      "step": null,
+      "at": "2026-12-23T06:27:01Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: project in a subfolder of the git repository; ref copies use paths from the repository top (Constraints)",
+      "step": null,
+      "at": "2026-12-23T06:27:01Z"
+    }
+  ],
+  "summary": null
+}

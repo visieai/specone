@@ -22,6 +22,7 @@ from specone.state import (
     allowed_moves,
     apply_move,
     find_spec,
+    is_baseline_only,
     load_state,
     write_text_atomic,
 )
@@ -72,7 +73,7 @@ def add_history(text: str, line: str) -> str:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone amend` (SPEC-AMEND-AC01).
+    """Runs `specone amend` (SPEC-AMEND-AC01, LEGACY-BASELINE-AC06).
 
     Args:
         args: The parsed arguments.
@@ -89,11 +90,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     reason = cast(str, secrets.mask_secret_values(" ".join(args.note.split())))
     if not reason:
         raise UsageError("--note needs the reason for the change")
-    spec = find_spec(project, args.id, writes=True)
+    spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id)
     origin = state["state"]
-    if origin not in AMENDABLE:
+    if origin not in AMENDABLE and not is_baseline_only(state):  # LEGACY-BASELINE-AC06
         raise SpeconeError(f"{spec_id} is in {origin}; amend needs an approved spec")
     changed = changed_acs(spec, state)
     if not changed:

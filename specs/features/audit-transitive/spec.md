@@ -159,3 +159,4 @@ last_reviewed: 2026-12-20
 - 2026-12-21: A uv.lock entry with no `source` table now counts as a registry entry in the walk, as the direct reader already did (FIX-DEPS-INIT review F3/F10; uv always writes `source`, so only a hand-made lock is affected). ACs unchanged.
 - 2026-12-21: The walk also stops at entries from a private registry host (PRIVATE-REGISTRY-AC01, AC02), as it does at non-registry entries. AC text unchanged.
 - 2026-12-22: Changed by AUDIT-SAFE-INSTALL (AC02: `warnings` also gets `lock_direct_only` for direct-only npm and Python apps; AC03: step 4 also names unread lockfiles, and npm, pnpm and yarn installs run without install scripts); AC text unchanged.
+- 2026-12-23: MORE-LOCKFILES (draft) changes AC01: `npm-shrinkwrap.json` and `bun.lock` trees are walked and `pylock.toml` packages are listed without parents; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.

@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "id": "GUARD-GAPS-TWO",
+  "state": "verifying",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:48:00Z",
+    "hash": "607a3fa5bdaa2120450fbecdf68a78368d518b1ea04b36c55245afacd662a9f7",
+    "ac_hashes": {
+      "GUARD-GAPS-TWO-AC01": "64b464f4cd8743021d6b4ef5794d4ae97ec8d585534cf3a864c3d648f76a7776",
+      "GUARD-GAPS-TWO-AC02": "c6c38f433bda3bd84a4869f499853c38b7279a1b6f823b27d69630f88df4c67c",
+      "GUARD-GAPS-TWO-AC03": "5e1fd2b67a67fbd8d7d78958caeb0aedf80e6c2ad5eac63907c19343bcdec7b7",
+      "GUARD-GAPS-TWO-AC04": "5f7825f5d6a0fba31f354e45a36587fad17ced88f5e0404679d61397658adbf9"
+    },
+    "test_hash": "e8fcdf1d7cff705005df3f807d0433d240493c9a61bc3708997141d49a8acc45",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "8711e89ac94ed360245e3e69102a52f6f426ac08a84437e25a23560223023e7a"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-GAPS-TWO",
+      "command_sha256": "120d19bbe0697630b1e06e288fb506548503c43fda5bf23af7a10a441dfa0064",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 0.469,
+      "started_at": "2026-12-23T00:53:14Z",
+      "output_tail": "ec.py \"GUARD-GAPS-TWO\"\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n.E.FF.F.\n======================================================================\nERROR: test_GUARD_GAPS_TWO_AC04_one_document_for_each_input (tests.test_guard_gaps_two.GuardJsonTest.test_GUARD_GAPS_TWO_AC04_one_document_for_each_input)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 142, in test_GUARD_GAPS_TWO_AC04_one_document_for_each_input\n    code, doc = self.run_json(stdin)\n                ~~~~~~~~~~~~~^^^^^^^\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 131, in run_json\n    return code, json.loads(out.getvalue())  # one document, or this raises\n                 ~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/__init__.py\", line 371, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/json/decoder.py\", line 361, in decode\n    raise JSONDecodeError(\"Extra data\", s, end)\njson.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 364)\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC01_module_and_main_file_forms_are_refused (tests.test_guard_gaps_two.ModuleFormTest.test_GUARD_GAPS_TWO_AC01_module_and_main_file_forms_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 59, in test_GUARD_GAPS_TWO_AC01_module_and_main_file_forms_are_refused\n    self.assertEqual(reason(bash(command)), expected, command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '' != 'specone: `approve` is a human-only comman[201 chars]ult.'\n+ specone: `approve` is a human-only command (approve, findings waive, findings accept, owner, --force, approving a pull request with gh); an agent never runs it. Ask the owner to type `/specone:approve [<ID>...] [--pr <N>]`, then check the result.\n : python3 -m specone.__main__ approve A\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC02_any_case_write_is_refused (tests.test_guard_gaps_two.ProofCaseTest.test_GUARD_GAPS_TWO_AC02_any_case_write_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 85, in test_GUARD_GAPS_TWO_AC02_any_case_write_is_refused\n    self.assertIn(\"written only by the specone CLI\", reason(data), data[\"tool_input\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'written only by the specone CLI' not found in '' : {'file_path': 'specs/features/login/STATE.JSON', 'content': '{}'}\n\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused (tests.test_guard_gaps_two.WriteToolsTest.test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 110, in test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused\n    self.assertIn(\"written only by the specone CLI\", reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'written only by the specone CLI' not found in '' : dd if=/tmp/x of=specs/features/login/state.json\n\n----------------------------------------------------------------------\nRan 8 tests in 0.025s\n\nFAILED (failures=3, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 8 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-GAPS-TWO",
+      "command_sha256": "120d19bbe0697630b1e06e288fb506548503c43fda5bf23af7a10a441dfa0064",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bd5f978b2bed852b01b88d4f30a97c25f7440562",
+      "dirty": false,
+      "duration_s": 0.44,
+      "started_at": "2026-12-23T00:55:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-GAPS-TWO\"\nOK: 1 modules, 8 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "961f932d034839797b2a98835f2fe29100628cc7",
+      "dirty": true,
+      "duration_s": 892.263,
+      "started_at": "2026-12-23T05:55:50Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_test_workers.py:51[34 chars]pec'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_test_workers.py:51: FOO-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_test_workers.py:51: FOO-AC01 is not defined by any '\n-  'spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_test_workers.py:51: FOO-AC01 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 3.357s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n......F.\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused (tests.test_guard_gaps_two.WriteToolsTest.test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 116, in test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused\n    self.assertIn(\"written only by the specone CLI\", reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'written only by the specone CLI' not found in '' : rsync -t /tmp/state.json specs/features/login/\n\n----------------------------------------------------------------------\nRan 8 tests in 0.045s\n\nFAILED (failures=1)\nFAILED: 2 of 186 modules failed (186 modules, 4778 tests, 1 workers (load 67.6 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 6,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "86bdb5ab484fee31843c62ba9e66674c0724599f",
+      "dirty": false,
+      "duration_s": 811.263,
+      "started_at": "2026-12-23T06:11:53Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4778 tests, 1 workers (load 96.1 on 10 CPUs)\n",
+      "move_index": 6,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:39:20Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:40:30Z",
+      "by": "specone",
+      "note": "fix: guard misses module forms, case-changed proof files, five write tools and prints two JSON docs; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:48:00Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T00:52:39Z",
+      "by": "specone",
+      "note": "design written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T00:52:42Z",
+      "by": "specone",
+      "note": "build on track/guard",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:48:23Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T06:25:37Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "0b7b1b5b9fda5fc0f5c11113bf2ffb627a5e71bc",
+    "at": "2026-12-23T06:25:50Z"
+  }
+}

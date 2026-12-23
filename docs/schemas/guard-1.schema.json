@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "specone.guard/1",
-  "description": "Output of `specone guard --json` (SECRET-GUARD). The hook itself runs `specone guard` with no flags: it reads Claude Code's PreToolUse JSON on stdin and prints Claude Code's own hook decision (`hookSpecificOutput` with `permissionDecision: \"deny\"`) only when a call names a secret file; this schema covers only the `--json` acknowledgement.",
+  "description": "Output of `specone guard --json` (SECRET-GUARD). The hook itself runs `specone guard` with no flags: it reads Claude Code's PreToolUse JSON on stdin and prints Claude Code's own hook decision (`hookSpecificOutput` with `permissionDecision: \"deny\"`) only when a call names a secret file; this schema covers the `--json` output, one document whose optional `decision` is that deny object for a refused call and null for an allowed one or an unreadable payload (GUARD-GAPS-TWO-AC04).",
   "type": "object",
   "properties": {
     "schema": {
@@ -9,6 +9,12 @@
     },
     "ok": {
       "type": "boolean"
+    },
+    "decision": {
+      "type": [
+        "object",
+        "null"
+      ]
     }
   },
   "required": [

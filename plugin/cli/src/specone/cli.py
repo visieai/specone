@@ -11,8 +11,9 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from importlib import import_module
+from pathlib import Path
 from typing import Any, NoReturn, cast
 
 from specone import __version__, secrets
@@ -27,7 +28,7 @@ from specone.command import (
 )
 from specone.command import SpeconeError as SpeconeError
 from specone.command import error_payload as error_payload
-from specone.project import load_project
+from specone.project import DEFAULT_CONFIG, Project, load_project
 
 
 def _commands() -> tuple[Callable[[Subparsers], None], ...]:
@@ -137,6 +138,21 @@ class _Parser(argparse.ArgumentParser):
         raise UsageError(message)
 
 
+def help_groups(names: Collection[str]) -> tuple[list[str], list[str], list[str]]:
+    """Splits command names into the help groups, each in help order.
+
+    Args:
+        names: The registered command names.
+
+    Returns:
+        The "you use", "you decide" and "used by the skills" names.
+    """
+    user = [n for n in USER_COMMANDS if n in names]
+    decide = [n for n in OWNER_COMMANDS if n in names]
+    skills = sorted(n for n in names if n not in (*USER_COMMANDS, *OWNER_COMMANDS))
+    return user, decide, skills
+
+
 class _TopParser(_Parser):
     """The top-level parser: its help lists the commands in three groups."""
 
@@ -153,9 +169,7 @@ class _TopParser(_Parser):
         for action in self._actions:
             if isinstance(action, argparse._SubParsersAction):
                 rows = {a.dest: a for a in action._get_subactions()}
-        user = [rows[n] for n in USER_COMMANDS if n in rows]
-        decide = [rows[n] for n in OWNER_COMMANDS if n in rows]
-        skills = [a for n, a in sorted(rows.items()) if n not in (*USER_COMMANDS, *OWNER_COMMANDS)]
+        user, decide, skills = ([rows[n] for n in group] for group in help_groups(rows))
         # COMMAND-CONSISTENCY-AC04: "you decide" holds the owner's approve.
         groups = (("you use", user), ("you decide", decide), ("used by the skills", skills))
         for title, actions in groups:
@@ -192,7 +206,10 @@ def _build(
         ),
         parents=[global_flags()],
     )
-    parser.add_argument("--version", action="version", version=f"specone {__version__}")
+    # INPUT-ROBUST-AC07: a flag, so `main` can print it as text or as `specone.version/1`.
+    parser.add_argument(
+        "--version", action="store_true", help="show program's version number and exit"
+    )
     # Subparsers are plain _Parser (not _TopParser), so their usage errors also
     # raise UsageError and their help lists their own positional arguments.
     subparsers = cast(
@@ -260,31 +277,91 @@ def _report_error(message: str, want_json: bool) -> None:
 FREE_TEXT_OPTIONS = ("note", "question", "reason", "summary", "title", "spec_finding")
 
 
+FREE_TEXT_LIMIT = 10_000  # characters (STATE-SIZE-AC01)
+TITLE_LIMIT = 200  # characters after trimming (STATE-SIZE-AC02)
+_TEXT_BREAKS = frozenset("\t\n\r")  # allowed in free text, never in a title (AC03)
+
+
+def _read_stdin(flag: str) -> str:
+    """Reads stdin as strict UTF-8 (STATE-SIZE-AC03).
+
+    Args:
+        flag: The option reading stdin, for the error.
+
+    Returns:
+        The text.
+
+    Raises:
+        UsageError: When stdin is not valid UTF-8.
+    """
+    buffer = getattr(sys.stdin, "buffer", None)
+    if buffer is None:
+        return sys.stdin.read()
+    try:
+        return bytes(buffer.read()).decode("utf-8")
+    except UnicodeDecodeError as err:
+        raise UsageError(f"{flag}: not valid UTF-8") from err
+
+
+def check_text(flag: str, value: str, *, title: bool = False) -> None:
+    """Refuses free text or a title that is not valid, at the boundary (STATE-SIZE-AC01-AC03).
+
+    Args:
+        flag: The option, for example `--note`.
+        value: The text, as stored (one trailing stdin newline removed).
+        title: Whether the value is a title: tab, line feed and carriage
+            return are refused too, and the limit is `TITLE_LIMIT`.
+
+    Raises:
+        UsageError: For text that is not valid UTF-8 (a lone surrogate from
+            argv bytes), holds a control character, or is over its limit.
+    """
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as err:
+        raise UsageError(f"{flag}: not valid UTF-8") from err
+    for char in value.strip() if title else value:  # a title is checked after trimming
+        code = ord(char)
+        if (code < 0x20 or code == 0x7F) and (title or char not in _TEXT_BREAKS):
+            raise UsageError(f"{flag}: holds a control character (U+{code:04X})")
+    size = len(value.strip()) if title else len(value)
+    limit = TITLE_LIMIT if title else FREE_TEXT_LIMIT
+    if size > limit:
+        raise UsageError(f"{flag}: text is {size:,} characters; the limit is {limit:,}")
+
+
 def read_free_text(args: argparse.Namespace) -> None:
-    """Reads a free-text option given as `-` from stdin (CLI-CORE-AC04).
+    """Reads a free-text option given as `-` from stdin (CLI-CORE-AC04), then checks every one.
 
     One trailing newline is removed; the text is used exactly as given.
+    Every free-text option and the title are then checked: UTF-8, no
+    control character, within the limit (STATE-SIZE-AC01-AC03).
 
     Args:
         args: The parsed arguments, changed in place.
 
     Raises:
-        UsageError: When two options are `-`, or stdin is empty.
+        UsageError: When two options are `-`, stdin is empty, or a value is
+            refused by `check_text`.
     """
     dashed = [name for name in FREE_TEXT_OPTIONS if getattr(args, name, None) == "-"]
-    if not dashed:
-        return
     if len(dashed) > 1:
-        flags = " and ".join(f"--{name}" for name in dashed)
+        flags = " and ".join(f"--{name.replace('_', '-')}" for name in dashed)
         raise UsageError(f"only one option can read stdin with `-`, not {flags}")
-    text = sys.stdin.read()
-    if text.endswith("\r\n"):
-        text = text[:-2]
-    elif text.endswith("\n"):
-        text = text[:-1]
-    if not text:
-        raise UsageError(f"--{dashed[0]} -: stdin is empty")
-    setattr(args, dashed[0], text)
+    if dashed:
+        flag = f"--{dashed[0].replace('_', '-')}"
+        text = _read_stdin(flag)
+        if text.endswith("\r\n"):
+            text = text[:-2]
+        elif text.endswith("\n"):
+            text = text[:-1]
+        if not text:
+            raise UsageError(f"{flag} -: stdin is empty")
+        setattr(args, dashed[0], text)
+    for name in FREE_TEXT_OPTIONS:
+        value = getattr(args, name, None)
+        if isinstance(value, str):
+            check_text(f"--{name.replace('_', '-')}", value, title=name == "title")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -308,13 +385,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser = _build(None if COMMANDS is not None else _only_command(raw))[0]
         args = parser.parse_args(raw)
         want_json = bool(getattr(args, "json", False))
-        if getattr(args, "command", None) is None:
-            if want_json:  # --json promises exactly one JSON document.
-                raise UsageError("no command given")
+        if getattr(args, "version", False) and not want_json:
+            print(f"specone {__version__}")
+            return 0
+        if getattr(args, "command", None) is None or getattr(args, "version", False):
+            if want_json:  # INPUT-ROBUST-AC07: one `specone.version/1` document
+                names = _build()[1].choices
+                commands = [n for group in help_groups(names) for n in group]
+                version = Result(
+                    "specone.version/1", {"version": __version__, "commands": commands}, 0, ""
+                )
+                print(json.dumps(version.payload(), indent=2))
+                return 0
             parser.print_help()
             return 0
         read_free_text(args)
-        project = load_project(getattr(args, "root", None), need_config=args.needs_config)
+        try:
+            project = load_project(getattr(args, "root", None), need_config=args.needs_config)
+        except SpeconeError:
+            if not getattr(args, "config_errors_ok", False):
+                raise
+            # JSON-CONTRACT-AC04: the command reports the config error itself.
+            project = Project(root=Path.cwd(), config=dict(DEFAULT_CONFIG), has_config=False)
         # SECRET-LIST-AC04: every check in this command applies `[secrets] files`.
         with secrets.active(secrets.parse_rules(project.config, project.root)):
             result: Result = args.run(args, project)

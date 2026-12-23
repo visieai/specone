@@ -31,7 +31,12 @@ brainstorm pick included). Ask every question yourself, in this session.
    Recommended: yes"; install nothing unless the owner says yes in this
    session. After a yes, install them with the app's package manager and
    set the test command with `specone stack detect --app <app>
-   --test-command "<command>" --json`; never edit the config by hand.
+   --test-command "<command>" --json`, adding `--replace` for
+   `test_command_not_found` (it replaces the `test` line init wrote);
+   never edit the config by hand. If its output has
+   `test_command.action` `kept` (a `test` line was already set and
+   `--replace` was not given), tell the user the command was kept and
+   which one is in use (`test_command.command`).
 
    Use their terms in questions and in the draft. If the idea contradicts
    a fact in one of these files, ask about it as its own question that

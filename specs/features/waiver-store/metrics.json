@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "WAIVER-STORE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "readability: third requirement named the skill instead of the system (requirement_form); reworded",
+      "step": null,
+      "at": "2026-12-23T06:27:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Measure named a security eval scenario that does not exist; measure now names the AC02 and AC03 tests",
+      "step": null,
+      "at": "2026-12-23T06:27:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 did not say what happens when every advisory is waived; the Which should I fix question is then not asked",
+      "step": null,
+      "at": "2026-12-23T06:27:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 did not cover an unwritable waiver file (permission, folder or symlink at the path); now exit 1 and no report",
+      "step": null,
+      "at": "2026-12-23T06:27:43Z"
+    }
+  ],
+  "summary": null
+}

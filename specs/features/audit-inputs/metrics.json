@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AUDIT-INPUTS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 did not give the exact fix text for an aliased package, so a test could not check it. Fixed: the fix text is `upgrade minimist (installed as aliased) to <version> (<advisory ID>)`.",
+      "step": null,
+      "at": "2026-12-23T00:41:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge: AC02 checked only audit, not `stack detect`, and did not say which group an included pin gets. Fixed: stack detect lists it, with the group of the file that includes it.",
+      "step": null,
+      "at": "2026-12-23T00:41:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge: AC03 did not cover bare local archive paths or `name @ file:` lines. Fixed: bare local paths are skipped as local code; `name @ file:` is a not_checkable row by name.",
+      "step": null,
+      "at": "2026-12-23T00:41:27Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC07 did not say whether stack detect and init also warn about a missing app folder. Fixed: only audit warns; stack detect and init are unchanged.",
+      "step": null,
+      "at": "2026-12-23T00:41:27Z"
+    }
+  ],
+  "summary": null
+}

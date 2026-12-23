@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": "INPUT-ROBUST",
+  "state": "verifying",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:48:29Z",
+    "hash": "69396243509c5bd29a2ddc2c6f1c90cb3f5113cf177d0caf1b9a60d8215bad06",
+    "ac_hashes": {
+      "INPUT-ROBUST-AC01": "4a8f39ecf629e1137b0965cb8d7c0b5cd72b134e12490ba3573973daf3152252",
+      "INPUT-ROBUST-AC02": "7fc15300a1aadbb03505d8b104fed93aeae9a544487c20cb2b5648ab1b4b959d",
+      "INPUT-ROBUST-AC03": "cd4b71662da4438fbd2098335245fa447c45827394dc2b8a372d9420210b8302",
+      "INPUT-ROBUST-AC04": "83b2f2d73beeab563d33bb07a64c9c4900c6cc7587215bd5a437e9162451d0d5",
+      "INPUT-ROBUST-AC05": "f12758a035c7dcd0c33c90c9897af1bdac10bd30ad0dad13e048935f7fad79b3",
+      "INPUT-ROBUST-AC06": "099869c3c3801da6a4874d357acfb927f6e70b92952da51701ae1f4dccb02db5",
+      "INPUT-ROBUST-AC07": "02d6dc2945465a628fea3ffcc48fb51a49c4a5acccd09bbac192b322a090a158",
+      "INPUT-ROBUST-AC08": "58c893bb869eb227659eb5dcb7a792ef85098d3cf917e93372e0bd203dca020e",
+      "INPUT-ROBUST-AC09": "7c0980a0dba49cb6d8c5529a9be61a0c887749d05f6895782f78d2e489aaa02c"
+    },
+    "test_hash": "b6e34daaaae1edccc1bd17c5838a033c0f82865ba2b12932ba4c724bcaae6b59",
+    "test_field_hashes": {
+      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
+      "tests": "d2ca2615c4d4b4b0225e3d12d827c0d754045832dfb67f676f92c3ef1073ac3c"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c108ecfbdba81817670a74616f077ef02013de9a",
+      "dirty": true,
+      "duration_s": 1.708,
+      "started_at": "2026-12-23T05:20:09Z",
+      "output_tail": "ain\n    code = cli.main([])\n  File \"<project>/review/src/specone_review/cli.py\", line 52, in main\n    event = load_event(env)\n  File \"<project>/review/src/specone_review/event.py\", line 94, in load_event\n    base_sha=pull[\"base\"][\"sha\"],\n             ~~~~~~~~~~~~^^^^^^^\nKeyError: 'sha'\n\n======================================================================\nERROR: test_INPUT_ROBUST_AC09_bad_payload_shapes_one_line_exit_1 (tests.test_input_robust.ReviewInputsAC09Test.test_INPUT_ROBUST_AC09_bad_payload_shapes_one_line_exit_1) (name='bad number')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_input_robust.py\", line 75, in test_INPUT_ROBUST_AC09_bad_payload_shapes_one_line_exit_1\n    code, err = self.run_main(payload)\n                ~~~~~~~~~~~~~^^^^^^^^^\n  File \"<project>/review/tests/test_input_robust.py\", line 58, in run_main\n    code = cli.main([])\n  File \"<project>/review/src/specone_review/cli.py\", line 52, in main\n    event = load_event(env)\n  File \"<project>/review/src/specone_review/event.py\", line 93, in load_event\n    pr_number=int(pull[\"number\"]),\n              ~~~^^^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: '7x'\n\n======================================================================\nERROR: test_INPUT_ROBUST_AC09_long_number_is_invalid_input (tests.test_input_robust.ReviewInputsAC09Test.test_INPUT_ROBUST_AC09_long_number_is_invalid_input) (name='max-files')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_input_robust.py\", line 38, in test_INPUT_ROBUST_AC09_long_number_is_invalid_input\n    parse_inputs(env, None)\n    ~~~~~~~~~~~~^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/inputs.py\", line 214, in parse_inputs\n    max_files=_integer(\"max-files\", get(\"max-files\"), 1),\n              ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/inputs.py\", line 127, in _integer\n    number = int(value)\nValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n\n======================================================================\nERROR: test_INPUT_ROBUST_AC09_long_number_is_invalid_input (tests.test_input_robust.ReviewInputsAC09Test.test_INPUT_ROBUST_AC09_long_number_is_invalid_input) (name='max-comments')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_input_robust.py\", line 38, in test_INPUT_ROBUST_AC09_long_number_is_invalid_input\n    parse_inputs(env, None)\n    ~~~~~~~~~~~~^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/inputs.py\", line 206, in parse_inputs\n    max_comments=_integer(\"max-comments\", get(\"max-comments\"), 0),\n                 ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/review/src/specone_review/inputs.py\", line 127, in _integer\n    number = int(value)\nValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n\n======================================================================\nFAIL: test_INPUT_ROBUST_AC09_module_version (tests.test_input_robust.ReviewInputsAC09Test.test_INPUT_ROBUST_AC09_module_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/review/tests/test_input_robust.py\", line 95, in test_INPUT_ROBUST_AC09_module_version\n    self.assertIn(__version__, done.stdout)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '0.31.0' not found in ''\n\n----------------------------------------------------------------------\nRan 3 tests in 0.119s\n\nFAILED (failures=1, errors=6)\nFAILED: 2 of 2 modules failed (2 modules, 27 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c108ecfbdba81817670a74616f077ef02013de9a",
+      "dirty": true,
+      "duration_s": 3.769,
+      "started_at": "2026-12-23T05:26:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"INPUT-ROBUST\"\nOK: 5 modules, 121 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:40:35Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:42:45Z",
+      "by": "specone",
+      "note": "fix: input and error-message bugs from the command check (BOM, broken and duplicate specs, usage messages, review CLI); ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:48:29Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:18:19Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:18:19Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:48:24Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:56:32Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
+    "at": "2026-12-23T05:56:31Z"
+  }
+}

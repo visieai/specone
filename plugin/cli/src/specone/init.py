@@ -1804,6 +1804,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     dry_run = bool(args.dry_run) or no_tools
     refs = parse_app_args(args.app, root)
     appended: tuple[str, ...] = ()
+    taken: list[dict[str, Any]] = []
     if project.has_config:
         # A clone may sit in a folder with another name: keep the committed
         # app names so a re-run creates nothing (CLI-INIT-AC03). `--app` on an
@@ -1812,7 +1813,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if refs is None:
             refs = known or None
         else:
-            listed = {ref.name for ref in known}
+            listed = {ref.name: ref.path for ref in known}
+            taken = _taken_names(args.app, refs, listed)
             appended = tuple(ref.name for ref in refs if ref.name not in listed)
             refs = [*known, *(ref for ref in refs if ref.name in appended)]
     detection = detect(root, refs)
@@ -1829,6 +1831,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         audit_schedule="on" if args.audit_schedule else "off" if args.no_audit_schedule else None,
         pr_check="on" if args.pr_check else "off" if args.no_pr_check else None,
     )
+    plan = dataclasses.replace(plan, warnings=(*plan.warnings, *taken))
     bad_mode = _invalid_mode(args.knowledge, project.config)
     if bad_mode is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, bad_mode))
@@ -1958,4 +1961,35 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     )
     if no_tools:
         report = NO_TOOLS
+    # INPUT-ROBUST-AC08: the text names each rewritten record, as `migrated` does.
+    report = "\n".join([report, *(f"migrated {path}" for path in migrated)])
     return Result(SCHEMA, data, 0, report)
+
+
+def _taken_names(
+    values: Sequence[str], refs: Sequence[AppRef], listed: dict[str, str]
+) -> list[dict[str, Any]]:
+    """Warns about `--app NAME=PATH` values whose name `[[apps]]` has with another path.
+
+    Args:
+        values: The raw `--app` values, aligned with `refs`.
+        refs: The parsed values.
+        listed: The config's app names and paths.
+
+    Returns:
+        One `app_name_taken` warning per such value (INPUT-ROBUST-AC08).
+    """
+    return [
+        {
+            "code": "app_name_taken",
+            "app": ref.name,
+            "files": [CONFIG_PATH],
+            "message": (
+                f"app {ref.name} is already in [[apps]] with path {listed[ref.name]}; "
+                f"--app {value} was not added; pick another name or change the path in "
+                f"{CONFIG_PATH}"
+            ),
+        }
+        for value, ref in zip(values, refs, strict=True)
+        if ref.name in listed and listed[ref.name] != ref.path
+    ]

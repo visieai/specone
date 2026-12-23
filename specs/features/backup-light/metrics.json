@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "BACKUP-LIGHT",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 Then pointed at what tests expect today, not at the ACs it keeps; now names INIT-CONFLICT-HELP-AC01 to AC04 and SKILL-CLEANUP-AC02 and AC04",
+      "step": null,
+      "at": "2026-12-23T00:40:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 and the Requirement missed cleanup of empty backup folders after a failed move into place that was undone; added",
+      "step": null,
+      "at": "2026-12-23T00:40:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Expected outcome said 4 tests change, but one of them is new; now 3 change and 1 is added",
+      "step": null,
+      "at": "2026-12-23T00:40:33Z"
+    }
+  ],
+  "summary": null
+}

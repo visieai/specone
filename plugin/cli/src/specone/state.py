@@ -41,6 +41,7 @@ from specone.spec import (
     SPEC_ID_RE,
     Spec,
     SpecLoadError,
+    decode_text,
     load_specs,
     parse_spec,
     relative,
@@ -231,8 +232,6 @@ def find_spec(
     project: Project,
     arg: str,
     loaded: tuple[list[Spec], list[SpecLoadError]] | None = None,
-    *,
-    writes: bool = False,
 ) -> Spec:
     """Finds a spec by ID or folder name.
 
@@ -241,16 +240,15 @@ def find_spec(
         arg: The ID argument.
         loaded: The result of `load_specs` when the caller already has it,
             so one run reads each spec once (speed, Q1).
-        writes: The caller changes the spec's files: refuse an ID that two
-            specs share (CLI-HARDENING-AC06; read-only commands pass False).
 
     Returns:
         The spec.
 
     Raises:
         SpeconeError: When no spec matches (the message lists the known IDs),
-            the matching spec cannot be read or has no ID, or (with `writes`)
-            another spec has the same ID.
+            the matching spec cannot be read, has no ID or an invalid one
+            (the message names its `spec.md`), or another spec has the same ID
+            (CLI-HARDENING-AC06, INPUT-ROBUST-AC03: every per-spec command).
     """
     specs, failures = loaded if loaded is not None else load_specs(project)
     found, broken, _unknown = select(specs, failures, [arg])
@@ -258,14 +256,66 @@ def find_spec(
         spec = found[0]
         if spec.id is None:
             raise SpeconeError(f"spec {spec.rel_path} has no id")
-        check_id(spec.id)
-        if writes:
-            _refuse_duplicate(project, spec, specs)
+        try:
+            check_id(spec.id)
+        except SpeconeError as err:  # INPUT-ROBUST-AC02: name the file to fix
+            raise SpeconeError(f"{spec.rel_path}: {err}") from err
+        _refuse_duplicate(project, spec, specs)
         return spec
     if broken:
         raise SpeconeError(f"cannot read {broken[0].rel_path}: {broken[0].message}")
     known = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
     raise SpeconeError(f"unknown spec: {arg}; known IDs: {known}")
+
+
+def spec_warnings(
+    project: Project, specs: list[Spec], failures: list[SpecLoadError]
+) -> tuple[list[Spec], list[dict[str, Any]]]:
+    """Splits the specs `status` and `next` can show from the broken ones (INPUT-ROBUST-AC02).
+
+    Args:
+        project: The project.
+        specs: The loaded specs.
+        failures: The specs that failed to load.
+
+    Returns:
+        The specs with a valid ID, and the warnings: one `spec_unreadable`
+        per spec with no ID, an invalid ID or a load failure, and one
+        `spec_id_duplicate` per ID that more than one spec has.
+    """
+    broken = [(failure.rel_path, failure.message) for failure in failures]
+    good: list[Spec] = []
+    for spec in specs:
+        if spec.id is None:
+            broken.append((spec.rel_path, "no id"))
+        elif not SPEC_ID_RE.fullmatch(spec.id):
+            broken.append((spec.rel_path, f"invalid spec id {spec.id!r}"))
+        else:
+            good.append(spec)
+    warnings: list[dict[str, Any]] = [
+        {"code": "spec_unreadable", "file": rel, "message": f"{cause}; run specone validate"}
+        for rel, cause in sorted(broken)
+    ]
+    by_id: dict[str, list[Spec]] = {}
+    for spec in good:
+        by_id.setdefault(cast(str, spec.id), []).append(spec)
+    for spec_id, same in sorted(by_id.items()):
+        if len(same) > 1:
+            folders = [relative(s.path.parent, project.root) for s in same]
+            message = (
+                f"spec ID {spec_id} is in more than one spec: {', '.join(folders)}; "
+                "give each a unique id"
+            )
+            warnings.append({"code": "spec_id_duplicate", "folders": folders, "message": message})
+    return good, warnings
+
+
+def warning_lines(warnings: list[dict[str, Any]]) -> list[str]:
+    """Renders spec warnings as `warning: <file>: <message>` text lines (INPUT-ROBUST-AC02)."""
+    return [
+        f"warning: {w['file']}: {w['message']}" if "file" in w else f"warning: {w['message']}"
+        for w in warnings
+    ]
 
 
 def _refuse_duplicate(project: Project, spec: Spec, specs: list[Spec]) -> None:
@@ -346,7 +396,7 @@ def _folder_id(project: Project, folder: Path) -> str | None:
         return None
     try:
         data = read_bounded(path, MAX_SPEC_BYTES)
-        return parse_spec(data.decode("utf-8"), path, project.root).id
+        return parse_spec(decode_text(data), path, project.root).id
     except (OSError, UnicodeDecodeError):
         return None
 
@@ -484,6 +534,27 @@ def default_state(spec_id: str) -> StateData:
     }
 
 
+def is_baseline_only(state: StateData) -> bool:
+    """Tells whether a state holds only a baseline approval (LEGACY-BASELINE-AC05).
+
+    Such a spec is still a legacy spec: state `draft`, empty `history` and
+    `approval.baseline` true.
+
+    Args:
+        state: The state data.
+
+    Returns:
+        True for a baselined spec that never moved.
+    """
+    approval = state.get("approval")
+    return (
+        state.get("state") == "draft"
+        and not state.get("history")
+        and isinstance(approval, dict)
+        and approval.get("baseline") is True
+    )
+
+
 def load_state(
     project: Project, spec_id: str, *, spec: Spec | None = None, path: Path | None = None
 ) -> StateData:
@@ -511,6 +582,8 @@ def load_state(
         text = read_text_bounded(path)
     except FileNotFoundError:
         return default_state(spec_id)
+    except secrets.TooLargeError as err:
+        raise SpeconeError(too_large("state", rel)) from err
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"state file {rel}: cannot read it: {err}") from err
     try:
@@ -695,14 +768,47 @@ def write_text_atomic(path: Path, text: str) -> None:
         raise
 
 
+# Read with `secrets.MAX_TEXT_BYTES`; a write never makes them larger (STATE-SIZE-AC06).
+BOUNDED_FILES = frozenset({STATE_FILE, "metrics.json"})
+
+
+def too_large(kind: str, rel: str) -> str:
+    """Says a state or metrics file is too large to read and how to recover (STATE-SIZE-AC06).
+
+    Args:
+        kind: `state` or `metrics`.
+        rel: The root-relative path.
+
+    Returns:
+        The error message.
+    """
+    return (
+        f"{kind} file {rel}: too large to read (over {secrets.MAX_TEXT_BYTES:,} bytes); "
+        f"restore its last committed copy with git (`git checkout -- {rel}`); "
+        "agents never edit this file"
+    )
+
+
 def write_json_atomic(path: Path, data: object) -> None:
     """Writes JSON (2-space indent, trailing newline) atomically.
 
     Args:
         path: The target file.
         data: The JSON value.
+
+    Raises:
+        SpeconeError: When a `state.json` or `metrics.json` would be larger
+            than the CLI can read; the file is left unchanged (STATE-SIZE-AC06).
     """
-    write_text_atomic(path, json.dumps(data, indent=2, allow_nan=False) + "\n")
+    text = json.dumps(data, indent=2, allow_nan=False) + "\n"
+    if path.name in BOUNDED_FILES:
+        size = len(text.encode("utf-8", "surrogateescape"))
+        if size > secrets.MAX_TEXT_BYTES:
+            raise SpeconeError(
+                f"{path.parent.name}/{path.name}: the write would make it {size:,} bytes; "
+                f"the limit is {secrets.MAX_TEXT_BYTES:,} bytes; nothing was written"
+            )
+    write_text_atomic(path, text)
 
 
 def update_state(project: Project, spec_id: str, fn: Callable[[StateData], None]) -> StateData:
@@ -847,6 +953,11 @@ def apply_move(
             approval = state.get("approval")
             if isinstance(approval, dict) and isinstance(approval.get("ac_hashes"), dict):
                 state["previous_ac_hashes"] = approval["ac_hashes"]
+                # AC-HASH-FULL-AC04: the version stays paired with the hashes.
+                if "hash_version" in approval:
+                    state["previous_hash_version"] = approval["hash_version"]
+                else:
+                    state.pop("previous_hash_version", None)
             state["approval"] = None
         if mutate is not None:
             mutate(state)
@@ -987,7 +1098,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         entries = [state_payload(load_state(project, s.id)) for s in specs if s.id is not None]
         text = "\n".join(f"{e['id']}: {e['state']} ({e['lane']})" for e in entries)
         return Result("specone.state-list/1", {"specs": entries}, 0, text or "no specs")
-    spec = find_spec(project, args.id, writes=action != "get")
+    spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     if action == "get":
         loaded = load_state(project, spec_id)
@@ -1024,6 +1135,12 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
     state = load_state(project, cast(str, spec.id))
     if args.no_behavior_change:
         _check_no_behavior_change(args, state)
+    if state["state"] == "blocked" and target == "blocked":  # INPUT-ROBUST-AC06
+        spec_id = cast(str, spec.id)
+        raise UsageError(
+            f"{spec_id} is already blocked; answer its question with "
+            f"`specone state set {spec_id} <state> --note -`"
+        )
     if state["state"] == "blocked" and not args.note.strip():
         # CLI-STATE-AC02: the answer to the blocked question is kept in the history.
         raise UsageError("leaving blocked needs --note with the answer to the question")

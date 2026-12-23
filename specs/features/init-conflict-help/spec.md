@@ -52,7 +52,7 @@ last_reviewed: 2026-12-22
 - **And** the item's method is `update`, and its JSON item has `backup` with that root-relative POSIX path
 - **And** the text line reads `updated <path> (<tools>): old copy kept in <backup>`, and the path is not in `skills_conflict`
 - **And** the release copy is `update`d as before (no backup); the `unchanged` skill and `my-skill` are byte-for-byte unchanged; exit 0
-- **And** a path shared by two tools, or two tool paths that resolve to the same real folder, is replaced once with one backup; the second is reported `update` with the same backup, and the re-check does not fail it
+- **And** a path shared by two tools, or two tool paths that resolve to the same real folder, is replaced once with one backup; the second is reported `update` with the same backup
 - **And** a backup folder name already present gets a numbered suffix (`-2`, `-3`, ...), so an earlier backup is never overwritten or merged into
 - **And** `--replace-skills --dry-run` reports `would update` with the backup path it would use and writes nothing (no backup folder made)
 - **And** `specone init --replace-skills` with no `--tools` and no recorded tools writes nothing, prints `no tools to check; pass --tools <list>` and exits 0
@@ -75,21 +75,21 @@ last_reviewed: 2026-12-22
 - **And** when any step fails before the old copy has moved, the old copy stays in place, staging and any empty backup folder are removed, and init exits 1 naming the skill and the error
 - **And** when the move into place fails, the old copy is moved back from the backup and init exits 1
 - **And** when that move back fails too, staging is removed and init exits 1 naming the backup folder that holds the old copy, the skills already replaced in this run (as SWAP-ROLLBACK-FAIL-AC01) and the restore line `remove <path> if present, then run: mv <backup>/<flat folder>/specone-<skill> <path>`
-- **And** after that double failure, a later plain `specone init` places the current skill as a fresh target, and its report names the backup folder that still holds the old copy
+- **And** after that double failure, a later plain `specone init` places the current skill as a fresh target, reported like any fresh skill, and the old copy stays in the backup
 - **And** with two conflicting copies where the second fails at any step, the first stays replaced with its backup kept; the exit-1 error names the skills replaced so far with their backup paths, and no later item is written
-- **And** a copy changed since planning is left as it is and init exits 1, as SKILL-UPGRADE does
+- **And** a copy changed since planning is moved whole to the backup with its changes (BACKUP-LIGHT-AC02)
 
 ## Constraints and non-goals
 
 - Amends INSTALL-ANY-TOOL-AC03 (conflict text; "no file is modified" holds only without `--replace-skills`), SKILL-UPGRADE-AC02 ("no file in it changes" holds only without `--replace-skills`) and the CLI-INIT `.specone/.gitignore` constraint (it also ignores `backup/`). Approving this spec is the owner's decision to make that change (D0034); each gets a History line. SWAP-ROLLBACK-FAIL-AC01 and AC02 stay as they are.
 - Code touched: `plan_tools`, `apply_tools`, `_plan_one`, `_update`, `conflict_warning` and `report_lines` in `plugin/cli/src/specone/tools.py`.
 - The flag is explicit; init never replaces a conflict on its own. It only acts on tools given with `--tools` or recorded in the config.
-- The re-check before the move compares an lstat listing (relative names, types, sizes and modification times) taken at planning with one taken just before the move. File contents are not read and links are not followed, because a conflict may hold links or special files.
+- There is no re-check before the move (BACKUP-LIGHT): the whole folder moves with one `os.replace`, so a change made since planning moves with it and is kept. File contents are not read and links are not followed, because a conflict may hold links or special files.
 - Always a copy, never a link: the staging and rollback flow stays the same as SKILL-UPGRADE's update.
 - The backup path is flattened (`.claude/skills` becomes `.claude__skills`), so no AI tool skills folder exists inside the backup and no tool loads the old copy as a second skill. Init adds `backup/` to `.specone/.gitignore` (the file it already manages), never to the project's own `.gitignore`; the report says the backup can be deleted when no longer needed. Backups are never removed by specone.
 - After a double failure the next plain init places the current skill: the old copy is safe in the backup, outside the tool folder, so nothing is lost. The leftover check (`_leftover_staging`) does not apply, because staging is removed.
 - A conflicting symlink is not replaced, even inside the project: the user decides (deleting a link loses nothing, so they can remove it and run init again).
-- The backup folder is created with an exclusive mkdir (if it exists, try the next suffix). There is no lock: when two inits race, the re-check before the move makes the later one exit 1, and nothing is lost.
+- The backup folder is created with an exclusive mkdir (if it exists, try the next suffix). There is no lock: when two inits race, each makes its own numbered backup folder; what the later one moves is kept in its backup, so nothing is lost (BACKUP-LIGHT).
 - `backup` (string, root-relative POSIX, optional, only on items replaced by `--replace-skills`) is added to `docs/schemas/init-1.schema.json` and `docs/cli-json.md`. The schema stays `specone.init/1` because the field is optional.
 - Paths in messages and JSON are root-relative POSIX on every OS; the time stamp is UTC; tests pass a fixed clock. Moves use `os.replace` inside the project; a move that fails (for example across file systems) is a failure under AC04. No new dependency.
 - Windows: a move that fails because of path length or a locked file is a failure under AC04. The restore line stays `mv`, which works in PowerShell (the default shell) and POSIX shells; cmd.exe users use `move`.
@@ -115,3 +115,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Spec review applied: exact command, flattened backup path, always a copy, double-failure follow-up, backup path checks, schema field.
 - 2026-12-22: Amended (owner decision 2026-12-22): `specone init` adds `backup/` to `.specone/.gitignore`, so backups are never committed; the project's own `.gitignore` is never touched.
 - 2026-12-22: INIT-CONFLICT-HELP-AC02 amended: Owner decision 2026-12-22: init adds backup/ to .specone/.gitignore
+- 2026-12-23: INIT-CONFLICT-HELP-AC02, INIT-CONFLICT-HELP-AC04 amended: BACKUP-LIGHT: no re-check before a move to the backup (AC02: a copy changed since planning moves whole with its changes); a later plain init after a double failure reports a plain placement (AC04); Constraints on the lstat re-check and two inits racing updated

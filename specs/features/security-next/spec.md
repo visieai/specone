@@ -48,7 +48,7 @@ A security review or a dependency audit lists problems but does not say how to f
 
 - **Given** `specone audit --issue` with at least one advisory
 - **When** it prints the issue Markdown
-- **Then** after the table it has a "How to fix" section: run `/specone:security` in Claude Code (or the skill `specone-security` in other tools), which fixes each pick with a test on its own branch; or one fix command per advisory row with a fixed version
+- **Then** after the table it has a "How to fix" section: run `/specone:security` in Claude Code (or the skill `specone-security` in other tools), which fixes each pick with a test on its own branch; or one fix command per shown advisory row with a fixed version; these commands count toward the 60,000-character cap (AUDIT-INPUTS-AC06)
 
 ## Constraints and non-goals
 
@@ -64,3 +64,5 @@ A security review or a dependency audit lists problems but does not say how to f
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-security-next.md.
 - 2026-12-22: Changed by AUDIT-NO-FIX (owner decision 2026-12-22): AC01 gives an advisory with no fixed version a fix command (AUDIT-NO-FIX-AC03); the "watch" line and the no-command `Next:` fallback are gone.
 - 2026-12-22: SECURITY-NEXT-AC01 amended: Owner decision 2026-12-22: AUDIT-NO-FIX: advisory with no fixed version gets a fix command
+- 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC03 (the fix commands count toward the 60,000-character cap). AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: SECURITY-NEXT-AC03 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)

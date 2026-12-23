@@ -52,9 +52,9 @@ last_reviewed: 2026-12-22
 
 - **Given** the same steps
 - **When** an item is shown, in the list, the summary line or the step 9 open-item list
-- **Then** a code finding shows blocker as critical, major as high, minor as medium and nit as low.
+- **Then** a code finding shows blocker as critical, major as high, minor as medium and nit as low, by the one mapping that step 5 states once (SEVERITY-ONE-AC03).
 - **And** an advisory shows its own `severity.level` (critical, high, medium, low); a missing or `unknown` level shows as "unknown", ordered and counted next to high.
-- **And** specone's level is not shown next to the word.
+- **And** specone's level is not shown next to the word on an item line, the summary line or an open-item line; only the mapping line of step 5, and the `Levels: ` line step 9 shows after the report path, show both scales together (SEVERITY-ONE).
 - **And** the list is ordered critical, high, unknown, medium, low.
 - **And** the recommended set of "Which should I fix?" is every critical, high and unknown item plus every advisory with an `upgrade_to`.
 - **And** the picker set CLEAR-QUESTIONS-AC01 calls "Only blockers and majors" is shown as "Only critical, high and unknown" and holds those items (unknown counted as major before).
@@ -132,3 +132,6 @@ last_reviewed: 2026-12-22
 
 - 2026-12-22: Created (v0.32 plan item A2).
 - 2026-12-22: Spec review applied: step 4 in scope; offline, `checked` 0 and warning summaries; package count by `packages[]` row; unknown in the fix sets; fix lines for transitive and multi-advisory packages; plan picker, failures and order; AC05 dropped (moved to AC04 and Constraints).
+- 2026-12-23: To be changed by SEVERITY-ONE (AC02: step 5 states the full mapping once; step 9 shows it after the report path; item lines keep the standard word alone); pending owner approval.
+- 2026-12-23: Amended by AUDIT-SAFE-INSTALL-AC04: AC04's "the install commands per manager do not change" no longer holds for Node; npm, pnpm and yarn installs add `--ignore-scripts` (yarn 2 or later `--mode=skip-build`). AC text unchanged.
+- 2026-12-23: SECURITY-CLARITY-AC02 amended: SEVERITY-ONE: step 5 states the one severity mapping line and step 9 shows it after the report path; item lines keep the standard word alone

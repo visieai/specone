@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "id": "JSON-CONTRACT",
+  "state": "verifying",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:48:01Z",
+    "hash": "1ba69643dc98d397e831dca134c62b9966f5be5cc3cf0d58d34939be556a5c0e",
+    "ac_hashes": {
+      "JSON-CONTRACT-AC01": "339ccd303d0c7bbcc583189f70384afbf5cea86c42aa556ea50660272bbcf4ab",
+      "JSON-CONTRACT-AC02": "1e5da07f8e08c859a51b65d14e8780bb7d10eb13906e56b3ff61884e9627908f",
+      "JSON-CONTRACT-AC03": "c35bcf22f47bd42d0703c2bddf362f957ffc3f71a5e62a7525ceafcb778053f0",
+      "JSON-CONTRACT-AC04": "7ddd390f767a45ffa27c7f81fa2a2590622eab45c9cea21c73696d5e60ee6159",
+      "JSON-CONTRACT-AC05": "17710d9de3ec87d7194a8e9f8062721e8e9ddcecc11b8904d9b46e0c8dc0c908"
+    },
+    "test_hash": "2eb466580896dad5ff21d7ef52fd049014fc8106b237b645bec31f17f26f89f3",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "2fb2efefb8e4e308b5d83d3d4c2de2406f7b88bdada3e8313d9a5d91150c5674"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9e4b059200efbbba7f019c6cf4d47251cafcfe62",
+      "dirty": true,
+      "duration_s": 3.878,
+      "started_at": "2026-12-23T05:10:09Z",
+      "output_tail": "nexpected key 'last_sync'\"] : ['state', 'list']: {'schema': 'specone.state-list/1', 'ok': True, 'specs': [{'id': 'DEMO', 'state': 'approved', 'lane': 'full', 'approval': {'by': 'tester', 'at': '2026-12-23T00:00:00Z', 'hash': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'ac_hashes': {'DEMO-AC01': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}, 'test_hash': 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'test_field_hashes': {'test': 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 'tests': 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'}, 'git': {'name': 'tester', 'email': None}}, 'blocked_from': None, 'question': None, 'runs': [{'phase': 'red', 'command': 'python3 -c pass', 'command_sha256': '9badde7da68b2c1f72d9a291c08d4e494949f5a629c3f5c02f9b22b89784a7da', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': False, 'commit': 'e5da0c762b2888f5f98acb56b730844df5f77408', 'dirty': False, 'duration_s': 0.027, 'started_at': '2026-12-23T05:10:12Z', 'output_tail': '', 'move_index': 0, 'collection_error': False}], 'history': [{'from': 'verifying', 'to': 'approved', 'at': '2026-12-23T00:00:00Z', 'by': 'tester', 'note': 'n', 'rework': False, 'forced': False, 'no_behavior_change': True}], 'last_sync': {'commit': 'e5da0c762b2888f5f98acb56b730844df5f77408', 'ac_sha256': '13e6cc4b65a9418f1e6270e1684b1d1989a01b297a43c0632182e6ca33df62ed', 'at': '2026-12-23T05:10:11Z'}, 'last_review': {'commit': 'e5da0c762b2888f5f98acb56b730844df5f77408', 'at': '2026-12-23T05:10:12Z'}, 'knowledge': {'at': '2026-12-23T05:10:12Z', 'by': 'specone', 'summary': None, 'nothing_new': True, 'reason': 'none', 'move_index': 0}, 'branch_base': 'e5da0c762b2888f5f98acb56b730844df5f77408', 'previous_ac_hashes': {'DEMO-AC01': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}]}\n\n======================================================================\nFAIL: test_JSON_CONTRACT_AC02_findings_scope_prints_task_reviews (tests.test_json_contract.StateRecordTests.test_JSON_CONTRACT_AC02_findings_scope_prints_task_reviews)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_json_contract.py\", line 202, in test_JSON_CONTRACT_AC02_findings_scope_prints_task_reviews\n    _code, scope = self.cli([\"findings\", \"scope\", SPEC])\n                   ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_json_contract.py\", line 90, in cli\n    self.assertEqual(errors, [], f\"{argv}: {payload}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [\"/last_review: unexpected key 'task_reviews'\"] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n\"/last_review: unexpected key 'task_reviews'\"\n\n- [\"/last_review: unexpected key 'task_reviews'\"]\n+ [] : ['findings', 'scope', 'DEMO']: {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9', 'base': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9', 'base_from': 'last_review', 'task': None, 'end': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9', 'changed_files': [], 'secret_files': [], 'diff_file': None, 'spec_changed': False, 'reuse': True, 'last_review': {'commit': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9', 'spec_sha256': '12a82c2cf82e705c8927cfb810fc6c771cd0ebaec772dda243faedff313635f9', 'ac_sha256': '13e6cc4b65a9418f1e6270e1684b1d1989a01b297a43c0632182e6ca33df62ed', 'at': '2026-12-23T05:10:12Z', 'lenses': {'security': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9'}, 'base_from': None, 'dirty_lenses': [], 'task_reviews': {'1': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9'}}, 'open_findings': [], 'sync_reuse': False}\n\n----------------------------------------------------------------------\nRan 6 tests in 3.416s\n\nFAILED (failures=12)\nFAILED: 1 of 1 modules failed (1 modules, 6 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9e4b059200efbbba7f019c6cf4d47251cafcfe62",
+      "dirty": true,
+      "duration_s": 2.799,
+      "started_at": "2026-12-23T05:11:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:40:25Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:41:48Z",
+      "by": "specone",
+      "note": "fix: JSON outputs break their schemas (move-1, state-list-1, findings-scope-1), superpowers hook exits 1 on invalid TOML, findings add writes review.sarif then exits 1; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:48:01Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:05:00Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:05:01Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:48:23Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:55:49Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
+    "at": "2026-12-23T05:55:45Z"
+  },
+  "last_sync": {
+    "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
+    "ac_sha256": "1a868a593af1d60e0b50b031bc1a8c458ad6df7880b92933074c9efe2b2e14ae",
+    "at": "2026-12-23T05:55:44Z"
+  }
+}

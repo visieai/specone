@@ -35,7 +35,9 @@ offering them as the next step and labels them clearly.
 
 - **Legacy spec**: a spec folder whose `spec.md` exists, whose `state.json`
   does not, that is not a generated spec (`generated: specone adopt`), and
-  that holds no file only specone writes (AC04).
+  that holds no file only specone writes (AC04); also a spec whose
+  `state.json` holds only a baseline approval (state `draft`, empty
+  `history`, `approval.baseline` true; LEGACY-BASELINE).
 - **Waiting spec**: a spec for which `specone next` gives a step other than
   `done` or `cancelled`, or whose status row has `waiting_for` other than
   `none`.
@@ -54,6 +56,7 @@ offering them as the next step and labels them clearly.
   `nothing to do` (not `no specs yet`); and for the same project plus one spec
   with a `state.json` in `draft`, the output equals the output for that
   project without the legacy specs
+- **And** a legacy spec whose only record is a baseline approval (LEGACY-BASELINE) is skipped the same way
 
 ### LEGACY-SPECS-AC02: status labels legacy specs
 
@@ -63,6 +66,7 @@ offering them as the next step and labels them clearly.
   `waiting_for` `none`, so it is listed after the waiting rows; the text table
   shows `legacy` in the STATE column; rows of other specs are unchanged; and
   the output validates against `status-1.schema.json`
+- **And** a legacy spec whose only record is a baseline approval (LEGACY-BASELINE) gets the same row
 
 ### LEGACY-SPECS-AC03: an explicit ID still works
 
@@ -113,3 +117,5 @@ offering them as the next step and labels them clearly.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-legacy-specs.md.
 - 2026-12-16: Fix: a spec that lost its `state.json` was hidden as legacy (AC04).
 - 2026-12-16: Done (full lane); change note changes/2026-12-16-legacy-specs.md.
+- 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC05): a spec whose `state.json` holds only a baseline approval (state `draft`, empty history) is still legacy; Glossary, AC01 and AC02 change through `specone amend` after the owner approves LEGACY-BASELINE.
+- 2026-12-23: LEGACY-SPECS-AC01, LEGACY-SPECS-AC02 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval

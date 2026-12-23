@@ -11,7 +11,16 @@ from specone.command import Result, Subparsers, add_command
 from specone.findings import open_blockers
 from specone.project import Project, skill_ref
 from specone.spec import Spec, load_specs
-from specone.state import StateData, cli_launcher, load_state, lost_state, state_path
+from specone.state import (
+    StateData,
+    cli_launcher,
+    is_baseline_only,
+    load_state,
+    lost_state,
+    spec_warnings,
+    state_path,
+    warning_lines,
+)
 from specone.trace import scan_tests
 from specone.workflow import load_design
 
@@ -61,10 +70,12 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
     design = load_design(spec)
     title = spec.frontmatter.values.get("title") if spec.frontmatter else None
     host_tool = generated_tool(spec.frontmatter.values if spec.frontmatter else None)
-    legacy = (
-        host_tool is None
-        and not state_path(project, spec_id, spec=spec).exists()
-        and not lost_state(project, spec_id, spec=spec)  # LEGACY-SPECS-AC04
+    legacy = host_tool is None and (
+        is_baseline_only(state)  # LEGACY-BASELINE-AC05
+        or (
+            not state_path(project, spec_id, spec=spec).exists()
+            and not lost_state(project, spec_id, spec=spec)  # LEGACY-SPECS-AC04
+        )
     )
     return {
         "id": spec_id,
@@ -83,23 +94,24 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
     }
 
 
-def status_rows(project: Project) -> list[dict[str, Any]]:
-    """Builds the status rows of every spec with an ID (PLUGIN-BASE-AC04).
+def status_rows(project: Project) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Builds the status rows of every spec with a valid ID (PLUGIN-BASE-AC04).
 
     Args:
         project: The project.
 
     Returns:
         The rows: those waiting for the user (`waiting_for` other than
-        `none`) first, then the rest; each group sorted by ID.
+        `none`) first, then the rest; each group sorted by ID. Then the
+        warnings for the specs it cannot show and for shared IDs
+        (INPUT-ROBUST-AC02).
     """
-    specs, _failures = load_specs(project)
-    specs = [s for s in specs if s.id is not None]
+    specs, warnings = spec_warnings(project, *load_specs(project))
     if not specs:
-        return []
+        return [], warnings
     tested = {m.ac_id for m in scan_tests(project, specs).mentions}
     rows = [spec_status(project, s, tested) for s in specs]
-    return sorted(rows, key=lambda r: (r["waiting_for"] == "none", r["id"]))
+    return sorted(rows, key=lambda r: (r["waiting_for"] == "none", r["id"])), warnings
 
 
 def register(subparsers: Subparsers) -> None:
@@ -120,11 +132,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         project: The project.
 
     Returns:
-        The `specone.status/1` result (always exit 0).
+        The `specone.status/1` result (always exit 0), with `warnings`
+        when a spec cannot be shown or two share an ID (INPUT-ROBUST-AC02).
     """
     from specone.claims import Claims
 
-    rows = status_rows(project)
+    rows, warnings = status_rows(project)
     claims = Claims(project)
     table = [("ID", "SPEC STATUS", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [
@@ -155,4 +168,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             if message := claims.describe(sid, row, claims.read(sid)):
                 lines.append(f"{sid}: {message}")
         text = "\n".join(lines)
-    return Result(SCHEMA, {"specs": rows}, 0, text)
+    text = "\n".join([text, *warning_lines(warnings)])
+    # INPUT-ROBUST-AC02: with no broken spec the output is unchanged (no `warnings` key).
+    return Result(SCHEMA, {"specs": rows, **({"warnings": warnings} if warnings else {})}, 0, text)

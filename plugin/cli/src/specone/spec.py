@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -27,6 +27,7 @@ AC_HEADING_RE = re.compile(r"^###\s+([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-AC\d{2,3
 STATUSES = ("draft", "active", "deprecated")
 MAX_SPEC_BYTES = 1_000_000
 ACCEPTANCE_CRITERIA = "acceptance criteria"
+HISTORY = "history"
 
 # `(.*)` plus `.strip()` instead of `(.*?)\s*$`, which takes quadratic time.
 _SECTION_RE = re.compile(r"^##(?!#)\s+(.*)$")
@@ -303,6 +304,164 @@ def parse_spec(text: str, path: Path, root: Path) -> Spec:
     )
 
 
+def decode_text(data: bytes) -> str:
+    """Decodes UTF-8 text, dropping one leading BOM (INPUT-ROBUST-AC01).
+
+    Args:
+        data: The file bytes.
+
+    Returns:
+        The text, as if the BOM were absent.
+
+    Raises:
+        UnicodeDecodeError: When the bytes are not valid UTF-8.
+    """
+    return data.decode("utf-8-sig")
+
+
+# The History amend-line form (AMENDED-BY): the one place that defines it.
+_AMEND_START_RE = re.compile(r"^- \d{4}-\d{2}-\d{2}: (?:Amended|Changed) by ")
+_SOURCE_RE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:\.\d+)?(?:/AC\d{2,3})*")
+_SOURCE_AC_RE = re.compile(r"^(.+)-(AC\d{2,3})((?:/AC\d{2,3})*)$")
+_SOURCE_JOIN_RE = re.compile(r", | and ")
+_SHORT_AC_RE = re.compile(r"(?<![A-Za-z0-9_/-])AC\d{2,3}(?!\d)")
+_NO_AC_CHANGED = "no ac changed"
+
+
+@dataclass(frozen=True)
+class AmendLine:
+    """A History item that says a later spec changed this one (AMENDED-BY-AC01).
+
+    Attributes:
+        line: The 1-based line where the item starts.
+        sources: The sources as written, an AC part split out
+            (`FLOW-SHIP-AC02/AC03` gives `FLOW-SHIP-AC02`, `FLOW-SHIP-AC03`).
+        source_specs: The spec IDs of the sources, each once.
+        acs: The full IDs of this spec's ACs the item names, each once.
+        no_ac_changed: Whether the item says `no AC changed` (any case).
+    """
+
+    line: int
+    sources: tuple[str, ...]
+    source_specs: tuple[str, ...]
+    acs: tuple[str, ...]
+    no_ac_changed: bool
+
+
+def _history_items(spec: Spec) -> list[tuple[int, str]]:
+    """Joins the wrapped items of the first `## History` section.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        (first line, item text with its lines joined by one space) per item.
+    """
+    section = spec.sections.get(HISTORY)
+    items: list[tuple[int, list[str]]] = []
+    for number, line in section.lines if section else []:
+        if line.startswith("- "):
+            items.append((number, [line.strip()]))
+        elif items and line.strip():
+            items[-1][1].append(line.strip())
+    return [(number, " ".join(parts)) for number, parts in items]
+
+
+def _sources(text: str, own: str, spec_ids: Collection[str]) -> tuple[list[str], list[str], int]:
+    """Reads the source list at the start of a text.
+
+    Args:
+        text: The item text after `Amended by ` or `Changed by `.
+        own: The amended spec's ID, never its own source.
+        spec_ids: The spec IDs of the project.
+
+    Returns:
+        The sources, their spec IDs and where the list ends in `text`.
+    """
+    sources: list[str] = []
+    specs: list[str] = []
+    pos = 0
+    while True:
+        match = _SOURCE_RE.match(text, pos)
+        if match is None:
+            break
+        token = match.group(0)
+        ac_match = _SOURCE_AC_RE.match(token)
+        spec_id = ac_match.group(1) if ac_match else token
+        if "/" not in spec_id and spec_id in spec_ids and spec_id != own:
+            if spec_id not in specs:
+                specs.append(spec_id)
+            if ac_match:
+                for part in [ac_match.group(2), *ac_match.group(3).split("/")[1:]]:
+                    sources.append(f"{spec_id}-{part}")
+            else:
+                sources.append(spec_id)
+        pos = match.end()
+        join = _SOURCE_JOIN_RE.match(text, pos)
+        if join is None or not _SOURCE_RE.match(text, join.end()):
+            break
+        pos = join.end()
+    return sources, specs, pos
+
+
+def amend_lines(spec: Spec, spec_ids: Collection[str]) -> list[AmendLine]:
+    """Reads the amend lines of a spec's History (AMENDED-BY-AC01).
+
+    A line counts when it names at least one source: a spec of the project
+    other than this one. Other History items are left alone.
+
+    Args:
+        spec: The spec.
+        spec_ids: The spec IDs of the project.
+
+    Returns:
+        The amend lines in History order.
+    """
+    if spec.id is None:
+        return []
+    root = root_id(spec.id)
+    headings = {ac.id for ac in spec.acs if ac.id is not None}
+    full_re = re.compile(rf"(?<![A-Za-z0-9-]){re.escape(root)}-(AC\d{{2,3}})(?!\d)")
+    found: list[AmendLine] = []
+    for number, text in _history_items(spec):
+        start = _AMEND_START_RE.match(text)
+        if start is None:
+            continue
+        rest = text[start.end() :]
+        sources, specs, end = _sources(rest, spec.id, spec_ids)
+        if not sources:
+            continue
+        rest = rest[end:]
+        named = [f"{root}-{m.group(1)}" for m in full_re.finditer(rest)]
+        named += [f"{root}-{m.group(0)}" for m in _SHORT_AC_RE.finditer(rest)]
+        acs = tuple(dict.fromkeys(ac_id for ac_id in named if ac_id in headings))
+        found.append(
+            AmendLine(number, tuple(sources), tuple(specs), acs, _NO_AC_CHANGED in rest.lower())
+        )
+    return found
+
+
+def amended_by(spec: Spec, spec_ids: Collection[str]) -> dict[str, list[str]]:
+    """Maps each amended AC of a spec to its sources (AMENDED-BY-AC01).
+
+    Args:
+        spec: The spec.
+        spec_ids: The spec IDs of the project.
+
+    Returns:
+        AC ID to sources, in History order, each source once; ACs that no
+        line amends are left out.
+    """
+    found: dict[str, list[str]] = {}
+    for amend in amend_lines(spec, spec_ids):
+        for ac_id in amend.acs:
+            row = found.setdefault(ac_id, [])
+            for source in amend.sources:
+                if source not in row:
+                    row.append(source)
+    return found
+
+
 def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
     """Reads and parses every spec in the project.
 
@@ -324,7 +483,7 @@ def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
             if len(data) > MAX_SPEC_BYTES:
                 reason, message = "too_large", "larger than 1 MB"
             else:
-                text = data.decode("utf-8")
+                text = decode_text(data)
                 specs.append(parse_spec(text, path, project.root))
                 continue
         except UnicodeDecodeError as err:

@@ -1,0 +1,50 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "INPUT-ROBUST",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AC05 said exit 2 for duplicate findings, but findings add reports invalid items in `errors` with exit 1 (findings.py:1238); aligned to exit 1.",
+      "step": null,
+      "at": "2026-12-23T00:42:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 named commands that do not take one spec ID (`trace`, `context-brief`); replaced with a rule for list-or-none commands (validate, trace, status, next).",
+      "step": null,
+      "at": "2026-12-23T00:42:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC02 missed the per-spec case: `next <folder>` on a spec with an invalid id gives no file path; added the spec.md path to the message.",
+      "step": null,
+      "at": "2026-12-23T00:42:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC08 did not say what happens for the same name with the same path; added: no warning, as today.",
+      "step": null,
+      "at": "2026-12-23T00:42:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC08 new warning code app_name_taken must be in the init-1 schema enum; stated.",
+      "step": null,
+      "at": "2026-12-23T00:42:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: two Requirements were not in the When/If ... the system shall form; rewritten.",
+      "step": null,
+      "at": "2026-12-23T00:42:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: AC09 9-digit cap is a new limit; stated that no real limit needs more.",
+      "step": null,
+      "at": "2026-12-23T00:42:33Z"
+    }
+  ],
+  "summary": null
+}

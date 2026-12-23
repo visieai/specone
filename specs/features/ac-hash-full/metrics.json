@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AC-HASH-FULL",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC02: the equal-hash claim was false for an AC with text before its first keyword line (version 2 hashes it); now limited to bodies of blank and keyword lines only",
+      "step": null,
+      "at": "2026-12-23T05:45:34Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02: 'the second line' was ambiguous for a clause wrapped onto two more lines; now 'the first continuation line'",
+      "step": null,
+      "at": "2026-12-23T05:45:34Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03: 'after specone is upgraded' is not a testable step; removed, the Given already sets an approval without hash_version",
+      "step": null,
+      "at": "2026-12-23T05:45:34Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Requirements: the unknown hash_version case in AC03 had no Requirement; added one",
+      "step": null,
+      "at": "2026-12-23T05:45:34Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC04: previous_hash_version could get out of step with previous_ac_hashes when an approval had no ac_hashes; Constraints now keep them paired",
+      "step": null,
+      "at": "2026-12-23T05:45:35Z"
+    }
+  ],
+  "summary": null
+}

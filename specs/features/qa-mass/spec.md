@@ -98,3 +98,4 @@ Unit tests check one case at a time. specone must also work on the many shapes r
 - 2026-12-01: Changed by owner-accepted recommendation (docs/proposals/2026-12-01-step-1-7-qa-followups.md items 1 and 5): Constraints: pinned external spec corpus behind approval; speed baseline and target.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section G)): AC06 runs each task 3 times, side B is `/specone:spec` only (B.3 removed `/specone:build`), and the result is not a Phase 1 exit condition.
+- 2026-12-23: Amended by RELEASE-EVAL-AC01: no AC changed: the eval runner gains `--plugin-dir` and a per-scenario `agent_calls` in its JSON.
