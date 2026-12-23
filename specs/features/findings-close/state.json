@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINDINGS-CLOSE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -216,6 +216,23 @@
       "move_index": 19,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FINDINGS-CLOSE",
+      "command_sha256": "b58e5246df0ae8baf64d01c474c2b23e5c8296812633190d67267d9f0fdcafba",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6f0c19ff2b59fd2080a4fff2e91e79921864e2d6",
+      "dirty": false,
+      "duration_s": 8.162,
+      "started_at": "2026-12-23T17:12:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"FINDINGS-CLOSE\"\nOK: 2 modules, 73 tests, 5 workers (load 5.5 on 10 CPUs)\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -390,6 +407,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:12:59Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
