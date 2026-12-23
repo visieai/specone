@@ -59,7 +59,13 @@ GLOB_CHARS = "*?["
 # that matches a secret sample but no ordinary name is refused (`.e?v`), while
 # `*` or `.*` stay allowed because they also match ordinary files.
 SECRET_SAMPLES = tuple(pattern.replace("*", "x") for pattern in DENYLIST if "/" not in pattern)
-ORDINARY_SAMPLES = ("readme.md", "main.py", "notes.txt", "src", ".gitignore")
+# The ordinary names include one per extension the list shares with ordinary
+# files (`*.tfvars.json`, `.yarnrc.yml`, `pip.ini`, `pip.conf`), so `*.json`
+# or `*.conf` stays allowed (SECRET-LIST-AC06).
+ORDINARY_SAMPLES = (
+    "readme.md", "main.py", "notes.txt", "src", ".gitignore",
+    "package.json", "ci.yml", "setup.ini", "app.conf",
+)  # fmt: skip
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 UNQUOTE = str.maketrans("", "", "'\"")
 DRIVE = re.compile(r"[A-Za-z]:/")

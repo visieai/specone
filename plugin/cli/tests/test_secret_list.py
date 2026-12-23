@@ -729,6 +729,21 @@ class HookAC06Test(unittest.TestCase):
         (self.root / "sub").mkdir()
         self.reason(self.decide("Bash", cwd=self.root / "sub", command="cat pip.conf"))
 
+    def test_SECRET_LIST_AC06_ordinary_extension_wildcards_pass(self) -> None:
+        # SECRET-LIST-AC06 (release audit): `*.json`, `*.yml`, `*.ini` and `*.conf`
+        # also match ordinary files, so they stay allowed; `*.pem` and `.e?v` do not.
+        globs = ("*.json", "**/*.json", "*.yml", ".github/workflows/*.yml", "*.ini", "*.conf")
+        for glob in globs:
+            with self.subTest(glob=glob):
+                self.assertEqual(self.decide("Glob", pattern=glob), "")
+                self.assertEqual(self.decide("Grep", pattern="x", glob=glob), "")
+                self.assertEqual(self.decide("Bash", command=f"ls {glob}"), "")
+        for glob in ("*.pem", ".e" + "?v"):
+            with self.subTest(glob=glob):
+                self.reason(self.decide("Glob", pattern=glob))
+                self.reason(self.decide("Grep", pattern="x", glob=glob))
+                self.reason(self.decide("Bash", command=f"ls {glob}"))
+
     def test_SECRET_LIST_AC06_reads_only_the_input_and_the_config(self) -> None:
         sub = self.root / "src"
         sub.mkdir()
