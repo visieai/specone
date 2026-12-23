@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PLUGIN-BASE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -155,6 +155,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T18:18:05Z",
+      "by": "specone",
+      "note": "end review F1 project-launcher-no-path-specone-fallback",
+      "rework": true,
       "forced": false
     }
   ],

@@ -347,6 +347,26 @@ class BundledCliAC02Test(unittest.TestCase):
         self.assertEqual(proc.stdout.strip(), "from-uv-tool", proc.stderr)
 
     @POSIX_ONLY
+    def test_PLUGIN_BASE_AC02_project_launcher_falls_back_to_specone_on_path(self) -> None:
+        # PLUGIN-BASE-AC02 (v0.32 end review F1): the project launcher, like the
+        # plugin launcher, uses a `specone` on PATH when it finds no Python 3.11+.
+        work = self.tmp()
+        launcher = work / "launcher"
+        shutil.copyfile(CLI_DIR / "src" / "specone" / "templates" / "launcher.tmpl", launcher)
+        old = work / "old"
+        old.mkdir()
+        (old / "python3").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        (old / "python3").chmod(0o755)
+        tool = work / "tool"
+        tool.mkdir()
+        (tool / "specone").write_text("#!/bin/sh\necho from-uv-tool\n", encoding="utf-8")
+        (tool / "specone").chmod(0o755)
+        proc = run_with_path(
+            ["/bin/sh", str(launcher), "--version"], f"{old}:{tool}", work, as_given=True
+        )
+        self.assertEqual(proc.stdout.strip(), "from-uv-tool", proc.stderr)
+
+    @POSIX_ONLY
     def test_PLUGIN_BASE_AC02_root_launcher_searches_like_plugin(self) -> None:
         # PLUGIN-BASE-AC02 (v0.32 final re-audit): the root launcher finds the same
         # Pythons as plugin/cli/bin/specone: with python3 3.9 and a good `python`
