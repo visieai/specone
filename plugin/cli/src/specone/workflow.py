@@ -1245,8 +1245,8 @@ def _red_green_guard(move: Move) -> list[Refusal]:
         )
     if green_other:
         message += (
-            "; the green run must use the same command as the red run or the app's "
-            "configured test command"
+            "; the green run must use the same command as the red run, the app's "
+            "configured test command or the spec's own tests"
         )
     if mismatch:
         message += f"; {MASKED_MISMATCH}"
@@ -2227,9 +2227,9 @@ def narrow_command(test: str, files: list[str]) -> str | None:
     if kind == "go":
         base = base.removesuffix("./...").rstrip()
         paths = sorted({"./" + d if (d := posixpath.dirname(f)) else "." for f in paths})
-    # A path read as an option, or one cmd.exe would read as an operator, is
+    # A path read as an option or argument file, or one cmd.exe would read as an operator, is
     # never added: the whole `test` runs instead (RUN-SCOPE-AC01 security).
-    if any(p.startswith("-") or (os.name == "nt" and _CMD_SPECIAL & set(p)) for p in paths):
+    if any(p.startswith(("-", "@")) or (os.name == "nt" and _CMD_SPECIAL & set(p)) for p in paths):
         return None
     quoted = subprocess.list2cmdline(paths) if os.name == "nt" else shlex.join(paths)
     narrowed = f"{base} {quoted}"
