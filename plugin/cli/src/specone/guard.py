@@ -4,7 +4,8 @@ Claude Code sends each tool call's JSON on stdin. A `deny` decision, with a
 reason Claude sees, goes to a call that names a secret file (the CLI's own
 list, `secrets.DENYLIST`; SECRET-GUARD AC01, AC02), a Bash call that runs a
 human-only command (`specone approve`, also with `--pr`, `findings waive`,
-`findings accept`, `--force`; HUMAN-ONLY-AC01, APPROVE-PR-AC03) or approves a
+`findings accept`, `audit waive`, `--force`; HUMAN-ONLY-AC01, APPROVE-PR-AC03,
+WAIVER-HUMAN-AC04) or approves a
 pull request with `gh` (APPROVE-PR-AC06), or a call
 that writes a spec's `state.json` or `review.sarif` (HUMAN-ONLY-AC06), or
 an agent write to the `[secrets]` setting in `.specone/config.toml`
@@ -40,7 +41,7 @@ from typing import IO, Any
 
 from specone import secrets
 from specone.command import Result, Subparsers, add_command
-from specone.owner import SLASH, USAGES
+from specone.owner import ADVISORY_USAGE, SLASH, USAGES
 from specone.secrets import DENYLIST, SecretRules
 
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
@@ -424,6 +425,7 @@ HUMAN_ONLY = {
     ("approve",): "approve",
     ("findings", "waive"): "findings waive",
     ("findings", "accept"): "findings accept",
+    ("audit", "waive"): "audit waive",  # WAIVER-HUMAN-AC04: stores an advisory waiver
     ("owner",): "owner",  # OWNER-COMMANDS-AC01: the owner skills' own command
 }
 # OWNER-COMMANDS-AC04: the slash command a person types for each human-only command.
@@ -431,7 +433,10 @@ SLASH_COMMANDS = {
     "approve": f"`{USAGES['approve']}`",
     "findings waive": f"`{USAGES['waive']}`",
     "findings accept": f"`{USAGES['accept']}`",
+    "audit waive": f"`{ADVISORY_USAGE}`",  # WAIVER-HUMAN-AC04
 }
+# WAIVER-HUMAN-AC04: a line that cannot be split but runs `audit waive`.
+RAW_AUDIT_WAIVE = re.compile(r"\baudit\s+waive\b")
 ALL_SLASH = f"`{SLASH['approve']}`, `{SLASH['waive']}` or `{SLASH['accept']}`"
 OWNER_SUB = re.compile(r"\bowner\s+(approve|waive|accept)\b")
 VALUE_FLAGS = ("--root",)  # global flags that take a value (command.global_flags)
@@ -1515,9 +1520,12 @@ def human_only_reason(name: str, command: str) -> str:
     """The refusal reason for a human-only command (HUMAN-ONLY-AC01)."""
     shown = command.strip()
     shown = shown if len(shown) <= 500 else shown[:500] + " ..."
+    if name == "waive" and RAW_AUDIT_WAIVE.search(command):
+        name = "audit waive"  # WAIVER-HUMAN-AC04: an unsplit line names the advisory form
     head = (
         f"specone: `{name}` is a human-only command (approve, findings waive, findings "
-        "accept, owner, --force, approving a pull request with gh); an agent never runs it."
+        "accept, audit waive, owner, --force, approving a pull request with gh); an agent "
+        "never runs it."
     )
     sub = OWNER_SUB.search(command) if name == "owner" else None
     if sub:  # OWNER-COMMANDS-AC04: `owner <x>` names only its own slash command
@@ -1537,8 +1545,8 @@ def proof_file_reason(path: str) -> str:
     if posixpath.basename(path.replace("\\", "/")).lower() == WAIVER_STORE:  # WAIVER-STORE-AC05
         return (
             f"specone: {path} holds the stored audit waivers; only the specone CLI writes "
-            "this file (`specone audit --sarif` with the user's typed reasons) and the owner "
-            "edits it by hand. An agent never writes it."
+            "this file (`specone audit waive`, which the owner stores with "
+            f"`{ADVISORY_USAGE}`) and the owner edits it by hand. An agent never writes it."
         )
     return (
         f"specone: {path} holds the approval or the findings and is written only by the "

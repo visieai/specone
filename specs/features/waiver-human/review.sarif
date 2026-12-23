@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "WAIVER-HUMAN",
+        "last_review": {
+          "task_reviews": {
+            "2.1": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
+            "2.2": "b91d9b151519bfc2877c4250ab3d439cb26977a1"
+          }
+        }
+      }
+    }
+  ]
+}
