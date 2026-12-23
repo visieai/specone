@@ -353,10 +353,12 @@ def active(rules: SecretRules) -> Iterator[SecretRules]:
         The rules.
     """
     _ACTIVE.append(rules)
+    _FOLDER_REAL.clear()
     try:
         yield rules
     finally:
         _ACTIVE.pop()
+        _FOLDER_REAL.clear()
 
 
 def current_rules() -> SecretRules:
@@ -681,9 +683,36 @@ def _split(path: str | os.PathLike[str], rules: SecretRules) -> tuple[list[str],
     return parts, not parts or parts[0] != ".."
 
 
+_NAME_RE = re.compile(
+    "|".join(
+        fnmatch.translate(pattern)
+        for pattern in DENYLIST
+        if "/" not in pattern and pattern != ".env.*"
+    )
+)
+"""The built-in name patterns as one matcher, `.env.*` aside (it has an exception)."""
+_FOLDERS = frozenset(pattern[:-1] for pattern in DENYLIST if pattern.endswith("/"))
+_PATH_ENDS = frozenset(
+    pattern.rsplit("/", 1)[1] for pattern in DENYLIST if "/" in pattern.rstrip("/")
+)
+_FOLDER_RE = re.compile("|".join(re.escape(folder) for folder in sorted(_FOLDERS)))
+
+
+def _name_hit(name: str) -> bool:
+    """Whether a lower-case file name matches a built-in name pattern (SECRET-LIST-AC01, AC02)."""
+    return bool(_NAME_RE.match(name)) or (name.startswith(".env.") and name not in ENV_EXAMPLES)
+
+
 def _built_in(low: list[str], parts: list[str]) -> str | None:
-    """The file or path the built-in list matches, or None (SECRET-LIST-AC01..AC03)."""
+    """The file or path the built-in list matches, or None (SECRET-LIST-AC01..AC03).
+
+    Most paths have no built-in folder and no path pattern's last part, so
+    only the name decides: one compiled matcher for all name patterns. The
+    rest go through the list in order, so the result is the same.
+    """
     name, folders = low[-1], low[:-1]
+    if name not in _PATH_ENDS and _FOLDERS.isdisjoint(folders):
+        return parts[-1] if _name_hit(name) else None
     for pattern in DENYLIST:
         if pattern.endswith("/"):
             folder = pattern[:-1]
@@ -722,6 +751,20 @@ def _specone_file(low: list[str], specs_dir: str) -> bool:
     return low[-1] in PROTECTED_NAMES and low[: len(folder)] == folder and len(low) > len(folder)
 
 
+def _plain_name(text: str) -> bool:
+    """Whether the built-in list surely misses a path, decided from its text.
+
+    True only when the last part is a real name that no name pattern matches
+    and is no path pattern's last part, and no built-in folder name appears
+    anywhere in the text; anything else takes the full match.
+    """
+    low = text.lower()
+    name = low.replace("\\", "/").rsplit("/", 1)[-1]
+    if name in ("", ".", "..") or name in _PATH_ENDS or _FOLDER_RE.search(low):
+        return False
+    return not _name_hit(name)
+
+
 def secret_match(
     path: str | os.PathLike[str], rules: SecretRules | None = None, *, allow: bool = True
 ) -> str | None:
@@ -741,6 +784,8 @@ def secret_match(
         `certs/a.crt`), or None when the file is not secret.
     """
     rules = rules if rules is not None else current_rules()
+    if not rules.entries and _plain_name(os.fspath(path)):
+        return None
     parts, inside = _split(path, rules)
     if not parts:
         return None
@@ -1086,6 +1131,27 @@ def read_text_bounded(path: Path, limit: int = MAX_TEXT_BYTES) -> str:
     return data.decode("utf-8")
 
 
+_FOLDER_REAL: dict[str, str] = {}
+"""Resolved folders of this command's reads (cleared by `active`), so a scan
+of many files in a few folders resolves each folder once."""
+
+
+def _resolved(path: Path, link: bool) -> str:
+    """A path with its links resolved, as `os.path.realpath` gives it (review F13).
+
+    A file that is not itself a link resolves to its resolved folder plus its
+    name, and folders are resolved once per command; a link is resolved in full.
+    """
+    absolute = os.path.abspath(path)
+    if link:
+        return os.path.realpath(absolute)
+    folder, name = os.path.split(absolute)
+    real = _FOLDER_REAL.get(folder)
+    if real is None:
+        real = _FOLDER_REAL[folder] = os.path.realpath(folder)
+    return os.path.join(real, name)
+
+
 def read_bounded(path: Path, limit: int) -> bytes:
     """Reads at most `limit + 1` bytes of a regular, non-secret file.
 
@@ -1108,9 +1174,13 @@ def read_bounded(path: Path, limit: int) -> bytes:
     """
     # The path as given and with its links resolved, so a link to a secret
     # folder (`public -> certs/`) never reaches a secret file (review F13).
-    if is_secret(path) or is_secret(os.path.realpath(path)):
+    if is_secret(path):
         raise PermissionError(f"refusing to open a secret file: {path.name}")
-    if os.path.islink(path):  # also where O_NOFOLLOW is missing, such as Windows
+    link = os.path.islink(path)
+    real = _resolved(path, link)
+    if real != os.fspath(path) and is_secret(real):
+        raise PermissionError(f"refusing to open a secret file: {path.name}")
+    if link:  # also where O_NOFOLLOW is missing, such as Windows
         raise OSError(f"{path.name} is a symlink")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     flags |= getattr(os, "O_BINARY", 0)

@@ -876,6 +876,24 @@ class ReadersAC07Test(AuditTestCase):
                     secrets.read_bounded(root / rel, 100)
             self.assertEqual(secrets.read_bounded(root / "code" / "a.py", 100), b"x\n")
 
+    def test_SECRET_LIST_AC07_cached_folder_links_still_refused(self) -> None:
+        # SECRET-LIST-AC07 (review F13): resolved folders are cached per command,
+        # so every file of a linked secret folder, and a folder that becomes a
+        # link before the next command, is still refused.
+        files = {"certs/a.crt": "1\n", "certs/b.crt": "2\n", "certs/d/c.crt": "3\n"}
+        root = self.project({CONFIG: AC04_CONFIG, **files, "pub/a.txt": "ok\n"})
+        (root / "public").symlink_to(root / "certs", target_is_directory=True)
+        with secrets.active(secrets.load_rules(root)):
+            self.assertEqual(secrets.read_bounded(root / "pub" / "a.txt", 100), b"ok\n")
+            for rel in ("public/a.crt", "public/b.crt", "public/d/c.crt"):
+                with self.subTest(rel=rel), self.assertRaises(PermissionError):
+                    secrets.read_bounded(root / rel, 100)
+        (root / "pub" / "a.txt").unlink()
+        (root / "pub").rmdir()
+        (root / "pub").symlink_to(root / "certs", target_is_directory=True)
+        with secrets.active(secrets.load_rules(root)), self.assertRaises(PermissionError):
+            secrets.read_bounded(root / "pub" / "a.crt", 100)
+
     def test_SECRET_LIST_AC07_audit_result_equals_the_result_without_them(self) -> None:
         with_files = self.audit(self.project({**APPS, **TOKEN_FILES}))
         without = self.audit(self.project(APPS))
