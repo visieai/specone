@@ -606,7 +606,9 @@ def _build(
         base_dir, head, diff, specone, inputs.specs_path, head_approvals=not event.is_fork
     )
     # SECRET-LIST-AC07: a head-only entry still hides files, but is reported.
-    hidden = secrets.head_only_hidden(base_entries, head_entries, (d.path for d in diff))
+    hidden = secrets.head_only_hidden(
+        base_entries, head_entries, ((d.path, d.old_path) for d in diff)
+    )
     found, dropped = checks.screen(
         [
             *checks.deterministic(review_map),

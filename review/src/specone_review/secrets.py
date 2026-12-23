@@ -323,36 +323,43 @@ def use_entries(entries: Iterable[str], specs_dir: str = "specs/features") -> No
 
 
 def head_only_hidden(
-    base: Sequence[str], head: Sequence[str], paths: Iterable[str]
+    base: Sequence[str], head: Sequence[str], paths: Iterable[str | tuple[str, str | None]]
 ) -> dict[str, list[str]]:
     """Returns each head-only adding entry that alone hides changed files (SECRET-LIST-AC07).
 
     A file counts when neither the built-in list nor a base entry hides it,
-    so the pull request's own config is what keeps it from the model.
+    so the pull request's own config is what keeps it from the model. A
+    renamed file is hidden by its new or its old path, as the prompt hides
+    its hunks, so both are checked.
 
     Args:
         base: The base config's adding entries.
         head: The head config's adding entries.
-        paths: The changed files, root-relative.
+        paths: The changed files, root-relative: a path, or `(path, old_path)`.
 
     Returns:
-        Entry to the sorted files it hides; entries that hide none are left out.
+        Entry to the sorted files (new paths) it hides; entries that hide none are left out.
     """
     kept = set(base)
     base_entries = [e for e in (_entry(item) for item in kept) if e]
-    lows = {
-        p: low
-        for p in paths
-        if (low := [x.lower() for x in p.replace("\\", "/").split("/") if x not in ("", ".")])
-        and not _built_in(low)
-        and not _specone_file(low)
-        and not any(_entry_hit(e, low) for e in base_entries)
-    }
+
+    def low(path: str) -> list[str]:
+        return [x.lower() for x in path.replace("\\", "/").split("/") if x not in ("", ".")]
+
+    def hidden_by_base(low: list[str]) -> bool:
+        return _built_in(low) or _specone_file(low) or any(_entry_hit(e, low) for e in base_entries)
+
+    lows: dict[str, list[list[str]]] = {}
+    for item in paths:
+        path, old = (item, None) if isinstance(item, str) else item
+        names = [n for n in (low(path), low(old) if old else []) if n]
+        if names and not any(hidden_by_base(n) for n in names):
+            lows[path] = names
     hidden: dict[str, list[str]] = {}
     for item in dict.fromkeys(head):
         entry = None if item in kept else _entry(item)
         if entry is not None:
-            files = sorted(p for p, low in lows.items() if _entry_hit(entry, low))
+            files = sorted(p for p, ns in lows.items() if any(_entry_hit(entry, n) for n in ns))
             if files:
                 hidden[item] = files
     return hidden
