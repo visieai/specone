@@ -595,20 +595,17 @@ date). `report` is then `{"path", "results", "code_findings",
 "advisories", "waived"}`.
 
 With `--issue` (SCHEDULED-AUDIT-AC03), the text output is Markdown for one
-GitHub issue and the JSON payload also has `issue` (that Markdown): a line
-with the number of packages checked and the number that could not be
-checked, then one table row per advisory with package, version, advisory ID
-and fixed version (`none` when OSV gives none), or the line
-`No known advisories.`. Every cell has `|` escaped and line breaks replaced
-by spaces; package names and IDs are in backticks. Above 60,000 characters
-the table is cut with the line `... and <N> more; run specone audit
-locally`. With advisories, a `## How to fix` section follows the table
-(SECURITY-NEXT-AC03): run `/specone:security` in Claude Code (or the skill
-`specone-security` in other tools), then one
-`/specone:fix upgrade <package> to <upgrade_to> (<ID>)` line per shown row
-with a fixed version; those lines count toward the 60,000 characters. The
-exit code is the same as without `--issue`. Without
-`--issue` the payload has no `issue` key.
+GitHub issue and the JSON payload also has `issue` (that Markdown). Without
+`--issue` the payload has no `issue` key. The exit code is the same either
+way. The Markdown holds, in order:
+
+| Part | Content |
+|---|---|
+| Counts | One line: packages checked, and packages that could not be checked. |
+| Table | One row per advisory: package, version, advisory ID, fixed version (`none` when OSV gives none). No advisories: the line `No known advisories.` |
+| Cells | `\|` escaped, line breaks replaced by spaces; package names and IDs in backticks. |
+| Cut | Above 60,000 characters the table ends with `... and <N> more; run specone audit locally`. |
+| `## How to fix` | Only with advisories (SECURITY-NEXT-AC03): run `/specone:security` in Claude Code (the skill `specone-security` in other tools), then one `/specone:fix upgrade <package> to <upgrade_to> (<ID>)` line per shown row with a fixed version. These lines count toward the 60,000 characters. |
 
 ## `specone findings add` input
 
@@ -744,11 +741,15 @@ output shows `text` as one line directly above the next step; no other field
 changes.
 
 `owner_command` (OWNER-COMMANDS-AC03) is the slash command for an owner step
-in Claude Code: `/specone:approve` for `approve` and `developer review` (with
-the ID, `/specone:approve <ID>`, unless the spec is the only one waiting),
-`/specone:waive <ID> <finding> <reason>` for `fix blockers` (the first open
-blocker; `<reason>` is a placeholder the owner replaces), and null for every
-other step, a stale approval (`re-approve`) included. It is also null when the
+in Claude Code:
+
+| Step | `owner_command` |
+|---|---|
+| `approve`, `developer review` | `/specone:approve`, with the ID (`/specone:approve <ID>`) unless the spec is the only one waiting |
+| `fix blockers` | `/specone:waive <ID> <finding> <reason>` for the first open blocker; `<reason>` is a placeholder the owner replaces |
+| any other step, `re-approve` (a stale approval) included | null |
+
+It is also null when the
 project has copied Claude Code skills (`.claude/skills/specone-*`) instead
 of the plugin: those copies have no owner skills, so the owner runs the
 `cli_command` in a terminal (owner decision, 2026-12-22). Copies for other

@@ -29,10 +29,10 @@ def texts() -> dict[str, str]:
     }
 
 
-def step(text: str, number: int) -> str:
-    """One numbered bold step (`<n>. **`) of a normalized skill copy."""
-    match = re.search(rf"(?:^| ){number}\. \*\*(.*?)(?= {number + 1}\. \*\*|## |\Z)", text)
-    assert match is not None, f"no step {number}"
+def step(text: str, title: str) -> str:
+    """The bold step whose title starts with `title`, matched by its words, not its number."""
+    match = re.search(rf"\d+\. \*\*{re.escape(title)}(.*?)(?= \d+\. \*\*|## |\Z)", text)
+    assert match is not None, f"no step {title!r}"
     return match.group(1)
 
 
@@ -46,11 +46,11 @@ def advisory_bullet(text: str) -> str:
 class ClarityCase(unittest.TestCase):
     """Runs one check on both copies of the skill."""
 
-    def each(self, pick: str | int, *patterns: str, absent: tuple[str, ...] = ()) -> None:
+    def each(self, pick: str, *patterns: str, absent: tuple[str, ...] = ()) -> None:
         """Asserts every pattern is in (and every `absent` one out of) one part of both copies.
 
         Args:
-            pick: A step number, "advisory" for the Dependency advisory bullet,
+            pick: A step title (its first words), "advisory" for the Dependency advisory bullet,
                 or "all" for the whole skill.
             patterns: Regexes that must match, case ignored.
             absent: Regexes that must not match, case ignored.
@@ -61,7 +61,7 @@ class ClarityCase(unittest.TestCase):
             elif pick == "advisory":
                 part = advisory_bullet(text)
             else:
-                part = step(text, int(pick))
+                part = step(text, pick)
             for pattern in patterns:
                 with self.subTest(copy=label, pattern=pattern):
                     self.assertRegex(part, re.compile(pattern, re.I))
@@ -77,7 +77,7 @@ class SummaryFirstAC01(ClarityCase):
         # SECURITY-CLARITY-AC01: step 4 shows no advisory line; every advisory is
         # first shown in the step 5 list, after the summary line.
         self.each(
-            4,
+            "Dependencies.",
             r"shows? no advisory (line|yet)",
             r"first shown in the step 5 list",
             absent=(r"\bShow each item of `advisories\[\]`",),
@@ -87,7 +87,7 @@ class SummaryFirstAC01(ClarityCase):
         # SECURITY-CLARITY-AC01: the first line of the list counts both kinds by
         # shown severity, in the spec's form.
         self.each(
-            5,
+            "One list, user picks.",
             r"first line of the list",
             re.escape(
                 '"3 code issues (1 critical, 2 high) and 4 vulnerable packages (2 high, 2 medium)."'
@@ -98,7 +98,7 @@ class SummaryFirstAC01(ClarityCase):
         # SECURITY-CLARITY-AC01: one count per `packages[]` row (package version),
         # at the highest shown severity of its advisories; zero counts left out.
         self.each(
-            5,
+            "One list, user picks.",
             r"vulnerable[- ]package count is the number of `packages\[\]` rows",
             r"one per package version",
             r"highest shown severity of its advisories",
@@ -109,7 +109,7 @@ class SummaryFirstAC01(ClarityCase):
     def test_SECURITY_CLARITY_AC01_none_and_nothing_found(self) -> None:
         # SECURITY-CLARITY-AC01: none of one kind; nothing found asks no question.
         self.each(
-            5,
+            "One list, user picks.",
             r'"no code issues"',
             re.escape('"no vulnerable packages (<checked> dependencies checked)"'),
             re.escape(
@@ -122,7 +122,7 @@ class SummaryFirstAC01(ClarityCase):
     def test_SECURITY_CLARITY_AC01_nothing_checked(self) -> None:
         # SECURITY-CLARITY-AC01: `checked` 0 never reads as safe.
         self.each(
-            5,
+            "One list, user picks.",
             re.escape('"No code issues found. No dependency manifest was checked."'),
             r"with code issues, \"No dependency manifest was checked\.\" "
             r"replaces the package count",
@@ -132,7 +132,7 @@ class SummaryFirstAC01(ClarityCase):
         # SECURITY-CLARITY-AC01: unchecked dependencies and warnings end the line
         # and are listed, also when nothing was found.
         self.each(
-            5,
+            "One list, user picks.",
             r"`not_checkable\[\]` or `warnings` is not empty",
             re.escape('"; <k> dependencies not checked, <w> warnings (listed below)"'),
             r"also when nothing (was|is) found",
@@ -142,7 +142,7 @@ class SummaryFirstAC01(ClarityCase):
         # SECURITY-CLARITY-AC01: any exit 1 of `specone audit` gives the error-path
         # summary line, never "no vulnerable packages", no pick question, step 9.
         self.each(
-            4,
+            "Dependencies.",
             r"exits? 1 for any reason",
             r"offline",
             r"`\[audit\] public_registries`",
@@ -167,7 +167,7 @@ class SeverityWordsAC02(ClarityCase):
         # SECURITY-CLARITY-AC02: blocker critical, major high, minor medium, nit low;
         # the old advisory-to-specone mapping is gone.
         self.each(
-            5,
+            "One list, user picks.",
             r"blocker as critical, major as high, minor as medium and nit as low",
             absent=(r"critical = blocker", r"unknown = major"),
         )
@@ -176,7 +176,7 @@ class SeverityWordsAC02(ClarityCase):
         # SECURITY-CLARITY-AC02: an advisory shows its own `severity.level`; a missing
         # or `unknown` one shows "unknown", next to high; no specone level beside it.
         self.each(
-            5,
+            "One list, user picks.",
             r"advisory shows its own `severity\.level`",
             r"missing or `unknown` level shows as \"unknown\"",
             r"next to high",
@@ -187,7 +187,7 @@ class SeverityWordsAC02(ClarityCase):
     def test_SECURITY_CLARITY_AC02_recommended_set_and_picker_label(self) -> None:
         # SECURITY-CLARITY-AC02: the recommended set and the renamed picker set.
         self.each(
-            5,
+            "One list, user picks.",
             r"recommended set is every critical, high and unknown item"
             r"[^.]*every advisory with an `upgrade_to`",
             r"\"Only critical, high and unknown\"",
@@ -196,13 +196,13 @@ class SeverityWordsAC02(ClarityCase):
 
     def test_SECURITY_CLARITY_AC02_open_items_use_shown_severity(self) -> None:
         # SECURITY-CLARITY-AC02: the step 9 open-item list uses the shown words.
-        self.each(9, r"shown severity", r"critical, high, unknown, medium, low")
+        self.each("Summary.", r"shown severity", r"critical, high, unknown, medium, low")
 
     def test_SECURITY_CLARITY_AC02_report_and_status_keep_specone_levels(self) -> None:
         # SECURITY-CLARITY-AC02: the SARIF input, SARIF levels and status or review
         # levels stay as they are: only what this skill shows changes.
         self.each(
-            5,
+            "One list, user picks.",
             r"report[^.]*keeps? the stored levels? (blocker, major, minor(,)? (and )?nit)",
             # The portable copy names the skill `specone-status` (INSTALL-ANY-TOOL-AC06).
             r"`(/specone:|specone-)status`[^.]*code review[^.]*specone's levels"
@@ -216,7 +216,7 @@ class WhyAndFixAC03(ClarityCase):
     def test_SECURITY_CLARITY_AC03_first_line_kept(self) -> None:
         # SECURITY-CLARITY-AC03: the first line stays, secrets masked, `(via <names>)`.
         self.each(
-            5,
+            "One list, user picks.",
             re.escape("`<F-number or advisory ID> <severity> <file>:<line> <summary>`"),
             r"secrets masked",
             re.escape("`(via <names>)`"),
@@ -226,7 +226,7 @@ class WhyAndFixAC03(ClarityCase):
         # SECURITY-CLARITY-AC03: one "Why it matters" and one "Fix" line, words only
         # from the finding or advisory summary, never a secret value.
         self.each(
-            5,
+            "One list, user picks.",
             re.escape('"Why it matters: <plain words>"'),
             re.escape('"Fix: <what the fix changes>"'),
             r"only from the finding and the advisory summary",
@@ -240,7 +240,7 @@ class WhyAndFixAC03(ClarityCase):
         # SECURITY-CLARITY-AC03: the fix line for direct, multi-advisory,
         # transitive and unfixed rows.
         self.each(
-            5,
+            "One list, user picks.",
             re.escape('"Upgrade <package> to <upgrade_to>"'),
             r"\"\(major\)\" when `upgrade_major` is `true`",
             r"`packages\[\]\.upgrade_to`",
@@ -257,11 +257,11 @@ class WhyAndFixAC03(ClarityCase):
         # SECURITY-CLARITY-AC03: unchecked dependencies, warnings and the
         # project-wide note keep their form.
         self.each(
-            5,
+            "One list, user picks.",
             r"`not_checkable\[\]` items, `warnings` and the project-wide note"
             r"[^.]*as (before|today)",
         )
-        self.each(4, r"\"The dependency check is project-wide\.\"", r"`reason`")
+        self.each("Dependencies.", r"\"The dependency check is project-wide\.\"", r"`reason`")
 
 
 class UpgradePlanAC04(ClarityCase):

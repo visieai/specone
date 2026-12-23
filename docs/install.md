@@ -158,7 +158,7 @@ without `--tools` checks those skills again.
 
 **Verified** means the whole flow was run in that tool and recorded.
 **Integration files verified** means the skills and `AGENTS.md` were checked
-against the tool's own docs; a full run there is not recorded yet.
+against the tool's own docs. A full run there is not recorded yet.
 **Compatible** means the skills install there, but neither check was done.
 
 When lost, ask for the skill `specone-help`.
@@ -253,9 +253,9 @@ update it, delete it and run `specone init --pr-check` again.
 
 Setup prints the `git add ...` command for the files it wrote (its `commit`
 field); specone commits nothing itself. After a spec is done, the spec and
-fix skills ask "Push `<branch>` and open a PR?" and run `specone pr <ID>`
-only on your yes; it pushes the spec's branch and opens the PR with `gh`
-(without `gh` it prints the commands to run by hand).
+fix skills ask "Push `<branch>` and open a PR?". Only on your yes they run
+`specone pr <ID>`. It pushes the spec's branch and opens the PR with `gh`.
+Without `gh` it prints the commands to run by hand.
 
 ## Spec Kit and Superpowers
 
@@ -292,12 +292,13 @@ open them, and in Claude Code this is enforced:
   `.claude/settings.json` when the project uses Claude Code (`--tools claude`
   or an existing `.claude/` folder). Your other settings are kept.
 
-Setup turns on prompt suggestions in Claude Code: `specone init` sets
-`"promptSuggestionEnabled": true` in that file when the key is absent, so Claude Code can show your likely next prompt (such as the
-`Next:` step) as grey text, accepted with the right arrow or Tab. Suggestions
-are best-effort: Claude Code skips them in some turns (for example after an
-error, in plan mode or near a usage limit), so copy the command from the
-`Next:` line when none shows. Turn it off in `/config`; an existing value is
+Setup turns on prompt suggestions in Claude Code. `specone init` sets
+`"promptSuggestionEnabled": true` in that file when the key is absent.
+Claude Code can then show your likely next prompt, such as the `Next:`
+step, as grey text; accept it with the right arrow or Tab. Suggestions are
+best-effort. Claude Code skips them in some turns, for example after an
+error, in plan mode or near a usage limit. Then copy the command from the
+`Next:` line. Turn it off in `/config`; an existing value is
 never changed.
 
 This is not airtight: a script that opens the file itself, or a search over

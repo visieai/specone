@@ -209,11 +209,8 @@ the one-page [guide](docs/guide.md).
    specone init --tools copilot
    ```
 
-3. Follow the setup steps init prints: check the detected app stacks and
-   test commands, resolve any warnings, confirm the stack with
-   `specone stack detect --write --confirmed`, fill the TODO notes in
-   `.specone/knowledge/`, and commit the files init created, including the
-   skills in `.agents/skills/`.
+3. Follow the setup steps init prints, as in step 3 of
+   [OpenAI Codex CLI](#openai-codex-cli).
 
 4. Start a new Copilot chat and ask for the `specone-spec` skill, for example:
    "use the skill specone-spec: users can reset their password by email".

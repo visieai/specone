@@ -25,7 +25,7 @@ lines. Values are text; matching outer quotes are removed.
 |---|---|---|
 | `id` | yes | Words of upper-case letters and digits, each starting with a letter, joined by `-`; 2 to 40 characters, with an optional `.<number>` suffix: `LOGIN`, `OAUTH2-LOGIN`, `CLI-VALIDATE.2`. Never reused. |
 | `title` | yes | One line. |
-| `status` | yes | `draft`, `active` or `deprecated`. |
+| `status` | yes | The document's status, not the workflow state: `draft` (not built yet; `specone new` writes it), `active` (describes current behavior; the done step sets it) or `deprecated` (every AC retired; never built). |
 | `owner` | yes | Who owns the spec. |
 | `app` | no | The app name (or a list) from `[[apps]]` in the config. With a list, red, green and verify run the first listed app's commands; the other apps' tests run only through a spec-level `test` or the first app's `check`. |
 | `code` | no | Globs of the code this spec owns. A folder ends in `/`. |

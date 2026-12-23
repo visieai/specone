@@ -84,10 +84,11 @@ CI runs, for example `check = "make check"` (it runs from the app's folder).
 
 ## "is a human-only command" or "written only by the specone CLI"
 
-In Claude Code, the specone plugin's hook stops an agent from running
-`specone approve` (also with `--pr`), `specone findings waive`,
-`specone findings accept`, `specone owner` or any specone command with `--force`, from
-approving a pull request with `gh pr review --approve` or `gh api`, and from editing a spec's `state.json`
+In Claude Code, the specone plugin's hook stops an agent from three
+things. It cannot run `specone approve` (also with `--pr`),
+`specone findings waive`, `specone findings accept`, `specone owner` or
+any specone command with `--force`. It cannot approve a pull request with
+`gh pr review --approve` or `gh api`. It cannot edit a spec's `state.json`
 or `review.sarif` by hand. These are your decisions. Run the command the
 agent shows you yourself: in Claude Code the slash command (for example
 `/specone:approve CHECKOUT`, `/specone:waive` or `/specone:accept`, which
@@ -124,10 +125,10 @@ refusal code says why:
 
 ## Is my email stored?
 
-When you approve a spec, specone records the approver name (your git
-`user.name`, or the name you pass with `--by` to approve under another
-name) and the `user.name` and `user.email` from your git config, in the spec's
-`state.json`, which you commit. Every git commit already carries the same
+When you approve a spec, specone records the approver name in the spec's
+`state.json`, which you commit. The name is your git `user.name`, or the
+name you pass with `--by`. It also records `user.name` and `user.email`
+from your git config. Every git commit already carries the same
 email, so this shows nothing new. To keep your email private, use GitHub's
 noreply address in git (`git config user.email
 <id>+<user>@users.noreply.github.com`); specone then stores that one.
