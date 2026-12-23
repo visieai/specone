@@ -347,6 +347,29 @@ class BundledCliAC02Test(unittest.TestCase):
         self.assertEqual(proc.stdout.strip(), "from-uv-tool", proc.stderr)
 
     @POSIX_ONLY
+    def test_PLUGIN_BASE_AC02_root_launcher_searches_like_plugin(self) -> None:
+        # PLUGIN-BASE-AC02 (v0.32 final re-audit): the root launcher finds the same
+        # Pythons as plugin/cli/bin/specone: with python3 3.9 and a good `python`
+        # it runs, and with only an old one it names what it found.
+        work = self.tmp()
+        old = work / "old"
+        old.mkdir()
+        fake = old / "python3"
+        fake.write_text("#!/bin/sh\necho 3.9\nexit 1\n", encoding="utf-8")
+        fake.chmod(0o755)
+        plain = work / "plain"
+        plain.mkdir()
+        (plain / "python").symlink_to(sys.executable)
+        proc = run_with_path(
+            [str(ROOT_LAUNCHER), "--version"], f"{old}:{plain}", work, as_given=True
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(proc.stdout.strip(), f"specone {__version__}")
+        proc = run_with_path([str(ROOT_LAUNCHER), "guard"], str(old), work, as_given=True)
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertEqual(proc.stderr, f"{NEEDS_PYTHON}python3 3.9)\n")
+
+    @POSIX_ONLY
     def test_PLUGIN_BASE_AC02_finds_python_and_py_launcher(self) -> None:
         # PLUGIN-BASE-AC02 (owner decision 2026-12-23): with no python3.x, the
         # plugin CLI also tries `python` and `py -3` (python.org on Windows).
