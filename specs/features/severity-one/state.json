@@ -123,6 +123,39 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SEVERITY-ONE",
+      "command_sha256": "0aea454e1a8e8ec5c83e48206eae9c01c8b1360f67463e85e0aef37cfec99364",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b53d562bd1bb39c7b941ab3c713c4f052f7d4a2f",
+      "dirty": true,
+      "duration_s": 0.684,
+      "started_at": "2026-12-23T07:06:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"SEVERITY-ONE\"\nOK: 1 modules, 9 tests, 3 workers (load 7.1 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b53d562bd1bb39c7b941ab3c713c4f052f7d4a2f",
+      "dirty": true,
+      "duration_s": 420.783,
+      "started_at": "2026-12-23T07:06:27Z",
+      "output_tail": "itle\": \"A test spec\",\n       \"status\": \"draft\",\n       \"state\": \"implementing\",\n       \"lane\": \"full\",\n       \"acs\": 2,\n       \"tested_acs\": 1,\n       \"open_questions\": 0,\n       \"tasks_done\": 0,\n       \"tasks_total\": 1,\n       \"waiting_for\": \"none\",\n       \"adopted\": false\n      }\n-    ],\n?     -\n+    ]\n-    \"warnings\": []\n    },\n    \"stderr\": \"\"\n   },\n   \"text\": {\n    \"exit\": 0,\n    \"stdout\": \"ID     SPEC STATUS  STATE         LANE  TESTED  WAITING FOR\\nALPHA  draft        cancelled     full  1/2     none\\nBETA   draft        planned       full  1/2     none\\nDELTA  draft        draft         full  1/2     none\\nGAMMA  draft        implementing  full  1/2     none\\n\",\n    \"stderr\": \"\"\n   }\n  }\n : step 5: output changed\n\n======================================================================\nFAIL: test_FAST_STATUS_AC02_status_matches_golden (tests.test_fast_status.GoldenOutputAC02Test.test_FAST_STATUS_AC02_status_matches_golden)\nFAST-STATUS-AC02: `specone status`, --json and text.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_fast_status.py\", line 492, in test_FAST_STATUS_AC02_status_matches_golden\n    self.assert_same(\n    ~~~~~~~~~~~~~~~~^\n        capture_case(self.project(), GOLDEN_CASES[\"status\"]), self.golden(\"status\"), \"status\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<project>/plugin/cli/tests/test_fast_status.py\", line 460, in assert_same\n    self.assertEqual(ordered(actual), ordered(expected), f\"{label}: output changed\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '{\\n [1358 chars]n   ],\\n   \"warnings\": []\\n  },\\n  \"stderr\": \"[350 chars]}\\n}' != '{\\n [1358 chars]n   ]\\n  },\\n  \"stderr\": \"\"\\n },\\n \"text\": {\\n[330 chars]}\\n}'\n  {\n   \"argv\": [\n    \"status\"\n   ],\n   \"json\": {\n    \"exit\": 0,\n    \"stdout\": {\n     \"schema\": \"specone.status/1\",\n     \"ok\": true,\n     \"specs\": [\n      {\n       \"id\": \"ALPHA\",\n       \"title\": \"A test spec\",\n       \"status\": \"draft\",\n       \"state\": \"verifying\",\n       \"lane\": \"full\",\n       \"acs\": 2,\n       \"tested_acs\": 1,\n       \"open_questions\": 0,\n       \"tasks_done\": 0,\n       \"tasks_total\": 1,\n       \"waiting_for\": \"none\",\n       \"adopted\": false\n      },\n      {\n       \"id\": \"BETA\",\n       \"title\": \"A test spec\",\n       \"status\": \"draft\",\n       \"state\": \"planned\",\n       \"lane\": \"full\",\n       \"acs\": 2,\n       \"tested_acs\": 1,\n       \"open_questions\": 0,\n       \"tasks_done\": 0,\n       \"tasks_total\": 1,\n       \"waiting_for\": \"none\",\n       \"adopted\": false\n      },\n      {\n       \"id\": \"DELTA\",\n       \"title\": \"A test spec\",\n       \"status\": \"draft\",\n       \"state\": \"draft\",\n       \"lane\": \"full\",\n       \"acs\": 2,\n       \"tested_acs\": 1,\n       \"open_questions\": 0,\n       \"tasks_done\": null,\n       \"tasks_total\": null,\n       \"waiting_for\": \"none\",\n       \"adopted\": false\n      },\n      {\n       \"id\": \"GAMMA\",\n       \"title\": \"A test spec\",\n       \"status\": \"draft\",\n       \"state\": \"implementing\",\n       \"lane\": \"full\",\n       \"acs\": 2,\n       \"tested_acs\": 1,\n       \"open_questions\": 0,\n       \"tasks_done\": 0,\n       \"tasks_total\": 1,\n       \"waiting_for\": \"none\",\n       \"adopted\": false\n      }\n-    ],\n?     -\n+    ]\n-    \"warnings\": []\n    },\n    \"stderr\": \"\"\n   },\n   \"text\": {\n    \"exit\": 0,\n    \"stdout\": \"ID     SPEC STATUS  STATE         LANE  TESTED  WAITING FOR\\nALPHA  draft        verifying     full  1/2     none\\nBETA   draft        planned       full  1/2     none\\nDELTA  draft        draft         full  1/2     none\\nGAMMA  draft        implementing  full  1/2     none\\n\",\n    \"stderr\": \"\"\n   }\n  }\n : status: output changed\n\n----------------------------------------------------------------------\nRan 19 tests in 3.235s\n\nFAILED (failures=4)\nFAILED: 2 of 191 modules failed (191 modules, 4896 tests, 2 workers (load 8.8 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
