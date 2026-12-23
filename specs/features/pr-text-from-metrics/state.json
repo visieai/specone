@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "PR-TEXT-FROM-METRICS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:32Z",
+    "hash": "2a6f229fee3e2792727f0793386b1f1c16f787655cfb35421968b0c3be3e3183",
+    "ac_hashes": {
+      "PR-TEXT-FROM-METRICS-AC01": "6538d941a08c9039b73933c3a94f9522bfb0cb9796c0ecb7f7d0ac66a20c15f2",
+      "PR-TEXT-FROM-METRICS-AC02": "ff17cd78d0156ed4616ed7162eb23bbf3bc1dc8a855c972791f99bfecfb463db"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -195,6 +213,15 @@
       "by": "specone",
       "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:32Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

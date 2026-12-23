@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "OWNER-NEXT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:31Z",
+    "hash": "5599411d81959530c09f7526a5bede15e56b4dbb240848c2a8f78c600ff8d887",
+    "ac_hashes": {
+      "OWNER-NEXT-AC01": "25cba727201904a9953e92a3cc27cb1e96b6f3e81005ed4c400cc728e9bd157e",
+      "OWNER-NEXT-AC02": "864113f08e6093c9b1d43c670ba7ae6c4f76dbcc327a9aec42b42554bf75406a"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -238,6 +256,15 @@
       "by": "specone",
       "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:31Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

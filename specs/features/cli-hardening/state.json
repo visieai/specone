@@ -1,9 +1,36 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:29Z",
+    "hash": "376394199127752efd7b575465f52bb95dd316dc93cca85af9821a080cfe9f51",
+    "ac_hashes": {
+      "CLI-HARDENING-AC01": "f7b4f76f6c3c88dc6dfa52898ed665d5d98543d34f8e0b1a50932b9068b4ff47",
+      "CLI-HARDENING-AC02": "050217734117743e64c81e51a17adaedb96edadc71d101e9977ecafe5461cf9e",
+      "CLI-HARDENING-AC03": "031aee99026eb0e0810ce7ef5f9a8ccc3945b55aab324d39f763ca6bc1fe26ec",
+      "CLI-HARDENING-AC04": "3949ba210cba67d6dfd1ac053e46a0788b17d487e58259a93754f2d2530da34a",
+      "CLI-HARDENING-AC05": "f9bc9de49fd622455da52b691faba112a8f6a6809d17e57c52ece51681fdc62a",
+      "CLI-HARDENING-AC06": "af6ef1ef3393a6ccf22dac63a0a709f507394a63bdcbf45fd05befea7e863c78",
+      "CLI-HARDENING-AC07": "fb292297c9f7796ce5fc764cf4eecac817b85ca106595cd263dea4b7d4fbfd9c",
+      "CLI-HARDENING-AC08": "ead215b2e0845573afe0d20ead92518dda2182652a04fcc0638fde3068313280",
+      "CLI-HARDENING-AC09": "cefe8a5732b6acaf0aa51983c9e6357cef97dbef7fb6fa53a440ef49d0274d52",
+      "CLI-HARDENING-AC10": "577f2e02bc3c6b3fcc119a192c7296d106c93de023a3585f55faa6d0b9caff86",
+      "CLI-HARDENING-AC11": "29fefc53664ac1da1a6b3d61feb265568950d66e53724a168e584f9073fa4b24"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -311,6 +338,15 @@
       "by": "specone",
       "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:29Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

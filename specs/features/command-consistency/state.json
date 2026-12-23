@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "COMMAND-CONSISTENCY",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:29Z",
+    "hash": "f7b0b7636417e16419363e8e94f8a5487c792ef668b04bf66b765b006772bb74",
+    "ac_hashes": {
+      "COMMAND-CONSISTENCY-AC01": "efb87ab2d91bc5ab12e9a8aee441d445bec44d12c1f98d89415a89a702c5e07d",
+      "COMMAND-CONSISTENCY-AC02": "8d8e1cec5c02a3ef562eb8b996405f949d7f31197e587711dcccb1a2a443d088",
+      "COMMAND-CONSISTENCY-AC03": "cbb316cdb30c93851e5ee828e4bbeb45c88bf0ab54f1371f02457c886b800ca1",
+      "COMMAND-CONSISTENCY-AC04": "b8078801e26553024e6e9797181423b5cf4d303c7086f90c6d0cfbc46a81cc57",
+      "COMMAND-CONSISTENCY-AC05": "de6ad2b8e707409957a9a7942b726f193076a5a6af2de480dcbdf795b6d216a2"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -331,6 +352,15 @@
       "at": "2026-12-23T15:51:51Z",
       "by": "specone",
       "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:29Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

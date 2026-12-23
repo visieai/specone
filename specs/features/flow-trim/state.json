@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "FLOW-TRIM",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:30Z",
+    "hash": "15c64a998802eefdd9cd5368d0740ef19bb9acb71935067501a30cbc1ac5df96",
+    "ac_hashes": {
+      "FLOW-TRIM-AC01": "058798bf154bfa5469b7930ee13e9b2d0e6e3ad84189d7603d4c95ba1a2cda67",
+      "FLOW-TRIM-AC02": "9e90b5411ada791a26c0c6e92dbb855155f42f20a7294845e38eaf1572a2c8f7",
+      "FLOW-TRIM-AC03": "16feb9014460037459315fa89be120b6e66aad7fca0900bc77d0607b058b03d4",
+      "FLOW-TRIM-AC04": "541afdc5d3d30025245faa8779b3a0083f83e3aa32d8dc0e5940e791f98e28eb",
+      "FLOW-TRIM-AC05": "fb4e360174bc4e6d2075bf3698ef1c28d9246030a2767664790de640d5247473",
+      "FLOW-TRIM-AC06": "ee1b1efbf7f2e5be7e49e0e6c0b611493771d3dd2d0c0b6f286b3b0070ffae49"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -251,6 +273,15 @@
       "at": "2026-12-23T15:51:54Z",
       "by": "specone",
       "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:30Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

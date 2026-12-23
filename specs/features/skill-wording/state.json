@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "SKILL-WORDING",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:32Z",
+    "hash": "72b37cdeb41282a075625f444b24ae24977d6e64befb4ec445356356b619ab7a",
+    "ac_hashes": {
+      "SKILL-WORDING-AC01": "c4c7452f5703fff47cc11f7afb28f9432e78233f77b046441637ea1bfd45a272",
+      "SKILL-WORDING-AC02": "ecb0030d49f7fb007b5cc64f242459a5b84e947382b78644e0f190f1317924e3",
+      "SKILL-WORDING-AC03": "a4780df09dbf6136a61ce20ddf0cd8ca0843baf08683ba18fd6669fc2c3646b7",
+      "SKILL-WORDING-AC04": "3b31dfb2c63e04c1e2af9fc6bc667b401adc5cb0ae8178d8fedaf0da19d4fed8",
+      "SKILL-WORDING-AC05": "f94a50121bd3b53a509b5ae4d847b4669b600871b7abdef9a48581c37f6326d3"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -175,6 +196,15 @@
       "at": "2026-12-23T15:52:20Z",
       "by": "specone",
       "note": "WAIVE-ONE (2026-12-23): SKILL-WORDING-AC04 amended (accept removed)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:32Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

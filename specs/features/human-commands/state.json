@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "HUMAN-COMMANDS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:30Z",
+    "hash": "9b92f3b0f53a21d1cc0d1014c4ea8c924e72c16def52da8a5495e7526bf8eaa9",
+    "ac_hashes": {
+      "HUMAN-COMMANDS-AC01": "c9e8332623c4a31b421102c1806eb90f3cca8b42610b61f256cb08cefc6c8667",
+      "HUMAN-COMMANDS-AC02": "d38e2fe05aaef7341180e57d5098cbae747be7e8ec03a83f0d89606c5df272ae",
+      "HUMAN-COMMANDS-AC03": "0fcee3687ad27bd7229d80bf3d4ad095ef7c24cd5a43ba8d5779feb65d2e4f69"
+    },
+    "hash_version": 2,
+    "test_hash": "fdf015f52f8f34b9bb640bcf8ac3eb7deeadbcab2a2747a6c8b6b1c01d9d4e1b",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "cbbeb9c37b4c1896819d6109c5f429cc2541f69084c9d186397740bb908fe6e9"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -160,6 +179,15 @@
       "at": "2026-12-23T15:51:56Z",
       "by": "specone",
       "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:30Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "OWNER-COMMANDS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:31Z",
+    "hash": "0b6ebe8120eb55ec5f5e5a447a5993f37fcf6f590a702e70579ce6c4ce2197a1",
+    "ac_hashes": {
+      "OWNER-COMMANDS-AC01": "0dbd2f44cfcee8eabd2603999857fa84905871116ce968dff40e44a798daae50",
+      "OWNER-COMMANDS-AC02": "54a718aff368594bc648487d679f151aed96d58acc6b1a730fa9d08e2de014f7",
+      "OWNER-COMMANDS-AC03": "e3502d421a57c44a0cda4ae3a629c3cffb3e8b38625f0d1b9761ebc98caee4a1",
+      "OWNER-COMMANDS-AC04": "ddb4c017e6c200a09e7536d27d4f2babf4caf85e7a2bf0f9ef975d781b0e86e3"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -549,6 +569,15 @@
       "by": "specone",
       "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:31Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
