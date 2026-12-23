@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "NO-BEHAVIOR-CHANGE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T09:41:11Z",
+    "hash": "417f75e34dd52c5bd0afb1bd16a6be9eadff11a269c05c5110e5e943af063c9f",
+    "ac_hashes": {
+      "NO-BEHAVIOR-CHANGE-AC01": "c631d102dbeede4bb988fa9699f2194c7bffb9177f4e261494c2441e8f675dda",
+      "NO-BEHAVIOR-CHANGE-AC02": "112e8248b62dd799f7729d66b1fe490ea47c660e6c59e89a5e22aa33a6695307",
+      "NO-BEHAVIOR-CHANGE-AC03": "69f5dc69a02d15b630d5cddb142cb57edb4a699cba908455ccb9f27ccfcc40b1",
+      "NO-BEHAVIOR-CHANGE-AC04": "9718e38d369e073130e0e44af0ecf743275e9dacad9458d08c30d8b54cd6af6a",
+      "NO-BEHAVIOR-CHANGE-AC05": "7dcf1cdf4bfa07fdab30db17a0318bf443aba15ed17d2ba837d54453def45c97"
+    },
+    "hash_version": 2,
+    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -201,6 +222,15 @@
       "at": "2026-12-23T09:28:20Z",
       "by": "specone",
       "note": "Owner decision 2026-12-23 (audit): AC03 - a spec-scoped green run (scope spec or the resolved test_spec) satisfies --no-behavior-change, as the red/green guard counts it; the refusal names the testrun command the skills use.",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:41:11Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
