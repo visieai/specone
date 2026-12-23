@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAN-RUN",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -73,6 +73,22 @@
       "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 16 tests, 1 workers (load 29.1 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAN-RUN",
+      "command_sha256": "34c3079d5c7ccacedd4f0e289c4d6312778e4a3ca24f9ecbb8621ff9a8cedba6",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
+      "dirty": false,
+      "duration_s": 10.032,
+      "started_at": "2026-12-23T09:58:35Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAN-RUN\"\nOK: 1 modules, 16 tests, 1 workers (load 26.9 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
@@ -120,6 +136,33 @@
       "note": "build",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T09:59:03Z",
+      "by": "specone",
+      "note": "build done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:59:32Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
+    "at": "2026-12-23T09:59:27Z"
+  },
+  "last_sync": {
+    "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
+    "ac_sha256": "2ab3722ba7b9e026dbec082689f3029afa7bb3f1911851d5e2695f5ba24d25e5",
+    "at": "2026-12-23T09:59:27Z"
+  }
 }
