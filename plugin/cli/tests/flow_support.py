@@ -12,6 +12,7 @@ not count them as mentions of real ACs.
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from collections.abc import Sequence
 from pathlib import Path
@@ -319,3 +320,33 @@ def parts_text(skill_md: Path) -> str:
         for p in sorted(skill_md.parent.glob("*.md"))
         if p.name != "SKILL.md"
     )
+
+
+STEP_START = re.compile(r"^\d+\. \*\*", re.M)
+PART_LINK = re.compile(r"\]\(([A-Za-z0-9_-]+\.md)\)")
+
+
+def with_linked_parts(skill_md: Path) -> str:
+    """Reads a `SKILL.md` with each part it links read in place.
+
+    A part file (`[upgrades.md](upgrades.md)`) is read on demand by the step
+    that links it, so its text counts as part of that step: it is joined in
+    where that numbered step ends, with its headings made plain lines. The
+    shared `questions.md` rule is left out.
+
+    Args:
+        skill_md: The skill's `SKILL.md` (plugin or portable copy).
+
+    Returns:
+        The text with the linked parts joined in.
+    """
+    text = skill_md.read_text(encoding="utf-8")
+    for name in dict.fromkeys(PART_LINK.findall(text)):
+        part = skill_md.parent / name
+        if name == "questions.md" or not part.is_file():
+            continue
+        body = re.sub(r"^#+ ", "", part.read_text(encoding="utf-8"), flags=re.M)
+        found = STEP_START.search(text, text.index(f"]({name})"))
+        at = found.start() if found else len(text)
+        text = f"{text[:at]}{body}\n{text[at:]}"
+    return text

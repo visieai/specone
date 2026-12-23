@@ -442,9 +442,30 @@ name only, with reason `not a registry entry` and `constraint` null. A
 package resolved from a host other than the public registries (or those in
 `[audit] public_registries`), or a Go module matching `GOPRIVATE`, is never
 sent: a direct one is listed by name only, with reason `private registry`
-and `constraint` null (see [Security](security.md)). A bad
-`[audit] public_registries` or `GOPRIVATE` value exits 1 before any OSV
-call. An unlocked dependency keeps the `no resolved version` row. At most 50 result pages per query; an
+and `constraint` null (see [Security](security.md)). The same holds
+(AUDIT-PRIVATE) for a package whose name matches `[audit] private_packages`
+(an entry ending in `*` matches every name that starts with the text before
+it, any other entry one exact name; Python names after PEP 503
+normalization), in every ecosystem, direct, locked or Go `// indirect`,
+whatever its other reason would be; and, when an app's project config names
+a private registry or index for an ecosystem, for every package of that app
+and ecosystem whose lockfile entry does not record its source (or that is
+an exact pin with no lockfile entry). The settings read, in the app's
+folder and the folder of its lockfile, are the top-level `registry` and
+`registries` keys of `pnpm-workspace.yaml`, `-i` / `--index-url` and
+`--extra-index-url` in the requirements files the stack reads, and
+`[[tool.uv.index]]` or `[[tool.pdm.source]]` `url` in `pyproject.toml`; a
+setting is private when its URL has no `http`/`https` host or the host is
+not public, and such a file that cannot be read or parsed counts as
+private. A source is recorded only by npm and yarn v1 `resolved`, uv
+`source.registry`, a Poetry `legacy` `url` and a Pipfile `index`. A
+withheld tree package has no row, and its own dependencies are not walked.
+When `GOPRIVATE` is unset or empty and the project has a Go app, the audit
+runs `go env GOPRIVATE` once (in the system temp folder, `GOTOOLCHAIN=local`,
+`GOFLAGS=`, 10 seconds, 64 KiB) and matches its value the same way; when
+that run fails, no Go module is sent. A bad `[audit] public_registries`,
+`[audit] private_packages` or `GOPRIVATE` value (from the environment or
+`go env`) exits 1 before any OSV call. An unlocked dependency keeps the `no resolved version` row. At most 50 result pages per query; an
 endless or repeated page token is an unexpected answer (exit 1). The text
 output ends with one line naming what was sent to api.osv.dev. With advisories it also prints one line per package with more than one
 advisory and an `upgrade_to` (ending in `(major)` when its `upgrade_major`
@@ -493,7 +514,22 @@ its module folder (no shell, `GOPROXY=off`, `GOWORK=off`, `GOFLAGS=`,
 `GONOPROXY`, `GONOSUMDB` and `GOINSECURE`, stderr discarded, 30 seconds); an `// indirect` module's `via` is the
 sorted direct modules whose `path@<go.mod version>` node reaches it by
 graph edges (`[]` when none does). The modules queried stay the go.mod
-`require` lines. Advisories are sorted by severity, package and ID; exit 0
+`require` lines.
+
+Go standard library (AUDIT-GO-STDLIB): each Go app adds one query for the
+package `stdlib` (ecosystem `Go`) with its Go version, read from go.mod as
+text (no Go command): the `toolchain go<X>` line when `<X>` is a release
+version (`1.22` or `1.22.3`, digits only) not lower than the `go` line,
+else the `go` line; `<major>.<minor>` is sent as `<major>.<minor>.0`.
+Apps on the same version share one query; `go.work` is not read and
+`GOPRIVATE` never applies to it. `go_stdlib` lists one item per such app,
+sorted by app: `app`, `version` (as sent), `directive` (`toolchain` or
+`go`), `written` (as in go.mod), `source` (the root-relative go.mod) and
+`line`; the text output prints "Go standard library <version> for <app>
+(from the <directive> line, <source>:<line>)". A stdlib advisory is a
+direct row at that line, like any Go row. An app with no usable version
+(or a go.mod that cannot be read) gets the `not_checkable` row `stdlib`
+with the reason `no released Go version in the go or toolchain line`. Advisories are sorted by severity, package and ID; exit 0
 whether or not there are any. `warnings` are the stack detection warnings,
 then one `lock_tree_unreadable` warning (files: the lockfile; message
 `<lockfile>: <reason>; checked direct dependencies only`, the reason cut to
@@ -517,7 +553,19 @@ lockfile used; only exact versions in <manifest> are checked`), never next
 to a `lock_unsupported` with no supported lockfile, a `lock_tree_unreadable`
 or a detection warning on the supported lockfile (AUDIT-SAFE-INSTALL). The
 `lock_tree_unreadable`, `lock_unsupported` and `lock_direct_only` warnings
-are sorted by app path, ecosystem (node, then python), files and code. Then one
+are sorted by app path, ecosystem (node, then python), files and code. Then
+one `registry_unrecorded` warning per app and ecosystem with a package
+withheld by a private registry or index setting (above), sorted by app
+path and ecosystem (files: the config files that named it; message
+`<files>: a private registry or index is set and <lockfile or "the pins">
+does not record each package's source; <n> packages not sent`, ending
+`; <file> could not be read` for a file that could not be read; no URL or
+host is shown). Then at most one `goprivate_unread` warning (app: null;
+files: each Go app's `go.mod`): `GOPRIVATE could not be read from go env;
+no Go module was sent; set GOPRIVATE in the environment` when `go env`
+fails, or `go not found; GOPRIVATE set with go env -w was not read` when
+`go` is not on `PATH` (then only the environment's `GOPRIVATE` is used).
+Then one
 `go_graph_unavailable` warning (app: the Go app; files: its `go.mod`) per Go
 app whose graph cannot be listed (no `go` tool, a non-zero exit, the time
 limit, or more than 200,000 output lines or edges); its `// indirect` modules keep

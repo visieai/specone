@@ -294,7 +294,7 @@ if __name__ == "__main__":
 
 
 class FinishNoFixCommandTests(unittest.TestCase):
-    """SECURITY-NEXT-AC01, AC02: open items with no fix command still get one Next."""
+    """SECURITY-NEXT-AC01 (amended by AUDIT-NO-FIX-AC03): every open item has a fix command."""
 
     def test_SECURITY_NEXT_AC01_finish_has_no_no_fix_command_fallback(self) -> None:
         # SECURITY-NEXT-AC01 as amended by AUDIT-NO-FIX-AC03: every open item has a

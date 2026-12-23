@@ -28,3 +28,4 @@ A new `specone pr <ID>` command (`pr.py`) checks the branch against `specone bra
 - [ ] 4. Fixed findings in SARIF (FLOW-SHIP-AC04). reuse: plugin/cli/src/specone/findings.py:331 (sarif_result)
 - [ ] 5. Skill text and History lines (FLOW-SHIP-AC01, FLOW-SHIP-AC02, FLOW-SHIP-AC03, FLOW-SHIP-AC04). new pattern: skill wording only
 - [x] 6. Amended AC03 with SCHEDULED-AUDIT-AC04: no PR check question in the automatic first-run setup (FLOW-SHIP-AC03). new pattern: skill wording only
+- [x] 7. Amended AC02 and AC03 (CLEAR-QUESTIONS): the push and PR-check questions end with the recommended answer `yes` in the CLEAR-QUESTIONS form, not `Suggested: yes`; tests check that form (delivered by the CLEAR-QUESTIONS skill text) (FLOW-SHIP-AC02, FLOW-SHIP-AC03). new pattern: skill wording only

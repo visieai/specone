@@ -36,14 +36,28 @@ it on every pull request in CI.
   company proxy that mirrors them with `[audit] public_registries` in
   `.specone/config.toml`, so its packages are still checked. Go modules
   that match the `GOPRIVATE` environment variable are not sent either.
-- Limits: a `pnpm-lock.yaml`, a yarn berry lock, a `pdm.lock` and a
-  `requirements.txt` do not record the registry, so their packages are
-  sent; so are dependencies with no lockfile, and lockfile entries with
-  no `resolved` URL (npm's `omit-lockfile-registry-resolved` setting).
-  Only the `GOPRIVATE` environment variable is read, not a value set with
-  `go env -w`. The dependencies of a private package are not checked
-  unless your project pulls them in another way. specone never reads `.npmrc`, `.yarnrc.yml`
-  or `pip.conf` (they can hold tokens).
+- Packages named in `[audit] private_packages` in `.specone/config.toml`
+  are never sent, in any ecosystem: `private_packages = ["@acme/*",
+  "acme-core"]` (`*` only at the end). When your project config names a
+  private registry or index (`registry` or `registries` in
+  `pnpm-workspace.yaml`, `-i`, `--index-url` or `--extra-index-url` in a
+  requirements file, `[[tool.uv.index]]` or `[[tool.pdm.source]]` in
+  `pyproject.toml`), every package of that app whose lockfile does not
+  record where it came from is not sent either, with one
+  `registry_unrecorded` warning. When `GOPRIVATE` is not set in the
+  environment, the audit asks `go env GOPRIVATE`, so a value set with
+  `go env -w` is used too.
+- Limits: a package whose lockfile does not record its source (a
+  `pnpm-lock.yaml`, a yarn berry lock, a `pdm.lock`, `requirements.txt`
+  pins and other dependencies with no lockfile, or npm entries with no
+  `resolved` URL) is still sent when the app
+  has no private registry or index setting in a file specone reads (for
+  example a yarn berry lock, whose registry lives only in `.yarnrc.yml`),
+  unless `[audit] private_packages` names it. The dependencies of a private
+  package are not checked unless your project pulls them in another way.
+  specone never reads `.npmrc`, `.yarnrc.yml`, `pip.conf`, user `uv.toml`
+  files, `.netrc`, `.env` files or the `go env` file (they can hold
+  tokens).
 
 Each advisory has `upgrade_to`, the lowest version that fixes it (null when
 there is none). `upgrade_major` says whether that upgrade is a major

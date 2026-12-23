@@ -321,7 +321,9 @@ rule there is the instruction in each skill.
 Four commands use the network. `specone audit` sends package names and
 versions to OSV (osv.dev) and nothing else; git URLs and local paths are
 never sent. For Go the name is the module path, unless it matches
-`GOPRIVATE`; packages from a private registry are never sent
+`GOPRIVATE` (also read from `go env` when the environment has none);
+packages from a private registry, and those named in
+`[audit] private_packages`, are never sent
 ([details](security.md#what-the-audit-checks)). `specone approve --pr`
 reads the spec pull request and its reviews from GitHub through `gh`,
 with your `gh` login. `specone next` asks

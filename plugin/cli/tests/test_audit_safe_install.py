@@ -15,6 +15,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from tests.flow_support import with_linked_parts
 from tests.schema_check import check, load_schema
 from tests.test_audit import (
     PNPM_V6_LOCK,
@@ -487,9 +488,7 @@ class DirectOnlyAC02(AuditCase):
 
 def skill_texts(name: str) -> dict[str, str]:
     """Both copies of one skill, whitespace joined."""
-    return {
-        label: norm(Path(p).read_text(encoding="utf-8")) for label, p in skill_copies(name).items()
-    }
+    return {label: norm(with_linked_parts(Path(p))) for label, p in skill_copies(name).items()}
 
 
 class SkillCase(unittest.TestCase):

@@ -382,6 +382,49 @@
         ],
         "additionalProperties": false
       }
+    },
+    "go_stdlib": {
+      "type": "array",
+      "description": "One item per Go app: the Go standard library version sent to OSV as the package `stdlib` (AUDIT-GO-STDLIB-AC01), sorted by app; an app with no usable version has a `not_checkable` row instead.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "The version sent: `<major>.<minor>.<patch>`."
+          },
+          "directive": {
+            "enum": [
+              "toolchain",
+              "go"
+            ]
+          },
+          "written": {
+            "type": "string",
+            "description": "The value as written in go.mod."
+          },
+          "source": {
+            "type": "string",
+            "description": "The root-relative go.mod."
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "app",
+          "version",
+          "directive",
+          "written",
+          "source",
+          "line"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -390,6 +433,7 @@
     "checked",
     "advisories",
     "packages",
+    "go_stdlib",
     "not_checkable",
     "warnings",
     "errors",

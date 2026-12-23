@@ -54,6 +54,31 @@ files and tasks that cover every AC).
   best-effort basis and skips them in some turns; the `Next:` line always has
   the command. Turn it off in `/config`.
 
+## Security check
+
+`/specone:security [folder]` in Claude Code, `$specone-security` in Codex,
+or ask for the skill `specone-security` in Copilot and other tools. It checks
+the whole project or one folder; the dependency check is always project-wide.
+
+- **Code:** an AI security review (a separate read-only reviewer where the tool has subagents), then a second pass keeps only findings it can reproduce.
+- **Dependencies:** the versions in your Python, Node and Go manifests are checked against OSV (osv.dev); with a supported lockfile, the packages it pulls in too (list in [docs/security.md](docs/security.md)). A package a lockfile resolves from a private registry is not sent and is listed by name only; when the project sets a private registry or index, packages whose lockfile does not record their source are not sent either. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
+- **Fixes:** you pick what to fix, and each item not picked needs your reason. A code finding a local test can reproduce is fixed through `/specone:fix` with a test that fails first; other picked items and upgrades (each after your yes) are changed on a `fix/secure-<date>` branch and not committed, so you review them first. Each open item gets one `/specone:fix` command; an advisory with no fixed version can be replaced, removed, mitigated in code or waived. A SARIF report is written to `.specone/reports/`.
+- **Weekly:** `specone init --audit-schedule` adds an optional weekly dependency check in GitHub Actions ([details](#check-every-pull-request)).
+- **Limits:** an AI review can miss problems, and a package whose lockfile does not record its registry is sent to OSV unless a private setting or `[audit] private_packages` covers it ([docs/security.md](docs/security.md)).
+
+```text
+1 code issue (1 critical) and 1 vulnerable package (1 high).
+F1 critical src/pay.py:12 Stripe key sk_live_**** committed in code
+Why it matters: anyone with the code can charge cards with this key
+Fix: read the key from the environment and rotate it
+GHSA-0000-0000-0000 high requirements.txt:3 example-lib 1.2.0 allows path traversal
+Why it matters: a crafted file name can read files outside the upload folder
+Fix: Upgrade example-lib to 1.2.5
+...
+Open items: F1 critical /specone:fix Stripe key committed in code (src/pay.py:12)
+Next: /specone:fix Stripe key committed in code (src/pay.py:12)
+```
+
 ## Quick start
 
 You need Python 3.11 or newer and git. specone detects Python, Node

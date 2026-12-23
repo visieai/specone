@@ -19,6 +19,7 @@ import math
 import os
 import re
 import subprocess
+import tempfile
 import threading
 import time
 import tomllib
@@ -40,10 +41,17 @@ from specone.spec import SARIF_NAME
 from specone.stack import locks
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, find_up, list_files, pep503, read_text, root_rel
+from specone.stack.go import GO_MOD, GO_VERSION_MAX, directives
 from specone.stack.locks import LockTree, go_graph_via, transitive_packages
 from specone.stack.model import AppStack, Dependency, Detection
 from specone.stack.node import app_in_lock_folder
-from specone.stack.python import as_table, pep508_items, read_pyproject
+from specone.stack.python import (
+    as_table,
+    logical_lines,
+    pep508_items,
+    read_pyproject,
+    requirements_files,
+)
 from specone.state import STATE_FILE, write_json_atomic
 
 SCHEMA = "specone.audit/1"
@@ -182,6 +190,260 @@ def public_hosts(config: Mapping[str, Any]) -> frozenset[str]:
     return locks.PUBLIC_HOSTS | {h.lower() for h in value}
 
 
+PRIVATE_PACKAGES_ERROR = (
+    "[audit] private_packages must be a list of package names, such as"
+    ' ["@acme/*", "acme-core"] (no empty name, space or `,`; `*` only as the last'
+    " character and never alone)"
+)
+NAME_FORBIDDEN = re.compile(r"[\s,]")
+
+
+def private_packages(config: Mapping[str, Any]) -> tuple[str, ...]:
+    """Reads `[audit] private_packages`: names never sent to OSV (AUDIT-PRIVATE-AC01).
+
+    Raises:
+        SpeconeError: When the value is not a list of names, or a name is
+            empty, holds whitespace or a `,`, or has a `*` that is not its
+            last character (or is `*` alone).
+    """
+    table = config.get("audit")
+    value = table.get("private_packages") if isinstance(table, dict) else None
+    if value is None:
+        return ()
+    if not isinstance(value, list) or not all(
+        isinstance(name, str)
+        and name not in ("", "*")
+        and not NAME_FORBIDDEN.search(name)
+        and "*" not in name[:-1]
+        for name in value
+    ):
+        raise SpeconeError(PRIVATE_PACKAGES_ERROR)
+    return tuple(value)
+
+
+def named_private(name: str, ecosystem: str, entries: Sequence[str]) -> bool:
+    """Tells whether a package name matches an `[audit] private_packages` entry.
+
+    Spec: AUDIT-PRIVATE-AC01. An entry ending in `*` matches every name that
+    starts with the text before it; any other entry matches one exact name.
+    npm and Go names match as written; Python names after PEP 503
+    normalization of both sides.
+    """
+    for entry in entries:
+        prefix = entry.endswith("*")
+        want = entry[:-1] if prefix else entry
+        have = name
+        if ecosystem == "python":
+            have, want = pep503(name), pep503(want)
+        if have.startswith(want) if prefix else have == want:
+            return True
+    return False
+
+
+# The project files whose registry or index settings `specone audit` reads
+# (AUDIT-PRIVATE-AC02); secret files such as `.npmrc` are never among them.
+PNPM_WORKSPACE = "pnpm-workspace.yaml"
+PYPROJECT = "pyproject.toml"
+INDEX_OPTION_RE = re.compile(r"(?:-i|--index-url|--extra-index-url)(?:\s*=\s*|\s+)(\S+)")
+
+
+def _unquote(value: str) -> str:
+    """Strips one pair of YAML quotes."""
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1]
+    return value
+
+
+def _pnpm_urls(text: str) -> list[str]:
+    """Reads the top-level `registry` and `registries` values of `pnpm-workspace.yaml`.
+
+    Raises:
+        ValueError: For a `registries` value this small line reader does not
+            know (a flow map, or a line with no `key: value`).
+    """
+    urls: list[str] = []
+    block = False
+    for raw in text.splitlines():
+        line = "" if raw.lstrip().startswith("#") else raw.split(" #", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        if line[0] not in " \t":
+            block = False
+            key, _sep, value = line.partition(":")
+            key = _unquote(key)
+            if key == "registry" and value.strip():
+                urls.append(_unquote(value))
+            elif key == "registries":
+                if value.strip():
+                    raise ValueError("registries is not a block of `name: url` lines")
+                block = True
+        elif block:
+            _name, sep, value = line.strip().partition(": ")
+            if not sep:
+                raise ValueError("registries holds a line with no `name: url`")
+            urls.append(_unquote(value))
+    return urls
+
+
+def _requirement_urls(text: str) -> list[str]:
+    """Reads the `-i`, `--index-url` and `--extra-index-url` values of a requirements file."""
+    urls: list[str] = []
+    for _number, raw in logical_lines(text):
+        match = INDEX_OPTION_RE.match(raw.split(" #", 1)[0].strip())
+        if match:
+            urls.append(match.group(1))
+    return urls
+
+
+def _pyproject_urls(text: str) -> list[str]:
+    """Reads the `[[tool.uv.index]]` and `[[tool.pdm.source]]` `url` values.
+
+    Raises:
+        ValueError: When the file is not TOML or a table has the wrong shape.
+    """
+    tool = tomllib.loads(text).get("tool", {})
+    if not isinstance(tool, dict):
+        raise ValueError("tool is not a table")
+    urls: list[str] = []
+    for name, key in (("uv", "index"), ("pdm", "source")):
+        section = tool.get(name, {})
+        items = section.get(key, []) if isinstance(section, dict) else None
+        if not isinstance(items, list):
+            raise ValueError(f"tool.{name}.{key} is not a list of tables")
+        for item in items:
+            if not isinstance(item, dict):
+                raise ValueError(f"tool.{name}.{key} is not a list of tables")
+            if "url" in item:
+                urls.append(str(item["url"]))
+    return urls
+
+
+Settings = dict[tuple[str, str], tuple[list[str], list[str]]]
+
+
+def private_settings(
+    root: Path, files: frozenset[str], detection: Detection, public: frozenset[str]
+) -> Settings:
+    """Finds each app and ecosystem whose project config names a private registry or index.
+
+    Spec: AUDIT-PRIVATE-AC02. Read in the app's folder and in the folder of
+    the lockfile it uses: `pnpm-workspace.yaml` (node), the requirements
+    files the stack reads and `pyproject.toml` (python). A URL is private
+    when it has no `http`/`https` host or its host is not public. A file
+    that exists but cannot be read or parsed counts as private (fail
+    closed). Only hosts are looked at; no URL is kept or shown.
+
+    Returns:
+        `(app, ecosystem)` to (the files that named a private setting, the
+        files that could not be read), for the private ones only.
+    """
+    found: Settings = {}
+    for app in detection.apps:
+        for ecosystem in ("node", "python"):
+            deps = [d for d in app.dependencies if d.ecosystem == ecosystem]
+            if not deps:
+                continue
+            folders = [app.path]
+            lock = _used_lock(app, deps)
+            folder = lock.rpartition("/")[0] or "." if lock else app.path
+            if folder not in folders:
+                folders.append(folder)
+            named: list[str] = []
+            unread: list[str] = []
+            for where in folders:
+                prefix = "" if where == "." else f"{where}/"
+                names = {f[len(prefix) :] for f in files if f.startswith(prefix)}
+                names = {n for n in names if "/" not in n}
+                if ecosystem == "node":
+                    candidates = [PNPM_WORKSPACE] if PNPM_WORKSPACE in names else []
+                else:
+                    candidates = [n for n, _group in requirements_files(names)]
+                    candidates += [PYPROJECT] if PYPROJECT in names else []
+                for name in candidates:
+                    rel = f"{prefix}{name}"
+                    try:
+                        text = read_text(root / rel)
+                        if name == PNPM_WORKSPACE:
+                            urls = _pnpm_urls(text)
+                        elif name == PYPROJECT:
+                            urls = _pyproject_urls(text)
+                        else:
+                            urls = _requirement_urls(text)
+                    except (ReadError, ValueError):
+                        unread.append(rel)
+                        continue
+                    if any(locks.url_host(url) not in public for url in urls):
+                        named.append(rel)
+            if named or unread:
+                found[(app.name, ecosystem)] = (sorted({*named, *unread}), unread)
+    return found
+
+
+GO_ENV_TIMEOUT = 10
+GO_ENV_MAX_BYTES = 64 * 1024
+GO_ENV_NOT_FOUND = "go not found; GOPRIVATE set with go env -w was not read"
+GO_ENV_FAILED = (
+    "GOPRIVATE could not be read from go env; no Go module was sent; set GOPRIVATE in the "
+    "environment"
+)
+
+
+def go_env_private() -> tuple[str | None, str | None]:
+    """Reads `GOPRIVATE` with `go env GOPRIVATE` (AUDIT-PRIVATE-AC03).
+
+    `go` comes from `find_program`, runs with list arguments and no shell in
+    the system temp folder (no `go.mod` toolchain line applies), with
+    `GOTOOLCHAIN=local` and `GOFLAGS=` added to the environment, stdin
+    closed, stderr discarded, stdout capped at 64 KiB and a 10-second limit.
+
+    Returns:
+        `(value, None)` on success (trailing line end trimmed); `(None,
+        GO_ENV_NOT_FOUND)` when `go` is not on `PATH`; `(None,
+        GO_ENV_FAILED)` when the run fails, times out, prints too much or
+        prints text that is not UTF-8.
+    """
+    program = find_program("go")
+    if program is None:
+        return None, GO_ENV_NOT_FOUND
+    try:
+        proc = subprocess.Popen(  # noqa: S603 - fixed argv: the PATH `go` and `env GOPRIVATE`
+            [program, "env", "GOPRIVATE"],
+            cwd=tempfile.gettempdir(),
+            env={**os.environ, "GOTOOLCHAIN": "local", "GOFLAGS": ""},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+    except (OSError, ValueError):
+        return None, GO_ENV_FAILED
+    deadline = time.monotonic() + GO_ENV_TIMEOUT
+    found: list[bytes | None] = []
+    reader = threading.Thread(
+        target=lambda: found.append(_read_capped(proc, deadline, GO_ENV_MAX_BYTES)), daemon=True
+    )
+    reader.start()
+    reader.join(max(0.0, deadline - GO_REAP_TIMEOUT - time.monotonic()))
+    if reader.is_alive() or not found or found[0] is None:
+        _end(proc, deadline)
+        return None, GO_ENV_FAILED
+    try:
+        code = proc.wait(max(0.0, deadline - GO_REAP_TIMEOUT - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        _end(proc, deadline)
+        return None, GO_ENV_FAILED
+    if proc.stdout is not None:
+        proc.stdout.close()
+    data = found[0]
+    if code != 0:
+        return None, GO_ENV_FAILED
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None, GO_ENV_FAILED
+    return text.removesuffix("\n").removesuffix("\r"), None
+
+
 def _go_escape(pattern: str, index: int) -> tuple[str, int]:
     """Reads one character of a `[...]` class, as Go's `getEsc` does.
 
@@ -246,10 +508,17 @@ def _go_pattern(pattern: str) -> re.Pattern[str]:
     return re.compile("".join(out))
 
 
-def go_private(environ: Mapping[str, str]) -> tuple[tuple[int, re.Pattern[str]], ...]:
+def go_private(
+    environ: Mapping[str, str], origin: str = ""
+) -> tuple[tuple[int, re.Pattern[str]], ...]:
     """Reads `GOPRIVATE`: each pattern with the number of path elements it covers.
 
     Spec: PRIVATE-REGISTRY-AC04 (`go help private`). Empty items are ignored.
+
+    Args:
+        environ: Where `GOPRIVATE` is read.
+        origin: `"go env"` when the value came from `go env GOPRIVATE`
+            (AUDIT-PRIVATE-AC03), named in the error.
 
     Raises:
         SpeconeError: When a pattern is malformed.
@@ -263,8 +532,10 @@ def go_private(environ: Mapping[str, str]) -> tuple[tuple[int, re.Pattern[str]],
         try:
             found.append((item.count("/") + 1, _go_pattern(item)))
         except (ValueError, re.error) as err:
+            where = " (from go env)" if origin else ""
+            fix = "fix it with go env -w or set GOPRIVATE" if origin else "fix or unset GOPRIVATE"
             raise SpeconeError(
-                f"GOPRIVATE item {number} is not a valid pattern ({err}); fix or unset GOPRIVATE"
+                f"GOPRIVATE item {number}{where} is not a valid pattern ({err}); {fix}"
             ) from err
     return tuple(found)
 
@@ -278,8 +549,29 @@ def _go_matches(path: str, patterns: Sequence[tuple[int, re.Pattern[str]]]) -> b
     )
 
 
+def _withheld(
+    keys: set[tuple[str, str]],
+    ecosystem: str,
+    setting: bool,
+    recorded: frozenset[tuple[str, str]],
+    named: Sequence[str],
+) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
+    """Splits the keys never sent: by a private setting with no recorded source, by name.
+
+    Spec: AUDIT-PRIVATE-AC01, AC02.
+    """
+    by_setting = {key for key in keys if setting and key not in recorded}
+    by_name = {key for key in keys if named_private(key[0], ecosystem, named)}
+    return by_setting, by_name
+
+
 def _trees(
-    root: Path, detection: Detection, public: frozenset[str] = locks.PUBLIC_HOSTS
+    root: Path,
+    detection: Detection,
+    public: frozenset[str] = locks.PUBLIC_HOSTS,
+    settings: Settings | None = None,
+    named: Sequence[str] = (),
+    unrecorded: list[dict[str, Any]] | None = None,
 ) -> tuple[Trees, list[dict[str, Any]], PrivateKeys]:
     """Reads the dependency tree of each app's lockfile in `TREE_LOCKS`.
 
@@ -293,6 +585,14 @@ def _trees(
         root: The project root.
         detection: The stack detection result.
         public: The public registry hosts (`public_hosts`).
+        settings: The private settings per app and ecosystem
+            (`private_settings`): every package with no recorded source is
+            withheld, and the walk stops at it (AUDIT-PRIVATE-AC02).
+        named: The `[audit] private_packages` entries: each match is
+            withheld, and the walk stops at it (AUDIT-PRIVATE-AC01).
+        unrecorded: When given, gets one `registry_unrecorded` warning per
+            app and ecosystem with a withheld package, sorted by app path
+            and ecosystem (AUDIT-PRIVATE-AC02).
 
     Returns:
         The trees by app and ecosystem, the `lock_tree_unreadable` warnings
@@ -303,9 +603,13 @@ def _trees(
     trees: Trees = {}
     warnings: list[dict[str, Any]] = []
     private: PrivateKeys = {}
+    settings = settings or {}
+    counts: list[tuple[tuple[str, int], str, str | None, int]] = []
     for app in detection.apps:
         for ecosystem in ("node", "python"):
             deps = [d for d in app.dependencies if d.ecosystem == ecosystem]
+            setting = (app.name, ecosystem) in settings
+            direct_keys = {(d.name, d.resolved) for d in deps if d.resolved}
             lock_files = sorted(
                 {
                     d.resolved_from
@@ -314,24 +618,55 @@ def _trees(
                 }
             )
             if not lock_files:
+                by_setting, by_name = _withheld(direct_keys, ecosystem, setting, frozenset(), named)
+                if by_setting or by_name:
+                    private[(app.name, ecosystem)] = frozenset(by_setting | by_name)
+                if by_setting:
+                    counts.append(
+                        ((app.path, ecosystem == "python"), app.name, None, len(by_setting))
+                    )
                 continue
             lock = root_rel(app.path, lock_files[0])
             name = lock.rsplit("/", 1)[-1]
             app_rel = app_in_lock_folder(app.path, lock)
+            by_setting = set()
             try:
                 text = read_text(root / lock)
                 entries = locks.private_entries(name, text, public, app_rel)
                 private[(app.name, ecosystem)] = entries.direct
-                tree = transitive_packages(
-                    name,
-                    text,
-                    app_rel,
-                    {d.name for d in deps},
-                    resolved={d.name: d.resolved for d in deps if d.resolved},
-                    extras=_requested_extras(root, app) if name == "pdm.lock" else None,
-                    private=entries.walk,
+                # A source is recorded where specone reads one (any host).
+                recorded = (
+                    locks.private_entries(name, text, frozenset(), app_rel).direct
+                    if setting
+                    else frozenset()
                 )
+
+                names = {d.name for d in deps}
+                options: dict[str, Any] = {
+                    "resolved": {d.name: d.resolved for d in deps if d.resolved},
+                    "extras": _requested_extras(root, app) if name == "pdm.lock" else None,
+                }
+                tree = transitive_packages(
+                    name, text, app_rel, names, **options, private=entries.walk
+                )
+                by_setting, by_name = _withheld(
+                    direct_keys | set(tree or {}), ecosystem, setting, recorded, named
+                )
+                extra = (by_setting | by_name) - entries.walk
+                if extra:
+                    private[(app.name, ecosystem)] = entries.direct | extra
+                    if tree is not None:
+                        tree = transitive_packages(
+                            name, text, app_rel, names, **options, private=entries.walk | extra
+                        )
             except (ReadError, ValueError, TypeError, RecursionError) as err:
+                by_setting, by_name = _withheld(direct_keys, ecosystem, setting, frozenset(), named)
+                if by_setting or by_name:  # fail closed: withheld when the lock cannot be read
+                    private[(app.name, ecosystem)] = frozenset(by_setting | by_name)
+                if by_setting:
+                    counts.append(
+                        ((app.path, ecosystem == "python"), app.name, lock, len(by_setting))
+                    )
                 reason = str(_masked(str(err).splitlines()[0] if str(err) else type(err).__name__))
                 reason = reason[:TREE_REASON_MAX]
                 warnings.append(
@@ -343,6 +678,8 @@ def _trees(
                     }
                 )
                 continue
+            if by_setting:
+                counts.append(((app.path, ecosystem == "python"), app.name, lock, len(by_setting)))
             if tree is not None:
                 trees[(app.name, ecosystem)] = (lock, tree)
                 continue
@@ -356,6 +693,23 @@ def _trees(
                         f"{lock}: {why}; checked direct dependencies only",
                     )
                 )
+    if unrecorded is not None:
+        for (_where, python), app_name, lock_used, number in sorted(counts):
+            named_files, unread = settings[(app_name, "python" if python else "node")]
+            message = (
+                f"{', '.join(named_files)}: a private registry or index is set and "
+                f"{lock_used or 'the pins'} does not record each package's source; "
+                f"{number} packages not sent"
+            )
+            message += "".join(f"; {f} could not be read" for f in unread)
+            unrecorded.append(
+                {
+                    "code": "registry_unrecorded",
+                    "app": app_name,
+                    "files": named_files,
+                    "message": message,
+                }
+            )
     return trees, warnings, private
 
 
@@ -558,8 +912,14 @@ def _end(proc: subprocess.Popen[bytes], deadline: float) -> None:
             return
 
 
-def _read_capped(proc: subprocess.Popen[bytes], deadline: float) -> bytes | None:
-    """Reads stdout up to the byte and line limits; None (and ends `go`) past them."""
+def _read_capped(
+    proc: subprocess.Popen[bytes], deadline: float, max_bytes: int | None = None
+) -> bytes | None:
+    """Reads stdout up to the byte and line limits; None (and ends `go`) past them.
+
+    `max_bytes` defaults to `GO_GRAPH_MAX_BYTES`, read at call time.
+    """
+    limit = GO_GRAPH_MAX_BYTES if max_bytes is None else max_bytes
     stream = proc.stdout
     if stream is None:
         return None
@@ -570,7 +930,7 @@ def _read_capped(proc: subprocess.Popen[bytes], deadline: float) -> bytes | None
             size += len(chunk)
             # A line ends in `\n`, `\r\n` or a lone `\r` (AUDIT-TRANSITIVE-AC08).
             lines += chunk.count(b"\n") + chunk.count(b"\r") - chunk.count(b"\r\n")
-            if size > GO_GRAPH_MAX_BYTES or lines > locks.LOCK_TREE_MAX_EDGES:
+            if size > limit or lines > locks.LOCK_TREE_MAX_EDGES:
                 _end(proc, deadline)
                 return None
             parts.append(chunk)
@@ -630,6 +990,91 @@ def _go_parents(
             parents.setdefault(query, [])
             parents[query] = sorted({*parents[query], *names})
     return parents, warnings
+
+
+STDLIB = "stdlib"
+STDLIB_REASON = "no released Go version in the go or toolchain line"
+GO_RELEASE_RE = re.compile(r"(\d+)\.(\d+)(?:\.(\d+))?")
+
+
+def _go_release(value: str) -> tuple[int, int, int] | None:
+    """Reads a Go release version, `1.22` or `1.22.3` in digits only (AUDIT-GO-STDLIB-AC01)."""
+    match = GO_RELEASE_RE.fullmatch(value) if len(value) <= GO_VERSION_MAX else None
+    if match is None:
+        return None
+    return int(match[1]), int(match[2]), int(match[3] or 0)
+
+
+def go_stdlib(
+    root: Path, detection: Detection
+) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Gives one OSV query for the Go standard library of each Go app.
+
+    Spec: AUDIT-GO-STDLIB-AC01, AC02. The version comes from the go.mod
+    `toolchain go<X>` line when `<X>` is a release version not lower than the
+    `go` line, else from the `go` line; `<major>.<minor>` is sent as
+    `<major>.<minor>.0`. go.mod is read as text (no Go command), only the
+    first `go` and `toolchain` lines count (`directives`), and `go.work` is
+    never read. `GOPRIVATE` never applies: `stdlib` is not a module path.
+
+    Args:
+        root: The project root.
+        detection: The stack detection result.
+
+    Returns:
+        The queries (each with every app's go.mod and line), the `go_stdlib`
+        items sorted by app, and one `not_checkable` row per Go app with no
+        usable version (or a go.mod that cannot be read).
+    """
+    queries: dict[Query, list[dict[str, Any]]] = {}
+    items: list[dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
+    for app in sorted(detection.apps, key=lambda a: a.name):
+        if "go" not in app.languages:
+            continue
+        source = GO_MOD if app.path == "." else f"{app.path}/{GO_MOD}"
+        try:
+            found = directives(read_text(root / source))
+        except ReadError:
+            found = {}
+        go = found.get("go")
+        go_version = _go_release(go[0]) if go else None
+        tool = found.get("toolchain")
+        tool_version = (
+            _go_release(tool[0].removeprefix("go")) if tool and tool[0].startswith("go") else None
+        )
+        if tool and tool_version and (go_version is None or tool_version >= go_version):
+            directive, (written, line), version = "toolchain", tool, tool_version
+        elif go and go_version:
+            directive, (written, line), version = "go", go, go_version
+        else:
+            rows.append(
+                {
+                    "app": app.name,
+                    "name": STDLIB,
+                    "ecosystem": "go",
+                    "constraint": None,
+                    "source": source,
+                    "line": None,
+                    "reason": STDLIB_REASON,
+                }
+            )
+            continue
+        sent = ".".join(str(part) for part in version)
+        items.append(
+            {
+                "app": app.name,
+                "version": sent,
+                "directive": directive,
+                "written": written,
+                "source": source,
+                "line": line,
+            }
+        )
+        queries.setdefault(Query("Go", STDLIB, sent), []).append(
+            {"app": app.name, "source": source, "line": line}
+        )
+    return queries, items, rows
 
 
 def _dep_query(dep: Dependency) -> Query | None:
@@ -727,6 +1172,8 @@ def collect(
     trees: Trees | None = None,
     private: PrivateKeys | None = None,
     go_patterns: Sequence[tuple[int, re.Pattern[str]]] = (),
+    named: Sequence[str] = (),
+    go_all: bool = False,
 ) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]]]:
     """Turns detected dependencies into OSV queries (AC01).
 
@@ -736,6 +1183,10 @@ def collect(
             too, used at the lockfile with no line (AUDIT-TRANSITIVE-AC01).
         private: Private registry keys per app and ecosystem (from `_trees`).
         go_patterns: The `GOPRIVATE` patterns (`go_private`).
+        named: The `[audit] private_packages` entries; a match wins over
+            every other `not_checkable` reason (AUDIT-PRIVATE-AC01).
+        go_all: Withhold every Go module (`go env GOPRIVATE` failed,
+            AUDIT-PRIVATE-AC03).
 
     Returns:
         The queries, each mapped to where it is used (`app`, root-relative
@@ -748,8 +1199,13 @@ def collect(
             source = dep.source if app.path == "." else f"{app.path}/{dep.source}"
             query = _dep_query(dep)
             keys = (private or {}).get((app.name, dep.ecosystem), frozenset())
-            if (dep.ecosystem == "go" and _go_matches(dep.name, go_patterns)) or (
-                (dep.name, dep.resolved or "") in keys
+            go_private_dep = dep.ecosystem == "go" and (
+                go_all or _go_matches(dep.name, go_patterns)
+            )
+            if (
+                go_private_dep
+                or named_private(dep.name, dep.ecosystem, named)
+                or (dep.name, dep.resolved or "") in keys
             ):
                 # Name only, never sent (PRIVATE-REGISTRY-AC01, AC02, AC04).
                 not_checkable.append(
@@ -1560,12 +2016,17 @@ def _payload(
     errors: Sequence[FieldError] = (),
     report_info: dict[str, Any] | None = None,
     tree_warnings: Sequence[dict[str, Any]] = (),
+    stdlib: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
-    """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings."""
+    """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings.
+
+    `stdlib` is the `go_stdlib` list (AUDIT-GO-STDLIB-AC01).
+    """
     return {
         "checked": checked,
         "advisories": advisories,
         "packages": packages(advisories),
+        "go_stdlib": list(stdlib),
         "not_checkable": not_checkable,
         "warnings": [
             *([w.to_dict() for w in detection.warnings] if detection else []),
@@ -1625,6 +2086,11 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
         f"fixed: {', '.join(a['fixed']) or 'none'}"
         + (f" (via {', '.join(a['via'])})" if a.get("via") else "")
         for a in data["advisories"]
+    ]
+    lines += [
+        f"Go standard library {item['version']} for {item['app']} "
+        f"(from the {item['directive']} line, {item['source']}:{item['line']})"
+        for item in data.get("go_stdlib", [])
     ]
     for dep in data["not_checkable"]:
         where = dep["source"] + (f":{dep['line']}" if dep["line"] else "")
@@ -1789,15 +2255,38 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if errors:
             return _error_result(errors)
     public = public_hosts(project.config)  # checked before detection and any OSV call
+    named = private_packages(project.config)
     go_patterns = go_private(os.environ)
     refs = apps_from_config(project.config) if project.has_config else None
     files = list_files(project.root)
     detection = detect(project.root, refs, files=files)
-    trees, tree_warnings, private = _trees(project.root, detection, public)
+    go_all = False
+    env_warnings: list[dict[str, Any]] = []
+    go_mods = [root_rel(a.path, GO_MOD) for a in detection.apps if "go" in a.languages]
+    if go_mods and not os.environ.get("GOPRIVATE"):  # AUDIT-PRIVATE-AC03
+        value, problem = go_env_private()
+        if value is not None:
+            go_patterns = go_private({"GOPRIVATE": value}, "go env")
+        else:
+            go_all = problem == GO_ENV_FAILED
+            env_warnings.append(
+                {"code": "goprivate_unread", "app": None, "files": go_mods, "message": problem}
+            )
+    settings = private_settings(project.root, files, detection, public)
+    unrecorded: list[dict[str, Any]] = []
+    trees, tree_warnings, private = _trees(
+        project.root, detection, public, settings, named, unrecorded
+    )
     tree_warnings = _lock_warnings(files, detection, tree_warnings)
-    queries, not_checkable = collect(detection, trees, private, go_patterns)
+    queries, not_checkable = collect(detection, trees, private, go_patterns, named, go_all)
+    stdlib_queries, stdlib_items, stdlib_rows = go_stdlib(project.root, detection)
+    for query, uses in stdlib_queries.items():  # AUDIT-GO-STDLIB-AC01
+        queries.setdefault(query, []).extend(uses)
+    not_checkable = sorted([*not_checkable, *stdlib_rows], key=lambda d: (d["app"], d["name"]))
     go_via, go_warnings = _go_parents(project.root, detection)
     marks = transitive_marks(detection, trees, go_via, private)
+    for query in stdlib_queries:
+        marks.setdefault(query, {"transitive": False, "via": []})
     try:
         found = lookup(list(queries))
     except OsvError as err:
@@ -1836,7 +2325,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         detection,
         (),
         report_info,
-        [*tree_warnings, *go_warnings],
+        [*tree_warnings, *unrecorded, *env_warnings, *go_warnings],
+        stdlib_items,
     )
     data["next"] = next_step(project, advisories)
     if args.issue:

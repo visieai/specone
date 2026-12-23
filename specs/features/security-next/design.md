@@ -21,3 +21,4 @@ None.
 - [x] 2. Audit next line, JSON `next` and the issue's How to fix section (SECURITY-NEXT-AC02, SECURITY-NEXT-AC03). reuse: plugin/cli/src/specone/project.py:129 (skill_ref)
 - [x] 3. Security skill summary and Next line (SECURITY-NEXT-AC01). new pattern: skill wording only
 - [x] 4. Amended AC02: tests, then the next line when no advisory has a fixed version (SECURITY-NEXT-AC02). reuse: plugin/cli/src/specone/audit.py (the next line of task 2)
+- [x] 5. Amended AC01 (AUDIT-NO-FIX): an advisory with no fixed version gets the AUDIT-NO-FIX-AC03 fix command; the watch line and the no-command Next fallback are gone; tests check it (delivered by the AUDIT-NO-FIX skill text) (SECURITY-NEXT-AC01). new pattern: skill wording only
