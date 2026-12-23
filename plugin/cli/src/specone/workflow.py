@@ -2165,6 +2165,11 @@ def command_sha256(command: str) -> str:
     return hashlib.sha256(command.strip(" \t\n").encode("utf-8", "surrogateescape")).hexdigest()
 
 
+def narrow_command(test: str, files: list[str]) -> str | None:
+    """Stub (RUN-SCOPE-AC01)."""
+    return None
+
+
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone testrun` (AC04).
 
