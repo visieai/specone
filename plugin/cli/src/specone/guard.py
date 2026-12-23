@@ -340,9 +340,18 @@ BRACE_MARKS = str.maketrans("", "", "{},")
 
 
 def _in_order(sample: str, text: str) -> bool:
-    """Whether a sample's characters appear in a text in order (linear over-match)."""
-    chars = iter(text)
-    return all(char in chars for char in sample)
+    """Whether a text can make a sample with its characters in order (linear over-match).
+
+    A `?` or `[` in the text stands for one sample character and a `*` for
+    the rest, as the glob bash applies after brace expansion would.
+    """
+    index = 0
+    for char in text:
+        if index == len(sample) or char == "*":
+            return True
+        if char in "?[" or char == sample[index]:
+            index += 1
+    return index == len(sample)
 
 
 # The search values that are patterns: a `!` entry never applies to them,
