@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "FRICTION-FIXES",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:58:59Z",
+    "hash": "3fedbacffe7e4025dfb737ed2e353d3c2484f9f878ed3938d4748eb2e050dc89",
+    "ac_hashes": {
+      "FRICTION-FIXES-AC01": "aa341e13a81d31270c5faa83c0eecc10a8499ea6829198657eec207bd01cfc30",
+      "FRICTION-FIXES-AC02": "f566c42f642d95708ed33fa85d8a52452edfb5914044515cb81970514a3b120e",
+      "FRICTION-FIXES-AC03": "2a995e78b138cfa49bf732fb630fc087f35cb31c7ad33d807b6461c64d1adbb6"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -156,6 +175,15 @@
       "at": "2026-12-23T16:57:10Z",
       "by": "specone",
       "note": "v0.32 next-step check (2026-12-23): AC follows WAIVE-ONE; owner re-approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:58:59Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
