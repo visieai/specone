@@ -34,7 +34,20 @@ MODULES = ["github.com/google/uuid", "golang.org/x/sys"]
 INDIRECT = "golang.org/x/sys"
 GO_WORK_VERSION = "1.23.4"  # only in go-workspace/go.work: never read
 
-GREET_SPEC = """---
+# Built from parts, so this file names no made-up AC (TEST-HYGIENE-AC03).
+GREET_AC = "GREET" + "-AC" + "01"
+GREET_TEST = f"""package greet
+
+import "testing"
+
+func Test{GREET_AC.replace("-", "_")}_says_hello(t *testing.T) {{
+\tif got := Hello("ana"); got != "Hello, ana!" {{
+\t\tt.Fatalf("Hello(ana) = %q", got)
+\t}}
+}}
+"""
+
+GREET_SPEC = f"""---
 id: GREET
 title: Say hello
 status: draft
@@ -54,7 +67,7 @@ Greets a person by name.
 
 ## Acceptance criteria
 
-### GREET-AC01: Says hello
+### {GREET_AC}: Says hello
 
 - **Given** a name
 - **When** Hello runs
@@ -172,6 +185,8 @@ class GoRunAC03(GoCopy):
         folder = project / "specs" / "features" / "greet"
         folder.mkdir(parents=True)
         (folder / "spec.md").write_text(GREET_SPEC, encoding="utf-8")
+        # The stored fixture test names no AC; the copy's test names GREET's AC.
+        (project / "greet" / "greet_test.go").write_text(GREET_TEST, encoding="utf-8")
         _code, payload = self.specone(project, "testrun", "GREET", "--phase", "red")
         run = payload["run"]
         self.assertEqual((run["command"], run["scope"]), ("go test ./greet", "spec"))

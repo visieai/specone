@@ -6,7 +6,7 @@ owner: akmamun
 app: cli
 code: [evals/mass/fixtures/go-module/, evals/mass/fixtures/go-workspace/, evals/mass/fixtures/README.md, evals/build/13-go-quick-lane.toml, evals/seeds/go-greet-shout-spec/, evals/README.md, scripts/release_eval.py, README.md, CONTRIBUTING.md]
 tests: [evals/mass/tests/test_go_fixture.py, plugin/cli/tests/test_release_eval.py, plugin/cli/tests/test_go_fixture_docs.py]
-test: make -C ../.. test-spec SPEC=GO-FIXTURE
+test: make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture
 depends_on: [QA-MASS, GO-STACK, GO-AUDIT, AUDIT-GO-STDLIB, RUN-SCOPE, RELEASE-EVAL]
 last_reviewed: 2026-12-23
 ---
@@ -44,12 +44,12 @@ specone detects Go apps (GO-STACK) and audits Go modules (GO-AUDIT, AUDIT-GO-STD
 
 - **Given** a copy of `go-module`, named after the fixture
 - **When** `specone init --json` runs on it, then `specone validate --json`
-- **Then** init exits 0 and writes `.specone/config.toml` with one `[[apps]]` row for `go-module` whose `test` is `go test ./...`, and a `stack.md` for it that names Go `1.22.0`, the toolchain `go1.22.5`, the module path `example.com/greeter` and both required modules
+- **Then** init exits 0 and writes `.specone/config.toml` with one `[[apps]]` row for `go-module` whose `test` is `go test ./...`, and a `stack.md` for it that names Go `1.22.0`, the toolchain `go1.22.5`, the module path `example.com/greeter` and its `stack-deps.md`, which names both required modules
 - **And** validate then exits 0 with no errors
 
 ### GO-FIXTURE-AC03: A spec-scoped Go test run names the right packages
 
-- **Given** the initialised `go-module` copy, a spec `GREET` with one AC `GREET-AC01` written by the test, and the fixture's `greet/greet_test.go` whose test is named `TestGREET_AC01_says_hello`
+- **Given** the initialised `go-module` copy, a spec `GREET` with one AC `GREET-AC01` written by the test, and the copy's `greet/greet_test.go`, whose test the test names `TestGREET_AC01_says_hello` (the stored fixture's test names no AC, so this repository's `validate` reports no unknown AC, TEST-HYGIENE-AC03)
 - **When** `specone testrun GREET --phase red --json` runs
 - **Then** the recorded run's command is `go test ./greet` (only the package folder of the file that names the AC, not `./cmd/greeter`) and it has `scope: "spec"` (RUN-SCOPE-AC01), with or without `go` on `PATH` (without it the run exits 127)
 - **And** with `go` on `PATH`, `go test ./...` on the copy exits 0 with `GOPROXY=off`, so the fixture's own tests pass with no network
@@ -112,3 +112,4 @@ specone detects Go apps (GO-STACK) and audits Go modules (GO-AUDIT, AUDIT-GO-STD
 
 - 2026-12-23: Created (owner: Go end-to-end coverage in v0.32).
 - 2026-12-23: Owner: installs Go 1.22+ locally (`brew install go`); until then the local Go row is skipped, CI runs it.
+- 2026-12-23: AC02: the required modules are named in `stack-deps.md`, which `stack.md` links (the code's split). AC03: the stored fixture test names no AC; the test gives the copy's test the GREET AC name, so the repository's validate stays clean. Front matter `test:` also runs `evals/mass/tests/test_go_fixture.py`.
