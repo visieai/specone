@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -109,6 +109,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:16:26Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -118,5 +127,9 @@
     "SKILL-INIT-AC04": "295a97c447adeaf10309d647f98b1b23315371a83b763ea043e7a37a59381882",
     "SKILL-INIT-AC05": "67afbce2e3dbc76cdc02ffc0cca2371f500a388657ed414e916f1c1a1ca5c98b"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "859dc4987ab0dadb4e6baf342a5afbf651309314",
+    "at": "2026-12-23T17:16:23Z"
+  }
 }
