@@ -3,11 +3,13 @@
 Finds the test files of the CLI and review suites that name one of the spec's
 AC IDs (`<ID>-AC..` or `<ID_WITH_UNDERSCORES>_AC..`) and runs them through
 the strict runner like `make test` does. Exits 1 when they fail and 2 when no
-file names the spec. Standard library only.
+file names the spec. The worker count follows par_tests (TEST-WORKERS);
+a bad SPECONE_TEST_JOBS exits 2. Standard library only.
 """
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 from pathlib import Path
@@ -49,6 +51,11 @@ def main(argv: list[str], projects: list[Path] | None = None) -> int:
         print("usage: make test-spec SPEC=<ID>", file=sys.stderr)
         return 2
     spec_id = argv[0]
+    try:
+        jobs, note = par_tests.pick_jobs(os.environ)  # TEST-WORKERS
+    except par_tests.JobsError as error:
+        print(f"test-spec: {error}", file=sys.stderr)
+        return 2
     found = find_modules(spec_id, projects or default_projects())
     if not found:
         print(f"test-spec: no test file names the ACs of {spec_id}", file=sys.stderr)
@@ -56,7 +63,7 @@ def main(argv: list[str], projects: list[Path] | None = None) -> int:
     by_project: dict[Path, list[str]] = {}
     for project, module in found:
         by_project.setdefault(project, []).append(module)
-    return par_tests.run_modules(by_project, par_tests.default_jobs(), coverage=False)
+    return par_tests.run_modules(by_project, jobs, coverage=False, note=note)
 
 
 if __name__ == "__main__":

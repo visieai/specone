@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-WORKERS",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,56 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TEST-WORKERS",
+      "command_sha256": "923aff41db2b215b4c5f66197d35ba522d4147a60163d02db26fe6d249731500",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 0.545,
+      "started_at": "2026-12-23T00:52:51Z",
+      "output_tail": "bute 'pick_jobs'\n\n======================================================================\nERROR: test_TEST_WORKERS_AC03_default_is_cpus_minus_the_load (tests.test_test_workers.WorkersTest.test_TEST_WORKERS_AC03_default_is_cpus_minus_the_load)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_workers.py\", line 107, in test_TEST_WORKERS_AC03_default_is_cpus_minus_the_load\n    self.assertEqual(self.par.pick_jobs(os.environ)[0], want, load_1m)\n                     ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tf_par_tests' has no attribute 'pick_jobs'\n\n======================================================================\nERROR: test_TEST_WORKERS_AC03_summary_names_the_load_only_when_it_lowered (tests.test_test_workers.WorkersTest.test_TEST_WORKERS_AC03_summary_names_the_load_only_when_it_lowered)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_workers.py\", line 112, in test_TEST_WORKERS_AC03_summary_names_the_load_only_when_it_lowered\n    jobs, note = self.par.pick_jobs(os.environ)\n                 ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tf_par_tests' has no attribute 'pick_jobs'\n\n======================================================================\nERROR: test_TEST_WORKERS_AC03_unreadable_load_gives_one_per_cpu (tests.test_test_workers.WorkersTest.test_TEST_WORKERS_AC03_unreadable_load_gives_one_per_cpu)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_workers.py\", line 132, in test_TEST_WORKERS_AC03_unreadable_load_gives_one_per_cpu\n    self.assertEqual(self.par.pick_jobs(os.environ), (10, None))\n                     ^^^^^^^^^^^^^^^^^^\nAttributeError: module 'tf_par_tests' has no attribute 'pick_jobs'\n\n======================================================================\nFAIL: test_TEST_WORKERS_AC01_variable_sets_the_count_in_both_scripts (tests.test_test_workers.WorkersTest.test_TEST_WORKERS_AC01_variable_sets_the_count_in_both_scripts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_workers.py\", line 53, in test_TEST_WORKERS_AC01_variable_sets_the_count_in_both_scripts\n    self.assertIn(\"1 tests, 3 workers\\n\", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '1 tests, 3 workers\\n' not found in 'OK: 1 modules, 1 tests, 10 workers\\n'\n\n======================================================================\nFAIL: test_TEST_WORKERS_AC02_bad_flag_gives_argparse_usage (tests.test_test_workers.WorkersTest.test_TEST_WORKERS_AC02_bad_flag_gives_argparse_usage)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_workers.py\", line 95, in test_TEST_WORKERS_AC02_bad_flag_gives_argparse_usage\n    self.assertRaises(SystemExit) as stop,\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: SystemExit not raised\n\n======================================================================\nFAIL: test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test (tests.test_test_workers.WorkersTest.test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_workers.py\", line 79, in test_TEST_WORKERS_AC02_bad_variable_exits_2_before_any_test\n    self.assertEqual(code, 2, value)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: <MagicMock name='run_all()' id='4398520608'> != 2 : 0\n\n----------------------------------------------------------------------\nRan 9 tests in 0.105s\n\nFAILED (failures=3, errors=4)\nFAILED: 1 of 1 modules failed (1 modules, 9 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TEST-WORKERS",
+      "command_sha256": "923aff41db2b215b4c5f66197d35ba522d4147a60163d02db26fe6d249731500",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 0.54,
+      "started_at": "2026-12-23T00:53:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"TEST-WORKERS\"\nOK: 1 modules, 9 tests, 7 workers (load 3.2 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TEST-WORKERS",
+      "command_sha256": "923aff41db2b215b4c5f66197d35ba522d4147a60163d02db26fe6d249731500",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+      "dirty": true,
+      "duration_s": 0.541,
+      "started_at": "2026-12-23T00:53:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"TEST-WORKERS\"\nOK: 1 modules, 9 tests, 7 workers (load 3.9 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -52,6 +101,28 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T00:52:13Z",
+      "by": "claude",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T00:52:13Z",
+      "by": "claude",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
+    "at": "2026-12-23T00:54:03Z"
+  }
 }
