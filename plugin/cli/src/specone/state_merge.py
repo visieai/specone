@@ -149,7 +149,9 @@ def merge_states(
         return None, reasons
     merged = {name: values[name] for name in names if values[name] is not _MISSING}
     moves = merged["history"]
-    last = moves[-1].get("to") if moves and isinstance(moves[-1], dict) else None
+    last = "draft" if not moves else None  # a new or baseline-only spec is a draft
+    if moves and isinstance(moves[-1], dict):
+        last = moves[-1].get("to")
     if merged.get("state") != last:
         return None, [f"{spec}: state {merged.get('state')} is not its last move ({last})"]
     trim_runs(merged)
