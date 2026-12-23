@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "README-SECURITY",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -157,6 +157,24 @@
       "at": "2026-12-23T13:08:44Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T13:09:32Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T13:09:32Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
     }
