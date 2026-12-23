@@ -264,6 +264,7 @@ defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
 | `[ci]` `pr_check` | not written | `false` records the answer no to the pull request check workflow (`specone init --no-pr-check`), so `/specone:init` does not ask again |
 | `[updates]` `check` | on (not written) | `false` stops the daily new-release notice in `specone next` (also off with `SPECONE_NO_UPDATE_CHECK=1` and in CI) |
 | `tools` | written by `specone init --tools` | The AI tools that got skill copies, for example `["claude", "codex"]`; a later `specone init` re-checks their copies |
+| `[audit]` `go_version` | not written | The Go version that really builds your Go apps, in quotes: `"1.23.4"`; `specone audit` checks the Go standard library of every Go app at it instead of the go.mod version (written by hand) |
 | `[audit]` `private_packages` | `[]` | Package names `specone audit` never sends to OSV, in every ecosystem: `["@acme/*", "acme-core"]` (`*` only at the end) |
 | `[knowledge]` `mode`, `common_path`, `file_token_budget` | `common` (or `--knowledge`), `.specone/knowledge/common`, 1500 | Knowledge layout (`common` or `apps`), where common knowledge lives, and the size limit per knowledge file |
 | `[agents]` `stall_hours` | 6 (not written) | Hours of inactivity before a build is marked stalled. Use a positive number. |

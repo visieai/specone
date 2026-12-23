@@ -46,13 +46,13 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_go_version_override.py)
 
-- [ ] 1.1 Write failing tests for the override query, items, text, SARIF, unreadable go.mod, no Go app and no key (covers: GO-VERSION-OVERRIDE-AC01; reuse: StdlibCase (plugin/cli/tests/test_audit_go_stdlib.py:69))
-- [ ] 1.2 Write failing tests for bad values (covers: GO-VERSION-OVERRIDE-AC02; reuse: StdlibCase (plugin/cli/tests/test_audit_go_stdlib.py:69))
-- [ ] 1.3 Write failing tests for the skill wording in both copies (covers: GO-VERSION-OVERRIDE-AC03; reuse: skill_texts (plugin/cli/tests/test_audit_go_stdlib.py:337))
+- [x] 1.1 Write failing tests for the override query, items, text, SARIF, unreadable go.mod, no Go app and no key (covers: GO-VERSION-OVERRIDE-AC01; reuse: StdlibCase (plugin/cli/tests/test_audit_go_stdlib.py:69))
+- [x] 1.2 Write failing tests for bad values (covers: GO-VERSION-OVERRIDE-AC02; reuse: StdlibCase (plugin/cli/tests/test_audit_go_stdlib.py:69))
+- [x] 1.3 Write failing tests for the skill wording in both copies (covers: GO-VERSION-OVERRIDE-AC03; reuse: skill_texts (plugin/cli/tests/test_audit_go_stdlib.py:337))
 
 ### 2. Code
 
-- [ ] 2.1 Setting, override and text in `audit.py`, schema and docs (covers: GO-VERSION-OVERRIDE-AC01, GO-VERSION-OVERRIDE-AC02; reuse: go_stdlib (plugin/cli/src/specone/audit.py:1103), public_hosts (plugin/cli/src/specone/audit.py:196))
+- [x] 2.1 Setting, override and text in `audit.py`, schema and docs (covers: GO-VERSION-OVERRIDE-AC01, GO-VERSION-OVERRIDE-AC02; reuse: go_stdlib (plugin/cli/src/specone/audit.py:1103), public_hosts (plugin/cli/src/specone/audit.py:196))
 - [ ] 2.2 Security skill step 4, step 9, upgrades.md and `make skills` (covers: GO-VERSION-OVERRIDE-AC03; reuse: render_portable (plugin/cli/src/specone/tools.py))
 
 ### 3. Records

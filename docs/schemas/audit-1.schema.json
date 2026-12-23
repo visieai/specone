@@ -435,20 +435,26 @@
           "directive": {
             "enum": [
               "toolchain",
-              "go"
-            ]
+              "go",
+              "config"
+            ],
+            "description": "Where the version came from; `config` is `[audit] go_version` (GO-VERSION-OVERRIDE-AC01)."
           },
           "written": {
             "type": "string",
-            "description": "The value as written in go.mod."
+            "description": "The value as written in go.mod, or in `.specone/config.toml` for `config`."
           },
           "source": {
             "type": "string",
-            "description": "The root-relative go.mod."
+            "description": "The root-relative go.mod, or `.specone/config.toml` for `config`."
           },
           "line": {
-            "type": "integer",
-            "minimum": 1
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "The go.mod line; null only for `config`."
           }
         },
         "required": [

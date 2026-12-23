@@ -1100,12 +1100,71 @@ def _go_release(value: str) -> tuple[int, int, int] | None:
     return int(match[1]), int(match[2]), int(match[3] or 0)
 
 
+GO_VERSION_ERROR = (
+    '[audit] go_version must be a Go release version in quotes, such as "1.23.4"'
+    " (digits only: <major>.<minor> or <major>.<minor>.<patch>)"
+)
+CONFIG_SOURCE = ".specone/config.toml"
+
+
+def go_version_override(config: Mapping[str, Any]) -> str | None:
+    """Reads `[audit] go_version`, the Go version for every stdlib query.
+
+    Spec: GO-VERSION-OVERRIDE-AC02. Checked with the other `[audit]` keys,
+    before detection and any OSV call.
+
+    Returns:
+        The value as written, or None when the key (or `[audit]`) is absent.
+
+    Raises:
+        SpeconeError: When the value is not a string holding a Go release version.
+    """
+    table = config.get("audit")
+    value = table.get("go_version") if isinstance(table, dict) else None
+    if value is None:
+        return None
+    if not isinstance(value, str) or _go_release(value) is None:
+        raise SpeconeError(GO_VERSION_ERROR)
+    return value
+
+
+def _override_stdlib(
+    detection: Detection, written: str
+) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Gives the one stdlib query at the `[audit] go_version` value (GO-VERSION-OVERRIDE-AC01).
+
+    go.mod is not read: every Go app gets a `config` item and is listed in
+    the query with its own go.mod and no line, and no app gets a stdlib
+    `not_checkable` row.
+    """
+    sent = ".".join(str(part) for part in cast(tuple[int, int, int], _go_release(written)))
+    items: list[dict[str, Any]] = []
+    uses: list[dict[str, Any]] = []
+    for app in sorted(detection.apps, key=lambda a: a.name):
+        if "go" not in app.languages:
+            continue
+        source = GO_MOD if app.path == "." else f"{app.path}/{GO_MOD}"
+        items.append(
+            {
+                "app": app.name,
+                "version": sent,
+                "directive": "config",
+                "written": written,
+                "source": CONFIG_SOURCE,
+                "line": None,
+            }
+        )
+        uses.append({"app": app.name, "source": source, "line": None})
+    return ({Query("Go", STDLIB, sent): uses} if uses else {}), items, []
+
+
 def go_stdlib(
-    root: Path, detection: Detection
+    root: Path, detection: Detection, override: str | None = None
 ) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Gives one OSV query for the Go standard library of each Go app.
 
-    Spec: AUDIT-GO-STDLIB-AC01, AC02. The version comes from the go.mod
+    Spec: AUDIT-GO-STDLIB-AC01, AC02; GO-VERSION-OVERRIDE-AC01 (`override`,
+    the `[audit] go_version` value, replaces the go.mod versions). The version comes from the go.mod
     `toolchain go<X>` line when `<X>` is a release version not lower than the
     `go` line, else from the `go` line; `<major>.<minor>` is sent as
     `<major>.<minor>.0`. go.mod is read as text (no Go command), only the
@@ -1115,12 +1174,15 @@ def go_stdlib(
     Args:
         root: The project root.
         detection: The stack detection result.
+        override: The `[audit] go_version` value, or None.
 
     Returns:
         The queries (each with every app's go.mod and line), the `go_stdlib`
         items sorted by app, and one `not_checkable` row per Go app with no
         usable version (or a go.mod that cannot be read).
     """
+    if override is not None:
+        return _override_stdlib(detection, override)
     queries: dict[Query, list[dict[str, Any]]] = {}
     items: list[dict[str, Any]] = []
     rows: list[dict[str, Any]] = []
@@ -2488,7 +2550,11 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
     ]
     lines += [
         f"Go standard library {item['version']} for {item['app']} "
-        f"(from the {item['directive']} line, {item['source']}:{item['line']})"
+        + (
+            f"(from [audit] go_version, {item['source']})"
+            if item["directive"] == "config"
+            else f"(from the {item['directive']} line, {item['source']}:{item['line']})"
+        )
         for item in data.get("go_stdlib", [])
     ]
     for dep in data["not_checkable"]:
@@ -2676,6 +2742,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             return _error_result(errors)
     public = public_hosts(project.config)  # checked before detection and any OSV call
     named = private_packages(project.config)
+    go_version = go_version_override(project.config)  # GO-VERSION-OVERRIDE-AC02
     go_patterns = go_private(os.environ)
     refs = apps_from_config(project.config) if project.has_config else None
     missing = [
@@ -2712,7 +2779,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     # The tree walk finds an alias by its folder; queries use the real name.
     queried, alias_of = real_names(detection, npm_aliases(project.root, detection, private, named))
     queries, not_checkable = collect(queried, trees, private, go_patterns, named, go_all)
-    stdlib_queries, stdlib_items, stdlib_rows = go_stdlib(project.root, detection)
+    stdlib_queries, stdlib_items, stdlib_rows = go_stdlib(project.root, detection, go_version)
     for query, uses in stdlib_queries.items():  # AUDIT-GO-STDLIB-AC01
         queries.setdefault(query, []).extend(uses)
     not_checkable = sorted([*not_checkable, *stdlib_rows], key=lambda d: (d["app"], d["name"]))

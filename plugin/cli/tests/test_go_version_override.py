@@ -118,9 +118,7 @@ class OverrideAC01(StdlibCase):
                 {"app": "b", "source": "b/go.mod", "line": None},
             ],
         )
-        locations = [
-            r["locations"][0]["physicalLocation"] for r in sarif["runs"][0]["results"]
-        ]
+        locations = [r["locations"][0]["physicalLocation"] for r in sarif["runs"][0]["results"]]
         self.assertEqual(
             [(p["artifactLocation"]["uri"], "region" in p) for p in locations],
             [("a/go.mod", False), ("b/go.mod", False)],
@@ -197,7 +195,11 @@ class BadValueAC02(StdlibCase):
         # GO-VERSION-OVERRIDE-AC02: the text run exits 1 with the message, and a
         # report run writes no report.
         fake = FakeOsv(hits={}, records={})
-        files = {CONFIG: config("1.23"), "svc/go.mod": go_mod("go 1.22"), "in.json": "{\"findings\": []}"}
+        files = {
+            CONFIG: config("1.23"),
+            "svc/go.mod": go_mod("go 1.22"),
+            "in.json": '{"findings": []}',
+        }
         with temp_dir() as tmp:
             root = write(tmp, files)
             code, _out, err = self.cli(root, fake=fake)
@@ -251,7 +253,9 @@ class SkillAC03(unittest.TestCase):
         # GO-VERSION-OVERRIDE-AC03: the portable copy equals the rendered plugin
         # skill, and a CRLF checkout reads the same text.
         portable = skill_copies("security")["portable"]
-        self.assertEqual(Path(portable).read_text(encoding="utf-8"), portable_skill_text("security"))
+        self.assertEqual(
+            Path(portable).read_text(encoding="utf-8"), portable_skill_text("security")
+        )
         for label, path in skill_copies("security").items():
             crlf = with_linked_parts(Path(path)).replace("\n", "\r\n")
             with self.subTest(copy=label):

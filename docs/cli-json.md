@@ -595,7 +595,18 @@ sorted by app: `app`, `version` (as sent), `directive` (`toolchain` or
 (from the <directive> line, <source>:<line>)". A stdlib advisory is a
 direct row at that line, like any Go row. An app with no usable version
 (or a go.mod that cannot be read) gets the `not_checkable` row `stdlib`
-with the reason `no released Go version in the go or toolchain line`. Advisories are sorted by severity, package and ID; exit 0
+with the reason `no released Go version in the go or toolchain line`.
+`[audit] go_version` in `.specone/config.toml` (GO-VERSION-OVERRIDE), a
+quoted Go release version such as `"1.23.4"`, replaces the go.mod versions:
+one stdlib query at that version covers every Go app, each `go_stdlib` item
+has `directive` `config`, `written` the value as in the config, `source`
+`.specone/config.toml` and `line: null`, the text line is "Go standard
+library <version> for <app> (from [audit] go_version, .specone/config.toml)",
+the advisory's `apps[]` lists each app's go.mod with `line: null`, and no app
+gets a stdlib `not_checkable` row. Any other value exits 1 with
+`[audit] go_version must be a Go release version in quotes, such as "1.23.4"
+(digits only: <major>.<minor> or <major>.<minor>.<patch>)` before detection
+and any OSV call. Advisories are sorted by severity, package and ID; exit 0
 whether or not there are any. `warnings` start with one `app_missing`
 warning per `[[apps]]` path that is not a folder (`<name>: [[apps]] path
 <path> is not a folder; fix the path in .specone/config.toml`, files empty;
