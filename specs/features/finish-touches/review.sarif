@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "FINISH-TOUCHES",
         "last_review": {
-          "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
-          "spec_sha256": "63024e9e47925bbe2e8a0f81fab548c529acd5cf4b748ba88b6f17a03d99ae13",
-          "ac_sha256": "b60fbb75a598c8c1912bfeaef9b03386458c061fb380fc3d17bdfd54983ac5a6",
-          "at": "2026-12-23T17:15:17Z",
+          "commit": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
+          "spec_sha256": "2c854fbe4b97a530e7199def20218cbdd0f9970dd5360f773738eab9036eb090",
+          "ac_sha256": "5984a491f296ef9c853b57cf630c4cd97205412bf14a33948af496b0e224a7f8",
+          "at": "2026-12-23T18:16:54Z",
           "lenses": {
-            "spec-compliance": "f14b27b21b4ed71fab413c73952b180c17562906",
-            "security": "f14b27b21b4ed71fab413c73952b180c17562906"
+            "spec-compliance": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
+            "security": "b52c915311b9cc8e93bf992719761038a7e3ff0c"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
