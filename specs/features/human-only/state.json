@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HUMAN-ONLY",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -223,6 +223,23 @@
       "started_at": "2026-12-23T11:37:15Z",
       "output_tail": "python3 scripts/test_spec.py \"HUMAN-ONLY\"\nOK: 5 modules, 161 tests, 5 workers (load 5.6 on 10 CPUs)\n",
       "move_index": 21,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=HUMAN-ONLY",
+      "command_sha256": "efee0344bff41d7b82ad1831599653b71420fb802ab673c8cbac714cfd826930",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a7265b39dba6bba9a5a04ad8d06fed02dd03db35",
+      "dirty": false,
+      "duration_s": 21.333,
+      "started_at": "2026-12-23T13:08:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"HUMAN-ONLY\"\nOK: 6 modules, 182 tests, 4 workers (load 6.6 on 10 CPUs)\n",
+      "move_index": 27,
       "collection_error": false,
       "scope": "spec"
     }
@@ -471,6 +488,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T13:09:18Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
