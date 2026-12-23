@@ -93,6 +93,8 @@ BACKWARD: frozenset[tuple[str, str]] = frozenset(
 QUICK_BACKWARD: frozenset[tuple[str, str]] = frozenset(
     {("implementing", "approved"), ("verifying", "approved")}
 )
+# AMEND-PROOF-AC03: the amend path, guarded by `amend_proof_missing` (workflow).
+AMEND_PATH: frozenset[tuple[str, str]] = frozenset({("approved", "verifying")})
 
 StateData = dict[str, Any]
 
@@ -663,7 +665,7 @@ def allowed_moves(state: StateData) -> list[str]:
         # CLI-STATE-AC02: back to the origin, a rework move to spec_review, or cancelled.
         origin = state.get("blocked_from")
         return [s for s in STATES if s in (origin, "spec_review") and s in ACTIVE] + ["cancelled"]
-    pairs = FORWARD | BACKWARD
+    pairs = FORWARD | BACKWARD | AMEND_PATH
     if state.get("lane") == "quick":
         pairs = pairs | QUICK_FORWARD | QUICK_BACKWARD
     targets = {to for frm, to in pairs if frm == current} | {"blocked", "cancelled"}
@@ -1171,6 +1173,11 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
             False, state["state"], target, False, False, [hint], allowed_moves(state), state
         )
         return move_result(project, cast(str, spec.id), refused)
+    mutate = None
+    if (state["state"], target) in AMEND_PATH:
+        from specone.shared_proof import amend_mutate  # it imports this module
+
+        mutate = amend_mutate(project, spec)  # AMEND-PROOF-AC03: does what approve does
     outcome = apply_move(
         project,
         spec,
@@ -1179,6 +1186,7 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
         note=args.note,
         force=args.force,
         question=args.question,
+        mutate=mutate,
         waive=("red_green_missing",) if args.no_behavior_change else (),
         no_behavior_change=args.no_behavior_change,
     )

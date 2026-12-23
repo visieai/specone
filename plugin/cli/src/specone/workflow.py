@@ -36,6 +36,9 @@ from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
 from specone.shared_proof import (
     all_runs,
+    amend_move_refusal,
+    amend_path_source,
+    amend_proof,
     failed_by,
     is_failed,
     reused_record,
@@ -1417,6 +1420,11 @@ def _done_guard(move: Move) -> list[Refusal]:
             hint += f' --cmd "{secrets.mask_secret_values(check)}"'
         message = "; ".join(problems) + f"; run `{hint}`"
         refusals.append(Refusal("done_verify_missing", message, True))
+    source = amend_path_source(move.state)
+    if source is not None:  # AMEND-PROOF-AC04: the source must still have its proof
+        _run, gone = amend_proof(move.project, move.spec, source)
+        if gone:
+            refusals.append(Refusal("amend_source_open", f"amend source {source}: {gone}", True))
     reviewed, why = review_at_head(move.project, move.spec)
     if not reviewed:
         refusals.append(Refusal("done_review_missing", why, True))
@@ -1443,7 +1451,25 @@ def _done_guard(move: Move) -> list[Refusal]:
     return refusals
 
 
+def _amend_guard(move: Move) -> list[Refusal]:
+    """Guards the amend path move `approved -> verifying` (AMEND-PROOF-AC03).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        A non-forceable `amend_proof_missing` refusal, or nothing.
+    """
+    if move.frm != "approved" or move.to != "verifying":
+        return []
+    why = amend_move_refusal(move.project, move.spec, move.state)
+    if why is None:
+        return []
+    return [Refusal("amend_proof_missing", f"no amend proof: {why}", False)]
+
+
 register_guard(_plan_guard)
+register_guard(_amend_guard)
 register_guard(review_ready_guard)
 register_guard(_red_green_guard)
 register_guard(_done_guard)

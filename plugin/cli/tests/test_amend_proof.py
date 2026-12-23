@@ -44,7 +44,7 @@ REBUILD = "amend without --source to rebuild"
 
 def amended_history(source: str = OTHER) -> list[dict[str, Any]]:
     """A history up to `spec_review` whose last move names the amend source."""
-    history = path_to("approved") + [entry("approved", "spec_review")]
+    history = [*path_to("approved"), entry("approved", "spec_review")]
     history[-1]["amend_source"] = source
     return history
 
@@ -73,9 +73,7 @@ class AmendProofCase(SharedProofCase):
         """Writes OTHER in implementing with runs (by default one proof run)."""
         fields.setdefault("state", "implementing")
         fields.setdefault("history", path_to("implementing"))
-        write_state(
-            self.root, OTHER, runs=[self.proof_run()] if runs is None else runs, **fields
-        )
+        write_state(self.root, OTHER, runs=[self.proof_run()] if runs is None else runs, **fields)
 
     def cli(self, root: Path, *args: str) -> tuple[int, dict[str, Any]]:
         """Runs a command with `--root` and JSON output."""
@@ -113,7 +111,7 @@ class AmendProofCase(SharedProofCase):
         """DEMO's spec.md and state.json bytes."""
         return (self.root / spec_rel(SPEC)).read_bytes(), state_file(self.root, SPEC).read_bytes()
 
-    def codes(self, payload: dict[str, Any]) -> list[str]:
+    def refusal_codes(self, payload: dict[str, Any]) -> list[str]:
         """The refusal codes of a payload."""
         return [r["code"] for r in payload.get("refusals", [])]
 
@@ -155,7 +153,7 @@ class AmendSourceAC01Test(AmendProofCase):
 
     def test_AMEND_PROOF_AC01_refused_cases_write_nothing(self) -> None:
         # AMEND-PROOF-AC01 (And): no such spec, X itself, cancelled, no proof run.
-        cases = {
+        cases: dict[str, tuple[str, dict[str, Any]]] = {
             "NO-SUCH": ("NO-SUCH", {}),
             "itself": (SPEC, {}),
             "cancelled": (OTHER, {"state": "cancelled"}),
@@ -243,7 +241,8 @@ class ApproveAC02Test(AmendProofCase):
         run = state["runs"][0]
         source = self.proof_run()
         self.assertEqual((run["phase"], run["proven_by"]), ("green", OTHER))
-        self.assertEqual(run["move_index"], len(state["history"]) - 1)
+        # move_index as testrun records it right after the move (runs since entering verifying)
+        self.assertEqual(run["move_index"], len(state["history"]))
         for key in COPIED:
             self.assertEqual(run[key], source[key], key)
 
@@ -350,7 +349,7 @@ class DoneAC04Test(AmendProofCase):
 
     def on_amend_path(self, extra: list[dict[str, Any]] | None = None) -> None:
         """DEMO in verifying through the amend path (state written directly)."""
-        history = amended_history() + [entry("spec_review", "approved")]
+        history = [*amended_history(), entry("spec_review", "approved")]
         history.append({**entry("approved", "verifying"), "amend_source": OTHER})
         history += extra or []
         write_state(self.root, SPEC, state=history[-1]["to"], history=history)
@@ -362,7 +361,7 @@ class DoneAC04Test(AmendProofCase):
     def test_AMEND_PROOF_AC04_source_without_proof_refuses_done(self) -> None:
         # AMEND-PROOF-AC04 (Then, And): SRC sent back to implementing has no proof:
         # amend_source_open names SRC and its state.
-        self.source(history=path_to("implementing") + [entry("verifying", "implementing")])
+        self.source(history=[*path_to("implementing"), entry("verifying", "implementing")])
         self.on_amend_path()
         code, payload = self.done()
         self.assertEqual(code, 1, payload)
@@ -377,7 +376,7 @@ class DoneAC04Test(AmendProofCase):
         self.on_amend_path()
         code, payload = self.done()
         self.assertEqual(code, 1, payload)
-        codes = self.codes(payload)
+        codes = self.refusal_codes(payload)
         self.assertNotIn("amend_source_open", codes)
         self.assertIn("done_verify_missing", codes)
         self.assertIn("done_review_missing", codes)
@@ -385,11 +384,9 @@ class DoneAC04Test(AmendProofCase):
     def test_AMEND_PROOF_AC04_back_in_implementing_normal_path(self) -> None:
         # AMEND-PROOF-AC04 (And): after implementing, AC04 no longer applies; red then green.
         self.source(runs=[])
-        self.on_amend_path(
-            [entry("verifying", "implementing"), entry("implementing", "verifying")]
-        )
+        self.on_amend_path([entry("verifying", "implementing"), entry("implementing", "verifying")])
         code, payload = self.done()
-        self.assertNotIn("amend_source_open", self.codes(payload))
+        self.assertNotIn("amend_source_open", self.refusal_codes(payload))
         write_state(
             self.root,
             SPEC,
@@ -398,4 +395,4 @@ class DoneAC04Test(AmendProofCase):
         )
         code, payload = self.cli(self.root, "state", "set", SPEC, "reviewing", "--by", "x")
         self.assertEqual(code, 1, payload)
-        self.assertIn("red_green_missing", self.codes(payload))
+        self.assertIn("red_green_missing", self.refusal_codes(payload))
