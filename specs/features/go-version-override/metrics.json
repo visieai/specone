@@ -1,0 +1,20 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "GO-VERSION-OVERRIDE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC01 When said --json only, but a Then clause checks the text output line; When now covers runs with and without --json.",
+      "step": null,
+      "at": "2026-12-23T06:26:26Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03 open item reused the step 9 'upgrade <package> to <upgrade_to>' text, which would send /specone:fix to a go.mod toolchain upgrade; AC03 now names its own fix command.",
+      "step": null,
+      "at": "2026-12-23T06:26:26Z"
+    }
+  ],
+  "summary": null
+}

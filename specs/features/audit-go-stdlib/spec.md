@@ -138,3 +138,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Created (v0.32 plan, security gap 4a).
 - 2026-12-22: Amended (owner decision 2026-12-22): AC04 names the AUDIT-NO-FIX choices by their words `mitigate` and `waive`, not letters B and C.
 - 2026-12-22: AUDIT-GO-STDLIB-AC04 amended: Owner decision 2026-12-22: AUDIT-NO-FIX choices named by words mitigate and waive
+- 2026-12-23: To be amended by GO-VERSION-OVERRIDE (AC01, AC02, AC04): `[audit] go_version` in `.specone/config.toml` replaces the go.mod version for every Go app (`go_stdlib` directive `config`, `line: null`, no stdlib `not_checkable` row), and the security skill runs no `go get toolchain` for such a row. The AC text changes through `specone amend` after the owner approves GO-VERSION-OVERRIDE.
