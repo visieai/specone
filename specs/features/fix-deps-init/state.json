@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-DEPS-INIT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -415,11 +415,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:15:00Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
-    "at": "2026-12-21T09:33:26Z"
+    "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+    "at": "2026-12-23T10:14:56Z"
   },
   "knowledge": {
     "at": "2026-12-21T09:43:02Z",

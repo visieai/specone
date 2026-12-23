@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.29.0",
+          "version": "0.31.0",
           "rules": [
             {
               "id": "security/node-nonregistry-exact-pin-fallback"
@@ -50,7 +50,8 @@
       "results": [
         {
           "ruleId": "security/node-nonregistry-exact-pin-fallback",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A direct Node dependency whose lock entry is not a registry entry (workspace link, file or git) is left out by the lock readers, then node.py pins it from an exact package.json version, so its private name and version go to OSV and stack.md."
           },
@@ -97,7 +98,8 @@
         },
         {
           "ruleId": "spec-compliance/multi-app-reimplements-app-for",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_check_multi_app writes its own spec-test and first-app lookup instead of reusing workflow.spec_test/app_for, so with app: [missing, api] it says no app's tests run though api's do, and a blank test string hides the warning."
           },
@@ -144,7 +146,8 @@
         },
         {
           "ruleId": "spec-compliance/uv-lock-own-registry-test",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "read_python_lock's uv.lock branch has its own registry test instead of reusing _toml_registry_entry as plan task 2.2 says, and the two disagree."
           },
@@ -191,7 +194,8 @@
         },
         {
           "ruleId": "spec-compliance/launcher-lone-surrogate-crash",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The surrogate-pair join raises UnicodeDecodeError at module level when TARGET holds a lone surrogate (POSIX path with non-UTF-8 bytes), so the launcher crashes where it worked before."
           },
@@ -238,7 +242,8 @@
         },
         {
           "ruleId": "spec-compliance/pipfile-versionless-entry-not-marked",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A Pipfile.lock git/path/file entry with no version key is skipped instead of marked non-registry, so it is listed as 'no resolved version' rather than the name-only 'not a registry entry' row."
           },
@@ -285,7 +290,8 @@
         },
         {
           "ruleId": "spec-compliance/private-hides-unlocked-constraints",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_private also turns dependencies with no lockfile entry (github:, npm: alias, workspace:) into name-only rows with a null constraint, beyond AC02's locked direct dependencies."
           },
@@ -332,7 +338,8 @@
         },
         {
           "ruleId": "spec-compliance/multi-app-extra-exclusions",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Reusing _form_checked also skips legacy, deprecated, adopt-generated and invalid-ID specs, but AC06 excludes only done and cancelled."
           },
@@ -379,7 +386,8 @@
         },
         {
           "ruleId": "spec-compliance/audit-docs-miss-private-row",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The audit JSON docs do not describe the new name-only row with reason 'not a registry entry' and constraint null."
           },
@@ -426,7 +434,8 @@
         },
         {
           "ruleId": "spec-compliance/app-for-implicit-reexport",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "context.py imports app_for from specone.workflow, which only re-imports it from specone.project; mypy strict reports attr-defined, so make check fails."
           },
@@ -525,7 +534,8 @@
         },
         {
           "ruleId": "spec-compliance/workflow-docstring-lists-app-for",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The module docstring still says workflow holds app_for."
           },
@@ -572,7 +582,8 @@
         },
         {
           "ruleId": "spec-compliance/spec-code-list-missing-files",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The spec's code: list misses node.py, project.py and workflow.py."
           },
@@ -621,14 +632,15 @@
       "properties": {
         "spec_id": "FIX-DEPS-INIT",
         "last_review": {
-          "commit": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
-          "spec_sha256": "484b8d85833101fc1060e7e562517452b65a29395c83989ec1280757ad6e2b20",
-          "ac_sha256": "7410e0708b519ab74150d7a46fca60ae9e539025c9a4be4a325762a063293af3",
-          "at": "2026-12-21T09:33:26Z",
+          "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+          "spec_sha256": "f971eacb380ad1178d266b8a6dc626e14e7a1a48c1f3e3706af14c57dbf084c1",
+          "ac_sha256": "8ce98e1458a3bf0fcc4433a42e3daefab2621c7b72cb8f34c6354f974bb7cd7d",
+          "at": "2026-12-23T10:14:56Z",
           "lenses": {
-            "security": "02797e3cb7095ff75aa3837fbe568fe35731e6ff",
-            "spec-compliance": "02797e3cb7095ff75aa3837fbe568fe35731e6ff"
+            "security": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+            "spec-compliance": "2a575bcda04d13ccee30c34ab5144d7aec050cb9"
           },
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
