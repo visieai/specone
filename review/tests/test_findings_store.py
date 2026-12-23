@@ -837,6 +837,13 @@ class BrokenRefGitHub(FakeGitHub):
         raise GitHubError(403, "refused", rate_limited=False)
 
 
+class ServerErrorRefGitHub(FakeGitHub):
+    """A `FakeGitHub` whose state ref read still meets a server error after its retries."""
+
+    def get_ref(self, ref: str) -> str | None:
+        raise GitHubError(502, "bad gateway", rate_limited=False, call="GET git/ref")
+
+
 class FallbackRunTest(PipelineCase):
     def test_FINDINGS_STORE_AC06_unreadable_ref_uses_markers_and_says_so(self) -> None:
         result = self.run_action(input_env(), github=BrokenRefGitHub())
@@ -868,6 +875,15 @@ class FallbackRunTest(PipelineCase):
         # An unreadable store is never overwritten; publishing may still write.
         store_writes = [name for name, _ in gh.writes if name in {"create_commit", "set_ref"}]
         self.assertEqual(store_writes, [])
+
+    def test_FINDINGS_STORE_AC06_server_error_that_stays_ends_the_run_as_partial(self) -> None:
+        # A read still failing with a server error is not a missing ref: no marker rebuild.
+        result = self.run_action(input_env(), github=ServerErrorRefGitHub())
+        self.assertNotIn(NOT_USED_NOTE, result.summary)
+        self.assertIn("**Partial review:**", result.summary)
+        self.assertEqual(result.github.writes, [])
+        self.assertEqual(result.llm.requests, [])
+        self.assertEqual(result.code, 1)
 
     def test_FINDINGS_STORE_AC06_readable_store_says_nothing(self) -> None:
         result = self.run_action(input_env(), github=FakeGitHub())
