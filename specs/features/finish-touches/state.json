@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINISH-TOUCHES",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -177,6 +177,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:15:22Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -186,5 +195,9 @@
     "FINISH-TOUCHES-AC04": "9854883ba517f8f0eb37cca788df2f40cf00de95f3b6daa9eb099bad62a6b013",
     "FINISH-TOUCHES-AC05": "6a406b1ba06175cb3865a05ecf9956fe57d19d370b0a4455c1af51ff19603433"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+    "at": "2026-12-23T17:15:17Z"
+  }
 }
