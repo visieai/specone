@@ -31,7 +31,7 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 - A mismatch is the owner's choice. For each, ask: change the code or change the spec? Each
   question ends with `Recommended: <answer>`. Ask up to 4 per message
   (independent questions in one batch). When the same code was already a
-  review finding the user accepted or waived (read
+  review finding the owner waived (read
   `review.sarif` in the spec's folder), suggest that earlier
   decision; still ask. Record each question with `specone metrics add <ID>
   --question - --step verify --json` (stdin: <text>).

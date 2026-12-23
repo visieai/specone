@@ -646,6 +646,8 @@ class StdinTextAC04Test(unittest.TestCase):
             "waive",
             "DEMO",
             "F1",
+            "--type",
+            "wont-fix",
             "--by",
             "Ann",
             "--reason",

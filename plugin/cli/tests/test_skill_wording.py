@@ -199,36 +199,35 @@ class DoneOpenMajorsAC04Test(unittest.TestCase):
 
     def test_SKILL_WORDING_AC04_preflight_refuses_on_open_majors(self) -> None:
         # SKILL-WORDING-AC04: step 0 reads `findings list`, writes nothing, names
-        # each open major's ID, points to the review step or `findings accept` /
-        # `findings waive`, and returns `refused`.
+        # each open major's ID, points to the review step or `findings waive`
+        # (amended by WAIVE-ONE: accept removed), and returns `refused`.
         for label, path in copies("done").items():
             with self.subTest(copy=label):
                 step = numbered_step(normalize(section(read(path), "Steps")), 0)
                 self.assertTrue(step, "no step 0")
                 self.assertIn(FINDINGS_LIST, step)
                 tail = step[step.find(FINDINGS_LIST) :]
+                self.assertNotIn("findings accept", tail)
                 for needle in (
                     "major",
                     "write nothing",
                     "ID",
                     "review step",
-                    # Full terminal commands (`specone findings accept`) since v0.31.
-                    "findings accept`",
                     "findings waive`",
                     "`refused`",
                 ):
                     self.assertIn(needle, tail, f"the open-majors check lacks {needle!r}")
 
     def test_SKILL_WORDING_AC04_accepted_waived_and_no_sarif_pass(self) -> None:
-        # SKILL-WORDING-AC04: accepted and waived majors, and a spec with no
-        # `review.sarif`, do not stop done.
+        # SKILL-WORDING-AC04: waived majors (old accepted ones read as waived,
+        # WAIVE-ONE-AC04), and a spec with no `review.sarif`, do not stop done.
         for label, path in copies("done").items():
             with self.subTest(copy=label):
                 step = numbered_step(normalize(section(read(path), "Steps")), 0)
                 start = step.find(FINDINGS_LIST)
                 self.assertGreaterEqual(start, 0, "step 0 never reads `findings list`")
                 tail = step[start:]
-                for needle in ("accepted", "waived", "`review.sarif`"):
+                for needle in ("waived", "`review.sarif`"):
                     self.assertIn(needle, tail, f"the open-majors check lacks {needle!r}")
 
     def test_SKILL_WORDING_AC04_check_runs_before_any_write(self) -> None:

@@ -222,7 +222,8 @@ class HelpGroupsAC04Test(ApproveCase):
         out = flat(help_text())
         epilog = out[out.index("getting started") :]
         self.assertIn("findings waive", epilog)
-        self.assertIn("findings accept", epilog)
+        # WAIVE-ONE-AC03: waive is the only owner action on findings; accept is gone.
+        self.assertNotIn("findings accept", epilog)
 
 
 class DoneContextAC05Test(ApproveCase):

@@ -264,8 +264,19 @@ class DamagedFilesAC02Test(HardeningCase):
             "acceptance-text": {"acceptance": "yes"},
         }
         commands = (
-            ["findings", "waive", SPEC, "F1", "--by", "anna", "--reason", "ok"],
-            ["findings", "accept", SPEC, "F1", "--by", "anna"],
+            # WAIVE-ONE: `findings accept` was removed; waive takes a reason type.
+            [
+                "findings",
+                "waive",
+                SPEC,
+                "F1",
+                "--type",
+                "wont-fix",
+                "--by",
+                "anna",
+                "--reason",
+                "ok",
+            ],
         )
         for name, change in cases.items():
             for argv in commands:
@@ -281,8 +292,19 @@ class DamagedFilesAC02Test(HardeningCase):
         # CLI-HARDENING-AC02: a waiver or acceptance that is not an object is
         # refused even when it is falsy ([], "", 0, false).
         commands = (
-            ["findings", "waive", SPEC, "F1", "--by", "anna", "--reason", "ok"],
-            ["findings", "accept", SPEC, "F1", "--by", "anna"],
+            # WAIVE-ONE: `findings accept` was removed; waive takes a reason type.
+            [
+                "findings",
+                "waive",
+                SPEC,
+                "F1",
+                "--type",
+                "wont-fix",
+                "--by",
+                "anna",
+                "--reason",
+                "ok",
+            ],
         )
         falsy: tuple[Any, ...] = ([], "", 0, False)
         for field in ("waiver", "acceptance"):
@@ -740,7 +762,7 @@ class DuplicateIdsAC06Test(HardeningCase):
     """CLI-HARDENING-AC06: duplicate spec IDs are refused by write commands."""
 
     def test_CLI_HARDENING_AC06_write_commands_refuse_duplicate_ids(self) -> None:
-        # CLI-HARDENING-AC06: state set, testrun, findings add|waive|accept,
+        # CLI-HARDENING-AC06: state set, testrun, findings add|waive,
         # metrics record|add and lane exit 1 naming both folders, change nothing.
         commands = {
             "state set": ["state", "set", SPEC, "cancelled"],
@@ -753,8 +775,18 @@ class DuplicateIdsAC06Test(HardeningCase):
                 f'{PY} -c "raise SystemExit(1)"',
             ],
             "findings add": ["findings", "add", SPEC, "--lens", "security", "--input", "-"],
-            "findings waive": ["findings", "waive", SPEC, "F1", "--by", "anna", "--reason", "ok"],
-            "findings accept": ["findings", "accept", SPEC, "F1", "--by", "anna"],
+            "findings waive": [
+                "findings",
+                "waive",
+                SPEC,
+                "F1",
+                "--type",
+                "wont-fix",
+                "--by",
+                "anna",
+                "--reason",
+                "ok",
+            ],
             "metrics record": ["metrics", "record", SPEC],
             "metrics add": ["metrics", "add", SPEC, "--tokens", "5"],
             "lane": ["lane", SPEC, "quick"],

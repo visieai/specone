@@ -199,7 +199,7 @@ class OwnerAdvisoryAC03(CloseCase):
     def test_WAIVER_HUMAN_AC03_spec_first_as_today_else_both_usages(self) -> None:
         root = self.repo()
         self.add(root, [finding()])
-        code, out, err = owner(root, "waive", "DEMO F1 checked by hand")
+        code, out, err = owner(root, "waive", "DEMO F1 false-positive checked by hand")
         self.assertEqual(code, 0, (out, err))
         self.assertFalse((root / STORE).exists())
         before = snapshot(root)
@@ -207,7 +207,12 @@ class OwnerAdvisoryAC03(CloseCase):
             with self.subTest(words=words):
                 code, out, err = owner(root, "waive", words)
                 self.assertEqual(code, 2, (out, err))
-                self.assertIn("/specone:waive <ID> <finding> <reason>", out + err)
+                # WAIVER-HUMAN-AC03 (amended by WAIVE-ONE): the finding form takes a reason type.
+                self.assertIn(
+                    "/specone:waive <ID> <finding>... "
+                    "<false-positive|accepted-risk|wont-fix> <reason>",
+                    out + err,
+                )
                 self.assertIn(ADVISORY_USAGE, out + err)
                 self.assertEqual(snapshot(root), before)
 
@@ -218,7 +223,9 @@ class OwnerAdvisoryAC03(CloseCase):
         hint = re.search(r"^argument-hint: (.*)$", head, re.M)
         assert description is not None and hint is not None
         self.assertIn("advisory", description.group(1))
-        self.assertIn("<ID> <finding> <reason>", hint.group(1))
+        self.assertIn(
+            "<ID> <finding>... <false-positive|accepted-risk|wont-fix> <reason>", hint.group(1)
+        )
         self.assertIn("<advisory ID> <reason>", hint.group(1))
         tools = 'Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner waive --exit-zero *)'
         tools = f"allowed-tools: {tools}"

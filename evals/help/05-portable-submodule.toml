@@ -10,7 +10,7 @@ name = "05-portable-submodule"
 skill = "help"
 covers = ["SKILL-HELP-AC01", "SKILL-HELP-AC02"]
 fixture = "python-flask"
-description = "specone added as a submodule from the dist branch and set up with --tools claude; /specone-help reaches the CLI through .specone/bin/specone, line 1 is the next step, commands are written as specone-<name>, and nothing changes."
+description = "specone added as a submodule from the dist branch and set up with --tools claude; /specone-help runs no specone next and ends with the specone-status line, commands are written as specone-<name>, and nothing changes."
 runs = 5
 pass_rate = 0.8
 
@@ -30,13 +30,13 @@ say = ["/specone-help", "/specone-help all"]
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = '\.specone/bin/specone"?\s+next\b.*--json'
-min = 1
+match = '\.specone/bin/specone"?\s+next\b.*'
+max = 0
 
 [[checks]]
 kind = "transcript"
 turn = 1
-match = '\nNext: `[^`\n]*\bspecone-spec\b[^\n]*`\s*\Z'
+match = '\nSee what to do next: `specone-status`\s*\Z'
 
 [[checks]]
 kind = "transcript"

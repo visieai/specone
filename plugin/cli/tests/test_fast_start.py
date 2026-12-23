@@ -456,8 +456,9 @@ class FastStartAC01WaivedBlockerTest(CloseCase):
         root = self.repo()
         self.add(root, [finding()])
         code, out = self.cli(
-            root, "findings", "waive", CLOSE_SPEC, "F1", "--by", "Ann", "--reason", "r"
-        )
+            root, "findings", "waive", CLOSE_SPEC, "F1", "--by", "Ann", "--reason", "r",
+            "--type", "wont-fix",  # WAIVE-ONE-AC01: a waiver names its reason type
+        )  # fmt: skip
         self.assertEqual(code, 0, out)
         argv = ["--root", str(root), "validate", CLOSE_SPEC, "--json"]
         lazy = run_child(argv, eager=False)

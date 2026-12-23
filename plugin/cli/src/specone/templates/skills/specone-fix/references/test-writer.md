@@ -73,8 +73,8 @@ the plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
 - Do not record runs (`specone testrun`), change state, commit or install
   anything, and never push. The skill does that, except pushing, which
   nobody does.
-- Never run `specone approve`, `specone findings waive`, `specone findings
-  accept` or `specone owner`, and never pass `--force`.
+- Never run `specone approve`, `specone findings waive`, `specone audit
+  waive` or `specone owner`, and never pass `--force`.
 - Never read secret files: `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
   `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
   `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,

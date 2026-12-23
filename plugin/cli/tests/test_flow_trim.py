@@ -166,10 +166,10 @@ class OwnerExitZeroTest(ApproveCase):
 
 
 class OwnerSkillsExitZeroTest(unittest.TestCase):
-    """FLOW-TRIM-AC01: the approve, waive and accept skills pass `--exit-zero`."""
+    """FLOW-TRIM-AC01: the approve and waive skills pass `--exit-zero` (no accept, WAIVE-ONE)."""
 
     def test_FLOW_TRIM_AC01_owner_skills_pass_exit_zero(self) -> None:
-        for action in ("approve", "waive", "accept"):
+        for action in ("approve", "waive"):
             with self.subTest(action=action):
                 text = (SKILLS / action / "SKILL.md").read_text(encoding="utf-8")
                 lines = [ln for ln in text.splitlines() if f"owner {action}" in ln]

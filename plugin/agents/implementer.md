@@ -57,8 +57,8 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
   not fit, do not write a second way: return `blocked` with
   `"pattern": "<entry heading>"` and a `reason` saying why it does not fit.
 - Need a package that is not installed? Return `blocked`. Never install.
-- Never run `specone approve`, `specone findings waive`, `specone findings
-  accept` or `specone owner`, and never pass `--force`.
+- Never run `specone approve`, `specone findings waive`, `specone audit
+  waive` or `specone owner`, and never pass `--force`.
 - If the same test still fails after 3 different attempts, return
   `blocked` with the failing output.
 - Do not record runs (`specone testrun`), change state, check off tasks or

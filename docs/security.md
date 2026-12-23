@@ -165,6 +165,12 @@ the report run (`specone audit --sarif --input`) keeps that waiver in that
 report only and never writes the file; the summary shows the
 `/specone:waive` command to store it.
 
+A review finding is waived the same way, by you only, but never expires:
+`/specone:waive <ID> <finding>... <type> <reason>` (or `specone findings
+waive <ID> <finding>... --type <type> --reason "<text>"`), with one reason
+type: `false-positive`, `accepted-risk` or `wont-fix`. The type is stored
+in `review.sarif` with the reason and shows in the pull request text.
+
 In Claude Code the guard refuses an agent's `specone audit waive` and its
 direct edits of the file. The second check is the committed file's diff:
 the file is not git-ignored (`.specone/.gitignore` does not cover it), so

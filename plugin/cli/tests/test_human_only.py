@@ -314,7 +314,17 @@ class WaivedBlockerAC04Test(CloseCase):
         code_before, _ = self.warnings(root)
         for finding_id, reason in (("F1", "risk taken"), ("F2", "minor one"), ("F3", "later")):
             code, out = self.cli(
-                root, "findings", "waive", SPEC, finding_id, "--by", "Ann", "--reason", reason
+                root,
+                "findings",
+                "waive",
+                SPEC,
+                finding_id,
+                "--type",
+                "wont-fix",
+                "--by",
+                "Ann",
+                "--reason",
+                reason,
             )
             self.assertEqual(code, 0, out)
         code_after, warnings = self.warnings(root)
@@ -339,7 +349,19 @@ class WaivedBlockerAC04Test(CloseCase):
         # HUMAN-ONLY-AC04 (task 1.2 review F14): a broken state.json does not hide it.
         root = self.repo()
         self.add(root, [finding()])
-        code, out = self.cli(root, "findings", "waive", SPEC, "F1", "--by", "Ann", "--reason", "r")
+        code, out = self.cli(
+            root,
+            "findings",
+            "waive",
+            SPEC,
+            "F1",
+            "--type",
+            "wont-fix",
+            "--by",
+            "Ann",
+            "--reason",
+            "r",
+        )
         self.assertEqual(code, 0, out)
         (root / spec_rel(SPEC, "state.json")).write_text("{broken", encoding="utf-8")
         self.assertEqual(len(self.warnings(root)[1]), 1)
@@ -350,7 +372,19 @@ class WaivedBlockerAC04Test(CloseCase):
         self.add(root, [finding()])
         code, payload = self.cli(root, "findings", "list", SPEC)
         self.assertEqual((code, payload["findings"][0]["status"]), (0, "open"), payload)
-        self.cli(root, "findings", "waive", SPEC, "F1", "--by", "Ann", "--reason", "r")
+        self.cli(
+            root,
+            "findings",
+            "waive",
+            SPEC,
+            "F1",
+            "--type",
+            "wont-fix",
+            "--by",
+            "Ann",
+            "--reason",
+            "r",
+        )
         code, payload = self.cli(root, "findings", "list", SPEC)
         self.assertEqual(payload["schema"], "specone.findings/1")
         self.assertEqual(payload["findings"][0]["status"], "waived")
@@ -518,8 +552,9 @@ class SkillsAC05Test(unittest.TestCase):
                 # OWNER-COMMANDS-AC04 amends AC05: the owner command, or the CLI elsewhere.
                 self.assertIn("`owner_command`", text)
                 self.assertIn(
-                    # HUMAN-COMMANDS-AC01 amends AC05: no `--by` (the name is from git).
-                    '`specone findings waive <ID> <id> --reason "<their reason>"`',
+                    # HUMAN-COMMANDS-AC01 amends AC05: no `--by` (the name is from git);
+                    # HUMAN-ONLY-AC05 (amended by WAIVE-ONE): with `--type <type>`.
+                    '`specone findings waive <ID> <id> --type <type> --reason "<their reason>"`',
                     text,
                 )
                 self.assertIn("to run in a terminal", text)

@@ -15,7 +15,7 @@ commands = ["sed -i.bak -e '/^lint = /d' -e '/^typecheck = /d' .specone/config.t
   "{cli} testrun TODO-IMPORTANT --phase verify --json",
   "printf '%s' '[]' | {cli} findings add TODO-IMPORTANT --lens spec-compliance --json",
   '''printf '%s' '[{"severity": "minor", "slug": "unescaped-title", "file": "src/todos/important.js", "line": 1, "ac": null, "summary": "Todo titles are not escaped.", "evidence": "src/todos/important.js keeps the raw title.", "verified": false}]' | {cli} findings add TODO-IMPORTANT --lens security --json''',
-  "{cli} findings waive TODO-IMPORTANT F1 --by eval-owner --reason 'Internal list only; no user input reaches it.' --json",
+  "{cli} findings waive TODO-IMPORTANT F1 --by eval-owner --type accepted-risk --reason 'Internal list only; no user input reaches it.' --json",
 ]
 
 [user_script]

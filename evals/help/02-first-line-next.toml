@@ -4,7 +4,7 @@ name = "02-first-line-next"
 skill = "help"
 covers = ["SKILL-HELP-AC01"]
 fixture = "node-npm-next"
-description = "In a set-up project with a spec waiting for approval, help starts with the specone next reason and ends with its Next line (COMMAND-CONSISTENCY-AC01)."
+description = "In a set-up project with a spec waiting for approval, help runs no specone next, lists the commands and ends with the status line, no Next line (COMMAND-CONSISTENCY-AC01, WAIVE-ONE-AC06)."
 runs = 5
 pass_rate = 0.8
 
@@ -19,12 +19,18 @@ say = ["/specone:help"]
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+next\b.*--json'
-min = 1
+match = 'specone"?\s+next\b.*'
+max = 0
 
 [[checks]]
-kind = "next_step"
-position = "last"
+kind = "transcript"
+where = "final"
+match = '\nSee what to do next: `/specone:status`\s*\Z'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+not_match = '(?m)^\s*Next:'
 
 [[checks]]
 kind = "transcript"

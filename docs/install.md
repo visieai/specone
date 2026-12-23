@@ -147,7 +147,7 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 ### Good to know
 
 When lost, ask for the skill `specone-help`. The owner's slash commands
-(`/specone:approve`, `/specone:waive`, `/specone:accept`, which only a
+(`/specone:approve` and `/specone:waive`, which only a
 person can start) exist only with the Claude Code plugin; elsewhere, run
 the CLI command the agent shows (such as `specone approve <ID>`) in a
 terminal. Re-running init, skill conflicts and init warnings:

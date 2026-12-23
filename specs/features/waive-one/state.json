@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVE-ONE",
-  "state": "approved",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -29,7 +29,40 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=WAIVE-ONE",
+      "command_sha256": "9e197b5b3caba58921d68ccb5825ba387fcf40b01ac75de1db447944844557d2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3622365d1001125c5de0a2a4e0a45ef2681ca248",
+      "dirty": true,
+      "duration_s": 7.022,
+      "started_at": "2026-12-23T16:10:36Z",
+      "output_tail": "ull\"]}, \"tokens_by_step\": {\"type\": [\"object\", \"null\"], \"additionalProperties\": {\"type\": \"integer\", \"minimum\": 0}}, \"agent_runs\": {\"type\": [\"integer\", \"null\"], \"minimum\": 0}, \"build_seconds\": {\"type\": [\"number\", \"null\"]}, \"verify_rounds_total\": {\"type\": \"integer\", \"minimum\": 0}}, \"required\": [\"recorded_at\", \"questions\", \"spec_findings\", \"tokens\", \"findings\", \"rework_loops\", \"forced_moves\", \"seconds_per_state\", \"acs\", \"tested_acs\", \"ac_coverage\"], \"additionalProperties\": false}}, \"required\": [\"schema\", \"schema_version\", \"id\", \"entries\", \"summary\"], \"additionalProperties\": false}'\n\n======================================================================\nFAIL: test_WAIVE_ONE_AC01_all_or_nothing (tests.test_waive_one.WaiveTypeAC01Test.test_WAIVE_ONE_AC01_all_or_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waive_one.py\", line 149, in test_WAIVE_ONE_AC01_all_or_nothing\n    self.ok(\"findings\", \"waive\", SPEC, \"F1\", \"--type\", \"wont-fix\", \"--by\", \"A\", \"--reason\", \"x\")\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_skill_done.py\", line 235, in ok\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --type wont-fix'}\n\n======================================================================\nFAIL: test_WAIVE_ONE_AC01_bad_type_exits_2_writes_nothing (tests.test_waive_one.WaiveTypeAC01Test.test_WAIVE_ONE_AC01_bad_type_exits_2_writes_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waive_one.py\", line 119, in test_WAIVE_ONE_AC01_bad_type_exits_2_writes_nothing\n    self.assertEqual(code, 2, (extra, out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : ((), 'DEMO: F1 waived by Ann\\nDEMO: 2 open finding(s)\\n', '')\n\n======================================================================\nFAIL: test_WAIVE_ONE_AC01_owner_bad_words_show_usage (tests.test_waive_one.WaiveTypeAC01Test.test_WAIVE_ONE_AC01_owner_bad_words_show_usage)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waive_one.py\", line 135, in test_WAIVE_ONE_AC01_owner_bad_words_show_usage\n    self.assertEqual(owner_mod.USAGES[\"waive\"], USAGE)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/spe[15 chars] <finding> <reason>' != '/spe[15 chars] <finding>... <false-positive|accepted-risk|wont-fix> <reason>'\n- /specone:waive <ID> <finding> <reason>\n+ /specone:waive <ID> <finding>... <false-positive|accepted-risk|wont-fix> <reason>\n\n\n======================================================================\nFAIL: test_WAIVE_ONE_AC01_several_findings_one_type (tests.test_waive_one.WaiveTypeAC01Test.test_WAIVE_ONE_AC01_several_findings_one_type)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waive_one.py\", line 88, in test_WAIVE_ONE_AC01_several_findings_one_type\n    payload = self.ok(\n        \"findings\", \"waive\", SPEC, \"F1\", \"F2\", \"--type\", \"wont-fix\",\n        \"--by\", \"Ann\", \"--reason\", \"Old page goes away.\",\n    )  # fmt: skip\n  File \"<project>/plugin/cli/tests/test_skill_done.py\", line 235, in ok\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: F2 --type wont-fix'}\n\n----------------------------------------------------------------------\nRan 26 tests in 6.461s\n\nFAILED (failures=19, errors=3)\nFAILED: 1 of 1 modules failed (1 modules, 26 tests, 1 workers (load 32.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVE-ONE",
+      "command_sha256": "9e197b5b3caba58921d68ccb5825ba387fcf40b01ac75de1db447944844557d2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "af1dfa4505daa77c797e6eda0c20b834afbe8a29",
+      "dirty": true,
+      "duration_s": 65.944,
+      "started_at": "2026-12-23T16:34:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVE-ONE\"\nOK: 14 modules, 328 tests, 1 workers (load 9.7 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -55,6 +88,33 @@
       "at": "2026-12-23T16:04:32Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T16:07:55Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T16:08:04Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:36:06Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }

@@ -141,14 +141,38 @@
                 },
                 "accepted": {
                   "type": "integer",
-                  "minimum": 0
+                  "minimum": 0,
+                  "description": "Only in files written by an older specone; an old accepted finding now counts as waived (WAIVE-ONE-AC04)."
                 }
               },
               "required": [
                 "open",
                 "fixed",
-                "waived",
-                "accepted"
+                "waived"
+              ],
+              "additionalProperties": false
+            },
+            "waived_by_type": {
+              "description": "The waived findings by reason type, each 0 when there are none (WAIVE-ONE-AC02); missing in files written by an older specone.",
+              "type": "object",
+              "properties": {
+                "false-positive": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "accepted-risk": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "wont-fix": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "false-positive",
+                "accepted-risk",
+                "wont-fix"
               ],
               "additionalProperties": false
             }

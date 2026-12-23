@@ -81,9 +81,11 @@ class ApproveContinuesTests(unittest.TestCase):
         self.assertIn("Next:", text)
         self.assertRegex(text.lower(), r"other next step|any other")
 
-    def test_FLOW_SHIP_AC01_waive_and_accept_do_not_continue(self) -> None:
-        # FLOW-SHIP-AC01: waive and accept are unchanged; they never load the spec skill.
-        for name in ("waive", "accept"):
+    def test_FLOW_SHIP_AC01_waive_does_not_continue(self) -> None:
+        # FLOW-SHIP-AC01 (amended by WAIVE-ONE): waive is unchanged and never loads the
+        # spec skill; the accept skill is removed.
+        self.assertFalse((REPO / "plugin" / "skills" / "accept").exists())
+        for name in ("waive",):
             with self.subTest(skill=name):
                 self.assertNotRegex(skill(name).lower(), r"load\w* the spec skill")
         self.assertIn("/specone:spec <ID>", skill("approve"))
@@ -659,11 +661,11 @@ class FixedSarifTests(audit_tests.AuditTestCase):
         self.assertEqual(result.get("kind"), "pass", result)
         self.assertEqual(result.get("level"), "none", result)
         self.assertEqual(result["properties"]["status"], "fixed")
-        # FLOW-SHIP-AC04: open, waived and accepted are written as before.
+        # FLOW-SHIP-AC04: open and waived are written as before (an old `accepted`
+        # finding is read as waived before it is written, WAIVE-ONE-AC04).
         cases = {
             "open": stored("open"),
             "waived": stored("waived", waiver={"by": "a", "reason": "b", "at": "1"}),
-            "accepted": stored("accepted", acceptance={"by": "a"}),
         }
         for status, item in cases.items():
             with self.subTest(status=status):

@@ -60,9 +60,11 @@ type the command the agent shows: `/specone:approve CHECKOUT`. Only a
 person can start it. The approver name comes from git `user.name`. You can
 leave out the ID when only one spec waits, or when your branch names it.
 In other tools, run `specone approve CHECKOUT` in a terminal; `--by
-"<name>"` approves under another name. `/specone:waive` and `/specone:accept` close review findings
-the same way. In
-Claude Code, a hook stops the agent from approving, waiving or accepting a
+"<name>"` approves under another name. `/specone:waive <ID> <finding>... <type> <reason>` closes review findings
+the same way, with one reason type: `false-positive` (the finding is
+wrong), `accepted-risk` (it is real, and you accept the risk) or `wont-fix`
+(it is real, and you will not fix it). In
+Claude Code, a hook stops the agent from approving or waiving a
 finding, or forcing a move, on its own.
 
 You approve once: the agent shows the ACs and the approve command as its
@@ -80,7 +82,7 @@ A spec has one AC per behaviour. Variants and edge cases go under that AC
 or into Constraints, so specs stay short. Bugs go to `/specone:fix <bug>`.
 
 When lost, run `/specone:status` (your specs and what waits for you) or
-`/specone:help` (the commands and the next step). In other AI tools the
+`/specone:help` (the commands; `/specone:status` shows the next step). In other AI tools the
 same commands are the skills `specone-<name>`. The `specone <command>`
 lines you may see are terminal commands the agent runs for you
 ([where you type what](../README.md#where-you-type-what)).
