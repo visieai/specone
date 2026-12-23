@@ -250,6 +250,12 @@ class BaselineAC04Test(BaselineCase):
         )
         self.assertEqual((results[4]["approval"], results[4]["state"]), (None, None))
         self.assertEqual(results[-1]["outcome"], "recorded")
+        # Review F1: each not_legacy message names its own reason.
+        messages = [result["refusals"][0]["message"] for result in results[:3]]
+        self.assertIn("(state approved)", messages[0])
+        self.assertIn("generated", messages[1])
+        self.assertIn("lost its state.json", messages[2])
+        self.assertTrue(all("(state draft)" not in m for m in messages[1:]), messages)
         after = self.files(root)
         after.pop(spec_rel(A, "state.json"))
         self.assertEqual(after, before)
