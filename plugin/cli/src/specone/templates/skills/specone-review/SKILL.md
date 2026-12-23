@@ -188,6 +188,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      finding ids to the implement step's "Fix mode", which alone holds the
      test and move rules for fixes. After fix mode moves the spec back, run
      this step again from step 1: the scope then starts at the last review.
+   - Refused with `review_round_limit` (3 end review fix rounds, counted by
+     the CLI): record the question with
+     `specone metrics add <ID> --question - --step review --json`, ask the
+     owner with the open finding IDs and a recommended answer, and return
+     `stopped`. Never force past `review_round_limit`.
    - No fix chosen and no open blocker, also with no findings: full lane
      `specone state set <ID> verifying --by specone --note "review clean" --json`;
      quick lane, the spec is already in `verifying`, so no move. A refusal

@@ -292,14 +292,15 @@ class PerTaskReviewC6Test(unittest.TestCase):
 
     def test_SKILL_IMPLEMENT_AC07_task_review_in_parallel(self) -> None:
         # SKILL-IMPLEMENT-AC07: with 2 or more tasks, a fresh read-only reviewer
-        # checks task N while a fresh implementer starts task N+1.
+        # checks task N while a fresh implementer runs task N+1; a fix waits
+        # for the running implementer (amended by REVIEW-LOOP-AC03).
         flat = text("implement")
         for needle in (
             "2 or more code tasks",
             "specone findings scope <ID> --task <n> --json",
             "specone findings add <ID> --lens task --task <n>",
-            "while a fresh implementer starts the next task",
-            "fixed right after the current task, before the next one starts",
+            "while a fresh implementer runs the next task",
+            "only after the running implementer has returned",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
