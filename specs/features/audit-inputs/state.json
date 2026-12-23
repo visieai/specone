@@ -128,6 +128,23 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "956f1baa144fdb0873d04343c3be372d4da59bfb78cfcafe1a6899187c44cb04",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e7f3bc5d99a51e850278a7b8fe262d56b9a1df71",
+      "dirty": true,
+      "duration_s": 6.209,
+      "started_at": "2026-12-23T07:03:44Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-INPUTS\"\n==== FAILED cli: tests.test_audit_inputs (exit 1) ====\n.........F............\n======================================================================\nFAIL: test_AUDIT_INPUTS_AC02_secret_named_include_fails_closed (tests.test_audit_inputs.IncludeTest.test_AUDIT_INPUTS_AC02_secret_named_include_fails_closed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_inputs.py\", line 204, in test_AUDIT_INPUTS_AC02_secret_named_include_fails_closed\n    self.assertNotIn(\"requests\", {name for _eco, name, _version in sent(fake)})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'requests' unexpectedly found in {'requests'}\n\n----------------------------------------------------------------------\nRan 22 tests in 0.683s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 78 tests, 1 workers (load 11.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

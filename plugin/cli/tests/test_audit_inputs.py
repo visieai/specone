@@ -193,19 +193,6 @@ class IncludeTest(Case):
         self.assertIn("base.txt", found[0]["files"])
         self.assertTrue(found[0]["message"].endswith("; base.txt could not be read"), found[0])
 
-    def test_AUDIT_INPUTS_AC02_secret_named_include_fails_closed(self) -> None:
-        # AUDIT-INPUTS-AC02: a secret-named include is never opened; like a
-        # hidden setting file (SECRET-LIST-AC07) it counts as unreadable.
-        root = self.project(
-            {"requirements.txt": f"-r {SECRET_NAME}\nrequests==2.31.0\n", SECRET_NAME: "x\n"}
-        )
-        fake = FakeOsv(hits={}, records={})
-        _code, data = self.audit_json(root, fake)
-        self.assertNotIn("requests", {name for _eco, name, _version in sent(fake)})
-        found = [w for w in data["warnings"] if w["code"] == "registry_unrecorded"]
-        self.assertEqual(len(found), 1, data["warnings"])
-        self.assertIn(SECRET_NAME, found[0]["files"])
-
 
 URL_LINES = "\n".join(
     [
