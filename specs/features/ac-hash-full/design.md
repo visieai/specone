@@ -70,9 +70,9 @@ None.
 ## Tasks
 
 Phase 1: hash
-- [ ] 1.1 Write failing tests: approve, `--pr` record `hash_version: 2` with clause-rule hashes; continuation or nested-item edit is stale and listed by amend; blank, indent, space and CRLF edits are not; heading edit stale; keyword-only AC equal in both versions; version 1 approvals keep the old rule in validate and amend; unknown version is stale (covers: AC-HASH-FULL-AC01, AC-HASH-FULL-AC02, AC-HASH-FULL-AC03)
-- [ ] 1.2 Add the clause rule and versioned checks in approve.py; schemas and docs (covers: AC-HASH-FULL-AC01, AC-HASH-FULL-AC02, AC-HASH-FULL-AC03; reuse: `hash_lines` (plugin/cli/src/specone/approve.py:73), `_KEYWORD_RE` (plugin/cli/src/specone/validate.py:70))
+- [x] 1.1 Write failing tests: approve, `--pr` record `hash_version: 2` with clause-rule hashes; continuation or nested-item edit is stale and listed by amend; blank, indent, space and CRLF edits are not; heading edit stale; keyword-only AC equal in both versions; version 1 approvals keep the old rule in validate and amend; unknown version is stale (covers: AC-HASH-FULL-AC01, AC-HASH-FULL-AC02, AC-HASH-FULL-AC03)
+- [x] 1.2 Add the clause rule and versioned checks in approve.py; schemas and docs (covers: AC-HASH-FULL-AC01, AC-HASH-FULL-AC02, AC-HASH-FULL-AC03; reuse: `hash_lines` (plugin/cli/src/specone/approve.py:73), `_KEYWORD_RE` (plugin/cli/src/specone/validate.py:70))
 
 Phase 2: lane
-- [ ] 2.1 Write failing tests: move to spec_review keeps `previous_hash_version` (2, or absent for version 1); lane counts with that version; re-approve and clear gives 2 (covers: AC-HASH-FULL-AC04)
-- [ ] 2.2 Pair `previous_hash_version` in state.py; versioned `acs_to_approve` (covers: AC-HASH-FULL-AC04; reuse: `acs_to_approve` (plugin/cli/src/specone/workflow.py:575))
+- [x] 2.1 Write failing tests: move to spec_review keeps `previous_hash_version` (2, or absent for version 1); lane counts with that version; re-approve and clear gives 2 (covers: AC-HASH-FULL-AC04)
+- [x] 2.2 Pair `previous_hash_version` in state.py; versioned `acs_to_approve` (covers: AC-HASH-FULL-AC04; reuse: `acs_to_approve` (plugin/cli/src/specone/workflow.py:575))
