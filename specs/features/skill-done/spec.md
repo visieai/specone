@@ -36,13 +36,13 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 - **When** done runs
 - **Then** the spec status becomes `active`, `last_reviewed` is today, History has an entry, `specone map --fill <id>` (CLI-MAP-AC05) adds the files the spec's branch changed to the front matter `code:` and `tests:`, `changes/<date>-<slug>.md` is written from the template (a note of that name from an earlier done is never overwritten: the new one gets a `-2`, `-3`, ... suffix), and after AC02 to AC04 the spec moves to `done` through the CLI done guard (CLI-WORKFLOW-AC03)
 - **And** if the guard refuses, the spec stays in `verifying`, specone shows the guard's reasons and stops, and the next `/specone:spec <id>` runs verify again (SKILL-BUILD-AC02)
-- **And** after the move to done, the files the step wrote and the spec's state, metrics and `review.sarif` are committed on the spec's branch as `docs(<id>): done, change note and knowledge`, and the last message says the branch is ready to push with `pr.md` as the PR description
+- **And** the files the step wrote and the spec's state, metrics and `review.sarif` are committed on the spec's branch as `docs(<id>): done, change note and knowledge` (made just before the move, with the state files of the move amended into it after), and the last message says the branch is ready to push with `pr.md` as the PR description
 
 ### SKILL-DONE-AC02: Required knowledge update
 
 - **Given** a finished spec
 - **When** the knowledge step runs
-- **Then** in both lanes a fresh knowledge-curator agent, started with the model `[models] light` when set, proposes items, among them "how we do X here" entries for the app's `patterns.md` when the change added a reusable helper or a new way; app items are written without a question to the app's knowledge files, each with a real source (`path:line` or an AC ID) and a date; an item meant for the shared common knowledge is shown as a proposal only, and nothing is written in `.specone/knowledge/common`
+- **Then** in both lanes a fresh knowledge-curator agent, started with the model `[models] light` when set, proposes items, among them "how we do X here" pattern entries when the change added a reusable helper or a new way (written to the app's `patterns/<id-lower>.md`, never into its `patterns.md`); app items are written without a question to the app's knowledge files, each with a real source (`path:line` or an AC ID) and a date; an item meant for the shared common knowledge is shown as a proposal only, and nothing is written in `.specone/knowledge/common`
 - **And** every cited source that does not exist (`knowledge_source_missing` from `specone validate`) is corrected or dropped; the step is recorded with `specone knowledge record <id>` (a summary, or `--nothing-new` with a reason, when specone prints "no knowledge updates") before the move to done, which the CLI refuses without it (CLI-KNOWLEDGE)
 
 ### SKILL-DONE-AC03: Stack re-detect
@@ -93,3 +93,5 @@ Done is the last step of the build in `/specone:spec`. It finishes a feature so 
 - 2026-12-12: Changed by SKILL-WORDING-AC04 (owner, v0.21.0 plan): done step 0 also reads `specone findings list <ID> --json` and stops with `refused` on an open major finding, before it writes anything (AC text unchanged).
 - 2026-12-22: Amended by FLOW-TRIM-AC06 (commit while `verifying`, then the move, then amend or a new commit) and FLOW-SHIP-AC02 (the done step never pushes; the spec and fix skills offer `specone pr <ID>`). AC text unchanged.
 - 2026-12-23: Amended by PR-TEXT-FROM-METRICS-AC02: SKILL-DONE-AC04: the `## Review` section of `pr.md` and the change note copy `review_text` from `specone metrics record`, which now runs before the change note. AC text unchanged.
+- 2026-12-23: SKILL-DONE-AC01 updated to today's behavior before baseline approval: the done commit is made just before the move to done and the move's state files are amended into it.
+- 2026-12-23: SKILL-DONE-AC02 updated to today's behavior before baseline approval: pattern entries go to the app's `patterns/<id-lower>.md`, never into `patterns.md`.
