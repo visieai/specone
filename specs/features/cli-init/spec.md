@@ -139,3 +139,4 @@ Files that already exist are left alone.
 - 2026-12-22: Constraints (`.specone/.gitignore`) amended by INIT-CONFLICT-HELP-AC02: it also ignores `backup/` (owner decision 2026-12-22, D0034). AC text unchanged.
 - 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC03 `--app NAME=PATH` with a name already in `[[apps]]` at another path warns `app_name_taken`.
 - 2026-12-23: CLI-INIT-AC03 amended: INPUT-ROBUST: robust input and clear errors
+- 2026-12-23: To be amended by STATE-MERGE (STATE-MERGE-AC04): CLI-INIT-AC02 also writes the `.gitattributes` merge-driver line and the local git config; CLI-INIT-AC03 adds that line to an existing `.gitattributes`. Applies only through `specone amend` after the owner approves STATE-MERGE; AC text unchanged now.
