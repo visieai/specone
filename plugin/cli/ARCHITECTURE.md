@@ -237,16 +237,21 @@ turns and compare the child CPU time.
 The matcher runs once or twice per project file, so it stays cheap: the
 built-in name patterns are one compiled regex, a path is decided from its
 text alone when no built-in folder or path pattern can apply and the
-project has no `[secrets] files`, and `read_bounded` resolves each file's
-folder once per command (cache cleared by `active`), resolving a link
-fully. Medians (CPU ms, 15 interleaved runs, 2026-12-23, machine under load):
+project has no `[secrets] files`, and an absolute path's result is kept for
+the command (the walker and `read_bounded` check a file once). Links are
+resolved per folder: a folder that is not a link resolves to its resolved
+parent plus its name, cached per command (cleared by `active`); a link, or
+any folder on Windows, is resolved in full. `spec_folder` and `runtime_dir`
+use the same cache (`secrets.real_path`), and `amend_lines` compiles its
+per-spec regex only for a spec with amend lines. Medians (CPU ms, 21
+interleaved runs on one generated project, 2026-12-23, machine under load):
 
-| Command | v0.31 | v0.32 before | v0.32 after |
-|---|---|---|---|
-| `validate` | 313 | 492 | 342 |
-| `status` | 341 | 520 | 354 |
-| `context BENCH-S001` | 285 | 494 | 293 |
-| `next` | 342 | 511 | 350 |
+| Command | v0.31 | v0.32 |
+|---|---|---|
+| `validate` | 323 | 323 |
+| `status` | 350 | 324 |
+| `context BENCH-S001` | 294 | 294 |
+| `next` | 351 | 320 |
 
 The `specone guard` hook stays at about 45 ms a call.
 

@@ -337,6 +337,10 @@ class SecretRules:
 
 BUILT_IN = SecretRules()
 _ACTIVE: list[SecretRules] = []
+_MATCHES: dict[tuple[int, bool, str], str | None] = {}
+"""`secret_match` results for absolute paths under the active rules with a
+root (cleared by `active`), so the walker and the reader check each file once."""
+_MAX_MATCHES = 8192
 
 
 @contextlib.contextmanager
@@ -354,11 +358,13 @@ def active(rules: SecretRules) -> Iterator[SecretRules]:
     """
     _ACTIVE.append(rules)
     _FOLDER_REAL.clear()
+    _MATCHES.clear()
     try:
         yield rules
     finally:
         _ACTIVE.pop()
         _FOLDER_REAL.clear()
+        _MATCHES.clear()
 
 
 def current_rules() -> SecretRules:
@@ -783,7 +789,23 @@ def secret_match(
         What matched, for a message (`.kube/config`, `.ssh/config`,
         `certs/a.crt`), or None when the file is not secret.
     """
-    rules = rules if rules is not None else current_rules()
+    if rules is not None:
+        return _secret_match(path, rules, allow)
+    rules = current_rules()
+    text = os.fspath(path)
+    if not rules.roots or not os.path.isabs(text):  # depends on the current folder
+        return _secret_match(text, rules, allow)
+    key = (id(rules), allow, text)
+    if key in _MATCHES:
+        return _MATCHES[key]
+    if len(_MATCHES) >= _MAX_MATCHES:
+        _MATCHES.clear()
+    hit = _MATCHES[key] = _secret_match(text, rules, allow)
+    return hit
+
+
+def _secret_match(path: str | os.PathLike[str], rules: SecretRules, allow: bool) -> str | None:
+    """`secret_match` with the rules given, never cached."""
     if not rules.entries and _plain_name(os.fspath(path)):
         return None
     parts, inside = _split(path, rules)
@@ -1146,10 +1168,37 @@ def _resolved(path: Path, link: bool) -> str:
     if link:
         return os.path.realpath(absolute)
     folder, name = os.path.split(absolute)
+    return os.path.join(_real_folder(folder), name)
+
+
+def _real_folder(folder: str) -> str:
+    """`os.path.realpath` of an absolute, normalized folder, cached per command.
+
+    On POSIX a folder that is not a link resolves to its resolved parent plus
+    its name, so a scan over many sibling folders resolves the shared parents
+    once; a link, or any folder on Windows (junctions), is resolved in full.
+    """
     real = _FOLDER_REAL.get(folder)
     if real is None:
-        real = _FOLDER_REAL[folder] = os.path.realpath(folder)
-    return os.path.join(real, name)
+        parent, name = os.path.split(folder)
+        if os.name == "nt" or not name or parent == folder or os.path.islink(folder):
+            real = os.path.realpath(folder)
+        else:
+            real = os.path.join(_real_folder(parent), name)
+        _FOLDER_REAL[folder] = real
+    return real
+
+
+def real_path(path: Path) -> Path:
+    """`path.resolve()`, with folders resolved once per command (STATE speed).
+
+    Args:
+        path: The path.
+
+    Returns:
+        The absolute path with its links resolved.
+    """
+    return Path(_resolved(path, os.path.islink(path)))
 
 
 def read_bounded(path: Path, limit: int) -> bytes:

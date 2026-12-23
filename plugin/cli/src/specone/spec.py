@@ -428,7 +428,7 @@ def amend_lines(spec: Spec, spec_ids: Collection[str]) -> list[AmendLine]:
         return []
     root = root_id(spec.id)
     headings = {ac.id for ac in spec.acs if ac.id is not None}
-    full_re = re.compile(rf"(?<![A-Za-z0-9-]){re.escape(root)}-(AC\d{{2,3}})(?!\d)")
+    full_re: re.Pattern[str] | None = None  # compiled only for a spec with amend lines
     found: list[AmendLine] = []
     for number, text in _history_items(spec):
         start = _AMEND_START_RE.match(text)
@@ -439,6 +439,8 @@ def amend_lines(spec: Spec, spec_ids: Collection[str]) -> list[AmendLine]:
         if not sources:
             continue
         rest = rest[end:]
+        if full_re is None:
+            full_re = re.compile(rf"(?<![A-Za-z0-9-]){re.escape(root)}-(AC\d{{2,3}})(?!\d)")
         named = [f"{root}-{m.group(1)}" for m in full_re.finditer(rest)]
         named += [f"{root}-{m.group(0)}" for m in _SHORT_AC_RE.finditer(rest)]
         acs = tuple(dict.fromkeys(ac_id for ac_id in named if ac_id in headings))

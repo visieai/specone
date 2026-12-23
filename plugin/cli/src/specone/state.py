@@ -390,7 +390,7 @@ def spec_folder(project: Project, spec_id: str, *, spec: Spec | None = None) -> 
     if not known and _folder_id(project, guess) != spec_id:
         specs, _failures = load_specs(project)
         folder = next((s.path.parent for s in specs if s.id == spec_id), guess)
-    if not folder.resolve().is_relative_to(project.root.resolve()):
+    if not secrets.real_path(folder).is_relative_to(secrets.real_path(project.root)):
         rel = relative(folder, project.root)
         raise SpeconeError(f"{rel} leads outside the project (a symlink)")
     return folder
@@ -514,7 +514,7 @@ def runtime_dir(project: Project, rel: Path) -> Path:
         SpeconeError: When the folder (or a parent) leads outside the root.
     """
     path = project.root / rel
-    if not path.resolve().is_relative_to(project.root.resolve()):
+    if not secrets.real_path(path).is_relative_to(secrets.real_path(project.root)):
         raise SpeconeError(f"{rel.as_posix()} leads outside the project (a symlink); remove it")
     return path
 
