@@ -2468,9 +2468,10 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
     reuse_note: str | None = None
-    if green_skip and load_state(project, spec_id)["state"] == "implementing":
+    current = load_state(project, spec_id) if green_skip else None
+    if current is not None and current["state"] == "implementing":
         # GREEN-ONCE-AC01, AC02: reuse only while implementing; spoiled runs are no proof.
-        counted, _notes = drop_spoiled(project, load_state(project, spec_id))
+        counted, _notes = drop_spoiled(project, current)
         shared = _shared_proof(
             project, spec, command, relative(cwd, project.root), counted, "green"
         )
