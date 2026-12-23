@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FLOW-SHIP",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -671,6 +671,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:16:06Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -680,8 +689,8 @@
     "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
   },
   "last_review": {
-    "commit": "9b6248caa66ff6f3927438940a4b8fa3eef275be",
-    "at": "2026-12-23T08:17:26Z"
+    "commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+    "at": "2026-12-23T17:16:02Z"
   },
   "knowledge": {
     "at": "2026-12-22T11:03:39Z",

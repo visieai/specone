@@ -63,7 +63,6 @@
               "at": "2026-12-23T06:16:12Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "9",
             "baseline": {
               "file_sha256": "45cb39488dd8d8275b6fa121881c6994cc13019ece59e70055f1b6439cd2cce8"
@@ -112,7 +111,6 @@
               "at": "2026-12-23T06:16:12Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "9",
             "baseline": {
               "file_sha256": "45cb39488dd8d8275b6fa121881c6994cc13019ece59e70055f1b6439cd2cce8"
@@ -161,7 +159,6 @@
               "at": "2026-12-23T06:21:32Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "69d05413c1cbae30d59419689dbc54b00d5269c684e03684cdeb20a54fefabdd"
             }
@@ -171,16 +168,19 @@
       "properties": {
         "spec_id": "FLOW-SHIP",
         "last_review": {
-          "commit": "9b6248caa66ff6f3927438940a4b8fa3eef275be",
-          "spec_sha256": "5cca0bb3cebe281d85d53e6e9fe0a3ed93d2a87d8711d28e5eeb559e2981dff4",
-          "ac_sha256": "03b087d6780c025ffdbf721f9ffeea65e2513e84249ff2c5cf7ff58d4a80da38",
-          "at": "2026-12-23T08:17:26Z",
+          "commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+          "spec_sha256": "0ec19d547dd4325ac87c5c408fe887f4b533066b7f3a9034f67744fee4dafdf7",
+          "ac_sha256": "71d1fa0051e2371af908567cd5566aac6f5a2b35cd9b0a38fac6f4834bd1b0c9",
+          "at": "2026-12-23T17:16:02Z",
           "lenses": {
-            "spec-compliance": "9b6248caa66ff6f3927438940a4b8fa3eef275be",
-            "security": "9b6248caa66ff6f3927438940a4b8fa3eef275be"
+            "spec-compliance": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+            "security": "4deea9eeb4709d8e47229bab5c63969bc48679bd"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "9": "9906ab310029fead0e102b9197f8871dec15d84a"
           }
