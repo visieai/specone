@@ -59,6 +59,22 @@
       "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL\"\nOK: 2 modules, 34 tests, 4 workers (load 7.0 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL",
+      "command_sha256": "2f5c75af88f2ab532853b31b90f902944318162bbff076c81c77f3e595d7a9b8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5bb94e05504a074cee967ad23a37ab853214b7ba",
+      "dirty": false,
+      "duration_s": 3.714,
+      "started_at": "2026-12-23T07:26:24Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL\"\nOK: 2 modules, 34 tests, 5 workers (load 5.4 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
@@ -124,11 +140,39 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:26:24Z",
+      "by": "specone",
+      "note": "typing fixes in tests, no behavior change",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:26:31Z",
+      "by": "specone",
+      "note": "typing fixes in tests, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:26:35Z",
+      "by": "specone",
+      "note": "review clean: typing fixes in tests",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a9a40dce0a341d7ef976fb13ad0d3d68df5cf0fc",
-    "at": "2026-12-23T06:49:05Z"
+    "commit": "5bb94e05504a074cee967ad23a37ab853214b7ba",
+    "at": "2026-12-23T07:26:34Z"
   },
   "last_sync": {
     "commit": "a9a40dce0a341d7ef976fb13ad0d3d68df5cf0fc",
