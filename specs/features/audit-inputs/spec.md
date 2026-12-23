@@ -126,6 +126,9 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 
 ## Constraints and non-goals
 
+- Refuse overwriting a file that is not a specone SARIF report, although Semgrep, Trivy and Bandit overwrite? Recommended: refuse (AC05); the path is inside the project, so a typo can replace a source file. Decided: the recommended answer (owner, 2026-12-23).
+- Add the optional `alias` key so the fix command names how the package is installed? Recommended: yes (AC01); without it `/specone:fix upgrade minimist` would add a second package instead of upgrading the alias. Decided: the recommended answer (owner, 2026-12-23).
+
 - Similar tools (Semgrep `--sarif-output`, Trivy `--output`, Bandit `-o`) overwrite the output file. specone refuses instead (AC05), because its path is inside the project, where a typo can replace a source file. A user who wants a new report deletes the old non-specone file first.
 - `alias` (AC01) is a new optional key of advisory and `packages` rows in `audit-1.schema.json`, present only for an aliased npm package. The schema version stays 1; `docs/cli-json.md` describes it.
 - Included requirements files follow pip's rule: a `-r` path is relative to the file that names it. `-c` constraints files are not read: they add no packages.
@@ -150,11 +153,10 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 
 ## Open questions
 
-- [ ] Refuse overwriting a file that is not a specone SARIF report, although Semgrep, Trivy and Bandit overwrite? Recommended: refuse (AC05); the path is inside the project, so a typo can replace a source file.
-- [ ] Add the optional `alias` key so the fix command names how the package is installed? Recommended: yes (AC01); without it `/specone:fix upgrade minimist` would add a second package instead of upgrading the alias.
 
 ## History
 
 - 2026-12-23: Created (fix: audit input gaps from the v0.32 command check).
 - 2026-12-23: Revised after spec review: exact alias fix text, `stack detect` and group for includes, local paths, `app_missing` scope.
 - 2026-12-23: Redundancy pass: "as today" And-lines cut (AC04 new parents, AC05 CLI-HARDENING order, AC06 under-cap text, AC07 stack/init, AC09 `upgrade_major`) and AC01 workspace repeat cut; private index in included files and warning order referred to AUDIT-PRIVATE and AUDIT-SAFE-INSTALL.
+- 2026-12-23: Open questions closed: the owner accepted every recommended answer (2); moved to Constraints.

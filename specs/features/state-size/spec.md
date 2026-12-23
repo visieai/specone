@@ -100,6 +100,9 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 
 ## Constraints and non-goals
 
+- Are the limits right: 10,000 characters for free text, 200 for titles, 50 kept runs? Recommended: yes (longest title today is 91; notes are a few hundred characters). Decided: the recommended answer (owner, 2026-12-23).
+- Should a free-text value over the limit be refused, or cut to the limit with a warning? Recommended: refused with exit 2, so no text is lost without notice (same as `findings add` stdin cap). Decided: the recommended answer (owner, 2026-12-23).
+
 - Evidence (read 2026-12-23): `read_free_text` in `plugin/cli/src/specone/cli.py:263-287` reads stdin with no limit and no check; `FREE_TEXT_OPTIONS` (`cli.py:260`) lists the options; `new` checks only for one non-empty line (`workflow.py:1453-1455`); `load_state` reads with `read_text_bounded`, limit `MAX_TEXT_BYTES` = 1,000,000 (`state.py:508-512`, `secrets.py:57`, `secrets.py:455-473`); `write_json_atomic` writes any size (`state.py:698-705`); a run is appended with no trim (`workflow.py:2261`, `workflow.py:2375`) and keeps 4,000 output characters (`workflow.py:131`); `load_metrics` uses the same limit (`metrics.py:64-81`); `load_config` catches only `TOMLDecodeError` (`project.py:72-77`). Findings reproduced in the flow and setup command checks of 2026-12-23 (flow 1; setup 4, 5, 6).
 - Limits: 10,000 characters for free text and 200 for titles. Real notes and questions are a few hundred characters; the longest spec title is 91. GitHub caps issue titles at 256 and comments at 65,536; specone's limits are lower because a spec can hold many notes in one file.
 - 50 kept runs: enough for several fix rounds of every command; the extra runs the guards need are a few per command.
@@ -121,8 +124,6 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 
 ## Open questions
 
-- [ ] Are the limits right: 10,000 characters for free text, 200 for titles, 50 kept runs? Recommended: yes (longest title today is 91; notes are a few hundred characters).
-- [ ] Should a free-text value over the limit be refused, or cut to the limit with a warning? Recommended: refused with exit 2, so no text is lost without notice (same as `findings add` stdin cap).
 
 ## History
 
@@ -130,3 +131,4 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - 2026-12-23: Fix spec from the 2026-12-23 command check (flow finding 1, setup findings 4, 5 and 6).
 - 2026-12-23: Spec review applied: runs kept per `dirty` value too, verify checks named, no promise about other files on a refused write.
 - 2026-12-23: Redundancy pass: sole owner of free-text/title limits, encoding and control characters and the non-UTF-8 config (INPUT-ROBUST no longer restates AC07); "one constant" And-line cut.
+- 2026-12-23: Open questions closed: the owner accepted every recommended answer (2); moved to Constraints.

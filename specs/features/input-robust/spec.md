@@ -116,6 +116,11 @@ A command check of specone 0.31.0 found small input and message bugs. A spec or 
 
 ## Constraints and non-goals
 
+- AC05: two findings with the same key in one input: refuse the input (exit 1 with `errors`) or keep the last one with a warning? Recommended: refuse, as every other invalid item is refused and nothing is lost silently. Decided: the recommended answer (owner, 2026-12-23).
+- AC07: what should `specone --json` with no command print? Recommended: the same `specone.version/1` document as `--version --json` (version and command names), exit 0, matching `specone` alone. Decided: the recommended answer (owner, 2026-12-23).
+- AC08: context with an unknown app: fix the warning text (knowledge files still load) or stop loading that folder's knowledge? Recommended: fix the text; loading the folder is harmless and useful. Decided: the recommended answer (owner, 2026-12-23).
+- AC09: a malformed event payload: exit 1 like an unreadable payload, or exit 2 like an invalid input? Recommended: exit 1; the payload is the runner's file, not an input the user sets. Decided: the recommended answer (owner, 2026-12-23).
+
 - Source: the verified command check of 0.31.0 (setup and flow groups, minor findings, and the review CLI minor of the audit group). Each finding was reproduced again in the code on 2026-12-23: BOM (`spec.py:327` decodes plain `utf-8`; `project.py:77` passes raw bytes to `tomllib`, which does not skip a BOM); bad id (`state.py:301` `check_id` raises inside `status_rows` and `next_for_project`); dropped specs (`status.py:96-97` ignores `_failures` and specs with no id); duplicates (`state.py:262`: only `writes=True` callers refuse); `map --fill` (`map.py:354-405` never checks `frontmatter_error`); findings (`findings.py:665-688` lets the second item overwrite the first); `--cmd` (`workflow.py:2186` treats `""` as unset); blocked (`state.py:1027-1029`); `--root` (`context.py:1748`); `--json` and `--version` (`cli.py:195`, `cli.py:311-313`); init (`init.py` text report has no `migrated` lines; `--app` with a taken name is skipped silently); context (`context.py:1643` message versus `knowledge_files` at `context.py:359`); review (`inputs.py:127` `int()` over 4,300 digits raises `ValueError`; `event.py:89-98` indexes the payload without checks; `cli.py` has no `__main__` guard).
 - Defaults chosen (standard practice, see Open questions): duplicate findings are refused, not merged, as for any other invalid field; the new `specone.version/1` document serves both `--version --json` and `--json` with no command; the app_unknown fix changes the message, not what context loads; a malformed event payload keeps exit 1, the code of an unreadable payload, because it is the runner's file, not an Action input.
 - BOM: only a leading UTF-8 BOM is stripped, the way Python's `utf-8-sig` codec does. Other encodings stay errors.
@@ -134,16 +139,10 @@ A command check of specone 0.31.0 found small input and message bugs. A spec or 
 
 ## Open questions
 
-<!-- "- [ ] question" while open, "- [x] question: answer" once resolved.
-     A spec cannot be approved while questions are open. -->
-
-- [ ] AC05: two findings with the same key in one input: refuse the input (exit 1 with `errors`) or keep the last one with a warning? Recommended: refuse, as every other invalid item is refused and nothing is lost silently.
-- [ ] AC07: what should `specone --json` with no command print? Recommended: the same `specone.version/1` document as `--version --json` (version and command names), exit 0, matching `specone` alone.
-- [ ] AC08: context with an unknown app: fix the warning text (knowledge files still load) or stop loading that folder's knowledge? Recommended: fix the text; loading the folder is harmless and useful.
-- [ ] AC09: a malformed event payload: exit 1 like an unreadable payload, or exit 2 like an invalid input? Recommended: exit 1; the payload is the runner's file, not an input the user sets.
 
 ## History
 
 - 2026-12-23: Created (owner 2026-12-23: every fix from the command check goes into v0.32).
 - 2026-12-23: Spec review applied: findings exit code, duplicate-ID command list, per-spec bad-id message, same-name init case, schema enum, requirement form, digit cap.
 - 2026-12-23: Redundancy pass: the non-UTF-8 config rule (Purpose, Requirement, AC01 And-line, outcome counts) moved to STATE-SIZE-AC07 only.
+- 2026-12-23: Open questions closed: the owner accepted every recommended answer (4); moved to Constraints.
