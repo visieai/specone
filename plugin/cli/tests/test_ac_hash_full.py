@@ -299,3 +299,31 @@ class HiddenTextAC02Test(HashCase):
         self.assertEqual(self.hashes("  <!-- other --> prints one line\n")[1], old[1])
         block = self.hashes("  <!-- a\n  b --> shown\n")
         self.assertNotEqual(block[1], self.hashes("  <!-- a\n  b --> hidden\n")[1])
+
+
+class CommentEdgeAC02Test(HashCase):
+    """AC-HASH-FULL-AC02: only a real comment hides text; clauses stay hashed."""
+
+    hashes = HiddenTextAC02Test.hashes
+
+    def assert_hashed(self, before: str, after: str = "") -> None:
+        old = self.hashes(f"{before}- **And** it keeps every file\n{after}")
+        new = self.hashes(f"{before}- **And** it deletes every file\n{after}")
+        self.assertNotEqual(old[1], new[1], before)
+
+    def test_AC_HASH_FULL_AC02_short_comments_close_on_their_line(self) -> None:
+        self.assert_hashed("<!-->\n")
+        self.assert_hashed("<!--->\n")
+        self.assert_hashed("<!-- a --> <!--\n", "-->\n")
+
+    def test_AC_HASH_FULL_AC02_unclosed_or_indented_opener_hides_nothing(self) -> None:
+        self.assert_hashed("<!-- note\n")
+        self.assert_hashed("        <!-- a\n", "-->\n")
+        self.assert_hashed("  <!-- a\n", "  -->\n")
+
+    def test_AC_HASH_FULL_AC02_change_inside_a_comment_block_is_not_hashed(self) -> None:
+        clause = self.hashes("\n<!--\n- **And** it keeps every file\n-->\n")
+        other = self.hashes("\n<!--\n- **And** it deletes every file\n-->\n")
+        self.assertEqual(clause[1], other[1])
+        fence = self.hashes("\n<!--\n```\nexit 1\n```\n-->\n")
+        self.assertEqual(fence[1], self.hashes("\n<!--\n```\nexit 2\n```\n-->\n")[1])
