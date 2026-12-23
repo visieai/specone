@@ -256,3 +256,59 @@ class SkillsAC04Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# RUN-SCOPE-AC05: an app's spec-scoped test command; `{id}` becomes the spec ID.
+SPEC_CMD = 'python3 -c "import sys; sys.exit(1)" {id}'
+RESOLVED = SPEC_CMD.replace("{id}", SPEC)
+SPEC_CONFIG = CONFIG + f"test_spec = '{SPEC_CMD}'\n"
+
+
+class TestSpecAC05Test(ScopeCase):
+    """RUN-SCOPE-AC05: an app may set a spec-scoped test command."""
+
+    def spec_cmd_project(self, spec: str | None = None) -> Path:
+        extra = {"app/tests/test_b.py": cited_file(AC1)}
+        root = self.project(spec=spec, config=SPEC_CONFIG, extra=extra)
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
+        return root
+
+    def test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope(self) -> None:
+        root = self.spec_cmd_project()
+        for phase in ("red", "green"):
+            with self.subTest(phase=phase):
+                found = self.record(root, "--phase", phase)
+                self.assertEqual((found["command"], found.get("scope")), (RESOLVED, "spec"))
+
+    def test_RUN_SCOPE_AC05_cmd_with_its_hash_gets_scope_front_matter_still_default(self) -> None:
+        own = "python3 -m unittest discover -s tests"
+        root = self.spec_cmd_project(spec=with_test(spec_md(SPEC), own))
+        default = self.record(root, "--phase", "red")
+        self.assertEqual((default["command"], "scope" in default), (own, False))
+        passed = self.record(root, "--phase", "red", "--cmd", RESOLVED)
+        self.assertEqual(passed.get("scope"), "spec")
+
+    def test_RUN_SCOPE_AC05_guard_counts_unscoped_runs_of_the_resolved_command(self) -> None:
+        root = self.project(
+            spec=with_test(spec_md(SPEC), "python3 -m unittest discover"), config=SPEC_CONFIG
+        )
+        runs = []
+        for phase in ("red", "green"):
+            item = scoped(phase, RESOLVED)
+            del item["scope"]  # recorded before AC05
+            runs.append(item)
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"), runs=runs)
+        code, payload = self.move(root, SPEC, "reviewing")
+        self.assertEqual(code, 0, payload)
+
+    def test_RUN_SCOPE_AC05_verify_skips_it_and_a_value_without_id_is_refused(self) -> None:
+        root = self.spec_cmd_project()
+        verify = self.record(root, "--phase", "verify")
+        self.assertEqual((verify["command"], "scope" in verify), (APP_TEST, False))
+        bad = self.project(
+            config=CONFIG + 'test_spec = "make test-spec"\n',
+            extra={"app/tests/test_b.py": cited_file(AC1)},
+        )
+        code, out, err = run_cli(["testrun", SPEC, "--phase", "red", "--root", str(bad)])
+        self.assertNotEqual(code, 0)
+        self.assertIn("test_spec", out + err)

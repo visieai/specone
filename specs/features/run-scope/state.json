@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "RUN-SCOPE",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T00:47:57Z",
-    "hash": "57105ea369ded8fa39d9187cbd48a61a6de353c5d0048b33f30698aabb923fe3",
-    "ac_hashes": {
-      "RUN-SCOPE-AC01": "679fec0c7859372226bbaf3eaead86b7239996fbff236f9d88478c50c487514a",
-      "RUN-SCOPE-AC02": "11120d033edfec9f83f34d1d2fc3a4bffc8ad37513240365db213cda93b41242",
-      "RUN-SCOPE-AC03": "0ee936e69ca4fee8356e852bbb8954d9e51029f343f865b63da66ca7ecae0270",
-      "RUN-SCOPE-AC04": "6c1de5b9e81543962499513863addec9ec79cfdd3b43297488ea43894edf44db"
-    },
-    "test_hash": "2f00c7ab8cd9accdb514a459ab6db37c2b07c270af83ba90a4c279e6d07eb88f",
-    "test_field_hashes": {
-      "test": "012eecc7155fc0ac7a7d5335c04c85195cac0036d88ea83468c444431de5ce63",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -170,10 +151,25 @@
       "note": "review recorded; minor ac03-skip-proven-untested left open",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T05:44:50Z",
+      "by": "specone",
+      "note": "AC05 added (owner decision 2026-12-23): app test_spec setting for spec-scoped red and green; runs of it count by hash",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "de3945ac46be3177a7a76e04c290f1b87cdfeb89",
     "at": "2026-12-23T01:00:43Z"
+  },
+  "previous_ac_hashes": {
+    "RUN-SCOPE-AC01": "679fec0c7859372226bbaf3eaead86b7239996fbff236f9d88478c50c487514a",
+    "RUN-SCOPE-AC02": "11120d033edfec9f83f34d1d2fc3a4bffc8ad37513240365db213cda93b41242",
+    "RUN-SCOPE-AC03": "0ee936e69ca4fee8356e852bbb8954d9e51029f343f865b63da66ca7ecae0270",
+    "RUN-SCOPE-AC04": "6c1de5b9e81543962499513863addec9ec79cfdd3b43297488ea43894edf44db"
   }
 }
