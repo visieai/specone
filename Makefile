@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval
+.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -128,3 +128,8 @@ release-check:    ## check, mass, tool-check, the two stale checks and the eval 
 # eval table into the version's CHANGELOG.md section.
 release-eval:     ## Five eval scenarios once on the built dist; table into CHANGELOG.md (owner)
 	$(PY) scripts/release_eval.py --py "$(PY)"
+
+# TOOL-LIVE: owner only, once per release (a live run costs money; no CI job, other
+# target, release check or skill runs it). Result rows go into docs/install.md.
+tool-live:        ## Live scenario in Gemini CLI, OpenCode and Codex; table into docs/install.md (owner)
+	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_live.py
