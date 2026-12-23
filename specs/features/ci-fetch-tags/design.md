@@ -46,8 +46,9 @@ The UPGRADE-TEST-AC04 `fetch-depth: 0` test is replaced by the AC01 test.
 The spec's `test` field stays unset (setting it stales the approval); red
 and green pass `--cmd "make -C ../.. test-spec SPEC=CI-FETCH-TAGS"`.
 
-Rejected: `fetch-tags: true` (measured 7.8 MB), a sleep between retries
-(not required; keeps tests fast).
+Rejected: `fetch-tags: true` (measured 7.8 MB). Kept: a 5 s pause between
+retries (`PAUSE_S`), as `actions/checkout` waits before it retries; tests
+replace the `pause` hook, so they stay fast.
 
 ## Files to change
 
