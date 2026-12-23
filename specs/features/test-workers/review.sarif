@@ -60,7 +60,6 @@
               "at": "2026-12-23T06:11:13Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "a2717a7d0358406f51446f92999a5aca5df2b57ffc5180513e41853f7c08b25c"
             }
@@ -108,7 +107,6 @@
               "at": "2026-12-23T06:31:15Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "321c07f93b44fa6461e5fd711df3df8b123e3e57ec93d7c5a05e34e2e34bff7f"
             }
@@ -118,13 +116,13 @@
       "properties": {
         "spec_id": "TEST-WORKERS",
         "last_review": {
-          "commit": "b96a216f9c79785b04582f341bd25dfc93cc2100",
-          "spec_sha256": "8ea9ad6030817daed02b270b2efbbd09c43aaa5a5cb3e7274c0c7933ffc8a212",
-          "ac_sha256": "1fd794bba671cbffa1a07461422617c5d590f4f738fb2177f49f6497575e96f8",
-          "at": "2026-12-23T08:18:01Z",
+          "commit": "0adcaf2c13334081016ebd94f81d0fb6e6da4cd2",
+          "spec_sha256": "8666893ae18b0415acdeb1fc1605ea6abd1f3672f56f2f35e311fc99d5be757b",
+          "ac_sha256": "8b64da912435028e417a2f42fdaca7766c86a4479cb22e4010404d387969dd39",
+          "at": "2026-12-23T18:16:17Z",
           "lenses": {
-            "spec-compliance": "b96a216f9c79785b04582f341bd25dfc93cc2100",
-            "security": "b96a216f9c79785b04582f341bd25dfc93cc2100"
+            "spec-compliance": "db224462077f080bba06b4621883426cd483bfa0",
+            "security": "0adcaf2c13334081016ebd94f81d0fb6e6da4cd2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
