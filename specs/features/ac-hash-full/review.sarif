@@ -60,7 +60,6 @@
               "at": "2026-12-23T08:17:08Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "e8cc99b1eb3e211213a7b49a48cf649151d9153e5a7fe2db4c7faefa28c5bafa"
             }
@@ -68,7 +67,8 @@
         },
         {
           "ruleId": "spec-compliance/fence-inside-comment-hashed",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A fenced code block inside a multi-line HTML comment is hashed in version 2, because fenced lines bypass the open-comment check, so an edit inside the comment makes the approval stale although AC02 says a change inside the comment does not."
           },
@@ -97,13 +97,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T12:12:20Z",
             "seen_commit": "dcb98a311234373741e1f2395cc17a10f332923b",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T18:17:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b915b7d38977947593329f23afe49fd0d3e380a5",
+              "at": "2026-12-23T18:17:06Z"
+            },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "3f53b223ddccc582ec5a7be8be3b03719cdbed85ca635a28e5d344e7bbf8600b"
             }
@@ -113,13 +117,13 @@
       "properties": {
         "spec_id": "AC-HASH-FULL",
         "last_review": {
-          "commit": "dcb98a311234373741e1f2395cc17a10f332923b",
+          "commit": "b915b7d38977947593329f23afe49fd0d3e380a5",
           "spec_sha256": "efb0632b4d3e5662ab456983aad52c7938957181df2b405a955bea44fe8c543c",
           "ac_sha256": "cecb260ef0de531885b5178c498895b8599138438d5423b5457cdd6153e5f29e",
-          "at": "2026-12-23T12:12:21Z",
+          "at": "2026-12-23T18:17:06Z",
           "lenses": {
-            "spec-compliance": "dcb98a311234373741e1f2395cc17a10f332923b",
-            "security": "dcb98a311234373741e1f2395cc17a10f332923b"
+            "spec-compliance": "b915b7d38977947593329f23afe49fd0d3e380a5",
+            "security": "b915b7d38977947593329f23afe49fd0d3e380a5"
           },
           "base_from": "last_review",
           "dirty_lenses": [
