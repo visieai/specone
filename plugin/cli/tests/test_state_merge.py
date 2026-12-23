@@ -194,6 +194,7 @@ class RunsTests(MergeCase):
         # The schema describes `state get`: the file's fields, without `schema_version`.
         shown = {"schema": "specone.state/1", "ok": True, **data}
         del shown["schema_version"]
+        shown["review_fix_rounds"] = 0  # computed by `state get` (REVIEW-LOOP-AC02), not stored
         self.assertEqual(check(shown, load_schema("state-1")), [])
 
     def test_STATE_MERGE_AC01_added_run_without_started_at_on_both_sides_conflicts(self) -> None:
