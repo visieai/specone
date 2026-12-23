@@ -34,13 +34,13 @@ last_reviewed: 2026-12-22
 
 ### AUDIT-SAFE-INSTALL-AC01: Unread lockfiles are named in `warnings`
 
-- **Given** a project with these apps, each with npm or Python dependencies: a Node app with `bun.lock`, one with `bun.lockb`, one with `npm-shrinkwrap.json` and no `package-lock.json`, one with both `npm-shrinkwrap.json` and `package-lock.json` in its folder, and a Python app with `pylock.toml`, one with `pylock.dev.toml` (PEP 751 named lockfile), each with no `uv.lock`, `poetry.lock`, `pdm.lock` or `Pipfile.lock`
+- **Given** a project with these apps, each with npm or Python dependencies: a Node app with `bun.lockb`, one with both `bun.lockb` and `package-lock.json` in its folder, and a Python app with `pylock.dev.toml` (PEP 751 named lockfile), each with no `uv.lock`, `poetry.lock`, `pdm.lock`, `Pipfile.lock` or `pylock.toml` (`npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` are read: MORE-LOCKFILES)
 - **When** `specone audit --json` runs
 - **Then** `warnings` holds one `lock_unsupported` entry per such app and file, with `app` the app name and `files` `[<unread file>]` (root-relative, one entry); a supported lockfile used too is named only in the message.
-- **And** the file is found as a supported lockfile is found today: in the app folder, then each parent folder up to the project root (`find_up`), so a root `bun.lock` of a monorepo warns once for each Node app below it.
+- **And** the file is found as a supported lockfile is found today: in the app folder, then each parent folder up to the project root (`find_up`), so a root `bun.lockb` of a monorepo warns once for each Node app below it.
 - **And** with no supported lockfile used for that app, the message is "<file>: this lockfile is not read; only exact versions in <manifest> are checked".
 - **And** when a supported lockfile is also used for that app, the message is "<file>: this lockfile is not read; versions come from <supported lockfile> and may differ".
-- **And** `pylock.toml` and every `pylock.<name>.toml` match (PEP 751); the file is matched by name only and never opened, so an empty, binary (`bun.lockb`), malformed or CRLF file gives the same warning and no error.
+- **And** every `pylock.<name>.toml` matches (PEP 751) and `pylock.toml` does not; the file is matched by name only and never opened, so an empty, binary (`bun.lockb`), malformed or CRLF file gives the same warning and no error.
 - **And** checked packages, `not_checkable[]`, `advisories[]`, `packages[]` and the exit code stay as they are today.
 - **And** an app with no npm or Python dependencies gets no such warning, and a Go app is never given one.
 
@@ -66,7 +66,7 @@ last_reviewed: 2026-12-22
 
 - **Given** `plugin/skills/security/SKILL.md` step 4 ("Dependencies") and its portable copy `specone-security`
 - **When** the skill shows the audit result
-- **Then** step 4 also says that `bun.lock`, `bun.lockb`, `npm-shrinkwrap.json`, `pylock.toml` and `pylock.<name>.toml` are not read, and that an npm lock with no v2 tree, a pnpm lock below v6 and no lockfile (for example `requirements.txt` only) give the direct-only check.
+- **Then** step 4 also says that `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` are read and only `bun.lockb` and `pylock.<name>.toml` are not read, and that an npm lock with no v2 tree, a pnpm lock below v6 and no lockfile (for example `requirements.txt` only) give the direct-only check.
 - **And** every `lock_unsupported` and `lock_direct_only` warning is shown with its message as the CLI gives it, never reworded and never left out, also when nothing vulnerable was found.
 - **And** the skill never reads a lockfile itself to decide this; it uses only the CLI's `warnings`.
 - **And** when `specone audit` exits 1, the error path stays as it is today (the warnings are not available then).
@@ -126,3 +126,5 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Created (v0.32 plan, security gaps 4c and 3).
 - 2026-12-22: Spec review applied: unused or unparsable lockfiles, npm/pnpm version cases, manifest list, warning order, `pylock.<name>.toml`, yarn version source, rebuild scope, `/specone:fix` upgrades.
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC01 and AC03: `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` are read, so only `bun.lockb` and `pylock.<name>.toml` stay unread; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
+- 2026-12-23: AUDIT-SAFE-INSTALL-AC01 and AC03 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` are read, so only `bun.lockb` and `pylock.<name>.toml` stay unread.
+- 2026-12-23: AUDIT-SAFE-INSTALL-AC01, AUDIT-SAFE-INSTALL-AC03 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)

@@ -1010,9 +1010,9 @@ class ReportTest(AuditTestCase):
             (waived["F2"], "admin only page"),
             (waived[LODASH_ID], "not reachable"),
         ):
-            self.assertEqual(
-                result["properties"]["waiver"], {"by": "Dev", "reason": reason, "at": DATE}
-            )
+            # An advisory's waiver also has its stored `until` (WAIVER-STORE-AC01).
+            shown = {k: result["properties"]["waiver"][k] for k in ("by", "reason", "at")}
+            self.assertEqual(shown, {"by": "Dev", "reason": reason, "at": DATE})
             self.assertEqual(result["properties"]["status"], "waived")
             self.assertEqual(
                 result["suppressions"],

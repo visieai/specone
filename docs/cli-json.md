@@ -448,7 +448,31 @@ skipped: no format, a symlink, over 1 MB or not UTF-8).
 the most severe advisory with a fixed version, with skills named as
 `specone next` names them (`/specone:<name>`, `/specone-<name>` or the
 skill `specone-<name>`); the text output then ends with `next: <that text>`.
-With advisories but none with a fixed version it is `<security command> reviews them; no fixed version yet` (SECURITY-NEXT-AC02); it is null, and the line is left out, only with no advisory.
+With advisories but none with a fixed version it is `<security command> reviews them; no fixed version yet` (SECURITY-NEXT-AC02); it is null, and the line is left out, only with no advisory. `next` counts only advisories with `waiver: null` (WAIVER-STORE-AC02).
+
+Stored waivers (WAIVER-STORE): `.specone/audit-waivers.toml` (committed;
+only the CLI writes it, the owner edits `until` or deletes entries by hand)
+holds one `[[waivers]]` table per advisory with exactly `id`, `by`,
+`reason`, `at` and `until` (`YYYY-MM-DD`, UTC), sorted by `id`, after the
+first line `# Written by specone audit; edit until or delete entries by
+hand.`. Each advisory whose `id` or one of its `aliases` equals the `id` of
+an entry whose `until` is today or later has `waiver` `{"by", "at",
+"reason", "until"}`; every other advisory has `waiver: null`. The text line
+of a waived advisory ends with `waived until <until>`. With `--sarif`, each
+advisory waiver of the input is stored for 30 days under the listed ID
+(`by` and `reason` masked), replacing the entry of that ID; expired entries
+are removed and every other entry is kept; a code-finding (`F<n>`) waiver is
+never stored. The file is written only when something changes, before the
+report; a folder or symlink at its path, or a failed write, exits 1 naming
+it with no report. A missing file is no stored waiver. An expired entry
+gives the warning `waiver_expired` (`<file>: waiver for <ID> expired on
+<until>`); a file that is not valid TOML or cannot be read, or an entry
+with an unknown key, a missing or empty `id`, `by` or `reason`, or an `at`
+or `until` that is not a date gives `waiver_invalid` (naming the ID, or the
+line of the entry's `[[waivers]]` header) and that entry (for a bad file,
+every entry) waives nothing; the exit code is unchanged, except that
+`--sarif` with a `waiver_invalid` problem exits 1 naming the file, writes no
+report and leaves the file as it is.
 
 `checked` counts the unique `(ecosystem, name, version)` queries sent to
 OSV (`POST https://api.osv.dev/v1/querybatch`, then `GET /v1/vulns/{id}` once
@@ -511,8 +535,9 @@ the row's own `version` and `upgrade_to`. A Go module's `upgrade_to` (and
 so its fix text) starts with `v`, as `go get` needs; `fixed` keeps OSV's
 text and the Go standard library keeps its plain version (AUDIT-INPUTS-AC09).
 An npm alias (`"<alias>": "npm:<real>@<version>"`) whose `package-lock.json`
-entry records a registry `name` is queried by that real name, never the
-alias; its advisory and `packages` row name the real package and carry
+or `npm-shrinkwrap.json` entry records a registry `name` (or whose
+`bun.lock` entry's first item names another package) is queried by that
+real name, never the alias; its advisory and `packages` row name the real package and carry
 the optional key `alias`, and the text output, issue rows and fix text
 read `<real> (installed as <alias>)` (AUDIT-INPUTS-AC01). A requirements
 line installed from a URL or VCS reference (`name @ <url>`, `#egg=<name>`)
@@ -526,16 +551,22 @@ and an existing file that is not a specone SARIF report (exit 2, before
 any OSV call; AUDIT-INPUTS-AC04, AC05).
 
 Transitive packages (AUDIT-TRANSITIVE): when an app's versions come from an
-npm v2/v3 `package-lock.json`, a `pnpm-lock.yaml` v6 or later, a
-`yarn.lock` (v1 or berry), a `uv.lock`, a `poetry.lock` or a `pdm.lock`,
-every locked registry package its direct dependencies pull in is queried
+npm v2/v3 `package-lock.json` or `npm-shrinkwrap.json`, a `pnpm-lock.yaml`
+v6 or later, a `yarn.lock` (v1 or berry), a `bun.lock`, a `uv.lock`, a
+`poetry.lock` or a `pdm.lock`, every locked registry package its direct dependencies pull in is queried
 too (`checked` counts them). The tree comes from the lockfile's own
 dependency lists; the project, workspace members, non-registry entries
 (git, path, URL, link, `file:`, `workspace:`, `exec:`) and entries no direct
 dependency reaches are never sent, and are not listed in `not_checkable`.
 A `Pipfile.lock` records no dependency links: every registry entry of its
 `default` and `develop` sections that the `Pipfile` does not name is
-queried with `via: []`. Each advisory and `packages` row has `transitive`
+queried with `via: []`; so is every registry `[[packages]]` entry of a
+`pylock.toml` that the app does not name, each listed version whatever its
+markers (MORE-LOCKFILES). In one folder `npm-shrinkwrap.json` wins over
+`package-lock.json`, and `uv.lock`, `poetry.lock`, `pdm.lock` and
+`Pipfile.lock` win over `pylock.toml`; `npm-shrinkwrap.json`, `bun.lock`
+and `pylock.toml` are read, and only `bun.lockb` and `pylock.<name>.toml`
+are not read. Each advisory and `packages` row has `transitive`
 (`true` for such a package or a Go `// indirect` module) and `via` (the
 sorted names of the direct dependencies whose locked tree contains it; `[]`
 for a direct dependency). A version that is direct in any app is
@@ -564,7 +595,18 @@ sorted by app: `app`, `version` (as sent), `directive` (`toolchain` or
 (from the <directive> line, <source>:<line>)". A stdlib advisory is a
 direct row at that line, like any Go row. An app with no usable version
 (or a go.mod that cannot be read) gets the `not_checkable` row `stdlib`
-with the reason `no released Go version in the go or toolchain line`. Advisories are sorted by severity, package and ID; exit 0
+with the reason `no released Go version in the go or toolchain line`.
+`[audit] go_version` in `.specone/config.toml` (GO-VERSION-OVERRIDE), a
+quoted Go release version such as `"1.23.4"`, replaces the go.mod versions:
+one stdlib query at that version covers every Go app, each `go_stdlib` item
+has `directive` `config`, `written` the value as in the config, `source`
+`.specone/config.toml` and `line: null`, the text line is "Go standard
+library <version> for <app> (from [audit] go_version, .specone/config.toml)",
+the advisory's `apps[]` lists each app's go.mod with `line: null`, and no app
+gets a stdlib `not_checkable` row. Any other value exits 1 with
+`[audit] go_version must be a Go release version in quotes, such as "1.23.4"
+(digits only: <major>.<minor> or <major>.<minor>.<patch>)` before detection
+and any OSV call. Advisories are sorted by severity, package and ID; exit 0
 whether or not there are any. `warnings` start with one `app_missing`
 warning per `[[apps]]` path that is not a folder (`<name>: [[apps]] path
 <path> is not a folder; fix the path in .specone/config.toml`, files empty;
@@ -577,8 +619,7 @@ dependency edges; that app keeps the direct-only check. Per app and
 ecosystem with npm or Python dependencies, one `lock_unsupported` warning
 (files: the one unread file) per lockfile `specone audit` does not read,
 found by name only from the app folder up to the root and never opened
-(`bun.lock`, `bun.lockb`, `npm-shrinkwrap.json`, `pylock.toml`,
-`pylock.<name>.toml`): `<file>: this lockfile is not read; only exact
+(`bun.lockb`, `pylock.<name>.toml`): `<file>: this lockfile is not read; only exact
 versions in <manifest> are checked`, or `...; versions come from <supported
 lockfile> and may differ` when a supported lockfile is used too; and one
 `lock_direct_only` warning when the app is checked direct-only: an npm lock
@@ -630,7 +671,7 @@ low nit, unknown major; the full mapping with the SARIF level is in
 or in `review.sarif`) has `kind` `pass`, `level` `none` and
 `properties.status` `fixed` (FLOW-SHIP-AC04); a waived item has
 `suppressions` and `properties.waiver` `{by, reason, at}` (`at` is the UTC
-date). `report` is then `{"path", "results", "code_findings",
+date; an advisory's waiver is its stored one, with `until`, WAIVER-STORE-AC01). `report` is then `{"path", "results", "code_findings",
 "advisories", "waived"}`. The text output prints the mapping on the line after
 `report: ...` as `levels: ...`; the JSON has no such field.
 
@@ -642,7 +683,7 @@ way. The Markdown holds, in order:
 | Part | Content |
 |---|---|
 | Counts | One line: packages checked, and packages that could not be checked. |
-| Table | One row per advisory: package, version, advisory ID, fixed version (`none` when OSV gives none). No advisories: the line `No known advisories.` |
+| Table | One row per advisory: package, version, advisory ID, fixed version (`none` when OSV gives none). No advisories: the line `No known advisories.` Waived advisories (WAIVER-STORE-AC02) are left out; when N > 0, the line `<N> waived in .specone/audit-waivers.toml until their dates.` follows the table (or `No known advisories.`). |
 | Cells | `\|` escaped, line breaks and control characters replaced by spaces; package names and IDs in backticks. |
 | Cut | When the whole text would pass 60,000 characters (counts line, table, cut line, "How to fix" and every fix command; AUDIT-INPUTS-AC06), the table ends with `... and <N> more; run specone audit locally`, `<N>` the rows left out. |
 | `## How to fix` | Only with advisories (SECURITY-NEXT-AC03): run `/specone:security` in Claude Code (the skill `specone-security` in other tools), then one `/specone:fix upgrade <package> to <upgrade_to> (<ID>)` line per shown row with a fixed version. These lines count toward the 60,000 characters. |
@@ -926,8 +967,8 @@ or `files` entry when one file is to blame.
   `paths` list), `knowledge_mode_invalid` (as for init).
 - `specone audit` (in `warnings`, after the stack detection warnings):
   `lock_tree_unreadable` (a supported lockfile's tree cannot be read),
-  `lock_unsupported` (a lockfile the audit does not read, such as `bun.lock`
-  or `pylock.toml`), `lock_direct_only` (an npm or Python app checked
+  `lock_unsupported` (a lockfile the audit does not read: `bun.lockb` or
+  `pylock.<name>.toml`), `lock_direct_only` (an npm or Python app checked
   direct-only) and `go_graph_unavailable` (a Go app's module graph cannot
   be listed); see the audit section above.
 - Stack detection (`stack detect`, `init`, `audit`; AUDIT-INPUTS-AC02,

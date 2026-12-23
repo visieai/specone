@@ -112,11 +112,12 @@ for forced moves (decision D0051, item 5).
 - **Given** the same session
 - **When** an agent or subagent calls Edit, Write, MultiEdit or
   NotebookEdit on a file named `state.json` or `review.sarif` under the
-  specs folder, or a Bash call writes one (a redirect target `>` or `>>`,
+  specs folder, or on `.specone/audit-waivers.toml` (WAIVER-STORE-AC05),
+  or a Bash call writes one (a redirect target `>` or `>>`,
   a `tee` argument, the target of `cp`, `mv` or `install`, a file argument
   of `sed -i`, `perl -i` or `rm`)
 - **Then** the hook denies it with a reason saying only the specone CLI
-  writes these files; reading them (Read, Grep, `cat`, `jq`) and git
+  writes these files (the owner edits the waiver file by hand); reading them (Read, Grep, `cat`, `jq`) and git
   commands (`git add`, `git diff`, `git commit`) are allowed
 
 ## Constraints and non-goals
@@ -187,3 +188,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: GUARD-GAPS-TWO (draft) widens HUMAN-ONLY-AC01's module form to `python -m specone.<anything>` and the package's `__main__.py`, and HUMAN-ONLY-AC06 to proof-file names in any letter case and to `dd of=`, `truncate`, `ln`, `rsync` and `git mv`; the AC text here changes only through `specone amend` and the owner's approval once GUARD-GAPS-TWO is approved.
 - 2026-12-23: GUARD-GAPS-TWO built: the guard now also refuses `python -m specone.<anything>` and `specone/__main__.py` (HUMAN-ONLY-AC01), proof-file names in any letter case and writes by `dd of=`, `truncate`, `ln`, `rsync` and `git mv` (HUMAN-ONLY-AC06). `specone amend` cannot run here (this approval has no per-AC hashes), so the AC text is unchanged until the owner amends and re-approves it.
 - 2026-12-23: WAIVER-STORE (draft) adds `.specone/audit-waivers.toml` to the files only the CLI writes (HUMAN-ONLY-AC06); the AC text here changes only through `specone amend` and the owner's approval once WAIVER-STORE is approved.
+- 2026-12-23: HUMAN-ONLY-AC06 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; the guard denies agent writes to that file too.

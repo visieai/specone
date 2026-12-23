@@ -40,7 +40,7 @@ last_reviewed: 2026-11-30
 
 - **Given** a JSON input file with the security reviewer's code findings, each in the CLI-FINDINGS-AC01 format with lens `security`, plus `cwe` where one applies and `fix` (the suggested fix); and a list of waivers, each with a finding or advisory ID, a name and a reason
 - **When** `specone audit --sarif <path> --input <file> --json` runs
-- **Then** each code finding is checked as in CLI-FINDINGS-AC01, and an invalid one makes the command exit 1, name the failing field and write nothing; otherwise `<path>` is valid SARIF 2.1.0 that holds the code findings and the dependency advisories from AC01, mapped as in CLI-FINDINGS-AC02, each with severity, CWE ID where one applies, location, evidence and suggested fix; and each waived finding records the name, the reason and the date
+- **Then** each code finding is checked as in CLI-FINDINGS-AC01, and an invalid one makes the command exit 1, name the failing field and write nothing; otherwise `<path>` is valid SARIF 2.1.0 that holds the code findings and the dependency advisories from AC01, mapped as in CLI-FINDINGS-AC02, each with severity, CWE ID where one applies, location, evidence and suggested fix; and each waived finding records the name, the reason and the date; each advisory waiver is also stored in `.specone/audit-waivers.toml` until 30 days later, and an advisory with an unexpired stored waiver is shown as waived in the report without an input waiver (WAIVER-STORE-AC01, WAIVER-STORE-AC02)
 
 ### CLI-AUDIT-AC03: One upgrade per package
 
@@ -80,3 +80,4 @@ last_reviewed: 2026-11-30
 - 2026-12-23: To be changed by SEVERITY-ONE (AC02: `specone audit --sarif` text output adds one `levels:` mapping line after the report line); pending owner approval.
 - 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC01 (npm aliases by real name, `-r` includes, URL rows, `app_missing`, one-line text), AC02 (bad `--sarif` paths refused before OSV; only a specone SARIF report is overwritten) and AC03 (Go `upgrade_to` keeps `v`). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: To be amended by WAIVER-STORE (draft): AC02 (advisory waivers are also stored in `.specone/audit-waivers.toml` for 30 days; a stored waiver shows in the report and as `advisories[].waiver` without an input waiver). AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: CLI-AUDIT-AC02 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; a stored waiver shows the advisory as waived in the report without an input waiver.

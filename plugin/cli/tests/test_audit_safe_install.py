@@ -118,51 +118,30 @@ class UnreadLockfilesAC01(AuditCase):
     """AUDIT-SAFE-INSTALL-AC01: unread lockfiles are named in `warnings`."""
 
     FILES: dict[str, str] = {  # noqa: RUF012
-        "bunl/package.json": EXACT_PKG,
-        "bunl/bun.lock": '{\r\n  "lockfileVersion": 0,\r\n',
         "bunb/package.json": EXACT_PKG,
         "bunb/bun.lockb": "\x00\x01binary\x02",
-        "shrink/package.json": EXACT_PKG,
-        "shrink/npm-shrinkwrap.json": "{not json",
         "both/package.json": RANGE_PKG,
-        "both/npm-shrinkwrap.json": "",
+        "both/bun.lockb": "",
         "both/package-lock.json": NPM_V3,
-        "pya/requirements.txt": "requests==2.19.0\n",
-        "pya/pylock.toml": "lock-version = '1.0'\n",
         "pyb/requirements.txt": "requests==2.19.0\n",
         "pyb/pylock.dev.toml": "[[[ malformed",
         "nodeps/package.json": '{"name": "nodeps"}\n',
-        "nodeps/bun.lock": "",
+        "nodeps/bun.lockb": "",
         "gosvc/go.mod": "module example.com/gosvc\n\ngo 1.22\n",
         "gosvc/main.go": "package main\n",
-        "gosvc/bun.lock": "",
-        "gosvc/pylock.toml": "",
+        "gosvc/bun.lockb": "",
+        "gosvc/pylock.dev.toml": "",
     }
     EXPECTED: dict[str, tuple[str, str]] = {  # noqa: RUF012
-        "bunl": (
-            "bunl/bun.lock",
-            "bunl/bun.lock: this lockfile is not read; only exact versions in "
-            "bunl/package.json are checked",
-        ),
         "bunb": (
             "bunb/bun.lockb",
             "bunb/bun.lockb: this lockfile is not read; only exact versions in "
             "bunb/package.json are checked",
         ),
-        "shrink": (
-            "shrink/npm-shrinkwrap.json",
-            "shrink/npm-shrinkwrap.json: this lockfile is not read; only exact versions in "
-            "shrink/package.json are checked",
-        ),
         "both": (
-            "both/npm-shrinkwrap.json",
-            "both/npm-shrinkwrap.json: this lockfile is not read; versions come from "
+            "both/bun.lockb",
+            "both/bun.lockb: this lockfile is not read; versions come from "
             "both/package-lock.json and may differ",
-        ),
-        "pya": (
-            "pya/pylock.toml",
-            "pya/pylock.toml: this lockfile is not read; only exact versions in "
-            "pya/requirements.txt are checked",
         ),
         "pyb": (
             "pyb/pylock.dev.toml",
@@ -201,14 +180,14 @@ class UnreadLockfilesAC01(AuditCase):
             with open_spy() as opened:
                 code, out, err = self.cli(root, "--json", fake=fake_for({LODASH, REQUESTS}))
         self.assertEqual(code, 0, err)
-        unread = re.compile(r"(bun\.lockb?|npm-shrinkwrap\.json|pylock(\.[^./]+)?\.toml)$")
+        unread = re.compile(r"(bun\.lockb|pylock\.[^./]+\.toml)$")
         self.assertEqual([p for p in opened if unread.search(p)], [])
         self.assertEqual(json.loads(out)["errors"], [])
 
     def test_AUDIT_SAFE_INSTALL_AC01_results_otherwise_unchanged(self) -> None:
         # AUDIT-SAFE-INSTALL-AC01: checked, not_checkable, advisories,
         # packages and the exit code stay as without the unread files.
-        unread = re.compile(r"(bun\.lockb?|npm-shrinkwrap\.json|pylock(\.[^./]+)?\.toml)$")
+        unread = re.compile(r"(bun\.lockb|pylock\.[^./]+\.toml)$")
         without = {k: v for k, v in self.FILES.items() if not unread.search(k)}
         before, after = self.run_audit(without), self.run_audit(self.FILES)
         for key in ("checked", "not_checkable", "advisories", "packages", "errors"):
@@ -218,9 +197,9 @@ class UnreadLockfilesAC01(AuditCase):
 
     def test_AUDIT_SAFE_INSTALL_AC01_root_lock_warns_for_each_app_below(self) -> None:
         # AUDIT-SAFE-INSTALL-AC01: the file is found with find_up, so a root
-        # `bun.lock` warns once for each Node app below it.
+        # `bun.lockb` warns once for each Node app below it.
         files = {
-            "bun.lock": "",
+            "bun.lockb": "",
             "apps/one/package.json": EXACT_PKG,
             "apps/two/package.json": EXACT_PKG,
         }
@@ -228,12 +207,12 @@ class UnreadLockfilesAC01(AuditCase):
         found = by_code(payload, "lock_unsupported")
         self.assertEqual(sorted(w["app"] for w in found), ["one", "two"], found)
         for warning in found:
-            self.assertEqual(warning["files"], ["bun.lock"])
-            self.assertTrue(warning["message"].startswith("bun.lock: this lockfile is not read"))
+            self.assertEqual(warning["files"], ["bun.lockb"])
+            self.assertTrue(warning["message"].startswith("bun.lockb: this lockfile is not read"))
 
     def test_AUDIT_SAFE_INSTALL_AC01_pylock_names_match_pep751(self) -> None:
-        # AUDIT-SAFE-INSTALL-AC01: `pylock.toml` and every `pylock.<name>.toml`
-        # match; other names do not.
+        # AUDIT-SAFE-INSTALL-AC01: every `pylock.<name>.toml` matches; other
+        # names do not (`pylock.toml` is read: MORE-LOCKFILES-AC03).
         files = {
             "api/requirements.txt": "requests==2.19.0\n",
             "api/pylock.toml": "",
@@ -243,7 +222,7 @@ class UnreadLockfilesAC01(AuditCase):
         }
         payload = self.run_audit(files, keys={REQUESTS})
         names = sorted(w["files"][0] for w in by_code(payload, "lock_unsupported"))
-        self.assertEqual(names, ["api/pylock.prod.toml", "api/pylock.toml"])
+        self.assertEqual(names, ["api/pylock.prod.toml"])
 
 
 class DirectOnlyAC02(AuditCase):
@@ -377,7 +356,7 @@ class DirectOnlyAC02(AuditCase):
     def test_AUDIT_SAFE_INSTALL_AC02_unsupported_alone_without_supported_lock(self) -> None:
         # AUDIT-SAFE-INSTALL-AC02: an app with `lock_unsupported` and no
         # supported lockfile gets that warning only.
-        files = {"web/package.json": EXACT_PKG, "web/bun.lock": ""}
+        files = {"web/package.json": EXACT_PKG, "web/bun.lockb": ""}
         payload = self.run_audit(files, keys={LODASH})
         self.assertEqual(len(of_app(payload, "lock_unsupported", "web")), 1)
         self.assertEqual(of_app(payload, "lock_direct_only", "web"), [])
@@ -388,7 +367,7 @@ class DirectOnlyAC02(AuditCase):
         files = {
             "web/package.json": EXACT_PKG.replace("lodash", "left-pad").replace("4.17.20", "1.3.0"),
             "web/package-lock.json": NPM_V3,
-            "web/bun.lock": "",
+            "web/bun.lockb": "",
         }
         payload = self.run_audit(files, keys={LODASH})
         self.assertEqual(len(of_app(payload, "lock_unsupported", "web")), 1)
@@ -431,7 +410,7 @@ class DirectOnlyAC02(AuditCase):
             **self.FILES,
             "mix/package.json": EXACT_PKG,
             "mix/requirements.txt": "requests==2.19.0\n",
-            "mix/bun.lock": "",
+            "mix/bun.lockb": "",
             "bad/package.json": EXACT_PKG,
             "bad/package-lock.json": "{not json",
             "aaa/package.json": NODE_PACKAGE_JSON,
@@ -480,7 +459,7 @@ class DirectOnlyAC02(AuditCase):
         self.assertEqual(
             mix,
             [
-                ("lock_unsupported", "mix/bun.lock"),
+                ("lock_unsupported", "mix/bun.lockb"),
                 ("lock_direct_only", "mix/requirements.txt"),
             ],
         )
@@ -516,8 +495,7 @@ class SkillWarningsAC03(SkillCase):
         self.each(
             "security",
             4,
-            r"`bun\.lock`, `bun\.lockb`, `npm-shrinkwrap\.json`, `pylock\.toml` and "
-            r"`pylock\.<name>\.toml` are not read",
+            r"only `bun\.lockb` and `pylock\.<name>\.toml` are not read",
         )
 
     def test_AUDIT_SAFE_INSTALL_AC03_step4_names_direct_only_cases(self) -> None:

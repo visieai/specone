@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "AUDIT-PRIVATE",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T17:46:49Z",
-    "hash": "c6dd602fa48be66294741bee5512275a6429bdac799b2a190bd82a657a2e68e3",
-    "ac_hashes": {
-      "AUDIT-PRIVATE-AC01": "4cdd0859bd337e1f75848a59e040a3dc3f585790d36a50d989ec4ff4928958bd",
-      "AUDIT-PRIVATE-AC02": "e6b309ef7228b9c4287a6a4d4259fa0f7f23eb4ab8e7da908ca1d20716f7f75f",
-      "AUDIT-PRIVATE-AC03": "da986a2a282e9e08b1d06d757ecd30dd6bf4d4e1d407589e0e820c39d0de2a4d",
-      "AUDIT-PRIVATE-AC04": "ac6a02fedbada1ab1e458c9681d9b3f5c5060a5ea0430067a28bb0ed9cf85959"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -140,13 +121,22 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T07:05:57Z",
+      "by": "specone",
+      "note": "amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "AUDIT-PRIVATE-AC01": "4cdd0859bd337e1f75848a59e040a3dc3f585790d36a50d989ec4ff4928958bd",
-    "AUDIT-PRIVATE-AC02": "2bd4493266a14a9475dd11b9d4b56224c879381f0a89130e81a288fa1c1b9395",
+    "AUDIT-PRIVATE-AC02": "e6b309ef7228b9c4287a6a4d4259fa0f7f23eb4ab8e7da908ca1d20716f7f75f",
     "AUDIT-PRIVATE-AC03": "da986a2a282e9e08b1d06d757ecd30dd6bf4d4e1d407589e0e820c39d0de2a4d",
-    "AUDIT-PRIVATE-AC04": "8156fd8847aa060c75a49c34c580440985da97050e127110cefbe7144fb8c1e7"
+    "AUDIT-PRIVATE-AC04": "ac6a02fedbada1ab1e458c9681d9b3f5c5060a5ea0430067a28bb0ed9cf85959"
   },
   "last_review": {
     "commit": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",

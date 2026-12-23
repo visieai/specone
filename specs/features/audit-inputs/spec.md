@@ -57,7 +57,7 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 
 ### AUDIT-INPUTS-AC01: An npm alias is checked under its real name
 
-- **Given** a `package.json` with `"aliased": "npm:minimist@0.0.8"` and a v3 `package-lock.json` entry `"node_modules/aliased": {"name": "minimist", "version": "0.0.8", "resolved": "https://registry.npmjs.org/minimist/-/minimist-0.0.8.tgz"}`
+- **Given** a `package.json` with `"aliased": "npm:minimist@0.0.8"` and a v3 `package-lock.json` entry `"node_modules/aliased": {"name": "minimist", "version": "0.0.8", "resolved": "https://registry.npmjs.org/minimist/-/minimist-0.0.8.tgz"}` (or the same entry in `npm-shrinkwrap.json`, or a `bun.lock` key `"aliased": ["minimist@0.0.8", "", {...}, "<integrity>"]`: MORE-LOCKFILES)
 - **When** `specone audit --json` runs with a fake OSV that records every query
 - **Then** OSV gets the query `("minimist", "0.0.8")` and never a query or text with `aliased`
 - **And** each advisory and `packages` row names `minimist` and `version` `0.0.8`, with `alias` `aliased`; the text output and the `--issue` row read `minimist (installed as aliased)`, and the fix text reads `upgrade minimist (installed as aliased) to <version> (<advisory ID>)`
@@ -161,3 +161,5 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - 2026-12-23: Redundancy pass: "as today" And-lines cut (AC04 new parents, AC05 CLI-HARDENING order, AC06 under-cap text, AC07 stack/init, AC09 `upgrade_major`) and AC01 workspace repeat cut; private index in included files and warning order referred to AUDIT-PRIVATE and AUDIT-SAFE-INSTALL.
 - 2026-12-23: Open questions closed: the owner accepted every recommended answer (2); moved to Constraints.
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC01: npm aliases are also read from `npm-shrinkwrap.json` and `bun.lock`; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
+- 2026-12-23: AUDIT-INPUTS-AC01 amended by MORE-LOCKFILES (built): npm aliases are also read from `npm-shrinkwrap.json` and `bun.lock`.
+- 2026-12-23: AUDIT-INPUTS-AC01 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)

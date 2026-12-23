@@ -150,20 +150,21 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    This step shows no advisory line: it only collects the result, and every
    advisory is first shown in the step 5 list, after the summary line.
    Collect each item of `advisories[]` (`package`, `version`, `id`,
-   `severity.level`, `fixed` and `upgrade_to`), each `not_checkable[]`
+   `severity.level`, `fixed` and `upgrade_to`) with its `waiver`, each `not_checkable[]`
    dependency with its `reason`, the `checked` count and every `warnings`
    message. Transitive packages
-   are checked for an npm v2 or v3 `package-lock.json`, a `pnpm-lock.yaml`
-   v6 or later, a `yarn.lock`, a `uv.lock`, a `poetry.lock`, a `pdm.lock`
-   and a `Pipfile.lock`. Such an advisory has `transitive` true and `via`,
+   are checked for an npm v2 or v3 `package-lock.json` or
+   `npm-shrinkwrap.json`, a `pnpm-lock.yaml` v6 or later, a `yarn.lock`, a
+   `bun.lock`, a `uv.lock`, a `poetry.lock`, a `pdm.lock`, a `Pipfile.lock`
+   and a `pylock.toml`. Such an advisory has `transitive` true and `via`,
    the direct dependencies that pull it in, shown as `(via <names>)` in
-   the step 5 list when `via` is not empty (`Pipfile.lock` names no
-   parents). Only direct dependencies are checked with an npm v1 lock, a
+   the step 5 list when `via` is not empty (`Pipfile.lock` and
+   `pylock.toml` name no parents). Only direct dependencies are checked with an npm v1 lock, a
    pnpm v5 lock or none: an npm lock with no v2 tree, a pnpm lock below v6
    and no lockfile (for example `requirements.txt` only) give the
-   direct-only check; say so in the step 5 list. `bun.lock`, `bun.lockb`,
-   `npm-shrinkwrap.json`, `pylock.toml` and `pylock.<name>.toml` are not
-   read. Show every `lock_unsupported` and
+   direct-only check; say so in the step 5 list. `npm-shrinkwrap.json`,
+   `bun.lock` and `pylock.toml` are read; only `bun.lockb` and
+   `pylock.<name>.toml` are not read. Show every `lock_unsupported` and
    `lock_direct_only` warning with its message as the CLI gives it, never
    reworded and never left out, also when nothing was found; never read a
    lockfile yourself to decide this, use only the CLI's `warnings`. For Go, every go.mod
@@ -171,7 +172,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `go_stdlib`. Go `// indirect` requires are checked too; when the `go` tool
    is installed, `via` names the direct modules that pull in each
    `// indirect` one. Show each `go_stdlib` item ("Go standard library
-   <version> for <app>, from the <directive> line") and each stdlib
+   <version> for <app>, from the <directive> line"; with directive
+   `config`, "Go standard library <version> for <app>, from [audit]
+   go_version") and each stdlib
    `not_checkable` row with its reason, also when there is no advisory. With a path, the step 5 list says in one line "The
    dependency check is project-wide." and still shows every advisory; never
    filter by path.
@@ -237,10 +240,21 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `via: []`, "Pin <package> to <upgrade_to> with an override";
    - `upgrade_to: null`: "No fixed version published".
    - a `stdlib` row: the item names the package "Go standard library
-     (stdlib)" and its fix is "use Go <upgrade_to> or later".
+     (stdlib)" and its fix is "use Go <upgrade_to> or later"; when its
+     `go_stdlib` items have directive `config`, the fix is "build with Go
+     <upgrade_to> or later, then set [audit] go_version to <upgrade_to>"
+     (step 6).
 
    `not_checkable[]` items, `warnings` and the project-wide note for a path
    scan are shown as before, after the items.
+
+   An advisory with a non-null `waiver` (stored in
+   `.specone/audit-waivers.toml` by an earlier run) is listed once under
+   `Waived:`, after the items, as
+   `<ID> <package> <version>, until <until> (<by>: <reason>)`; it is not an
+   item to pick, is not in the recommended set and gets no "Why not fix"
+   question; with no other item left to pick, the "Which should I fix?"
+   question is not asked: go to step 8 (report) and step 9.
 
    Ask one question, "Which should I fix?", by questions.md. The
    recommended set is every critical, high and unknown item plus every
@@ -334,7 +348,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      packages) and "None". A stdlib row is one row of the upgrade plan per
      app, with the package "Go standard library (stdlib)" and the command
      `go get toolchain@go<upgrade_to>`; the 14-day release-age note does not
-     apply to it (see [upgrades.md](upgrades.md) "Go standard library").
+     apply to it (see [upgrades.md](upgrades.md) "Go standard library"). A
+     stdlib row whose `go_stdlib` items have directive `config` is not in the
+     upgrade plan and no command is run for it.
      An excepted name not in the plan gets the
      CLEAR-QUESTIONS-AC03 re-ask; excepting every row counts as `no`. On `no`,
      or for an excepted package, nothing is installed and its advisory stays an
@@ -375,6 +391,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    unfinished one `Not fixed: <reason>` (with its spec ID when it has one),
    an untested one `Untested: <reason>`. The waivers as
    `{"id": "F2" or "<advisory ID>", "by": "<name>", "reason": "<the user's words>"}`.
+   Send no input waiver for an advisory with a stored waiver: the CLI
+   applies the stored one. Every advisory waiver sent here, including the
+   `waive` choice of step 6, is stored by the CLI for 30 days in
+   `.specone/audit-waivers.toml` (the user changes `until` or deletes an
+   entry by hand); a code finding's waiver stays in the report only.
    Pipe it on stdin to
    `specone audit --sarif .specone/reports/secure-<YYYYMMDD-HHMMSS>.sarif --input - --json`
    (UTC time from `date -u +%Y%m%d-%H%M%S`; on Windows
@@ -400,13 +421,20 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an
    advisory with none (not picked and not waived, or picked but unanswered,
    failed or stopped) as `/specone:fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)`
-   (no line: the source alone). For a Go `stdlib` row it ends
+   (no line: the source alone). A Go `stdlib` advisory whose `go_stdlib`
+   items have directive `config` and an `upgrade_to` gets
+   `/specone:fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`,
+   not the `upgrade <package>` text. For a Go `stdlib` row it ends
    `has no fixed version: mitigate (...)`; for a row with `transitive: true`
    and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`.
    `<version>` is the version installed after step 6 (a mixed row whose
    upgrade ran), else the original one. Show a mitigated advisory as
    "Mitigated by <SPEC-ID>-ACnn (still open in the report)", counted apart
    from fixed items and from open items; it is not the `Next:` command.
+   An advisory with a stored waiver counts as waived, not open, and it is
+   never the `Next:` command. For each advisory waived in this run, the
+   summary says `Waived until <until>` (the `waiver.until` of the step 8
+   output).
 
 ## Blocked and handoff
 

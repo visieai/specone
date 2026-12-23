@@ -59,7 +59,7 @@ last_reviewed: 2026-11-30
 
 - **Given** the list of findings
 - **When** the user picks which to fix
-- **Then** every finding not picked is recorded as waived, with the reason the user typed (one typed reason may cover a named group, such as "all lows: F7-F30"; each waiver still lists its own ID with those words), in the report written by `specone audit --sarif` (CLI-AUDIT-AC02)
+- **Then** every finding not picked is recorded as waived, with the reason the user typed (one typed reason may cover a named group, such as "all lows: F7-F30"; each waiver still lists its own ID with those words), in the report written by `specone audit --sarif` (CLI-AUDIT-AC02); an advisory with an unexpired stored waiver is listed as waived and is not offered or asked about, and a new advisory waiver is stored for 30 days (WAIVER-STORE-AC03)
 - **And** a code fix gets a regression test that fails before the fix and passes after it (or the report says why it cannot be tested); a dependency upgrade goes to the lowest fixed version, needs the user's approval, and may bypass the 14-day release age only because it fixes the advisory; the full test suite runs after the fixes; and a fix changes only what its picked finding needs: the behavior of other routes, endpoints or files stays as it is, and a related problem seen while fixing becomes a new finding in the report, not an extra fix
 
 ## Constraints and non-goals
@@ -101,3 +101,4 @@ last_reviewed: 2026-11-30
 - 2026-12-22: Changed by AUDIT-SAFE-INSTALL (AC05: a dependency upgrade runs without install scripts); AC text unchanged.
 - 2026-12-23: To be changed by SEVERITY-ONE (step 9 summary shows the severity mapping line after the report path); pending owner approval.
 - 2026-12-23: To be changed by WAIVER-STORE (draft): AC05 (an advisory with an unexpired stored waiver is listed as waived, not offered and not asked about; a new advisory waiver is stored for 30 days). AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: SKILL-SECURE-AC05 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; an advisory with an unexpired stored waiver is not offered or asked about.

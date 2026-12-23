@@ -27,7 +27,7 @@ import tomllib
 import urllib.parse
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
 
@@ -68,7 +68,7 @@ from specone.stack.python import (
     read_pyproject,
     requirement_files,
 )
-from specone.state import STATE_FILE, write_json_atomic
+from specone.state import STATE_FILE, write_json_atomic, write_text_atomic
 
 SCHEMA = "specone.audit/1"
 OSV_API = "https://api.osv.dev/v1"
@@ -102,6 +102,14 @@ FINDING_SEVERITY: dict[str, str] = {
     "unknown": "major",  # an unrated advisory is never shown as harmless (design Q1)
 }
 WAIVER_FIELDS = ("id", "by", "reason")
+# WAIVER-STORE: advisory waivers kept between runs, each until an expiry date.
+WAIVER_FILE = ".specone/audit-waivers.toml"
+WAIVER_HEADER = "# Written by specone audit; edit until or delete entries by hand."
+WAIVER_KEYS = ("id", "by", "reason", "at", "until")
+WAIVER_DAYS = 30
+WAIVER_MAX = 1024 * 1024
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+WAIVER_HEAD_RE = re.compile(r"^\s*\[\[\s*waivers\s*\]\]")
 VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)*)(?:[-.]?(a|alpha|b|beta|c|rc|pre|preview)[.-]?(\d*))?$")
 PRE_RANK: dict[str, int] = {"a": 0, "alpha": 0, "b": 1, "beta": 1}
 
@@ -109,14 +117,19 @@ Fetch = Callable[[str, str, object], object]
 # (app name, `node` or `python`) -> (root-relative lockfile, its tree) (AUDIT-TRANSITIVE-AC01)
 Trees = dict[tuple[str, str], tuple[str, LockTree]]
 TREE_LOCKS = (
+    "npm-shrinkwrap.json",
     "package-lock.json",
     "pnpm-lock.yaml",
     "yarn.lock",
+    "bun.lock",
     "uv.lock",
     "poetry.lock",
     "pdm.lock",
     "Pipfile.lock",
+    "pylock.toml",
 )
+# Lockfiles that record npm aliases (AUDIT-INPUTS-AC01, MORE-LOCKFILES-AC01, AC02).
+ALIAS_LOCKS = (*locks.NPM_LOCKS, "bun.lock")
 # `go mod graph` runs offline, with no workspace, no toolchain switch, no user
 # `go env -w` file, no VCS fetch and no private or insecure module patterns
 # (AUDIT-TRANSITIVE-AC06).
@@ -759,7 +772,8 @@ def npm_aliases(
 ) -> dict[tuple[str, str], str]:
     """Finds the npm aliases to query by their real name (AUDIT-INPUTS-AC01).
 
-    Read from the `package-lock.json` each Node app's versions came from;
+    Read from the `package-lock.json`, `npm-shrinkwrap.json` or `bun.lock`
+    each Node app's versions came from;
     a private alias (by its folder key, or an alias named in
     `[audit] private_packages`) keeps today's handling.
 
@@ -773,15 +787,15 @@ def npm_aliases(
             for d in app.dependencies
             if d.ecosystem == "node"
             and d.resolved
-            and (d.resolved_from or "").rsplit("/", 1)[-1] == "package-lock.json"
+            and (d.resolved_from or "").rsplit("/", 1)[-1] in ALIAS_LOCKS
         ]
         if not deps:
             continue
         lock = root_rel(app.path, cast(str, deps[0].resolved_from))
+        bun = lock.rsplit("/", 1)[-1] == "bun.lock"
+        read = locks.bun_aliases if bun else locks.package_lock_aliases
         try:
-            real = locks.package_lock_aliases(
-                read_text(root / lock), app_in_lock_folder(app.path, lock)
-            )
+            real = read(read_text(root / lock), app_in_lock_folder(app.path, lock))
         except (ReadError, ValueError, TypeError, RecursionError):
             continue  # the tree step already warns about an unreadable lockfile
         keys = private.get((app.name, "node"), frozenset())
@@ -1113,12 +1127,71 @@ def _go_release(value: str) -> tuple[int, int, int] | None:
     return int(match[1]), int(match[2]), int(match[3] or 0)
 
 
+GO_VERSION_ERROR = (
+    '[audit] go_version must be a Go release version in quotes, such as "1.23.4"'
+    " (digits only: <major>.<minor> or <major>.<minor>.<patch>)"
+)
+CONFIG_SOURCE = ".specone/config.toml"
+
+
+def go_version_override(config: Mapping[str, Any]) -> str | None:
+    """Reads `[audit] go_version`, the Go version for every stdlib query.
+
+    Spec: GO-VERSION-OVERRIDE-AC02. Checked with the other `[audit]` keys,
+    before detection and any OSV call.
+
+    Returns:
+        The value as written, or None when the key (or `[audit]`) is absent.
+
+    Raises:
+        SpeconeError: When the value is not a string holding a Go release version.
+    """
+    table = config.get("audit")
+    value = table.get("go_version") if isinstance(table, dict) else None
+    if value is None:
+        return None
+    if not isinstance(value, str) or _go_release(value) is None:
+        raise SpeconeError(GO_VERSION_ERROR)
+    return value
+
+
+def _override_stdlib(
+    detection: Detection, written: str
+) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Gives the one stdlib query at the `[audit] go_version` value (GO-VERSION-OVERRIDE-AC01).
+
+    go.mod is not read: every Go app gets a `config` item and is listed in
+    the query with its own go.mod and no line, and no app gets a stdlib
+    `not_checkable` row.
+    """
+    sent = ".".join(str(part) for part in cast(tuple[int, int, int], _go_release(written)))
+    items: list[dict[str, Any]] = []
+    uses: list[dict[str, Any]] = []
+    for app in sorted(detection.apps, key=lambda a: a.name):
+        if "go" not in app.languages:
+            continue
+        source = GO_MOD if app.path == "." else f"{app.path}/{GO_MOD}"
+        items.append(
+            {
+                "app": app.name,
+                "version": sent,
+                "directive": "config",
+                "written": written,
+                "source": CONFIG_SOURCE,
+                "line": None,
+            }
+        )
+        uses.append({"app": app.name, "source": source, "line": None})
+    return ({Query("Go", STDLIB, sent): uses} if uses else {}), items, []
+
+
 def go_stdlib(
-    root: Path, detection: Detection
+    root: Path, detection: Detection, override: str | None = None
 ) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Gives one OSV query for the Go standard library of each Go app.
 
-    Spec: AUDIT-GO-STDLIB-AC01, AC02. The version comes from the go.mod
+    Spec: AUDIT-GO-STDLIB-AC01, AC02; GO-VERSION-OVERRIDE-AC01 (`override`,
+    the `[audit] go_version` value, replaces the go.mod versions). The version comes from the go.mod
     `toolchain go<X>` line when `<X>` is a release version not lower than the
     `go` line, else from the `go` line; `<major>.<minor>` is sent as
     `<major>.<minor>.0`. go.mod is read as text (no Go command), only the
@@ -1128,12 +1201,15 @@ def go_stdlib(
     Args:
         root: The project root.
         detection: The stack detection result.
+        override: The `[audit] go_version` value, or None.
 
     Returns:
         The queries (each with every app's go.mod and line), the `go_stdlib`
         items sorted by app, and one `not_checkable` row per Go app with no
         usable version (or a go.mod that cannot be read).
     """
+    if override is not None:
+        return _override_stdlib(detection, override)
     queries: dict[Query, list[dict[str, Any]]] = {}
     items: list[dict[str, Any]] = []
     rows: list[dict[str, Any]] = []
@@ -1812,6 +1888,212 @@ def today_utc() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%d")
 
 
+@dataclass
+class WaiverStore:
+    """The stored advisory waivers (WAIVER-STORE).
+
+    Attributes:
+        entries: The valid entries, expired ones included, in file order.
+        warnings: One `waiver_invalid` or `waiver_expired` warning per problem.
+        broken: True when the file or an entry cannot be used (AC04).
+    """
+
+    entries: list[dict[str, str]]
+    warnings: list[dict[str, Any]]
+    broken: bool
+
+    def active(self, today: str) -> dict[str, dict[str, str]]:
+        """The entries whose `until` is today or later, by ID."""
+        return {e["id"]: e for e in self.entries if e["until"] >= today}
+
+
+def _waiver_warning(code: str, message: str) -> dict[str, Any]:
+    return {
+        "code": code,
+        "app": None,
+        "files": [WAIVER_FILE],
+        "message": f"{WAIVER_FILE}: {message}",
+    }
+
+
+def _date_ok(value: object) -> bool:
+    if not isinstance(value, str) or not DATE_RE.match(value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _entry_problem(item: object) -> str | None:
+    """Why one `[[waivers]]` table is broken, or None (AC04)."""
+    if not isinstance(item, dict):
+        return "not a table"
+    unknown = sorted(str(k) for k in item if k not in WAIVER_KEYS)
+    if unknown:
+        return f"unknown key {', '.join(unknown)}"
+    for key in ("id", "by", "reason"):
+        value = item.get(key)
+        if not isinstance(value, str) or not value.strip():
+            return f"{key} is missing or empty"
+    for key in ("at", "until"):
+        if not _date_ok(item.get(key)):
+            return f"{key} is not a YYYY-MM-DD date"
+    return None
+
+
+def load_waivers(root: Path, today: str) -> WaiverStore:
+    """Reads `.specone/audit-waivers.toml` (WAIVER-STORE-AC02, AC04).
+
+    A missing file is no stored waiver. A folder, a symlink, an unreadable
+    or too large file and a file that is not valid TOML waive nothing and
+    give one warning; each broken entry waives nothing and gives a warning
+    naming its ID (or the line of its `[[waivers]]` header); each expired
+    entry gives `waiver for <ID> expired on <until>`.
+    """
+    path = root / WAIVER_FILE
+    if not path.is_symlink() and not path.exists():
+        return WaiverStore([], [], False)
+    try:
+        if path.is_symlink() or not path.is_file():
+            raise OSError("not a regular file")
+        raw = read_bounded(path, WAIVER_MAX)
+        if len(raw) > WAIVER_MAX:
+            raise OSError("too large")
+        text = raw.decode("utf-8")
+    except (OSError, UnicodeDecodeError) as err:
+        reason = err.strerror if isinstance(err, OSError) and err.strerror else str(err)
+        warning = _waiver_warning(
+            "waiver_invalid", f"cannot be read ({reason}); no stored waiver applies"
+        )
+        return WaiverStore([], [warning], True)
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as err:
+        warning = _waiver_warning(
+            "waiver_invalid", f"not valid TOML ({err}); no stored waiver applies"
+        )
+        return WaiverStore([], [warning], True)
+    items = data.get("waivers", [])
+    extra = sorted(k for k in data if k != "waivers")
+    if extra or not isinstance(items, list):
+        shape = f"unknown key {', '.join(extra)}" if extra else "waivers is not a list of tables"
+        warning = _waiver_warning("waiver_invalid", f"{shape}; no stored waiver applies")
+        return WaiverStore([], [warning], True)
+    heads = [n for n, line in enumerate(text.splitlines(), start=1) if WAIVER_HEAD_RE.match(line)]
+    store = WaiverStore([], [], False)
+    for index, item in enumerate(items):
+        problem = _entry_problem(item)
+        if problem is not None:
+            ident = item.get("id") if isinstance(item, dict) else None
+            where = (
+                f"waiver for {ident}"
+                if isinstance(ident, str) and ident.strip()
+                else f"waiver at line {heads[index]}"
+                if index < len(heads)
+                else f"waiver {index + 1}"
+            )
+            store.warnings.append(
+                _waiver_warning("waiver_invalid", f"{where}: {problem}; it waives nothing")
+            )
+            store.broken = True
+            continue
+        entry = {key: item[key] for key in WAIVER_KEYS}
+        store.entries.append(entry)
+        if entry["until"] < today:
+            store.warnings.append(
+                _waiver_warning(
+                    "waiver_expired", f"waiver for {entry['id']} expired on {entry['until']}"
+                )
+            )
+    return store
+
+
+def mark_waived(advisories: Sequence[dict[str, Any]], active: Mapping[str, dict[str, str]]) -> None:
+    """Sets each advisory's `waiver` from the active stored entries (WAIVER-STORE-AC02).
+
+    An entry under the advisory's own ID wins; else the first alias that has one.
+    """
+    for item in advisories:
+        found = next((active[key] for key in [item["id"], *item["aliases"]] if key in active), None)
+        item["waiver"] = (
+            None
+            if found is None
+            else {k: cast(str, _masked(found[k])) for k in ("by", "at", "reason", "until")}
+        )
+
+
+def _toml_string(value: str) -> str:
+    """A TOML basic string: quotes, backslashes and control characters escaped."""
+    named = {
+        "\\": "\\\\",
+        '"': '\\"',
+        "\b": "\\b",
+        "\t": "\\t",
+        "\n": "\\n",
+        "\f": "\\f",
+        "\r": "\\r",
+    }
+    out = []
+    for char in value:
+        if char in named:
+            out.append(named[char])
+        elif ord(char) < 0x20 or ord(char) == 0x7F:
+            out.append(f"\\u{ord(char):04X}")
+        else:
+            out.append(char)
+    return '"' + "".join(out) + '"'
+
+
+def waivers_text(entries: Sequence[Mapping[str, str]]) -> str:
+    """The whole waiver file: the first line, then entries sorted by `id`."""
+    blocks = [WAIVER_HEADER + "\n"]
+    for entry in sorted(entries, key=lambda e: e["id"]):
+        lines = ["[[waivers]]", *(f"{k} = {_toml_string(entry[k])}" for k in WAIVER_KEYS)]
+        blocks.append("\n".join(lines) + "\n")
+    return "\n".join(blocks)
+
+
+def new_store(
+    store: WaiverStore, new: Sequence[Mapping[str, str]], today: str
+) -> list[dict[str, str]] | None:
+    """The entries to write after a report run, or None when nothing changes (WAIVER-STORE-AC01).
+
+    New entries replace the entry of the same ID; expired entries are removed;
+    every other entry is kept as it was.
+    """
+    kept = [e for e in store.entries if e["until"] >= today]
+    if not new and len(kept) == len(store.entries):
+        return None
+    ids = {e["id"] for e in new}
+    return [*(e for e in kept if e["id"] not in ids), *(dict(e) for e in new)]
+
+
+def write_waivers(root: Path, entries: Sequence[Mapping[str, str]]) -> None:
+    """Writes the waiver file atomically (WAIVER-STORE-AC01).
+
+    Raises:
+        SpeconeError: For a folder or symlink at the path, a `.specone`
+            outside the root, or a failed write; nothing is changed.
+    """
+    path = root / WAIVER_FILE
+    problem: str | None = None
+    if path.is_symlink():
+        problem = "is a symlink"
+    elif path.exists() and not path.is_file():
+        problem = "is not a regular file"
+    elif path.parent.exists() and not path.parent.resolve().is_relative_to(root.resolve()):
+        problem = "its folder is outside the project root"
+    if problem is None:
+        try:
+            write_text_atomic(path, waivers_text(entries))
+            return
+        except OSError as err:
+            problem = f"cannot be written ({err.strerror or err})"
+    raise SpeconeError(f"{WAIVER_FILE} {problem}; no report was written")
+
+
 def check_waivers(
     raw: object, n_findings: int, advisory_ids: Mapping[str, str] | None
 ) -> list[FieldError]:
@@ -1968,14 +2250,14 @@ def report(
         The SARIF log, built with the CLI-FINDINGS mapping.
     """
     ids = dict(advisory_ids or {})
-    date = today_utc()
+    today = today_utc()
     waived: dict[str, dict[str, str]] = {}
     for waiver in waivers:
         target = waiver["id"] if findings.FINDING_ID_RE.match(waiver["id"]) else ids[waiver["id"]]
         waived[target] = {
             "by": cast(str, _masked(waiver["by"])),
             "reason": cast(str, _masked(waiver["reason"])),
-            "at": date,
+            "at": today,
         }
     stored: list[dict[str, Any]] = []
     for number, item in enumerate(code, start=1):
@@ -1984,9 +2266,12 @@ def report(
     for item in advisories:
         stored += advisory_findings(item)
     for finding in stored:
-        if finding["id"] in waived:
+        # WAIVER-STORE-AC01, AC02: an advisory shows its stored waiver (this
+        # run's input waivers are stored first); a code finding its input one.
+        kept = (finding.get("advisory") or {}).get("waiver")
+        if kept or finding["id"] in waived:
             finding["status"] = "waived"
-            finding["waiver"] = waived[finding["id"]]
+            finding["waiver"] = dict(kept) if kept else waived[finding["id"]]
     return findings.sarif_log(stored, run_properties={"source": "specone audit"})
 
 
@@ -2287,11 +2572,16 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
         f"{a['severity']['level']} {label_of(a)} {a['version']} {a['id']} "
         f"fixed: {', '.join(a['fixed']) or 'none'}"
         + (f" (via {', '.join(a['via'])})" if a.get("via") else "")
+        + (f" waived until {a['waiver']['until']}" if a.get("waiver") else "")
         for a in data["advisories"]
     ]
     lines += [
         f"Go standard library {item['version']} for {item['app']} "
-        f"(from the {item['directive']} line, {item['source']}:{item['line']})"
+        + (
+            f"(from [audit] go_version, {item['source']})"
+            if item["directive"] == "config"
+            else f"(from the {item['directive']} line, {item['source']}:{item['line']})"
+        )
         for item in data.get("go_stdlib", [])
     ]
     for dep in data["not_checkable"]:
@@ -2381,9 +2671,12 @@ def issue_text(data: dict[str, Any]) -> str:
     lines = [
         f"Checked {data['checked']} package(s); {len(data['not_checkable'])} could not be checked."
     ]
-    advisories = data["advisories"]
+    # WAIVER-STORE-AC02: waived advisories are left out and counted in one line.
+    advisories = [a for a in data["advisories"] if not a.get("waiver")]
+    n_waived = len(data["advisories"]) - len(advisories)
+    note = [f"{n_waived} waived in {WAIVER_FILE} until their dates."] if n_waived else []
     if not advisories:
-        return "\n".join([*lines, "", "No known advisories."])
+        return "\n".join([*lines, "", "No known advisories.", *note])
     lines += ["", "| Package | Version | Advisory | Fixed |", "| --- | --- | --- | --- |"]
     how = [
         "",
@@ -2406,7 +2699,7 @@ def issue_text(data: dict[str, Any]) -> str:
         return f"... and {left} more; run specone audit locally"
 
     # Every part counts: the head, rows, cut line, "How to fix" and commands (AUDIT-INPUTS-AC06).
-    used = size(lines) - 1 + size(how)
+    used = size(lines) - 1 + size(how) + size(note)
     rows: list[str] = []
     commands: list[str] = []
     for shown, item in enumerate(advisories):
@@ -2429,7 +2722,7 @@ def issue_text(data: dict[str, Any]) -> str:
         rows.append(row)
         if command:
             commands.append(command)
-    lines += [*rows, *how]
+    lines += [*rows, *note, *how]
     if commands:
         lines += [*intro, *commands]
     return "\n".join(lines)
@@ -2476,6 +2769,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             return _error_result(errors)
     public = public_hosts(project.config)  # checked before detection and any OSV call
     named = private_packages(project.config)
+    go_version = go_version_override(project.config)  # GO-VERSION-OVERRIDE-AC02
     go_patterns = go_private(os.environ)
     refs = apps_from_config(project.config) if project.has_config else None
     missing = [
@@ -2514,7 +2808,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     # The tree walk finds an alias by its folder; queries use the real name.
     queried, alias_of = real_names(detection, npm_aliases(project.root, detection, private, named))
     queries, not_checkable = collect(queried, trees, private, go_patterns, named, go_all)
-    stdlib_queries, stdlib_items, stdlib_rows = go_stdlib(project.root, detection)
+    stdlib_queries, stdlib_items, stdlib_rows = go_stdlib(project.root, detection, go_version)
     for query, uses in stdlib_queries.items():  # AUDIT-GO-STDLIB-AC01
         queries.setdefault(query, []).extend(uses)
     not_checkable = sorted([*not_checkable, *stdlib_rows], key=lambda d: (d["app"], d["name"]))
@@ -2535,6 +2829,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             advisories.append({**item, **marks[query], "apps": queries[query]})
     advisories.sort(key=lambda a: (LEVELS.index(a["severity"]["level"]), a["package"], a["id"]))
     report_info: dict[str, Any] | None = None
+    today = today_utc()
+    stored = load_waivers(project.root, today)  # WAIVER-STORE-AC02, AC04
+    mark_waived(advisories, stored.active(today))
     if target is not None:
         ids: dict[str, str] = {}
         for item in advisories:
@@ -2544,7 +2841,28 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         errors = check_waivers(raw_waivers, len(code), ids)
         if errors:
             return _error_result(errors)
+        if stored.broken:  # WAIVER-STORE-AC04: a hand-edited file is never overwritten
+            raise SpeconeError(
+                f"{WAIVER_FILE} is not valid TOML or has a broken entry (see the warnings of "
+                "`specone audit`); fix or delete it by hand; no report was written"
+            )
         waivers = cast(list[dict[str, Any]], raw_waivers)
+        until = (date.fromisoformat(today) + timedelta(days=WAIVER_DAYS)).isoformat()
+        new = [
+            {
+                "id": ids[w["id"]],
+                "by": cast(str, _masked(w["by"])),
+                "reason": cast(str, _masked(w["reason"])),
+                "at": today,
+                "until": until,
+            }
+            for w in waivers
+            if not findings.FINDING_ID_RE.match(w["id"])
+        ]
+        entries = new_store(stored, new, today)
+        if entries is not None:  # WAIVER-STORE-AC01: stored before the report is written
+            write_waivers(project.root, entries)
+            mark_waived(advisories, {e["id"]: e for e in entries if e["until"] >= today})
         log = report(code, advisories, waivers, ids)
         path, rel = target
         write_json_atomic(path, log)
@@ -2563,11 +2881,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         detection,
         (),
         report_info,
-        [*tree_warnings, *unrecorded, *env_warnings, *go_warnings, *secrets_warnings],
+        [*tree_warnings, *unrecorded, *env_warnings, *go_warnings, *secrets_warnings, *stored.warnings],
         stdlib_items,
         missing,
     )
-    data["next"] = next_step(project, advisories)
+    data["next"] = next_step(project, [a for a in advisories if a["waiver"] is None])
     if args.issue:
         data["issue"] = issue_text(data)
         return Result(SCHEMA, data, 0, data["issue"])

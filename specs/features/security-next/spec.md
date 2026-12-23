@@ -41,8 +41,8 @@ A security review or a dependency audit lists problems but does not say how to f
 
 - **Given** `specone audit` (text output) with at least one advisory
 - **When** it prints its report
-- **Then** its last line is `next: <security command> fixes them with tests, or <fix command> for one`, where `<security command>` and `<fix command>` are named the way `specone next` names skills for this project (`/specone:security`, `/specone-security` or the skill `specone-security`), and `<fix command>` is the fix command of the most severe advisory with a fixed version
-- **And** with advisories but none with a fixed version, the last line is `next: <security command> reviews them; no fixed version yet`; with no advisory there is no such line; `--json` gains `next` with that text, or null
+- **Then** its last line is `next: <security command> fixes them with tests, or <fix command> for one`, where `<security command>` and `<fix command>` are named the way `specone next` names skills for this project (`/specone:security`, `/specone-security` or the skill `specone-security`), and `<fix command>` is the fix command of the most severe advisory with a fixed version; only advisories with no stored waiver (`waiver: null`, WAIVER-STORE-AC02) count
+- **And** with advisories but none with a fixed version, the last line is `next: <security command> reviews them; no fixed version yet`; with no advisory (or every advisory waived) there is no such line; `--json` gains `next` with that text, or null
 
 ### SECURITY-NEXT-AC03: The weekly issue says how to fix
 
@@ -66,3 +66,4 @@ A security review or a dependency audit lists problems but does not say how to f
 - 2026-12-22: SECURITY-NEXT-AC01 amended: Owner decision 2026-12-22: AUDIT-NO-FIX: advisory with no fixed version gets a fix command
 - 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC03 (the fix commands count toward the 60,000-character cap). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: SECURITY-NEXT-AC03 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
+- 2026-12-23: SECURITY-NEXT-AC02 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; `next` counts only advisories with no stored waiver.

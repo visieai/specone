@@ -37,7 +37,7 @@ last_reviewed: 2026-12-22
 - **Given** a project with Go apps, each with a readable `go.mod`
 - **When** `specone audit --json` runs
 - **Then** each Go app adds one query `{"ecosystem": "Go", "name": "stdlib", "version": <v>}`, sent through the same `lookup` call as the module queries (no extra request beyond today's batching).
-- **And** `<v>` comes from `toolchain go<X>` when `<X>` is a release version and not lower than the `go` line; otherwise from `go <Y>`.
+- **And** `<v>` comes from `toolchain go<X>` when `<X>` is a release version and not lower than the `go` line; otherwise from `go <Y>`; when `[audit] go_version` is set, that value replaces the go.mod version for every Go app, with one query and `go_stdlib` items of directive `config` and `line: null` (GO-VERSION-OVERRIDE-AC01).
 - **And** a release version is `<major>.<minor>` or `<major>.<minor>.<patch>` in digits only; `<major>.<minor>` is sent as `<major>.<minor>.0` (`go 1.22` sends `1.22.0`, `toolchain go1.22.3` sends `1.22.3`, `go 1.16` sends `1.16.0`).
 - **And** versions compare by number (`1.22.10` is higher than `1.22.9`; `1.22` equals `1.22.0`).
 - **And** the result has a new list `go_stdlib`, one item per Go app sorted by app: `{"app", "version" (as sent), "directive" ("toolchain" or "go"), "written" (the value as in go.mod), "source" (root-relative go.mod), "line"}`; an app whose version could not be read has no item there (AC02).
@@ -56,7 +56,7 @@ last_reviewed: 2026-12-22
 - **And** a `toolchain` version lower than the `go` line is not used; the `go` line is used, because the go command never builds with a toolchain older than the `go` line.
 - **And** a usable `toolchain` line is used when the `go` line is missing or not a release version (`go 1.21rc2` with `toolchain go1.22.3` sends `1.22.3` with directive `toolchain`).
 - **And** with no usable `toolchain` line and no `go` line, a `go` value GO-STACK rejects (several values or over 64 characters, CLI-HARDENING-AC11), or a `go` value that is not a release version (`1.21rc2`, `go1.22`, `1`), no stdlib query is sent for that app.
-- **And** that app gets one `not_checkable` row `{"app", "name": "stdlib", "ecosystem": "go", "constraint": null, "source": <go.mod>, "line": null, "reason": "no released Go version in the go or toolchain line"}`, and its modules are still checked as today.
+- **And** that app gets one `not_checkable` row `{"app", "name": "stdlib", "ecosystem": "go", "constraint": null, "source": <go.mod>, "line": null, "reason": "no released Go version in the go or toolchain line"}`, and its modules are still checked as today; with `[audit] go_version` set, no app gets that row (GO-VERSION-OVERRIDE-AC01).
 - **And** a go.mod that cannot be read (too large, not UTF-8, no read permission or another OS error) gives that row too, next to today's `manifest_invalid` warning; the audit still exits 0.
 - **And** only the first `go` and `toolchain` lines count, and lines inside a `require`, `replace` or `exclude` block never do (`directives()`, as today).
 - **And** a `go.work` file in the project is not read; each app's version still comes from its own go.mod.
@@ -78,7 +78,7 @@ last_reviewed: 2026-12-22
 - **When** the skill shows and fixes it
 - **Then** step 4 says "For Go, every go.mod `require` is checked, and the Go standard library at the version in `go_stdlib`", and shows each `go_stdlib` item ("Go standard library <version> for <app>, from the <directive> line") and each stdlib `not_checkable` row with its reason, also when there is no advisory.
 - **And** the item names the package "Go standard library (stdlib)" and its fix is "use Go <upgrade_to> or later".
-- **And** after a yes, the only command is `go get toolchain@go<upgrade_to>` run in the app's folder (from `apps[].source`), once per app in `apps[]`; never `go get stdlib@...` and never `go mod tidy` for this row.
+- **And** after a yes, the only command is `go get toolchain@go<upgrade_to>` run in the app's folder (from `apps[].source`), once per app in `apps[]`; never `go get stdlib@...` and never `go mod tidy` for this row; a stdlib row whose `go_stdlib` items have directive `config` gets no command and follows GO-VERSION-OVERRIDE-AC03.
 - **And** the skill then says that CI, Docker images and deploys must also build with Go <upgrade_to> or later, because go.mod alone does not change the Go they use.
 - **And** a stdlib row is one row of the SECURITY-CLARITY-AC04 upgrade plan per app, with package "Go standard library (stdlib)" and the command `go get toolchain@go<upgrade_to>`; the 14-day release-age note does not apply to it.
 - **And** when `upgrade_to` is lower than 1.21.0, the skill offers no `go get toolchain` command; the fix line is "use Go <upgrade_to> or later" and the advisory stays an open item with that text, because Go before 1.21 ignores the `toolchain` line.
@@ -139,3 +139,5 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Amended (owner decision 2026-12-22): AC04 names the AUDIT-NO-FIX choices by their words `mitigate` and `waive`, not letters B and C.
 - 2026-12-22: AUDIT-GO-STDLIB-AC04 amended: Owner decision 2026-12-22: AUDIT-NO-FIX choices named by words mitigate and waive
 - 2026-12-23: To be amended by GO-VERSION-OVERRIDE (AC01, AC02, AC04): `[audit] go_version` in `.specone/config.toml` replaces the go.mod version for every Go app (`go_stdlib` directive `config`, `line: null`, no stdlib `not_checkable` row), and the security skill runs no `go get toolchain` for such a row. The AC text changes through `specone amend` after the owner approves GO-VERSION-OVERRIDE.
+- 2026-12-23: AUDIT-GO-STDLIB-AC01, AC02 and AC04 amended by GO-VERSION-OVERRIDE (built): `[audit] go_version` replaces the go.mod version for every Go app (directive `config`, `line: null`, no stdlib `not_checkable` row), and the security skill runs no `go get toolchain` for such a row.
+- 2026-12-23: AUDIT-GO-STDLIB-AC01, AUDIT-GO-STDLIB-AC02, AUDIT-GO-STDLIB-AC04 amended: amended by GO-VERSION-OVERRIDE: [audit] go_version replaces the go.mod Go version

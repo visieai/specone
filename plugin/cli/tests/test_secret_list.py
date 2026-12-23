@@ -1046,7 +1046,10 @@ class DocsAC09Test(unittest.TestCase):
         self.assertRegex(section.lower(), r"script|program")
         self.assertRegex(section.lower(), r"file tools")
         whole = flat(text)
-        self.assertRegex(whole, r"never reads `\.npmrc`, `\.yarnrc\.yml`, `pip\.conf`")
+        sentence = re.search(r"never reads (.*?)\.(?: |$)", whole)
+        self.assertIsNotNone(sentence)
+        for name in (".npmrc", ".yarnrc.yml", "pip.conf"):
+            self.assertIn(f"`{name}`", sentence.group(1) if sentence else "")
 
     def test_SECRET_LIST_AC09_guide_has_the_setting_row(self) -> None:
         text = (REPO / "docs/guide.md").read_text(encoding="utf-8")

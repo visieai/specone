@@ -44,15 +44,15 @@ Plans and reviews can then check against facts, not guesses.
 
 ### CLI-STACK-AC02: Python dependencies and commands
 
-- **Given** dependencies declared in `requirements*.txt`, `[project]` in `pyproject.toml` or `[tool.poetry]`, and optionally a lockfile (`uv.lock`, `poetry.lock`, `pdm.lock` or `Pipfile.lock`) in the app folder or a parent folder up to the project root
+- **Given** dependencies declared in `requirements*.txt`, `[project]` in `pyproject.toml` or `[tool.poetry]`, and optionally a lockfile (`uv.lock`, `poetry.lock`, `pdm.lock`, `Pipfile.lock` or `pylock.toml`, in that order per folder) in the app folder or a parent folder up to the project root
 - **When** `specone stack detect --json` runs
 - **Then** each direct dependency is listed with its group, its declared constraint and its resolved version; the resolved version comes from the lockfile first, else from an exact `==` pin (so the pilot fixture's FastAPI version is its `==` pin), else it is `null`; names are normalized as in PEP 503; the suggested commands are `pytest` when pytest is a dependency, `ruff check .` for ruff and `mypy .` for mypy, and a tool that is not present gives no command; the output has `interpreter`, the first of `python3` and `python` (on Windows `py`, then `python`) that answers `--version`, or null; and an app without pytest whose `tests/` folder holds `test_*.py` files gets the test command `<interpreter> -m unittest`
 
 ### CLI-STACK-AC03: Node
 
-- **Given** a Node app with `package.json` and optionally `.nvmrc`, `.node-version`, a Dockerfile line `FROM node:<version>` (in any build stage), `engines`, `packageManager`, `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock`
+- **Given** a Node app with `package.json` and optionally `.nvmrc`, `.node-version`, a Dockerfile line `FROM node:<version>` (in any build stage), `engines`, `packageManager`, `npm-shrinkwrap.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` or `bun.lock` (in that order per folder)
 - **When** `specone stack detect --json` runs
-- **Then** the Node runtime is taken from the first source present in this order: `.nvmrc`, `.node-version`, Dockerfile `FROM node:<version>`, `engines.node` (in the website-shaped fixture, with no `engines` and `FROM node:26.13.1-alpine`, it is `26.13.1` from the Dockerfile); the package manager (`npm` when no lockfile and no `packageManager` field name another) and every direct dependency with its resolved version are listed, each as `{value, source, line}`; the `package.json` scripts `test`, `lint` and `typecheck` become suggested commands `<package manager> run <script>` (`npm test` for the test script with npm), and a missing script gives no command
+- **Then** the Node runtime is taken from the first source present in this order: `.nvmrc`, `.node-version`, Dockerfile `FROM node:<version>`, `engines.node` (in the website-shaped fixture, with no `engines` and `FROM node:26.13.1-alpine`, it is `26.13.1` from the Dockerfile); the package manager (`bun` for `bun.lock`; `npm` when no lockfile and no `packageManager` field name another) and every direct dependency with its resolved version are listed, each as `{value, source, line}`; the `package.json` scripts `test`, `lint` and `typecheck` become suggested commands `<package manager> run <script>` (`npm test` for the test script with npm), and a missing script gives no command
 
 ### CLI-STACK-AC04: Write stack.md
 
@@ -127,3 +127,4 @@ Plans and reviews can then check against facts, not guesses.
 - 2026-12-07: Changed by FRONTEND-READY (owner-approved): the warning codes add `ui_test_runner_missing` for a `frontend-web` app with no UI test runner.
 - 2026-12-15: STACK-DRIFT-AC05 and AC06 amend CLI-STACK-AC04: `stack detect --write` without --app adds [[apps]] blocks for new folders, and keeps a confirmed date when only dependencies changed.
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC02 and AC03: versions also come from `pylock.toml`, `npm-shrinkwrap.json` and `bun.lock`, and `bun.lock` names the `bun` manager; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
+- 2026-12-23: CLI-STACK-AC02 and AC03 amended by MORE-LOCKFILES (built): versions also come from `pylock.toml`, `npm-shrinkwrap.json` and `bun.lock`, and `bun.lock` names the `bun` manager.
