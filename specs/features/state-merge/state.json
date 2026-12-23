@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STATE-MERGE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -40,6 +40,22 @@
       "duration_s": 2.092,
       "started_at": "2026-12-23T09:29:33Z",
       "output_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/git_support.py\", line 86, in git\n    raise AssertionError(f\"git {' '.join(args)} failed: {proc.stdout}{proc.stderr}\")\nAssertionError: git merge -q --no-edit side failed: Auto-merging specs/x/state.json\nCONFLICT (content): Merge conflict in specs/x/state.json\nAutomatic merge failed; fix conflicts and then commit the result.\nspecone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n======================================================================\nFAIL: test_STATE_MERGE_AC01_result_trimmed_as_append_run_trims (tests.test_state_merge.RunsTests.test_STATE_MERGE_AC01_result_trimmed_as_append_run_trims)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 168, in test_STATE_MERGE_AC01_result_trimmed_as_append_run_trims\n    got = self.merged(state(), state(runs=ours_runs), state(runs=theirs_runs))\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 102, in merged\n    self.assertEqual(code, 0, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n======================================================================\nFAIL: test_STATE_MERGE_AC01_run_trimmed_on_one_side_is_left_out (tests.test_state_merge.RunsTests.test_STATE_MERGE_AC01_run_trimmed_on_one_side_is_left_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 158, in test_STATE_MERGE_AC01_run_trimmed_on_one_side_is_left_out\n    names = [r[\"command\"] for r in self.merged(base, ours, theirs)[\"runs\"]]\n                                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 102, in merged\n    self.assertEqual(code, 0, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n======================================================================\nFAIL: test_STATE_MERGE_AC01_runs_from_both_sides_joined_once_in_time_order (tests.test_state_merge.RunsTests.test_STATE_MERGE_AC01_runs_from_both_sides_joined_once_in_time_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 150, in test_STATE_MERGE_AC01_runs_from_both_sides_joined_once_in_time_order\n    names = [r[\"command\"] for r in self.merged(base, ours, theirs)[\"runs\"]]\n                                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 102, in merged\n    self.assertEqual(code, 0, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n======================================================================\nFAIL: test_STATE_MERGE_AC01_written_as_specone_writes_and_matches_schema (tests.test_state_merge.RunsTests.test_STATE_MERGE_AC01_written_as_specone_writes_and_matches_schema)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 177, in test_STATE_MERGE_AC01_written_as_specone_writes_and_matches_schema\n    self.assertEqual(code, 0, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n----------------------------------------------------------------------\nRan 25 tests in 1.534s\n\nFAILED (failures=31, errors=2)\nFAILED: 1 of 1 modules failed (1 modules, 25 tests, 1 workers (load 18.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=STATE-MERGE",
+      "command_sha256": "7467a892acf4b66604a0a0666e0dbc84542321f670fd79f43715de74c5e2d349",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "276c2ec70875c272e30c1273c6b0be1359d3a259",
+      "dirty": false,
+      "duration_s": 2.246,
+      "started_at": "2026-12-23T09:35:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"STATE-MERGE\"\nOK: 1 modules, 25 tests, 1 workers (load 25.6 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
     }
@@ -89,6 +105,28 @@
       "note": "build",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T09:36:32Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:37:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "276c2ec70875c272e30c1273c6b0be1359d3a259",
+    "at": "2026-12-23T09:37:00Z"
+  }
 }
