@@ -1,36 +1,9 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T11:21:02Z",
-    "hash": "9e25ba74b5bb2d15193f682016282690199e9f39c185bdd56363c444d4137c41",
-    "ac_hashes": {
-      "CLI-HARDENING-AC01": "f7b4f76f6c3c88dc6dfa52898ed665d5d98543d34f8e0b1a50932b9068b4ff47",
-      "CLI-HARDENING-AC02": "daa683f8f2b6813bcb90dd9e3b47e53032be6b9dc2ff83c05e9c96d27ece5889",
-      "CLI-HARDENING-AC03": "031aee99026eb0e0810ce7ef5f9a8ccc3945b55aab324d39f763ca6bc1fe26ec",
-      "CLI-HARDENING-AC04": "3949ba210cba67d6dfd1ac053e46a0788b17d487e58259a93754f2d2530da34a",
-      "CLI-HARDENING-AC05": "f9bc9de49fd622455da52b691faba112a8f6a6809d17e57c52ece51681fdc62a",
-      "CLI-HARDENING-AC06": "7190541908c9442b018fb95a99d3377a7b8b952a7fad569f6ad081c440eb3220",
-      "CLI-HARDENING-AC07": "fb292297c9f7796ce5fc764cf4eecac817b85ca106595cd263dea4b7d4fbfd9c",
-      "CLI-HARDENING-AC08": "ead215b2e0845573afe0d20ead92518dda2182652a04fcc0638fde3068313280",
-      "CLI-HARDENING-AC09": "cefe8a5732b6acaf0aa51983c9e6357cef97dbef7fb6fa53a440ef49d0274d52",
-      "CLI-HARDENING-AC10": "577f2e02bc3c6b3fcc119a192c7296d106c93de023a3585f55faa6d0b9caff86",
-      "CLI-HARDENING-AC11": "29fefc53664ac1da1a6b3d61feb265568950d66e53724a168e584f9073fa4b24"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -330,6 +303,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T15:51:50Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "87924821e4f5f7c83dedec2c612a0239e788bfa6",
@@ -354,7 +336,7 @@
     "CLI-HARDENING-AC06": "7190541908c9442b018fb95a99d3377a7b8b952a7fad569f6ad081c440eb3220",
     "CLI-HARDENING-AC07": "fb292297c9f7796ce5fc764cf4eecac817b85ca106595cd263dea4b7d4fbfd9c",
     "CLI-HARDENING-AC08": "ead215b2e0845573afe0d20ead92518dda2182652a04fcc0638fde3068313280",
-    "CLI-HARDENING-AC09": "d5d4e51d5d7039f31de18dd985f8d1e9907e34fd3424686a9f92198e5c2f77ba",
+    "CLI-HARDENING-AC09": "cefe8a5732b6acaf0aa51983c9e6357cef97dbef7fb6fa53a440ef49d0274d52",
     "CLI-HARDENING-AC10": "577f2e02bc3c6b3fcc119a192c7296d106c93de023a3585f55faa6d0b9caff86",
     "CLI-HARDENING-AC11": "29fefc53664ac1da1a6b3d61feb265568950d66e53724a168e584f9073fa4b24"
   },

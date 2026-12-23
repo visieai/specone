@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "HUMAN-COMMANDS",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-20T13:44:58Z",
-    "hash": "398d6e44970df4fed30d65e61fd6e2931da4bdd02043a54a80dfc444b4c6bc0a",
-    "ac_hashes": {
-      "HUMAN-COMMANDS-AC01": "1449b4dc6c3f6fab9f6db2bfc7533c8b09651b912d2bb5cf4fcc92e8e6542819",
-      "HUMAN-COMMANDS-AC02": "17e4a3a1f7b32d98b99a5f8dbd19808f5370fccf2607409f1f615970d8684317",
-      "HUMAN-COMMANDS-AC03": "a45949adc6cda343fac8a054dec13137354a5b32ecc9e1aafd7ef77a6d3d8e9f"
-    },
-    "test_hash": "fdf015f52f8f34b9bb640bcf8ac3eb7deeadbcab2a2747a6c8b6b1c01d9d4e1b",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "cbbeb9c37b4c1896819d6109c5f429cc2541f69084c9d186397740bb908fe6e9"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -162,6 +144,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T15:51:56Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T15:51:56Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -175,5 +175,10 @@
     "nothing_new": true,
     "reason": "Reuses the existing git_identity fallback from approve and the existing next/launcher rules; no new reusable pattern or domain fact.",
     "move_index": 7
+  },
+  "previous_ac_hashes": {
+    "HUMAN-COMMANDS-AC01": "1449b4dc6c3f6fab9f6db2bfc7533c8b09651b912d2bb5cf4fcc92e8e6542819",
+    "HUMAN-COMMANDS-AC02": "17e4a3a1f7b32d98b99a5f8dbd19808f5370fccf2607409f1f615970d8684317",
+    "HUMAN-COMMANDS-AC03": "a45949adc6cda343fac8a054dec13137354a5b32ecc9e1aafd7ef77a6d3d8e9f"
   }
 }

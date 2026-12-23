@@ -146,3 +146,4 @@ Code loads in every session.
 - 2026-12-23: GUARD-GAPS-TWO (draft) removes the non-goal that `python3 -m specone.__main__ ...` and other submodule forms are not caught (GUARD-GAPS-TWO-AC01); this text changes only through `specone amend` and the owner's approval once GUARD-GAPS-TWO is approved.
 - 2026-12-23: The constraint that `python3 -m specone.__main__ ...` and other submodule forms are not caught is lifted by GUARD-GAPS-TWO-AC01 (owner approval of GUARD-GAPS-TWO, D0034): they are refused like `python -m specone`.
 - 2026-12-23: GUARD-GAPS-AC03 amended: WAIVE-ONE: help lists commands only; its description no longer says what to do next
+- 2026-12-23: GUARD-GAPS-AC03 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

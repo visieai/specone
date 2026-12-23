@@ -77,3 +77,4 @@ The done step writes the `## Review` section of `pr.md` by hand from the `summar
 - 2026-12-22: Spec review applied: exact line format ("1 finding"), quick lane checked the same way, guard failure cases, both template copies.
 - 2026-12-22: Amended (owner decision 2026-12-22): AC03 (the `done_review_counts` guard) dropped; the CLI still builds the Review line and the done step copies it.
 - 2026-12-23: PR-TEXT-FROM-METRICS-AC01 amended: WAIVE-ONE: accepted is no longer a status; waivers counted by type
+- 2026-12-23: PR-TEXT-FROM-METRICS-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

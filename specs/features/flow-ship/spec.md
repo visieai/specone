@@ -83,3 +83,4 @@ After approval the user types the build command again, and after done they push 
 - 2026-12-23: Amended (owner decision 2026-12-23): AC01 continues a fix spec with the fix skill, so the reproduce step is not skipped.
 - 2026-12-23: FLOW-SHIP-AC01 amended: owner decision 2026-12-23: after approve, a fix spec continues with the fix skill
 - 2026-12-23: FLOW-SHIP-AC01 amended: WAIVE-ONE: the accept skill is removed
+- 2026-12-23: FLOW-SHIP-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

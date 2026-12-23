@@ -91,3 +91,4 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 - 2026-12-22: COMMAND-CONSISTENCY-AC03 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-command-consistency.md.
 - 2026-12-23: COMMAND-CONSISTENCY-AC01 amended: WAIVE-ONE: help lists commands only; the next step is shown by /specone:status
+- 2026-12-23: COMMAND-CONSISTENCY-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

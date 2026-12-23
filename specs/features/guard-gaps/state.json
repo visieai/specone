@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-20T16:58:11Z",
-    "hash": "db28dcf6fad56801a6bbd58ac3dbe0aacf26a8913012fd5ee5f49cce48dc979d",
-    "ac_hashes": {
-      "GUARD-GAPS-AC01": "aa2684612d6bcd544814b18c2392d0ad602cf018b04ec5092c4bb083c07358f8",
-      "GUARD-GAPS-AC02": "75e889dc445a6f750ee69b8021146b874637b51ea3cdd822620f4aa2e208b48a",
-      "GUARD-GAPS-AC03": "e94371a6b328dafcaf7cee31cf30a57b72e677d5286fbc1cbdb308f1436e2591"
-    },
-    "test_hash": "36085a6c390b0be68d282cf858f41e9c5cd4b7368e7a09b7e1a52e901a5ad1f5",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "c3439cc101db858de148288a51c6fe7494f0fc9c061653a017f10e3051a27e6c"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -196,6 +178,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T15:51:55Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T15:51:55Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -209,5 +209,10 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 9
+  },
+  "previous_ac_hashes": {
+    "GUARD-GAPS-AC01": "aa2684612d6bcd544814b18c2392d0ad602cf018b04ec5092c4bb083c07358f8",
+    "GUARD-GAPS-AC02": "75e889dc445a6f750ee69b8021146b874637b51ea3cdd822620f4aa2e208b48a",
+    "GUARD-GAPS-AC03": "e94371a6b328dafcaf7cee31cf30a57b72e677d5286fbc1cbdb308f1436e2591"
   }
 }

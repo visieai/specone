@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "METRICS-BASELINE",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T07:29:25Z",
-    "hash": "1c4fc03e32ab8ed3d48280c7bf1fc9d68ce010f0ea75fa6a1fd319ec6f22d942",
-    "ac_hashes": {
-      "METRICS-BASELINE-AC01": "9cb826a320fa8c4c05dd7f4a7df17f94aed8fac6c81b2bc0f38fcd15b99cdf2a",
-      "METRICS-BASELINE-AC02": "cb0ae378a03e3c80cc4226a0d930bc963f24dc993a4f188d9791c2ca9e55858f",
-      "METRICS-BASELINE-AC03": "225cb121496e0c5692ef987c2b4f8c8cd5f582f93f54695b617d9cc1d598db77"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -441,6 +422,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T15:51:58Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
@@ -457,8 +447,9 @@
     "move_index": 14
   },
   "previous_ac_hashes": {
-    "METRICS-BASELINE-AC01": "06de377641cb97374fa7da5cc3854aec1c595472e575854746678d9915e44486",
-    "METRICS-BASELINE-AC02": "7203b42d6d7ee6bf901065bdee728e4bc74d3cc5f086f57bb5540cc75f35ab80",
-    "METRICS-BASELINE-AC03": "00f2329ca8a094acb8b3c1896fd2efe1c47db176e76e820b9a7d20a651b2146d"
-  }
+    "METRICS-BASELINE-AC01": "9cb826a320fa8c4c05dd7f4a7df17f94aed8fac6c81b2bc0f38fcd15b99cdf2a",
+    "METRICS-BASELINE-AC02": "cb0ae378a03e3c80cc4226a0d930bc963f24dc993a4f188d9791c2ca9e55858f",
+    "METRICS-BASELINE-AC03": "225cb121496e0c5692ef987c2b4f8c8cd5f582f93f54695b617d9cc1d598db77"
+  },
+  "previous_hash_version": 2
 }

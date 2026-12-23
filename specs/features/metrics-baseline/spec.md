@@ -153,3 +153,4 @@ on single runs.
 - 2026-12-23: AC03 amended by METRICS-SINCE (built): the `since` field (null without `--since`; with it, values over the specs finished since the ref) and the extra text line. Needs the owner's re-approval.
 - 2026-12-23: METRICS-BASELINE-AC03 amended: METRICS-SINCE: AC03 gains the since field and the --since text line
 - 2026-12-23: METRICS-BASELINE-AC02 amended: WAIVE-ONE: accepted is no longer a status; waivers counted by type
+- 2026-12-23: METRICS-BASELINE-AC02 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

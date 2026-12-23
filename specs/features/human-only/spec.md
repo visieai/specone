@@ -200,3 +200,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit: `state merge` (git's merge driver) is refused, since an agent running it writes any state.json; a help word after `--` no longer exempts a command.
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit fix (2026-12-23): AC text or test command aligned with the code
 - 2026-12-23: HUMAN-ONLY-AC05 amended: WAIVE-ONE: findings accept removed; waive takes a reason type
+- 2026-12-23: HUMAN-ONLY-AC05 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

@@ -92,3 +92,4 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-23: OWNER-COMMANDS-AC02 amended: WAIVE-ONE: the accept skill is removed
 - 2026-12-23: OWNER-COMMANDS-AC03 amended: WAIVE-ONE: the waive command takes a reason type
 - 2026-12-23: OWNER-COMMANDS-AC04 amended: WAIVE-ONE: the waive command takes a reason type
+- 2026-12-23: OWNER-COMMANDS-AC01, OWNER-COMMANDS-AC02, OWNER-COMMANDS-AC03, OWNER-COMMANDS-AC04 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

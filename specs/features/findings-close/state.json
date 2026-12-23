@@ -1,31 +1,9 @@
 {
   "schema_version": 1,
   "id": "FINDINGS-CLOSE",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T11:21:04Z",
-    "hash": "731df3f833ff47ee56c093a013aa72cdd4c8bc112219af379e73e187a3d3620d",
-    "ac_hashes": {
-      "FINDINGS-CLOSE-AC01": "bb2fad3ecdf39247fc69fc75757b511bf1faf5f4d8e3a3a77032aa488c1e680e",
-      "FINDINGS-CLOSE-AC02": "e7879977843f96249c535c218ca18bc69b372cf4b723c3a373fee172332f55d7",
-      "FINDINGS-CLOSE-AC03": "f77e26aa2ebf68d2da71382d2758fd8e35beabcfe169c948a1939c2a2606acf6",
-      "FINDINGS-CLOSE-AC04": "7c5c663d0983dd4c8e6eb52946e03aac79e0290e9b5f1ee299fb102de3ce950e",
-      "FINDINGS-CLOSE-AC05": "fc992a528dbbc81b98fc3e42076c4eb21c8fdc5e3c5858cf97b54f0d45f049d0",
-      "FINDINGS-CLOSE-AC06": "77843548ca1042f740574f5242e319b0e5120b01c1402cba458dc60a830079f0"
-    },
-    "hash_version": 2,
-    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -337,6 +315,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T15:51:52Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -352,11 +339,12 @@
     "move_index": 7
   },
   "previous_ac_hashes": {
-    "FINDINGS-CLOSE-AC01": "e8e38c246ce482442b49ec6ed864c4a1466f0baa03e712604eb9c4ab6216f6b3",
-    "FINDINGS-CLOSE-AC02": "ae50dea76a45063e8371457e2cd296edc777db178b8a99a62a92247df0d84bee",
-    "FINDINGS-CLOSE-AC03": "0a8d42b61a9ea2bf9f6a8afd884a4ccf241b4d460bea84588d9d93e863670cc4",
-    "FINDINGS-CLOSE-AC04": "e4cf25df29efde05a645467da4701172a15ad5670daa5ec76b967a16903b772c",
-    "FINDINGS-CLOSE-AC05": "bd88004e7da46eedf56210357335de4213794e198afb70f9a2072a77714823b9",
-    "FINDINGS-CLOSE-AC06": "a66573998f64f95133b6d8401f51ce4910456d15c01785dcb6a585053985eb51"
-  }
+    "FINDINGS-CLOSE-AC01": "bb2fad3ecdf39247fc69fc75757b511bf1faf5f4d8e3a3a77032aa488c1e680e",
+    "FINDINGS-CLOSE-AC02": "e7879977843f96249c535c218ca18bc69b372cf4b723c3a373fee172332f55d7",
+    "FINDINGS-CLOSE-AC03": "f77e26aa2ebf68d2da71382d2758fd8e35beabcfe169c948a1939c2a2606acf6",
+    "FINDINGS-CLOSE-AC04": "7c5c663d0983dd4c8e6eb52946e03aac79e0290e9b5f1ee299fb102de3ce950e",
+    "FINDINGS-CLOSE-AC05": "fc992a528dbbc81b98fc3e42076c4eb21c8fdc5e3c5858cf97b54f0d45f049d0",
+    "FINDINGS-CLOSE-AC06": "77843548ca1042f740574f5242e319b0e5120b01c1402cba458dc60a830079f0"
+  },
+  "previous_hash_version": 2
 }

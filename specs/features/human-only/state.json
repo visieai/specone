@@ -1,31 +1,9 @@
 {
   "schema_version": 1,
   "id": "HUMAN-ONLY",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T13:08:44Z",
-    "hash": "ab1209d50442ec700078a4f067b2aafa508b0ca2782d430be0e193f427f31f25",
-    "ac_hashes": {
-      "HUMAN-ONLY-AC01": "ffc427752a1a3cd4985a66361cd4f1db7072cfe34259df7dd323820ae4c622e6",
-      "HUMAN-ONLY-AC02": "5edb32b3b7542bee919152a18c34470ec3960fe0e1c6b8b8006afcc226c18b13",
-      "HUMAN-ONLY-AC03": "49a9bb2339dd16d5f17f1b660b76e603c4c08125fc87f49e98ebb66a7c9aa487",
-      "HUMAN-ONLY-AC04": "913f54177b006f83bbf7d06f5ff5c4bbcece4b3c18b08e30889519f6c630b0ff",
-      "HUMAN-ONLY-AC05": "47103b241ea4f955f0899fb2c9f381720ac25f076160218f27d0e2c9f9d640a8",
-      "HUMAN-ONLY-AC06": "a0cd3680040965e3d4eb515b93a60ffc95b895c8fbc5f0884868247def02d7e4"
-    },
-    "hash_version": 2,
-    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -541,6 +519,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T15:51:57Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -556,7 +543,7 @@
     "move_index": 13
   },
   "previous_ac_hashes": {
-    "HUMAN-ONLY-AC01": "70dfece77735f669983656f29b8f3cf33648287d6ce654e49a33047b7735bbb0",
+    "HUMAN-ONLY-AC01": "ffc427752a1a3cd4985a66361cd4f1db7072cfe34259df7dd323820ae4c622e6",
     "HUMAN-ONLY-AC02": "5edb32b3b7542bee919152a18c34470ec3960fe0e1c6b8b8006afcc226c18b13",
     "HUMAN-ONLY-AC03": "49a9bb2339dd16d5f17f1b660b76e603c4c08125fc87f49e98ebb66a7c9aa487",
     "HUMAN-ONLY-AC04": "913f54177b006f83bbf7d06f5ff5c4bbcece4b3c18b08e30889519f6c630b0ff",

@@ -162,3 +162,4 @@ D0051, item 2).
 - 2026-12-23: FINDINGS-CLOSE-AC01 amended: DRIFT-CHECK-AC03: an unreported drift_ac finding also closes when that AC's text changed since it was last reported.
 - 2026-12-23: Changed by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01 gets an And: an unchanged-file finding closes on a fixed claim confirmed by a full two-lens review at a newer commit.
 - 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE: findings accept removed; old accepted findings read as waived
+- 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

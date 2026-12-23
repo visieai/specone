@@ -138,3 +138,4 @@ spec also gives no next step. D0056 items 1 and 6.
 - 2026-12-23: Amended by OWNER-COMMANDS-AC04 (owner-approved with that spec): HUMAN-COMMANDS-AC02: owner steps show `owner_command` (the slash form in Claude Code), no `! `. AC text unchanged.
 - 2026-12-23: HUMAN-COMMANDS-AC01 amended: WAIVE-ONE: findings accept removed; waive takes a reason type; waive takes several findings
 - 2026-12-23: HUMAN-COMMANDS-AC02 amended: WAIVE-ONE: findings accept removed
+- 2026-12-23: HUMAN-COMMANDS-AC01, HUMAN-COMMANDS-AC02 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

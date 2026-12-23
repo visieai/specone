@@ -96,3 +96,4 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 - 2026-12-22: Amended by VERIFY-ONCE: AC04 `--skip-proven` works for any command, not only `test` (owner approval of VERIFY-ONCE, D0034). AC text unchanged.
 - 2026-12-22: Amended by EARLY-SYNC-AC04: AC05's skip rule is replaced by `sync_reuse`, the only skip rule. AC text unchanged.
 - 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE: the accept skill is removed
+- 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

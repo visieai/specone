@@ -88,3 +88,4 @@ although the owner typed a Claude Code slash command. This change makes the
 - 2026-12-22: Created (fix) from an owner report: after `/specone:approve A` the `Next:` line named another waiting spec, B, in the other-tools form.
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
 - 2026-12-23: OWNER-NEXT-AC01 amended: WAIVE-ONE: owner accept removed; waive takes a reason type; waive takes several findings
+- 2026-12-23: OWNER-NEXT-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

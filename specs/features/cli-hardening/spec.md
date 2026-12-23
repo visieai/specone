@@ -220,3 +220,4 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-23: CLI-HARDENING-AC09 amended: CI-SPEED-AC01: the os-tests steps run unless the event is pull_request; no changes job
 - 2026-12-23: CLI-HARDENING-AC02 amended: WAIVE-ONE: findings accept removed; an old `accepted` record is still checked when read
 - 2026-12-23: CLI-HARDENING-AC06 amended: WAIVE-ONE: findings accept removed
+- 2026-12-23: CLI-HARDENING-AC02, CLI-HARDENING-AC06 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only

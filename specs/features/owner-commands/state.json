@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "OWNER-COMMANDS",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T11:21:06Z",
-    "hash": "8d796847b58960e369fc7bba5b1f1f95dad580f853485dfadcf54b23718e2f5d",
-    "ac_hashes": {
-      "OWNER-COMMANDS-AC01": "6ab9682f6eabec0397b9cdb477b9495bbe28995d8baadcd5b939daa23e3e0832",
-      "OWNER-COMMANDS-AC02": "bc9e1daaf0ec392c52a7a877db26fabd35a79ea9007460cc1346aeaf0c5c3542",
-      "OWNER-COMMANDS-AC03": "196ce8f8a10c33323527a9869adf0b46dd2d8611c40396031253e9337b4ba645",
-      "OWNER-COMMANDS-AC04": "337eb0653bdde1e28d0c4338a7984dfe4f6ef23c2785e701157e984a786bcb9c"
-    },
-    "hash_version": 2,
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -561,6 +541,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T15:51:59Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -568,7 +557,7 @@
     "at": "2026-12-23T12:12:39Z"
   },
   "previous_ac_hashes": {
-    "OWNER-COMMANDS-AC01": "633beb4d38e6e10383e2de0bdc18c24295075cf39c0795e369655a1721002aaf",
+    "OWNER-COMMANDS-AC01": "6ab9682f6eabec0397b9cdb477b9495bbe28995d8baadcd5b939daa23e3e0832",
     "OWNER-COMMANDS-AC02": "bc9e1daaf0ec392c52a7a877db26fabd35a79ea9007460cc1346aeaf0c5c3542",
     "OWNER-COMMANDS-AC03": "196ce8f8a10c33323527a9869adf0b46dd2d8611c40396031253e9337b4ba645",
     "OWNER-COMMANDS-AC04": "337eb0653bdde1e28d0c4338a7984dfe4f6ef23c2785e701157e984a786bcb9c"

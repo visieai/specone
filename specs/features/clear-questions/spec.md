@@ -148,3 +148,4 @@ The skills ask up to 4 numbered questions in one message, each ending with `Sugg
 - 2026-12-23: AC01's second set is "Only critical, high and unknown", the standard severity words SECURITY-CLARITY-AC02 (owner-approved) gave the security skill (end review F6).
 - 2026-12-23: CLEAR-QUESTIONS-AC01 amended: SECURITY-CLARITY-AC02 (owner-approved) changed the security skill's second set to Only critical, high and unknown (end review F6)
 - 2026-12-23: CLEAR-QUESTIONS-AC05 amended: WAIVE-ONE: one waive command with a reason type; accept removed
+- 2026-12-23: CLEAR-QUESTIONS-AC05 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
