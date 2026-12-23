@@ -2325,10 +2325,14 @@ def narrow_command(test: str, files: list[str]) -> str | None:
         file, or the result is longer than `NARROW_MAX_CHARS`.
     """
     kind = _runner_kind_of(test)
-    if not files or kind is None:
+    if kind is None:
+        return None
+    # Only files of the runner's language: a Python runner never gets a `.spec.ts`.
+    suffixes = _RUNNER_SUFFIXES[_runner_language(test)]
+    paths = sorted({f for f in files if f.endswith(suffixes)})
+    if not paths:
         return None
     base = test.rstrip()
-    paths = sorted(set(files))
     if kind == "go":
         base = base.removesuffix("./...").rstrip()
         paths = sorted({"./" + d if (d := posixpath.dirname(f)) else "." for f in paths})
@@ -2373,13 +2377,23 @@ def narrowed_test(project: Project, spec: Spec) -> str | None:
     return narrow_command(test, sorted(files))
 
 
-def _runner_kind_of(test: str) -> str | None:
-    """Names the known runner of a raw `test` command, or None (RUN-SCOPE Constraints).
+_RUNNER_SUFFIXES = {
+    "python": (".py",),
+    "go": ("_test.go",),
+    "js": (".js", ".jsx", ".ts", ".tsx"),
+}
 
-    Shell operators (`;`, `&`, `|`, `<`, `>`, `(`, `)`) and `#` are words of
-    their own, so a command list, a redirect or a comment is never a known
-    runner and nothing is appended after them.
-    """
+
+def _runner_language(test: str) -> str:
+    """The language of a known runner's test files: python, go or js (RUN-SCOPE-AC01)."""
+    first = (_runner_words(test) or [""])[:1]
+    if first == ["go"]:
+        return "go"
+    return "python" if first[0] in ("pytest", *_PYTHON) else "js"
+
+
+def _runner_words(test: str) -> list[str] | None:
+    """The words of a `test` command after its leading `NAME=value` words, or None."""
     lexer = shlex.shlex(test, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
     lexer.commenters = ""
@@ -2389,7 +2403,18 @@ def _runner_kind_of(test: str) -> str | None:
         return None
     while words and _ENV_WORD_RE.fullmatch(words[0]):
         words = words[1:]
-    return _runner_kind(words)
+    return words
+
+
+def _runner_kind_of(test: str) -> str | None:
+    """Names the known runner of a raw `test` command, or None (RUN-SCOPE Constraints).
+
+    Shell operators (`;`, `&`, `|`, `<`, `>`, `(`, `)`) and `#` are words of
+    their own, so a command list, a redirect or a comment is never a known
+    runner and nothing is appended after them.
+    """
+    words = _runner_words(test)
+    return None if words is None else _runner_kind(words)
 
 
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:

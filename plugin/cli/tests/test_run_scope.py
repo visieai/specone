@@ -117,6 +117,17 @@ class NarrowAC01Test(ScopeCase):
             "go test . ./pkg",
         )
 
+    def test_RUN_SCOPE_AC01_only_files_of_the_runners_language_are_added(self) -> None:
+        # RUN-SCOPE-AC01 (release audit): a Python runner never gets a `.spec.ts`
+        # file; with no file of its language left, the whole `test` runs.
+        files = ["e2e/x.spec.ts", "tests/test_demo.py", "pkg/a_test.go"]
+        self.assertEqual(
+            narrow_command("python3 -m unittest", files), "python3 -m unittest tests/test_demo.py"
+        )
+        self.assertEqual(narrow_command("npx jest", files), "npx jest e2e/x.spec.ts")
+        self.assertEqual(narrow_command("go test ./...", files), "go test ./pkg")
+        self.assertIsNone(narrow_command("pytest", ["e2e/x.spec.ts"]))
+
     def test_RUN_SCOPE_AC01_text_line_names_the_narrowed_command(self) -> None:
         root = self.scope_project()
         _code, out, _err = run_cli(["testrun", SPEC, "--phase", "red", "--root", str(root)])
@@ -153,9 +164,10 @@ class NarrowAC01Test(ScopeCase):
             with self.subTest(command=command):
                 self.assertIsNone(narrow_command(command, ["tests/test_a.py"]))
         self.assertIsNone(narrow_command("pytest", [f"t/test_{n:04d}.py" for n in range(800)]))
-        for command in ("python -m unittest", "npx vitest run", "jest", "vitest run"):
+        for command, file in (("python -m unittest", "test_a.py"), ("npx vitest run", "a.test.ts"),
+                              ("jest", "a.test.ts"), ("vitest run", "a.test.ts")):  # fmt: skip
             with self.subTest(command=command):
-                self.assertEqual(narrow_command(command, ["a.test.ts"]), f"{command} a.test.ts")
+                self.assertEqual(narrow_command(command, [file]), f"{command} {file}")
 
     def test_RUN_SCOPE_AC01_scope_is_an_optional_string_in_every_run_schema(self) -> None:
         for name in RUN_SCHEMAS:
