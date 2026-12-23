@@ -77,7 +77,7 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
             and not lost_state(project, spec_id, spec=spec)  # LEGACY-SPECS-AC04
         )
     )
-    return {
+    row: dict[str, Any] = {
         "id": spec_id,
         "title": title if isinstance(title, str) else "",
         "status": spec.status,
@@ -92,6 +92,11 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
         "adopted": host_tool is not None,
         "host_tool": host_tool,
     }
+    runs = state.get("runs")
+    last = runs[-1] if isinstance(runs, list) and runs else None
+    if isinstance(last, dict) and isinstance(last.get("proven_by"), str):
+        row["proven_by"] = last["proven_by"]  # VERIFY-ONCE-AC04: the status skill's mark
+    return row
 
 
 def status_rows(project: Project) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
