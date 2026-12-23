@@ -1125,15 +1125,18 @@ class StartStepTest(ContextCase):
 
     def test_FRICTION_FIXES_AC02_verifying_reason_names_step(self) -> None:
         history = [{"from": "reviewing", "to": "verifying", "by": "t", "at": "x", "note": None}]
+        # Amended 2026-12-23: the reason follows `step`, so text and JSON agree.
         cases = (
-            ({"history": history}, "run the review"),
-            ({"history": history, "review": True}, "verify (tests, lint, typecheck"),
+            ("full", {"history": history}, "verify", "verify (tests, lint, typecheck"),
+            ("full", {"history": history, "review": True}, "verify", "verify (tests, lint"),
+            ("quick", {"history": history}, "review", "run the review"),
         )
-        for fields, words in cases:
-            with self.subTest(words=words):
-                self.step_for("verifying", "full", **fields)
+        for lane, fields, step, words in cases:
+            with self.subTest(lane=lane, fields=sorted(fields)):
+                self.step_for("verifying", lane, **fields)
                 root = self.last_root
                 payload = self.cli(root, "next", SPEC)[1]
+                self.assertEqual(payload["step"], step)
                 self.assertIn(words, payload["reason"])
 
     def test_CLI_CONTEXT_AC06_project_next_has_step(self) -> None:
