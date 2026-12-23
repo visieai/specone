@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-CLEANUP",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -169,6 +169,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 173 modules, 4624 tests, 10 workers\n",
       "move_index": 10,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "258cdb16f765445018cc1dc34e6ca4a710dc58c8",
+      "dirty": false,
+      "duration_s": 120.594,
+      "started_at": "2026-12-23T00:26:32Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 173 modules, 4624 tests, 10 workers\n",
+      "move_index": 10,
+      "collection_error": false
     }
   ],
   "history": [
@@ -262,10 +278,29 @@
       "note": "verify fix message, no behavior change: retired-skill conflict text",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T00:28:35Z",
+      "by": "specone",
+      "note": "verify fix message, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T00:29:54Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "2edd49133ea8fa36e9b3b79dc76997297f6ce840",
-    "at": "2026-12-22T17:38:36Z"
+    "commit": "29bed8d0cdc65f32a9e8d4febb79d62acb9649ac",
+    "at": "2026-12-23T00:29:53Z"
   }
 }
