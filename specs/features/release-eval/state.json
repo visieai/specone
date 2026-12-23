@@ -27,7 +27,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL",
+      "command_sha256": "2f5c75af88f2ab532853b31b90f902944318162bbff076c81c77f3e595d7a9b8",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f3ec76a387bfe18664fa4b83ed8b681c547ca151",
+      "dirty": false,
+      "duration_s": 3.373,
+      "started_at": "2026-12-23T06:42:54Z",
+      "output_tail": "==============================================================\nFAIL: test_RELEASE_EVAL_AC02_rerun_replaces_table_other_lines_unchanged (tests.test_release_eval.TableAC02.test_RELEASE_EVAL_AC02_rerun_replaces_table_other_lines_unchanged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 338, in test_RELEASE_EVAL_AC02_rerun_replaces_table_other_lines_unchanged\n    run = Eval(self)\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 146, in __init__\n    self.module = load(SCRIPT, \"release_eval_under_test\")\n                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 60, in load\n    raise AssertionError(f\"{path.name} missing\")\nAssertionError: release_eval.py missing\n\n======================================================================\nFAIL: test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table (tests.test_release_eval.TableAC02.test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 311, in test_RELEASE_EVAL_AC02_section_ends_with_evals_line_and_table\n    run = Eval(self)\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 146, in __init__\n    self.module = load(SCRIPT, \"release_eval_under_test\")\n                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 60, in load\n    raise AssertionError(f\"{path.name} missing\")\nAssertionError: release_eval.py missing\n\n======================================================================\nFAIL: test_RELEASE_EVAL_AC02_skipped_checks_count_neither_way (tests.test_release_eval.TableAC02.test_RELEASE_EVAL_AC02_skipped_checks_count_neither_way)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 330, in test_RELEASE_EVAL_AC02_skipped_checks_count_neither_way\n    run = Eval(self)\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 146, in __init__\n    self.module = load(SCRIPT, \"release_eval_under_test\")\n                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 60, in load\n    raise AssertionError(f\"{path.name} missing\")\nAssertionError: release_eval.py missing\n\n----------------------------------------------------------------------\nRan 20 tests in 0.626s\n\nFAILED (failures=19, errors=3)\n==== FAILED cli: tests.test_release_check (exit 1) ====\n............F.\n======================================================================\nFAIL: test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order (tests.test_release_check.PartsAndOrder.test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_check.py\", line 134, in test_RELEASE_CHECK_AC01_parts_have_the_ci_commands_in_order\n    self.assertEqual([part[0] for part in got], NAMES)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['che[13 chars]'tool-check', 'skills-stale', 'releases-stale'] != ['che[13 chars]'tool-check', 'skills-stale', 'releases-stale', 'release-eval']\n\nSecond list contains 1 additional elements.\nFirst extra element 5:\n'release-eval'\n\n- ['check', 'mass', 'tool-check', 'skills-stale', 'releases-stale']\n+ ['check',\n+  'mass',\n+  'tool-check',\n+  'skills-stale',\n+  'releases-stale',\n+  'release-eval']\n\n----------------------------------------------------------------------\nRan 14 tests in 2.960s\n\nFAILED (failures=1)\nFAILED: 2 of 2 modules failed (2 modules, 34 tests, 7 workers (load 3.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

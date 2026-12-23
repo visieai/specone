@@ -30,6 +30,11 @@ sonnet` unless `--agent-arg` names a model or `--model-main` is given (a
 final release check on the main model); a check with `hard = true` of a kind
 in `EARLY_KINDS` that already fails after a turn ends that run early.
 
+`--plugin-dir <folder>` gives the agent another plugin folder than the
+source `plugin/` (`make release-eval` passes the built dist's,
+RELEASE-EVAL-AC01). The JSON gives each scenario `agent_calls`: the agent
+calls (turns) of all its runs.
+
 Exit codes: 0 every scenario accepted, 1 a scenario below its pass rate,
 2 usage error (no scenario, unknown path, agent program missing).
 """
@@ -316,13 +321,17 @@ def _first_stop(line: str, stop: str) -> bool:
 AgentFn = Callable[..., tuple[Any, ...]]
 
 
-def claude_agent(program: str, extra: Sequence[str], subagents: bool) -> AgentFn:
+def claude_agent(
+    program: str, extra: Sequence[str], subagents: bool, plugin_dir: Path = PLUGIN
+) -> AgentFn:
     """Builds the agent call: `claude -p` with the local plugin.
 
     Args:
         program: The agent program (`claude`, or a fake for tests).
         extra: Extra arguments for every call.
         subagents: False adds a setting that disallows the Agent tool.
+        plugin_dir: The plugin folder (`--plugin-dir`; default the source
+            `plugin/`, RELEASE-EVAL-AC01).
 
     Returns:
         A function `(message, session, cwd) -> (session, text, tools)`.
@@ -339,7 +348,7 @@ def claude_agent(program: str, extra: Sequence[str], subagents: bool) -> AgentFn
             "stream-json",
             "--verbose",
             "--plugin-dir",
-            str(PLUGIN),
+            str(plugin_dir),
             "--permission-mode",
             "acceptEdits",
             "--allowedTools",
@@ -1201,6 +1210,7 @@ class Outcome:
     accepted: bool
     failed_checks: dict[str, int] = field(default_factory=dict)
     skipped: list[str] = field(default_factory=list)
+    agent_calls: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         """The JSON form."""
@@ -1212,6 +1222,7 @@ class Outcome:
             "accepted": self.accepted,
             "failed_checks": self.failed_checks,
             "skipped": self.skipped,
+            "agent_calls": self.agent_calls,
         }
 
 
@@ -1246,11 +1257,11 @@ def run_once(
     agent: AgentFn | None,
     keep: Path | None = None,
     number: int = 1,
-) -> tuple[bool, list[str], list[str]]:
+) -> tuple[bool, list[str], list[str], int]:
     """Runs a scenario once in a fresh temporary folder.
 
     Returns:
-        (passed, failed check labels, skipped items).
+        (passed, failed check labels, skipped items, agent calls made).
     """
     with tempfile.TemporaryDirectory(prefix="specone-eval-") as tmp:
         root, skipped = setup_project(scenario, Path(tmp))
@@ -1283,7 +1294,7 @@ def run_once(
                 failed.append(label)
         if failed and keep is not None:
             save_failed(keep, str(scenario.get("name", "scenario")), number, failed, run)
-        return not failed, failed, run.skipped
+        return not failed, failed, run.skipped, len(run.turns)
 
 
 def run_scenario(
@@ -1294,6 +1305,7 @@ def run_scenario(
     count = runs or int(scenario.get("runs", DEFAULT_RUNS))
     needed = float(scenario.get("pass_rate", DEFAULT_PASS_RATE))
     passed = 0
+    calls = 0
     failed_checks: dict[str, int] = {}
     skipped: set[str] = set()
     name = str(scenario.get("name", path.stem))
@@ -1303,20 +1315,21 @@ def run_scenario(
         return Outcome(name, 0, 0, 0.0, True, {}, [f"needs {', '.join(missing)}"])
     for number in range(1, count + 1):
         try:
-            ok, failed, skip = run_once(scenario, agent, keep, number)
+            ok, failed, skip, made = run_once(scenario, agent, keep, number)
         except SkipScenario as why:
             return Outcome(name, 0, 0, 0.0, True, {}, [f"scenario: {why}"])
         except UsageError:
             raise
         except Exception as err:  # noqa: BLE001 - one bad run must not end a paid batch
             print(f"runner_error {name}: {type(err).__name__}: {err}", file=sys.stderr)
-            ok, failed, skip = False, ["runner_error"], []
+            ok, failed, skip, made = False, ["runner_error"], [], 0
         passed += ok
+        calls += made
         skipped.update(skip)
         for label in failed:
             failed_checks[label] = failed_checks.get(label, 0) + 1
     rate = passed / count if count else 0.0
-    return Outcome(name, count, passed, rate, rate >= needed, failed_checks, sorted(skipped))
+    return Outcome(name, count, passed, rate, rate >= needed, failed_checks, sorted(skipped), calls)
 
 
 def find_scenarios(args: Sequence[str]) -> list[Path]:
@@ -1482,7 +1495,11 @@ def agent_args(extra: Sequence[str], model_main: bool) -> tuple[list[str], str]:
 
 
 def dry_run_plan(
-    scenarios: Sequence[Path], runs: int | None, program: str, extra: Sequence[str]
+    scenarios: Sequence[Path],
+    runs: int | None,
+    program: str,
+    extra: Sequence[str],
+    plugin_dir: Path = PLUGIN,
 ) -> dict[str, Any]:
     """Plans a run without starting anything (QA-MASS-AC04 `--dry-run`).
 
@@ -1491,6 +1508,7 @@ def dry_run_plan(
         runs: The `--runs` override, or None.
         program: The agent program.
         extra: Extra agent arguments.
+        plugin_dir: The plugin folder the agent gets (`--plugin-dir`).
 
     Returns:
         The plan: per scenario its runs, scripted messages, minimum agent calls
@@ -1520,7 +1538,7 @@ def dry_run_plan(
         "stream-json",
         "--verbose",
         "--plugin-dir",
-        str(PLUGIN),
+        str(plugin_dir),
         "--permission-mode",
         "acceptEdits",
         "--allowedTools",
@@ -1589,9 +1607,20 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
         action="store_true",
         help=f"use your main model, not --model {SCREEN_MODEL} (final release check)",
     )
+    parser.add_argument(
+        "--plugin-dir",
+        type=Path,
+        default=None,
+        help="the plugin folder the agent loads (default: the source plugin/; "
+        "make release-eval gives the built dist's)",
+    )
     args = parser.parse_args(argv)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
+    if args.plugin_dir is not None and not args.plugin_dir.is_dir():
+        parser.error(f"--plugin-dir {args.plugin_dir} is not a folder")
+    # The agent runs in a temp project, so the folder must be absolute.
+    plugin_dir = args.plugin_dir.resolve() if args.plugin_dir is not None else PLUGIN
     if args.changed and Path(args.changed).exists():
         args.paths.append(args.changed)  # `--changed evals/spec`: a path, not a base
         args.changed = ""
@@ -1630,7 +1659,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
                 return 0
         if args.dry_run:
             plan = {
-                **dry_run_plan(scenarios, args.runs, args.agent_cmd, extra),
+                **dry_run_plan(scenarios, args.runs, args.agent_cmd, extra, plugin_dir),
                 "jobs": args.jobs,
                 "model": model,
             }
@@ -1658,7 +1687,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
             chosen = agent
             if chosen is None and shutil.which(args.agent_cmd):
                 subagents = bool((scenario.get("host") or {}).get("subagents", True))
-                chosen = claude_agent(args.agent_cmd, extra, subagents)
+                chosen = claude_agent(args.agent_cmd, extra, subagents, plugin_dir)
             outcome = run_scenario(path, args.runs, chosen, args.keep_failed)
             # One progress line per scenario, so a long paid batch can be read
             # (and resumed by hand) even if it is stopped part way.
