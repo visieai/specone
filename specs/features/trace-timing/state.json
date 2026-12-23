@@ -264,6 +264,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 170 modules, 4562 tests, 10 workers\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TRACE-TIMING",
+      "command_sha256": "016cc71b690ed093d609de0b47fcd845a9ace30ae9e6027c3fd02fc3032f5d6c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "15479eb62a022104b89efd5d0a703281c388c77c",
+      "dirty": false,
+      "duration_s": 5.591,
+      "started_at": "2026-12-23T06:29:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"TRACE-TIMING\"\nOK: 1 modules, 66 tests, 1 workers (load 20.1 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
