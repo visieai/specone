@@ -152,6 +152,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 169 modules, 4550 tests, 10 workers\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DIST-SMOKE",
+      "command_sha256": "12462b4ba2587e1e2e8a050ac1797dbadfb040716ca8ee526b934d3ed5144d07",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "77bde1219f0ca142f0948f69e6b2df051ee991f6",
+      "dirty": false,
+      "duration_s": 49.053,
+      "started_at": "2026-12-23T06:28:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SMOKE\"\nOK: 2 modules, 56 tests, 1 workers (load 10.9 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
