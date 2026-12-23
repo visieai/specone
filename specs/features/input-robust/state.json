@@ -62,6 +62,40 @@
       "output_tail": "python3 scripts/test_spec.py \"INPUT-ROBUST\"\nOK: 5 modules, 121 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2f4ca18667e27c91c82da309d9acac80bc755f56",
+      "dirty": true,
+      "duration_s": 5.014,
+      "started_at": "2026-12-23T07:01:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"INPUT-ROBUST\"\n==== FAILED cli: tests.test_input_robust (exit 1) ====\n.....E....F..............\n======================================================================\nERROR: test_INPUT_ROBUST_AC02_no_broken_spec_no_warning (tests.test_input_robust.BrokenSpecsAC02Test.test_INPUT_ROBUST_AC02_no_broken_spec_no_warning)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_input_robust.py\", line 197, in test_INPUT_ROBUST_AC02_no_broken_spec_no_warning\n    self.assertEqual(payload[\"warnings\"], [])\n                     ~~~~~~~^^^^^^^^^^^^\nKeyError: '***'\n\n======================================================================\nFAIL: test_INPUT_ROBUST_AC02_warning_line_escapes_control_characters (tests.test_input_robust.BrokenSpecsAC02Test.test_INPUT_ROBUST_AC02_warning_line_escapes_control_characters)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_input_robust.py\", line 212, in test_INPUT_ROBUST_AC02_warning_line_escapes_control_characters\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        lines,\n        ^^^^^^\n    ...<3 lines>...\n        ],\n        ^^\n    )\n    ^\nAssertionError: Lists differ: ['war[18 chars]es/a\\x1b[2Jb/spec.md: no id\\r', 'warning: spec[30 chars]07d'] != ['war[18 chars]es/a\\\\x1b[2Jb/spec.md: no id\\\\x0d', 'warning: [35 chars]07d']\n\nFirst differing element 0:\n'warning: specs/features/a\\x1b[2Jb/spec.md: no id\\r'\n'warning: specs/features/a\\\\x1b[2Jb/spec.md: no id\\\\x0d'\n\n- ['warning: specs/features/a\\x1b[2Jb/spec.md: no id\\r',\n?                                                    ^\n\n+ ['warning: specs/features/a\\\\x1b[2Jb/spec.md: no id\\\\x0d',\n?                             +                       ^^^^\n\n-  'warning: spec ID A is in specs/features/c\\x07d']\n+  'warning: spec ID A is in specs/features/c\\\\x07d']\n?                                             +\n\n\n----------------------------------------------------------------------\nRan 25 tests in 1.965s\n\nFAILED (failures=1, errors=1)\nFAILED: 1 of 5 modules failed (5 modules, 122 tests, 3 workers (load 7.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6d0320b21114e7c03a21f6cbe70ab513b213af2f",
+      "dirty": true,
+      "duration_s": 6.659,
+      "started_at": "2026-12-23T07:02:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"INPUT-ROBUST\"\nOK: 5 modules, 122 tests, 2 workers (load 8.2 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -127,10 +161,37 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:01:26Z",
+      "by": "specone",
+      "note": "review fixes F1 F2",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:02:30Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:02:36Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
-    "at": "2026-12-23T05:56:31Z"
+    "commit": "d7ba51d447020160b3cc1a57ecdcb666d56605ce",
+    "at": "2026-12-23T07:02:36Z"
   }
 }
