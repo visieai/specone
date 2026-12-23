@@ -57,6 +57,22 @@
       "output_tail": "python3 scripts/test_spec.py \"FIX-FIRST\"\nOK: 1 modules, 13 tests, 1 workers (load 22.8 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FIX-FIRST",
+      "command_sha256": "aef46151aca5f0820466c275e9f1642339f612c1fd1d63fe6816f555e973389d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5b2b673ce3b422e18cc4cb2ffc4e7a9676950ccf",
+      "dirty": false,
+      "duration_s": 10.3,
+      "started_at": "2026-12-23T10:13:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-FIRST\"\nOK: 1 modules, 13 tests, 1 workers (load 19.4 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [

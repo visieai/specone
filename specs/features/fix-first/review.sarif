@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "task/claim-closes-baseline-unknown",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A fixed claim can close a finding FINDINGS-CLOSE keeps open as `baseline unknown`, though AC01's Given limits claims to `file unchanged` or `no feature file changed`."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Return the keep_open reason unchanged unless it is `file unchanged` or `no feature file changed`.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:13:31Z",
             "seen_commit": "652e26fe2700d5ce33eb5e2a4880d52df56401c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:13:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "5b2b673ce3b422e18cc4cb2ffc4e7a9676950ccf",
+              "at": "2026-12-23T10:13:48Z"
+            },
             "waiver": null,
             "acceptance": null,
             "task": "1.2",
@@ -64,7 +70,7 @@
         "spec_id": "FIX-FIRST",
         "last_review": {
           "task_reviews": {
-            "1.2": "652e26fe2700d5ce33eb5e2a4880d52df56401c7",
+            "1.2": "5b2b673ce3b422e18cc4cb2ffc4e7a9676950ccf",
             "1.3": "652e26fe2700d5ce33eb5e2a4880d52df56401c7"
           }
         }
