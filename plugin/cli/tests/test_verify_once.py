@@ -604,8 +604,10 @@ class SkillAndContextTest(SharedProofCase):
         self.assertNotIn("proven_by", rows[OTHER])
         self.verifying(
             root,
-            [clean_run(CHECK, self.head(root), proven_by=OTHER)]
-            + [clean_run(CHECK, self.head(root))],
+            [
+                clean_run(CHECK, self.head(root), proven_by=OTHER),
+                clean_run(CHECK, self.head(root)),
+            ],
         )
         _code, payload = json_out(["status", "--root", str(root)])
         self.assertNotIn("proven_by", {row["id"]: row for row in payload["specs"]}[SPEC])
