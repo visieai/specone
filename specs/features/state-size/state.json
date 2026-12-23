@@ -77,6 +77,22 @@
       "output_tail": "python3 scripts/test_spec.py \"STATE-SIZE\"\nOK: 1 modules, 14 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "cc8e59ec9027c2f8f53aca734b2c45796bb74b78",
+      "dirty": false,
+      "duration_s": 688.97,
+      "started_at": "2026-12-23T08:50:19Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_human_only (exit 1) ====\n........F..........................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='-/python -/p')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_human_only.py\", line 189, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLessEqual(elapsed, MAX_RATIO * short, f\"short command: {short:.3f} s\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.9371098328847438 not less than or equal to 0.8606310840696096 : short command: 0.043 s\n\n----------------------------------------------------------------------\nRan 35 tests in 10.570s\n\nFAILED (failures=1)\nFAILED: 1 of 194 modules failed (194 modules, 4919 tests, 1 workers (load 21.5 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
