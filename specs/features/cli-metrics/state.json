@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-METRICS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -89,11 +89,24 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:15:51Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "CLI-METRICS-AC01": "268e15cc32c72d5e4e7a36385039e11febeaed04d79c0954c3b67440b975dcd9",
     "CLI-METRICS-AC02": "3a7c54eb3c6fd7ad9d2cf0b07ce5b9a7b6e577485c4ca4bbfd6e524a80075430"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
+    "at": "2026-12-23T17:15:44Z"
+  }
 }
