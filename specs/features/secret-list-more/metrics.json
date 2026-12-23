@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECRET-LIST-MORE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: *.tfstate.* also matches Terraform's terraform.tfstate.d/ workspace folder; spec did not say how a folder named like the pattern is handled",
+      "step": null,
+      "at": "2026-12-23T00:39:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 used ~/.config/postgresql/pgpass.conf, not a real pgpass location; replaced by a Windows-style path in other case",
+      "step": null,
+      "at": "2026-12-23T00:39:17Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Hook and Matcher were used without Glossary entries",
+      "step": null,
+      "at": "2026-12-23T00:39:17Z"
+    }
+  ],
+  "summary": null
+}
