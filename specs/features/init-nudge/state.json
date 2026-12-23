@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -468,6 +468,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:15:56Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -478,8 +487,8 @@
   },
   "branch_base": "efe0d17ba351f34acb0215f2a6812422fab6091d",
   "last_review": {
-    "commit": "4764ad48621652edb75867c6c2af760a7516ab01",
-    "at": "2026-12-15T06:37:19Z"
+    "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
+    "at": "2026-12-23T17:15:52Z"
   },
   "knowledge": {
     "at": "2026-12-15T06:41:23Z",

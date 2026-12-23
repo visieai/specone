@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/code-lists-removed-template"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/code-lists-removed-template",
+          "level": "warning",
+          "message": {
+            "text": "The spec's code list still names plugin/templates/AGENTS.md, which FINISH-TOUCHES-AC02 removed; AC02 now says the CLI copy is the one template."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/init-nudge/spec.md"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "code-lists-removed-template",
+            "file": "specs/features/init-nudge/spec.md",
+            "line": 7,
+            "ac": "INIT-NUDGE-AC02",
+            "summary": "The spec's code list still names plugin/templates/AGENTS.md, which FINISH-TOUCHES-AC02 removed; AC02 now says the CLI copy is the one template.",
+            "evidence": "spec.md:7 code: [..., plugin/templates/AGENTS.md, ...]; the file does not exist (ls plugin/templates shows only change-note.md, design.md); test_INIT_NUDGE_AC02_one_template_copy asserts it is absent.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T17:15:52Z",
+            "seen_commit": "da1de850d3d3880e00dda428591b59ac85736c24",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5da711fb4d00a71c5e1cee8aaaafd9bec805e582e5ac82b262138eccc7e2e07e"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "INIT-NUDGE",
+        "last_review": {
+          "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
+          "spec_sha256": "5da711fb4d00a71c5e1cee8aaaafd9bec805e582e5ac82b262138eccc7e2e07e",
+          "ac_sha256": "06a183914f26b51a858d0396b28203033aedfab3b0ab0eb58cdcec871f4f2204",
+          "at": "2026-12-23T17:15:52Z",
+          "lenses": {
+            "spec-compliance": "da1de850d3d3880e00dda428591b59ac85736c24",
+            "security": "da1de850d3d3880e00dda428591b59ac85736c24"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
