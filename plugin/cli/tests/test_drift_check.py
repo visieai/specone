@@ -89,7 +89,9 @@ class ScopeAC01Test(DriftCase):
         # entries) by a file naming ALPHA-AC02; sorted by ID with the shape.
         root = self.branch()
         self.other(root)
-        self.other(root, ALPHA, code="", status="draft", state={"state": "done", "approval": APPROVAL})
+        self.other(
+            root, ALPHA, code="", status="draft", state={"state": "done", "approval": APPROVAL}
+        )
         self.commit(root, {"src/x.py": "x = 1\n", "src/y.py": f"# {ALPHA}-AC02\n"}, MINE)
         found = self.others(root)
         self.assertEqual([e["id"] for e in found], [ALPHA, OTHER])
@@ -130,9 +132,18 @@ class ScopeAC01Test(DriftCase):
         # specs, and B itself, are never listed.
         cases: dict[str, dict[str, Any]] = {
             "draft, no state": {"status": "draft"},
-            "spec_review": {"status": "draft", "state": {"state": "spec_review", "approval": APPROVAL}},
-            "cancelled": {"status": "active", "state": {"state": "cancelled", "approval": APPROVAL}},
-            "deprecated": {"status": "deprecated", "state": {"state": "done", "approval": APPROVAL}},
+            "spec_review": {
+                "status": "draft",
+                "state": {"state": "spec_review", "approval": APPROVAL},
+            },
+            "cancelled": {
+                "status": "active",
+                "state": {"state": "cancelled", "approval": APPROVAL},
+            },
+            "deprecated": {
+                "status": "deprecated",
+                "state": {"state": "done", "approval": APPROVAL},
+            },
         }
         for name, fields in cases.items():
             with self.subTest(case=name):
@@ -240,4 +251,3 @@ class DecideAC03Test(DriftCase):
         code, payload = self.record(root, [])
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["fixed"], ["F1"])
-

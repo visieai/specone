@@ -46,6 +46,7 @@ from specone.state import (
     locked,
     now_iso,
     register_guard,
+    state_path,
     update_state,
     write_json_atomic,
     write_text_atomic,
@@ -1874,6 +1875,8 @@ def _diff_text(root: Path, base: str | None, files: Sequence[str], has_head: boo
             "--no-color",
             "--no-ext-diff",
             "--no-textconv",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
             ref,
             "--",
             *tracked,
@@ -2087,22 +2090,134 @@ def _scope_names(subject: str) -> set[str]:
     return {name.strip().upper() for name in match.group(1).split(",") if name.strip()}
 
 
-def _names_ac(root: Path, rel: str, ac_ids: Collection[str]) -> bool:
-    """Tells whether a file's content names one of the AC IDs (as `specone trace`)."""
+def _file_ac_refs(root: Path, rel: str) -> set[str]:
+    """The AC IDs a file's content names (as `specone trace`).
+
+    A secret file is never opened; a file over 8 MB, a folder or a missing
+    file names none.
+    """
     from specone.trace import find_ac_refs
 
     if secrets.is_secret(rel):
-        return False
+        return set()
     try:
         data = secrets.read_bounded(root / rel, MAX_AC_SCAN_BYTES)
     except OSError:
-        return False
+        return set()
     if len(data) > MAX_AC_SCAN_BYTES or b"AC" not in data:
-        return False
+        return set()
     text = data.decode("utf-8", errors="replace")
-    return any(
-        ref in ac_ids for line in text.splitlines() if "AC" in line for ref in find_ac_refs(line)
+    return {ref for line in text.splitlines() if "AC" in line for ref in find_ac_refs(line)}
+
+
+def _names_ac(root: Path, rel: str, ac_ids: Collection[str]) -> bool:
+    """Tells whether a file's content names one of the AC IDs (as `specone trace`)."""
+    return not _file_ac_refs(root, rel).isdisjoint(ac_ids)
+
+
+def _hunk_refs(diff: str) -> dict[str, set[str]]:
+    """The AC IDs named in each file's diff hunks, changed and context lines (DRIFT-CHECK-AC01).
+
+    Args:
+        diff: The review diff text (`_diff_text`).
+
+    Returns:
+        Root-relative path to the AC IDs its hunk lines name; a path whose
+        header cannot be read (a quoted name) is left out.
+    """
+    from specone.trace import find_ac_refs
+
+    found: dict[str, set[str]] = {}
+    name: str | None = None
+    in_hunk = False
+    for line in diff.splitlines():
+        if in_hunk and line[:1] in (" ", "+", "-"):
+            if name is not None and "AC" in line:
+                found.setdefault(name, set()).update(find_ac_refs(line))
+            continue
+        in_hunk = line.startswith("@@")
+        if line.startswith(("diff --git ", "new file ")):
+            name = None
+        elif line.startswith(("--- a/", "+++ b/")):
+            name = line[6:].rstrip("\t")
+    return found
+
+
+def _approved_acs(project: Project, other: Spec) -> bool:
+    """Tells whether another spec has approved ACs (DRIFT-CHECK-AC01).
+
+    An `approval` in its state, or `status: active`; never a `deprecated`
+    spec, nor one whose state is `draft`, `spec_review` or `cancelled`, nor
+    one whose state file cannot be read.
+    """
+    if other.status == "deprecated":
+        return False
+    path = state_path(project, cast(str, other.id), spec=other)
+    if not path.exists():
+        return other.status == "active"
+    try:
+        state = load_state(project, cast(str, other.id), spec=other, path=path)
+    except SpeconeError:
+        return False
+    if state.get("state") in ("draft", "spec_review", "cancelled"):
+        return False
+    return bool(state.get("approval")) or other.status == "active"
+
+
+def _other_specs(
+    project: Project, spec: Spec, kept: Sequence[str], diff: str
+) -> list[dict[str, Any]]:
+    """Lists the other specs whose files the review's kept files are (DRIFT-CHECK-AC01).
+
+    A file is another spec X's when X's `code` or `tests` entries match it
+    (as `specone map`) or its content names one of X's AC IDs. Secret files
+    and files in the specs folder never match.
+
+    Args:
+        project: The project.
+        spec: The spec under review, never listed.
+        kept: The kept changed files, without secret files.
+        diff: The review diff text of those files.
+
+    Returns:
+        `{id, file, files, acs}` per approved other spec, sorted by ID; `acs`
+        are X's ACs named in the matched files' hunks, else in the files,
+        else all of them.
+    """
+    from specone.map import map_files
+    from specone.spec import load_specs
+
+    root = project.root
+    specs = relative(project.specs_dir, root).rstrip("/") + "/"
+    files = [p for p in kept if not secrets.is_secret(p) and not p.startswith(specs)]
+    if not files:
+        return []
+    own = str(spec.id).upper()
+    others = sorted(
+        (s for s in load_specs(project)[0] if s.id and str(s.id).upper() != own),
+        key=lambda s: str(s.id),
     )
+    by_entry = {row["file"]: set(row["specs"]) for row in map_files(files, others)["files"]}
+    refs = {p: _file_ac_refs(root, p) for p in files}
+    hunks = _hunk_refs(diff)
+    rows: list[dict[str, Any]] = []
+    for other in others:
+        acs = [ac for ac in other.acs if ac.id is not None]
+        ids = {cast(str, ac.id) for ac in acs}
+        matched = [p for p in files if str(other.id) in by_entry.get(p, ()) or refs[p] & ids]
+        if not matched or not _approved_acs(project, other):
+            continue
+        named = set().union(*(hunks.get(p, set()) for p in matched)) & ids
+        named = named or set().union(*(refs[p] for p in matched)) & ids or ids
+        rows.append(
+            {
+                "id": other.id,
+                "file": other.rel_path,
+                "files": matched,
+                "acs": [{"id": ac.id, "title": ac.title} for ac in acs if ac.id in named],
+            }
+        )
+    return rows
 
 
 def _kept_files(
@@ -2310,6 +2425,7 @@ def _scope(
         reuse = since is not None and review_untouched(project, spec, commit, None, since)
     diff_path = local_file(project, name)
     diff_rel: str | None = None
+    text = ""
     if shown:
         diff_path.parent.mkdir(parents=True, exist_ok=True)
         text = (
@@ -2326,6 +2442,8 @@ def _scope(
         diff_rel = diff_path.relative_to(root).as_posix()
     elif diff_path.exists():
         diff_path.unlink()
+    # DRIFT-CHECK-AC01: other specs whose files the default review's kept files are.
+    other_specs = _other_specs(project, spec, shown, text) if not full and task is None else []
     # EARLY-SYNC-AC01: reuse a clean sync while no own file and no AC changed.
     sync_reuse = full and _sync_reuse(project, spec, spec_ac_sha256(spec))
     keep = ("id", "lens", "severity", "slug", "file", "line", "summary")
@@ -2349,6 +2467,7 @@ def _scope(
         "last_review": last,
         "open_findings": open_findings,
         "sync_reuse": sync_reuse,
+        "other_specs": other_specs,
         "warnings": warnings,
     }
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
@@ -2364,6 +2483,8 @@ def _scope(
         lines.append(f"{len(changed)} changed file(s); diff: {diff_rel or 'none'}")
     if left_out:
         lines.append(f"{left_out} file(s) left out: changed only by other specs' commits")
+    if other_specs:
+        lines.append(f"other specs touched: {', '.join(str(o['id']) for o in other_specs)}")
     if secret:
         lines.append(f"secret files (path only): {', '.join(secret)}")
     if sync_reuse:
