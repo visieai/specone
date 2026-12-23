@@ -587,6 +587,30 @@ Baseline = Callable[[dict[str, Any]], dict[str, Any]]
 KeepOpen = Callable[[dict[str, Any]], str | None]
 """Returns why an unreported finding stays open, or None to close it."""
 
+CLAIM_FIELDS = ("lens", "fixed", "same_as", "evidence", *INPUT_FIELDS)
+"""The fields a fixed claim may carry; only lens, same_as and evidence count (FIX-FIRST-AC02)."""
+
+
+@dataclass(frozen=True)
+class Claims:
+    """The fixed claims of one end review and what decides them (FIX-FIRST-AC01, AC02).
+
+    Attributes:
+        evidence: The masked evidence of each finding this run claims fixed.
+        head: The run's HEAD, or None outside git.
+        clean: Whether the run had no uncommitted feature change.
+        full: Tells whether both end-review lenses are recorded clean at a commit.
+        seen: Gives a finding's last reported commit, or None when unknown.
+        older: Tells whether a commit is an ancestor of HEAD and not HEAD.
+    """
+
+    evidence: Mapping[str, str]
+    head: str | None
+    clean: bool
+    full: Callable[[str], bool]
+    seen: Callable[[dict[str, Any]], str | None]
+    older: Callable[[str], bool]
+
 
 def _check_same_as(
     stored: Sequence[dict[str, Any]],
@@ -691,6 +715,7 @@ def merge(
     closer: dict[str, Any],
     kept: list[dict[str, str]],
     same_as: Sequence[str | None],
+    claims: Claims | None = None,
 ) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     """Merges one review run of a lens into the stored findings.
 
@@ -709,6 +734,9 @@ def merge(
         same_as: The checked `same_as` ID of each reported finding, or None,
             aligned with `reported` (FINDING-SAME-AS-AC01). That finding
             takes the reported key and fields.
+        claims: The fixed claims of an end review of an end-review lens, or
+            None (FIX-FIRST): they decide the claimed findings of this lens
+            and settle the other lens's stored claims.
 
     Returns:
         The stored findings, the IDs added and the IDs marked fixed.
@@ -737,6 +765,7 @@ def merge(
                 **item,
                 "status": "open",
                 "first_seen": now,
+                "seen_commit": closer.get("commit"),  # FIX-FIRST-AC01
                 "fixed_at": None,
                 "fixed_by": None,
                 "waiver": None,
@@ -762,20 +791,82 @@ def merge(
             current["fixed_at"] = None
             current["fixed_by"] = None
         current["baseline"] = baseline_of(current)  # reset on every report
+        current["seen_commit"] = closer.get("commit")  # FIX-FIRST-AC01
+        current.pop("fix_claim", None)  # FIX-FIRST-AC02: a report removes a claim
     fixed: list[str] = []
     for finding in stored:
+        if finding["status"] != "open":
+            continue
         same = finding["lens"] == lens and finding.get("task") == task
-        if same and finding["status"] == "open" and _key(finding) not in seen:
-            reason = keep_open(finding)
-            if reason is not None:
-                kept.append({"id": finding["id"], "reason": reason})
-                continue
-            finding["status"] = "fixed"
-            finding["fixed_at"] = now
-            finding["fixed_by"] = {**closer, "at": now}
-            fixed.append(finding["id"])
+        if same and _key(finding) not in seen:
+            reason, by_claim = _decide(finding, lens, claims, keep_open, now)
+        elif claims is not None and finding.get("fix_claim") is not None and not same:
+            reason, by_claim = _settle(finding, claims)  # the other lens's claim
+        else:
+            continue
+        if reason is not None:
+            kept.append({"id": finding["id"], "reason": reason})
+            continue
+        finding["status"] = "fixed"
+        finding["fixed_at"] = now
+        finding["fixed_by"] = {**closer, "at": now, **({"claim": True} if by_claim else {})}
+        fixed.append(finding["id"])
     stored.sort(key=lambda f: _number(f["id"]))
     return stored, added, fixed
+
+
+def _decide(
+    finding: dict[str, Any],
+    lens: str,
+    claims: Claims | None,
+    keep_open: KeepOpen,
+    now: str,
+) -> tuple[str | None, bool]:
+    """Decides an unreported open finding of this run's lens (FIX-FIRST-AC01, AC02).
+
+    Args:
+        finding: The finding (its `fix_claim` is set or removed here).
+        lens: The lens of this run.
+        claims: The run's fixed claims, or None (a task run, another lens).
+        keep_open: The FINDINGS-CLOSE rule.
+        now: The run's time.
+
+    Returns:
+        Why it stays open (None to close it), and whether a claim closes it.
+    """
+    evidence = claims.evidence.get(finding["id"]) if claims is not None else None
+    finding.pop("fix_claim", None)  # AC02: a run that does not claim it again removes it
+    reason = keep_open(finding)
+    if claims is None or evidence is None or reason is None:
+        return reason, False  # unclaimed, or its code changed: FINDINGS-CLOSE as today
+    if claims.head is None:
+        return "claim needs git", False
+    seen = claims.seen(finding)
+    if seen is None:
+        return "claim needs git", False
+    if not claims.older(seen):
+        return "claim at the reported commit", False
+    if not claims.clean:
+        return "claim dropped", False
+    finding["fix_claim"] = {"lens": lens, "commit": claims.head, "evidence": evidence, "at": now}
+    if claims.full(claims.head):
+        return None, True
+    return "claim waits for the other lens", False
+
+
+def _settle(finding: dict[str, Any], claims: Claims) -> tuple[str | None, bool]:
+    """Settles the other lens's stored claim at this end review (FIX-FIRST-AC01, AC02).
+
+    Returns:
+        None and True when this clean review completes a full two-lens review
+        at the claim's commit; else `claim dropped`, with the claim removed.
+    """
+    claim = finding.get("fix_claim")
+    commit = claim.get("commit") if isinstance(claim, dict) else None
+    if claims.clean and commit is not None and commit == claims.head and claims.full(commit):
+        return None, True
+    finding.pop("fix_claim", None)
+    return "claim dropped", False
 
 
 def load_last_review(spec: Spec) -> dict[str, Any] | None:
@@ -1413,11 +1504,9 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
     has_file = isinstance(rel, str) and bool(rel)
     if has_file and _file_sha256(project.root, str(rel)) in (OUTSIDE, UNREADABLE):
         return "unknown"  # checked before git (FIX-BATCH-THREE-AC01, AC03)
-    before = f"--before={first_seen}"
-    found = secrets.git(project.root, "log", "-1", "-z", "--format=%H", before, "HEAD")
-    if found is None:  # FIX-BATCH-THREE-AC02: a failure is not "no commit"
+    commit = _commit_before(project.root, first_seen)
+    if commit is None:  # FIX-BATCH-THREE-AC02: a failure is not "no commit"
         return "close" if _no_git_history(project.root) else "unknown"
-    commit = next((n for n in os.fsdecode(found).split("\0") if n), "")  # a `-z` listing
     if not secrets.COMMIT_RE.fullmatch(commit):
         return "close"
     args = ["--literal-pathspecs", "diff", "--name-only", "-z", "--relative", commit, "--"]
@@ -1440,6 +1529,34 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
     dirty = [n for n in files if n != own]
     changed = any(n != own and not not_proof_file(n, specs) for n in names) or bool(dirty)
     return "changed" if changed else "unchanged"
+
+
+def _commit_before(root: Path, first_seen: str) -> str | None:
+    """The last commit of HEAD at or before `first_seen` (FINDINGS-CLOSE-AC06).
+
+    Returns:
+        The commit, `""` when there is none, or None when git fails.
+    """
+    found = secrets.git(root, "log", "-1", "-z", "--format=%H", f"--before={first_seen}", "HEAD")
+    if found is None:
+        return None
+    return next((n for n in os.fsdecode(found).split("\0") if n), "")  # a `-z` listing
+
+
+def _seen_commit(root: Path, finding: dict[str, Any]) -> str | None:
+    """The commit where a finding was last reported (FIX-FIRST-AC01).
+
+    `seen_commit`, or for a finding without it the commit FINDINGS-CLOSE-AC06
+    finds from `first_seen`; None when neither is known.
+    """
+    seen = finding.get("seen_commit")
+    if isinstance(seen, str) and secrets.COMMIT_RE.fullmatch(seen):
+        return seen
+    first_seen = finding.get("first_seen")
+    if not isinstance(first_seen, str) or not first_seen or first_seen.startswith("-"):
+        return None
+    commit = _commit_before(root, first_seen)
+    return commit if commit and secrets.COMMIT_RE.fullmatch(commit) else None
 
 
 def _no_git_history(root: Path) -> bool:
@@ -1544,26 +1661,33 @@ def _add(
     Returns:
         The result; nothing is written when a field is invalid.
     """
-    items = parse_input(text)
-    same_as: list[object] = []  # input only, never stored (FINDING-SAME-AS)
-    for item in items:  # `lens` defaults to --lens
+    every = parse_input(text)
+    for item in every:  # `lens` defaults to --lens
         if isinstance(item, dict) and "lens" not in item:
             item["lens"] = lens
+    # FIX-FIRST-AC02: fixed claims are split from the reported findings first.
+    items, where, claims, errors = _split_claims(every, lens, task)
+    same_as: list[object] = []  # input only, never stored (FINDING-SAME-AS)
+    for item in items:
         same_as.append(item.pop("same_as", None) if isinstance(item, dict) else None)
     ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
     # DRIFT-CHECK-AC02: the other specs are read only when a finding names drift.
     drifts = any(isinstance(i, dict) and i.get("drift_ac") is not None for i in items)
     others = _other_ac_hashes(project, spec) if drifts else {}
-    reported, errors = check_findings(items, lens=lens, ac_ids=ac_ids, drift_acs=others)
+    reported, found = check_findings(items, lens=lens, ac_ids=ac_ids, drift_acs=others)
     for item in reported:
         if "drift_ac" in item:
             item["drift_ac_sha256"] = others[item["drift_ac"]]
-    if not errors:  # INPUT-ROBUST-AC05: one key twice in one input is refused
-        errors = duplicate_keys(reported, same_as)
-    if not errors and root is not None:
-        errors = check_locations(root, reported)
+    if not found:  # INPUT-ROBUST-AC05: one key twice in one input is refused
+        found = duplicate_keys(reported, same_as)
+    if not found and not errors and root is not None:
+        found = check_locations(root, reported)
+    errors += [
+        FieldError(where[e.index] if e.index is not None else None, e.field, e.message)
+        for e in found
+    ]
     if errors:
-        return _result(spec, load_findings(spec), errors=errors)
+        return _result(spec, load_findings(spec), errors=sorted(errors, key=_error_order))
     head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD") if root else None
     last_review: dict[str, Any] | None = {
         "commit": head,
@@ -1606,6 +1730,13 @@ def _add(
         baseline_of = _baseline(project, _feature_state(project, spec, head))
         stored = load_findings(spec)
         same_ids = _check_same_as(stored, reported, same_as, lens, task)
+        bad = _check_claim_targets(stored, claims, lens, reported, same_ids)
+        if bad:
+            return _result(spec, stored, errors=bad)
+        evidence = {cast(str, item["same_as"]): item["evidence"] for _, item in claims}
+        settled = None
+        if task is None and lens in END_REVIEW_LENSES:
+            settled = _claims_of(project, head, dirty, last_review, evidence)
         stored, added, fixed = merge(
             stored,
             reported,
@@ -1616,9 +1747,146 @@ def _add(
             closer={"lens": lens, "task": task, "commit": head},
             kept=kept_open,
             same_as=same_ids,
+            claims=settled,
         )
         _write(spec, stored, last_review)
     return _result(spec, stored, added=added, fixed=fixed, kept_open=kept_open)
+
+
+def _error_order(error: FieldError) -> int:
+    return -1 if error.index is None else error.index
+
+
+def _split_claims(
+    items: Sequence[object], lens: str, task: str | None
+) -> tuple[list[object], list[int], list[tuple[int, dict[str, Any]]], list[FieldError]]:
+    """Splits fixed claims from the reported findings (FIX-FIRST-AC02).
+
+    An item with `"fixed": true` is a claim; `false` or null is a normal
+    finding (the field is dropped); anything else is refused. A claim needs
+    `same_as` and a non-empty `evidence`, and no `--task`.
+
+    Args:
+        items: The parsed input, `lens` already defaulted.
+        lens: The lens of this run.
+        task: The plan task of a per-task review, or None.
+
+    Returns:
+        The other items, the input index of each, the claims with their
+        input index (evidence masked), and the claim errors.
+    """
+    rest: list[object] = []
+    where: list[int] = []
+    claims: list[tuple[int, dict[str, Any]]] = []
+    errors: list[FieldError] = []
+    for index, item in enumerate(items):
+        flag = item.pop("fixed", None) if isinstance(item, dict) else None
+        if not isinstance(item, dict) or flag is None or flag is False:
+            rest.append(item)
+            where.append(index)
+            continue
+        problem = _claim_problem(item, flag, lens, task)
+        if problem is not None:
+            errors.append(FieldError(index, "fixed", problem))
+            continue
+        item["evidence"] = secrets.mask_secret_values(item["evidence"])
+        claims.append((index, item))
+    return rest, where, claims, errors
+
+
+def _claim_problem(item: dict[str, Any], flag: object, lens: str, task: str | None) -> str | None:
+    """Says what is wrong with one fixed claim before the store is read (FIX-FIRST-AC02)."""
+    if flag is not True:
+        return "must be true, false or null"
+    if task is not None:
+        return "a fixed claim is not allowed in a --task review"
+    if lens not in END_REVIEW_LENSES:
+        return f"a fixed claim needs lens {' or '.join(END_REVIEW_LENSES)}"
+    unknown = sorted(str(k) for k in item if k not in CLAIM_FIELDS)
+    if unknown:
+        return f"a fixed claim has unknown field(s) {', '.join(unknown)}"
+    if item.get("lens") != lens:
+        return f"a fixed claim has lens {item.get('lens')!r} but --lens is {lens!r}"
+    value = item.get("same_as")
+    if not isinstance(value, str) or not FINDING_ID_RE.fullmatch(value):
+        return "a fixed claim needs `same_as`, the F<number> of the open finding"
+    if not _is_text(item.get("evidence")):
+        return "a fixed claim needs a non-empty `evidence` of what its file:line shows now"
+    return None
+
+
+def _check_claim_targets(
+    stored: Sequence[dict[str, Any]],
+    claims: Sequence[tuple[int, dict[str, Any]]],
+    lens: str,
+    reported: Sequence[dict[str, Any]],
+    same_ids: Sequence[str | None],
+) -> list[FieldError]:
+    """Checks that each claim names an open end-review finding of this lens (FIX-FIRST-AC02).
+
+    A finding claimed twice, or claimed and reported in the same run, is refused.
+    """
+    by_id = {f["id"]: f for f in stored}
+    reported_ids = {i for i in same_ids if i is not None}
+    keys = {_key(item) for item in reported}
+    used: set[str] = set()
+    errors: list[FieldError] = []
+    for index, item in claims:
+        target_id = cast(str, item["same_as"])
+        target = by_id.get(target_id)
+        if target is None or target["status"] != "open":
+            state = "no stored finding" if target is None else f"{target['status']}, not open"
+            errors.append(FieldError(index, "fixed", f"same_as {target_id}: {state}"))
+        elif target["lens"] != lens or target.get("task") is not None:
+            message = f"same_as {target_id} is not an end-review finding of lens {lens}"
+            errors.append(FieldError(index, "fixed", message))
+        elif target_id in used or target_id in reported_ids or _key(target) in keys:
+            message = f"same_as {target_id} is claimed or reported twice in this run"
+            errors.append(FieldError(index, "fixed", message))
+        used.add(target_id)
+    return errors
+
+
+def _claims_of(
+    project: Project,
+    head: str | None,
+    dirty: bool,
+    last_review: dict[str, Any] | None,
+    evidence: Mapping[str, str],
+) -> Claims:
+    """Builds the claim rule of one end review (FIX-FIRST-AC01, AC02).
+
+    Args:
+        project: The project.
+        head: The run's HEAD, or None.
+        dirty: Whether feature files had uncommitted changes.
+        last_review: The last review record this run writes.
+        evidence: The masked evidence of each finding claimed in this run.
+
+    Returns:
+        The rule `merge` applies.
+    """
+    record = last_review or {}
+    lenses = record.get("lenses")
+    lenses = lenses if isinstance(lenses, dict) else {}
+    dirty_lenses = record.get("dirty_lenses")
+    dirty_set = set(dirty_lenses) if isinstance(dirty_lenses, list) else set()
+
+    def full(commit: str) -> bool:
+        clean = not dirty_set & set(END_REVIEW_LENSES)
+        return clean and all(lenses.get(name) == commit for name in END_REVIEW_LENSES)
+
+    def older(commit: str) -> bool:
+        return head is not None and _strictly_older(project.root, commit, head)
+
+    return Claims(
+        evidence=evidence,
+        head=head,
+        clean=not dirty,
+        full=full,
+        seen=lambda finding: _seen_commit(project.root, finding),
+        older=older,
+    )
 
 
 def _waive(spec: Spec, finding_id: str, by: str, reason: str, lock: Path | None = None) -> Result:
