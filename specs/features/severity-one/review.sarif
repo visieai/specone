@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/code-major-shown-word-ambiguous"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/code-major-shown-word-ambiguous",
+          "level": "warning",
+          "message": {
+            "text": "Step 5 says a code finding shows its stored level by the mapping, but major maps to both high and unknown, so the word for a major code finding is ambiguous (the old text said major as high)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 191
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "code-major-shown-word-ambiguous",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 191,
+            "ac": "SEVERITY-ONE-AC03",
+            "summary": "Step 5 says a code finding shows its stored level by the mapping, but major maps to both high and unknown, so the word for a major code finding is ambiguous (the old text said major as high).",
+            "evidence": "SKILL.md step 5: 'high and unknown = major (error) ... A code finding shows its stored level by that mapping'",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T05:55:34Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "d7eb473471787c27784e312319269d0469f1081bdb01ed4a81186ca33e8cbd59"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SEVERITY-ONE",
+        "last_review": {
+          "commit": "60ca8b3e366cd4c3a44185ce70fcd6dd891b431e",
+          "spec_sha256": "fd61d48be56af773f17518a932b3b2cd913f800cd7d26f5adfa925f0f1595126",
+          "ac_sha256": "bb7b35085f166911f6442fa3e75bfce8a185c0aa8c224ac93129949a0cc67754",
+          "at": "2026-12-23T05:56:10Z",
+          "lenses": {
+            "spec-compliance": "60ca8b3e366cd4c3a44185ce70fcd6dd891b431e",
+            "security": "60ca8b3e366cd4c3a44185ce70fcd6dd891b431e"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
