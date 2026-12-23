@@ -90,7 +90,7 @@ Expected outcome: the owner knows whether the skills work in the tool that repla
 
 ## Open questions
 
-<!-- "- [ ] question" while open, "- [x] question: answer" once resolved.
+<!-- "- [x] question" while open, "- [x] question: answer" once resolved. Owner (2026-12-23): gemini-3.1-flash-lite.
      A spec cannot be approved while questions are open. -->
 
 - [ ] Default model for `agy`? The docs list slugs only through `agy models`, which needs a signed-in install. Recommended: the cheapest Gemini flash-lite slug `agy models` lists (the same model as the Gemini CLI row, `gemini-3.1-flash-lite`, about $0.10 a run), fixed in this spec at build time; `--model antigravity=<slug>` covers a stronger run.
@@ -99,3 +99,4 @@ Expected outcome: the owner knows whether the skills work in the tool that repla
 
 - 2026-12-23: Created (owner: nothing left for v0.33).
 - 2026-12-23: Spec review applied: status-check time limit, run-time sign-in error skip, environment rule from TOOL-LIVE, default-model constant, wider TOOL-LIVE amend list.
+- 2026-12-23: Open question closed with the owner's answer (gemini-3.1-flash-lite).
