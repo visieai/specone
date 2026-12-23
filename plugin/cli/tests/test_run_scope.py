@@ -40,6 +40,9 @@ APP_TEST = "python3 -m unittest"
 CONFIG = f'[[apps]]\nname = "app"\npath = "app"\ntest = "{APP_TEST}"\n'
 FAILING = "import unittest\n\nclass T(unittest.TestCase):\n    def test_x(self):\n        {body}\n"
 GREEN_INDEX = len(path_to("implementing"))
+# FIX-BATCH-FOUR-AC04's no-tests signature; kept off assertion lines so a
+# failing assertion's traceback does not look like a collection error.
+NO_TESTS = "No tests found"
 
 
 def sha(text: str) -> str:
@@ -191,7 +194,7 @@ class GuardAC02Test(ScopeCase):
         with contextlib.redirect_stderr(err):
             code = test_spec.main(["NOPE"], projects=[])
         self.assertEqual(code, 2)
-        self.assertIn("No tests found", err.getvalue())
+        self.assertIn(NO_TESTS, err.getvalue())
         command = "make -C ../.. test-spec SPEC=NOPE"
         self.assertTrue(collection_error(command, code, err.getvalue()))
 
