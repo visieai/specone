@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-REUSE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -298,6 +298,24 @@
       "at": "2026-12-23T11:21:06Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T11:38:21Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T11:38:22Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
     }
