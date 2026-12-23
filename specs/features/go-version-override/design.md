@@ -57,4 +57,4 @@ None.
 
 ### 3. Records
 
-- [ ] 3.1 AUDIT-GO-STDLIB AC01, AC02, AC04 text, History line and `specone amend` (covers: GO-VERSION-OVERRIDE-AC01, GO-VERSION-OVERRIDE-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py))
+- [x] 3.1 AUDIT-GO-STDLIB AC01, AC02, AC04 text, History line and `specone amend` (covers: GO-VERSION-OVERRIDE-AC01, GO-VERSION-OVERRIDE-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py))
