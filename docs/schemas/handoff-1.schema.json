@@ -208,6 +208,10 @@
           "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
           "type": "string"
         },
+        "checkout": {
+          "description": "`clean` when the run used a clean checkout of HEAD (CLEAN-RUN-AC01).",
+          "type": "string"
+        },
         "move_index": {
           "type": "integer",
           "minimum": 0

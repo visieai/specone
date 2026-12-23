@@ -253,6 +253,7 @@ defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
 |---|---|---|
 | `[[apps]]` `test`, `lint`, `typecheck`, `check` | from `specone stack detect` | The commands red, green and verify run, from the app's folder |
 | `[[apps]]` `test_spec` | not written | A command that runs one spec's tests, with `{id}` for the spec ID, for example `"make test-spec SPEC={id}"`: red and green run it when the spec sets no `test`; verify never does |
+| `[[apps]]` `clean_run` | not written (`false`) | `true` runs verify runs, and green runs with `--skip-proven`, in a temporary `git worktree` checkout of HEAD that is removed after the run; the work tree's git-ignored `node_modules`, `.venv` and `venv` folders are linked in, nothing else; the run records `checkout: "clean"`. Falls back to the work tree, with a note, outside git, with submodules, or when the checkout or a link cannot be made. Off by default: build output is not in the checkout, so compiled projects rebuild every run |
 | `[quick]` `max_acs`, `max_apps`, `max_files` | 2, 1, 3 | Limits for the quick lane |
 | `[size]` `max_acs`, `max_apps`, `max_estimated_files` | 7, 1, 15 | Above these, specone suggests splitting the spec (a warning only) |
 | `[quick]` `allow_new_dependencies` | `false` | The agent keeps a change that needs a new package out of the quick lane |
