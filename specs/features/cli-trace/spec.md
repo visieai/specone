@@ -52,7 +52,7 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 
 - **Given** a project with specs and tests
 - **When** the user runs `specone trace [ids] --json`
-- **Then** the output lists, per AC, the tests that cover it (file and line), plus tested and total counts per spec
+- **Then** the output lists, per AC, the tests that cover it (file and line) and the later specs that amend it (`amended_by`, AMENDED-BY-AC03), plus tested and total counts per spec
 
 ### CLI-TRACE-AC05: Cited Python test file that does not parse
 
@@ -103,3 +103,4 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 - 2026-12-19: Done (full lane); change note changes/2026-12-19-cli-trace.md.
 - 2026-12-22: TRACE-TIMING: the linear-time test of AC02 now compares a small and a 4 times larger input instead of a fixed 5 s limit; test changed, AC text unchanged.
 - 2026-12-23: Amended by AMENDED-BY-AC03: CLI-TRACE-AC04: each AC row gains `amended_by`, the specs that amend that AC, read from History lines; the text line ends with `(amended by ...)`. AC text unchanged.
+- 2026-12-23: CLI-TRACE-AC04 amended: AMENDED-BY-AC03: each AC row of the trace report gains amended_by, the later specs that amend that AC.
