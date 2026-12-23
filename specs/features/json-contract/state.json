@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "JSON-CONTRACT",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,23 @@
       "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2f4ca18667e27c91c82da309d9acac80bc755f56",
+      "dirty": true,
+      "duration_s": 3.194,
+      "started_at": "2026-12-23T07:01:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\n==== FAILED cli: tests.test_json_contract (exit 1) ====\n..F...\n======================================================================\nFAIL: test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config (tests.test_json_contract.HookConfigTests.test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config) (file='other')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_json_contract.py\", line 288, in test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config\n    self.assertEqual(out, \"\")  # not even a bare newline\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: '\\n' != ''\n- \n\n\n----------------------------------------------------------------------\nRan 6 tests in 2.713s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 6 tests, 3 workers (load 7.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -122,6 +139,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:01:45Z",
+      "by": "specone",
+      "note": "review fixes F1 hook-blank-line",
+      "rework": true,
       "forced": false
     }
   ],

@@ -417,6 +417,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         _report_error(f"internal error: {type(err).__name__}: {err}", want_json)
         return 1
     output = json.dumps(result.payload(), indent=2) if want_json else result.text
+    if not output:  # JSON-CONTRACT-AC04: nothing to say prints nothing, not a bare newline
+        return result.exit_code
     try:
         print(output)
         sys.stdout.flush()
