@@ -123,6 +123,25 @@ refusal code says why:
 - `gh_bad_output`: `gh` gave an answer specone could not read. Update `gh`
   and run it again.
 
+## Skill folders and init warnings
+
+- Running `init` again changes nothing that is already in place
+  (`unchanged`). A skill folder that differs from specone's (your edit, or
+  a copy from an older specone) is a `conflict` and is left as it is
+  ([above](#skill-folders-exist-and-differ-from-specones)).
+- `init` only touches `specone-*` entries. Spec Kit's `speckit-*` skills,
+  Superpowers and your own skills stay as they are.
+- Cursor, Copilot, Cline and OpenCode also read `.claude/skills/`. With
+  `claude` plus one of them, each skill shows twice there; init warns
+  `skills_duplicated`.
+- In a git repository init warns `tools_ignored` when a `.gitignore` rule
+  hides the skills, `.specone` or `AGENTS.md`.
+- When your project already has an `AGENTS.md`, init prints the specone
+  section to add. Keep the line `<!-- specone -->` in it, so a later init
+  knows the section is there.
+- A linked skill is specone's own file. To customise one, replace the link
+  with a copy first.
+
 ## Is my email stored?
 
 When you approve a spec, specone records the approver name in the spec's
@@ -132,6 +151,8 @@ from your git config. Every git commit already carries the same
 email, so this shows nothing new. To keep your email private, use GitHub's
 noreply address in git (`git config user.email
 <id>+<user>@users.noreply.github.com`); specone then stores that one.
+Free text (`--note`, waiver reasons, questions, knowledge summaries) is
+stored and committed as typed; only secret values are masked.
 
 ## Everyday situations
 
