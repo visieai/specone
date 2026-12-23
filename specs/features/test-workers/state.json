@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-WORKERS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -205,6 +205,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_cli_core (exit 1) ====\nspecone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: 3.10)\nF.............................................\n======================================================================\nFAIL: test_CLI_CORE_AC01_launcher_rejects_old_python (tests.test_cli_core.CliCoreAC01Test.test_CLI_CORE_AC01_launcher_rejects_old_python)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_cli_core.py\", line 94, in test_CLI_CORE_AC01_launcher_rejects_old_python\n    self.assertIn(\"3.11\", str(code))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: '3.11' not found in '2'\n\n----------------------------------------------------------------------\nRan 46 tests in 1.622s\n\nFAILED (failures=1)\nFAILED: 1 of 213 modules failed (213 modules, 5298 tests, 5 workers (load 30.2 on 10 CPUs))\nmake: *** [test] Error 1\n",
       "move_index": 16,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "256ba0ca655d67207b4eb627d88515efb5536987",
+      "dirty": false,
+      "duration_s": 192.573,
+      "started_at": "2026-12-23T18:10:36Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 213 modules, 5298 tests, 5 workers (load 7.0 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false
     }
   ],
   "history": [
@@ -352,6 +368,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:13:49Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
