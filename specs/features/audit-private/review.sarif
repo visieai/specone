@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/cli-json-recorded-source-list-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "docs/cli-json.md says a source is recorded 'only by' npm and yarn v1 resolved, uv, Poetry legacy and Pipfile index, omitting npm-shrinkwrap.json, bun.lock and pylock.toml that amended AC02 adds."
           },
@@ -49,12 +50,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T09:23:59Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T18:16:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+              "at": "2026-12-23T18:16:17Z"
+            },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "9abfa6a5dc1a6e6f920cb1ec55e336d80948401009d11fbac1aa20aac245572f"
             }
@@ -62,7 +67,8 @@
         },
         {
           "ruleId": "spec-compliance/amended-ac02-lockfiles-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test citing AUDIT-PRIVATE-AC02 covers the amended recorded-source lockfiles (npm-shrinkwrap.json, bun.lock, pylock.toml) under a private setting; only pylock.toml is exercised, by a MORE-LOCKFILES-AC03 test."
           },
@@ -91,12 +97,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T09:23:59Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T18:16:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+              "at": "2026-12-23T18:16:17Z"
+            },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "7678fa8cd3be1d33984f20f5952811ccf808dec48e9890dcdc23a16ad25d5a42"
             }
@@ -106,16 +116,19 @@
       "properties": {
         "spec_id": "AUDIT-PRIVATE",
         "last_review": {
-          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-          "spec_sha256": "199e1b516519805d9905af0d7de54b7209f4d72051e70993c2a8f1a0f339efea",
+          "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+          "spec_sha256": "e202d57d2ad74be21c6d81e418130772fd58b4ea50d7d11dac348ad80f947773",
           "ac_sha256": "bb4a52b3ba5ffc6c783cf7869f300387d4fb68a991fceb8a7fbb2b95549bb586",
-          "at": "2026-12-23T09:23:59Z",
+          "at": "2026-12-23T18:16:18Z",
           "lenses": {
-            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
+            "spec-compliance": "b620d236ce9849990871a37af01a08497542ae1f",
+            "security": "b620d236ce9849990871a37af01a08497542ae1f"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
             "1.3": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
