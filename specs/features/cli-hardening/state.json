@@ -1,35 +1,9 @@
 {
   "schema_version": 1,
   "id": "CLI-HARDENING",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-13T04:36:43Z",
-    "hash": "83c10c315c8db3a8c4a2f6b07ee97e4b2e79026c1dffaf93ccfcc73676fbe070",
-    "ac_hashes": {
-      "CLI-HARDENING-AC01": "f598b731a627b63087347ab02926f00afab81fff6170c800f4b2eb58ae02e6a6",
-      "CLI-HARDENING-AC02": "c07f2f913f54543a4a39906866988977ef1c475c34a0e81555ac5aed657811fb",
-      "CLI-HARDENING-AC03": "17e1b001f4d8e57e4367dd2f18e0b56cec682193f548a3cd7a9dde63d8a7c7ee",
-      "CLI-HARDENING-AC04": "1ad10fcbd9bf579168ae957113e3d14b7644c734fd82fe68eb79c2ccc67cc576",
-      "CLI-HARDENING-AC05": "ce7d3078a77eac2e8b6d4ab15da7633ec41d1b44b4243c953e912800997b4ecf",
-      "CLI-HARDENING-AC06": "6269e00889647ecfd8d7ba3443a43fc22ca6328716461765f8e4d075131de1c6",
-      "CLI-HARDENING-AC07": "80f7d6a07631b147626cf522eb417ab3e4100b77ba0db2a4293887d5e39a7a47",
-      "CLI-HARDENING-AC08": "c7e868c5467ceac30ec81e69cad4ef413376ad02c868305f54cae8062055c262",
-      "CLI-HARDENING-AC09": "73e370ee8c1300f15be4227edcba664ddb62625c1a2d7126bdbde21a7bb70eab",
-      "CLI-HARDENING-AC10": "050383406991b44efb50d31e412f5355b60edb771a4750869532aad51f16be30",
-      "CLI-HARDENING-AC11": "d9ef23af7aa4ca75819288027e6aa5e3aaf8bc6b7f26e73e4f2d58ee8ca6572a"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -196,6 +170,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T05:28:14Z",
+      "by": "specone",
+      "note": "INPUT-ROBUST: robust input and clear errors",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T05:28:14Z",
+      "by": "specone",
+      "note": "INPUT-ROBUST: robust input and clear errors",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "87924821e4f5f7c83dedec2c612a0239e788bfa6",
@@ -210,5 +202,18 @@
     "nothing_new": true,
     "reason": "Fixes reuse the bounded reader and existing error types; no new reusable pattern.",
     "move_index": 7
+  },
+  "previous_ac_hashes": {
+    "CLI-HARDENING-AC01": "f598b731a627b63087347ab02926f00afab81fff6170c800f4b2eb58ae02e6a6",
+    "CLI-HARDENING-AC02": "c07f2f913f54543a4a39906866988977ef1c475c34a0e81555ac5aed657811fb",
+    "CLI-HARDENING-AC03": "17e1b001f4d8e57e4367dd2f18e0b56cec682193f548a3cd7a9dde63d8a7c7ee",
+    "CLI-HARDENING-AC04": "1ad10fcbd9bf579168ae957113e3d14b7644c734fd82fe68eb79c2ccc67cc576",
+    "CLI-HARDENING-AC05": "ce7d3078a77eac2e8b6d4ab15da7633ec41d1b44b4243c953e912800997b4ecf",
+    "CLI-HARDENING-AC06": "6269e00889647ecfd8d7ba3443a43fc22ca6328716461765f8e4d075131de1c6",
+    "CLI-HARDENING-AC07": "80f7d6a07631b147626cf522eb417ab3e4100b77ba0db2a4293887d5e39a7a47",
+    "CLI-HARDENING-AC08": "c7e868c5467ceac30ec81e69cad4ef413376ad02c868305f54cae8062055c262",
+    "CLI-HARDENING-AC09": "73e370ee8c1300f15be4227edcba664ddb62625c1a2d7126bdbde21a7bb70eab",
+    "CLI-HARDENING-AC10": "050383406991b44efb50d31e412f5355b60edb771a4750869532aad51f16be30",
+    "CLI-HARDENING-AC11": "d9ef23af7aa4ca75819288027e6aa5e3aaf8bc6b7f26e73e4f2d58ee8ca6572a"
   }
 }

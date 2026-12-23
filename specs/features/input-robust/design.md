@@ -52,16 +52,16 @@ None.
 
 ### 1. Failing tests
 
-- [ ] 1.1 CLI tests (covers: INPUT-ROBUST-AC01, INPUT-ROBUST-AC02, INPUT-ROBUST-AC03, INPUT-ROBUST-AC04, INPUT-ROBUST-AC05, INPUT-ROBUST-AC06, INPUT-ROBUST-AC07, INPUT-ROBUST-AC08; reuse: GuardHelpers (plugin/cli/tests/test_workflow.py:713))
-- [ ] 1.2 Review Action tests (covers: INPUT-ROBUST-AC09; reuse: parse_inputs (review/src/specone_review/inputs.py:161))
+- [x] 1.1 CLI tests (covers: INPUT-ROBUST-AC01, INPUT-ROBUST-AC02, INPUT-ROBUST-AC03, INPUT-ROBUST-AC04, INPUT-ROBUST-AC05, INPUT-ROBUST-AC06, INPUT-ROBUST-AC07, INPUT-ROBUST-AC08; reuse: GuardHelpers (plugin/cli/tests/test_workflow.py:713))
+- [x] 1.2 Review Action tests (covers: INPUT-ROBUST-AC09; reuse: parse_inputs (review/src/specone_review/inputs.py:161))
 
 ### 2. Code
 
-- [ ] 2.1 BOM, broken and duplicate specs (covers: INPUT-ROBUST-AC01, INPUT-ROBUST-AC02, INPUT-ROBUST-AC03; reuse: load_specs (plugin/cli/src/specone/spec.py:306))
-- [ ] 2.2 map --fill, findings, usage messages (covers: INPUT-ROBUST-AC04, INPUT-ROBUST-AC05, INPUT-ROBUST-AC06; reuse: check_findings (plugin/cli/src/specone/findings.py:299))
-- [ ] 2.3 Version document, init and context messages, docs (covers: INPUT-ROBUST-AC07, INPUT-ROBUST-AC08; reuse: _TopParser.format_help (plugin/cli/src/specone/cli.py:144))
-- [ ] 2.4 Review Action input and payload checks (covers: INPUT-ROBUST-AC09; reuse: _integer (review/src/specone_review/inputs.py:122))
+- [x] 2.1 BOM, broken and duplicate specs (covers: INPUT-ROBUST-AC01, INPUT-ROBUST-AC02, INPUT-ROBUST-AC03; reuse: load_specs (plugin/cli/src/specone/spec.py:306))
+- [x] 2.2 map --fill, findings, usage messages (covers: INPUT-ROBUST-AC04, INPUT-ROBUST-AC05, INPUT-ROBUST-AC06; reuse: check_findings (plugin/cli/src/specone/findings.py:299))
+- [x] 2.3 Version document, init and context messages, docs (covers: INPUT-ROBUST-AC07, INPUT-ROBUST-AC08; reuse: _TopParser.format_help (plugin/cli/src/specone/cli.py:144))
+- [x] 2.4 Review Action input and payload checks (covers: INPUT-ROBUST-AC09; reuse: _integer (review/src/specone_review/inputs.py:122))
 
 ### 3. Records
 
-- [ ] 3.1 Amend CLI-CORE-AC01, CLI-CORE-AC02, CLI-HARDENING-AC06, CLI-WORKFLOW-AC06, CLI-INIT-AC03 (covers: INPUT-ROBUST-AC02, INPUT-ROBUST-AC03, INPUT-ROBUST-AC07, INPUT-ROBUST-AC08; reuse: specone amend (plugin/cli/src/specone/amend.py))
+- [x] 3.1 Amend CLI-CORE-AC01, CLI-CORE-AC02, CLI-HARDENING-AC06, CLI-WORKFLOW-AC06, CLI-INIT-AC03 (covers: INPUT-ROBUST-AC02, INPUT-ROBUST-AC03, INPUT-ROBUST-AC07, INPUT-ROBUST-AC08; reuse: specone amend (plugin/cli/src/specone/amend.py))
