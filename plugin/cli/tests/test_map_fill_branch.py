@@ -130,6 +130,8 @@ class OldBranchAC01Test(FillBranchCase):
     def test_MAP_FILL_BRANCH_AC01_old_branch_refused_from_every_position(self) -> None:
         # From main, another branch, checked out (with a working-tree change),
         # detached HEAD, and with an old origin/main tip too.
+        # MAP-FILL-BRANCH-AC02: with no origin/main (the "main" case), only the local
+        # tip is checked, and the old branch is still refused.
         def other(root: Path) -> None:
             git(root, "checkout", "-q", "-b", "other")
 
