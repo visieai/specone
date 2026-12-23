@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HUMAN-ONLY",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -407,11 +407,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:28:37Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "542067b48825c77d985a4a83cb1b1ef4bb034aae",
-    "at": "2026-12-07T13:16:31Z"
+    "commit": "26190bc05217614f6a04df399f0527959152f021",
+    "at": "2026-12-23T10:28:29Z"
   },
   "knowledge": {
     "at": "2026-12-07T13:15:44Z",
