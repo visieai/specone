@@ -24,6 +24,33 @@ The detailed log of how 0.1.0 was built is in
   `go` version (AUDIT-GO-STDLIB).
 - An advisory with no fixed version offers three choices: replace, mitigate
   or waive with a reason (AUDIT-NO-FIX).
+- `[secrets] files`: add your own secret files and folders; `!<path>`
+  allows one exact file. Agents' tool calls, specone's own reads, review
+  diffs and `init` deny rules all use it (SECRET-LIST).
+- Advisory waivers are kept in `.specone/audit-waivers.toml` for 30 days,
+  so `/specone:security` stops asking about a waived advisory until the
+  waiver expires (WAIVER-STORE).
+- `specone approve --baseline`: the owner records AC hashes for an old
+  `legacy` spec without moving it, so the stability guards and
+  `specone amend` work for it (LEGACY-BASELINE).
+- `specone metrics summary --since <ref>`: medians and totals for the specs
+  finished since a tag, for batch targets; `map --fill` notes when it
+  refuses an old branch (METRICS-SINCE).
+- `[audit] go_version`: the Go version the stdlib check uses instead of the
+  one in `go.mod` (GO-VERSION-OVERRIDE).
+- `specone audit` reads `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml`
+  (MORE-LOCKFILES).
+- `specone context` and `specone trace` list `amended_by` for each AC, read
+  from History lines; `specone validate` warns about an amend line it cannot
+  tie to an AC (AMENDED-BY).
+- `[[apps]] test_spec`: the command red and green runs use to run one
+  spec's tests (RUN-SCOPE, see Changed).
+- `SPECONE_TEST_JOBS` sets the number of test workers for `make test` and
+  `make check`; a busy machine gets fewer by default, CI keeps one per CPU
+  (TEST-WORKERS).
+- `make release-eval` runs five agent scenarios on the built dist once per
+  release and blocks a scenario that passed before and fails now
+  (RELEASE-EVAL).
 - `make release-check` runs every release check in one command
   (RELEASE-CHECK); CI tests the built `dist` copy before publishing
   (DIST-SMOKE) and upgrades a project from the previous release
@@ -31,6 +58,38 @@ The detailed log of how 0.1.0 was built is in
 
 ### Changed
 
+- **Behavior change:** the secret list grows from 12 to 34 patterns, among
+  them `pip.conf`, `*.tfvars`, `*.tfstate`, `.yarnrc`, `.pgpass`,
+  `.kube/config` and the `.ssh/`, `.aws/` and `secrets/` folders. Agents
+  can no longer read these files; add `!<path>` to `[secrets] files` for a
+  harmless tracked file. `.env.example`, `.env.sample` and `.env.template`
+  are now allowed (SECRET-LIST, SECRET-LIST-MORE).
+- **Behavior change:** red and green runs run only the test files that cite
+  the spec's ACs (`test_spec`); the full suite runs once in verify
+  (RUN-SCOPE).
+- **Behavior change:** free text (`--summary`, `--question`, `--note` and
+  the like) over 10,000 characters, a title over 200, non-UTF-8 input or a
+  control character is refused with a usage error (exit 2) and nothing is
+  written; the run history in `state.json` stays bounded (STATE-SIZE).
+- **Behavior change:** new approvals hash each whole AC clause, wrapped lines
+  included; older approvals keep the old check until the spec is approved
+  again (AC-HASH-FULL).
+- **Behavior change:** a spec ID used by two folders is refused by every
+  per-spec command; a spec with a UTF-8 BOM is read; one unreadable spec no
+  longer stops `status` and `next`, which name it in `warnings`; usage
+  messages name the real cause (INPUT-ROBUST).
+- `specone audit`: an npm alias is checked under its real name, included
+  requirements files and URL lines are read or named, `--sarif` refuses a
+  folder before any network call and overwrites only a report specone wrote,
+  a missing `[[apps]]` folder warns, and Go upgrades keep their `v`
+  (AUDIT-INPUTS).
+- The guard also refuses `python -m specone.__main__ approve`, a
+  differently cased `state.json` and proof-file writes with `dd`,
+  `truncate`, `ln -sf`, `rsync` or `git mv`; `guard --json` prints one JSON
+  document (GUARD-GAPS-TWO).
+- `docs/security.md`, the security skill and `specone audit --sarif` state one
+  mapping between critical/high/medium/low and blocker/major/minor/nit
+  (SEVERITY-ONE).
 - Questions use the tool's picker, or lettered text with `Recommended:`;
   `yes`, `y`, `ok` or `recommended` accepts every recommendation
   (CLEAR-QUESTIONS).
@@ -53,6 +112,26 @@ The detailed log of how 0.1.0 was built is in
   (SLOW-TESTS).
 - Docs: specone pushes only after your yes and never merges or deploys
   (D0058); the owner commands are recorded in D0059.
+
+### Fixed
+
+- `--json` outputs match their schemas with every field set; `superpowers
+  hook` exits 0 with an invalid config and `findings add` writes nothing
+  when it fails (JSON-CONTRACT).
+- A `make` "no rule to make target" error is a run that could not run,
+  never red or green (CLI-WORKFLOW); the review Action anchors a
+  `[secrets] files` entry with one leading slash as the CLI does
+  (REVIEW-HARDEN); the fix skill resumes with the bug and its AC source
+  (FLOW-SHIP).
+
+### Internal
+
+- CI and the release workflow fetch only the previous release tag for the
+  upgrade tests (CI-FETCH-TAGS); `init --replace-skills` backups use less
+  code with the same paths and output (BACKUP-LIGHT). Approved specs
+  amended for the above: AUDIT-MAJOR, AUDIT-TRANSITIVE, CLI-APPROVE,
+  CLI-PROJECT, HUMAN-ONLY, SCHEDULED-AUDIT, SECRET-GUARD, SECURITY-NEXT,
+  SPEC-AMEND.
 
 ## [0.31.0] - 2026-12-22
 
