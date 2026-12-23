@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/swap-doc-stale-recheck",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The _swap docstring still says `aside` checks the target again; since BACKUP-LIGHT-AC02 only _update's aside re-checks, _replace's moves with no re-check."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T05:57:18Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:46:22Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
+              "at": "2026-12-23T08:46:22Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,19 +67,16 @@
       "properties": {
         "spec_id": "BACKUP-LIGHT",
         "last_review": {
-          "commit": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
+          "commit": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
           "spec_sha256": "527fe80087d97cbb669b4b61340125c4b8b6e0a8355c702614c846214f51f4af",
           "ac_sha256": "93f380eb6cdcb8d4db21c8d56f3895bc3b1cd8e76f652916932ad5704cf9ed4c",
-          "at": "2026-12-23T05:57:18Z",
+          "at": "2026-12-23T08:46:23Z",
           "lenses": {
-            "security": "128f0ed5a642b0f260aa0e2410a86c5fbf97b823",
-            "spec-compliance": "b8aea9e4790f7107848dca73568a6acc88dc5d16"
+            "security": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
+            "spec-compliance": "693467a55bd660a6565694b1bfeeaebf20ad54c1"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
