@@ -55,8 +55,10 @@ command, and the agent should end every reply with it.
 - **When** the skill tells the agent to write the CLI path in full
 - **Then** the same sentence says this is for the commands the agent runs
   itself, and that a command shown to the human is the `cli_command` from
-  `specone next` (such as `specone approve <ID>`), never that path; a test
-  checks the sentence in every copy
+  `specone next` (such as `specone approve <ID>`), never that path; help,
+  which never runs `specone next` (WAIVE-ONE-AC06), says instead to write
+  `specone` in a command shown to the user; a test checks the sentence in
+  every copy
 
 ## Constraints and non-goals
 
@@ -77,3 +79,4 @@ command, and the agent should end every reply with it.
 - 2026-12-22: Amended by COMMAND-CONSISTENCY-AC03: a stale approval of an active spec is no longer human-only (`run: <skill spec> <ID>`); a done spec's re-approve still is. AC text unchanged.
 - 2026-12-23: HUMAN-NEXT-STEP-AC02 amended: help shows no next step (WAIVE-ONE-AC06) (v0.32 consistency pass).
 - 2026-12-23: HUMAN-NEXT-STEP-AC02 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
+- 2026-12-23: HUMAN-NEXT-STEP-AC04 amended: v0.32 final audit: help never runs `specone next` (WAIVE-ONE-AC06), so its sentence names `specone` for a command shown to the user instead of the `cli_command` from `specone next`.

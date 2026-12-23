@@ -4,7 +4,7 @@ title: Faster CI: quick pull request checks, full OS tests in the merge queue
 status: draft
 owner: akmamun
 app: cli
-code: [.github/workflows/ci.yml, scripts/par_tests.py, scripts/ci_changes.py, CONTRIBUTING.md]
+code: [.github/workflows/ci.yml, scripts/par_tests.py, CONTRIBUTING.md]
 test: make -C ../.. test-spec SPEC=CI-SPEED
 tests: [plugin/cli/tests/]
 depends_on: [CI-FAST, CI-HYGIENE, CI-DEDUP, CI-QUEUE-MACOS, CI-DOCS-FAST, CI-WINDOWS-FAST, CI-FETCH-TAGS, CI-CACHE, TEST-WORKERS, SLOW-TESTS]

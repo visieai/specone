@@ -62,3 +62,8 @@ release is named in the README and the CHANGELOG.
   one minor release. Then the change is listed under **Changed** or
   **Removed** in the changelog, with the step to take (for example "run
   `specone init`", which updates old state names).
+- One stated exception: v0.32 removed `/specone:accept`, `specone findings
+  accept` and `specone owner accept` (added in v0.31) without a deprecation
+  release, approved by the owner before 1.0 (WAIVE-ONE, 2026-12-23). The
+  removed commands exit 2 and name the waive command. The rule above still
+  holds for every other change.

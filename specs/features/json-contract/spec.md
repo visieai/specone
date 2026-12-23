@@ -62,7 +62,8 @@ invalid TOML, although it must always exit 0 (HOST-SUPERPOWERS-AC02); and
   `state-list-1` and `move-1`
 - **And** the record in `move-1` `state` and in each `state-list-1`
   `specs[]` item allows exactly the keys `state-1` allows, except `schema`,
-  `ok` and `verify_rounds` (`state get` only), at the top level and inside
+  `ok`, `verify_rounds` and `review_fix_rounds` (`state get` only,
+  REVIEW-LOOP-AC02), at the top level and inside
   `approval`, `history[]`, `runs[]` and `last_review`; a test compares
   the three schemas, so a key added to one fails the test until it is
   added to the others
@@ -166,3 +167,4 @@ invalid TOML, although it must always exit 0 (HOST-SUPERPOWERS-AC02); and
   schema) and HOST-SUPERPOWERS-AC02 (the hook never fails); this spec only
   makes the code and schemas meet them, so no approved AC text changes.
 - 2026-12-23: Redundancy pass: AC05 no longer names the over-size state file (STATE-SIZE-AC06 owns it) or restates today's readable-state result; AC02 docs And-line moved to an untested Constraint.
+- 2026-12-23: JSON-CONTRACT-AC01 amended: v0.32 final audit: REVIEW-LOOP-AC02 also keeps `review_fix_rounds` out of the `state list` and `state set` records, as the test's `STATE_ONLY` set already says.
