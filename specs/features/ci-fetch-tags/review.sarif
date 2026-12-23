@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "CI-FETCH-TAGS",
+        "last_review": {
+          "commit": "fcc1b6dc54753607c6707f48b62e69b5bf9410c2",
+          "spec_sha256": "2fd72734cb52aa37e818a8cf6d8da3e0137aed28c657df2a98d4e40e459df841",
+          "ac_sha256": "0d5a01fd64fee9e59ec6840f29fdddadd424f7da4dbc370c126cb0b476739f69",
+          "at": "2026-12-23T05:55:31Z",
+          "lenses": {
+            "spec-compliance": "fcc1b6dc54753607c6707f48b62e69b5bf9410c2",
+            "security": "fcc1b6dc54753607c6707f48b62e69b5bf9410c2"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

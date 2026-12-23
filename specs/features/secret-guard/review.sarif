@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac03-reads-more-than-hook-input"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac03-reads-more-than-hook-input",
+          "level": "warning",
+          "message": {
+            "text": "The amended AC03 Then says the hook 'reads only the hook input', but an allowed Bash call such as `specone <cmd> --force` makes the hook read the CLI's own source files once per process (_command_names -> module_source), and file tools call os.path.realpath on the path; test_SECRET_GUARD_AC03_does_no_waiting_work uses no payload that reaches those paths."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 742
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-reads-more-than-hook-input",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 742,
+            "ac": "SECRET-GUARD-AC03",
+            "summary": "The amended AC03 Then says the hook 'reads only the hook input', but an allowed Bash call such as `specone <cmd> --force` makes the hook read the CLI's own source files once per process (_command_names -> module_source), and file tools call os.path.realpath on the path; test_SECRET_GUARD_AC03_does_no_waiting_work uses no payload that reaches those paths.",
+            "evidence": "guard.py:742 `_command_names()` -> guard.py:698-702 -> command.py:153-164 `module_source` read_text; guard.py:135 os.path.realpath. Test payloads test_guard.py:198-209 have no `specone ... --force` command.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T00:18:33Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "5c695764292a242ac881f85bc767632b28824c151fe64818874728ddb27a47db"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECRET-GUARD",
+        "last_review": {
+          "commit": "ff2e7d319944d12f6217982b5bd3db7da61612f2",
+          "spec_sha256": "aedbbeff395211c7ded82a60e9e08b499404867fc005fc5613df113678f23140",
+          "ac_sha256": "5ed8b22082a36eed926ab28fa5faa4f0dd4e02075ea9fa2c955a4ff29f8ddef2",
+          "at": "2026-12-23T00:18:33Z",
+          "lenses": {
+            "spec-compliance": "ff2e7d319944d12f6217982b5bd3db7da61612f2",
+            "security": "ff2e7d319944d12f6217982b5bd3db7da61612f2"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

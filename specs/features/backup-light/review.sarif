@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/swap-doc-stale-recheck"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/swap-doc-stale-recheck",
+          "level": "note",
+          "message": {
+            "text": "The _swap docstring still says `aside` checks the target again; since BACKUP-LIGHT-AC02 only _update's aside re-checks, _replace's moves with no re-check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/tools.py"
+                },
+                "region": {
+                  "startLine": 999
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "swap-doc-stale-recheck",
+            "file": "plugin/cli/src/specone/tools.py",
+            "line": 999,
+            "ac": null,
+            "summary": "The _swap docstring still says `aside` checks the target again; since BACKUP-LIGHT-AC02 only _update's aside re-checks, _replace's moves with no re-check.",
+            "evidence": "tools.py:999 'aside checks the target again and moves the old copy away'; tools.py _replace.aside calls _backup_move with no re-check",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T05:57:18Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "770ffafc60083982220308746f8e1863e3e9542d2a38de2960f4758120d24ded"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "BACKUP-LIGHT",
+        "last_review": {
+          "commit": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
+          "spec_sha256": "527fe80087d97cbb669b4b61340125c4b8b6e0a8355c702614c846214f51f4af",
+          "ac_sha256": "93f380eb6cdcb8d4db21c8d56f3895bc3b1cd8e76f652916932ad5704cf9ed4c",
+          "at": "2026-12-23T05:57:18Z",
+          "lenses": {
+            "security": "128f0ed5a642b0f260aa0e2410a86c5fbf97b823",
+            "spec-compliance": "b8aea9e4790f7107848dca73568a6acc88dc5d16"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

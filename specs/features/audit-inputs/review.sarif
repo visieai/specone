@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "AUDIT-INPUTS",
+        "last_review": {
+          "commit": "7ab59d12562879d4a1fc884aa022d7a892c56c5c",
+          "spec_sha256": "f869c312c55010f07cd0d0b6c98388831c871469cc5e26a3192cdd80c5769185",
+          "ac_sha256": "19e35ad4a1d6a7fca414c59dc994a2d15473c53dffa07ac18de7451c065c71bd",
+          "at": "2026-12-23T05:56:49Z",
+          "lenses": {
+            "spec-compliance": "7ab59d12562879d4a1fc884aa022d7a892c56c5c",
+            "security": "7ab59d12562879d4a1fc884aa022d7a892c56c5c"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

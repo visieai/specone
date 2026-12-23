@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "SKILL-CLEANUP",
+        "last_review": {
+          "commit": "29bed8d0cdc65f32a9e8d4febb79d62acb9649ac",
+          "spec_sha256": "9d5de0d4520eb2592d570d9d1ccc8aea28933769aabf6142eb44255d96630396",
+          "ac_sha256": "a3cf27778c2a54efa2a51e6e693275f8d45b62053b4e9f4390223c8b7846cf31",
+          "at": "2026-12-23T00:29:53Z",
+          "lenses": {
+            "spec-compliance": "29bed8d0cdc65f32a9e8d4febb79d62acb9649ac",
+            "security": "29bed8d0cdc65f32a9e8d4febb79d62acb9649ac"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

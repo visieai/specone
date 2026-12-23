@@ -12,6 +12,8 @@ review/dist/
 review/build/
 # review Action run output (SARIF, eval runs)
 *.sarif
+# Review findings are spec proof: commit them (the done step stages them).
+!specs/features/*/review.sarif
 review/out/
 *.egg-info/
 .DS_Store

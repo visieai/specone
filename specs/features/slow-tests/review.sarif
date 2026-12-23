@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/other-par-tests-tests-do-not-pin-ci"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/other-par-tests-tests-do-not-pin-ci",
+          "level": "warning",
+          "message": {
+            "text": "The spec's Constraints say tests that start par_tests.py set or clear CI themselves, but the TEST-FAST and CI-WINDOWS-FAST tests that call run_all do not touch CI, so in CI they make timing folders and print the list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_test_fast.py"
+                },
+                "region": {
+                  "startLine": 204
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "other-par-tests-tests-do-not-pin-ci",
+            "file": "plugin/cli/tests/test_test_fast.py",
+            "line": 204,
+            "ac": null,
+            "summary": "The spec's Constraints say tests that start par_tests.py set or clear CI themselves, but the TEST-FAST and CI-WINDOWS-FAST tests that call run_all do not touch CI, so in CI they make timing folders and print the list.",
+            "evidence": "plugin/cli/tests/test_test_fast.py:204, 213, 222, 235, 241, 248, 275 and plugin/cli/tests/test_ci_windows_fast.py:78 call self.mod.run_all with no CI handling; only test_slow_tests.py:221 uses set_ci. They pass either way (assertIn / exit codes).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T00:26:27Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "b5da140a81a17001b8aa827932174f40d680bcf773066ed8405a24f9e8ed383e"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SLOW-TESTS",
+        "last_review": {
+          "commit": "a8d2f1b1af7fc64b3e82f16b615818c08a88a460",
+          "spec_sha256": "413843258f25f2741606b7f9a728607cb3a012e9f7c82e009a6626060aad4702",
+          "ac_sha256": "61c4c7a15278945a99ba1f487ce9977139a27c5bdf9a13eab04d6c750a9ebee1",
+          "at": "2026-12-23T00:26:27Z",
+          "lenses": {
+            "spec-compliance": "a8d2f1b1af7fc64b3e82f16b615818c08a88a460",
+            "security": "a8d2f1b1af7fc64b3e82f16b615818c08a88a460"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
