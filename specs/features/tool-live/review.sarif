@@ -7,15 +7,73 @@
         "driver": {
           "name": "specone",
           "version": "0.31.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/gemini-opencode-unchecked"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/gemini-opencode-unchecked",
+          "level": "warning",
+          "message": {
+            "text": "Gemini CLI and OpenCode are not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked (codex-cli 0.180.0)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/tool_live.py"
+                },
+                "region": {
+                  "startLine": 104
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "gemini-opencode-unchecked",
+            "file": "scripts/tool_live.py",
+            "line": 104,
+            "ac": null,
+            "summary": "Gemini CLI and OpenCode are not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked (codex-cli 0.180.0).",
+            "evidence": "Constraints: 'The build checks each flag against the tool's --help' and 'Sign-in error patterns ... taken from each tool's real sign-in error at build time'; `command -v gemini opencode` finds nothing. The owner's first live run confirms them; a mismatch shows as FAIL or a missed skip, not a false pass.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T09:53:47Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "da6f636bfd24deec08da20a6f499ec5dc075d93c5c3ac1bd6ef86245fa407d67"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "TOOL-LIVE",
         "last_review": {
+          "commit": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",
+          "spec_sha256": "fdc9aa5ddcd7d6c34b94d01b4016189b99fe1ea76e04a1a30988c2898f25b92c",
+          "ac_sha256": "e39c238a99348f5efca6f78dd48df18ae60ded3c028a6b556d46767a3947f0d9",
+          "at": "2026-12-23T09:53:54Z",
+          "lenses": {
+            "spec-compliance": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",
+            "security": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
           "task_reviews": {
-            "2.1": "1773d9fc3670bfa964c2e37c491c75327eb85991"
+            "2.1": "1773d9fc3670bfa964c2e37c491c75327eb85991",
+            "2.2": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4"
           }
         }
       }
