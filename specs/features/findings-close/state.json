@@ -1,30 +1,9 @@
 {
   "schema_version": 1,
   "id": "FINDINGS-CLOSE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-07T08:02:57Z",
-    "hash": "dc950252e7f63890b8dbc095edb8778b486fa2120ef6a8557425a58e33a56314",
-    "ac_hashes": {
-      "FINDINGS-CLOSE-AC01": "e8e38c246ce482442b49ec6ed864c4a1466f0baa03e712604eb9c4ab6216f6b3",
-      "FINDINGS-CLOSE-AC02": "ae50dea76a45063e8371457e2cd296edc777db178b8a99a62a92247df0d84bee",
-      "FINDINGS-CLOSE-AC03": "0a8d42b61a9ea2bf9f6a8afd884a4ccf241b4d460bea84588d9d93e863670cc4",
-      "FINDINGS-CLOSE-AC04": "e4cf25df29efde05a645467da4701172a15ad5670daa5ec76b967a16903b772c",
-      "FINDINGS-CLOSE-AC05": "bd88004e7da46eedf56210357335de4213794e198afb70f9a2072a77714823b9",
-      "FINDINGS-CLOSE-AC06": "a66573998f64f95133b6d8401f51ce4910456d15c01785dcb6a585053985eb51"
-    },
-    "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -221,6 +200,24 @@
       "note": "verify passed at HEAD (make check); task and end reviews recorded at HEAD with no blocker or major open; knowledge recorded",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T09:58:39Z",
+      "by": "specone",
+      "note": "DRIFT-CHECK-AC03: an unreported drift_ac finding also closes when that AC's text changed since it was last reported.",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:58:39Z",
+      "by": "specone",
+      "note": "DRIFT-CHECK-AC03: an unreported drift_ac finding also closes when that AC's text changed since it was last reported.",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -234,5 +231,13 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 7
+  },
+  "previous_ac_hashes": {
+    "FINDINGS-CLOSE-AC01": "e8e38c246ce482442b49ec6ed864c4a1466f0baa03e712604eb9c4ab6216f6b3",
+    "FINDINGS-CLOSE-AC02": "ae50dea76a45063e8371457e2cd296edc777db178b8a99a62a92247df0d84bee",
+    "FINDINGS-CLOSE-AC03": "0a8d42b61a9ea2bf9f6a8afd884a4ccf241b4d460bea84588d9d93e863670cc4",
+    "FINDINGS-CLOSE-AC04": "e4cf25df29efde05a645467da4701172a15ad5670daa5ec76b967a16903b772c",
+    "FINDINGS-CLOSE-AC05": "bd88004e7da46eedf56210357335de4213794e198afb70f9a2072a77714823b9",
+    "FINDINGS-CLOSE-AC06": "a66573998f64f95133b6d8401f51ce4910456d15c01785dcb6a585053985eb51"
   }
 }

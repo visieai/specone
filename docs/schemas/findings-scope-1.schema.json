@@ -49,6 +49,11 @@
         "type": "string"
       }
     },
+    "left_out": {
+      "description": "Without `--task` and `--full`: the changed files left out of `changed_files` and the diff, changed only by other specs' commits (REVIEW-SCOPE-AC01); otherwise 0.",
+      "type": "integer",
+      "minimum": 0
+    },
     "secret_files": {
       "type": "array",
       "items": {
@@ -120,6 +125,10 @@
               "null"
             ]
           }
+        },
+        "task_rounds": {
+          "description": "Per-task review rounds: plan task number to a list of `{commit, at}`, one per task review at a new HEAD (REVIEW-LOOP-AC01).",
+          "type": "object"
         }
       },
       "required": [
@@ -184,6 +193,53 @@
       "description": "With `--full`: true only when `state.json` `last_sync` has the spec's current AC hash and no file in the spec's own files changed since its `commit` (REVIEW-REUSE's rule; committed or not): the spec sync may be skipped (EARLY-SYNC-AC01). False without `--full`.",
       "type": "boolean"
     },
+    "other_specs": {
+      "description": "Without `--task` and `--full`: the other specs with approved ACs whose `code` or `tests` entries match a kept file, or whose AC IDs a kept file names (never a secret file or a file in the specs folder), sorted by ID; `acs` are the ACs named in the matched files' diff hunks, else in the files, else all (DRIFT-CHECK-AC01). Otherwise empty.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "acs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "file",
+          "files",
+          "acs"
+        ],
+        "additionalProperties": false
+      }
+    },
     "warnings": {
       "description": "Setting problems found while scoping, such as `secrets_config_invalid` for a bad `[secrets] files` entry (SECRET-LIST-AC05).",
       "type": "array",
@@ -229,6 +285,7 @@
     "task",
     "end",
     "changed_files",
+    "left_out",
     "secret_files",
     "diff_file",
     "spec_changed",
@@ -236,7 +293,8 @@
     "last_review",
     "open_findings",
     "sync_reuse",
-    "warnings"
+    "warnings",
+    "other_specs"
   ],
   "additionalProperties": false
 }

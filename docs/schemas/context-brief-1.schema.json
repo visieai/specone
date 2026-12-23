@@ -13,6 +13,7 @@
     "lane": {"enum": ["full", "quick"]},
     "question": {"type": ["string", "null"]},
     "verify_rounds": {"type": "integer", "minimum": 0},
+    "review_fix_rounds": {"type": "integer", "minimum": 0},
     "step": {"enum": ["plan", "implement", "review", "verify", "done", null]},
     "design": {
       "type": ["object", "null"],
@@ -37,6 +38,6 @@
     "estimated_tokens": {"type": "integer", "minimum": 0},
     "over_budget": {"type": "boolean"}
   },
-  "required": ["schema", "ok", "spec_id", "state", "lane", "question", "verify_rounds", "step", "design"],
+  "required": ["schema", "ok", "spec_id", "state", "lane", "question", "verify_rounds", "review_fix_rounds", "step", "design"],
   "additionalProperties": false
 }

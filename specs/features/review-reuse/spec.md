@@ -31,10 +31,10 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 ### REVIEW-REUSE-AC01: Reuse when the change is outside the spec's files
 
 - **Given** spec B with an end review at commit C (`last_review`) and ACs unchanged (`same_review_spec`)
-- **And** B's front matter `code` and `tests` have at least one entry, and are the same as at C
-- **And** files changed since C (committed or not), none of which is under B's entries or in B's folder
+- **And** B's front matter `code` and `tests` are the same as at C (empty lists allowed)
+- **And** files changed since C (committed or not), none of which is a kept file of B by REVIEW-SCOPE-AC02 with C as the base (REVIEW-SKIP-AC01): not under B's entries or in B's folder, not changed by B's commits, and not naming B's AC IDs
 - **When** `specone findings scope B --json` runs (no `--task`, `--full` or `--base`)
-- **Then** `reuse` is true, the text says "no change to this spec's files since the last review; reuse its result", and `changed_files` still lists every changed file
+- **Then** `reuse` is true, the text says "no change to this spec's files since the last review; reuse its result", and `changed_files` lists the review's kept files (REVIEW-SCOPE-AC02), with `left_out` counting the rest
 - **And** when no file changed at all, the text stays "nothing changed since the last review; reuse its result"
 - **And** an entry matches as in `module_files` (`_folder_glob`): a file path exactly, a folder (with or without a trailing `/`) everything below it, a glob by its pattern
 - **And** an entry with no glob characters also matches every path below `<entry>/`, whether or not that folder exists now
@@ -46,7 +46,7 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 - **Given** the setup of AC01 with one change
 - **When** `findings scope B --json` runs
 - **Then** `reuse` is false when any of these holds:
-  - a changed file is under B's `code` or `tests`, or in B's folder (other than the files AC01 exempts);
+  - a changed file is a kept file of B (REVIEW-SKIP-AC01), such as one under B's `code` or `tests` or in B's folder (other than the files AC01 exempts);
   - a file was renamed or deleted and its old or new path is under them (renames are read with both paths);
   - `.specone/config.toml` changed (PROOF-INPUTS-AC05);
   - a secret file anywhere in the repo was changed, renamed or copied (HARDENING-AC01);
@@ -54,7 +54,7 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
   - a `code` or `tests` entry is empty, absolute or contains `..`;
   - there is no last review;
   - `--task`, `--full` or `--base` is given.
-- **And** when B lists no `code` and no `tests`, `reuse` is true only when no file changed, as today
+- **And** when B lists no `code` and no `tests`, `reuse` follows the same kept-file rule, and any uncommitted or untracked feature file turns it off (REVIEW-SKIP-AC02)
 - **And** when `git diff` from C fails (for example, C no longer exists after a rebase), `reuse` is false
 - **And** outside git, `findings scope` exits with its error as today
 
@@ -62,7 +62,7 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 
 - **Given** spec B whose `findings scope` gives `reuse` true by AC01
 - **When** B moves to `done`
-- **Then** `done_review_missing` is not raised for those changes, and is raised in every case of AC02 inside git, as today
+- **Then** `done_review_missing` is not raised for those changes, by the kept-file rule of AC01 (REVIEW-SKIP-AC03), and is raised in every case of AC02 inside git, as today
 - **And** both end-review lenses must be recorded, neither in `dirty_lenses`, and the AC01 rule must hold from each lens's recorded commit to HEAD
 - **And** outside git, the done guard keeps its rule (both lenses recorded)
 - **And** the move to `done` is still refused while feature files have uncommitted changes (CLI-WORKFLOW-AC03), even when no changed file is B's
@@ -105,3 +105,6 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 - 2026-12-22: Amended by EARLY-SYNC-AC04: the Constraints line on the verify sync skip no longer holds; verify skips only on `sync_reuse`. AC text unchanged. No AC changed.
 - 2026-12-23: Amended by REVIEW-SCOPE-AC01: REVIEW-REUSE-AC01: `changed_files` lists only the review's kept files, not every changed file; `left_out` counts the rest. Applies only through `specone amend` after the owner approves REVIEW-SCOPE. AC text unchanged.
 - 2026-12-23: Amended by REVIEW-SKIP-AC01/AC03: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02, REVIEW-REUSE-AC03: reuse uses REVIEW-SCOPE's kept-file rule (files B's commits changed or that name B's AC IDs also block reuse; a spec with no `code` or `tests` may reuse), and the done guard uses the same rule. Applies only through `specone amend` after the owner approves REVIEW-SKIP. AC text unchanged.
+- 2026-12-23: Changed by REVIEW-SCOPE-AC01: REVIEW-REUSE-AC01: AC text now says `changed_files` lists the review's kept files and `left_out` counts the rest.
+- 2026-12-23: REVIEW-REUSE-AC01 amended: REVIEW-SCOPE-AC01 (approved): the default review's changed_files now lists only the kept files, and left_out counts the rest, so REVIEW-REUSE-AC01's clause "changed_files still lists every changed file" is updated to match.
+- 2026-12-23: Changed by REVIEW-SKIP-AC01/AC02/AC03: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02, REVIEW-REUSE-AC03: AC text now says reuse uses REVIEW-SCOPE's kept-file rule from C (files B's commits changed or that name B's AC IDs also block reuse), a spec with no `code` or `tests` may reuse, and the done guard uses the same rule.

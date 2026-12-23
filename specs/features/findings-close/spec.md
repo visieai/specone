@@ -49,6 +49,11 @@ D0051, item 2).
   baseline
 - **Then** the finding stays open, and the command's JSON lists it in
   `kept_open` as `{"id": "F1", "reason": "file unchanged"}`
+- **And** a finding with `drift_ac` is marked fixed instead when the text
+  of that AC changed since it was last reported (DRIFT-CHECK-AC03)
+- **And** a finding the reviewer claims fixed (`"fixed": true` with
+  evidence) at a newer commit is marked fixed instead once both lenses have
+  a clean end review at that commit (FIX-FIRST-AC01)
 
 ### FINDINGS-CLOSE-AC02: Changed code closes a finding
 
@@ -152,4 +157,7 @@ D0051, item 2).
   a folder or other unreadable path is not "gone" (AC02), so the finding
   stays open with `baseline unknown`.
 - 2026-12-23: Amended by DRIFT-CHECK-AC03: FINDINGS-CLOSE-AC01: an unreported `drift_ac` finding also closes when that AC's text changed since it was last reported. Applies only through `specone amend` after the owner approves DRIFT-CHECK. AC text unchanged.
+- 2026-12-23: Changed by DRIFT-CHECK-AC03: FINDINGS-CLOSE-AC01 gets an And: a `drift_ac` finding closes when that AC's text changed since it was last reported.
 - 2026-12-23: Amended by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01: a finding kept open as `file unchanged` closes on a fixed claim confirmed by a full two-lens review at a newer commit. Applies only through `specone amend` after the owner approves FIX-FIRST. AC text unchanged.
+- 2026-12-23: FINDINGS-CLOSE-AC01 amended: DRIFT-CHECK-AC03: an unreported drift_ac finding also closes when that AC's text changed since it was last reported.
+- 2026-12-23: Changed by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01 gets an And: an unchanged-file finding closes on a fixed claim confirmed by a full two-lens review at a newer commit.

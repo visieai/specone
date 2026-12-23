@@ -75,15 +75,13 @@ class SyncReuseAC01Test(SyncCase):
         self.assertNotIn("diff_sha256", schema["properties"])
 
     def test_EARLY_SYNC_AC01_reuse_survives_other_spec_commit(self) -> None:
-        # EARLY-SYNC-AC01: another spec's commit on the shared branch keeps reuse.
+        # EARLY-SYNC-AC01: another spec's commit on the shared branch keeps reuse
+        # when it changes no file of this spec (REVIEW-SKIP-AC03).
         root = self.setup_branch()
+        self.commit(root, {spec_rel("OTHER"): spec_md("OTHER")}, "docs(OTHER): spec")
         self.synced(root)
         self.assertIs(self.scope_ok(root)["sync_reuse"], True)
-        self.commit(
-            root,
-            {"src/b.py": "y = 12\n", "specs/features/other/spec.md": "other\n"},
-            "feat(OTHER): its work",
-        )
+        self.commit(root, {"src/c.py": "c = 12\n"}, "feat(OTHER): its work")
         self.assertIs(self.scope_ok(root)["sync_reuse"], True)
 
     def test_EARLY_SYNC_AC01_own_file_change_clears_reuse(self) -> None:
@@ -197,7 +195,7 @@ class SyncedAC02Test(SyncCase):
     def test_EARLY_SYNC_AC02_other_uncommitted_file_still_records(self) -> None:
         # EARLY-SYNC-AC02: an uncommitted file outside the spec's own files does not block.
         root = self.setup_branch()
-        (root / "src" / "b.py").write_text("y = 30\n", encoding="utf-8")
+        (root / "src" / "c.py").write_text("c = 30\n", encoding="utf-8")
         self.synced(root)
         self.assertIn("last_sync", json.loads(state_file(root, SPEC).read_text("utf-8")))
 

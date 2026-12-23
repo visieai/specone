@@ -1029,8 +1029,9 @@ def review_at_head(project: Project, spec: Spec) -> tuple[bool, str]:
         paths = review_paths(project, commit, head)
         if paths is None:
             return False
-        # One rule: the one `findings scope` reuses by (REVIEW-REUSE-AC03,
-        # DONE-SHARED-FILES-AC02), after the spec's own done files (DONE-LEAN-AC01).
+        # One rule: the one `findings scope` reuses by, the kept-file rule
+        # (REVIEW-REUSE-AC03, REVIEW-SKIP-AC03, DONE-SHARED-FILES-AC02), after
+        # the spec's own done files (DONE-LEAN-AC01).
         rest = [path for path in paths if not _own_done_file(spec, path)]
         return review_untouched(project, spec, str(commit), head, rest)
 

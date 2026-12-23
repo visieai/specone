@@ -36,7 +36,7 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - **Given** a spec in `approved`
 - **When** `/specone:spec <id>` runs (or goes on after the approval)
 - **Then** the full lane runs plan, implement, review, verify and done; the quick lane runs implement, review (fresh reviewer agents where the tool has subagents, SKILL-REVIEW-AC01), verify and done
-- **And** specone never asks "continue?"; it stops only for: brainstorm questions the code cannot answer (one batch, each with a recommended answer), the owner's AC approval, a finding that needs the owner's choice, a retry limit (SKILL-IMPLEMENT-AC03 for 3 red attempts, SKILL-IMPLEMENT-AC05 for 3 green failures, SKILL-VERIFY-AC03 for verify still failing after 3 rounds), and anything that would install a package, push or touch secrets; a stopped run resumes with the same command
+- **And** specone never asks "continue?"; it stops only for: brainstorm questions the code cannot answer (one batch, each with a recommended answer), the owner's AC approval, a finding that needs the owner's choice, a retry limit (SKILL-IMPLEMENT-AC03 for 3 red attempts, SKILL-IMPLEMENT-AC05 for 3 green failures, SKILL-VERIFY-AC03 for verify still failing after 3 rounds, REVIEW-LOOP for the review fix limit of 3 rounds per task review and 3 per end review), and anything that would install a package, push or touch secrets; a stopped run resumes with the same command
 
 ### SKILL-BUILD-AC02: Starts from the current state
 
@@ -101,3 +101,4 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - 2026-12-06: Added evidence and command-outcome rules for agents and skills at the product owner's request.
 - 2026-12-21: SKILL-BUILD-AC02's skill-text test reads `no `command` (`done`)`: a cancelled spec has a next command since HUMAN-COMMANDS-AC03, and the spec skill's Finish says so (FIX-BATCH-FIVE-AC05, owner approval of FIX-BATCH-FIVE). AC text unchanged.
 - 2026-12-23: Amended by REVIEW-LOOP-AC04: SKILL-BUILD-AC01: the stop list gains the review fix limit (3 rounds per task review and per end review). Applies only through `specone amend` after the owner approves REVIEW-LOOP. AC text unchanged.
+- 2026-12-23: Changed by REVIEW-LOOP-AC04: SKILL-BUILD-AC01: the stop list gains the review fix limit (3 rounds per task review and 3 per end review).

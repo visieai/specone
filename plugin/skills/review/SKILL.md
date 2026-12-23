@@ -102,6 +102,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      bullet) so zero findings are recorded, and go to step 5.
    - Otherwise the reviewers read `diff_file` (the CLI wrote it without the
      secret files).
+   - `left_out` above 0: tell the user in one line how many files were left
+     out (changed only by other specs' commits; their own reviews cover them).
    - Then, also with `reuse` true, follow **Spec sync** in
      [findings.md](findings.md).
 2. **Review.** Two lenses: spec-compliance and security.
@@ -116,11 +118,16 @@ Separate observed facts from inference. Back non-obvious repository claims with 
        `conventions.md` and the matching module notes);
      - for spec-compliance: the `patterns` from the same call (each
        `title`, `file`, `line`), to flag a duplicated helper;
+     - for spec-compliance: `other_specs` from `specone findings scope`
+       (each other spec's `id`, `file`, `files` and `acs` IDs and titles),
+       so it checks those ACs for drift (DRIFT-CHECK);
      - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
        `summary`, from `specone findings scope` or `specone findings list`),
        so a finding still present is reported with the same `slug`; tell it
        to set `same_as` to a finding's `id` when it reports that finding
-       again, even under another slug;
+       again, even under another slug, and in an end review to return
+       `{"fixed": true, "same_as": "<id>", "evidence": "..."}` for one whose
+       line no longer shows the problem (FIX-FIRST);
      - for security only: `secret_files` (never opened; a tracked one is
        reported by path only) and
        `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
@@ -155,7 +162,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `"verified": false`.
      Give it the diff file and, per finding, only `file`, `line` and
      `summary`, plus `same_as` when set. It returns the findings it
-     reproduced, complete, with `"verified": false`. Inline: do the second pass yourself after
+     reproduced, complete, with `"verified": false`. Fixed claims
+     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself after
      re-reading only the code each finding points at. Tell the user how
      many blocker and major findings were dropped.
    - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to
@@ -177,6 +185,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      finding ids to the implement step's "Fix mode", which alone holds the
      test and move rules for fixes. After fix mode moves the spec back, run
      this step again from step 1: the scope then starts at the last review.
+   - Refused with `review_round_limit` (3 end review fix rounds, counted by
+     the CLI): record the question with
+     `specone metrics add <ID> --question - --step review --json`, ask the
+     owner with the open finding IDs and a recommended answer, and return
+     `stopped`. Never force past `review_round_limit`.
    - No fix chosen and no open blocker, also with no findings: full lane
      `specone state set <ID> verifying --by specone --note "review clean" --json`;
      quick lane, the spec is already in `verifying`, so no move. A refusal

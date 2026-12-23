@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-LOOP",
-  "state": "approved",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,72 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-LOOP",
+      "command_sha256": "b4892e76f1e6888bd7b19529da53bd51ccf98738366bcb62163bc9d4b0174e72",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c31095de16890b3988f73f14ee9b7136177bfc58",
+      "dirty": false,
+      "duration_s": 3.309,
+      "started_at": "2026-12-23T10:18:02Z",
+      "output_tail": "3, AC06); empty for waive and accept.', 'type': 'array', 'items': {'type': 'object', 'properties': {'id': {'type': 'string'}, 'reason': {'enum': ['file unchanged', 'no feature file changed', 'baseline unknown']}}, 'required': ['id', 'reason'], 'additionalProperties': False}}, 'findings': {'type': 'array', 'items': {'type': 'object', 'properties': {'id': {'type': 'string'}, 'lens': {'type': 'string'}, 'severity': {'enum': ['blocker', 'major', 'minor', 'nit']}, 'slug': {'type': 'string'}, 'file': {'type': ['string', 'null']}, 'line': {'type': ['integer', 'null'], 'minimum': 1}, 'ac': {'type': ['string', 'null']}, 'summary': {'type': 'string'}, 'evidence': {'type': 'string'}, 'verified': {'type': 'boolean'}, 'cwe': {'type': ['string', 'null']}, 'fix': {'type': ['string', 'null']}, 'same_as': {'description': 'Input only, never stored: the ID (F<number>) of the stored finding this one reports again, so it keeps that ID (FINDING-SAME-AS); null counts as absent.', 'type': ['string', 'null']}, 'fixed': {'description': 'Input only, never stored: true makes the item a fixed claim on the open finding `same_as`, with `evidence` (FIX-FIRST-AC02); false or null counts as absent.', 'type': ['boolean', 'null']}, 'drift_ac': {'description': 'Optional: the AC of another spec whose text the change makes untrue; only with lens `spec-compliance` and severity `minor` or `nit`, so it never blocks (DRIFT-CHECK-AC02). Stored only when set.', 'type': 'string'}, 'drift_ac_sha256': {'description': \"Stored with `drift_ac`: the hash of that AC's text when last reported; an unreported finding closes when it differs (DRIFT-CHECK-AC03).\", 'type': 'string'}, 'status': {'enum': ['open', 'fixed', 'waived', 'accepted']}, 'first_seen': {'type': 'string'}, 'seen_commit': {'description': 'The HEAD of the run that last reported the finding; null outside git (FIX-FIRST-AC01). Older findings have none.', 'type': ['string', 'null']}, 'fix_claim': {'description': \"A reviewer's evidenced claim that the open finding is fixed, made at `commit`; it closes the finding once both end-review lenses are recorded clean at that commit (FIX-FIRST-AC01).\", 'type': 'object', 'properties': {'lens': {'type': 'string'}, 'commit': {'type': 'string'}, 'evidence': {'type': 'string'}, 'at': {'type': 'string'}}, 'required': ['lens', 'commit', 'evidence', 'at'], 'additionalProperties': False}, 'fixed_at': {'type': ['string', 'null']}, 'waiver': {'type': ['object', 'null'], 'properties': {'by': {'type': 'string'}, 'reason': {'type': 'string'}, 'at': {'type': 'string'}}, 'required': ['by', 'reason', 'at'], 'additionalProperties': False}, 'acceptance': {'type': ['object', 'null'], 'properties': {'by': {'type': 'string'}, 'at': {'type': 'string'}}, 'required': ['by', 'at'], 'additionalProperties': False}, 'task': {'type': 'string'}, 'baseline': {'description': \"The state of the finding's file (`file_sha256`) or, without a file, of the feature files (`tree`) when a review last reported it (FINDINGS-CLOSE).\", 'type': ['object', 'null']}, 'fixed_by': {'description': 'The review run that marked the finding fixed (FINDINGS-CLOSE-AC04); null otherwise.', 'type': ['object', 'null'], 'properties': {'lens': {'type': 'string'}, 'task': {'type': ['string', 'null']}, 'at': {'type': 'string'}, 'commit': {'type': ['string', 'null']}, 'claim': {'description': 'True when a fixed claim closed the finding (FIX-FIRST-AC01).', 'const': True}}, 'required': ['lens', 'task', 'at', 'commit'], 'additionalProperties': False}}, 'required': ['id', 'lens', 'severity', 'slug', 'file', 'line', 'ac', 'summary', 'evidence', 'verified', 'cwe', 'fix', 'status', 'first_seen', 'fixed_at', 'waiver'], 'additionalProperties': False}}, 'open_blockers': {'type': 'array', 'items': {'type': 'string'}}}\n\n----------------------------------------------------------------------\nRan 15 tests in 2.677s\n\nFAILED (failures=6, errors=8)\nFAILED: 1 of 1 modules failed (1 modules, 15 tests, 1 workers (load 24.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-LOOP",
+      "command_sha256": "b4892e76f1e6888bd7b19529da53bd51ccf98738366bcb62163bc9d4b0174e72",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "db8628d1557b4683bccac587b42def4fdda55871",
+      "dirty": false,
+      "duration_s": 4.708,
+      "started_at": "2026-12-23T10:24:27Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-LOOP\"\nOK: 2 modules, 36 tests, 1 workers (load 58.6 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-LOOP",
+      "command_sha256": "b4892e76f1e6888bd7b19529da53bd51ccf98738366bcb62163bc9d4b0174e72",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "65ca9995baa511dd360fd16a85a17bbe884ecb44",
+      "dirty": false,
+      "duration_s": 8.072,
+      "started_at": "2026-12-23T10:25:33Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-LOOP\"\n==== FAILED cli: tests.test_review_loop (exit 1) ====\nF...............\n======================================================================\nFAIL: test_REVIEW_LOOP_AC02_damaged_metrics_refusal_is_forceable (tests.test_review_loop.ReviewRoundsAC02Test.test_REVIEW_LOOP_AC02_damaged_metrics_refusal_is_forceable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_loop.py\", line 270, in test_REVIEW_LOOP_AC02_damaged_metrics_refusal_is_forceable\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'metrics file specs/features/demo/metrics.json: not valid JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'}\n\n----------------------------------------------------------------------\nRan 16 tests in 5.991s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 37 tests, 1 workers (load 50.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-LOOP",
+      "command_sha256": "b4892e76f1e6888bd7b19529da53bd51ccf98738366bcb62163bc9d4b0174e72",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7bbf5ff476a46efcebdd16feca74068f7d160d86",
+      "dirty": false,
+      "duration_s": 3.007,
+      "started_at": "2026-12-23T10:26:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-LOOP\"\nOK: 2 modules, 37 tests, 1 workers (load 59.5 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -54,6 +119,64 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T10:16:16Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T10:16:16Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T10:24:38Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-23T10:25:18Z",
+      "by": "specone",
+      "note": "review fixes F1, F2",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T10:26:18Z",
+      "by": "specone",
+      "note": "review fixes green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:26:26Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "9c77a64adff25b3e7479a0641c87482812fb7ef4",
+    "at": "2026-12-23T10:26:23Z"
+  }
 }

@@ -130,9 +130,9 @@ class ReviewFollowsReuseAC02Test(ReviewSide):
         return root
 
     def test_DONE_SHARED_FILES_AC02_shared_files_are_not_a_review_rule(self) -> None:
-        # DONE-SHARED-FILES-AC02: a spec with no code or tests entries reuses
-        # its review only when nothing changed (REVIEW-REUSE-AC02), so a
-        # commit of only shared batch files still raises done_review_missing.
+        # DONE-SHARED-FILES-AC02: the end review follows REVIEW-REUSE only, so
+        # a commit of only shared batch files with no spec scope (a kept file,
+        # REVIEW-SKIP-AC01) still raises done_review_missing.
         root = self.reviewed_c()
         commit_files(root, shared_change())
         self.assertFalse(self.at_head(root), "shared batch files kept the review current")
@@ -152,7 +152,7 @@ class ReviewFollowsReuseAC02Test(ReviewSide):
         for name, (change, kept) in cases.items():
             with self.subTest(case=name):
                 root = self.with_entries()
-                commit_files(root, change)
+                commit_files(root, change, f"chore({OTHER}): batch")  # another spec's commit
                 self.assertEqual(self.reuse(root), kept, name)
                 self.assertEqual(self.at_head(root), kept, name)
 
