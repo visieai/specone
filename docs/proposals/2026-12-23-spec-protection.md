@@ -5,6 +5,8 @@ v0.32 framework consistency check.
 
 ## P1: One-time baseline approval of the 36 legacy specs
 
+Status: accepted into v0.32 (spec LEGACY-BASELINE).
+
 **Problem.** 36 spec folders under `specs/features/` have no `state.json`
 (for example `cli-core`, `cli-state`, `skill-spec`, `plugin-base`). specone
 reads them as `draft`. They have no recorded AC hashes, so
@@ -21,6 +23,8 @@ an AC of one of them makes `specone validate` report `approval_stale`, and
 `specone amend` accepts it.
 
 ## P2: Show "amended by" next to each AC
+
+Status: accepted into v0.32 (spec AMENDED-BY).
 
 **Problem.** When a later spec changes an AC, the change is only in a
 History line of the older spec (for example SKILL-DONE amended by
