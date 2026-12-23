@@ -295,7 +295,8 @@ class SecretsAC03Test(unittest.TestCase):
     def test_CLI_PROJECT_AC03_denylist_is_exact(self) -> None:
         from specone.secrets import DENYLIST
 
-        self.assertEqual(tuple(DENYLIST), EXPECTED_DENYLIST)
+        # SECRET-LIST-MORE-AC01: seven more patterns follow these.
+        self.assertEqual(tuple(DENYLIST[: len(EXPECTED_DENYLIST)]), EXPECTED_DENYLIST)
 
     def test_CLI_PROJECT_AC03_is_secret_names(self) -> None:
         from specone.secrets import is_secret

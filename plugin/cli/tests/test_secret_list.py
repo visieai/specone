@@ -109,8 +109,8 @@ class ListAC01Test(unittest.TestCase):
     """SECRET-LIST-AC01: the built-in list holds the new name patterns."""
 
     def test_SECRET_LIST_AC01_list_is_the_27_patterns_in_order(self) -> None:
-        self.assertEqual(tuple(secrets.DENYLIST), OLD_LIST + NEW_PATTERNS)
-        self.assertEqual(len(secrets.DENYLIST), 27)
+        # SECRET-LIST-MORE-AC01: the list goes on after these 27.
+        self.assertEqual(tuple(secrets.DENYLIST[:27]), OLD_LIST + NEW_PATTERNS)
 
     def test_SECRET_LIST_AC01_new_names_are_secret_in_any_case(self) -> None:
         names = (
@@ -125,8 +125,8 @@ class ListAC01Test(unittest.TestCase):
 
     def test_SECRET_LIST_AC01_lookalikes_are_not_secret(self) -> None:
         names = (
-            ".yarnrc", "pip.config", "variables.tf", "prod.tfvars.example",
-            "terraform.tfstate.backup", "config.json", "config", "jks.txt", "keystore.md",
+            # SECRET-LIST-MORE-AC01: two former look-alikes are now secret.
+            "pip.config", "variables.tf", "prod.tfvars.example", "config.json", "config", "jks.txt", "keystore.md",
             "secrets.py",
         )  # fmt: skip
         for name in names:
@@ -918,7 +918,7 @@ class DocsAC09Test(unittest.TestCase):
     def test_SECRET_LIST_AC09_shared_block_names_list_examples_and_setting(self) -> None:
         spec = (REPO / "specs/features/plugin-base/spec.md").read_text(encoding="utf-8")
         block = flat(spec.split("```text shared:secret-files", 1)[1].split("```", 1)[0])
-        self.assertEqual(ticked(block)[:27], list(secrets.DENYLIST))
+        self.assertEqual(ticked(block)[: len(secrets.DENYLIST)], list(secrets.DENYLIST))
         for name in EXAMPLES:
             self.assertIn(f"`{name}`", block)
         self.assertIn(SETTING_PHRASE, block)

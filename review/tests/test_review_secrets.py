@@ -280,7 +280,7 @@ class ActionMirrorTest(SecretRunCase):
 
         cli = _load_cli_secrets()
         self.assertEqual(tuple(secrets.DENYLIST), tuple(cli.DENYLIST))
-        self.assertEqual(len(secrets.DENYLIST), 27)
+        self.assertGreaterEqual(len(secrets.DENYLIST), 27)  # SECRET-LIST-MORE adds seven
         self.assertEqual(tuple(secrets.ENV_EXAMPLES), tuple(cli.ENV_EXAMPLES))
         text = self.sent(_listed_fixture())
         self.assertNotIn(LISTED["certs/a.crt"], text)  # base entry, dropped at head

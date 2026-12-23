@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-LIST-MORE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -48,6 +48,24 @@
       "at": "2026-12-23T00:47:59Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T06:41:28Z",
+      "by": "specone",
+      "note": "design",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T06:41:28Z",
+      "by": "specone",
+      "note": "design",
       "rework": false,
       "forced": false
     }
