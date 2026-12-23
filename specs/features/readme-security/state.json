@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "README-SECURITY",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -39,6 +39,22 @@
       "duration_s": 112.744,
       "started_at": "2026-12-22T19:31:45Z",
       "output_tail": "ME_SECURITY_AC04_placeholders_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 159, in test_README_SECURITY_AC04_placeholders_only\n    block = self.one_block()\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 127, in one_block\n    self.assertEqual(len(blocks), 1, \"not one text block\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 1 : not one text block\n\n======================================================================\nFAIL: test_README_SECURITY_AC01_at_most_30_lines_with_link (tests.test_readme_security.ShortSectionAC01.test_README_SECURITY_AC01_at_most_30_lines_with_link)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 57, in test_README_SECURITY_AC01_at_most_30_lines_with_link\n    self.assertIn(\"](docs/security.md)\", SECTION)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '](docs/security.md)' not found in ''\n\n======================================================================\nFAIL: test_README_SECURITY_AC01_heading_between_how_it_works_and_quick_start (tests.test_readme_security.ShortSectionAC01.test_README_SECURITY_AC01_heading_between_how_it_works_and_quick_start)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 50, in test_README_SECURITY_AC01_heading_between_how_it_works_and_quick_start\n    self.assertIn(\"## Security check\", HEADINGS)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '## Security check' not found in ['## How it works', '## Quick start', '## Optional settings', '## Commands', '## Supported AI tools', '## Why spec-driven', '## How specone fits with other spec tools', '## In a team', '## Check every pull request', '## Versions', '## Learn more', '## Contributing', '## License']\n\n======================================================================\nFAIL: test_README_SECURITY_AC03_command_per_tool_and_scope (tests.test_readme_security.StartAC03.test_README_SECURITY_AC03_command_per_tool_and_scope)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_readme_security.py\", line 114, in test_README_SECURITY_AC03_command_per_tool_and_scope\n    self.assertIn(\"/specone:security [folder]\", SECTION)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/specone:security [folder]' not found in ''\n\n----------------------------------------------------------------------\nRan 11 tests in 0.023s\n\nFAILED (failures=30)\nFAILED: 4 of 172 modules failed (172 modules, 4614 tests, 10 workers)\n10 slowest tests:\n15.10s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n11.01s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n10.46s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n10.26s cli: tests.test_done_shared_files.OtherFilesStaleAC02Test.test_DONE_SHARED_FILES_AC02_other_files_make_review_stale\n8.22s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.78s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n7.48s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n6.43s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n6.17s cli: tests.test_hardening.TestrunLimitsTest.test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe\n5.88s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\nmake: *** [test] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
+      "dirty": false,
+      "duration_s": 157.328,
+      "started_at": "2026-12-23T00:07:40Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 172 modules, 4614 tests, 10 workers\n10 slowest tests:\n19.96s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n19.40s cli: tests.test_done_shared_files.OtherFilesStaleAC02Test.test_DONE_SHARED_FILES_AC02_other_files_make_review_stale\n15.90s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n15.07s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n14.53s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n12.10s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n10.79s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\n9.79s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n9.65s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n9.55s cli: tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching\n",
       "move_index": 7,
       "collection_error": false
     }
@@ -106,6 +122,24 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T00:10:26Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T00:10:27Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -113,5 +147,9 @@
     "README-SECURITY-AC02": "3ce7cd857bc49bf8f97f7fa93310895523eb94ba00a8e8088620a57cb3fa4529",
     "README-SECURITY-AC03": "044a25e082a02a3e827c14b3bf0182dfe159067b2fd0305d6b2acbfafbd19b53",
     "README-SECURITY-AC04": "bcbd0b244e31720d3d1c75b991c1ac18c511b4d65042cc0415e3a205508fc0bb"
+  },
+  "last_review": {
+    "commit": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
+    "at": "2026-12-23T00:10:27Z"
   }
 }

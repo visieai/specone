@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-PRIVATE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -122,6 +122,24 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T23:57:27Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T00:03:29Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -129,5 +147,9 @@
     "AUDIT-PRIVATE-AC02": "2bd4493266a14a9475dd11b9d4b56224c879381f0a89130e81a288fa1c1b9395",
     "AUDIT-PRIVATE-AC03": "da986a2a282e9e08b1d06d757ecd30dd6bf4d4e1d407589e0e820c39d0de2a4d",
     "AUDIT-PRIVATE-AC04": "8156fd8847aa060c75a49c34c580440985da97050e127110cefbe7144fb8c1e7"
+  },
+  "last_review": {
+    "commit": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
+    "at": "2026-12-23T00:03:28Z"
   }
 }
