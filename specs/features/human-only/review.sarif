@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "HUMAN-ONLY",
         "last_review": {
-          "commit": "26190bc05217614f6a04df399f0527959152f021",
-          "spec_sha256": "d5e2cdea9ac0137863449ddf8b7856fe41dc62200a1dcecaf7b9151055ebe977",
-          "ac_sha256": "2987d66564b9c8b962640e5fe855f536007158b39bffbf7345c594433496a357",
-          "at": "2026-12-23T10:28:29Z",
+          "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+          "spec_sha256": "43c3f46936c2cee1ce52588f4e75628e07eb16985e6cc103e027bf86b32e0de0",
+          "ac_sha256": "5eae16f10a1ce4977739f2c9491fa629e3c388d9d833aea1752c6b5b0813340f",
+          "at": "2026-12-23T12:12:38Z",
           "lenses": {
-            "spec-compliance": "26190bc05217614f6a04df399f0527959152f021",
-            "security": "26190bc05217614f6a04df399f0527959152f021"
+            "spec-compliance": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+            "security": "d37617f7c31051337ccf06f90dbbbacdfeb708b4"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
