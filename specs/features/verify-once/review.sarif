@@ -323,7 +323,8 @@
         },
         {
           "ruleId": "spec-compliance/status-skill-proven-by-differs-from-ac04",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "AC04 says the status skill shows the `specone context <ID>` run line (with `, proven by <ID>`) unchanged, but the status skill now reads `proven_by` from `specone state list --json` and puts `proven by <ID>` on its table row, and the AC04 test asserts the context line is not used; the spec has no amendment or History line for this owner decision."
           },
@@ -352,14 +353,26 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T08:19:07Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T12:14:58Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2da0be942c7b9078ec0cc54139f47afd6720a017",
+              "at": "2026-12-23T12:14:58Z",
+              "claim": true
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
               "file_sha256": "2b2dc48c6b48f8b4585dd64e1dd135769455a7fc86a5726caec25abea17c6c00"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "2da0be942c7b9078ec0cc54139f47afd6720a017",
+              "evidence": "VERIFY-ONCE-AC04 was amended (History 2026-12-23) to say the status skill shows `proven by <ID>` on the table row from the last runs[] item of `specone state list --json`; plugin/skills/status/SKILL.md:78-81 says exactly that and test_VERIFY_ONCE_AC04_status_skill_shows_proven_by checks it.",
+              "at": "2026-12-23T12:14:58Z"
             }
           }
         }
@@ -367,19 +380,16 @@
       "properties": {
         "spec_id": "VERIFY-ONCE",
         "last_review": {
-          "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+          "commit": "2da0be942c7b9078ec0cc54139f47afd6720a017",
           "spec_sha256": "81b2cbcb1a1f604f2411b913b287ce5a31d45b182542c338f6f556b8d73f8980",
           "ac_sha256": "f5a47ec5b35ab6fbbce949a994563c1c46d378e4ea3e802b6f66b01b309baa64",
-          "at": "2026-12-23T10:01:43Z",
+          "at": "2026-12-23T12:14:58Z",
           "lenses": {
-            "spec-compliance": "f66010d90753ab5108f682d466ff4c5a49b8730c",
-            "security": "f66010d90753ab5108f682d466ff4c5a49b8730c"
+            "spec-compliance": "2da0be942c7b9078ec0cc54139f47afd6720a017",
+            "security": "2da0be942c7b9078ec0cc54139f47afd6720a017"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
