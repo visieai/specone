@@ -43,7 +43,7 @@ from specone.command import (
 )
 from specone.findings import FieldError
 from specone.metrics import METRICS_FILE
-from specone.project import Project, skill_ref
+from specone.project import Project, load_toml, skill_ref
 from specone.secrets import (
     config_warning,
     current_rules,
@@ -1986,11 +1986,10 @@ def load_waivers(root: Path, today: str) -> WaiverStore:
         )
         return WaiverStore([], [warning], True)
     try:
-        data = tomllib.loads(text)
-    except (tomllib.TOMLDecodeError, RecursionError) as err:
-        reason = "nested too deeply" if isinstance(err, RecursionError) else str(err)
+        data = load_toml(text)
+    except ValueError as err:
         warning = _waiver_warning(
-            "waiver_invalid", f"not valid TOML ({reason}); no stored waiver applies"
+            "waiver_invalid", f"not valid TOML ({err}); no stored waiver applies"
         )
         return WaiverStore([], [warning], True)
     items = data.get("waivers", [])

@@ -54,6 +54,19 @@ def find_root(start: Path) -> Path | None:
     return found.resolve() if found is not None else None
 
 
+def load_toml(text: str) -> dict[str, Any]:
+    """Parses TOML text like `tomllib.loads` (STATE-SIZE-AC07, WAIVER-STORE-AC04).
+
+    Raises:
+        ValueError: When the text is not TOML (`tomllib.TOMLDecodeError`) or
+            is nested too deeply for Python's recursion limit.
+    """
+    try:
+        return tomllib.loads(text)
+    except RecursionError as err:
+        raise ValueError("nested too deeply") from err
+
+
 def load_config(path: Path) -> dict[str, Any]:
     """Loads a config file and merges it over `DEFAULT_CONFIG`.
 
@@ -72,13 +85,13 @@ def load_config(path: Path) -> dict[str, Any]:
     try:
         with path.open("rb") as handle:
             # INPUT-ROBUST-AC01: a leading UTF-8 BOM is read as if it were absent.
-            loaded = tomllib.loads(handle.read().decode("utf-8-sig"))
-    except tomllib.TOMLDecodeError as err:
-        raise SpeconeError(f"invalid TOML in {path}: {err}") from err
+            loaded = load_toml(handle.read().decode("utf-8-sig"))
     except UnicodeDecodeError as err:  # STATE-SIZE-AC07: same form as invalid TOML
         raise SpeconeError(
             f"invalid TOML in {path}: not valid UTF-8 (byte {err.start}); save the file as UTF-8"
         ) from err
+    except ValueError as err:  # tomllib.TOMLDecodeError, or too deep (load_toml)
+        raise SpeconeError(f"invalid TOML in {path}: {err}") from err
     except OSError as err:
         raise SpeconeError(f"cannot read {path}: {err.strerror}") from err
     config: dict[str, Any] = {**DEFAULT_CONFIG, **loaded}
