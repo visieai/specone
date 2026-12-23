@@ -357,6 +357,31 @@ class SettingAC03Test(CleanRunCase):
         self.assertRegex(text, r"`clean_run`")
 
 
+@unittest.skipIf(sys.platform == "win32", "links need a privilege on Windows")
+class LinkedDependencyFolderTest(unittest.TestCase):
+    """CLEAN-RUN-AC01: a dependency folder that is a link to a folder is linked too."""
+
+    def test_CLEAN_RUN_AC01_link_to_a_folder_is_linked(self) -> None:
+        # CLEAN-RUN-AC01: a `.venv` that links to a folder elsewhere (as in a
+        # git worktree) is listed; a `node_modules` link to a file is not.
+        from specone import checkout
+
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        root = tmp / "repo"
+        root.mkdir()
+        git(root, "init", "-q")
+        (root / ".gitignore").write_text(".venv\nnode_modules\nvenv/\n", encoding="utf-8")
+        real = tmp / "real-venv"
+        real.mkdir()
+        (root / ".venv").symlink_to(real, target_is_directory=True)
+        (tmp / "afile").write_text("x", encoding="utf-8")
+        (root / "node_modules").symlink_to(tmp / "afile")
+        (root / "venv").mkdir()
+        (root / "venv" / "v.txt").write_text("v", encoding="utf-8")
+        self.assertEqual(checkout.linked_folders(root), [".venv", "venv"])
+
+
 def run_records(node: Any) -> Any:
     """Yields every schema object that describes a test run record."""
     if isinstance(node, dict):
