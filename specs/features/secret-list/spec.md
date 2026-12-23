@@ -5,7 +5,7 @@ status: draft
 owner: akmamun
 app: [cli, action]
 code: [plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, review/src/specone_review/secrets.py]
-test: make check
+test: make -C ../.. test-spec SPEC=SECRET-LIST
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: [CLI-PROJECT, SECRET-GUARD, PLUGIN-BASE, REVIEW-HARDEN, AUDIT-PRIVATE, SKILL-TRIM]
 last_reviewed: 2026-12-23
@@ -29,7 +29,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 
 | Measure | Before | After |
 |---|---|---|
-| Built-in secret patterns | 12 | 27 |
+| Built-in secret patterns | 12 | 34 (27 here, 7 more from SECRET-LIST-MORE) |
 | Token files and folders of this spec an agent can open with Claude Code file tools (plugin on) | 15 | 0 |
 | Deny rules `specone init` writes for the built-in list | 24 | 54 |
 | Example env files (`.env.example`, `.env.sample`, `.env.template`) readable by specone and the hook | 0 | 3 |
@@ -53,10 +53,10 @@ specone keeps agents away from secret files: no specone command opens them, the 
 
 - **Given** `plugin/cli/src/specone/secrets.py`
 - **When** the unit tests read `DENYLIST`
-- **Then** it holds today's 12 patterns in today's order, then `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`, `*.keystore`, `.ssh/`, `.aws/` and `secrets/`, in that order (27 patterns)
+- **Then** it holds today's 12 patterns in today's order, then `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`, `*.keystore`, `.ssh/`, `.aws/` and `secrets/`, then SECRET-LIST-MORE-AC01's seven patterns, in that order (34 patterns)
 - **And** no other CLI module holds its own copy of these names: the hook, the deny rules, the walker, the readers and the diff filters all use `DENYLIST` through one matcher
 - **And** the matcher says secret for `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`, `prod.tfvars`, `prod.auto.tfvars`, `terraform.tfstate`, `.pgpass`, `.dockercfg`, `app.jks` and `release.keystore`, also in other case (`PIP.CONF`, `Prod.TFVARS`)
-- **And** it says not secret for `.yarnrc`, `pip.config`, `variables.tf`, `prod.tfvars.example`, `terraform.tfstate.backup`, `config.json`, `config`, `jks.txt`, `keystore.md` and `secrets.py`
+- **And** it says not secret for `pip.config`, `variables.tf`, `prod.tfvars.example`, `config.json`, `config`, `jks.txt`, `keystore.md` and `secrets.py`
 
 ### SECRET-LIST-AC02: Example env files are allowed
 
@@ -120,7 +120,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - **Given** a spec branch that changes `src/app.py`, `config.json`, `.env.example`, `.git-credentials`, `infra/prod.tfvars`, `.docker/config.json`, `.aws/config`, `k8s/secrets/db.yaml` and `certs/a.crt` (AC04's config)
 - **When** `specone findings scope <ID> --json` builds the review diff, and the review Action builds its model request for the same changes
 - **Then** the six secret files appear only as left-out secret paths, as `.env` does today, and none of their lines is in the diff or the request; `src/app.py`, `config.json` and `.env.example` are in both
-- **And** `review/src/specone_review/secrets.py` holds the same 27 patterns in the same order, with the same `.env` example exception and path and folder rules, and the test that keeps both lists equal passes
+- **And** `review/src/specone_review/secrets.py` holds the same 34 patterns in the same order, with the same `.env` example exception and path and folder rules, and the test that keeps both lists equal passes
 - **And** the Action applies the adding entries of `[secrets] files` from both the base branch config and the head config (their union), and never a `!` entry, so a pull request can neither remove an entry nor add an allow to send a secret file to the model provider
 - **And** for a project with npm, pnpm and Python apps that has `.yarnrc.yml`, `pip.conf`, `pip.ini` and `.aws/config`, `specone context`, `specone map`, `specone knowledge` and `specone audit` open none of these files (a test fails on any `open` of one), and the audit result equals the result without them
 - **And** a lockfile, manifest or registry setting file a user entry makes secret is never opened by `specone audit`. A setting file is treated as unreadable, so its packages are withheld (AUDIT-PRIVATE fail-safe rule). A lockfile or manifest is treated as absent.
@@ -131,7 +131,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 
 - **Given** a project set up for Claude Code (`specone init --tools claude`, or a `.claude/` folder exists) with AC04's config
 - **When** `specone init` runs
-- **Then** `.claude/settings.json` `permissions.deny` gets `Read(<rule>)` and `Edit(<rule>)` for each built-in pattern in list order, then for each adding entry in config order; no rule is written for a `!` entry
+- **Then** `.claude/settings.json` `permissions.deny` gets `Read(<rule>)` and `Edit(<rule>)` for each built-in pattern in list order, then for each adding entry in config order; no rule is written for a `!` entry, nor for an adding entry that would hide specone's own files (the `secrets_entry_ignored` case of AC05, such as `*.md`), which gets only that warning
 - **And** a name pattern is written as it is; a path pattern as `**/<pattern>` (`Read(**/.docker/config.json)`); a folder pattern as `**/<folder>/**` (`Read(**/.ssh/**)`, `Read(**/certs/**)`); an anchored entry as `/<path>` relative to the project (`Read(/config/prod.yaml)`)
 - **And** on a project set up with today's 24 rules, a re-run appends only the missing rules at the end; the user's own rules, their order and every other setting are kept, a rule the user already has is not added twice, and another run changes nothing
 - **And** init never removes a deny rule, also when the user removes a config entry
@@ -142,7 +142,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 
 - **Given** the `shared:secret-files` block (PLUGIN-BASE), the secret-file line of every agent in `plugin/agents/`, their portable copies under `plugin/cli/src/specone/templates/`, `docs/install.md` "Secret files", `docs/security.md`, `docs/guide.md` and `plugin/cli/ARCHITECTURE.md`
 - **When** the unit tests read them
-- **Then** the block and every agent line name the 27 built-in patterns in list order, the three allowed example env files, and "the `[secrets] files` entries in `.specone/config.toml`"; the block stays one exact copy in every skill (PLUGIN-BASE-AC06)
+- **Then** the block and every agent line name the 34 built-in patterns in list order, the three allowed example env files, and "the `[secrets] files` entries in `.specone/config.toml`"; the block stays one exact copy in every skill (PLUGIN-BASE-AC06)
 - **And** `docs/install.md` lists the same patterns, the exception and the setting, and says a tracked file with no secret (such as `pip.conf`) stays refused until the project allows it with `!<path>`
 - **And** `docs/security.md` gets a "Secret files" section: the hook refuses the agent's file tools and the shell commands it can check; it is not an OS-level block, so a script or a program the agent starts can still open a file; for that, use the host's sandbox (in Claude Code, `sandbox.filesystem.denyRead`); it still says specone never reads `.npmrc`, `.yarnrc.yml` or `pip.conf`
 - **And** `docs/guide.md` has a `[secrets] files` row in the config table, with AC04's pattern rules and AC05's failure rule
@@ -172,7 +172,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - Audit: `.yarnrc.yml`, `pip.conf` and `pip.ini` were never read (AUDIT-PRIVATE, PRIVATE-REGISTRY); AC07 keeps that true.
 - Tests name their AC IDs (`test_SECRET_LIST_AC03_...`). Test files hold secret names only as text in code; fixtures are built in temp folders, never committed as real secret-named files.
 - Amends, each through `specone amend` and the owner's approval once this spec is approved: CLI-PROJECT-AC03 (its "exactly" list), its Constraint "Patterns match the file name only" and its Glossary entries Denylist and Pattern; the PLUGIN-BASE `shared:secret-files` block; SECRET-GUARD-AC01 and AC02 (path and folder rules, `[secrets] files`), SECRET-GUARD-AC03 (the hook also reads `.specone/config.toml`), its Constraints "No opt-out flag in this version" (now `!<path>` only) and "the hook adds no list of its own" (it adds the project's `[secrets] files`), SECRET-GUARD-AC04 (rule forms and added entries) and its 2026-12-05 answer that kept `.env.example` and `.env.sample` blocked (owner reversed it 2026-12-23); REVIEW-HARDEN-AC08 (the mirror holds the new rules and reads adding entries from base and head); HUMAN-ONLY-AC06 (the hook also refuses agent writes of `[secrets]` in `.specone/config.toml`); the AUDIT-PRIVATE Constraint naming `.env*` (now `.env` and `.env.*`; audit still opens no example env file). Each has a History line now.
-- Not in scope: `*.tfvars.json`, `*.tfstate.backup`, `pgpass.conf` (Windows), `.terraformrc`, `.git/config` with tokens, other kubeconfig names, `.yarnrc` (yarn 1), `.s3cfg`, secret values inside ordinary files (masking already covers known token formats), and a user setting that removes a built-in pattern as a whole. Adding them is a later proposal.
+- Not in scope: `.git/config` with tokens, other kubeconfig names, secret values inside ordinary files (masking already covers known token formats), and a user setting that removes a built-in pattern as a whole. Adding them is a later proposal.
 - No new dependency, no network call, no change to secret value masking.
 
 ## Glossary
@@ -206,3 +206,6 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - 2026-12-23: AC05 (review F12): an entry longer than 256 characters is `secrets_config_invalid`; entries match in linear time, in the CLI and the Action (owner decision 2026-12-23).
 - 2026-12-23: AC06, AC07 (review F13): readers and the hook resolve links before matching, so a file reached through a link to a secret folder is refused (owner decision 2026-12-23).
 - 2026-12-23: AC06 (review F15): an edit of another project's `.specone/config.toml` that keeps its parsed `[secrets]` value is allowed, as for this project's config; the hook reads that config the same safe way (owner decision 2026-12-23).
+- 2026-12-23: AC08: an adding entry that would hide specone's own files (`secrets_entry_ignored`, such as `*.md`) gets no deny rule, only the warning; the code already did this (owner decision 2026-12-23).
+- 2026-12-23: Front matter `test` is now `make -C ../.. test-spec SPEC=SECRET-LIST` (`make check` has no target in `plugin/cli`). The red evidence for this spec is the test-first commit 2df0c16c: the recorded red run used a command that could not run.
+- 2026-12-23: AC01, AC07, AC09, Expected outcome and "Not in scope" amended by SECRET-LIST-MORE: the list holds 34 patterns; two names leave AC01's not-secret list and the seven new files leave "Not in scope".
