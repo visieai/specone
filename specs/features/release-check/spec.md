@@ -35,7 +35,8 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - **When** `make release-check BIN=<b> PY=<p>` runs
 - **Then** it runs, in this order: `make check BIN=<b> PY=<p>`, `make mass PY=<p>`, `make tool-check PY=<p>`
 - **And** then `PYTHONPATH=plugin/cli/src <p> scripts/dist.py skills --check --repo .` and the same with `releases --check`
-- **And** it exits 0 only when all five parts exit 0
+- **And** then `<p> scripts/release_check.py --changelog`, which fails when a spec whose `spec.md` was added since the previous release tag (the `scripts/fetch_release_tag.py` rule) and whose state is past `implementing` (`reviewing`, `verifying` or `done`) is not named by its ID in `CHANGELOG.md`'s `[Unreleased]` section or the section of the current `__version__`; its log names the missing IDs
+- **And** it exits 0 only when every part exits 0
 - **And** a test proves the order and the arguments with `make -n release-check` or stubbed parts, without running the full suite
 
 ### RELEASE-CHECK-AC02: A failed part never hides another result
@@ -44,7 +45,7 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - **When** `make release-check` runs
 - **Then** every other part still runs, and the exit code is non-zero
 - **And** each part's output goes to its own file in a new `mktemp -d` folder; a passing part prints nothing beyond its summary line
-- **And** the output ends with the failed parts' logs in full, then a summary of one line per part (`ok` or `FAILED`) in the order check, mass, tool-check, skills-stale, releases-stale
+- **And** the output ends with the failed parts' logs in full, then a summary of one line per part (`ok` or `FAILED`) in the order check, mass, tool-check, skills-stale, releases-stale, changelog, release-eval
 - **And** when AC03 applies, the dirty-tree line comes last, after that summary
 - **And** the log folder is deleted before exit, pass or fail, so a re-run starts from scratch
 - **And** a run stopped by Ctrl-C stops the running part, deletes its log folder, prints no `ok`/`FAILED` summary and exits non-zero (130)
@@ -85,7 +86,7 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 
 ## Glossary
 
-- **Part**: one of the five commands `make release-check` runs.
+- **Part**: one of the seven commands `make release-check` runs.
 - **Dirty tree**: a working tree with uncommitted or untracked files, as `git status --porcelain` lists them.
 
 ## Open questions
@@ -102,3 +103,4 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - 2026-12-22: Created (v0.32 plan item E1).
 - 2026-12-22: Revised after spec review: output order, Ctrl-C, log folder, dirty-tree timing, CI jobs not covered, owner answers.
 - 2026-12-23: Amended by RELEASE-EVAL-AC05: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02: a sixth part `release-eval` reads the release's eval table and runs last, after `releases-stale`. AC text unchanged.
+- 2026-12-23: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02 amended: AC01, AC02: audit 2026-12-23 (owner decision): a changelog part fails when a spec added since the previous tag and past implementing is not named in CHANGELOG [Unreleased] (or the current version's section); the summary lists it before release-eval.

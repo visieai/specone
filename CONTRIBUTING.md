@@ -117,8 +117,9 @@ The full index of docs is [docs/README.md](docs/README.md).
   writes it.
 - After `make release VERSION=X.Y.Z` and before pushing the release pull
   request, run `make release-check` (RELEASE-CHECK): `make check`, `make
-  mass`, `make tool-check`, the two stale checks of `scripts/dist.py` and
-  the `release-eval` part, which fails without a fresh eval table or with an
+  mass`, `make tool-check`, the two stale checks of `scripts/dist.py`, the
+  `changelog` part (every spec added since the previous tag and past
+  implementing is named in `CHANGELOG.md`) and the `release-eval` part, which fails without a fresh eval table or with an
   unaccepted regression, with every part's result. Commit every fix, then re-run `make
   release-check` on a clean tree before the push, and record the result of
   that last clean run (pass, or what failed and was fixed) in

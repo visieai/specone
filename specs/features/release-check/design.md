@@ -18,6 +18,9 @@ without running it). The script:
    another (`make check BIN= PY=`, `make mass PY=`, `make tool-check PY=`,
    `dist.py skills --check`, `dist.py releases --check`, the last two with
    `PYTHONPATH=plugin/cli/src`), each with stdout and stderr in its own log.
+   Two parts follow (amended 2026-12-23): `release_check.py --changelog`,
+   which names every spec added since the previous tag and past
+   implementing that `CHANGELOG.md` does not name, and `release-eval`.
    A part that cannot start counts as failed, with the error in its log.
 3. Prints the failed parts' logs in full, then one `<part>: ok|FAILED` line per
    part, then the dirty-tree warning or skip line last. Exits 1 when any
