@@ -154,6 +154,22 @@
       "output_tail": "python3 scripts/test_spec.py \"RUN-SCOPE\"\nOK: 1 modules, 20 tests, 3 workers (load 7.6 on 10 CPUs)\n",
       "move_index": 14,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3b6a7a0bade0e763503cba1c390cd4da7faf22e9",
+      "dirty": false,
+      "duration_s": 4.874,
+      "started_at": "2026-12-23T07:15:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"RUN-SCOPE\"\nOK: 1 modules, 20 tests, 1 workers (load 47.1 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false
     }
   ],
   "history": [
