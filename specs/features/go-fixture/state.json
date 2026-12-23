@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-FIXTURE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -123,6 +123,28 @@
       "note": "build started",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T09:57:51Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:58:23Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "19c7e1484152f7456ece109776d14abc5705af57",
+    "at": "2026-12-23T09:58:17Z"
+  }
 }
