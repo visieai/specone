@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/portable-waive-command",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The portable copy renders the Claude Code owner command as `specone-waive <ID> <their reason>`, a skill the portable copies do not ship."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": "Accept as is (AC05 requires both copies to say the same), or in a later spec keep `/specone:waive` unrendered in the portable copy.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:14:13Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:26:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "90c7939147d2323c06cad542f351e21f41530b94",
+              "at": "2026-12-23T10:26:58Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,15 +67,15 @@
       "properties": {
         "spec_id": "WAIVER-HUMAN",
         "last_review": {
-          "commit": "f5bad38d863f9a2c0192ccf2871b47d4c31395f2",
+          "commit": "90c7939147d2323c06cad542f351e21f41530b94",
           "spec_sha256": "6b5c2af8f07c1deb7d92dda05840065c2d316b78e3ad0fd512791e861f3c8bc5",
           "ac_sha256": "56cdbc283b77c21d5fc824e2ab27b3fa26fafab4f4812cbbc9d445333fc143c6",
-          "at": "2026-12-23T10:14:13Z",
+          "at": "2026-12-23T10:26:58Z",
           "lenses": {
-            "spec-compliance": "f5bad38d863f9a2c0192ccf2871b47d4c31395f2",
-            "security": "f5bad38d863f9a2c0192ccf2871b47d4c31395f2"
+            "spec-compliance": "90c7939147d2323c06cad542f351e21f41530b94",
+            "security": "90c7939147d2323c06cad542f351e21f41530b94"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
