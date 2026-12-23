@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-VERSION-OVERRIDE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -70,6 +70,22 @@
       "duration_s": 0.955,
       "started_at": "2026-12-23T07:24:11Z",
       "output_tail": "python3 scripts/test_spec.py \"GO-VERSION-OVERRIDE\"\n==== FAILED cli: tests.test_go_version_override (exit 1) ====\n.FF............\n======================================================================\nFAIL: test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value (tests.test_go_version_override.BadValueAC02.test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value) (value='\"\u0661.\u0662\u0663.\u0664\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_version_override.py\", line 205, in test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value\n    self.assertEqual(code, 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value (tests.test_go_version_override.BadValueAC02.test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value) (value='\"1.\uff12\uff13.4\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_version_override.py\", line 205, in test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value\n    self.assertEqual(code, 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 14 tests in 0.426s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 14 tests, 4 workers (load 6.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GO-VERSION-OVERRIDE",
+      "command_sha256": "f96cada19c337278658b4acb70c9a933eacd254a6180aec5608c3605a36eb527",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bfc7f85209b02875ba8c16684c03d47a83077f76",
+      "dirty": true,
+      "duration_s": 0.824,
+      "started_at": "2026-12-23T07:25:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-VERSION-OVERRIDE\"\nOK: 1 modules, 14 tests, 4 workers (load 6.1 on 10 CPUs)\n",
       "move_index": 8,
       "collection_error": false
     }
@@ -146,6 +162,24 @@
       "note": "review fix F1",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:25:58Z",
+      "by": "specone",
+      "note": "green after review fix F1",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:26:09Z",
+      "by": "specone",
+      "note": "review clean after F1/F2 fix",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_sync": {
@@ -154,7 +188,7 @@
     "at": "2026-12-23T07:21:22Z"
   },
   "last_review": {
-    "commit": "da4cfad0458c9ad6eaa0b7fecb425b5c45b3106b",
-    "at": "2026-12-23T07:21:22Z"
+    "commit": "bfc7f85209b02875ba8c16684c03d47a83077f76",
+    "at": "2026-12-23T07:26:06Z"
   }
 }
