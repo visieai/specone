@@ -260,31 +260,91 @@ def _report_error(message: str, want_json: bool) -> None:
 FREE_TEXT_OPTIONS = ("note", "question", "reason", "summary", "title", "spec_finding")
 
 
+FREE_TEXT_LIMIT = 10_000  # characters (STATE-SIZE-AC01)
+TITLE_LIMIT = 200  # characters after trimming (STATE-SIZE-AC02)
+_TEXT_BREAKS = frozenset("\t\n\r")  # allowed in free text, never in a title (AC03)
+
+
+def _read_stdin(flag: str) -> str:
+    """Reads stdin as strict UTF-8 (STATE-SIZE-AC03).
+
+    Args:
+        flag: The option reading stdin, for the error.
+
+    Returns:
+        The text.
+
+    Raises:
+        UsageError: When stdin is not valid UTF-8.
+    """
+    buffer = getattr(sys.stdin, "buffer", None)
+    if buffer is None:
+        return sys.stdin.read()
+    try:
+        return bytes(buffer.read()).decode("utf-8")
+    except UnicodeDecodeError as err:
+        raise UsageError(f"{flag}: not valid UTF-8") from err
+
+
+def check_text(flag: str, value: str, *, title: bool = False) -> None:
+    """Refuses free text or a title that is not valid, at the boundary (STATE-SIZE-AC01-AC03).
+
+    Args:
+        flag: The option, for example `--note`.
+        value: The text, as stored (one trailing stdin newline removed).
+        title: Whether the value is a title: tab, line feed and carriage
+            return are refused too, and the limit is `TITLE_LIMIT`.
+
+    Raises:
+        UsageError: For text that is not valid UTF-8 (a lone surrogate from
+            argv bytes), holds a control character, or is over its limit.
+    """
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as err:
+        raise UsageError(f"{flag}: not valid UTF-8") from err
+    for char in value.strip() if title else value:  # a title is checked after trimming
+        code = ord(char)
+        if (code < 0x20 or code == 0x7F) and (title or char not in _TEXT_BREAKS):
+            raise UsageError(f"{flag}: holds a control character (U+{code:04X})")
+    size = len(value.strip()) if title else len(value)
+    limit = TITLE_LIMIT if title else FREE_TEXT_LIMIT
+    if size > limit:
+        raise UsageError(f"{flag}: text is {size:,} characters; the limit is {limit:,}")
+
+
 def read_free_text(args: argparse.Namespace) -> None:
-    """Reads a free-text option given as `-` from stdin (CLI-CORE-AC04).
+    """Reads a free-text option given as `-` from stdin (CLI-CORE-AC04), then checks every one.
 
     One trailing newline is removed; the text is used exactly as given.
+    Every free-text option and the title are then checked: UTF-8, no
+    control character, within the limit (STATE-SIZE-AC01-AC03).
 
     Args:
         args: The parsed arguments, changed in place.
 
     Raises:
-        UsageError: When two options are `-`, or stdin is empty.
+        UsageError: When two options are `-`, stdin is empty, or a value is
+            refused by `check_text`.
     """
     dashed = [name for name in FREE_TEXT_OPTIONS if getattr(args, name, None) == "-"]
-    if not dashed:
-        return
     if len(dashed) > 1:
-        flags = " and ".join(f"--{name}" for name in dashed)
+        flags = " and ".join(f"--{name.replace('_', '-')}" for name in dashed)
         raise UsageError(f"only one option can read stdin with `-`, not {flags}")
-    text = sys.stdin.read()
-    if text.endswith("\r\n"):
-        text = text[:-2]
-    elif text.endswith("\n"):
-        text = text[:-1]
-    if not text:
-        raise UsageError(f"--{dashed[0]} -: stdin is empty")
-    setattr(args, dashed[0], text)
+    if dashed:
+        flag = f"--{dashed[0].replace('_', '-')}"
+        text = _read_stdin(flag)
+        if text.endswith("\r\n"):
+            text = text[:-2]
+        elif text.endswith("\n"):
+            text = text[:-1]
+        if not text:
+            raise UsageError(f"{flag} -: stdin is empty")
+        setattr(args, dashed[0], text)
+    for name in FREE_TEXT_OPTIONS:
+        value = getattr(args, name, None)
+        if isinstance(value, str):
+            check_text(f"--{name.replace('_', '-')}", value, title=name == "title")
 
 
 def main(argv: Sequence[str] | None = None) -> int:

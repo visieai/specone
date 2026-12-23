@@ -13,6 +13,7 @@ import argparse
 import contextlib
 import getpass
 import hashlib
+import json
 import os
 import re
 import signal
@@ -31,7 +32,14 @@ from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
-from specone.shared_proof import all_runs, failed_by, reused_record, source_run, spoiled
+from specone.shared_proof import (
+    _is_failed,
+    all_runs,
+    failed_by,
+    reused_record,
+    source_run,
+    spoiled,
+)
 from specone.spec import (
     SPEC_ID_MAX_LEN,
     SPEC_ID_MIN_LEN,
@@ -1115,6 +1123,64 @@ def implementing_start(state: StateData) -> int:
                 start = index + 1
             switched = False
     return start
+
+
+KEPT_RUNS = 50  # the newest runs a trim always keeps (STATE-SIZE-AC04)
+
+
+def _group_key(run: dict[str, Any]) -> str:
+    """Groups runs by phase, command and `dirty` for `trim_runs` (STATE-SIZE-AC04)."""
+    command = run["command_sha256"] if "command_sha256" in run else run.get("command")
+    return json.dumps([run.get("phase"), command, run.get("dirty")], default=repr)
+
+
+def trim_runs(state: StateData) -> None:
+    """Bounds the run history without changing what any guard decides (STATE-SIZE-AC04).
+
+    With more than `KEPT_RUNS` runs it keeps the newest `KEPT_RUNS`; per
+    phase, command (`command_sha256`, else the masked `command`) and `dirty`
+    value the latest run, the latest matched run and the first matched red
+    run since implementing began; and every failed green or verify run at
+    the newest run's commit (VERIFY-ONCE-AC03). Kept runs keep their order
+    and fields; `history` is never trimmed.
+
+    Args:
+        state: The spec's state data, changed in place.
+    """
+    runs = state["runs"]
+    if len(runs) <= KEPT_RUNS:
+        return
+    start = implementing_start(state)
+    newest = runs[-1].get("commit") if isinstance(runs[-1], dict) else None
+    keep = set(range(len(runs) - KEPT_RUNS, len(runs)))
+    latest: dict[str, int] = {}
+    matched: dict[str, int] = {}
+    first_red: dict[str, int] = {}
+    for index, run in enumerate(runs):
+        if not isinstance(run, dict):
+            continue
+        key = _group_key(run)
+        latest[key] = index
+        if run.get("matched"):
+            matched[key] = index
+            index_at = run.get("move_index")
+            if (
+                run.get("phase") == "red"
+                and isinstance(index_at, int)
+                and index_at >= start
+                and key not in first_red
+            ):
+                first_red[key] = index
+        if isinstance(newest, str) and _is_failed(run) and run.get("commit") == newest:
+            keep.add(index)
+    keep.update(latest.values(), matched.values(), first_red.values())
+    state["runs"] = [runs[index] for index in sorted(keep)]
+
+
+def append_run(state: StateData, run: dict[str, Any]) -> None:
+    """Adds a run to a state and trims the history in the same write (STATE-SIZE-AC04)."""
+    state["runs"].append(run)
+    trim_runs(state)
 
 
 def green_since_implementing(project: Project, spec: Spec, state: StateData) -> bool:
@@ -2258,7 +2324,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     loaders = ignored_loaders(project)
     if loaders:
         record["ignored_loaders"] = loaders  # HARDENING-AC02
-    update_state(project, spec_id, lambda s: s["runs"].append(record))
+    update_state(project, spec_id, lambda s: append_run(s, record))
     result = "timed out" if timed_out else f"exit {exit_code}"
     text = f"{spec_id}: {phase} run {result}, {'matched' if matched else 'not matched'}"
     text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
@@ -2372,7 +2438,7 @@ def _shared_proof(
 
     def append(data: StateData) -> None:
         holder["run"] = reused_record(source, other, len(data["history"]))
-        data["runs"].append(holder["run"])
+        append_run(data, holder["run"])
 
     update_state(project, spec_id, append)
     record = holder["run"]

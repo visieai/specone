@@ -21,7 +21,11 @@ messages for people go to stderr.
   newline is removed. The rest is used exactly as given: `$(...)`,
   backticks and quotes are stored unchanged. Empty stdin is a usage error
   (exit 2), and so are two options given as `-` in one command. Skills pass
-  free text this way with a quoted heredoc (`<<'EOF'`).
+  free text this way with a quoted heredoc (`<<'EOF'`). Inline or on stdin,
+  free text is at most 10,000 characters and a title at most 200; text that
+  is not UTF-8 or holds a control character (U+0000 to U+001F or U+007F;
+  free text allows tab, line feed and carriage return) is a usage error
+  (exit 2) and nothing is written (STATE-SIZE).
 
 ## Exit codes
 

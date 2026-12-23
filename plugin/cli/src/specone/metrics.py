@@ -22,7 +22,7 @@ from typing import Any, cast
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
 from specone.findings import SEVERITIES, STATUSES, load_findings
 from specone.project import Project
-from specone.secrets import mask_secret_values, read_text_bounded
+from specone.secrets import TooLargeError, mask_secret_values, read_text_bounded
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
@@ -35,6 +35,7 @@ from specone.state import (
     now_iso,
     parse_time,
     record_file,
+    too_large,
     write_json_atomic,
 )
 from specone.trace import scan_tests
@@ -87,6 +88,8 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
             "entries": [],
             "summary": None,
         }
+    except TooLargeError as err:
+        raise SpeconeError(too_large("metrics", rel)) from err
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"metrics file {rel}: cannot read it: {err}") from err
     try:

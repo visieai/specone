@@ -511,6 +511,8 @@ def load_state(
         text = read_text_bounded(path)
     except FileNotFoundError:
         return default_state(spec_id)
+    except secrets.TooLargeError as err:
+        raise SpeconeError(too_large("state", rel)) from err
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"state file {rel}: cannot read it: {err}") from err
     try:
@@ -695,14 +697,47 @@ def write_text_atomic(path: Path, text: str) -> None:
         raise
 
 
+# Read with `secrets.MAX_TEXT_BYTES`; a write never makes them larger (STATE-SIZE-AC06).
+BOUNDED_FILES = frozenset({STATE_FILE, "metrics.json"})
+
+
+def too_large(kind: str, rel: str) -> str:
+    """Says a state or metrics file is too large to read and how to recover (STATE-SIZE-AC06).
+
+    Args:
+        kind: `state` or `metrics`.
+        rel: The root-relative path.
+
+    Returns:
+        The error message.
+    """
+    return (
+        f"{kind} file {rel}: too large to read (over {secrets.MAX_TEXT_BYTES:,} bytes); "
+        f"restore its last committed copy with git (`git checkout -- {rel}`); "
+        "agents never edit this file"
+    )
+
+
 def write_json_atomic(path: Path, data: object) -> None:
     """Writes JSON (2-space indent, trailing newline) atomically.
 
     Args:
         path: The target file.
         data: The JSON value.
+
+    Raises:
+        SpeconeError: When a `state.json` or `metrics.json` would be larger
+            than the CLI can read; the file is left unchanged (STATE-SIZE-AC06).
     """
-    write_text_atomic(path, json.dumps(data, indent=2, allow_nan=False) + "\n")
+    text = json.dumps(data, indent=2, allow_nan=False) + "\n"
+    if path.name in BOUNDED_FILES:
+        size = len(text.encode("utf-8", "surrogateescape"))
+        if size > secrets.MAX_TEXT_BYTES:
+            raise SpeconeError(
+                f"{path.parent.name}/{path.name}: the write would make it {size:,} bytes; "
+                f"the limit is {secrets.MAX_TEXT_BYTES:,} bytes; nothing was written"
+            )
+    write_text_atomic(path, text)
 
 
 def update_state(project: Project, spec_id: str, fn: Callable[[StateData], None]) -> StateData:

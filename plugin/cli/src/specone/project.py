@@ -74,6 +74,10 @@ def load_config(path: Path) -> dict[str, Any]:
             loaded = tomllib.load(handle)
     except tomllib.TOMLDecodeError as err:
         raise SpeconeError(f"invalid TOML in {path}: {err}") from err
+    except UnicodeDecodeError as err:  # STATE-SIZE-AC07: same form as invalid TOML
+        raise SpeconeError(
+            f"invalid TOML in {path}: not valid UTF-8 (byte {err.start}); save the file as UTF-8"
+        ) from err
     except OSError as err:
         raise SpeconeError(f"cannot read {path}: {err.strerror}") from err
     config: dict[str, Any] = {**DEFAULT_CONFIG, **loaded}
