@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "EARLY-SYNC",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T17:46:50Z",
-    "hash": "ecb58092019d38f93d51e74a28bbdf8e4ac599ae56fd642cb42355f04554310d",
-    "ac_hashes": {
-      "EARLY-SYNC-AC01": "0137dc9fbfeba8181e8da1c28e31be3898f4cef4cedb18e32189523cc3d6751b",
-      "EARLY-SYNC-AC02": "d6fa911285ff26f1f19e43f3e3d149da23f14c50dcd2327b37d3f7a9cf0776d6",
-      "EARLY-SYNC-AC03": "472d8ef893349f139584a23f9f841b21eed92dbec512724478d479e47f2a23bc",
-      "EARLY-SYNC-AC04": "3144ba2ce8f6ff0ac03ec4dbe8c1cb38bf09107412120688d753a90d82c58e4b"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -383,6 +364,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T09:45:11Z",
+      "by": "specone",
+      "note": "REVIEW-SKIP (approved): sync_reuse uses REVIEW-SKIP's kept-file rule from last_sync's commit, through the same shared function as reuse (AC03).",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -390,9 +380,9 @@
     "at": "2026-12-23T08:18:28Z"
   },
   "previous_ac_hashes": {
-    "EARLY-SYNC-AC01": "93ba83036fcb98926c2e0b6b593d665275308275127670c936b87ec9d4ad3b6a",
-    "EARLY-SYNC-AC02": "45b91076a5efac162680180eef1afc320a0874fe9ff3fbcd99ed85d7e6ef4581",
-    "EARLY-SYNC-AC03": "74c0a542f4d086c0bfae67aef7a82ae826cedeb393dd94aabd1a4336860f06fe",
+    "EARLY-SYNC-AC01": "0137dc9fbfeba8181e8da1c28e31be3898f4cef4cedb18e32189523cc3d6751b",
+    "EARLY-SYNC-AC02": "d6fa911285ff26f1f19e43f3e3d149da23f14c50dcd2327b37d3f7a9cf0776d6",
+    "EARLY-SYNC-AC03": "472d8ef893349f139584a23f9f841b21eed92dbec512724478d479e47f2a23bc",
     "EARLY-SYNC-AC04": "3144ba2ce8f6ff0ac03ec4dbe8c1cb38bf09107412120688d753a90d82c58e4b"
   },
   "last_sync": {

@@ -36,9 +36,9 @@ The spec sync checks that the code does what the ACs say and nothing more. Today
 - **Given** a spec on its branch and `specone findings scope <ID> --full --json`
 - **When** it runs
 - **Then** its result has `sync_reuse`
-- **And** `sync_reuse` is true only when `state.json` has a `last_sync` whose AC hash equals the spec's current AC hash, and no file in the spec's own files changed (committed or not) since its `commit`, by the file rule of REVIEW-REUSE-AC01 and AC02 (the same shared function; its `--full` and no-last-review cases do not apply)
+- **And** `sync_reuse` is true only when `state.json` has a `last_sync` whose AC hash equals the spec's current AC hash, and no file in the spec's own files changed (committed or not) since its `commit`, by the kept-file rule of REVIEW-REUSE-AC01 and AC02 as REVIEW-SKIP-AC01 and AC02 amend them (the same shared function; its `--full` and no-last-review cases do not apply)
 - **And** `sync_reuse` is false with no `last_sync`, after any change in the spec's own files, after any AC change (an amend after a mismatch), and when `git diff` from that commit fails
-- **And** another spec's commit on a shared branch that touches none of the spec's own files keeps `sync_reuse` true
+- **And** another spec's commit on a shared branch that changes no kept file of the spec keeps `sync_reuse` true
 - **And** the result follows `docs/schemas/findings-scope-1.schema.json`, updated with `sync_reuse`
 
 ### EARLY-SYNC-AC02: Only a clean sync is recorded
@@ -111,3 +111,5 @@ The spec sync checks that the code does what the ACs say and nothing more. Today
 - 2026-12-22: Amended (owner decision 2026-12-22): `last_sync` records the commit (no diff hash); reuse follows REVIEW-REUSE's own-file rule from that commit; `diff_sha256` and `--synced` dropped, a clean sync is recorded with the internal `findings synced <ID>`.
 - 2026-12-22: EARLY-SYNC-AC01, EARLY-SYNC-AC02, EARLY-SYNC-AC03 amended: Owner decision 2026-12-22: last_sync records the commit; REVIEW-REUSE rule; diff_sha256 and --synced dropped
 - 2026-12-23: Amended by REVIEW-SKIP-AC03: EARLY-SYNC-AC01: `sync_reuse` uses REVIEW-SKIP's reuse rule from `last_sync`'s commit. Applies only through `specone amend` after the owner approves REVIEW-SKIP. AC text unchanged.
+- 2026-12-23: Changed by REVIEW-SKIP-AC03: EARLY-SYNC-AC01: AC text now says `sync_reuse` uses REVIEW-SKIP's kept-file rule from `last_sync`'s commit.
+- 2026-12-23: EARLY-SYNC-AC01 amended: REVIEW-SKIP (approved): sync_reuse uses REVIEW-SKIP's kept-file rule from last_sync's commit, through the same shared function as reuse (AC03).
