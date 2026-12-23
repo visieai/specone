@@ -178,6 +178,21 @@ class IncludeTest(Case):
         self.assertNotIn("leaked", json.dumps(data) + json.dumps(fake.calls))
         self.assertNotIn("host.example.com", json.dumps(data))
 
+    def test_AUDIT_INPUTS_AC02_unreadable_include_fails_closed(self) -> None:
+        # AUDIT-INPUTS-AC02 with AUDIT-PRIVATE-AC02's rule for every file the
+        # stack reads: an included file that exists but cannot be read counts
+        # as private, so the app's packages with no recorded source are withheld.
+        root = self.project(
+            {"requirements.txt": "-r base.txt\nrequests==2.31.0\n", "base.txt": b"\xff\xfe\x00"}
+        )
+        fake = FakeOsv(hits={}, records={})
+        _code, data = self.audit_json(root, fake)
+        self.assertNotIn("requests", {name for _eco, name, _version in sent(fake)})
+        found = [w for w in data["warnings"] if w["code"] == "registry_unrecorded"]
+        self.assertEqual(len(found), 1, data["warnings"])
+        self.assertIn("base.txt", found[0]["files"])
+        self.assertTrue(found[0]["message"].endswith("; base.txt could not be read"), found[0])
+
 
 URL_LINES = "\n".join(
     [
