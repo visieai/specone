@@ -46,7 +46,7 @@ last_reviewed: 2026-11-30
 
 - **Given** drafted knowledge
 - **When** it is shown to the user
-- **Then** the user approves, edits or rejects each file before it is written; a file still identical to its init template is replaced once the user approves the draft; any other existing file is shown as a diff and changed only on approval; the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023)
+- **Then** the user approves, edits or rejects each file before it is written; a file still identical to its init template is replaced once the user approves the draft; any other existing file is shown as a diff and changed only on approval; the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023), except a human-only step (approve, developer review, waive), which is shown and never offered (HUMAN-ONLY)
 
 ### SKILL-INIT-AC04: Secret files are never read
 
@@ -99,3 +99,4 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section B.1 and B.2, recheck round 3): AC05 `/specone:security` also sets up on first use, and with nothing to ask the shown stack is written as confirmed, so `specone next` never sends the user to a CLI command.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC02 the knowledge-curator runs on the light model.
 - 2026-12-22: Changed by CLEAR-QUESTIONS (owner decision 2026-12-22): AC01 and AC05 state a missing test command and write it at once (CLEAR-QUESTIONS-AC04); a `no` asks for another.
+- 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES: a human-only next step (approve, developer review, waive) is shown and never offered, as the skill's Finish section and SKILL-FIX already say (HUMAN-ONLY).

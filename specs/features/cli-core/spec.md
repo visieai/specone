@@ -53,7 +53,7 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 
 ### CLI-CORE-AC04: Free text from stdin
 
-- **Given** a free-text option given as `-`: `--note` (`specone state set`, `specone approve`, `specone handoff`), `--question` (`specone state set`, `specone metrics add`), `--spec-finding` (`specone metrics add`), `--title` (`specone new`), `--reason` (`specone findings waive`, `specone knowledge record`) or `--summary` (`specone knowledge record`)
+- **Given** a free-text option given as `-`: `--note` (`specone state set`, `specone approve`, `specone handoff`, `specone amend`), `--question` (`specone state set`, `specone metrics add`), `--spec-finding` (`specone metrics add`), `--title` (`specone new`), `--reason` (`specone findings waive`, `specone knowledge record`, `specone audit waive`) or `--summary` (`specone knowledge record`)
 - **When** the command runs with the text on stdin
 - **Then** the value is read from stdin, with one trailing newline removed, and used exactly as if it had been given inline (so the STATE-SIZE-AC01 length limit and the STATE-SIZE-AC03 UTF-8 and control-character checks refuse it with exit 2, as inline); text with `$(...)`, backticks or quotes is stored unchanged; empty stdin is a usage error (exit 2); and two options given as `-` in one command is a usage error (exit 2)
 
@@ -61,7 +61,7 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 
 - **Given** the installed CLI
 - **When** `specone --help` runs
-- **Then** it exits 0 and lists the commands in two groups: "you use" with `init`, `status`, `next`, `validate` and `audit` in that order, then "used by the skills" with every other command, sorted; each command is listed once
+- **Then** it exits 0 and lists the commands in three groups: "you use" with `init`, `status`, `validate` and `audit` in that order, then "you decide" with `approve`, then "used by the skills" with every other command (`next` included), sorted; each command is listed once
 
 ## Constraints and non-goals
 
@@ -104,3 +104,5 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 - 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC01 `--version --json` prints a `specone.version/1` document; AC02 `specone --json` with no command exits 0 with that document.
 - 2026-12-23: CLI-CORE-AC04 amended by STATE-SIZE-AC01 and STATE-SIZE-AC03 (stdin text gets the same limit and UTF-8 and control-character checks as inline); `specone amend` cannot run on this spec (no state file), so the owner re-approves it with STATE-SIZE.
 - 2026-12-23: CLI-CORE-AC01, CLI-CORE-AC02 amended by INPUT-ROBUST-AC07 (`--version --json` and `--json` alone print `specone.version/1`); `specone amend` cannot run on this spec (draft), so the owner re-approves it with INPUT-ROBUST.
+- 2026-12-23: CLI-CORE-AC04 amended: FINISH-TOUCHES: the stdin option list names `amend --note` and `audit waive --reason`, which already read stdin (text matches the code).
+- 2026-12-23: CLI-CORE-AC05 amended: FINISH-TOUCHES-AC03: three groups as the code has them since COMMAND-CONSISTENCY-AC04 ("you decide" with `approve`), and `next` moves from "you use" to "used by the skills" (people type `status`).
