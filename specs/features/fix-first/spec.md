@@ -43,7 +43,7 @@ A finding closes only when a later review leaves it out and its file changed sin
 
 - **Given** a fixed claim as in AC01
 - **When** any AC01 condition fails
-- **Then** F stays open and is listed in `kept_open` with one reason: `claim at the reported commit` (R is S or not after it), `claim waits for the other lens` (no clean review of the other lens at R yet), `claim dropped` (the other lens's next end review is at another commit or dirty; the claim is removed), or `claim needs git` (outside git, or HEAD cannot be read)
+- **Then** F stays open and is listed in `kept_open` with one reason: `claim at the reported commit` (R is S or not after it), `claim waits for the other lens` (no clean review of the other lens at R yet), `claim dropped` (the claiming end review is dirty, or the other lens's next end review is at another commit or dirty; the claim is removed or not stored), or `claim needs git` (outside git, or HEAD cannot be read)
 - **And** `"fixed": true` in a `--task` run, without `same_as`, with an empty `evidence`, or naming a finding that is not open or of another lens, is rejected with exit 1, an error naming `fixed`, and nothing written
 - **And** a later run of lens L that reports F normally removes F's claim and resets its baseline, as FINDINGS-CLOSE-AC05; one that neither reports nor claims F removes the claim and applies FINDINGS-CLOSE as today
 
@@ -77,3 +77,4 @@ A finding closes only when a later review leaves it out and its file changed sin
 ## History
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
+- 2026-12-23: AC02: `claim dropped` also names a claim made in a dirty end review, which is not stored (review F2; docs/cli-json.md already says so).

@@ -160,6 +160,19 @@ class KeptOpenAC02Test(ClaimCase):
                 self.assertNotIn("fix_claim", f1)
                 self.assertIn({"id": "F1", "reason": "claim dropped"}, payload["kept_open"])
 
+    def test_FIX_FIRST_AC02_claim_in_a_dirty_review_is_dropped(self) -> None:
+        # FIX-FIRST-AC02: the claiming end review itself is dirty: no claim is stored.
+        with mock.patch.dict(os.environ, git_env(), clear=True):
+            root = self.repo()
+            self.add(root, [finding()])
+            self.commit(root)
+            (root / "src/b.py").write_text("y = 9\n", encoding="utf-8")
+            payload = self.add(root, [claim()])
+            f1 = self.status(payload)
+            self.assertEqual(f1["status"], "open")
+            self.assertNotIn("fix_claim", f1)
+            self.assertEqual(payload["kept_open"], [{"id": "F1", "reason": "claim dropped"}])
+
     def test_FIX_FIRST_AC02_claim_needs_git(self) -> None:
         with mock.patch.dict(os.environ, git_env(), clear=True):
             root = self.project(config=CONFIG, extra={"src/a.py": "x = 1\n"})
