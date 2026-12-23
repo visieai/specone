@@ -145,28 +145,18 @@ class StrictTimingTest(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(len(timings(self.out)), 2)
 
-    def test_SLOW_TESTS_AC01_lines_are_utf8(self) -> None:
-        # SLOW-TESTS-AC01: the file is UTF-8, whatever the locale.
+    def test_SLOW_TESTS_AC01_lines_are_appended_in_utf8(self) -> None:
+        # SLOW-TESTS-AC01: lines are appended, never overwriting what is there, and the
+        # file is UTF-8 whatever the locale.
+        self.out.write_text("earlier.test 1.0\n", encoding="utf-8")
         project = make_project(self.root, {"test_name.py": NON_ASCII})
         done = strict(
             project, "tests.test_name", "--timing-file", str(self.out), env={"LC_ALL": "C"}
         )
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("tests.test_name.T.test_\u00fcber", timings(self.out))
-
-    def test_SLOW_TESTS_AC01_lines_are_appended(self) -> None:
-        # SLOW-TESTS-AC01: lines are appended, never overwriting what is there.
-        self.out.write_text("earlier.test 1.0\n", encoding="utf-8")
-        project = make_project(self.root, {"test_ok.py": PASSING})
-        strict(project, "tests.test_ok", "--timing-file", str(self.out))
-        self.assertEqual(set(timings(self.out)), {"earlier.test", "tests.test_ok.T.test_ok"})
-
-    def test_SLOW_TESTS_AC01_option_form_with_equals_sign(self) -> None:
-        # SLOW-TESTS-AC01: `--timing-file=PATH` names the file too.
-        project = make_project(self.root, {"test_ok.py": PASSING})
-        done = strict(project, "tests.test_ok", f"--timing-file={self.out}")
-        self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertEqual(set(timings(self.out)), {"tests.test_ok.T.test_ok"})
+        found = timings(self.out)
+        self.assertEqual(found.get("earlier.test"), 1.0)
+        self.assertIn("tests.test_name.T.test_\u00fcber", found)
 
     def test_SLOW_TESTS_AC01_no_option_writes_nothing(self) -> None:
         # SLOW-TESTS-AC01: run directly, the runner writes no timing anywhere.
@@ -331,17 +321,6 @@ class SlowestListTest(unittest.TestCase):
         _, out = quiet(self.mod.print_slowest, [])
         self.assertEqual(out.strip(), "10 slowest tests: none recorded")
 
-    def test_SLOW_TESTS_AC02_workers_get_the_timing_option(self) -> None:
-        # SLOW-TESTS-AC02: with and without --coverage the worker names its timing file.
-        for coverage in (False, True):
-            with self.subTest(coverage=coverage):
-                cmd = self.mod.worker_command("tests.a", coverage, timing=Path("/t/0.txt"))
-                self.assertIn("--timing-file", cmd)
-                at = cmd.index("--timing-file")
-                self.assertEqual(Path(cmd[at + 1]), Path("/t/0.txt"))
-                self.assertLess(cmd.index(str(self.mod.STRICT)), at)
-                self.assertLess(at, cmd.index("tests.a"))
-
     def test_SLOW_TESTS_AC02_coverage_run_prints_the_list(self) -> None:
         # SLOW-TESTS-AC02: `--coverage` runs (make check) print the list too.
         try:
@@ -366,7 +345,7 @@ class NoCiTest(unittest.TestCase):
     def run_without_ci(self, value: str | None, files: dict[str, str]) -> tuple[int | None, str]:
         """Runs a project with CI unset or empty; checks no timing file or folder was made."""
         set_ci(self, value)
-        project = make_project(self.root / f"p{value!r}", files)
+        project = make_project(self.root / f"p{value!r}-{len(files)}-{min(files)}", files)
         made: list[Path] = []
         named: list[Path | None] = []
         real = self.mod.worker_command
@@ -386,26 +365,20 @@ class NoCiTest(unittest.TestCase):
         return code, out
 
     def test_SLOW_TESTS_AC02_without_ci_output_is_as_before(self) -> None:
-        # SLOW-TESTS-AC02: CI unset or empty: no list; the summary is the last output.
-        for value in (None, ""):
-            with self.subTest(CI=value):
-                code, out = self.run_without_ci(value, {"test_ok.py": PASSING})
-                self.assertEqual(code, 0, out)
+        # SLOW-TESTS-AC02: CI unset or empty: no list; the summary is the last output and
+        # the exit code is kept. SLOW-TESTS-AC01: no timing file is named, so none is written
+        # (checked in run_without_ci).
+        cases = (
+            (None, PASSING, 0, "OK:"),
+            ("", PASSING, 0, "OK:"),
+            (None, FAILING, 1, "FAILED:"),
+        )
+        for value, module, want, last in cases:
+            with self.subTest(CI=value, last=last):
+                code, out = self.run_without_ci(value, {f"test_{want}.py": module})
+                self.assertEqual(code, want, out)
                 self.assertNotIn("slowest", out)
-                self.assertTrue(out.rstrip().splitlines()[-1].startswith("OK:"), out)
-
-    def test_SLOW_TESTS_AC02_without_ci_failed_run_keeps_its_output(self) -> None:
-        # SLOW-TESTS-AC02: a failed run without CI ends with its FAILED summary, exit 1.
-        code, out = self.run_without_ci(None, {"test_bad.py": FAILING})
-        self.assertEqual(code, 1, out)
-        self.assertNotIn("slowest", out)
-        self.assertTrue(out.rstrip().splitlines()[-1].startswith("FAILED:"), out)
-
-    def test_SLOW_TESTS_AC01_without_ci_no_timing_is_written(self) -> None:
-        # SLOW-TESTS-AC01: par_tests.py run without CI names no timing file (checked in
-        # run_without_ci), so no worker writes one.
-        code, out = self.run_without_ci("", {"test_ok.py": PASSING})
-        self.assertEqual(code, 0, out)
+                self.assertTrue(out.rstrip().splitlines()[-1].startswith(last), out)
 
 
 class MissingTimingTest(unittest.TestCase):

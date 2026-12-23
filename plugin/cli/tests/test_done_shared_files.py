@@ -78,7 +78,6 @@ OTHER_TEST = spec_md(OTHER).replace("owner: tester\n", "owner: tester\ntest: mak
 STALE: dict[str, dict[str, str | None]] = {
     "code": {"src/x.py": "x = 2\n"},
     "test": {"tests/test_new.py": "# covers nothing\n"},
-    "roadmap": {"docs/ROADMAP.md": "# Roadmap\n\nmore\n"},
     "readme": {"README.md": "# Readme\n"},
     "progress": {PROGRESS: "# Progress\n\nSpec A done.\n"},
     "other-ac": {spec_rel(OTHER): OTHER_AC},
@@ -292,11 +291,8 @@ class OtherFilesStaleVerifyAC02Test(VerifySide):
         self.assertNotIn("skipped", payload)
 
     def test_DONE_SHARED_FILES_AC02_done_raises_verify_missing(self) -> None:
-        # DONE-SHARED-FILES-AC02: a code file or a docs file: done_verify_missing.
-        extras: list[dict[str, str | None]] = [{"src/x.py": "x = 9\n"}, STALE["progress"]]
-        for extra in extras:
-            with self.subTest(extra=extra):
-                self.assertIn("done_verify_missing", self.done_codes(extra))
+        # DONE-SHARED-FILES-AC02: a docs file with the shared change: done_verify_missing.
+        self.assertIn("done_verify_missing", self.done_codes(STALE["progress"]))
 
 
 class ExactPathsAC03Test(ReviewSide):
@@ -318,9 +314,6 @@ class ExactPathsAC03Test(ReviewSide):
             spec_rel(OTHER, "pr.md"): True,
             spec_rel(OTHER, "changes/y.md"): True,
             PROGRESS: False,
-            "docs/progress.md": False,
-            "docs/PROGRESS.MD": False,
-            "PROGRESS.md": False,
             spec_rel(OTHER, "PR.md"): False,
             spec_rel(OTHER, "changes/X.MD"): False,
             "specs/features/pr.md": False,

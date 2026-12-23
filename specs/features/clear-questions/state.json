@@ -266,6 +266,39 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 169 modules, 4553 tests, 10 workers\n10 slowest tests:\n56.49s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n36.85s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n36.60s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n31.88s cli: tests.test_done_shared_files.OtherFilesStaleAC02Test.test_DONE_SHARED_FILES_AC02_other_files_make_review_stale\n26.92s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n26.19s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n25.98s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n20.28s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n19.97s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\n18.77s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLEAR-QUESTIONS",
+      "command_sha256": "8795d234a05f4dad84cf79cb4646498c8dfc98530ae33f818f6f52aad66a1c3c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c9f2085c699606bd3c88115e17b3e4c4b5fa3b09",
+      "dirty": false,
+      "duration_s": 9.343,
+      "started_at": "2026-12-23T06:23:42Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLEAR-QUESTIONS\"\nOK: 6 modules, 164 tests, 1 workers (load 23.2 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "94c3f1064b0db291ff2a359cc6b3993c2ff593b5",
+      "dirty": false,
+      "duration_s": 725.507,
+      "started_at": "2026-12-23T07:18:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4747 tests, 1 workers (load 28.2 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false
     }
   ],
   "history": [
@@ -403,11 +436,39 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T06:23:35Z",
+      "by": "specone",
+      "note": "test trim",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T08:04:39Z",
+      "by": "specone",
+      "note": "test trim: redundant cases removed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T08:09:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
-    "at": "2026-12-22T19:28:25Z"
+    "commit": "47b403dedceab261af657e50c79d178a94e6e9b6",
+    "at": "2026-12-23T08:08:54Z"
   },
   "previous_ac_hashes": {
     "CLEAR-QUESTIONS-AC01": "d5b9a920d3ae9c75bd7c88e2d8d571136eee8a44fb82489d848de83577aa5584",

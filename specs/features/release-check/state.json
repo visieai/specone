@@ -89,6 +89,73 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 154 modules, 4223 tests, 10 workers\n10 slowest tests:\n64.65s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n38.81s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n36.93s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n30.21s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n24.32s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n23.99s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n22.01s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n19.99s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n18.67s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n18.14s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6127482364afab99e6a78c18e1624f1f94aca4e6",
+      "dirty": false,
+      "duration_s": 2.973,
+      "started_at": "2026-12-23T06:23:23Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\nOK: 1 modules, 13 tests, 1 workers (load 28.1 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6127482364afab99e6a78c18e1624f1f94aca4e6",
+      "dirty": true,
+      "duration_s": 3.02,
+      "started_at": "2026-12-23T06:23:35Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\nOK: 1 modules, 13 tests, 1 workers (load 24.6 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "eb4ae62acbec0678951987f367a8aedab245da20",
+      "dirty": false,
+      "duration_s": 3.074,
+      "started_at": "2026-12-23T06:27:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\nOK: 1 modules, 13 tests, 6 workers (load 4.1 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8cc74db71466e43a170e75489e42f4353ed08321",
+      "dirty": false,
+      "duration_s": 231.175,
+      "started_at": "2026-12-23T06:52:47Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4747 tests, 3 workers (load 7.5 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
@@ -154,10 +221,38 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T06:23:23Z",
+      "by": "specone",
+      "note": "test trim",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T08:04:40Z",
+      "by": "specone",
+      "note": "test trim: redundant cases removed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T08:09:04Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ff2e7d319944d12f6217982b5bd3db7da61612f2",
-    "at": "2026-12-23T00:07:28Z"
+    "commit": "47b403dedceab261af657e50c79d178a94e6e9b6",
+    "at": "2026-12-23T08:08:58Z"
   }
 }

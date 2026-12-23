@@ -152,6 +152,39 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 169 modules, 4550 tests, 10 workers\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DIST-SMOKE",
+      "command_sha256": "12462b4ba2587e1e2e8a050ac1797dbadfb040716ca8ee526b934d3ed5144d07",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "77bde1219f0ca142f0948f69e6b2df051ee991f6",
+      "dirty": false,
+      "duration_s": 49.053,
+      "started_at": "2026-12-23T06:28:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"DIST-SMOKE\"\nOK: 2 modules, 56 tests, 1 workers (load 10.9 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d5a767eebb54e74a1530eedef6454b31f835d680",
+      "dirty": false,
+      "duration_s": 195.071,
+      "started_at": "2026-12-23T06:56:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4747 tests, 4 workers (load 6.1 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false
     }
   ],
   "history": [
@@ -271,11 +304,39 @@
       "note": "review: F1 F2 fixed, F3 nit open",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T06:28:49Z",
+      "by": "specone",
+      "note": "test trim",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T08:04:38Z",
+      "by": "specone",
+      "note": "test trim: redundant cases removed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T08:09:02Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
-    "at": "2026-12-22T18:54:54Z"
+    "commit": "47b403dedceab261af657e50c79d178a94e6e9b6",
+    "at": "2026-12-23T08:08:53Z"
   },
   "previous_ac_hashes": {
     "DIST-SMOKE-AC01": "a9de56011215fffa66e487f8daef0cb0817beea90ecfbdec5586cbc87420826e",

@@ -175,15 +175,9 @@ class NoReuseAC02Test(ReuseCase):
                 git(root, "commit", "-q", "-m", "rename")
                 self.assertIs(self.reuse(root), False)
 
-    def test_REVIEW_REUSE_AC02_secret_file_anywhere(self) -> None:
-        # REVIEW-REUSE-AC02: a secret file changed anywhere voids reuse.
-        root = self.reviewed_b()
-        self.commit(root, {f"deploy/{SECRET_NAME}": "TOKEN=x\n"})
-        self.assertIs(self.reuse(root), False)
-
-    def test_REVIEW_REUSE_AC02_secret_file_renamed_or_copied(self) -> None:
-        # REVIEW-REUSE-AC02: a secret file renamed or copied voids reuse.
-        for how in ("rename", "copy"):
+    def test_REVIEW_REUSE_AC02_secret_file_changed_renamed_or_copied(self) -> None:
+        # REVIEW-REUSE-AC02: a secret file changed anywhere, renamed or copied voids reuse.
+        for how in ("change", "rename", "copy"):
             with self.subTest(how=how):
                 root = self.branch()
                 self.commit(root, {f"deploy/{SECRET_NAME}": "TOKEN=x\n"}, "secret")
@@ -191,7 +185,9 @@ class NoReuseAC02Test(ReuseCase):
                 self.commit(root, {"lib/c.py": "c = 1\n"}, "entries")
                 self.add(root, [], lens="spec-compliance")
                 self.add(root, [], lens="security")
-                if how == "rename":
+                if how == "change":
+                    self.commit(root, {f"deploy/{SECRET_NAME}": "TOKEN=y\n"})
+                elif how == "rename":
                     git(root, "mv", f"deploy/{SECRET_NAME}", "deploy/kept.txt")
                     git(root, "commit", "-q", "-m", "rename")
                 else:
@@ -216,13 +212,11 @@ class NoReuseAC02Test(ReuseCase):
 
     def test_REVIEW_REUSE_AC02_uncommitted_change_under_entry(self) -> None:
         # REVIEW-REUSE-AC02: an uncommitted change under an entry counts too.
-        for name in ("src/a.py", "tests/t.py"):
-            with self.subTest(name=name):
-                root = self.reviewed_b()
-                self.commit(root, {"src/b.py": "y = 2\n"})
-                (root / name).parent.mkdir(parents=True, exist_ok=True)
-                (root / name).write_text("# changed\n", encoding="utf-8")
-                self.assertIs(self.reuse(root), False)
+        root = self.reviewed_b()
+        self.commit(root, {"src/b.py": "y = 2\n"})
+        (root / "tests").mkdir(parents=True, exist_ok=True)
+        (root / "tests/t.py").write_text("# changed\n", encoding="utf-8")
+        self.assertIs(self.reuse(root), False)
 
     def test_REVIEW_REUSE_AC02_ac_changed(self) -> None:
         # REVIEW-REUSE-AC02: B's ACs changed.

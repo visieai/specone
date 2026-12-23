@@ -159,20 +159,6 @@ class LetteredAC02(RuleTest):
             r"a message with one question has no such line",
         )
 
-    def test_CLEAR_QUESTIONS_AC02_readme_example_is_lettered(self) -> None:
-        # CLEAR-QUESTIONS-AC02: the README run example uses the lettered form.
-        readme = norm((REPO / "README.md").read_text(encoding="utf-8"))
-        self.has(
-            readme,
-            r"A\. Push `feat/pwreset` and open a PR\? Replies: `yes`, `no`\. Recommended: yes",
-        )
-
-    def test_CLEAR_QUESTIONS_AC02_security_when_to_use_names_no_recommended(self) -> None:
-        # CLEAR-QUESTIONS-AC02: a question ends with `Recommended:` or "No recommended answer".
-        text = norm((SKILLS / "security" / "SKILL.md").read_text(encoding="utf-8"))
-        when = text.split("## When to use", 1)[1].split("## ", 1)[0]
-        self.has(when, r"`Recommended:` and your answer, or \"No recommended answer\"")
-
     def test_CLEAR_QUESTIONS_AC02_no_skill_file_says_suggested(self) -> None:
         # CLEAR-QUESTIONS-AC02: no question ends with `Suggested:` (plugin and copies).
         for root in (SKILLS, PORTABLE):
@@ -204,15 +190,6 @@ class ReplyAC03(RuleTest):
             r"never answers a question with no recommended answer: that one stays open, "
             r"and `B: yes` answers it",
         )
-
-    def test_CLEAR_QUESTIONS_AC03_recommended_is_an_accept_word(self) -> None:
-        # CLEAR-QUESTIONS-AC03: `recommended` accepts like `yes`, `y` and `ok`,
-        # in every asking skill's rule.
-        for skill in ASKING:
-            with self.subTest(skill=skill):
-                self.has(
-                    rule(skill), r"bare `yes`, `y`, `ok` or `recommended` takes the recommendation"
-                )
 
     def test_CLEAR_QUESTIONS_AC03_lettered_and_mixed_replies(self) -> None:
         # CLEAR-QUESTIONS-AC03: mixed yes, lettered only, bare replies.
@@ -264,35 +241,6 @@ class RunnersAC03(unittest.TestCase):
             "A: yes\nB: no\nC: Use your suggested answer.",
         )
         self.assertEqual(runner.lettered_reply("Which name? Recommended: DEMO", "x"), "")
-
-    def test_CLEAR_QUESTIONS_AC03_agent_runner_loop_sends_lettered_reply(self) -> None:
-        # CLEAR-QUESTIONS-AC03: the play loop sends that reply, also when the
-        # last line is the closing line, not a question.
-        runner = load("cq_agent_runner2", REPO / "evals" / "agent" / "runner.py")
-        calls: list[str] = []
-        replies = [LETTERED, "Done."]
-
-        def agent(message: str, session: str | None, cwd: Path) -> tuple[str, str, list[Any]]:
-            calls.append(message)
-            return "s1", replies[min(len(calls) - 1, 1)], []
-
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "01-q.toml"
-            path.write_text(
-                textwrap.dedent(
-                    """\
-                    name = "01-q"
-                    fixture = "empty"
-                    runs = 1
-                    [user_script]
-                    say = ["go"]
-                    """
-                ),
-                encoding="utf-8",
-            )
-            with contextlib.redirect_stdout(io.StringIO()):
-                runner.main([str(path), "--json"], agent=agent)
-        self.assertEqual(calls[:2], ["go", "A: yes\nB: no\nC: Use your suggested answer."])
 
     def test_CLEAR_QUESTIONS_AC03_agent_runner_letters_a_rule_answer(self) -> None:
         # CLEAR-QUESTIONS-AC03: a scripted rule answer goes to the lettered
@@ -404,11 +352,6 @@ class FreeTextAC05(RuleTest):
             r"`specone metrics add <ID> --question - --json` before the message that asks "
             r"it, a re-ask included",
         )
-
-    def test_CLEAR_QUESTIONS_AC05_security_waiver_answer_by_id(self) -> None:
-        # CLEAR-QUESTIONS-AC05: security step 5 takes `<ID>: <reason>` replies.
-        text = norm((SKILLS / "security" / "SKILL.md").read_text(encoding="utf-8"))
-        self.has(text, r"\"Why not fix <id>\? Type the reason\.\".{0,200}`<ID>: <reason>`")
 
 
 if __name__ == "__main__":

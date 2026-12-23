@@ -133,31 +133,36 @@ class OldBranchAC01Test(FillBranchCase):
         self.assertIn(OLD_REASON.format(branch="feat/demo", base="main"), message)
         self.assert_fix_at_end(message, "main")
 
-    def test_MAP_FILL_BRANCH_AC01_old_branch_refused_from_main(self) -> None:
-        root, _first = self.old_branch()
-        self.check_refused(root)
+    def test_MAP_FILL_BRANCH_AC01_old_branch_refused_from_every_position(self) -> None:
+        # From main, another branch, checked out (with a working-tree change),
+        # detached HEAD, and with an old origin/main tip too.
+        # MAP-FILL-BRANCH-AC02: with no origin/main (the "main" case), only the local
+        # tip is checked, and the old branch is still refused.
+        def other(root: Path) -> None:
+            git(root, "checkout", "-q", "-b", "other")
 
-    def test_MAP_FILL_BRANCH_AC01_old_branch_refused_from_another_branch(self) -> None:
-        root, _first = self.old_branch()
-        git(root, "checkout", "-q", "-b", "other")
-        self.check_refused(root)
+        def checked_out(root: Path) -> None:
+            git(root, "checkout", "-q", "feat/demo")
+            self.write(root, {"src/c.py": "c = 1\n"})
 
-    def test_MAP_FILL_BRANCH_AC01_old_branch_refused_when_checked_out(self) -> None:
-        root, _first = self.old_branch()
-        git(root, "checkout", "-q", "feat/demo")
-        self.write(root, {"src/c.py": "c = 1\n"})  # a working-tree change
-        self.check_refused(root)
+        def detached(root: Path) -> None:
+            git(root, "checkout", "-q", "--detach", "feat/demo")
 
-    def test_MAP_FILL_BRANCH_AC01_old_branch_refused_with_detached_head(self) -> None:
-        root, _first = self.old_branch()
-        git(root, "checkout", "-q", "--detach", "feat/demo")
-        self.check_refused(root)
+        def old_origin(root: Path) -> None:
+            git(root, "update-ref", "refs/remotes/origin/main", "main")
 
-    def test_MAP_FILL_BRANCH_AC01_old_branch_refused_with_old_origin_too(self) -> None:
-        # Neither the local main tip nor the origin/main tip is in the branch.
-        root, _first = self.old_branch()
-        git(root, "update-ref", "refs/remotes/origin/main", "main")
-        self.check_refused(root)
+        cases = {
+            "main": lambda root: None,
+            "other": other,
+            "checked_out": checked_out,
+            "detached": detached,
+            "old_origin": old_origin,
+        }
+        for name, setup in cases.items():
+            with self.subTest(position=name):
+                root, _first = self.old_branch()
+                setup(root)
+                self.check_refused(root)
 
 
 class BaseAC02Test(FillBranchCase):
@@ -171,11 +176,6 @@ class BaseAC02Test(FillBranchCase):
         self.move_main(root)
         fill = self.filled(root)
         self.assertEqual((fill["branch"], fill["added"]), ("feat/demo", ADDED))
-
-    def test_MAP_FILL_BRANCH_AC02_missing_origin_checks_local_tip(self) -> None:
-        # No origin/main: only the local tip is checked, and it is not in the branch.
-        root, _first = self.old_branch()
-        self.assertIn(OLD_REASON.format(branch="feat/demo", base="main"), self.refused(root))
 
     def test_MAP_FILL_BRANCH_AC02_unrelated_main_uses_master(self) -> None:
         # `main` shares no history with the branch, so `master` is the base.

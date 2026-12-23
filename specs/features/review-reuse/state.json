@@ -136,6 +136,39 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 154 modules, 4233 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-REUSE",
+      "command_sha256": "9cd47f80a98c1717d01aaf8b1b5a2350d801b575138bbba34bd19a27f62b9509",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c133665692137a5af9e48d44192bcaeccc2d4131",
+      "dirty": false,
+      "duration_s": 40.24,
+      "started_at": "2026-12-23T06:27:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-REUSE\"\nOK: 3 modules, 68 tests, 7 workers (load 4.0 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "904440569b9fddc1575c4c053d49b57d9e698009",
+      "dirty": false,
+      "duration_s": 271.713,
+      "started_at": "2026-12-23T06:34:05Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4747 tests, 3 workers (load 7.6 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false
     }
   ],
   "history": [
@@ -220,10 +253,38 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T06:27:48Z",
+      "by": "specone",
+      "note": "test trim",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T08:04:40Z",
+      "by": "specone",
+      "note": "test trim: redundant cases removed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T08:09:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "33f312d353454d13257dfe887c7017c7b489d9d9",
-    "at": "2026-12-22T16:46:53Z"
+    "commit": "47b403dedceab261af657e50c79d178a94e6e9b6",
+    "at": "2026-12-23T08:08:57Z"
   }
 }

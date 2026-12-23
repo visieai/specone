@@ -216,6 +216,39 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 169 modules, 4549 tests, 10 workers\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=PARALLEL-CHECK",
+      "command_sha256": "74c9f8fdbf82919285bbbb48de735c7afd68febc2ee7ed614874dac9d888ab24",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1fdddde5a9c8ca69b2dc9ad42743d64dd1efc0dc",
+      "dirty": false,
+      "duration_s": 0.41,
+      "started_at": "2026-12-23T06:30:57Z",
+      "output_tail": "python3 scripts/test_spec.py \"PARALLEL-CHECK\"\nOK: 1 modules, 9 tests, 1 workers (load 9.5 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c54f214df829d3486ee37a97c823706c13ceaf78",
+      "dirty": false,
+      "duration_s": 280.47,
+      "started_at": "2026-12-23T07:12:58Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4747 tests, 4 workers (load 7.0 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false
     }
   ],
   "history": [
@@ -353,11 +386,39 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T06:30:57Z",
+      "by": "specone",
+      "note": "test trim",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T08:04:39Z",
+      "by": "specone",
+      "note": "test trim: redundant cases removed, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T08:09:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
-    "at": "2026-12-22T18:49:38Z"
+    "commit": "47b403dedceab261af657e50c79d178a94e6e9b6",
+    "at": "2026-12-23T08:08:57Z"
   },
   "previous_ac_hashes": {
     "PARALLEL-CHECK-AC01": "b44d2dd58025757693435cdd8207b585ade498a99768adccfe3df3eb5acc080e",
