@@ -39,7 +39,6 @@ from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
 CLI_SRC = REPO / "plugin" / "cli" / "src"
-SKILLS = REPO / "plugin" / "skills"
 PORTABLE = "plugin/cli/src/specone/templates/skills"
 TEMPLATE = REPO / "plugin" / "templates" / "feature-spec.md"
 SPEC_ID = "TOOLCHECK"

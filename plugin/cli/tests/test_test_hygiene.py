@@ -300,11 +300,6 @@ def make_recipe(target: str) -> list[str]:
     return lines
 
 
-def suite_lines(target: str) -> list[str]:
-    """Returns the recipe lines of a target that run a test suite (`discover`)."""
-    return [line for line in make_recipe(target) if "discover" in line]
-
-
 SCRATCH_CLEAN = """import unittest
 
 
