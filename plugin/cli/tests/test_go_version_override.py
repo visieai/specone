@@ -278,5 +278,20 @@ class SkillAC03(unittest.TestCase):
                 self.assertIn("from [audit] go_version", " ".join(crlf.split()))
 
 
+class FixTextAC03(StdlibCase):
+    """GO-VERSION-OVERRIDE-AC03: the open item's fix command from the setting."""
+
+    def test_GO_VERSION_OVERRIDE_AC03_next_fix_command_names_the_setting(self) -> None:
+        fake = FakeOsv(
+            hits={("Go", "stdlib", "1.22.0"): [STDLIB_ID]}, records={STDLIB_ID: STDLIB_RECORD}
+        )
+        files = {**TWO_APPS, CONFIG: config('"1.22"')}
+        _code, payload, _fake = self.audit_json(files, fake)
+        self.assertIn(
+            f"build with Go 1.22.5 or later, then set [audit] go_version to 1.22.5 ({STDLIB_ID})",
+            payload["next"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
