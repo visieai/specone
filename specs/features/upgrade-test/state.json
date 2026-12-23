@@ -105,6 +105,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 156 modules, 4248 tests, 10 workers\n10 slowest tests:\n20.96s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n15.96s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n12.33s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n12.26s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n9.49s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n8.77s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n7.90s cli: tests.test_skill_implement.CliContractAC05Test.test_SKILL_IMPLEMENT_AC05_green_same_command\n7.71s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.28s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n7.20s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c7001d69a67a586d349eb0524c27ab73cbee926e",
+      "dirty": false,
+      "duration_s": 197.921,
+      "started_at": "2026-12-22T23:55:34Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_upgrade_release (exit 1) ====\n.....previous release v0.31.0\nF..\n======================================================================\nFAIL: test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict (tests.test_upgrade_release.UpgradeFromPreviousReleaseTest.test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_release.py\", line 295, in test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict\n    self.assertEqual(stray, [], f\"{note}: init changed more than skills and config\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.specone/.gitignore'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'.specone/.gitignore'\n\n- ['.specone/.gitignore']\n+ [] : previous release v0.31.0: init changed more than skills and config\n\n----------------------------------------------------------------------\nRan 8 tests in 9.335s\n\nFAILED (failures=1)\nFAILED: 1 of 170 modules failed (170 modules, 4562 tests, 10 workers)\n10 slowest tests:\n18.20s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n15.09s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n14.79s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n14.57s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n14.49s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n13.27s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n13.05s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\n12.83s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n11.37s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n11.26s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\nmake: *** [test] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [

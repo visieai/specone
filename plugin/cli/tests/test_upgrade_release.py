@@ -290,9 +290,13 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
             line.split(None, 1)[1]
             for line in git(p, "status", "--porcelain", env=up.env).splitlines()
         ]
-        allowed = re.compile(r"^(\.claude/skills/|\.agents/skills/|\.specone/config\.toml$)")
+        # UPGRADE-TEST-AC01 (amended 2026-12-23): `.specone/.gitignore` may change too,
+        # since INIT-CONFLICT-HELP-AC02 adds `backup/` to it.
+        allowed = re.compile(
+            r"^(\.claude/skills/|\.agents/skills/|\.specone/config\.toml$|\.specone/\.gitignore$)"
+        )
         stray = [path for path in changed if not allowed.match(path.strip('"'))]
-        self.assertEqual(stray, [], f"{note}: init changed more than skills and config")
+        self.assertEqual(stray, [], f"{note}: init changed more than skills, config and gitignore")
 
         code, again = self.head(up, "init", "--tools", TOOLS)
         self.assertEqual(code, 0, f"{note}: second init failed: {again}")
