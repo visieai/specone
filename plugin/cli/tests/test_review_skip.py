@@ -12,7 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 from unittest import mock
 
-from tests.flow_support import spec_rel
+from tests.flow_support import spec_rel, write_state
 from tests.test_review_reuse import NOTHING_TEXT, OTHER, REUSE_TEXT, SECRET_NAME, ReuseCase
 from tests.test_workflow import SPEC
 
@@ -170,3 +170,39 @@ class SharedAC03Test(SkipCase):
             self.assertFalse(self.at_head(root))
             self.assertIs(self.scope(root, "--full")["sync_reuse"], False)
         self.assertGreaterEqual(shared.call_count, 3)
+
+
+class NextSpeedTest(SkipCase):
+    """QA-MASS-AC05 (speed, D0023): `next` asks git each spec-free question once per run."""
+
+    def test_QA_MASS_AC05_next_runs_each_review_diff_once(self) -> None:
+        # QA-MASS-AC05: a verifying spec reviewed at an older commit costs one
+        # `git diff` per question, not one per `review_at_head` call or lens;
+        # the REVIEW-SKIP-AC03 answer is unchanged, and nothing is kept between runs.
+        from specone import secrets
+
+        root = self.reviewed()
+        write_state(root, SPEC, state="verifying", lane="quick")
+        self.commit(root, {"src/b.py": "y = 2\n"}, THEIRS)
+        real = secrets.run_quietly
+        calls: list[list[str]] = []
+
+        def counted(cmd: list[str], *args: object, **kwargs: object) -> object:
+            calls.append([str(part) for part in cmd])
+            return real(cmd, *args, **kwargs)  # type: ignore[arg-type]
+
+        for command in (["next"], ["next", SPEC]):
+            with self.subTest(command=command):
+                calls.clear()
+                with mock.patch.object(secrets, "run_quietly", counted):
+                    code, payload = self.cli(root, *command)
+                self.assertEqual(code, 0, payload)
+                self.assertIn("verify (tests", payload["reason"])
+                renames = [c for c in calls if "--find-copies-harder" in c]
+                names = [c for c in calls if "--name-only" in c and "diff" in c]
+                self.assertEqual(len(renames), 1, renames)
+                self.assertEqual(len(names), 1, names)
+        self.commit(root, {"src/b.py": "y = 3\n"}, "chore: tidy")
+        code, payload = self.cli(root, "next", SPEC)
+        self.assertEqual(code, 0, payload)
+        self.assertIn("run the review (none is current)", payload["reason"])
