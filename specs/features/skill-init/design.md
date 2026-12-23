@@ -338,13 +338,18 @@ to a second folder and run `.specone/bin/specone --version` there. Then run
 - [x] 3.3 Finish `knowledge-curator.md`: glob-scoped search, module mode, budget rule (covers: SKILL-INIT-AC02, SKILL-INIT-AC04)
 - [x] 3.4 Finish `init/SKILL.md`: mode question and suggestion, stack batch, test-command rule, approval rule, finish block (covers: SKILL-INIT-AC01, SKILL-INIT-AC03)
 - [x] 3.5 Run the PLUGIN-BASE file tests (shared blocks exact, field rules) and `claude plugin validate ./plugin --strict` (covers: SKILL-INIT-AC01, SKILL-INIT-AC04)
-- [ ] 3.6 Run `/specone:init` by hand on `python-requirements-pinned` (common) and `python-django` (apps); fix the skill text from what is seen (covers: SKILL-INIT-AC01, SKILL-INIT-AC02, SKILL-INIT-AC03)
+- [ ] 3.6 Run `/specone:init` by hand on `python-requirements-pinned` (common) and `python-django` (apps); fix the skill text from what is seen (new pattern: a manual run; replaced by the scripted init evals and RELEASE-EVAL in v0.32) (covers: SKILL-INIT-AC01, SKILL-INIT-AC02, SKILL-INIT-AC03)
 
 ### Phase 4: Evals and docs
 
-- [ ] 4.1 Run `evals/init/` 01 to 09 with the agent runner when it exists (QA-MASS-AC04), 5 runs each, pass rate 0.8 (covers: SKILL-INIT-AC01, SKILL-INIT-AC02, SKILL-INIT-AC03, SKILL-INIT-AC04)
+- [ ] 4.1 Run `evals/init/` 01 to 09 with the agent runner when it exists (QA-MASS-AC04), 5 runs each, pass rate 0.8 (new pattern: a manual run; replaced by the scripted init evals and RELEASE-EVAL in v0.32) (covers: SKILL-INIT-AC01, SKILL-INIT-AC02, SKILL-INIT-AC03, SKILL-INIT-AC04)
 - [x] 4.2 Update README (submodule on `dist`, `clone --recursive`), ARCHITECTURE (launcher order), CHANGELOG (covers: INSTALL-ANY-TOOL-AC01)
 - [x] 4.3 `make check`, `specone validate SKILL-INIT --require-tests` (evals count as tests via `tests: [evals/init/]`) (covers: SKILL-INIT-AC01, SKILL-INIT-AC02, SKILL-INIT-AC03, SKILL-INIT-AC04)
+
+### Amend (2026-12-23)
+
+- [x] 5.1 SKILL-INIT-AC03: a human-only next step is shown, never offered (reuse: the shared next-step block (plugin/skills/init/SKILL.md)); tests updated in FINISH-TOUCHES (covers: SKILL-INIT-AC03)
+- [x] 5.2 SKILL-INIT-AC05: setup on first use, already built by the "Set up on first use" block of the spec, fix and security skills (reuse: that block (plugin/skills/spec/SKILL.md)); tested in test_skill_agentic (covers: SKILL-INIT-AC05)
 
 ## Open questions for the owner
 
