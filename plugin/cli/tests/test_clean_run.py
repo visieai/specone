@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
+from specone.secrets import mask_local_paths
 from tests.flow_support import json_out, read_state, spec_md, write_state
 from tests.git_support import git
 from tests.schema_check import check, load_schema
@@ -169,7 +170,9 @@ class CleanCheckoutAC01Test(CleanRunCase):
         self.assertEqual(run["commit"], head)
         self.assertEqual(run["cwd"], "app")
         self.assertEqual(run["command_sha256"], sha(self.cmd))
-        self.assertEqual(run["command"], self.cmd)
+        # A work-tree run records the command with local paths masked
+        # (CLI-HARDENING-AC08): the interpreter may sit under the home folder.
+        self.assertEqual(run["command"], mask_local_paths(self.cmd, root))
         self.assertEqual(check(payload, load_schema("testrun-1")), [], payload)
         self.assertEqual(read_state(root, SPEC)["runs"][-1], run)
 
@@ -186,6 +189,27 @@ class CleanCheckoutAC01Test(CleanRunCase):
         self.assertNotIn(str(Path(cwd).parent), run["output_tail"])
         self.assertNotIn("ignored_loaders", run)
         self.assertNotIn("git-ignored", out)
+
+    def test_CLEAN_RUN_AC01_checkout_top_masked_when_project_is_below_git_top(self) -> None:
+        # CLEAN-RUN-AC01: with the project root below the git top level, the
+        # checkout's own top folder shows in output_tail as the work tree's top
+        # folder would (masked as any local path), never as the checkout path.
+        files = {"app/top.py": "import pathlib\nprint('top is', pathlib.Path.cwd().parents[1])\n"}
+        src = self.project(config=CLEAN_CONFIG, extra=files, spec=spec_md(SPEC, app="app"))
+        top = self.tmp()
+        root = top / "proj"
+        shutil.copytree(src, root)
+        (top / "README.md").write_text("top\n", encoding="utf-8")
+        git(top, "init", "-q", "-b", "main")
+        git(top, "add", "-A")
+        git(top, "commit", "-q", "-m", "base")
+        write_state(root, SPEC, state="verifying", history=path_to("verifying"), runs=[])
+        code, payload = self.run_phase(root, cmd=f"{PY} top.py")
+        self.assertEqual(code, 0, payload)
+        run = payload["run"]
+        self.assertEqual(run.get("checkout"), "clean", run)
+        self.assertIn(f"top is {mask_local_paths(str(top), root)}\n", run["output_tail"])
+        self.assertNotIn("specone-run-", run["output_tail"])
 
     def test_CLEAN_RUN_AC01_text_notes_head_and_uncommitted_count(self) -> None:
         # CLEAN-RUN-AC01: the notes name the short HEAD and the uncommitted files.

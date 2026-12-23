@@ -256,7 +256,9 @@ def _mask_prefix(text: str, path: Path, mark: str) -> str:
     return text
 
 
-def mask_local_paths(text: str, root: Path, also: Path | None = None) -> str:
+def mask_local_paths(
+    text: str, root: Path, also: Path | None = None, also_top: Path | None = None
+) -> str:
     """Masks local folders in text that is committed (CLI-HARDENING-AC08).
 
     The project root becomes `<project>` first, then the user's home folder
@@ -268,12 +270,24 @@ def mask_local_paths(text: str, root: Path, also: Path | None = None) -> str:
         root: The project root.
         also: Another folder that stands for the project root, such as the
             project inside a clean checkout (CLEAN-RUN-AC01), masked first.
+        also_top: The folder above `also` that stands for the git top level
+            (the clean checkout's own folder when the project root is below
+            the top level); it is written as the real top level, then masked
+            like any other path, so a checkout path never shows.
 
     Returns:
         The masked text.
     """
     if also is not None:
         text = _mask_prefix(text, also, "<project>")
+        if also_top is not None and also_top != also:
+            try:
+                depth = len(also.relative_to(also_top).parts)
+            except ValueError:
+                depth = 0
+            if depth:
+                real_top = root.resolve().parents[depth - 1]
+                text = _mask_prefix(text, also_top, str(real_top))
     text = _mask_prefix(text, root, "<project>")
     try:
         home = Path.home()
