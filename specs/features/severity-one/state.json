@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "SEVERITY-ONE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:47:57Z",
+    "hash": "30ff9462a0ca9c62e95b28b205852717cc28fe78756e43a34533c25f1703b287",
+    "ac_hashes": {
+      "SEVERITY-ONE-AC01": "52f475ba30b739935184c94cc3ebe4356ab7fdf3f6cfd9930917b95f5411fcc6",
+      "SEVERITY-ONE-AC02": "b188d43e4fac73049190bfcd5420f5c1a715b0c90c46b53fce03930a834fcfe5",
+      "SEVERITY-ONE-AC03": "13fdc01520ce6ab1528843eea9416e21a9646874001db5e715f64a2a858f1af6"
+    },
+    "test_hash": "9a7d7cc7868cb95a389cf2cb8ea983dd0e8aea1791b9dab7f57800739459e9a6",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "bfec75dae27f07369bf77613a5902eabed0b3c2e6cc0fbf1c469dcd2dc63f82f"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +41,15 @@
       "at": "2026-12-23T00:40:25Z",
       "by": "specone",
       "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:47:57Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

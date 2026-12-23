@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:48:00Z",
+    "hash": "607a3fa5bdaa2120450fbecdf68a78368d518b1ea04b36c55245afacd662a9f7",
+    "ac_hashes": {
+      "GUARD-GAPS-TWO-AC01": "64b464f4cd8743021d6b4ef5794d4ae97ec8d585534cf3a864c3d648f76a7776",
+      "GUARD-GAPS-TWO-AC02": "c6c38f433bda3bd84a4869f499853c38b7279a1b6f823b27d69630f88df4c67c",
+      "GUARD-GAPS-TWO-AC03": "5e1fd2b67a67fbd8d7d78958caeb0aedf80e6c2ad5eac63907c19343bcdec7b7",
+      "GUARD-GAPS-TWO-AC04": "5f7825f5d6a0fba31f354e45a36587fad17ced88f5e0404679d61397658adbf9"
+    },
+    "test_hash": "e8fcdf1d7cff705005df3f807d0433d240493c9a61bc3708997141d49a8acc45",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "8711e89ac94ed360245e3e69102a52f6f426ac08a84437e25a23560223023e7a"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-23T00:40:30Z",
       "by": "specone",
       "note": "fix: guard misses module forms, case-changed proof files, five write tools and prints two JSON docs; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:48:00Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

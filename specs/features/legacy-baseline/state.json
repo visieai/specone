@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "LEGACY-BASELINE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:47:59Z",
+    "hash": "8594c3306310f28a67cbc7a9734762ed45d014ae57063aaba3fd01e7801f965b",
+    "ac_hashes": {
+      "LEGACY-BASELINE-AC01": "b713caf4837fc7177501ae2e628f7eb3a951675f624875ebd5c6e076e58ee8a4",
+      "LEGACY-BASELINE-AC03": "5574c177990b1883e946de2f3b860a5a92b34c5315f931f970ac58c1be663185",
+      "LEGACY-BASELINE-AC04": "b6791fe4556f7ab6e669be31b6b7d222205a0fba67c210ba7e530c8e13bc4d01",
+      "LEGACY-BASELINE-AC05": "f7a0edbafbe1cd2b72a19887d9be127d9e7ac1cc105fc62b4282facc0e2a308d",
+      "LEGACY-BASELINE-AC06": "27fad966911067459d90d7f11bdedc96cffecdfbeac02875633020f077e48bda",
+      "LEGACY-BASELINE-AC07": "a0392b3233987a2122e98fe4ee0616dcb5c5eff15ba27d6e2d5bf06798a25018"
+    },
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +44,15 @@
       "at": "2026-12-23T00:40:58Z",
       "by": "specone",
       "note": "ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:47:59Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

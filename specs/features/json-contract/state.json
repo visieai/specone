@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "JSON-CONTRACT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T00:48:01Z",
+    "hash": "1ba69643dc98d397e831dca134c62b9966f5be5cc3cf0d58d34939be556a5c0e",
+    "ac_hashes": {
+      "JSON-CONTRACT-AC01": "339ccd303d0c7bbcc583189f70384afbf5cea86c42aa556ea50660272bbcf4ab",
+      "JSON-CONTRACT-AC02": "1e5da07f8e08c859a51b65d14e8780bb7d10eb13906e56b3ff61884e9627908f",
+      "JSON-CONTRACT-AC03": "c35bcf22f47bd42d0703c2bddf362f957ffc3f71a5e62a7525ceafcb778053f0",
+      "JSON-CONTRACT-AC04": "7ddd390f767a45ffa27c7f81fa2a2590622eab45c9cea21c73696d5e60ee6159",
+      "JSON-CONTRACT-AC05": "17710d9de3ec87d7194a8e9f8062721e8e9ddcecc11b8904d9b46e0c8dc0c908"
+    },
+    "test_hash": "2eb466580896dad5ff21d7ef52fd049014fc8106b237b645bec31f17f26f89f3",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "2fb2efefb8e4e308b5d83d3d4c2de2406f7b88bdada3e8313d9a5d91150c5674"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +43,15 @@
       "at": "2026-12-23T00:41:48Z",
       "by": "specone",
       "note": "fix: JSON outputs break their schemas (move-1, state-list-1, findings-scope-1), superpowers hook exits 1 on invalid TOML, findings add writes review.sarif then exits 1; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:48:01Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
