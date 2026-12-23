@@ -171,18 +171,18 @@
     {
       "from": "done",
       "to": "draft",
-      "at": "2026-12-23T05:23:32Z",
+      "at": "2026-12-23T05:53:44Z",
       "by": "specone",
-      "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "note": "AC-HASH-FULL: AC01 records hash_version 2; AC02 a changed wrapped clause line of a version 2 approval makes it stale, and previous_hash_version is kept; Constraints name both hash rules",
       "rework": true,
       "forced": false
     },
     {
       "from": "draft",
       "to": "spec_review",
-      "at": "2026-12-23T05:23:33Z",
+      "at": "2026-12-23T05:53:44Z",
       "by": "specone",
-      "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "note": "AC-HASH-FULL: AC01 records hash_version 2; AC02 a changed wrapped clause line of a version 2 approval makes it stale, and previous_hash_version is kept; Constraints name both hash rules",
       "rework": false,
       "forced": false
     }

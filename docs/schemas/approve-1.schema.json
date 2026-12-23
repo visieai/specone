@@ -60,6 +60,10 @@
         "ac_hashes": {
           "type": "object"
         },
+        "hash_version": {
+          "type": "integer",
+          "description": "The AC hash rule of this approval: 2 hashes whole clauses (AC-HASH-FULL); absent means 1, the keyword-line rule."
+        },
         "test_hash": {
           "type": "string"
         },

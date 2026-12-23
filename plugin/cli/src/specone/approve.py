@@ -77,17 +77,53 @@ def _collapse(text: str) -> str:
     return _SPACE_RE.sub(" ", text.strip())
 
 
-def hash_lines(ac: AC) -> list[str]:
-    """Returns the lines an AC hash covers (CLI-APPROVE-AC01, AC02).
+HASH_VERSION = 2
+"""The hash version new approvals record (AC-HASH-FULL-AC01)."""
+
+
+def _clauses(ac: AC) -> list[str]:
+    """Returns an AC body as whole clauses (AC-HASH-FULL-AC01, AC02).
+
+    A Given/When/Then/And/But line starts a clause; every other non-blank
+    line joins the current one (text before the first keyword line is its own
+    clause). HTML comment lines (`<!--` to `-->`) are skipped.
 
     Args:
         ac: The AC.
 
     Returns:
-        `"<ID>: <title>"` followed by each Given/When/Then/And/But line, each
-        stripped with whitespace runs collapsed (list marker and bold kept).
+        Each clause's lines joined by one space, whitespace runs collapsed.
+    """
+    clauses: list[list[str]] = []
+    comment = False
+    for _, line in ac.body:
+        text = line.strip()
+        if comment or text.startswith("<!--"):
+            comment = "-->" not in text
+            continue
+        if not text:
+            continue
+        if not clauses or _KEYWORD_RE.match(bare_line(line)):
+            clauses.append([])
+        clauses[-1].append(text)
+    return [_collapse(" ".join(clause)) for clause in clauses]
+
+
+def hash_lines(ac: AC, version: int = HASH_VERSION) -> list[str]:
+    """Returns the lines an AC hash covers (CLI-APPROVE-AC01, AC-HASH-FULL-AC01).
+
+    Args:
+        ac: The AC.
+        version: 1 for the old rule, 2 for the clause rule.
+
+    Returns:
+        `"<ID>: <title>"` followed by each Given/When/Then/And/But line
+        (version 1) or each whole clause (version 2), each stripped with
+        whitespace runs collapsed (list marker and bold kept).
     """
     lines = [_collapse(f"{ac.id}: {ac.title}")]
+    if version != 1:
+        return lines + _clauses(ac)
     for _, line in ac.body:
         text = bare_line(line)
         if _KEYWORD_RE.match(text):
@@ -107,42 +143,69 @@ def _sha256(lines: list[str]) -> str:
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
-def ac_hash(ac: AC) -> str:
+def ac_hash(ac: AC, version: int = HASH_VERSION) -> str:
     """Returns the hash of one AC (CLI-APPROVE-AC01).
 
     Args:
         ac: The AC.
+        version: The hash version (`hash_lines`).
 
     Returns:
-        The SHA-256 hex digest of `hash_lines(ac)`.
+        The SHA-256 hex digest of `hash_lines(ac, version)`.
     """
-    return _sha256(hash_lines(ac))
+    return _sha256(hash_lines(ac, version))
 
 
-def spec_hash(spec: Spec) -> str:
+def spec_hash(spec: Spec, version: int = HASH_VERSION) -> str:
     """Returns the hash of a spec's whole Acceptance criteria section.
 
     ACs without a valid ID are skipped (validation already fails for them).
 
     Args:
         spec: The spec.
+        version: The hash version (`hash_lines`).
 
     Returns:
         The SHA-256 hex digest of the kept lines of every AC, in file order.
     """
-    return _sha256([line for ac in spec.acs if ac.id is not None for line in hash_lines(ac)])
+    return _sha256(
+        [line for ac in spec.acs if ac.id is not None for line in hash_lines(ac, version)]
+    )
 
 
-def ac_hashes(spec: Spec) -> dict[str, str]:
+def hash_version(record: dict[str, Any], key: str = "hash_version") -> int | None:
+    """Reads the hash version of an approval (AC-HASH-FULL-AC03, AC04).
+
+    Args:
+        record: The approval, or the state for `previous_hash_version`.
+        key: The field name.
+
+    Returns:
+        1 when the field is absent, the value when it is the integer 1 or 2,
+        else None (unknown).
+    """
+    if key not in record:
+        return 1
+    value = record[key]
+    return value if type(value) is int and value in (1, 2) else None
+
+
+def unknown_version_text(record: dict[str, Any]) -> str:
+    """The message for an unknown `hash_version` (AC-HASH-FULL-AC03)."""
+    return f"unknown hash_version {json.dumps(record.get('hash_version'))}; approve again"
+
+
+def ac_hashes(spec: Spec, version: int = HASH_VERSION) -> dict[str, str]:
     """Returns one hash per AC ID (CLI-APPROVE-AC01).
 
     Args:
         spec: The spec.
+        version: The hash version (`hash_lines`).
 
     Returns:
         AC ID to `ac_hash`.
     """
-    return {ac.id: ac_hash(ac) for ac in spec.acs if ac.id is not None}
+    return {ac.id: ac_hash(ac, version) for ac in spec.acs if ac.id is not None}
 
 
 def open_questions(spec: Spec) -> list[str]:
@@ -286,7 +349,12 @@ def is_stale(spec: Spec, state: StateData) -> bool:
     approval = state.get("approval")
     if not isinstance(approval, dict):
         return False
-    return bool(approval.get("hash") != spec_hash(spec)) or bool(changed_test_fields(spec, state))
+    version = hash_version(approval)
+    if version is None:
+        return True  # AC-HASH-FULL-AC03: an unknown version is stale
+    return bool(approval.get("hash") != spec_hash(spec, version)) or bool(
+        changed_test_fields(spec, state)
+    )
 
 
 def changed_acs(spec: Spec, state: StateData) -> list[str]:
@@ -297,14 +365,18 @@ def changed_acs(spec: Spec, state: StateData) -> list[str]:
         state: The spec's state data.
 
     Returns:
-        The AC IDs whose hash differs from the recorded per-AC hash, sorted;
-        empty when there is no approval or no per-AC hashes.
+        The AC IDs whose hash, by the approval's `hash_version`, differs
+        from the recorded per-AC hash, sorted; every AC for an unknown
+        version; empty when there is no approval or no per-AC hashes.
     """
     approval = state.get("approval")
     old = approval.get("ac_hashes") if isinstance(approval, dict) else None
     if not isinstance(old, dict):
         return []
-    new = ac_hashes(spec)
+    version = hash_version(cast(dict[str, Any], approval))  # AC-HASH-FULL-AC03: its own rule
+    if version is None:
+        return sorted(set(old) | set(ac_hashes(spec)))
+    new = ac_hashes(spec, version)
     return sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
 
 
@@ -313,10 +385,13 @@ def stale_text(spec: Spec, state: StateData) -> str:
     approval = state.get("approval")
     if not isinstance(approval, dict):
         approval = {}
+    version = hash_version(approval)
+    if version is None:
+        return unknown_version_text(approval)
     changed = changed_acs(spec, state)
     fields = changed_test_fields(spec, state)
     parts = []
-    if changed or approval.get("hash") != spec_hash(spec):
+    if changed or approval.get("hash") != spec_hash(spec, version):
         parts.append(f"the ACs ({', '.join(changed)})" if changed else "the ACs")
     if fields and "test_hash" in approval and "test_field_hashes" not in approval:
         parts.append("the front matter `test` or `tests`")  # only the combined hash
@@ -1187,13 +1262,15 @@ def approval_record(
         identity: The git identity to store; None reads it with `git_identity`.
 
     Returns:
-        `by`, `at`, `hash`, `ac_hashes`, `test_hash`, `test_field_hashes`, `git`.
+        `by`, `at`, `hash`, `ac_hashes`, `hash_version`, `test_hash`,
+        `test_field_hashes`, `git`.
     """
     return {
         "by": by,
         "at": now_iso(),
         "hash": spec_hash(spec),
         "ac_hashes": ac_hashes(spec),
+        "hash_version": HASH_VERSION,
         "test_hash": test_hash(spec),
         "test_field_hashes": test_field_hashes(spec),
         "git": git_identity(project) if identity is None else identity,
