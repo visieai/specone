@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
@@ -684,13 +685,17 @@ def _positive_int(text: str) -> int:
     return int(text)
 
 
-def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
+def _refusals(
+    project: Project, spec: Spec, state: StateData, issues: list[Issue] | None = None
+) -> list[Refusal]:
     """Collects every reason a spec cannot be approved (CLI-APPROVE-AC01).
 
     Args:
         project: The project.
         spec: The spec.
         state: Its state data.
+        issues: Validate issues already found for a run over several specs
+            (LEGACY-BASELINE-AC01); None validates this spec now.
 
     Returns:
         The refusals, none forceable.
@@ -708,7 +713,8 @@ def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
             command = f"{cli_launcher(project)} state set {spec.id} spec_review --by <name>"
             message += f"; run `{command}` first"
         refusals.append(Refusal("not_in_spec_review", message, False))
-    issues, _count = validate(project, [cast(str, spec.id)])
+    if issues is None:
+        issues, _count = validate(project, [cast(str, spec.id)])
     refusals.extend(
         Refusal("validation_errors", f"{issue.code}: {issue.message}", False)
         for issue in issues
@@ -888,7 +894,11 @@ def _not_legacy_reason(project: Project, spec: Spec, state_exists: bool) -> str 
 
 
 def _baseline_one(
-    project: Project, ref: str, by: str, identity: dict[str, str | None]
+    project: Project,
+    ref: str,
+    by: str,
+    identity: dict[str, str | None],
+    issues: Callable[[], list[Issue]] | None = None,
 ) -> dict[str, Any]:
     """Records or refuses the baseline of one spec (LEGACY-BASELINE-AC01, AC03, AC04).
 
@@ -897,6 +907,8 @@ def _baseline_one(
         ref: The spec ID or folder name.
         by: Who approves.
         identity: The git identity to store.
+        issues: Gives the validate issues of every spec of the run, found
+            once (review nit validate-per-spec); None validates this spec.
 
     Returns:
         One `results` entry: `id`, `approved` (false), `outcome`, `acs`,
@@ -950,7 +962,10 @@ def _baseline_one(
                 spec_id, "refused", acs, [Refusal("approval_stale", message, False)], state
             )
         return entry(spec_id, "unchanged", acs, [], state)
-    refusals = [r for r in _refusals(project, spec, state) if r.code != "not_in_spec_review"]
+    found_issues = issues() if issues is not None else None
+    refusals = [
+        r for r in _refusals(project, spec, state, found_issues) if r.code != "not_in_spec_review"
+    ]
     if refusals:
         return entry(spec_id, "refused", acs, refusals, state)
     with locked(local_file(project, f"{spec_id}.json")):
@@ -1024,7 +1039,14 @@ def _run_baseline(args: argparse.Namespace, project: Project, ids: list[str]) ->
     if not by:
         raise UsageError("no approver name: set git user.name, or give --by with your name")
     refs = ids or _baseline_ids(project)
-    results = [_baseline_one(project, ref, by, identity) for ref in refs]
+    found: list[list[Issue]] = []
+
+    def issues() -> list[Issue]:
+        if not found:  # one validate for every spec of the run, only when one needs it
+            found.append(validate(project, refs)[0])
+        return found[0]
+
+    results = [_baseline_one(project, ref, by, identity, issues) for ref in refs]
     lines = []
     for result in results:
         approval = result["approval"] or {}

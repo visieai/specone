@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LEGACY-BASELINE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -109,6 +109,23 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3ae001cdb9f5b569b893e1ff76e57e5a95157555",
+      "dirty": true,
+      "duration_s": 3.904,
+      "started_at": "2026-12-23T07:34:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\n==== FAILED cli: tests.test_legacy_baseline (exit 1) ====\n......F.............\n======================================================================\nFAIL: test_LEGACY_BASELINE_AC01_validates_the_project_once (tests.test_legacy_baseline.BaselineAC01Test.test_LEGACY_BASELINE_AC01_validates_the_project_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_baseline.py\", line 126, in test_LEGACY_BASELINE_AC01_validates_the_project_once\n    self.assertEqual(spy.call_count, 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: 3 != 1\n\n----------------------------------------------------------------------\nRan 20 tests in 1.174s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 50 tests, 4 workers (load 6.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -200,6 +217,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:34:54Z",
+      "by": "specone",
+      "note": "review fixes validate-per-spec",
+      "rework": true,
       "forced": false
     }
   ],
