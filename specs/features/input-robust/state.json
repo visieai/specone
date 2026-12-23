@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INPUT-ROBUST",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -118,10 +118,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:56:32Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8559e5c34ecf4b6a6c24d6407adcaddbfa49b23e",
-    "at": "2026-12-23T05:27:49Z"
+    "commit": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
+    "at": "2026-12-23T05:56:31Z"
   }
 }
