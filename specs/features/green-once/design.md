@@ -46,4 +46,4 @@ None.
 
 - [x] 1.1 Write failing tests for GREEN-ONCE-AC01, GREEN-ONCE-AC02, GREEN-ONCE-AC03 and GREEN-ONCE-AC04 (covers: GREEN-ONCE-AC01, GREEN-ONCE-AC02, GREEN-ONCE-AC03, GREEN-ONCE-AC04)
 - [x] 1.2 `testrun --phase green --skip-proven` reuses or runs the command; the no-behavior move counts an unspoiled reused run and the red-green guard ignores it (covers: GREEN-ONCE-AC01, GREEN-ONCE-AC02, GREEN-ONCE-AC03; reuse: `_shared_proof` (plugin/cli/src/specone/workflow.py:2577), `source_run` (plugin/cli/src/specone/shared_proof.py:128), `spoiled` (plugin/cli/src/specone/shared_proof.py:195))
-- [ ] 1.3 Skills pass `--skip-proven` on the no-behavior green run; docs; DONE-LEAN amend (covers: GREEN-ONCE-AC04, GREEN-ONCE-AC01; reuse: `make skills` (Makefile))
+- [x] 1.3 Skills pass `--skip-proven` on the no-behavior green run; docs; DONE-LEAN amend (covers: GREEN-ONCE-AC04, GREEN-ONCE-AC01; reuse: `make skills` (Makefile))

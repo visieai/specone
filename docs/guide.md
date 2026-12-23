@@ -156,7 +156,7 @@ and enters `implementing` before recording the failing tests.
 |---|---|
 | Plan | Tasks, each with "reuse: ..." (an existing helper) or "new pattern: <why>" |
 | Tests | Tests for each AC; `specone testrun <ID> --phase red` records them failing |
-| Code | Implement the change, then run `specone testrun <ID> --phase green` with the same configured test command as red |
+| Code | Implement the change, then run `specone testrun <ID> --phase green` with the same configured test command as red. A fix that changes no behavior runs it with `--skip-proven`: when another spec already passed the app's full `test` cleanly at this commit, that run is reused (`proven_by`) instead of running the suite again |
 | Review | Two reviewers check the whole diff, one for spec compliance and one for security (in the quick lane, one reviewer checks both) |
 | Verify | Record the app check with `specone testrun <ID> --phase verify --cmd "<check>"` or run the configured test, lint and type checks separately. Then run `specone validate <ID> --require-tests` and compare the change with the spec |
 | Knowledge | New facts and patterns, each citing a real `file:line` (or "nothing new" with a reason) |
