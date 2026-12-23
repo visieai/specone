@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-FIRST",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -200,11 +200,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:44Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "b824f0ed257aee40314bf64780c1277d7dd17bf8",
-    "at": "2026-12-23T10:14:27Z"
+    "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+    "at": "2026-12-23T12:12:30Z"
   },
   "previous_ac_hashes": {
     "FIX-FIRST-AC01": "eec4d6e09ebc5b6cd4699ea31cf120c3ee56693aebfe5ee7b4da18409f5c882e",

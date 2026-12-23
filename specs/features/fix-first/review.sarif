@@ -70,7 +70,8 @@
         },
         {
           "ruleId": "spec-compliance/dirty-claim-reason",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A claim made in a dirty end review is refused with `claim dropped`, a reason AC02 defines only for the other lens's later review; the AC does not name this case."
           },
@@ -99,11 +100,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Keep as documented, or raise a proposal to name the case in AC02.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:14:26Z",
             "seen_commit": "b824f0ed257aee40314bf64780c1277d7dd17bf8",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T12:12:30Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+              "at": "2026-12-23T12:12:30Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -115,16 +121,19 @@
       "properties": {
         "spec_id": "FIX-FIRST",
         "last_review": {
-          "commit": "b824f0ed257aee40314bf64780c1277d7dd17bf8",
-          "spec_sha256": "d66c76b7bafd0fdc5bd92fb898aa4a40dd9b407c53c18463bf346a8b3c72a9ac",
-          "ac_sha256": "b451aeff4d15c51e003d37693ec1ef59b20ba574c72b8954a150453805d880ee",
-          "at": "2026-12-23T10:14:27Z",
+          "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+          "spec_sha256": "475c1d2f297e79ba7313e78d2547d94977de295c4ad00237fb4bba8678903f77",
+          "ac_sha256": "fc6dd1b93c16cb336d4977a5e73b8e7acd59b1f7b728eb4c9012cf84d8678804",
+          "at": "2026-12-23T12:12:30Z",
           "lenses": {
-            "spec-compliance": "b824f0ed257aee40314bf64780c1277d7dd17bf8",
-            "security": "b824f0ed257aee40314bf64780c1277d7dd17bf8"
+            "spec-compliance": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+            "security": "d37617f7c31051337ccf06f90dbbbacdfeb708b4"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "5b2b673ce3b422e18cc4cb2ffc4e7a9676950ccf",
             "1.3": "652e26fe2700d5ce33eb5e2a4880d52df56401c7"
