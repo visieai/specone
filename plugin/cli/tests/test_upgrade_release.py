@@ -414,6 +414,18 @@ class FailClosedTest(unittest.TestCase):
         os_tests = "\n".join(job_block(self.text, "os-tests"))
         self.assertRegex(os_tests, r"scripts/par_tests\.py .*plugin/cli")
 
+    def test_UPGRADE_TEST_AC04_os_tests_run_upgrade_tests_only_off_pull_requests(self) -> None:
+        # UPGRADE-TEST-AC04 (CI-SPEED): check runs them on a pull request; os-tests
+        # fetch the tag and run the suite on any other event (the merge queue).
+        self.assertRegex(self.text, r"(?m)^  merge_group:")
+        skip = r"if: github\.event_name != 'pull_request'\n\s+run: python scripts/"
+        os_tests = "\n".join(job_block(self.text, "os-tests"))
+        self.assertRegex(os_tests, skip + r"fetch_release_tag\.py")
+        self.assertRegex(os_tests, skip + r"par_tests\.py .*plugin/cli")
+        check = "\n".join(job_block(self.text, "check"))
+        self.assertIn("python scripts/fetch_release_tag.py", check)
+        self.assertNotIn("github.event_name", check)
+
     def untagged_repo(self) -> Path:
         repo = self.tmp / "repo"
         repo.mkdir()

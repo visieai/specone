@@ -60,8 +60,8 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 ### UPGRADE-TEST-AC04: It runs on every OS and fails closed without the tag
 
 - **Given** `.github/workflows/ci.yml`
-- **When** the `check` job (Linux) and `os-tests` job (macOS, Windows) run the CLI test suite on a code pull request
-- **Then** the upgrade tests run in both (they live in `plugin/cli/tests/`), and both jobs fetch the previous release tag with `python scripts/fetch_release_tag.py` (CI-FETCH-TAGS-AC01)
+- **When** the `check` job (Linux) runs the CLI test suite on a code pull request and in the merge queue, and the `os-tests` job (macOS, Windows) runs it in the merge queue (on a pull request its steps are skipped, CI-SPEED)
+- **Then** the upgrade tests run in both (they live in `plugin/cli/tests/`), and both jobs fetch the previous release tag with `python scripts/fetch_release_tag.py` (CI-FETCH-TAGS-AC01) whenever they run the suite
 - **And** when no previous release tag is found, the tests fail with `no previous v* release tag (run python scripts/fetch_release_tag.py)`
 - **And** when `git` is missing, they fail with `git not found`
 - **And** when `CI` is unset (a local clone without tags), they are skipped with the same message
@@ -117,3 +117,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-23: AC01: `.gitattributes` may change too, since STATE-MERGE-AC04 adds the `state.json` merge line on init.
 - 2026-12-23: UPGRADE-TEST-AC01 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)
 - 2026-12-23: Constraint on the one-tag fetch updated (v0.32 final audit): there is no docs-only path since CI-SPEED. AC text unchanged.
+- 2026-12-23: UPGRADE-TEST-AC04 amended: v0.32 final audit: CI-SPEED skips the os-tests steps on a pull request, so macOS and Windows run the upgrade tests in the merge queue; a test checks the `if:` condition.
