@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVE-ONE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -179,11 +179,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:15:18Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "3af7a29ac2caefc37b389935af7e2b05e10a8d2d",
-    "at": "2026-12-23T16:39:02Z"
+    "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+    "at": "2026-12-23T17:15:12Z"
   },
   "previous_ac_hashes": {
     "WAIVE-ONE-AC01": "2a8bf9974402259e9547b21e49c3e2d32ba8b800b42fc50d09215d83b9f18271",
