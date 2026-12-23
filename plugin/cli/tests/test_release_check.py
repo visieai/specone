@@ -4,6 +4,7 @@ AC01: `make release-check` runs check, mass, tool-check and the two stale checks
 AC02: a failed part never hides another part's result; logs live in a temp folder.
 AC03: a dirty working tree is named in a last warning line, never failing the run.
 AC04: the release rules in CONTRIBUTING.md name the check.
+RELEASE-EVAL-AC05 adds a sixth part, release-eval, after releases-stale.
 """
 
 from __future__ import annotations
@@ -24,8 +25,10 @@ from typing import Any
 REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / "scripts" / "release_check.py"
 CONTRIBUTING = REPO / "CONTRIBUTING.md"
-NAMES = ["check", "mass", "tool-check", "skills-stale", "releases-stale"]
-SUMMARY = re.compile(r"^(check|mass|tool-check|skills-stale|releases-stale): (ok|FAILED)$")
+NAMES = ["check", "mass", "tool-check", "skills-stale", "releases-stale", "release-eval"]
+SUMMARY = re.compile(
+    r"^(check|mass|tool-check|skills-stale|releases-stale|release-eval): (ok|FAILED)$"
+)
 TIMEOUT = 60
 
 # Loads scripts/release_check.py, swaps its parts for the stubs given as JSON, runs main.
@@ -134,9 +137,10 @@ class PartsAndOrder(unittest.TestCase):
         self.assertEqual(got[2][1], ["make", "tool-check", "PY=/p"])
         self.assertEqual(got[3][1], ["/p", "scripts/dist.py", "skills", "--check", "--repo", "."])
         self.assertEqual(got[4][1], ["/p", "scripts/dist.py", "releases", "--check", "--repo", "."])
-        for part in got[3:]:
+        self.assertEqual(got[5][1], ["/p", "scripts/release_eval.py", "--check"])
+        for part in got[3:5]:
             self.assertEqual((part[2] or {}).get("PYTHONPATH"), "plugin/cli/src")
-        for part in got[:3]:
+        for part in [*got[:3], got[5]]:
             self.assertNotIn("PYTHONPATH", part[2] or {})
 
     @unittest.skipUnless(shutil.which("make"), "make not installed")
@@ -186,7 +190,7 @@ class FailuresNeverHide(unittest.TestCase):
         expected = [f"{name}: {'FAILED' if name == 'mass' else 'ok'}" for name in NAMES]
         self.assertEqual(summary(proc), expected)
         first_summary = out.index(expected[0])
-        self.assertEqual(out[first_summary : first_summary + 5], expected)
+        self.assertEqual(out[first_summary : first_summary + len(NAMES)], expected)
         log_at = max(i for i, line in enumerate(out) if "OUTPUT-OF-mass" in line)
         self.assertLess(log_at, first_summary)
 
@@ -196,16 +200,16 @@ class FailuresNeverHide(unittest.TestCase):
         stubs[2] = ["tool-check", [str(run.root / "no-such-tool")]]
         proc = run.run(stubs)
         self.assertNotEqual(proc.returncode, 0)
-        self.assertEqual(run.ran(), ["check", "mass", "skills-stale", "releases-stale"])
+        self.assertEqual(run.ran(), [name for name in NAMES if name != "tool-check"])
         self.assertIn("tool-check: FAILED", summary(proc))
-        self.assertEqual(len(summary(proc)), 5)
+        self.assertEqual(len(summary(proc)), len(NAMES))
 
     def test_RELEASE_CHECK_AC02_log_folder_deleted_pass_or_fail(self) -> None:
         for failing in ({}, {"check": 1}):
             with self.subTest(failing=failing):
                 run = Run(self)
                 proc = run.run(run.stubs(failing))
-                self.assertEqual(len(summary(proc)), 5, proc.stdout + proc.stderr)
+                self.assertEqual(len(summary(proc)), len(NAMES), proc.stdout + proc.stderr)
                 self.assertEqual(list(run.tmp.iterdir()), [])
 
     @unittest.skipIf(os.name == "nt", "POSIX signals")

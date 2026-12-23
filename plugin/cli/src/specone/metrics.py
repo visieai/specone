@@ -4,7 +4,8 @@ The file `<spec folder>/metrics.json` (D0045) is itself an `specone.metrics/1` d
 `add` appends entries (AC01), `record` replaces the summary computed from the
 entries, the state history, `review.sarif` and the trace (AC02). `summary`
 gives medians per lane across `done` specs and writes nothing
-(METRICS-BASELINE-AC03).
+(METRICS-BASELINE-AC03); with `--since <ref>` only over the specs finished
+since that git ref, plus the batch's medians and totals (METRICS-SINCE).
 """
 
 from __future__ import annotations
@@ -22,7 +23,14 @@ from typing import Any, cast
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command, global_flags
 from specone.findings import SEVERITIES, STATUSES, load_findings
 from specone.project import Project
-from specone.secrets import TooLargeError, mask_secret_values, read_text_bounded
+from specone.secrets import (
+    MAX_TEXT_BYTES,
+    TooLargeError,
+    git,
+    git_text,
+    mask_secret_values,
+    read_text_bounded,
+)
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
@@ -35,6 +43,7 @@ from specone.state import (
     now_iso,
     parse_time,
     record_file,
+    state_path,
     too_large,
     write_json_atomic,
 )
@@ -44,6 +53,8 @@ METRICS_FILE = "metrics.json"
 SCHEMA = "specone.metrics/1"
 SCHEMA_VERSION = 1
 SUMMARY_SCHEMA = "specone.metrics-summary/1"
+FILL_REFUSED = "fill_refused"
+"""The entry kind `map --fill` adds when it refuses an old branch (METRICS-SINCE-AC04)."""
 
 
 def metrics_path(project: Project, spec_id: str) -> Path:
@@ -141,16 +152,19 @@ def add_entry(
     value: str | int,
     step: str | None,
     agents: int | None = None,
+    *,
+    wait: bool = True,
 ) -> dict[str, Any]:
     """Appends one entry to a metrics file (AC01).
 
     Args:
         project: The project.
         spec_id: The spec ID.
-        kind: `question`, `spec_finding` or `tokens`.
+        kind: `question`, `spec_finding`, `tokens` or `fill_refused`.
         value: The text, or the token count.
         step: The workflow step, or None.
         agents: The agent runs of a tokens entry, or None (METRICS-BASELINE-AC01).
+        wait: False: refuse instead of waiting for a busy lock (METRICS-SINCE-AC04).
 
     Returns:
         The written document.
@@ -162,7 +176,7 @@ def add_entry(
     if kind == "tokens":
         entry["agents"] = agents
     load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made
-    with locked(local_file(project, f"{spec_id}.metrics.json")):
+    with locked(local_file(project, f"{spec_id}.metrics.json"), wait=wait):
         doc = load_metrics(project, spec_id)
         doc["entries"].append(entry)
         write_json_atomic(path, doc)
@@ -418,16 +432,169 @@ def _lane_stats(summaries: Sequence[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def project_summary(project: Project) -> Result:
+SEVERITY_NAMES = ("blocker", "major", "minor", "nit")
+
+
+def resolve_since(project: Project, ref: str) -> tuple[str, str]:
+    """Resolves `--since <ref>` to a commit (METRICS-SINCE-AC03).
+
+    Args:
+        project: The project.
+        ref: The ref as given (never empty, never starting with `-`).
+
+    Returns:
+        The full commit ID and the project folder's path from the
+        repository top (`""` or ending in `/`).
+
+    Raises:
+        SpeconeError: When git is not installed, the project is not in a git
+            work tree, or git cannot resolve the ref to a commit.
+    """
+    root = project.root
+    if git(root, "--version") is None:
+        raise SpeconeError(f"--since {ref}: git is not installed")
+    if git_text(root, "rev-parse", "--is-inside-work-tree") != "true":
+        raise SpeconeError(f"--since {ref}: the project is not in a git work tree")
+    commit = git_text(root, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    if commit is None:
+        raise SpeconeError(f"--since {ref}: git cannot resolve it to a commit")
+    return commit, git_text(root, "rev-parse", "--show-prefix") or ""
+
+
+def _done_moves(history: object) -> int:
+    """Counts the moves into `done` of a state history (METRICS-SINCE-AC01)."""
+    if not isinstance(history, list):
+        return 0
+    return sum(1 for h in history if isinstance(h, dict) and h.get("to") == "done")
+
+
+def _done_moves_at(project: Project, spec: Spec, commit: str, prefix: str) -> int:
+    """Counts the moves into `done` in the copy of a spec's state file at a commit.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        commit: The commit ID.
+        prefix: The project folder's path from the repository top.
+
+    Returns:
+        The count; 0 when the copy is missing or cannot be read (METRICS-SINCE-AC01).
+    """
+    rel = state_path(project, str(spec.id), spec=spec).relative_to(project.root).as_posix()
+    out = git(project.root, "show", f"{commit}:{prefix}{rel}")
+    if out is None or len(out) > MAX_TEXT_BYTES:
+        return 0
+    try:
+        data = loads_finite(out.decode("utf-8"))
+    except (ValueError, RecursionError):  # UnicodeDecodeError is a ValueError
+        return 0
+    return _done_moves(data.get("history")) if isinstance(data, dict) else 0
+
+
+def _whole(value: object) -> bool:
+    """Tells whether a stored value is a whole number from 0 to 10^15 (METRICS-SINCE-AC02)."""
+    return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_STAT
+
+
+def _since_values(summary: dict[str, Any]) -> dict[str, Any]:
+    """Reads the batch measures of a stored summary (METRICS-SINCE-AC02).
+
+    Args:
+        summary: The stored summary.
+
+    Returns:
+        Measure name to its value; None when the summary has none.
+
+    Raises:
+        SpeconeError: When a value is not a whole number from 0 to 10^15, or
+            `findings.by_severity` is not an object; the message names the field.
+    """
+    values: dict[str, Any] = {
+        "verify_rounds": ("verify_rounds_total", summary.get("verify_rounds_total")),
+        "questions": ("questions", summary.get("questions")),
+        "spec_findings": ("spec_findings", summary.get("spec_findings")),
+    }
+    findings = summary.get("findings")
+    if isinstance(findings, dict) and "by_severity" in findings:
+        by_severity = findings["by_severity"]
+        if not isinstance(by_severity, dict):
+            raise SpeconeError("summary field findings.by_severity is not an object")
+        for name in SEVERITY_NAMES:
+            values[name] = (f"findings.by_severity.{name}", by_severity.get(name))
+    for field, value in values.values():
+        if value is not None and not _whole(value):
+            raise SpeconeError(
+                f"summary field {field} is not a whole number from 0 to 10^15, or null"
+            )
+    return {name: value for name, (_field, value) in values.items()}
+
+
+def _median_total(values: Sequence[int | None]) -> dict[str, Any]:
+    """Gives `{median, total}` over the values that are set (METRICS-SINCE-AC02)."""
+    known = [v for v in values if v is not None]
+    return {"median": statistics.median(known) if known else None, "total": sum(known)}
+
+
+def _since_data(
+    ref: str, commit: str, picked: Sequence[tuple[str, dict[str, Any], int, bool]]
+) -> dict[str, Any]:
+    """Builds the `since` field (METRICS-SINCE-AC01, AC02).
+
+    Args:
+        ref: The ref as given.
+        commit: Its full commit ID.
+        picked: Per picked spec with a summary: the ID, its batch measures,
+            its review rounds and whether it has a `fill_refused` entry.
+
+    Returns:
+        The `since` object.
+    """
+    rows = sorted(picked, key=lambda row: row[0])
+    return {
+        "ref": ref,
+        "commit": commit,
+        "specs": [row[0] for row in rows],
+        "verify_rounds": _median_total([row[1]["verify_rounds"] for row in rows]),
+        "review_rounds": _median_total([row[2] for row in rows]),
+        "questions": _median_total([row[1]["questions"] for row in rows]),
+        "spec_findings": _median_total([row[1]["spec_findings"] for row in rows]),
+        "findings_by_severity": {
+            name: _median_total([row[1].get(name) for row in rows]) for name in SEVERITY_NAMES
+        },
+        "fill_refused_specs": sum(1 for row in rows if row[3]),
+    }
+
+
+def _since_line(since: dict[str, Any]) -> str:
+    """The text line of the `since` field (METRICS-SINCE-AC02)."""
+    verify, review = since["verify_rounds"], since["review_rounds"]
+    findings = " ".join(
+        f"{name} {since['findings_by_severity'][name]['total']}" for name in SEVERITY_NAMES
+    )
+    return (
+        f"since {since['ref']}: {len(since['specs'])} specs, verify rounds median "
+        f"{verify['median']} total {verify['total']}, review rounds median {review['median']} "
+        f"total {review['total']}, findings {findings}, fill refused {since['fill_refused_specs']}"
+    )
+
+
+def project_summary(project: Project, since: str | None = None) -> Result:
     """Summarizes the `done` specs per lane; writes nothing (METRICS-BASELINE-AC03).
 
     Args:
         project: The project.
+        since: A git ref: only the specs finished since it count, and the
+            result gains `since` (METRICS-SINCE); None: every `done` spec.
 
     Returns:
         The `specone.metrics-summary/1` result; exit code 1 when a spec's
         state or metrics file cannot be read.
+
+    Raises:
+        SpeconeError: When `since` cannot be resolved (METRICS-SINCE-AC03).
     """
+    commit, prefix = resolve_since(project, since) if since is not None else ("", "")
+    picked: list[tuple[str, dict[str, Any], int, bool]] = []
     specs, _failures = load_specs(project)
     lanes: dict[str, list[dict[str, Any]]] = {"quick": [], "full": []}
     missing: list[str] = []
@@ -439,7 +606,12 @@ def project_summary(project: Project) -> Result:
             state = load_state(project, spec.id, spec=spec)
             if state["state"] != "done":
                 continue
-            summary = load_metrics(project, spec.id).get("summary")
+            if since is not None and _done_moves(state["history"]) <= _done_moves_at(
+                project, spec, commit, prefix
+            ):
+                continue  # not finished since the ref (METRICS-SINCE-AC01)
+            doc = load_metrics(project, spec.id)
+            summary = doc.get("summary")
             rel = relative(metrics_path(project, spec.id), project.root)
             if summary is not None and not isinstance(summary, dict):
                 raise SpeconeError(f"metrics file {rel}: summary field is not an object")
@@ -449,6 +621,21 @@ def project_summary(project: Project) -> Result:
                     f"metrics file {rel}: summary field {bad} is not a number of 0 or more "
                     "within range, or null"
                 )
+            if since is not None and isinstance(summary, dict):
+                try:
+                    values = _since_values(summary)
+                except SpeconeError as err:
+                    raise SpeconeError(f"metrics file {rel}: {err}") from err
+                history = state["history"]
+                reviews = sum(
+                    1
+                    for h in history
+                    if isinstance(h, dict)
+                    and h.get("from") == "implementing"
+                    and h.get("to") == "reviewing"
+                )
+                refused = any(e.get("kind") == FILL_REFUSED for e in doc["entries"])
+                picked.append((spec.id, values, reviews, refused))
         except SpeconeError as err:
             unreadable.append({"id": spec.id, "message": str(err)})
             continue
@@ -457,10 +644,12 @@ def project_summary(project: Project) -> Result:
         else:
             missing.append(spec.id)
     stats = {name: _lane_stats(items) for name, items in lanes.items()}
+    since_data = _since_data(since, commit, picked) if since is not None else None
     data = {
         "lanes": stats,
         "missing_summary": sorted(missing),
         "unreadable": sorted(unreadable, key=lambda item: item["id"]),
+        "since": since_data,
     }
     lines = []
     for name, lane in stats.items():
@@ -470,6 +659,8 @@ def project_summary(project: Project) -> Result:
             f"{name}: {lane['specs']} specs, {lane['with_tokens']} with tokens, "
             f"median tokens {tokens}, median verify rounds {rounds}"
         )
+    if since_data is not None:
+        lines.append(_since_line(since_data))
     return Result(SUMMARY_SCHEMA, data, 1 if unreadable else 0, "\n".join(lines))
 
 
@@ -497,8 +688,14 @@ def register(subparsers: Subparsers) -> None:
         "record", parents=[global_flags()], help="compute and store the summary"
     )
     record.add_argument("id", metavar="ID", help="spec ID or folder name")
-    actions.add_parser(
+    summary = actions.add_parser(
         "summary", parents=[global_flags()], help="medians per lane across done specs"
+    )
+    summary.add_argument(
+        "--since",
+        metavar="REF",
+        default=None,
+        help="only specs finished since this git ref (a tag, branch or commit)",
     )
     parser.set_defaults(run=run)
 
@@ -557,7 +754,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         `summary`.
     """
     if args.metrics_action == "summary":
-        return project_summary(project)
+        since = args.since
+        if since is not None and (not since or since.startswith("-")):
+            raise UsageError("--since needs a git ref that is not empty and does not start with -")
+        return project_summary(project, since)
     if args.metrics_action == "add":
         kind, value, agents = _entry_args(args)
         spec = find_spec(project, args.id)

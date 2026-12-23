@@ -104,10 +104,22 @@ The full index of docs is [docs/README.md](docs/README.md).
   It refuses a dirty tree, a version that is not a higher `X.Y.Z` and an
   empty `## [Unreleased]`; it never commits, tags or pushes. Then commit
   what it changed as the release commit.
+- After the release commit, run `make release-eval` (RELEASE-EVAL) before
+  `make release-check`: it builds the dist and runs five eval
+  scenarios once each with the main model on it, then writes their result
+  table into the version's `CHANGELOG.md` section beside the previous
+  release's. A live run costs money, so only the owner starts it; commit the
+  updated `CHANGELOG.md`. A scenario that passed before and fails now is a
+  `FAIL (regression)` and blocks the release until it is fixed and the eval
+  is run again, or the owner accepts it. Only the owner accepts a regression,
+  by changing its result to `FAIL (accepted: <reason>)`; an agent never
+  writes that change, and `scripts/release_eval.py` has no option that
+  writes it.
 - After `make release VERSION=X.Y.Z` and before pushing the release pull
   request, run `make release-check` (RELEASE-CHECK): `make check`, `make
-  mass`, `make tool-check` and the two stale checks of `scripts/dist.py`,
-  with every part's result. Commit every fix, then re-run `make
+  mass`, `make tool-check`, the two stale checks of `scripts/dist.py` and
+  the `release-eval` part, which fails without a fresh eval table or with an
+  unaccepted regression, with every part's result. Commit every fix, then re-run `make
   release-check` on a clean tree before the push, and record the result of
   that last clean run (pass, or what failed and was fixed) in
   `docs/PROGRESS.md`.

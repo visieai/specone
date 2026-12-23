@@ -30,7 +30,8 @@
             "enum": [
               "question",
               "spec_finding",
-              "tokens"
+              "tokens",
+              "fill_refused"
             ]
           },
           "value": {

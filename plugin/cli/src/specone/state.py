@@ -684,7 +684,7 @@ def is_rework(frm: str, to: str, blocked_from: str | None = None) -> bool:
 
 
 @contextlib.contextmanager
-def locked(path: Path) -> Iterator[None]:
+def locked(path: Path, *, wait: bool = True) -> Iterator[None]:
     """Holds an exclusive lock on `<path>.lock` (blocking, no timeout).
 
     The lock file is never deleted; the OS releases the lock when the
@@ -692,9 +692,15 @@ def locked(path: Path) -> Iterator[None]:
 
     Args:
         path: The file to protect.
+        wait: False: do not wait for a lock another process holds
+            (METRICS-SINCE-AC04).
 
     Yields:
         None, while the lock is held.
+
+    Raises:
+        SpeconeError: When the lock file cannot be opened, or with
+            `wait=False` when the lock is busy.
     """
     lock_path = path.with_name(path.name + ".lock")
     lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -708,11 +714,14 @@ def locked(path: Path) -> Iterator[None]:
             import msvcrt
 
             handle.seek(0)
+            mode = msvcrt.LK_LOCK if wait else msvcrt.LK_NBLCK
             while True:
                 try:
-                    msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+                    msvcrt.locking(handle.fileno(), mode, 1)
                     break
-                except OSError:
+                except OSError as err:
+                    if not wait:
+                        raise SpeconeError(f"the lock file {lock_path.name} is busy") from err
                     time.sleep(0.05)
             try:
                 yield
@@ -722,7 +731,10 @@ def locked(path: Path) -> Iterator[None]:
         else:
             import fcntl
 
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+            except OSError as err:
+                raise SpeconeError(f"cannot take the lock file {lock_path.name}: {err}") from err
             try:
                 yield
             finally:
