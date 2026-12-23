@@ -319,7 +319,10 @@ def run_eval(root: Path, py: str) -> int:
         )
     rows = parse_report(out)
     # Read again: the CHANGELOG is only replaced from its state after the run.
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise EvalError(f"cannot read CHANGELOG.md: {exc.strerror or exc}") from exc
     lines = text.splitlines()
     all_sections = sections(lines)
     index = next((i for i, s in enumerate(all_sections) if s[0] == version), None)
