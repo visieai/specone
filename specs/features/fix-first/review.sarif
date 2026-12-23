@@ -9,6 +9,9 @@
           "version": "0.31.0",
           "rules": [
             {
+              "id": "spec-compliance/dirty-claim-reason"
+            },
+            {
               "id": "task/claim-closes-baseline-unknown"
             }
           ]
@@ -64,11 +67,64 @@
               "file_sha256": "065a38ef27b6d96e58e9fab75718af45a651cac813bb0dde8421a3d74fbc3e7b"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/dirty-claim-reason",
+          "level": "warning",
+          "message": {
+            "text": "A claim made in a dirty end review is refused with `claim dropped`, a reason AC02 defines only for the other lens's later review; the AC does not name this case."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 851
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "dirty-claim-reason",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 851,
+            "ac": "FIX-FIRST-AC02",
+            "summary": "A claim made in a dirty end review is refused with `claim dropped`, a reason AC02 defines only for the other lens's later review; the AC does not name this case.",
+            "evidence": "`_decide`: `if not claims.clean: return \"claim dropped\", False`; AC02 lists `claim dropped` as 'the other lens's next end review is at another commit or dirty'. docs/cli-json.md documents the dirty claiming run under the same reason.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Keep as documented, or raise a proposal to name the case in AC02.",
+            "status": "open",
+            "first_seen": "2026-12-23T10:14:26Z",
+            "seen_commit": "b824f0ed257aee40314bf64780c1277d7dd17bf8",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f166d0e968b01c2aa53674afd1a75099cf0ba4ba5fad288975a22419baa9cc60"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "FIX-FIRST",
         "last_review": {
+          "commit": "b824f0ed257aee40314bf64780c1277d7dd17bf8",
+          "spec_sha256": "d66c76b7bafd0fdc5bd92fb898aa4a40dd9b407c53c18463bf346a8b3c72a9ac",
+          "ac_sha256": "b451aeff4d15c51e003d37693ec1ef59b20ba574c72b8954a150453805d880ee",
+          "at": "2026-12-23T10:14:27Z",
+          "lenses": {
+            "spec-compliance": "b824f0ed257aee40314bf64780c1277d7dd17bf8",
+            "security": "b824f0ed257aee40314bf64780c1277d7dd17bf8"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "5b2b673ce3b422e18cc4cb2ffc4e7a9676950ccf",
             "1.3": "652e26fe2700d5ce33eb5e2a4880d52df56401c7"
