@@ -90,9 +90,9 @@ class AuditWaiveAC01(WaiveCase):
         assert after is not None
         self.assertEqual(after.splitlines()[0], HEADER)
         stored = tomllib.loads(after)["waivers"]
-        self.assertEqual([s["id"] for s in stored], [REQUESTS_GHSA, LODASH_ID])
+        self.assertEqual([s["id"] for s in stored], [LODASH_ID, REQUESTS_GHSA])  # sorted by id
         self.assertNotIn(token, after)
-        self.assertEqual(stored[1], tomllib.loads(entry(LODASH_ID))["waivers"][0])
+        self.assertEqual(stored[0], tomllib.loads(entry(LODASH_ID))["waivers"][0])
         code, out, _after = self.waive("waive", NEW_ID, "--reason", "r", "--by", "Dev")
         self.assertEqual((code, out.strip()), (0, f"Waived {NEW_ID} until {UNTIL}."))
 
@@ -131,7 +131,7 @@ class AuditWaiveAC01(WaiveCase):
                 code, out, after = self.waive("waive", ident, "--reason", text, "--by", "D")
                 self.assertEqual((code, after), (2, None), out)
         broken = store(entry(LODASH_ID, by=""))
-        for name, kwargs in {"broken": {"waivers": broken}, "folder": {"mkdir_store": True}}:
+        for name, kwargs in {"broken": {"waivers": broken}, "folder": {"mkdir_store": True}}.items():
             with self.subTest(case=name):
                 code, out, after = self.waive(
                     "waive", NEW_ID, "--reason", "r", "--by", "D", **kwargs

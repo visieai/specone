@@ -49,15 +49,15 @@ None.
 
 ### 1. Failing tests (plugin/cli/tests/test_waiver_human.py)
 
-- [ ] 1.1 Write failing tests for `specone audit waive` (covers: WAIVER-HUMAN-AC01; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
-- [ ] 1.2 Write failing tests for the report run storing nothing (covers: WAIVER-HUMAN-AC02; reuse: StoreCase (plugin/cli/tests/test_waiver_store.py:63))
-- [ ] 1.3 Write failing tests for `specone owner waive` with an advisory and the skill front matter (covers: WAIVER-HUMAN-AC03; reuse: owner (plugin/cli/tests/test_owner_commands_cli.py:43))
-- [ ] 1.4 Write failing tests for the guard (covers: WAIVER-HUMAN-AC04; reuse: reason (plugin/cli/tests/test_guard_gaps_two.py:40))
-- [ ] 1.5 Write failing tests for the security skill steps 8 and 9 (covers: WAIVER-HUMAN-AC05; reuse: portable_skill_text (plugin/cli/tests/flow_support.py:270))
+- [x] 1.1 Write failing tests for `specone audit waive` (covers: WAIVER-HUMAN-AC01; reuse: AuditTestCase (plugin/cli/tests/test_audit.py:120))
+- [x] 1.2 Write failing tests for the report run storing nothing (covers: WAIVER-HUMAN-AC02; reuse: StoreCase (plugin/cli/tests/test_waiver_store.py:63))
+- [x] 1.3 Write failing tests for `specone owner waive` with an advisory and the skill front matter (covers: WAIVER-HUMAN-AC03; reuse: owner (plugin/cli/tests/test_owner_commands_cli.py:43))
+- [x] 1.4 Write failing tests for the guard (covers: WAIVER-HUMAN-AC04; reuse: reason (plugin/cli/tests/test_guard_gaps_two.py:40))
+- [x] 1.5 Write failing tests for the security skill steps 8 and 9 (covers: WAIVER-HUMAN-AC05; reuse: portable_skill_text (plugin/cli/tests/flow_support.py:270))
 
 ### 2. Code
 
-- [ ] 2.1 `audit waive`, the report run, schema and docs (covers: WAIVER-HUMAN-AC01, WAIVER-HUMAN-AC02; reuse: new_store (plugin/cli/src/specone/audit.py:2061), write_waivers (plugin/cli/src/specone/audit.py:2076))
+- [x] 2.1 `audit waive`, the report run, schema and docs (covers: WAIVER-HUMAN-AC01, WAIVER-HUMAN-AC02; reuse: new_store (plugin/cli/src/specone/audit.py:2061), write_waivers (plugin/cli/src/specone/audit.py:2076))
 - [ ] 2.2 `owner waive` with an advisory and the waive skill (covers: WAIVER-HUMAN-AC03; reuse: waive_argv (plugin/cli/src/specone/owner.py:98))
 - [ ] 2.3 Guard refuses `audit waive` (covers: WAIVER-HUMAN-AC04; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:423))
 - [ ] 2.4 Security skill steps 8 and 9 and `make skills` (covers: WAIVER-HUMAN-AC05; reuse: render_portable (plugin/cli/src/specone/tools.py:422))

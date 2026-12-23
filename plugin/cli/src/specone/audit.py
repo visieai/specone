@@ -33,7 +33,14 @@ from typing import Any, cast
 
 import specone.findings as findings
 from specone import __version__
-from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
+from specone.command import (
+    Result,
+    SpeconeError,
+    Subparsers,
+    UsageError,
+    add_command,
+    global_flags,
+)
 from specone.findings import FieldError
 from specone.metrics import METRICS_FILE
 from specone.project import Project, skill_ref
@@ -110,6 +117,13 @@ WAIVER_DAYS = 30
 WAIVER_MAX = 1024 * 1024
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 WAIVER_HEAD_RE = re.compile(r"^\s*\[\[\s*waivers\s*\]\]")
+# WAIVER-HUMAN: `specone audit waive`, run only by the owner, stores one advisory waiver.
+WAIVE_SCHEMA = "specone.audit-waive/1"
+# An OSV advisory ID of an audited ecosystem: a known prefix, then at least one letter or digit.
+ADVISORY_ID_RE = re.compile(
+    r"(?:GHSA|CVE|PYSEC|GO|RUSTSEC|MAL|OSV)-(?=[A-Za-z0-9._:-]*[A-Za-z0-9])[A-Za-z0-9._:-]+"
+)
+PLACEHOLDER_RE = re.compile(r"<[^<>\s][^<>]*>")  # a `<reason>` left in the typed words
 VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)*)(?:[-.]?(a|alpha|b|beta|c|rc|pre|preview)[.-]?(\d*))?$")
 PRE_RANK: dict[str, int] = {"a": 0, "alpha": 0, "b": 1, "beta": 1}
 
@@ -2061,7 +2075,7 @@ def waivers_text(entries: Sequence[Mapping[str, str]]) -> str:
 def new_store(
     store: WaiverStore, new: Sequence[Mapping[str, str]], today: str
 ) -> list[dict[str, str]] | None:
-    """The entries to write after a report run, or None when nothing changes (WAIVER-STORE-AC01).
+    """The entries to write after `audit waive`, or None when nothing changes (WAIVER-HUMAN-AC01).
 
     New entries replace the entry of the same ID; expired entries are removed;
     every other entry is kept as it was.
@@ -2074,7 +2088,7 @@ def new_store(
 
 
 def write_waivers(root: Path, entries: Sequence[Mapping[str, str]]) -> None:
-    """Writes the waiver file atomically (WAIVER-STORE-AC01).
+    """Writes the waiver file atomically (WAIVER-STORE-AC01, WAIVER-HUMAN-AC01).
 
     Raises:
         SpeconeError: For a folder or symlink at the path, a `.specone`
@@ -2094,21 +2108,7 @@ def write_waivers(root: Path, entries: Sequence[Mapping[str, str]]) -> None:
             return
         except OSError as err:
             problem = f"cannot be written ({err.strerror or err})"
-    raise SpeconeError(f"{WAIVER_FILE} {problem}; no report was written")
-
-
-def restore_waivers(root: Path, before: bytes | None) -> None:
-    """Puts the waiver file back as it was before this run (WAIVER-STORE-AC01).
-
-    Args:
-        root: The project root.
-        before: The file's bytes before the run, or None when it did not exist.
-    """
-    path = root / WAIVER_FILE
-    if before is None:
-        path.unlink(missing_ok=True)
-    else:
-        write_text_atomic(path, before.decode("utf-8"))
+    raise SpeconeError(f"{WAIVER_FILE} {problem}; nothing was written")
 
 
 def check_waivers(
@@ -2283,8 +2283,8 @@ def report(
     for item in advisories:
         stored += advisory_findings(item)
     for finding in stored:
-        # WAIVER-STORE-AC01, AC02: an advisory shows its stored waiver (this
-        # run's input waivers are stored first); a code finding its input one.
+        # WAIVER-STORE-AC02: an advisory shows its stored waiver, else its input
+        # one, which stays in this report only (WAIVER-HUMAN-AC02).
         kept = (finding.get("advisory") or {}).get("waiver")
         if kept or finding["id"] in waived:
             finding["status"] = "waived"
@@ -2325,6 +2325,17 @@ def register(subparsers: Subparsers) -> None:
         help="print the advisories as Markdown for a GitHub issue (with --json: the `issue` field)",
     )
     parser.set_defaults(run=run)
+    # WAIVER-HUMAN-AC01: `waive` is a subcommand word, as in `findings waive`; plain
+    # `specone audit` keeps every flag.
+    actions = parser.add_subparsers(dest="audit_action", metavar="<action>")
+    waive = actions.add_parser(
+        "waive",
+        parents=[global_flags()],
+        help="store one advisory waiver for 30 days (human-only: the owner runs it)",
+    )
+    waive.add_argument("advisory", metavar="ID", help="advisory ID, for example GHSA-xxxx-xxxx-xxxx")
+    waive.add_argument("--reason", required=True, help="why it is not fixed now")
+    waive.add_argument("--by", help="who waives it (default: git config user.name)")
 
 
 def _osv_error(err: OsvError) -> SpeconeError:
@@ -2762,6 +2773,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             `--issue` with `--sarif`.
         SpeconeError: When OSV cannot be reached, or for a refused path.
     """
+    if getattr(args, "audit_action", None) == "waive":
+        return run_waive(args, project)
     if (args.sarif is None) != (args.input is None):
         raise UsageError("--sarif and --input go together")
     if args.issue and args.sarif is not None:
@@ -2858,41 +2871,19 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         errors = check_waivers(raw_waivers, len(code), ids)
         if errors:
             return _error_result(errors)
-        if stored.broken:  # WAIVER-STORE-AC04: a hand-edited file is never overwritten
+        if stored.broken:  # WAIVER-STORE-AC04: a hand-edited file is fixed first
             raise SpeconeError(
                 f"{WAIVER_FILE} is not valid TOML or has a broken entry (see the warnings of "
                 "`specone audit`); fix or delete it by hand; no report was written"
             )
+        # WAIVER-HUMAN-AC02: input waivers go into this report only; the file is never written.
         waivers = cast(list[dict[str, Any]], raw_waivers)
-        until = (date.fromisoformat(today) + timedelta(days=WAIVER_DAYS)).isoformat()
-        new = [
-            {
-                "id": ids[w["id"]],
-                "by": cast(str, _masked(w["by"])),
-                "reason": cast(str, _masked(w["reason"])),
-                "at": today,
-                "until": until,
-            }
-            for w in waivers
-            if not findings.FINDING_ID_RE.match(w["id"])
-        ]
-        entries = new_store(stored, new, today)
-        before: bytes | None = None
-        if entries is not None:  # WAIVER-STORE-AC01: stored before the report is written
-            waiver_path = project.root / WAIVER_FILE
-            before = waiver_path.read_bytes() if waiver_path.is_file() else None
-            write_waivers(project.root, entries)
-            mark_waived(advisories, {e["id"]: e for e in entries if e["until"] >= today})
         log = report(code, advisories, waivers, ids)
         path, rel = target
         try:
             write_json_atomic(path, log)
-        except OSError as err:  # WAIVER-STORE-AC01: an exit 1 leaves the waiver file as it was
-            if entries is not None:
-                restore_waivers(project.root, before)
-            raise SpeconeError(
-                f"{rel} cannot be written ({err.strerror or err}); {WAIVER_FILE} is unchanged"
-            ) from err
+        except OSError as err:
+            raise SpeconeError(f"{rel} cannot be written ({err.strerror or err})") from err
         results = log["runs"][0]["results"]
         report_info = {
             "path": rel,
@@ -2924,3 +2915,69 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         data["issue"] = issue_text(data)
         return Result(SCHEMA, data, 0, data["issue"])
     return Result(SCHEMA, data, 0, _text(data, _direct_only(detection, trees)))
+
+
+def run_waive(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone audit waive <ID> --reason <reason> [--by <name>]` (WAIVER-HUMAN-AC01).
+
+    Stores one advisory waiver in the waiver file for 30 days, as the report
+    run stored it before: the entry of the same ID is replaced, expired ones
+    are removed and every other entry is kept. No network is used.
+
+    Args:
+        args: The parsed arguments (`advisory`, `reason`, `by`).
+        project: The project.
+
+    Returns:
+        The `specone.audit-waive/1` result.
+
+    Raises:
+        UsageError: For an audit option before `waive`, an ID that is not an
+            advisory ID, a missing or placeholder reason, or no name.
+        SpeconeError: For a broken or unwritable waiver file.
+    """
+    used = [
+        flag
+        for flag, value in (("--sarif", args.sarif), ("--input", args.input), ("--issue", args.issue))
+        if value
+    ]
+    if used:
+        raise UsageError(
+            f"{used[0]} does not go with waive; waive must be the first word after audit"
+        )
+    ident = args.advisory
+    if not ADVISORY_ID_RE.fullmatch(ident):
+        raise UsageError(
+            f"{ident!r} is not an advisory ID (GHSA-, CVE-, PYSEC-, GO-, RUSTSEC-, MAL- or "
+            "OSV-); a review finding of a spec is waived with `specone findings waive`"
+        )
+    reason = args.reason
+    if not reason.strip():
+        raise UsageError("--reason must not be empty")
+    if found := PLACEHOLDER_RE.search(reason):
+        raise UsageError(f"replace the placeholder {found.group(0)!r} with your reason")
+    from specone.approve import git_identity  # approve imports state peers
+
+    by = (args.by or "").strip() or (git_identity(project)["name"] or "").strip()
+    if not by:
+        raise UsageError(
+            "no name for the waiver: set `git config user.name`, or run "
+            f"`specone audit waive {ident} --reason <reason> --by <name>` in a terminal"
+        )
+    today = today_utc()
+    stored = load_waivers(project.root, today)
+    if stored.broken:  # WAIVER-STORE-AC04: a hand-edited file is never overwritten
+        raise SpeconeError(
+            f"{WAIVER_FILE} is not valid TOML or has a broken entry (see the warnings of "
+            "`specone audit`); fix or delete it by hand; nothing was written"
+        )
+    until = (date.fromisoformat(today) + timedelta(days=WAIVER_DAYS)).isoformat()
+    waiver = {
+        "id": ident,
+        "by": cast(str, _masked(by)),
+        "reason": cast(str, _masked(reason)),
+        "at": today,
+        "until": until,
+    }
+    write_waivers(project.root, new_store(stored, [waiver], today) or [waiver])
+    return Result(WAIVE_SCHEMA, {"waiver": waiver}, 0, f"Waived {ident} until {until}.")
