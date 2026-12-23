@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AC-HASH-FULL",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -73,6 +73,22 @@
       "started_at": "2026-12-23T07:15:30Z",
       "output_tail": "python3 scripts/test_spec.py \"AC-HASH-FULL\"\nOK: 1 modules, 11 tests, 1 workers (load 44.5 on 10 CPUs)\n",
       "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AC-HASH-FULL",
+      "command_sha256": "c7ac77e166721597e2502855382e5cd8438e1595180e3c1729265568a3109e3e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b0f793840e083fc189bfa8aa9134e6420e01a090",
+      "dirty": false,
+      "duration_s": 2.268,
+      "started_at": "2026-12-23T11:40:27Z",
+      "output_tail": "python3 scripts/test_spec.py \"AC-HASH-FULL\"\nOK: 1 modules, 13 tests, 7 workers (load 3.6 on 10 CPUs)\n",
+      "move_index": 14,
       "collection_error": false
     }
   ],
@@ -203,6 +219,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:40:30Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
