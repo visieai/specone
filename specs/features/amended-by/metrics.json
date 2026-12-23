@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AMENDED-BY",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01's When named an internal parser step, not a caller action; now `specone trace CLI-TRACE --json` reads the spec",
+      "step": null,
+      "at": "2026-12-23T00:41:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a spec with two History sections or none was not covered; the first section counts and no History gives no amend lines",
+      "step": null,
+      "at": "2026-12-23T00:41:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: the 14 warning lines are a count on one date; the Expected outcome now says 14 on 2026-12-23",
+      "step": null,
+      "at": "2026-12-23T00:41:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 did not say what happens when the source state.json cannot be read; such a source gives no warning, as REQ-WORDING",
+      "step": null,
+      "at": "2026-12-23T00:41:33Z"
+    }
+  ],
+  "summary": null
+}

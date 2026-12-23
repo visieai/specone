@@ -102,3 +102,4 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 - 2026-12-19: Fixed by owner approval (fix: `validate --require-tests` reported `untested_ac` errors for cancelled specs): new AC06, a cancelled spec gets no `untested_ac` issue in any `validate` run; Requirements line names the exception.
 - 2026-12-19: Done (full lane); change note changes/2026-12-19-cli-trace.md.
 - 2026-12-22: TRACE-TIMING: the linear-time test of AC02 now compares a small and a 4 times larger input instead of a fixed 5 s limit; test changed, AC text unchanged.
+- 2026-12-23: Amended by AMENDED-BY-AC03: CLI-TRACE-AC04: each AC row gains `amended_by`, the specs that amend that AC, read from History lines; the text line ends with `(amended by ...)`. AC text unchanged.
