@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/fix-line-null-precedence",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The fix-line cases do not say that `upgrade_to: null` comes before the transitive case, so a transitive row with no fixed version could be shown as \"Pin <package> to null with an override\"; fix: start the null case with \"any row with\" or list it first (same in the portable copy)."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-22T16:27:16Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:15:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+              "at": "2026-12-23T10:15:23Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,16 +67,19 @@
       "properties": {
         "spec_id": "SECURITY-CLARITY",
         "last_review": {
-          "commit": "57e995e66d718bc08de62b89e508739acd15417c",
-          "spec_sha256": "007adc4d0dcfec706809f6343cdd7e2239d0fa52beecbf4c024c7b1bf86d38cc",
-          "ac_sha256": "4f1b7cae17ec907e0eebbf2b689653331f94eda2a149f3ed6e940566be136df0",
-          "at": "2026-12-22T16:27:16Z",
+          "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+          "spec_sha256": "a7504019f2925c43c902f0db8f38daad81967c9cc94004ded86bf95c01e467f1",
+          "ac_sha256": "1f62e83903e6a8a9627f81802ecf54eb7627e8ddafbc65297ed9c293906aa964",
+          "at": "2026-12-23T10:15:23Z",
           "lenses": {
-            "security": "57e995e66d718bc08de62b89e508739acd15417c",
-            "spec-compliance": "57e995e66d718bc08de62b89e508739acd15417c"
+            "security": "d7a64651d51fc380cebe83c4f859ada750629b27",
+            "spec-compliance": "d7a64651d51fc380cebe83c4f859ada750629b27"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

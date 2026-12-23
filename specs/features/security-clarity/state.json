@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CLARITY",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -249,11 +249,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:15:27Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "57e995e66d718bc08de62b89e508739acd15417c",
-    "at": "2026-12-22T16:27:16Z"
+    "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+    "at": "2026-12-23T10:15:23Z"
   },
   "previous_ac_hashes": {
     "SECURITY-CLARITY-AC01": "ce1aca6388e0971fdb490a7fb9374b3ea97b37301eafa254b35cdd64529e1263",
