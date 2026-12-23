@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "REVIEW-SKIP",
+        "last_review": {
+          "task_reviews": {
+            "1.2": "266af1737a2553fb811e64530f395d1204f9df88",
+            "1.3": "266af1737a2553fb811e64530f395d1204f9df88"
+          }
+        }
+      }
+    }
+  ]
+}

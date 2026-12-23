@@ -54,6 +54,6 @@ None.
 ## Tasks
 
 ### Phase 1: CLI
-- [ ] 1.1 Write failing tests: reuse by kept files, exempt files, git failure, text, uncommitted with and without entries, done guard and sync reuse (covers: REVIEW-SKIP-AC01, REVIEW-SKIP-AC02, REVIEW-SKIP-AC03)
-- [ ] 1.2 Reuse by the kept-file rule in the shared function (covers: REVIEW-SKIP-AC01, REVIEW-SKIP-AC02, REVIEW-SKIP-AC03; reuse: `review_untouched`, `_kept_files`, `review_paths` (plugin/cli/src/specone/findings.py), `_status_paths` (plugin/cli/src/specone/context.py))
-- [ ] 1.3 cli-json and amends of REVIEW-REUSE and EARLY-SYNC (covers: REVIEW-SKIP-AC01, REVIEW-SKIP-AC03; reuse: the `findings-scope/1` row (docs/cli-json.md))
+- [x] 1.1 Write failing tests: reuse by kept files, exempt files, git failure, text, uncommitted with and without entries, done guard and sync reuse (covers: REVIEW-SKIP-AC01, REVIEW-SKIP-AC02, REVIEW-SKIP-AC03)
+- [x] 1.2 Reuse by the kept-file rule in the shared function (covers: REVIEW-SKIP-AC01, REVIEW-SKIP-AC02, REVIEW-SKIP-AC03; reuse: `review_untouched`, `_kept_files`, `review_paths` (plugin/cli/src/specone/findings.py), `_status_paths` (plugin/cli/src/specone/context.py))
+- [x] 1.3 cli-json and amends of REVIEW-REUSE and EARLY-SYNC (covers: REVIEW-SKIP-AC01, REVIEW-SKIP-AC03; reuse: the `findings-scope/1` row (docs/cli-json.md))
