@@ -115,6 +115,15 @@ The full index of docs is [docs/README.md](docs/README.md).
   by changing its result to `FAIL (accepted: <reason>)`; an agent never
   writes that change, and `scripts/release_eval.py` has no option that
   writes it.
+- Once per release, after the release commit, the owner runs `make
+  security-bench` (SECURITY-BENCH): it runs `/specone:security` once on the
+  seeded benchmark app, scores the report and writes recall and precision
+  into `docs/security.md` ("What the security check finds"). It is paid
+  (about US$3 per run with Claude Opus 5.5 at list price), so only the owner
+  starts it; no CI job, other target or skill runs it. `make security-bench
+  DRY=1` prints the plan and the cost first. Commit the updated
+  `docs/security.md`. A score below target exits 1 but does not block the
+  release.
 - After `make release VERSION=X.Y.Z` and before pushing the release pull
   request, run `make release-check` (RELEASE-CHECK): `make check`, `make
   mass`, `make tool-check`, the two stale checks of `scripts/dist.py` and

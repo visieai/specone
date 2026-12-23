@@ -15,6 +15,7 @@ runs seed code: seed files are only read as text.
 from __future__ import annotations
 
 import contextlib
+import difflib
 import importlib.util
 import io
 import json
@@ -55,6 +56,7 @@ HINTS = ["vuln", "decoy", "planted", "bench", "insecure", "safe", "ground truth"
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 NOT_MEASURED = "Not measured yet: the owner runs make security-bench."
 COST_LINE = "Estimated cost: about US$3 per run (Claude Opus 5.5 list price)."
+Json = dict[str, Any]
 RUNNER_ARGV = [
     "evals/agent/runner.py",
     "--runs",
@@ -94,16 +96,16 @@ def seed_files() -> list[Path]:
 
 def class_id(name: str) -> str:
     """The ground-truth class ID with that name."""
-    return next(c["id"] for c in truth()["classes"] if c["name"] == name)
+    return str(next(c["id"] for c in truth()["classes"] if c["name"] == name))
 
 
 def planted_file(name: str) -> str:
     """The file of the planted issue of a class name."""
     cid = class_id(name)
-    return next(p["file"] for p in truth()["planted"] if p["class"] == cid)
+    return str(next(p["file"] for p in truth()["planted"] if p["class"] == cid))
 
 
-def code(file: str | None, slug: str, cwe: str | None = None, status: str = "open") -> dict:
+def code(file: str | None, slug: str, cwe: str | None = None, status: str = "open") -> Json:
     """One code finding as `specone audit --sarif` writes it."""
     props = {
         "id": "F1",
@@ -120,7 +122,7 @@ def code(file: str | None, slug: str, cwe: str | None = None, status: str = "ope
     return {"ruleId": f"security/{slug}", "level": "error", "properties": props}
 
 
-def dep(package: str, version: str, advisory_id: str = "GHSA-aaaa-bbbb-cccc") -> dict:
+def dep(package: str, version: str, advisory_id: str = "GHSA-aaaa-bbbb-cccc") -> Json:
     """One dependency result as `specone audit --sarif` writes it."""
     props = {
         "id": advisory_id,
@@ -138,7 +140,7 @@ def dep(package: str, version: str, advisory_id: str = "GHSA-aaaa-bbbb-cccc") ->
     return {"ruleId": f"dependencies/{advisory_id.lower()}", "properties": props}
 
 
-def sarif(results: Sequence[dict], tool: str = "specone") -> dict:
+def sarif(results: Sequence[Json], tool: str = "specone") -> Json:
     """A SARIF log with one run."""
     return {
         "version": "2.1.0",
@@ -148,7 +150,7 @@ def sarif(results: Sequence[dict], tool: str = "specone") -> dict:
     }
 
 
-def all_found() -> list[dict]:
+def all_found() -> list[Json]:
     """A report that finds every planted issue and the dependency, by CWE."""
     data = truth()
     by_id = {c["id"]: c for c in data["classes"]}
@@ -162,7 +164,7 @@ class Case(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
-    def report(self, results: Sequence[dict], name: str = "r.sarif", tool: str = "specone") -> Path:
+    def report(self, results: Sequence[Json], name: str = "r.sarif", tool: str = "specone") -> Path:
         path = self.tmp / name
         path.write_text(json.dumps(sarif(results, tool)), encoding="utf-8")
         return path
@@ -174,7 +176,7 @@ class Case(unittest.TestCase):
             code_ = module.main(argv, root=root)
         return code_, out.getvalue(), err.getvalue()
 
-    def score(self, results: Sequence[dict], *extra: str) -> tuple[int, str]:
+    def score(self, results: Sequence[Json], *extra: str) -> tuple[int, str]:
         code_, out, _err = self.main(["score", str(self.report(results)), *extra])
         return code_, out
 
@@ -415,7 +417,9 @@ class ScoreTest(Case):
 class AuditPartTest(Case):
     """SECURITY-BENCH-AC04: the dependency part runs without a model."""
 
-    def stub(self, module: Any, results: Sequence[dict], code_: int = 0, out: str = "{}") -> list:
+    def stub(
+        self, module: Any, results: Sequence[Json], code_: int = 0, out: str = "{}"
+    ) -> list[Any]:
         """Replaces the CLI audit call; records what it saw."""
         calls: list[dict[str, Any]] = []
 
@@ -440,7 +444,7 @@ class AuditPartTest(Case):
         module.run_command = no_runner
         return calls
 
-    def audit(self, results: Sequence[dict], code_: int = 0, out: str = "{}") -> tuple:
+    def audit(self, results: Sequence[Json], code_: int = 0, out: str = "{}") -> tuple[Any, ...]:
         module = load()
         calls = self.stub(module, results, code_, out)
         buf, err = io.StringIO(), io.StringIO()
@@ -523,7 +527,7 @@ class Repo(Case):
         self.calls: list[list[str]] = []
 
     def module(
-        self, results: Sequence[dict] | None, runner_code: int = 0, stop: bool = False
+        self, results: Sequence[Json] | None, runner_code: int = 0, stop: bool = False
     ) -> Any:
         """The script with the runner and git stubbed; the runner writes `results`."""
         module = load()
@@ -673,29 +677,24 @@ class DocsTest(Repo):
     def test_ac06_second_run_replaces_only_the_measured_lines(self) -> None:
         """SECURITY-BENCH-AC06: a re-run changes only the table and its header lines."""
         self.run_bench(self.module(all_found()), "--model", "model-a")
-        first = self.doc().splitlines()
+        self.assertIn("model-a", self.doc())
         self.run_bench(self.module(all_found()[2:]), "--model", "model-b")
         second = self.doc().splitlines()
+        self.assertNotIn("model-a", self.doc())
         original = DOC.read_text(encoding="utf-8").splitlines()
-        changed_first = [line for line in first if line not in original]
-        changed_second = [line for line in second if line not in original]
-        self.assertTrue(any("model-a" in line for line in changed_first))
-        self.assertFalse(any("model-a" in line for line in second))
-        # Every line not written by a run is the original, in its order.
-        self.assertEqual([x for x in second if x in original], [x for x in original if x in second])
-        kept = [x for x in original if x != NOT_MEASURED and x.strip()]
-        for line in kept:
-            self.assertIn(line, second)
-        for line in changed_second:
-            self.assertTrue(
-                line.startswith("|")
-                or re.search(
-                    r"model-b|9\.8\.7|Decoys flagged|not planted|Targets met|Below target|<!--",
-                    line,
-                )
-                or not line.strip(),
-                line,
-            )
+        written = re.compile(
+            r"^\||model-b|9\.8\.7|Decoys flagged|not planted|Targets met|Below target"
+        )
+        # Against the file before any run: only the not-measured line goes,
+        # and every added line is one a run writes.
+        matcher = difflib.SequenceMatcher(a=original, b=second, autojunk=False)
+        for op, i1, i2, j1, j2 in matcher.get_opcodes():
+            if op == "equal":
+                continue
+            for line in original[i1:i2]:
+                self.assertIn(line, (NOT_MEASURED, ""), line)
+            for line in second[j1:j2]:
+                self.assertTrue(not line.strip() or written.search(line), line)
 
     def test_ac06_doc_before_the_first_paid_run(self) -> None:
         """SECURITY-BENCH-AC06: the section has targets, limits and the not-measured line."""

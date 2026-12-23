@@ -7,7 +7,7 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval
+.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval security-bench security-bench-audit
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -128,3 +128,12 @@ release-check:    ## check, mass, tool-check, the two stale checks and the eval 
 # eval table into the version's CHANGELOG.md section.
 release-eval:     ## Five eval scenarios once on the built dist; table into CHANGELOG.md (owner)
 	$(PY) scripts/release_eval.py --py "$(PY)"
+
+# SECURITY-BENCH: owner only (a live run costs money; no CI job, other target or skill
+# runs it). DRY=1 prints the plan and the cost; MODEL=<id> names the agent's model.
+security-bench:   ## Security audit once on the seeded app; recall and precision into docs/security.md (owner)
+	$(PY) scripts/security_bench.py run --py "$(PY)" $(if $(MODEL),--model "$(MODEL)") $(if $(DRY),--dry-run)
+
+# The free part: specone audit on the seeded app, no model; needs the network for OSV.
+security-bench-audit: ## Dependency part of the security benchmark (no model, needs OSV)
+	$(PY) scripts/security_bench.py audit --py "$(PY)"
