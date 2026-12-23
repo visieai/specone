@@ -113,3 +113,4 @@ offering them as the next step and labels them clearly.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-legacy-specs.md.
 - 2026-12-16: Fix: a spec that lost its `state.json` was hidden as legacy (AC04).
 - 2026-12-16: Done (full lane); change note changes/2026-12-16-legacy-specs.md.
+- 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC05): a spec whose `state.json` holds only a baseline approval (state `draft`, empty history) is still legacy; Glossary, AC01 and AC02 change through `specone amend` after the owner approves LEGACY-BASELINE.
