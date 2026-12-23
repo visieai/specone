@@ -96,6 +96,40 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7c8429cc2076b9936a3e7ff729fc525418e1274c",
+      "dirty": false,
+      "duration_s": 15.233,
+      "started_at": "2026-12-23T07:14:13Z",
+      "output_tail": "python3 scripts/test_spec.py \"INPUT-ROBUST\"\n==== FAILED cli: tests.test_input_robust (exit 1) ====\n.....F...................\n======================================================================\nFAIL: test_INPUT_ROBUST_AC02_no_broken_spec_no_warning (tests.test_input_robust.BrokenSpecsAC02Test.test_INPUT_ROBUST_AC02_no_broken_spec_no_warning)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_input_robust.py\", line 197, in test_INPUT_ROBUST_AC02_no_broken_spec_no_warning\n    self.assertNotIn(\"warnings\", payload)  # output unchanged (FAST-STATUS-AC02 goldens)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'warnings' unexpectedly found in {'schema': 'specone.status/1', 'ok': True, 'specs': [{'id': 'DEMO', 'title': 'A test spec', 'status': 'draft', 'state': 'legacy', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': 0, 'tasks_total': 2, 'waiting_for': 'none', 'adopted': False}], 'warnings': []}\n\n----------------------------------------------------------------------\nRan 25 tests in 2.223s\n\nFAILED (failures=1)\nFAILED: 1 of 5 modules failed (5 modules, 122 tests, 1 workers (load 23.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "19da94f6d0626f92a62ec7302053fbfe667f595a",
+      "dirty": false,
+      "duration_s": 17.646,
+      "started_at": "2026-12-23T07:14:33Z",
+      "output_tail": "python3 scripts/test_spec.py \"INPUT-ROBUST\"\nOK: 5 modules, 122 tests, 1 workers (load 28.5 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
