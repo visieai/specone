@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HUMAN-ONLY",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -291,6 +291,23 @@
       "started_at": "2026-12-23T16:55:27Z",
       "output_tail": "python3 scripts/test_spec.py \"HUMAN-ONLY\"\nOK: 7 modules, 207 tests, 4 workers (load 6.3 on 10 CPUs)\n",
       "move_index": 33,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=HUMAN-ONLY",
+      "command_sha256": "efee0344bff41d7b82ad1831599653b71420fb802ab673c8cbac714cfd826930",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1e69b277aebb3f6ecab0b3f98c5295227433ecdd",
+      "dirty": false,
+      "duration_s": 19.671,
+      "started_at": "2026-12-23T18:05:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"HUMAN-ONLY\"\nOK: 7 modules, 207 tests, 5 workers (load 23.1 on 10 CPUs)\n",
+      "move_index": 41,
       "collection_error": false,
       "scope": "spec"
     }
@@ -667,6 +684,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:05:46Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
