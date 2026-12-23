@@ -106,3 +106,4 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-22: AC06 added (owner, v0.31): approve several specs in one command.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-approve.md.
 - 2026-12-23: To be amended by LEGACY-BASELINE (AC01 to AC04): `specone approve --baseline [<ID>...]` records a baseline approval for legacy specs without a move; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
+- 2026-12-23: To be amended by AC-HASH-FULL (AC01, AC02, Constraints): new approvals record `hash_version: 2` and hash each whole clause, wrapped lines included; older approvals keep the old check until approved again. AC01 and AC02 change through `specone amend` after the owner approves AC-HASH-FULL.

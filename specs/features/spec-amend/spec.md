@@ -53,3 +53,4 @@ Changing an approved AC takes six hand steps today: edit, History line, a move b
 - 2026-12-22: Review fixes: amend checks every move and the spec's validation before any write; the reason is masked in History; the Constraints line on the build after approval now matches AC02.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-spec-amend.md.
 - 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC06): a `draft` spec with a baseline approval is amendable; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
+- 2026-12-23: Amended by AC-HASH-FULL-AC03: AC01 compares the ACs with the hash version the approval was made with (absent means version 1). AC text unchanged.

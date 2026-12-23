@@ -148,3 +148,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-23: STATE-SIZE (draft) refuses titles over 200 characters or with control characters (AC01) and trims old test runs when one is added (AC04); the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
 - 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC06 `specone.status/1` gets `warnings` for specs it cannot show and for duplicate IDs.
 - 2026-12-23: CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC05 amended: Amended by RUN-SCOPE: AC04 red and green may run the app's test narrowed to the spec's own test files and record scope: spec; AC05 a red or green run with scope: spec counts
+- 2026-12-23: Amended by AC-HASH-FULL-AC04: AC02 compares with `previous_ac_hashes` by the rule of `previous_hash_version` (absent means version 1). AC text unchanged.

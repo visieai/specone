@@ -131,3 +131,4 @@ last_reviewed: 2026-12-23
 - 2026-12-23: Created (owner put proposal P1 into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: AC02 (no ID) folded into AC01; results match `approve-1.schema.json` (approved, approval, state), both schemas gain `approval.baseline`, dry run shows the record, broken state file refused, deprecated spec with no AC, stale baselined spec stays out of `next`.
 - 2026-12-23: Redundancy pass: `--dry-run` cut (AC02, its Requirement, schema field, owner words and Glossary entry); History-line format referred to AMENDED-BY.
+- 2026-12-23: To be amended by AC-HASH-FULL (AC01): the baseline approval records `hash_version: 2`; the "unchanged" check on a second run compares with the approval's hash version. AC01 changes through `specone amend` after the owner approves AC-HASH-FULL.
