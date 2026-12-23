@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "AC-HASH-FULL",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T05:47:05Z",
+    "hash": "7c486ffd94c86812089020bf92196faa417a734a0a8a1053446afd2850080fc7",
+    "ac_hashes": {
+      "AC-HASH-FULL-AC01": "81d0ce30944fc56790a3a279892cb6b91beb9b9ec3f14ce1919e0913c0d1a363",
+      "AC-HASH-FULL-AC02": "82fe027c573915f05de913665e76b3ab7b324d65bfda1e342b862f9086518f02",
+      "AC-HASH-FULL-AC03": "b817ec72c47614c27d1a31e3a59da2ee50254b17db3bb20260339a603bc45e31",
+      "AC-HASH-FULL-AC04": "db7f57c8592d02686c54ab91fcfb8f5ae173372e9d711cb20cc9916e2401bb20"
+    },
+    "test_hash": "da5abdd51f5408161bd8c8d1659d3310ed65e9a97c987dafd58c22c408b39081",
+    "test_field_hashes": {
+      "test": "d019197f144ba2f588bdad696adf6be2913eea509cdd15231a5734f702462efa",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2026-12-23T05:45:41Z",
       "by": "specone",
       "note": "fix: wrapped AC lines not hashed; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T05:47:05Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

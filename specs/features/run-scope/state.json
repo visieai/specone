@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "RUN-SCOPE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T05:47:06Z",
+    "hash": "2b6ccc8bf41c61226b7044b65f8c4cba21d9a5cb96876cab7bece65dc12b12fa",
+    "ac_hashes": {
+      "RUN-SCOPE-AC01": "679fec0c7859372226bbaf3eaead86b7239996fbff236f9d88478c50c487514a",
+      "RUN-SCOPE-AC02": "11120d033edfec9f83f34d1d2fc3a4bffc8ad37513240365db213cda93b41242",
+      "RUN-SCOPE-AC03": "0ee936e69ca4fee8356e852bbb8954d9e51029f343f865b63da66ca7ecae0270",
+      "RUN-SCOPE-AC04": "6c1de5b9e81543962499513863addec9ec79cfdd3b43297488ea43894edf44db",
+      "RUN-SCOPE-AC05": "24f6164a930e24ad2ec6b64cdc165379e5ff159d4205d333147b8a16ae45632c"
+    },
+    "test_hash": "2f00c7ab8cd9accdb514a459ab6db37c2b07c270af83ba90a4c279e6d07eb88f",
+    "test_field_hashes": {
+      "test": "012eecc7155fc0ac7a7d5335c04c85195cac0036d88ea83468c444431de5ce63",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -159,6 +179,15 @@
       "by": "specone",
       "note": "AC05 added (owner decision 2026-12-23): app test_spec setting for spec-scoped red and green; runs of it count by hash",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T05:47:06Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
