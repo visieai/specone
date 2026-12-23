@@ -137,3 +137,4 @@ Files that already exist are left alone.
 - 2026-12-22: Amended by FLOW-SHIP-AC03: `specone init --no-pr-check` writes `[ci] pr_check = false` in `.specone/config.toml`. No AC text changed.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-init.md.
 - 2026-12-22: Constraints (`.specone/.gitignore`) amended by INIT-CONFLICT-HELP-AC02: it also ignores `backup/` (owner decision 2026-12-22, D0034). AC text unchanged.
+- 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC03 `--app NAME=PATH` with a name already in `[[apps]]` at another path warns `app_name_taken`.

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "INPUT-ROBUST",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:40:35Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:42:45Z",
+      "by": "specone",
+      "note": "fix: input and error-message bugs from the command check (BOM, broken and duplicate specs, usage messages, review CLI); ready for approval",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}
