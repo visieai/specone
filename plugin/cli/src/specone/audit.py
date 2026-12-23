@@ -2231,6 +2231,29 @@ def label_of(item: Mapping[str, Any], key: str = "package") -> str:
     return f"{item[key]} (installed as {alias})" if alias else str(item[key])
 
 
+SHOWN_ORDER = ("critical", "high", "unknown", "medium", "low")  # SECURITY-CLARITY-AC02
+
+
+def levels_line() -> str:
+    """The one mapping line of shown word, stored level and SARIF level (SEVERITY-ONE-AC02).
+
+    Built from `FINDING_SEVERITY` and `findings.LEVELS`, so it never states
+    a map of its own; shown words with the same stored level share a part.
+    """
+    groups: list[tuple[list[str], str]] = []
+    for word in SHOWN_ORDER:
+        stored = FINDING_SEVERITY[word]
+        if groups and groups[-1][1] == stored:
+            groups[-1][0].append(word)
+        else:
+            groups.append(([word], stored))
+    parts = [
+        f"{' and '.join(words)} = {stored} ({'SARIF ' if not i else ''}{findings.LEVELS[stored]})"
+        for i, (words, stored) in enumerate(groups)
+    ]
+    return ", ".join(parts)
+
+
 def _text(data: dict[str, Any], direct_only: bool) -> str:
     """Builds the text report; `direct_only` adds the direct-dependencies line."""
     lines = [
@@ -2273,6 +2296,7 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
             f"report: {info['path']} ({info['results']} result(s): {info['code_findings']} code "
             f"finding(s), {info['advisories']} advisory finding(s), {info['waived']} waived)"
         )
+        lines.append(f"levels: {levels_line()}")  # SEVERITY-ONE-AC02
     if data["next"]:
         lines.append(f"next: {data['next']}")
     return "\n".join(one_line(line) for line in lines)  # AUDIT-INPUTS-AC08

@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "SECURITY-CLARITY",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T14:12:09Z",
-    "hash": "925e348dd40cf146276e34f031c5683a36b1c02fc926b2fa8d2793eab680dd30",
-    "ac_hashes": {
-      "SECURITY-CLARITY-AC01": "ce1aca6388e0971fdb490a7fb9374b3ea97b37301eafa254b35cdd64529e1263",
-      "SECURITY-CLARITY-AC02": "4618b463f8d463256aa420cdd4011bceff90558f58ce61f1964fe9ad16d1f743",
-      "SECURITY-CLARITY-AC03": "ea3dc9b6cee571a1164a609ad26f791374736000e4af6cb1d98a00b0f82c88cf",
-      "SECURITY-CLARITY-AC04": "7769e735dca1111687d436be9fdce734b974a5317730dd55e914cbac65eb902d"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -186,10 +167,25 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T05:18:06Z",
+      "by": "specone",
+      "note": "SEVERITY-ONE: step 5 states the one severity mapping line and step 9 shows it after the report path; item lines keep the standard word alone",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "57e995e66d718bc08de62b89e508739acd15417c",
     "at": "2026-12-22T16:27:16Z"
+  },
+  "previous_ac_hashes": {
+    "SECURITY-CLARITY-AC01": "ce1aca6388e0971fdb490a7fb9374b3ea97b37301eafa254b35cdd64529e1263",
+    "SECURITY-CLARITY-AC02": "4618b463f8d463256aa420cdd4011bceff90558f58ce61f1964fe9ad16d1f743",
+    "SECURITY-CLARITY-AC03": "ea3dc9b6cee571a1164a609ad26f791374736000e4af6cb1d98a00b0f82c88cf",
+    "SECURITY-CLARITY-AC04": "7769e735dca1111687d436be9fdce734b974a5317730dd55e914cbac65eb902d"
   }
 }

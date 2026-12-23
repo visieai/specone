@@ -164,12 +164,13 @@ class SeverityWordsAC02(ClarityCase):
     """SECURITY-CLARITY-AC02: standard severity words in what the user sees."""
 
     def test_SECURITY_CLARITY_AC02_code_levels_map_to_standard_words(self) -> None:
-        # SECURITY-CLARITY-AC02: blocker critical, major high, minor medium, nit low;
-        # the old advisory-to-specone mapping is gone.
+        # SECURITY-CLARITY-AC02: blocker critical, major high, minor medium, nit low,
+        # by the one mapping step 5 states (amended by SEVERITY-ONE).
         self.each(
             "One list, user picks.",
-            r"blocker as critical, major as high, minor as medium and nit as low",
-            absent=(r"critical = blocker", r"unknown = major"),
+            r"critical = blocker \(SARIF error\), high and unknown = major \(error\), "
+            r"medium = minor \(warning\), low = nit \(note\)",
+            r"code finding shows its stored level by that mapping",
         )
 
     def test_SECURITY_CLARITY_AC02_advisory_keeps_own_level(self) -> None:
@@ -180,7 +181,7 @@ class SeverityWordsAC02(ClarityCase):
             r"advisory shows its own `severity\.level`",
             r"missing or `unknown` level shows as \"unknown\"",
             r"next to high",
-            r"specone's level is not shown next to the word",
+            r"specone's level is not shown next to the word on item lines",
             r"ordered critical, high, unknown, medium, low",
         )
 

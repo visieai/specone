@@ -74,6 +74,29 @@ Each `packages[]` row has its own `upgrade_major` for its `upgrade_to`.
 The text output adds `(major)` to each such upgrade line. The JSON
 fields are in [CLI JSON output](cli-json.md#speconeaudit1).
 
+## Severity levels
+
+specone uses two severity scales and one fixed mapping between them:
+
+| Shown | Stored | SARIF level |
+|---|---|---|
+| critical | blocker | error |
+| high | major | error |
+| unknown | major | error |
+| medium | minor | warning |
+| low | nit | note |
+
+Why two scales: specone's stored levels (blocker, major, minor, nit) say
+what blocks a merge; review, `/specone:status` and the merge gates use
+them, and they are not CVSS ratings. The security result shows the words
+OSV, Snyk and GitHub use (critical, high, medium, low). An advisory's word
+comes from its OSV severity (`unknown` when it has none, stored as major so
+an unrated advisory never looks harmless); a code finding's word comes from
+its stored level, by the same table. SARIF 2.1.0 has only the levels
+`error`, `warning` and `note`, so GitHub code scanning shows the report as
+Error, Warning or Note. `specone audit --sarif` prints this mapping on the
+line after the report path.
+
 ## Run it on every pull request
 
 Add this file as `.github/workflows/specone-audit-pr.yml`. Replace `<tag>`
@@ -112,6 +135,9 @@ jobs:
 - `[]` on stdin is an empty list of code findings, so the report holds
   only dependency advisories.
 - `security-events: write` is the permission the SARIF upload needs.
+- GitHub shows each result as Error, Warning or Note; see
+  [Severity levels](#severity-levels) for how critical, high, medium and
+  low map to them.
 - Third-party actions are pinned to a full commit SHA; keep it that way.
 - For stricter pinning, replace `<tag>` in the `pip install` line with
   the full commit SHA of that release.

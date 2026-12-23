@@ -606,12 +606,14 @@ no file; it is checked before OSV is called. `PATH` must be inside the
 project root and not a secret file name. The report holds one result per
 code finding (`security/<slug>`) and one per advisory and manifest
 (`dependencies/<id>`, severity critical blocker, high major, medium minor,
-low nit, unknown major), mapped as in `review.sarif`: a fixed finding (here
+low nit, unknown major; the full mapping with the SARIF level is in
+[Severity levels](security.md#severity-levels)), mapped as in `review.sarif`: a fixed finding (here
 or in `review.sarif`) has `kind` `pass`, `level` `none` and
 `properties.status` `fixed` (FLOW-SHIP-AC04); a waived item has
 `suppressions` and `properties.waiver` `{by, reason, at}` (`at` is the UTC
 date). `report` is then `{"path", "results", "code_findings",
-"advisories", "waived"}`.
+"advisories", "waived"}`. The text output prints the mapping on the line after
+`report: ...` as `levels: ...`; the JSON has no such field.
 
 With `--issue` (SCHEDULED-AUDIT-AC03), the text output is Markdown for one
 GitHub issue and the JSON payload also has `issue` (that Markdown). Without
