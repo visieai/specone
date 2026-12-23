@@ -859,8 +859,8 @@ def _run_many(args: argparse.Namespace, project: Project, ids: list[str]) -> Res
     return Result(SCHEMA, {"results": [r.data for r in results]}, code, "\n".join(lines))
 
 
-def _legacy_kind(project: Project, spec: Spec, state_exists: bool) -> str | None:
-    """Why a spec is not a legacy spec for the baseline (LEGACY-BASELINE-AC04).
+def _not_legacy_reason(project: Project, spec: Spec, state_exists: bool) -> str | None:
+    """Why a spec with no baseline `state.json` is not legacy (LEGACY-BASELINE-AC04).
 
     Args:
         project: The project.
@@ -868,9 +868,9 @@ def _legacy_kind(project: Project, spec: Spec, state_exists: bool) -> str | None
         state_exists: Whether its `state.json` exists.
 
     Returns:
-        `not_legacy` for a generated spec, a spec that lost its state or one
-        with a `state.json` that is not a baseline, else None. The caller
-        checks the baseline-only case.
+        The `(why); rule` text of the `not_legacy` refusal for a generated
+        spec or a spec that lost its state, else None. The caller checks a `state.json`
+        that is not a baseline.
 
     Raises:
         SpeconeError: When a specone-written file of the spec is a symlink.
@@ -878,10 +878,13 @@ def _legacy_kind(project: Project, spec: Spec, state_exists: bool) -> str | None
     from specone.adopt import generated_tool  # lazy: only the baseline needs it
 
     if generated_tool(spec.frontmatter.values if spec.frontmatter else None) is not None:
-        return "not_legacy"
-    if state_exists:
+        return "(generated); the baseline is only for hand-written specs"
+    if state_exists or not lost_state(project, cast(str, spec.id), spec=spec):
         return None
-    return "not_legacy" if lost_state(project, cast(str, spec.id), spec=spec) else None
+    return (
+        "(it lost its state.json; its folder still holds specone records); "
+        "the baseline is only for specs that never had one"
+    )
 
 
 def _baseline_one(
@@ -930,19 +933,16 @@ def _baseline_one(
         path = state_path(project, spec_id, spec=spec)
         exists = path.exists()
         state = load_state(project, spec_id, spec=spec, path=path)
-        kind = _legacy_kind(project, spec, exists)
+        reason = _not_legacy_reason(project, spec, exists)
     except SpeconeError as error:
         return entry(
             spec_id, "refused", acs, [Refusal("state_unreadable", str(error), False)], None
         )
-    if kind is None and exists and not is_baseline_only(state):
-        kind = "not_legacy"
-    if kind is not None:
-        message = (
-            f"{spec_id} is not a legacy spec (state {state['state']}); "
-            "the baseline is only for specs without state.json"
-        )
-        return entry(spec_id, "refused", acs, [Refusal(kind, message, False)], state)
+    if reason is None and exists and not is_baseline_only(state):
+        reason = f"(state {state['state']}); the baseline is only for specs without state.json"
+    if reason is not None:
+        message = f"{spec_id} is not a legacy spec {reason}"
+        return entry(spec_id, "refused", acs, [Refusal("not_legacy", message, False)], state)
     if exists:  # baseline-only: unchanged, or stale (LEGACY-BASELINE-AC03)
         if is_stale(spec, state):
             message = f"{stale_text(spec, state)}; run `specone amend {spec_id} --note <why>`"
@@ -985,7 +985,7 @@ def _baseline_ids(project: Project) -> list[str]:
         try:
             path = state_path(project, spec_id, spec=spec)
             exists = path.exists()
-            if _legacy_kind(project, spec, exists) is not None:
+            if _not_legacy_reason(project, spec, exists) is not None:
                 continue
             if exists and not is_baseline_only(load_state(project, spec_id, spec=spec, path=path)):
                 continue
