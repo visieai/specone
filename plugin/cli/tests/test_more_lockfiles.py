@@ -357,6 +357,17 @@ class BunLockAC02(LockCase):
             ["bun.lockb: this lockfile is not read; versions come from bun.lock and may differ"],
         )
 
+    def test_MORE_LOCKFILES_AC02_bun_lock_parsed_once_per_text(self) -> None:
+        text = bun_lock() + "\n"  # a text no other test parsed
+        with mock.patch("json.loads", wraps=json.loads) as loads:
+            locks.read_bun_lock(text, "packages/web", ["lodash"])
+            locks.bun_aliases(text, "packages/web")
+            private = locks.private_entries("bun.lock", text, locks.PUBLIC_HOSTS, "packages/web")
+            locks.transitive_packages(
+                "bun.lock", text, "packages/web", set(WEB_DEPS), private=private.walk
+            )
+        self.assertEqual(loads.call_count, 1)
+
 
 # --- MORE-LOCKFILES-AC03: pylock.toml gives direct versions and every package --
 

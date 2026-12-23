@@ -12,6 +12,7 @@ dependency tree of an npm v2/v3 (or `npm-shrinkwrap.json`), pnpm v6+, yarn,
 
 from __future__ import annotations
 
+import functools
 import json
 import posixpath
 import re
@@ -1149,8 +1150,12 @@ BUN_LOCK_VERSIONS = (0, 1)
 PYLOCK_NOT_REGISTRY = ("vcs", "directory", "archive")
 
 
+@functools.lru_cache(maxsize=2)
 def _bun_data(text: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """Gives a `bun.lock`'s `workspaces` and `packages` objects.
+
+    Cached by text, so an audit's readers parse one lockfile once; callers
+    only read the result (MORE-LOCKFILES-AC02).
 
     Raises:
         ValueError: When the text is not JSON even with trailing commas and
