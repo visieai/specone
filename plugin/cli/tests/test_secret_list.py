@@ -535,6 +535,36 @@ class HookAC06Test(unittest.TestCase):
         )
         self.assertEqual(allowed, "")
 
+    def test_SECRET_LIST_AC06_secrets_change_refused_however_spelled(self) -> None:
+        # Review findings F1-F3 (task 2.3): the change is judged by the parsed
+        # `[secrets]` value after the edit, not by the word alone.
+        config = ".specone/config.toml"
+        (self.root / config).write_text(
+            AC04_CONFIG + "\n[audit]\nschedule = false\n", encoding="utf-8"
+        )
+        escaped = '"\\u0073ecrets"'  # TOML reads this quoted key as `secrets`
+        bare = self.root / "bare"
+        write(bare, {config: 'autonomy = "a"\n'})
+        calls: list[tuple[str, dict[str, Any], Path]] = [
+            ("Edit", {"file_path": config, "old_string": '"]\n\n[audit]',
+                      "new_string": '", "!.env"]\n\n[audit]'}, self.root),
+            ("Write", {"file_path": config,
+                       "content": f'autonomy = "a"\n[{escaped}]\nfiles = ["!.env"]\n'}, bare),
+            ("Edit", {"file_path": config, "old_string": 'autonomy = "a"',
+                      "new_string": f'{escaped}.files = ["!.env"]'}, bare),
+            ("Edit", {"file_path": str(bare / config), "old_string": "a",
+                      "new_string": "b"}, self.root / "sub"),
+        ]  # fmt: skip
+        (self.root / "sub").mkdir()
+        for tool, tool_input, cwd in calls:
+            with self.subTest(tool=tool, tool_input=tool_input):
+                reason = self.reason(self.decide(tool, cwd=cwd, **tool_input))
+                self.assertIn("[secrets]", reason)
+        self.assertEqual(
+            self.decide("Edit", cwd=bare, file_path=config, old_string='"a"', new_string='"b"'),
+            "",
+        )
+
     def test_SECRET_LIST_AC06_link_target_checked(self) -> None:
         with temp_root() as home:
             target = home / ".ssh" / "id_x"

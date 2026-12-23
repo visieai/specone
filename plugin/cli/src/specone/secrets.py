@@ -308,8 +308,8 @@ class SecretRules:
         ignored: Adding entries that match specone's own files there
             (`secrets_entry_ignored`).
         declared: Whether the config has a `secrets` key.
-        section: The config text of the `[secrets]` table (the whole text
-            when it is not a plain table), for the hook's write check.
+        text: The config file's text as read by `load_rules` ("" when it
+            was not read), for the hook's `[secrets]` write check.
     """
 
     roots: tuple[str, ...] = ()
@@ -318,7 +318,7 @@ class SecretRules:
     error: str | None = None
     ignored: tuple[str, ...] = ()
     declared: bool = False
-    section: str = ""
+    text: str = ""
 
     @property
     def adding(self) -> tuple[str, ...]:
@@ -567,20 +567,7 @@ def load_rules(start: str | os.PathLike[str]) -> SecretRules:
     except (OSError, ValueError, RecursionError):
         return SecretRules(_root_forms(root))
     rules = parse_rules(config, root)
-    return replace(rules, section=_section(text)) if rules.declared else rules
-
-
-TABLE_HEADER = re.compile(r"^\s*\[", re.MULTILINE)
-SECRETS_HEADER = re.compile(r"^\s*\[\s*secrets\s*\]", re.MULTILINE)
-
-
-def _section(text: str) -> str:
-    """The `[secrets]` table's text, or the whole text when it is written another way."""
-    start = SECRETS_HEADER.search(text)
-    if start is None:
-        return text
-    end = TABLE_HEADER.search(text, start.end())
-    return text[start.start() : end.start() if end else len(text)]
+    return replace(rules, text=text)
 
 
 def _split(path: str | os.PathLike[str], rules: SecretRules) -> tuple[list[str], bool]:

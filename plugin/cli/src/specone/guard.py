@@ -31,6 +31,7 @@ import posixpath
 import re
 import shlex
 import sys
+import tomllib
 from collections import deque
 from collections.abc import Callable, Iterable
 from typing import IO, Any
@@ -1013,10 +1014,12 @@ def setting_write(
     """Returns the config path when a call would change `[secrets]` (SECRET-LIST-AC06).
 
     `[secrets]` is the user's setting, so an agent can never allow itself a
-    secret file. Refused: an Edit or MultiEdit of `.specone/config.toml`
-    whose text names `secrets` or changes text inside the `[secrets]`
-    table, a Write of it while it has `[secrets]` or whose content names
-    `secrets`, and any Bash command that writes it.
+    secret file. Refused: an Edit, MultiEdit or Write of a
+    `.specone/config.toml` whose new text names `secrets`, or whose result
+    would read a different `[secrets]` value (the edit is applied to the
+    config text the hook read; however the TOML spells the key), or that
+    is not the project's own config the hook read; and any Bash command
+    that writes one.
     """
     rules = _rules(rules)
     if tool == "Bash":
@@ -1030,25 +1033,57 @@ def setting_write(
     path = _config_file(value, cwd) if isinstance(value, str) else None
     if path is None:
         return None
+    if not rules.text or not _own_config(path, cwd, rules):
+        return path  # not the config the hook read: its `[secrets]` is unknown
+    after = _after_write(tool, tool_input, rules.text)
+    if after is None or SECRETS_WORD.search(after[1]):
+        return path
+    before = _secrets_value(rules.text)
+    changed = _secrets_value(after[0])
+    return path if before is _BROKEN or changed != before else None
+
+
+_BROKEN = object()
+
+
+def _secrets_value(text: str) -> object:
+    """The parsed `secrets` value of a config text, or `_BROKEN` when it is not TOML."""
+    try:
+        return tomllib.loads(text).get("secrets")
+    except (ValueError, RecursionError):
+        return _BROKEN
+
+
+def _own_config(path: str, cwd: str, rules: SecretRules) -> bool:
+    """Whether a path is the project config the hook read (links followed, no read)."""
+    target = os.path.realpath(_full(path, cwd))
+    return any(
+        target == os.path.realpath(posixpath.join(root, secrets.CONFIG_FILE))
+        for root in rules.roots
+    )
+
+
+def _after_write(tool: str, tool_input: dict[str, Any], text: str) -> tuple[str, str] | None:
+    """The config text after an Edit, MultiEdit or Write, and all new text; None if unclear."""
     if tool == "Write":
         content = tool_input.get("content")
-        touched = (
-            rules.declared or not isinstance(content, str) or bool(SECRETS_WORD.search(content))
-        )
-        return path if touched else None
+        return (content, content) if isinstance(content, str) else None
     raw = tool_input.get("edits") if tool == "MultiEdit" else [tool_input]
-    edits = [e for e in raw if isinstance(e, dict)] if isinstance(raw, list) else []
-    if not edits:
-        return path if rules.declared else None
-    for edit in edits:
+    if not isinstance(raw, list):
+        return None
+    added: list[str] = []
+    for edit in raw:
+        if not isinstance(edit, dict):
+            return None
         old, new = edit.get("old_string"), edit.get("new_string")
         if not isinstance(old, str) or not isinstance(new, str):
-            return path
-        if SECRETS_WORD.search(old) or SECRETS_WORD.search(new):
-            return path
-        if rules.declared and (not old or old in rules.section):
-            return path
-    return None
+            return None
+        added.append(new)
+        if old:
+            text = text.replace(old, new, -1 if edit.get("replace_all") is True else 1)
+        else:
+            text = new + text
+    return text, "\n".join(added)
 
 
 def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
