@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-AUDIT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -107,6 +107,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:15Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -114,5 +123,9 @@
     "CLI-AUDIT-AC02": "1cf7b1be5fc2dad8dc81e349a5d91a997d863570e1abe3e453344a253213cd58",
     "CLI-AUDIT-AC03": "d05c93ae631d02ec1864fc9c2c44e12e0f6484c39aaf01a85a2bbc65f7a39391"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+    "at": "2026-12-23T12:12:15Z"
+  }
 }

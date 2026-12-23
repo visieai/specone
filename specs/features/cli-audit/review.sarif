@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "CLI-AUDIT",
+        "last_review": {
+          "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+          "spec_sha256": "59d3ca30329715613bd5c9efc35702b35390073650e21cb53c3904f285e4c544",
+          "ac_sha256": "eb67ab300ca6164795fbcde895d68b10bb60774dbc5bcfac0d9dff63427542d3",
+          "at": "2026-12-23T12:12:15Z",
+          "lenses": {
+            "spec-compliance": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+            "security": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c"
+          },
+          "base_from": null,
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
