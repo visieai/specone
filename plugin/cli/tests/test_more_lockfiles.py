@@ -132,6 +132,7 @@ class ShrinkwrapAC01(LockCase):
         return text.replace(root.name, "ROOT"), sent(fake)
 
     def test_MORE_LOCKFILES_AC01_same_output_as_package_lock(self) -> None:
+        # Also PRIVATE-REGISTRY-AC01: a private npm-shrinkwrap.json entry is not sent.
         shrink, shrink_sent = self.run_named("npm-shrinkwrap.json")
         plain, plain_sent = self.run_named("package-lock.json")
         self.assertEqual(shrink, plain)
@@ -334,6 +335,7 @@ class BunLockAC02(LockCase):
         self.assertNotIn("aliased", json.dumps(fake.calls))
 
     def test_MORE_LOCKFILES_AC02_registry_field_and_unrecorded_source(self) -> None:
+        # Also PRIVATE-REGISTRY-AC01: a bun.lock entry from a private registry is not sent.
         config = '[audit]\nprivate_packages = ["plain"]\n'
         fake = FakeOsv(hits={}, records={})
         _code, data = self.audit_json(
@@ -466,6 +468,7 @@ class PylockAC03(LockCase):
         self.assertEqual(reasons.get("mylib"), "not a registry entry")
 
     def test_MORE_LOCKFILES_AC03_recorded_source_and_private_index(self) -> None:
+        # Also PRIVATE-REGISTRY-AC02: a pylock.toml entry from a private index is not sent.
         root = self.project({"api/pyproject.toml": PYPROJECT + UV_INDEX, "api/pylock.toml": PYLOCK})
         fake = FakeOsv(hits={}, records={})
         _code, data = self.audit_json(root, fake)
