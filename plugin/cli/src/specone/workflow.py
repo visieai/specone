@@ -1392,8 +1392,8 @@ def _done_guard(move: Move) -> list[Refusal]:
     Returns:
         Forceable `done_validate`, `done_test_missing` (no test command, D0051
         A6; then no `done_verify_missing`), `done_verify_missing`,
-        `done_review_missing` and `done_uncommitted` (D0051 A2) refusals, or
-        nothing.
+        `done_review_missing`, `done_uncommitted` (D0051 A2) and
+        `amend_source_open` (AMEND-PROOF-AC04) refusals, or nothing.
     """
     if move.to != "done":
         return []
