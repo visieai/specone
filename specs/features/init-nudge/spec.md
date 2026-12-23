@@ -155,3 +155,4 @@ rule.
   review) (owner: "change the spec"). Needs re-approval.
 - 2026-12-15: Done (full lane); change note changes/2026-12-15-init-nudge.md.
 - 2026-12-23: INIT-NUDGE-AC02 amended: FINISH-TOUCHES-AC02: the plugin copy `plugin/templates/AGENTS.md` is removed (D0060), so the CLI copy is the one template.
+- 2026-12-23: INIT-NUDGE-AC02 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval

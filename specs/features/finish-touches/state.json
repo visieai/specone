@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINISH-TOUCHES",
-  "state": "draft",
+  "state": "spec_review",
   "lane": "full",
   "approval": null,
   "blocked_from": null,
@@ -14,6 +14,15 @@
       "at": "2026-12-23T16:09:21Z",
       "by": "akmamun",
       "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T16:15:15Z",
+      "by": "specone",
+      "note": "draft written",
       "rework": false,
       "forced": false
     }

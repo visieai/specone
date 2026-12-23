@@ -106,3 +106,4 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 - 2026-12-23: CLI-CORE-AC01, CLI-CORE-AC02 amended by INPUT-ROBUST-AC07 (`--version --json` and `--json` alone print `specone.version/1`); `specone amend` cannot run on this spec (draft), so the owner re-approves it with INPUT-ROBUST.
 - 2026-12-23: CLI-CORE-AC04 amended: FINISH-TOUCHES: the stdin option list names `amend --note` and `audit waive --reason`, which already read stdin (text matches the code).
 - 2026-12-23: CLI-CORE-AC05 amended: FINISH-TOUCHES-AC03: three groups as the code has them since COMMAND-CONSISTENCY-AC04 ("you decide" with `approve`), and `next` moves from "you use" to "used by the skills" (people type `status`).
+- 2026-12-23: CLI-CORE-AC04, CLI-CORE-AC05 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval

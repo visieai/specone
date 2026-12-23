@@ -100,3 +100,4 @@ last_reviewed: 2026-11-30
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC02 the knowledge-curator runs on the light model.
 - 2026-12-22: Changed by CLEAR-QUESTIONS (owner decision 2026-12-22): AC01 and AC05 state a missing test command and write it at once (CLEAR-QUESTIONS-AC04); a `no` asks for another.
 - 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES: a human-only next step (approve, developer review, waive) is shown and never offered, as the skill's Finish section and SKILL-FIX already say (HUMAN-ONLY).
+- 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval

@@ -1,33 +1,29 @@
 {
   "schema_version": 1,
   "id": "CLI-CORE",
-  "state": "draft",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T07:29:30Z",
-    "hash": "f93be656c2cd57705fd961b362cfd60e6dab517f56c12401ad24591879cac0a4",
-    "ac_hashes": {
-      "CLI-CORE-AC01": "68a24506d1f35e8c9d53a69c73d798097009f325c4c5c0f9157fd9ed3eb1c704",
-      "CLI-CORE-AC02": "1c13b62b01d413d8ffdd76366a7418f1bcd9a7d4e28676c52d8ab982cbb9b94c",
-      "CLI-CORE-AC03": "d453be92b67ba29da870e920d2f7602707620769e6d63c87d9903858fa7816c8",
-      "CLI-CORE-AC04": "b1f61852ec09e090a18d1f605734b7ec39cb3c8fd742b14c139510291d35d64e",
-      "CLI-CORE-AC05": "492d38584e803ffe9727a37adb0a0c0e4c1d94ff867610d06fff6459b658ee35"
-    },
-    "hash_version": 2,
-    "test_hash": "5deea4aa63b3221b345badc4c96a836306fe0eab869a0ed20c2b06c025a5e89e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "6638a90ccbdb89e2df6986a4dca9183e98fffd0a493c6ca8c4c0dfe21408e603"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    },
-    "baseline": true
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [],
-  "history": []
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T16:15:12Z",
+      "by": "specone",
+      "note": "FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "CLI-CORE-AC01": "68a24506d1f35e8c9d53a69c73d798097009f325c4c5c0f9157fd9ed3eb1c704",
+    "CLI-CORE-AC02": "1c13b62b01d413d8ffdd76366a7418f1bcd9a7d4e28676c52d8ab982cbb9b94c",
+    "CLI-CORE-AC03": "d453be92b67ba29da870e920d2f7602707620769e6d63c87d9903858fa7816c8",
+    "CLI-CORE-AC04": "b1f61852ec09e090a18d1f605734b7ec39cb3c8fd742b14c139510291d35d64e",
+    "CLI-CORE-AC05": "492d38584e803ffe9727a37adb0a0c0e4c1d94ff867610d06fff6459b658ee35"
+  },
+  "previous_hash_version": 2
 }

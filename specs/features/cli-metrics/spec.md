@@ -78,3 +78,4 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-23: STATE-SIZE (draft) adds a 10,000-character text limit to AC01 and refuses a write that would make metrics.json unreadable; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
 - 2026-12-23: CLI-METRICS-AC01 amended by STATE-SIZE-AC01 and STATE-SIZE-AC06 (text limit, size refusal); `specone amend` cannot run on this spec (no state file), so the owner re-approves it with STATE-SIZE.
 - 2026-12-23: CLI-METRICS-AC01 amended: FINISH-TOUCHES: `--tokens` and `--agents` above 10^15 exit 2, as the code does (METRICS-BASELINE added `--agents`).
+- 2026-12-23: CLI-METRICS-AC01 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
