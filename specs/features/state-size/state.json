@@ -93,6 +93,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_human_only (exit 1) ====\n........F..........................\n======================================================================\nFAIL: test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast (tests.test_human_only.HookAC01Test.test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast) (filler='-/python -/p')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_human_only.py\", line 189, in test_HUMAN_ONLY_AC01_near_cap_commands_checked_fast\n    self.assertLessEqual(elapsed, MAX_RATIO * short, f\"short command: {short:.3f} s\")\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0.9371098328847438 not less than or equal to 0.8606310840696096 : short command: 0.043 s\n\n----------------------------------------------------------------------\nRan 35 tests in 10.570s\n\nFAILED (failures=1)\nFAILED: 1 of 194 modules failed (194 modules, 4919 tests, 1 workers (load 21.5 on 10 CPUs))\nmake: *** [test] Error 1\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make check",
+      "command_sha256": "4a5b5cf7d4522d9fa9333a49af09b49b60b3cbcab91159faaa058aae59154d84",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "f091c5b43e6edfb4e48044c1fbf27ff3173561f3",
+      "dirty": false,
+      "duration_s": 0.012,
+      "started_at": "2026-12-23T11:41:02Z",
+      "output_tail": "make: *** No rule to make target `check'.  Stop.\n",
+      "move_index": 15,
+      "collection_error": false
     }
   ],
   "history": [
