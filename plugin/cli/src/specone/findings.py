@@ -2064,14 +2064,16 @@ def _commit_files(root: Path, *args: str) -> list[tuple[bool, str, list[str]]] |
         (is a merge, subject, root-relative files) per commit, or None when
         git fails. With `--cc`, a merge lists only its own conflict fixes.
     """
-    fmt = "--format=%x1e%P%x00%s%x00"
+    fmt = "--format=%x1e%P%x00%s"
     out = secrets.git(root, "log", "--no-renames", "--name-only", "-z", "--relative", fmt, *args)
     if out is None:
         return None
     found: list[tuple[bool, str, list[str]]] = []
     for record in os.fsdecode(out).split("\x1e")[1:]:
         parents, subject, *files = record.split("\0")
-        names = [p.strip("\n") for p in files if p.strip("\n")]
+        if files:  # git puts a newline between the format and the first path
+            files[0] = files[0].removeprefix("\n")
+        names = [p for p in files if p]
         found.append((len(parents.split()) > 1, subject, names))
     return found
 
