@@ -67,7 +67,8 @@ def load_config(path: Path) -> dict[str, Any]:
 
     Raises:
         SpeconeError: (exit 1) when the file cannot be read, is not valid TOML,
-            or `specs_dir` is not a string or points outside the project root.
+            `specs_dir` is not a string or points outside the project root, or
+            an `[[apps]]` `test_spec` is not a string containing `{id}`.
     """
     try:
         with path.open("rb") as handle:
@@ -83,6 +84,12 @@ def load_config(path: Path) -> dict[str, Any]:
     root = path.resolve().parent.parent
     if not (root / specs_dir).resolve().is_relative_to(root):
         raise SpeconeError(f"{path}: specs_dir {specs_dir!r} is outside the project root")
+    apps = config.get("apps")
+    for app in apps if isinstance(apps, list) else []:
+        value = app.get("test_spec") if isinstance(app, dict) else None
+        if value is not None and not (isinstance(value, str) and "{id}" in value):
+            # RUN-SCOPE-AC05: the spec ID must have a place in the command.
+            raise SpeconeError(f"{path}: [[apps]] test_spec must be a string containing {{id}}")
     return config
 
 
