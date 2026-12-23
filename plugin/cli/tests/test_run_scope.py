@@ -25,7 +25,7 @@ from unittest import mock
 from specone.workflow import collection_error, narrow_command
 from tests.flow_support import read_state, spec_md, write_state
 from tests.git_support import git, git_env
-from tests.schema_check import check, load_schema
+from tests.schema_check import check
 from tests.support import POSIX_ONLY, run_cli
 from tests.test_plugin_files import normalize
 from tests.test_run_hash import RUN_SCHEMAS, run_record, run_schema
@@ -47,7 +47,7 @@ def sha(text: str) -> str:
     return hashlib.sha256(text.strip(" \t\n").encode("utf-8", "surrogateescape")).hexdigest()
 
 
-def test_file(acs: str, *, passing: bool = False) -> str:
+def cited_file(acs: str, *, passing: bool = False) -> str:
     """Builds a unittest file that cites some AC IDs and fails unless `passing`."""
     body = "pass" if passing else "self.fail('red')"
     return f"# covers {acs}\n" + FAILING.format(body=body)
@@ -70,18 +70,18 @@ class ScopeCase(GuardHelpers):
     def scope_project(self, spec: str | None = None, *, cites: bool = True) -> Path:
         acs = f"{AC1}" if cites else "OTHER-AC01"
         extra = {
-            "app/tests/test_b.py": test_file(acs),
-            "app/tests/test_a.py": test_file(f"{AC2}"),
-            "app/tests/test_other.py": test_file("OTHER-AC01"),
-            "elsewhere/test_out.py": test_file(AC1),
+            "app/tests/test_b.py": cited_file(acs),
+            "app/tests/test_a.py": cited_file(f"{AC2}"),
+            "app/tests/test_other.py": cited_file("OTHER-AC01"),
+            "elsewhere/test_out.py": cited_file(AC1),
         }
         if not cites:
-            extra["app/tests/test_a.py"] = test_file("OTHER-AC02")
+            extra["app/tests/test_a.py"] = cited_file("OTHER-AC02")
         root = self.project(spec=spec, config=CONFIG, extra=extra)
         write_state(root, SPEC, state="implementing", history=path_to("implementing"))
         return root
 
-    def testrun(self, root: Path, *args: str) -> dict[str, Any]:
+    def record(self, root: Path, *args: str) -> dict[str, Any]:
         _code, payload = self.cli(root, "testrun", SPEC, *args)
         return dict(payload["run"])
 
@@ -93,10 +93,10 @@ class NarrowAC01Test(ScopeCase):
     def test_RUN_SCOPE_AC01_red_and_green_run_spec_files_with_scope(self) -> None:
         root = self.scope_project()
         narrowed = f"{APP_TEST} tests/test_a.py tests/test_b.py"
-        red = self.testrun(root, "--phase", "red")
+        red = self.record(root, "--phase", "red")
         self.assertEqual((red["command"], red.get("scope"), red["matched"]), (narrowed, "spec", True))
         self.assertIn("FAILED (failures=2)", red["output_tail"])  # only the two spec files ran
-        green = self.testrun(root, "--phase", "green")
+        green = self.record(root, "--phase", "green")
         self.assertEqual((green["command"], green.get("scope")), (narrowed, "spec"))
 
     def test_RUN_SCOPE_AC01_paths_are_sorted_quoted_and_go_packages_replace_dots(self) -> None:
@@ -112,22 +112,22 @@ class NarrowAC01Test(ScopeCase):
     def test_RUN_SCOPE_AC01_text_line_names_the_narrowed_command(self) -> None:
         root = self.scope_project()
         _code, out, _err = run_cli(["testrun", SPEC, "--phase", "red", "--root", str(root)])
-        self.assertIn(f"`{APP_TEST} tests/test_a.py tests/test_b.py`", out)
+        self.assertIn(f"`{APP_TEST} tests/test_a.py tests/test_b.py`", out.splitlines()[1])
 
     def test_RUN_SCOPE_AC01_cmd_with_the_narrowed_hash_gets_scope_other_cmd_none(self) -> None:
         root = self.scope_project()
-        same = self.testrun(root, "--phase", "red", "--cmd", f"{APP_TEST} tests/test_a.py tests/test_b.py")
+        same = self.record(root, "--phase", "red", "--cmd", f"{APP_TEST} tests/test_a.py tests/test_b.py")
         self.assertEqual(same.get("scope"), "spec")
-        other = self.testrun(root, "--phase", "red", "--cmd", f"{APP_TEST} tests/test_a.py")
+        other = self.record(root, "--phase", "red", "--cmd", f"{APP_TEST} tests/test_a.py")
         self.assertNotIn("scope", other)
 
     def test_RUN_SCOPE_AC01_front_matter_test_or_no_cited_file_runs_whole_test(self) -> None:
         own = "python3 -m unittest discover -s tests"
         root = self.scope_project(spec=with_test(spec_md(SPEC), own))
-        red = self.testrun(root, "--phase", "red")
+        red = self.record(root, "--phase", "red")
         self.assertEqual((red["command"], "scope" in red), (own, False))
         root = self.scope_project(cites=False)
-        red = self.testrun(root, "--phase", "red")
+        red = self.record(root, "--phase", "red")
         self.assertEqual((red["command"], "scope" in red), (APP_TEST, False))
 
     def test_RUN_SCOPE_AC01_unknown_runner_or_long_command_is_not_narrowed(self) -> None:
@@ -151,11 +151,11 @@ class NarrowAC01Test(ScopeCase):
         for name in RUN_SCHEMAS:
             with self.subTest(schema=name):
                 schema = run_schema(name)
-                check(run_record(scope="spec"), schema, load_schema(name))
+                self.assertEqual(check(run_record(scope="spec"), schema), [])
                 self.assertEqual(schema["properties"]["scope"]["type"], "string")
                 self.assertNotIn("scope", schema.get("required", []))
         cli_json = normalize((REPO / "docs" / "cli-json.md").read_text(encoding="utf-8"))
-        self.assertRegex(cli_json, r'`scope: "spec"`')
+        self.assertTrue('`scope: "spec"`' in cli_json, "cli-json.md does not list scope")
 
 
 class GuardAC02Test(ScopeCase):
@@ -202,7 +202,7 @@ class VerifyAC03Test(ScopeCase):
 
     def test_RUN_SCOPE_AC03_verify_never_narrows(self) -> None:
         root = self.scope_project()
-        verify = self.testrun(root, "--phase", "verify")
+        verify = self.record(root, "--phase", "verify")
         self.assertEqual((verify["command"], "scope" in verify), (APP_TEST, False))
 
     def test_RUN_SCOPE_AC03_scoped_green_at_head_is_no_done_proof(self) -> None:
@@ -237,8 +237,8 @@ class SkillsAC04Test(unittest.TestCase):
         for path in (self.FILES[0], self.FILES[2]):
             with self.subTest(path=path.name):
                 text = self.text(path)
-                self.assertIn("the spec's own tests", text)
-                self.assertRegex(text, r"full suite runs once, in verify")
+                self.assertTrue("the spec's own tests" in text, "red/green scope missing")
+                self.assertTrue("full suite runs once, in verify" in text, "verify line missing")
 
     def test_RUN_SCOPE_AC04_no_step_runs_full_suite_before_verify(self) -> None:
         bad = re.compile(r"\brun (?:the full suite|`make test`|`check`|the app's whole)", re.I)

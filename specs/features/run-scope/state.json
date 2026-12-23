@@ -25,7 +25,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "96b009081ff0a8def7be1ddfa66fd6ec4cfd8a16",
+      "dirty": false,
+      "duration_s": 1.97,
+      "started_at": "2026-12-23T00:52:05Z",
+      "output_tail": " `design.md`. - specone exits 1 with `run.exit_code` 0 (the tests passed on the current code): say \"Bug not reproduced\", show what the test checks, and ask for exact steps or input (Recommended: the input the test used), and name the evidence that would reproduce it: the exact request or input, the logs from when it happened, the data involved, with secrets and personal data removed, and the version or commit that ran. Change no code. With new steps, change the test and run red again. If the user has none, run `specone state set <ID> blocked --by specone --question \"Bug not reproduced: exact steps or input?\" --json` and go to Finish. 8. **Finish the build.** Say one line: `red recorded: <ID>-ACnn, lane <lane>, command <the red command>`. Then load `specone:spec` with the Skill tool (in other tools `specone-spec`) and run its **Build** section for the spec, as `/specone:spec <ID>` would, but skip its Finish; fix\\'s Finish is the last message. It resumes from `implementing` with the recorded red run: green with the same command, review, verify, knowledge and done. Pass `type: fix` to the done step: the change note has the line `- Type: fix` and names the fix AC as `<ID>-ACnn`. The `fix:` note in the state history keeps the type when the run resumes in another session. ## Blocked and handoff Agents run inside the build steps, and the **Build** section of `specone:spec` handles their `blocked` and `handoff` results. The fix stops only for the reasons in the **When to stop and ask** list of `specone:spec`. If the user cannot answer a question now, run `specone state set <ID> blocked --by specone --question - --json` (stdin: <text>) and go to Finish. Every move out of `blocked` passes the user\\'s answer as `--note`. ## Tell the human the next step Codex progress updates have no `Next:` line. Show a resume command only when a stopped run needs resuming. Only for a command handoff, end every reply with exactly one `Next:` line as the last line: `Next: <text>`, the step `specone next` gives, using exactly what the user types: show its `command` (the skill `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step, its `owner_command` in Claude Code (`command` for an open blocker) and elsewhere the exact `cli_command` from `specone next`, bare, never your own full CLI path. Show it whole, on one line, in a code span. No condition word (\"if\", \"first\", \"after\") and nothing else on the line. Put prerequisites above that line. Ask for at most one command per reply, in that `Next:` line; ask for the next one in a later reply. Batched questions (D0023) stay allowed. ## Without subagents or hooks Write the test, record the red run, then write the fix yourself, in that order: never edit a non-test file before the red run is recorded. Run reviews inline. Everything else is the same. ## Finish A human-only step (approve, developer review, a waive) is shown as in **Tell the human the next step**; never offer to run it. Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step. Once the run has a spec (the one picked, or the one `specone new` made), run `specone next <ID> --json` instead, so another spec that waits cannot take the step. Before that, or when that result has no `command` (the spec is `done`), use `specone next --json`. Copy the command word for word. When the spec reached `done` in this run, ask \"Push `<branch>` and open a PR? Recommended: yes\" (`<branch>` from `specone branch <ID> --dry-run --json`). Run `specone pr <ID> --json` only on the user\\'s yes in this run, then show its PR link, or its error and the commands to run by hand. On a no, end with the branch line of the done step. Never push or open a PR any other way.'\n\n----------------------------------------------------------------------\nRan 19 tests in 1.516s\n\nFAILED (failures=13, errors=10)\nFAILED: 1 of 1 modules failed (1 modules, 19 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": true
+    }
+  ],
   "history": [
     {
       "from": null,
