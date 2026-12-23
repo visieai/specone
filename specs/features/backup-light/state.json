@@ -72,6 +72,23 @@
       "output_tail": "python3 scripts/test_spec.py \"BACKUP-LIGHT\"\nOK: 3 modules, 63 tests, 1 workers (load 20.3 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BACKUP-LIGHT",
+      "command_sha256": "cfb66e8e772db595e0f42696c7dbb146d0753e8bec3c9bcafcbd74653a40c453",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c9db4976843c4b4991b24e66e73b5dc5659bc8f7",
+      "dirty": false,
+      "duration_s": 3.319,
+      "started_at": "2026-12-23T07:12:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"BACKUP-LIGHT\"\nOK: 3 modules, 63 tests, 4 workers (load 6.9 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -149,7 +166,7 @@
     }
   ],
   "last_review": {
-    "commit": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
-    "at": "2026-12-23T05:57:18Z"
+    "commit": "c9db4976843c4b4991b24e66e73b5dc5659bc8f7",
+    "at": "2026-12-23T07:12:40Z"
   }
 }
