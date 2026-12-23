@@ -7,22 +7,70 @@
         "driver": {
           "name": "specone",
           "version": "0.31.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/owner-baseline-untested"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/owner-baseline-untested",
+          "level": "note",
+          "message": {
+            "text": "The amended --baseline clause of AC01 is tested only by the usage string; no test runs `specone owner approve` with --baseline end to end."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_owner_commands_cli.py"
+                },
+                "region": {
+                  "startLine": 86
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "owner-baseline-untested",
+            "file": "plugin/cli/tests/test_owner_commands_cli.py",
+            "line": 86,
+            "ac": "OWNER-COMMANDS-AC01",
+            "summary": "The amended --baseline clause of AC01 is tested only by the usage string; no test runs `specone owner approve` with --baseline end to end.",
+            "evidence": "test_OWNER_COMMANDS_AC01_usage_names_several_ids asserts USAGES only; approve_argv('A B --baseline --pr 3') builds ['approve','A','B','--baseline','--pr=3'] correctly (checked by hand), so behavior is right.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T12:12:39Z",
+            "seen_commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "52fa6b429c217c95af5e8c56fc72715b784b7b1108bf6594af6ca78bf924fa26"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "OWNER-COMMANDS",
         "last_review": {
-          "commit": "26190bc05217614f6a04df399f0527959152f021",
-          "spec_sha256": "c866dd7e9846ec47f1c682863b9e137a88680bc13545c79360282aea1d8186c8",
-          "ac_sha256": "8f7510a1fdae3aad8c2d5a2ba326b585e9e7935ef34c6c46cee1b04369554372",
-          "at": "2026-12-23T10:28:31Z",
+          "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+          "spec_sha256": "729c8824dc753822d4d3ad79a0f782ae34146bb8b502fbcd327a8640173ea3b0",
+          "ac_sha256": "742818f864dbb72306a10b66b3fbfa14b636f75e0f6af3f3f59b7fae29d00bb5",
+          "at": "2026-12-23T12:12:39Z",
           "lenses": {
-            "spec-compliance": "26190bc05217614f6a04df399f0527959152f021",
-            "security": "26190bc05217614f6a04df399f0527959152f021"
+            "spec-compliance": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+            "security": "d37617f7c31051337ccf06f90dbbbacdfeb708b4"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
