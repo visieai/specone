@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INPUT-ROBUST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -146,6 +146,22 @@
       "started_at": "2026-12-23T08:28:43Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 1 workers (load 20.1 on 10 CPUs)\n",
       "move_index": 17,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INPUT-ROBUST",
+      "command_sha256": "afcbf01dc9e50d8444739f61b56f283d82dc004e6c44629badfb93f448c9ac48",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68aa8243b79a68ab3020036443a6d949b96fd8f4",
+      "dirty": false,
+      "duration_s": 10.109,
+      "started_at": "2026-12-23T13:09:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"INPUT-ROBUST\"\nOK: 5 modules, 123 tests, 1 workers (load 11.1 on 10 CPUs)\n",
+      "move_index": 23,
       "collection_error": false
     }
   ],
@@ -357,6 +373,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T13:09:32Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
