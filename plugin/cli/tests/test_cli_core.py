@@ -84,14 +84,17 @@ class CliCoreAC01Test(unittest.TestCase):
     def test_CLI_CORE_AC01_launcher_rejects_old_python(self) -> None:
         # CLI-CORE-AC01: with Python older than 3.11 the launcher exits non-zero
         # with a message naming the required version.
+        # PLUGIN-BASE-AC02 (v0.32): the message goes to stderr and the exit is 2.
+        err = io.StringIO()
         with (
             mock.patch.object(sys, "version_info", (3, 10, 12, "final", 0)),
+            contextlib.redirect_stderr(err),
             self.assertRaises(SystemExit) as exit_info,
         ):
             runpy.run_path(str(BIN), run_name="__main__")
         code = exit_info.exception.code
         self.assertNotIn(code, (0, None))
-        self.assertIn("3.11", str(code))
+        self.assertIn("3.11", f"{code} {err.getvalue()}")
 
 
 class CliCoreAC02Test(unittest.TestCase):
