@@ -13,8 +13,8 @@ it), it prints the 10 slowest tests of the run after the summary (SLOW-TESTS):
 each worker writes its tests' times to its own file in one temp folder per
 run, removed at the end. Without `CI` nothing is measured or printed.
 Worker count (TEST-WORKERS): `--jobs N`, else `SPECONE_TEST_JOBS`, else one
-per CPU minus the whole part of the 1-minute load (at least 1); with `CI` set
-or no readable load, one per CPU. A bad value exits 2 before any test runs.
+per CPU minus the whole part of the 1-minute load (at least half the CPUs);
+with `CI` set or no readable load, one per CPU. A bad value exits 2 before any test runs.
 `--shard K/N` runs only the work-list items at positions i with
 `i % N == K - 1`, so N runners split one list (CI-SPEED-AC03); a bad value
 or an empty shard exits 2 before any test runs.
@@ -100,8 +100,8 @@ def pick_jobs(environ: Mapping[str, str]) -> tuple[int, str | None]:
 
     A non-blank SPECONE_TEST_JOBS sets it (JobsError when bad). Else, outside
     CI and with a readable 1-minute load, it is the CPU count minus the whole
-    part of the load, at least 1; the note names the load only when it lowered
-    the count. In CI, or with no readable load, it is one per CPU.
+    part of the load, at least half the CPUs (and 1); the note names the load
+    only when it lowered the count. In CI, or with no readable load, it is one per CPU.
     """
     raw = environ.get(JOBS_ENV, "")
     if raw.strip():
@@ -116,7 +116,7 @@ def pick_jobs(environ: Mapping[str, str]) -> tuple[int, str | None]:
         return cpus, None
     try:
         load = os.getloadavg()[0]
-        jobs = min(cpus, max(1, cpus - int(load)))
+        jobs = min(cpus, max(1, cpus // 2, cpus - int(load)))
     except (AttributeError, OSError, ValueError, OverflowError):  # no load, or not finite
         return cpus, None
     if jobs < cpus:

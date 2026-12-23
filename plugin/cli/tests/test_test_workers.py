@@ -2,7 +2,7 @@
 
 AC01: SPECONE_TEST_JOBS sets the worker count; `--jobs` wins.
 AC02: a bad value stops the run with exit 2 before any test runs.
-AC03: the default is CPUs minus the 1-minute load, except in CI.
+AC03: the default is CPUs minus the 1-minute load, at least half the CPUs, except in CI.
 """
 
 from __future__ import annotations
@@ -106,18 +106,19 @@ class WorkersTest(unittest.TestCase):
         )
 
     def test_TEST_WORKERS_AC03_default_is_cpus_minus_the_load(self) -> None:
-        # TEST-WORKERS-AC03: on 10 CPUs, load 0.0, 8.4 and 290.0 give 10, 2 and 1 workers.
-        for load_1m, want in ((0.0, 10), (8.4, 2), (290.0, 1)):
+        # TEST-WORKERS-AC03: on 10 CPUs, load 0.0, 3.2, 8.4 and 290.0 give 10, 7,
+        # 5 and 5 workers: never fewer than half the CPUs (owner decision 2026-12-23).
+        for load_1m, want in ((0.0, 10), (3.2, 7), (8.4, 5), (290.0, 5)):
             with mock.patch("os.getloadavg", create=True, return_value=(load_1m, 0.0, 0.0)):
                 self.assertEqual(self.par.pick_jobs(os.environ)[0], want, load_1m)
 
     def test_TEST_WORKERS_AC03_summary_names_the_load_only_when_it_lowered(self) -> None:
-        # TEST-WORKERS-AC03: `2 workers (load 8.4 on 10 CPUs)`; else today's summary.
+        # TEST-WORKERS-AC03: `5 workers (load 8.4 on 10 CPUs)`; else today's summary.
         with mock.patch("os.getloadavg", create=True, return_value=(8.4, 0.0, 0.0)):
             jobs, note = self.par.pick_jobs(os.environ)
         outcome = self.par.Outcome(self.root, "tests.test_a", 0, "Ran 1 test\n")
         _, out = quiet(self.par.report, [outcome], jobs, note=note)
-        self.assertIn("2 workers (load 8.4 on 10 CPUs)", out)
+        self.assertIn("5 workers (load 8.4 on 10 CPUs)", out)
         with mock.patch("os.getloadavg", create=True, return_value=(0.5, 0.0, 0.0)):
             self.assertEqual(self.par.pick_jobs(os.environ), (10, None))
         os.environ[ENV] = "2"

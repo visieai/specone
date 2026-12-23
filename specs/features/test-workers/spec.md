@@ -30,8 +30,8 @@ last_reviewed: 2026-12-23
 |---|---|---|
 | Ways to set the worker count through `make test`, `make check`, `make test-spec` | 0 | 1 (`SPECONE_TEST_JOBS`) |
 | Workers a local run starts on 10 CPUs at 1-minute load 0 | 10 | 10 |
-| Workers on 10 CPUs at load 8.4 | 10 | 2 |
-| Workers on 10 CPUs at load 290 | 10 | 1 |
+| Workers on 10 CPUs at load 8.4 | 10 | 5 |
+| Workers on 10 CPUs at load 290 | 10 | 5 |
 | Workers in CI (`CI` set), any load | one per CPU | one per CPU |
 | Full `make check` while 3 other builds run on one machine (recorded in the change note) | timing tests failed | passes |
 
@@ -40,7 +40,7 @@ last_reviewed: 2026-12-23
 - When `SPECONE_TEST_JOBS` holds a whole number of 1 or more and no `--jobs` is given, the system shall start that many workers.
 - When `--jobs` is given, the system shall use it and ignore `SPECONE_TEST_JOBS`.
 - If the setting in use (`--jobs`, else `SPECONE_TEST_JOBS`) is not a whole number of 1 or more, then the system shall exit 2 with a message and run no test.
-- While `CI` is not set and the load average can be read, the system shall start one worker per CPU minus the whole part of the 1-minute load, and at least 1.
+- While `CI` is not set and the load average can be read, the system shall start one worker per CPU minus the whole part of the 1-minute load, and at least half the CPUs (and at least 1).
 - When `CI` is set or the load average cannot be read, the system shall start one worker per CPU.
 
 ## Acceptance criteria
@@ -63,8 +63,8 @@ last_reviewed: 2026-12-23
 
 - **Given** no `SPECONE_TEST_JOBS` and no `--jobs`, on a machine with 10 CPUs
 - **When** `par_tests.py` or `scripts/test_spec.py` picks the worker count
-- **Then** with `CI` unset and a 1-minute load of 0.0, 8.4 and 290.0, it starts 10, 2 and 1 workers (CPUs minus the whole part of the load, at least 1)
-- **And** when the load lowered the count below the CPU count, the summary line adds the reason, for example `2 workers (load 8.4 on 10 CPUs)`; a count from `--jobs`, from `SPECONE_TEST_JOBS` or not lowered keeps today's summary
+- **Then** with `CI` unset and a 1-minute load of 0.0, 3.2, 8.4 and 290.0, it starts 10, 7, 5 and 5 workers (CPUs minus the whole part of the load, at least half the CPUs and at least 1)
+- **And** when the load lowered the count below the CPU count, the summary line adds the reason, for example `5 workers (load 8.4 on 10 CPUs)`; a count from `--jobs`, from `SPECONE_TEST_JOBS` or not lowered keeps today's summary
 - **And** with `CI` set and non-empty (as SLOW-TESTS-AC02 tests it), it starts 10 workers at any load and reads no load
 - **And** where `os.getloadavg` does not exist (Windows) or raises `OSError`, it starts 10 workers with no error
 
@@ -99,3 +99,4 @@ last_reviewed: 2026-12-23
 - 2026-12-23: Created (owner put it into v0.32 on 2026-12-23: test workers fit the machine).
 - 2026-12-23: Spec review applied: the flag skips the variable, `--jobs` errors use argparse, the load reason shows only for the default, scenarios match the load lag.
 - 2026-12-23: Redundancy pass: AC04 (CONTRIBUTING row test) cut to a Constraint; And-lines on spaces, above-CPU counts, digit-only and `cpu_count() is None` (today's behaviour) cut; bad-value list shortened.
+- 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 speed audit: owner decision 2026-12-23 ("Floor at half the CPUs"): a busy machine still starts at least half the CPUs as workers, so a full test run fits the 900 s limit.
