@@ -24,13 +24,14 @@ from unittest import mock
 from tests.flow_support import json_out, read_state
 from tests.support import run_cli
 from tests.test_dist_smoke import smoke_module
-from tests.test_verify_once import SPEC, clean_run, failed_run
 from tests.test_green_once import GreenCase
+from tests.test_verify_once import clean_run, failed_run
+from tests.test_workflow import SPEC
 
 REPO = Path(__file__).resolve().parents[3]
 CLI = REPO / "plugin" / "cli"
 LAUNCHER = CLI / "bin" / "specone"
-PAYLOAD = {
+PAYLOAD: dict[str, Any] = {
     "session_id": "s",
     "hook_event_name": "PreToolUse",
     "tool_name": "Read",
@@ -45,7 +46,9 @@ DROP_HOME = ("HOME", "LOCALAPPDATA", "USERPROFILE")
 def cache_folder_function() -> Any:
     """Returns the launcher's `cache_folder` function, compiled on its own."""
     tree = ast.parse(LAUNCHER.read_text(encoding="utf-8"))
-    nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "cache_folder"]
+    nodes: list[ast.stmt] = [
+        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "cache_folder"
+    ]
     assert nodes, "the launcher has no cache_folder function"
     module = ast.Module(body=nodes, type_ignores=[])
     scope: dict[str, Any] = {"os": os}
@@ -151,7 +154,7 @@ class GuardCacheAC01Test(LauncherCase):
         # FINISH-TOUCHES-AC01: same output and exit code with and without the cache.
         secret = {**PAYLOAD, "tool_input": {"file_path": SECRET_NAME}}
         for payload in (PAYLOAD, secret):
-            with self.subTest(file=payload["tool_input"]["file_path"]):
+            with self.subTest(file=str(payload["tool_input"])):
                 cached = self.run_launcher(self.env(), payload=payload)
                 plain = self.run_launcher(self.env(HOME="", LOCALAPPDATA=""), payload=payload)
                 self.assertEqual(cached, plain)
@@ -369,10 +372,10 @@ class ReuseNoteAC04Test(GreenCase):
         root = self.dirty_project()
         self.implementing(root)
         argv = ["testrun", SPEC, "--phase", "green", "--skip-proven", "--cmd", self.cmd]
-        code, out, _err = run_cli([*argv, "--root", str(root)])
+        _code, out, _err = run_cli([*argv, "--root", str(root)])
         self.assertIn(f"\nnote: {NOTE}", out)
         self.implementing(root)
-        code, payload = self.green_cmd(root)
+        _code, payload = self.green_cmd(root)
         self.assertEqual(payload.get("reuse_refused"), NOTE, payload)
 
     def test_FINISH_TOUCHES_AC04_unknown_git_state_and_reuse_give_no_field(self) -> None:

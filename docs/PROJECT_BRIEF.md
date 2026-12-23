@@ -298,8 +298,8 @@ Hidden skills: plan, implement, review, verify, done. Removed as user
 commands (D0040, owner plan 2026-12-02; history): `/specone:build`
 (its flow is in `spec`), `/specone:validate` (the CLI `specone validate`
 stays) and `/specone:superpowers-check` (the hook stays).
-`specone --help` groups the CLI into "you use" (init, status, next,
-validate, audit), "you decide" (approve) and "used by the skills".
+`specone --help` groups the CLI into "you use" (init, status, validate,
+audit), "you decide" (approve) and "used by the skills" (next among them).
 
 CLI (Python, D0001), all with `--json`:
 
@@ -389,7 +389,7 @@ Rules:
    written without asking; a common item is only shown as a proposal,
    never written.
 6. `specone init` copies any missing common knowledge starter file from
-   specone (`plugin/templates/knowledge/common/`) and never overwrites one
+   specone (`plugin/cli/src/specone/templates/knowledge/common/`) and never overwrites one
    (D0035).
 7. Knowledge mode (D0036): common or app-based, chosen by setup from what
    it finds, without a question (owner plan 2026-12-02, B.2 and C1). In app-based mode (`[knowledge] mode = "apps"`), `specone init`

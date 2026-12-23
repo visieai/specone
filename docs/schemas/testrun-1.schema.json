@@ -124,6 +124,10 @@
       "additionalProperties": false,
       "description": "The recorded run; absent from the skip payload of `--skip-proven` (DONE-LEAN-AC02), except the `proven_by` run recorded when another spec's run is reused (VERIFY-ONCE-AC01)."
     },
+    "reuse_refused": {
+      "description": "With `--skip-proven`: why another spec's run was not reused, the text of the `note:` line without `note: ` (uncommitted feature files, an unreadable state file or a failed run); absent when nothing refused reuse (FINISH-TOUCHES-AC04).",
+      "type": "string"
+    },
     "proven_by": {
       "description": "With `--skip-proven`: the spec whose clean passing run of the same command, in the same folder, at HEAD was reused; `run` is this spec's new `proven_by` record and `proof` the source run (VERIFY-ONCE-AC01).",
       "type": "string"
@@ -246,7 +250,8 @@
         "id": {},
         "claim": {},
         "warnings": {},
-        "run": {}
+        "run": {},
+        "reuse_refused": {}
       },
       "required": [
         "run"

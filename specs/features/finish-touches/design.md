@@ -51,8 +51,8 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for FINISH-TOUCHES-AC01 to AC05 and update the amended CLI-CORE-AC05, INIT-NUDGE-AC02 and template tests (covers: FINISH-TOUCHES-AC01, FINISH-TOUCHES-AC02, FINISH-TOUCHES-AC03, FINISH-TOUCHES-AC04, FINISH-TOUCHES-AC05)
-- [ ] 1.2 Launcher bytecode cache for `guard` (covers: FINISH-TOUCHES-AC01; new pattern: the launcher sets the prefix before importing specone)
-- [ ] 1.3 Remove the unused plugin templates and fix every reference (covers: FINISH-TOUCHES-AC02; reuse: SPEC_TEMPLATE (plugin/cli/src/specone/workflow.py:113))
-- [ ] 1.4 Move `next` to the skills' help group (covers: FINISH-TOUCHES-AC03; reuse: USER_COMMANDS (plugin/cli/src/specone/cli.py:111))
-- [ ] 1.5 Refusal note for uncommitted feature files and `reuse_refused` (covers: FINISH-TOUCHES-AC04; reuse: _shared_proof (plugin/cli/src/specone/workflow.py:2723))
-- [ ] 1.6 DIST-SMOKE Windows launcher form and F3 (covers: FINISH-TOUCHES-AC05; reuse: launcher_argv (scripts/dist_smoke.py:217))
+- [x] 1.2 Launcher bytecode cache for `guard` (covers: FINISH-TOUCHES-AC01; new pattern: the launcher sets the prefix before importing specone)
+- [x] 1.3 Remove the unused plugin templates and fix every reference (covers: FINISH-TOUCHES-AC02; reuse: SPEC_TEMPLATE (plugin/cli/src/specone/workflow.py:113))
+- [x] 1.4 Move `next` to the skills' help group (covers: FINISH-TOUCHES-AC03; reuse: USER_COMMANDS (plugin/cli/src/specone/cli.py:111))
+- [x] 1.5 Refusal note for uncommitted feature files and `reuse_refused` (covers: FINISH-TOUCHES-AC04; reuse: _shared_proof (plugin/cli/src/specone/workflow.py:2723))
+- [x] 1.6 DIST-SMOKE Windows launcher form and F3 (covers: FINISH-TOUCHES-AC05; reuse: launcher_argv (scripts/dist_smoke.py:217))

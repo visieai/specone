@@ -138,6 +138,17 @@ The detailed log of how 0.1.0 was built is in
   slowest tests (SLOW-TESTS).
 - Docs: specone pushes only after your yes and never merges or deploys
   (D0058); the owner commands are recorded in D0059.
+- The guard hook keeps its compiled Python code in the user cache folder,
+  so each call no longer compiles specone again (FINISH-TOUCHES).
+- The plugin ships only the two templates a skill reads; the CLI's copies
+  of `AGENTS.md`, the common knowledge files and the spec template are the
+  one source, and the decision template moved to `docs/decisions/TEMPLATE.md`
+  (D0060, FINISH-TOUCHES).
+- `specone --help` lists `next` under "used by the skills"; people use
+  `status` (FINISH-TOUCHES).
+- A `--skip-proven` run that cannot reuse another spec's run because of
+  uncommitted feature files says so, and the JSON names every refusal in
+  `reuse_refused` (FINISH-TOUCHES).
 
 ### Fixed
 
@@ -149,6 +160,8 @@ The detailed log of how 0.1.0 was built is in
   `[secrets] files` entry with one leading slash as the CLI does
   (REVIEW-HARDEN); the fix skill resumes with the bug and its AC source
   (FLOW-SHIP).
+- The release smoke's Windows launcher form is stated once, with
+  `sys.executable` (DIST-SMOKE review F3, FINISH-TOUCHES).
 
 ### Internal
 

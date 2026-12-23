@@ -465,8 +465,8 @@ contract) and each spec's design. The shared rules:
   (`read_bounded`, 1 MB); a parse failure (including too-deep nesting) is a
   `manifest_invalid` warning, never a crash.
 - `init.py` (CLI-INIT): `plan_init` then `apply_plan`; templates live in
-  `src/specone/templates/` (`AGENTS.md` must stay identical to
-  `plugin/templates/AGENTS.md`, which a test checks).
+  `src/specone/templates/`, the one copy of `AGENTS.md` and the common
+  knowledge starter files (D0060).
 - `init --audit-schedule` (SCHEDULED-AUDIT): `_audit_workflow_file` renders
   `templates/specone-audit.yml.tmpl` (`{{VERSION}}`) as a planned file; an
   existing file is skipped with `audit_workflow_exists` or

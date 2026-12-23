@@ -229,7 +229,7 @@ def launcher_argv(copy: Path) -> list[str]:
     launcher = copy / "specone"
     if not launcher.is_file():
         raise SmokeError("specone launcher missing from the dist tree")
-    if os.name == "nt":  # pragma: no cover - Windows runs the launcher through Python
+    if os.name == "nt":  # Windows runs the launcher with the Python that runs the smoke
         return [sys.executable, str(launcher)]
     if not launcher.stat().st_mode & stat.S_IXUSR:
         raise SmokeError("specone launcher is not executable in the dist tree")
