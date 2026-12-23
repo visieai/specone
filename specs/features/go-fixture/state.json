@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "GO-FIXTURE",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T09:46:36Z",
+    "hash": "c1b2c5cd0bad84888f3b901ea3a5fc98fae6dbf7c8f81e5c1a7d7158ea2a21b2",
+    "ac_hashes": {
+      "GO-FIXTURE-AC01": "3924626f5eb78d1c67de24b0a308b7d82cf1b085bfc4129062849626750381e8",
+      "GO-FIXTURE-AC02": "e9391b437d6bc3e6334d2b85e83321806d1074dad3a0d91b43659725ee86fc2d",
+      "GO-FIXTURE-AC03": "f16b5726f93ae1f1d3047ca4fa37054682f343253c6cd96643560ce79669b5a0",
+      "GO-FIXTURE-AC04": "3e4e807844ddfae154e0947077cba4f9a8077f40134318beb69145a4c8c53e86",
+      "GO-FIXTURE-AC05": "bcf4e50d350aa632b111057c1bdbd10da57952822f5c5e1a88c835fa1714353c",
+      "GO-FIXTURE-AC06": "8bcc55d2b48d781ee17af28d6f9124786377d6e9d4071ae4529b2a9aae7c8b0f"
+    },
+    "hash_version": 2,
+    "test_hash": "14af941872c61bbc9df87088663fe8cd8fb5d0852563ac6fbfdc44bb4b7266fe",
+    "test_field_hashes": {
+      "test": "5597c7d8df09c45a29b92e450272f4d6f67e5a3feecde600a316bc2161c55080",
+      "tests": "ab2c71ba524035c9d87ba0864cce31837ec3f6a110e6c3c94abf4402fd902d3b"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T09:42:09Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:45:09Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:46:36Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

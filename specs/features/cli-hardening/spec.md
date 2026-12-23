@@ -215,3 +215,4 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-23: CLI-HARDENING-AC06 amended: INPUT-ROBUST: robust input and clear errors
 - 2026-12-23: CLI-HARDENING-AC01 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
 - 2026-12-23: Constraints line on AC06 brought in line with the amended AC06 (review F1).
+- 2026-12-23: Amended by CI-SPEED-AC01: CLI-HARDENING-AC09: the `os-tests` steps run unless the event is `pull_request`; there is no `changes` job. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.

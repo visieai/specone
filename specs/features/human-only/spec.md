@@ -192,3 +192,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: WAIVER-STORE (draft) adds `.specone/audit-waivers.toml` to the files only the CLI writes (HUMAN-ONLY-AC06); the AC text here changes only through `specone amend` and the owner's approval once WAIVER-STORE is approved.
 - 2026-12-23: HUMAN-ONLY-AC06 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; the guard denies agent writes to that file too.
 - 2026-12-23: HUMAN-ONLY-AC01 and AC06 amended by GUARD-GAPS-TWO-AC01 to AC03 (module forms; any letter case; `ln`, `rsync`, `git mv`, `dd of=`, `truncate`) and AC06 by WAIVER-STORE-AC05; the old approval did not see the earlier wrapped-line edit (the AC-HASH-FULL gap), so the owner re-approves.
+- 2026-12-23: To be amended by WAIVER-HUMAN (draft): HUMAN-ONLY-AC01's list of human-only commands gains `audit waive`. AC text unchanged until `specone amend` and the owner's approval.

@@ -125,3 +125,4 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-23: Written from plan item H1 (docs/proposals/2026-12-22-harness-measure.md), moved into v0.32 by the owner.
 - 2026-12-23: Revised after spec review: a first-time FAIL, a missing eval commit or git, dirty tree and parallel runs.
 - 2026-12-23: RELEASE-EVAL-AC05 amended: AC05: RELEASE-CHECK-AC01 gained a changelog part (audit 2026-12-23), so release-eval is the last part, not the sixth.
+- 2026-12-23: To be amended by GO-FIXTURE (v0.32): RELEASE-EVAL-AC01 (a sixth scenario, `evals/build/13-go-quick-lane.toml`, last) and AC02, AC03, AC05 (a scenario the runner skips reads `skipped`, neither a pass nor a regression); the Constraint "five scenarios" becomes six. AC text unchanged until `specone amend` and the owner's approval.

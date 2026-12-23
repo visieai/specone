@@ -86,3 +86,4 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-22: Changed by OWNER-NEXT (OWNER-NEXT-AC01): the next step after an owner step is now the next step of the spec it acted on, in the plugin form (OWNER-COMMANDS-AC01's "the next step as `specone next` gives it"). AC text unchanged.
 - 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC07): the owner's approve words take `--baseline`; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
 - 2026-12-23: OWNER-COMMANDS-AC01 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval
+- 2026-12-23: To be amended by WAIVER-HUMAN (draft): OWNER-COMMANDS-AC01's `waive` also takes `<advisory ID> <reason...>` and stores it as `specone audit waive`. AC text unchanged until `specone amend` and the owner's approval.

@@ -123,3 +123,4 @@ It ends the Windows waiver (D0041).
   AC03 names Python 3.11 and `unittest`; the opens-no-file rule kept.
 - 2026-12-12: Changed by CI-HYGIENE (owner-approved): AC03 runs on a pull request that changes more than docs (CI-HYGIENE-AC01); for a docs-only pull request the macOS and Windows jobs still run and report but skip their test steps.
 - 2026-12-18: Changed by CI-FAST (owner-approved with CI-FAST): the macOS and Windows jobs run both suites with `python scripts/par_tests.py plugin/cli review` instead of `python -m unittest` (CI-FAST-AC01), and CI no longer runs on a push to `main` (CI-FAST-AC03); AC text kept.
+- 2026-12-23: Amended by CI-SPEED-AC01/AC02: CLI-WINDOWS-AC03: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.

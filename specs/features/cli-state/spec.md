@@ -105,3 +105,4 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 - 2026-12-04: AC01 refused moves name the command for the first allowed state (accepted follow-up item 6).
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): Constraints, the state file is `<spec folder>/state.json`; its lock stays in the local `.specone/state/` folder.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-23: To be amended by AMEND-PROOF (AMEND-PROOF-AC03): CLI-STATE-AC01's transition table gains a guarded `approved` to `verifying` move for the amend path. Applies only through `specone amend` after the owner approves AMEND-PROOF; AC text unchanged now.

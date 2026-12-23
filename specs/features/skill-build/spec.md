@@ -100,3 +100,4 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-06: Added evidence and command-outcome rules for agents and skills at the product owner's request.
 - 2026-12-21: SKILL-BUILD-AC02's skill-text test reads `no `command` (`done`)`: a cancelled spec has a next command since HUMAN-COMMANDS-AC03, and the spec skill's Finish says so (FIX-BATCH-FIVE-AC05, owner approval of FIX-BATCH-FIVE). AC text unchanged.
+- 2026-12-23: Amended by REVIEW-LOOP-AC04: SKILL-BUILD-AC01: the stop list gains the review fix limit (3 rounds per task review and per end review). Applies only through `specone amend` after the owner approves REVIEW-LOOP. AC text unchanged.

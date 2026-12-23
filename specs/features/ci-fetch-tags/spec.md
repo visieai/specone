@@ -112,3 +112,4 @@ The time gain is small because the repository is small; the main gain is that fe
 - 2026-12-23: Created (v0.32, proposal S7; owner decision 2026-12-23).
 - 2026-12-23: Spec review applied: `--no-tags` test clone, 60 s timeout per attempt, one shared rule for the script and the tests, version file named, fork pull requests.
 - 2026-12-23: Redundancy pass: AC01 unchanged-jobs And-line, AC02 git-command And-line (now a Constraint), AC03 `__version__` case and AC04 full-clone example (same rule as AC02, loaded from the script) cut.
+- 2026-12-23: Amended by CI-SPEED-AC01: CI-FETCH-TAGS-AC01: the `os-tests` fetch step's condition is `github.event_name != 'pull_request'`. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.

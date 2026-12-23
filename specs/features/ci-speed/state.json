@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "CI-SPEED",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T09:25:25Z",
+    "hash": "55b6043789828c913df5ac52434d65924cfa4beec0625e600d7d8674568ee968",
+    "ac_hashes": {
+      "CI-SPEED-AC01": "658af4b96dc04f4802731517e082b91441e6bb2ffd09a9e37f241d15621208ab",
+      "CI-SPEED-AC02": "3882d4acdee766f04672528f0c2f5bbf20f208dedab5af94c71b7286f4a91252",
+      "CI-SPEED-AC03": "8b451b2fa98d328e69ccf06acff3b9524cf56cc0e8a9050e6066a38f0f6c99e1",
+      "CI-SPEED-AC04": "7f910982bf077325532b9e3459fdc14ee4b6635b741cdfb5e8ca47ac44755c95",
+      "CI-SPEED-AC05": "fd1dd1e4f4f51eee6304a3b67ddf6f9e9983d0e764195d2927f3cbe31d04845e"
+    },
+    "hash_version": 2,
+    "test_hash": "d7ae4082bf733f8ce3190627ae9819dce068b47a64436cddc71f1dcd4e91b917",
+    "test_field_hashes": {
+      "test": "5a577556704d3bbe3c64dbe22f5ea4a924ff8a22a1aea6fec00dbe23f9ed1a46",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T09:14:45Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:18:33Z",
+      "by": "specone",
+      "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:25:25Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

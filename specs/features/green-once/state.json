@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "id": "GREEN-ONCE",
+  "state": "approved",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T09:25:22Z",
+    "hash": "9952ddaea6bb70bf27e280f6f42d6354e86a23b6f5fa27f94e7d265ba47c7db7",
+    "ac_hashes": {
+      "GREEN-ONCE-AC01": "db0473134c47fb40dcf0937308adee0877f2c8108d29131c4f7b1a2b92fb8c33",
+      "GREEN-ONCE-AC02": "5b61298d09a3c6231198fa529d59a1218966265a53df7c828e81ad8a8cfc019e",
+      "GREEN-ONCE-AC03": "aac9aa0324e898d797e5e9730400a02b2cdb2533fda03d90d60b65475f825e70",
+      "GREEN-ONCE-AC04": "a54bc06b8d70f03a185e1b876c18ef120b6271cb8437313534ed203c1e8bb7c3"
+    },
+    "hash_version": 2,
+    "test_hash": "332c6fa6053d1f4186908b77736cbad44f85ac55e2c18b81662a8a4920fe03f7",
+    "test_field_hashes": {
+      "test": "944d09870380899bdd2f43afad1fb1bb0e893165ba8f15675477ff763e2d4f71",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T09:12:38Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:18:48Z",
+      "by": "specone",
+      "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:25:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

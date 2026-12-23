@@ -151,3 +151,5 @@ D0051, item 2).
   git, or with no such commit, it is marked fixed"; FIX-BATCH-THREE-AC03:
   a folder or other unreadable path is not "gone" (AC02), so the finding
   stays open with `baseline unknown`.
+- 2026-12-23: Amended by DRIFT-CHECK-AC03: FINDINGS-CLOSE-AC01: an unreported `drift_ac` finding also closes when that AC's text changed since it was last reported. Applies only through `specone amend` after the owner approves DRIFT-CHECK. AC text unchanged.
+- 2026-12-23: Amended by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01: a finding kept open as `file unchanged` closes on a fixed claim confirmed by a full two-lens review at a newer commit. Applies only through `specone amend` after the owner approves FIX-FIRST. AC text unchanged.
