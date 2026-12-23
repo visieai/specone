@@ -110,14 +110,19 @@ Fetch = Callable[[str, str, object], object]
 # (app name, `node` or `python`) -> (root-relative lockfile, its tree) (AUDIT-TRANSITIVE-AC01)
 Trees = dict[tuple[str, str], tuple[str, LockTree]]
 TREE_LOCKS = (
+    "npm-shrinkwrap.json",
     "package-lock.json",
     "pnpm-lock.yaml",
     "yarn.lock",
+    "bun.lock",
     "uv.lock",
     "poetry.lock",
     "pdm.lock",
     "Pipfile.lock",
+    "pylock.toml",
 )
+# Lockfiles that record npm aliases (AUDIT-INPUTS-AC01, MORE-LOCKFILES-AC01, AC02).
+ALIAS_LOCKS = (*locks.NPM_LOCKS, "bun.lock")
 # `go mod graph` runs offline, with no workspace, no toolchain switch, no user
 # `go env -w` file, no VCS fetch and no private or insecure module patterns
 # (AUDIT-TRANSITIVE-AC06).
@@ -740,7 +745,8 @@ def npm_aliases(
 ) -> dict[tuple[str, str], str]:
     """Finds the npm aliases to query by their real name (AUDIT-INPUTS-AC01).
 
-    Read from the `package-lock.json` each Node app's versions came from;
+    Read from the `package-lock.json`, `npm-shrinkwrap.json` or `bun.lock`
+    each Node app's versions came from;
     a private alias (by its folder key, or an alias named in
     `[audit] private_packages`) keeps today's handling.
 
@@ -754,15 +760,15 @@ def npm_aliases(
             for d in app.dependencies
             if d.ecosystem == "node"
             and d.resolved
-            and (d.resolved_from or "").rsplit("/", 1)[-1] == "package-lock.json"
+            and (d.resolved_from or "").rsplit("/", 1)[-1] in ALIAS_LOCKS
         ]
         if not deps:
             continue
         lock = root_rel(app.path, cast(str, deps[0].resolved_from))
+        bun = lock.rsplit("/", 1)[-1] == "bun.lock"
+        read = locks.bun_aliases if bun else locks.package_lock_aliases
         try:
-            real = locks.package_lock_aliases(
-                read_text(root / lock), app_in_lock_folder(app.path, lock)
-            )
+            real = read(read_text(root / lock), app_in_lock_folder(app.path, lock))
         except (ReadError, ValueError, TypeError, RecursionError):
             continue  # the tree step already warns about an unreadable lockfile
         keys = private.get((app.name, "node"), frozenset())

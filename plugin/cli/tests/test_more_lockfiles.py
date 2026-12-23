@@ -103,7 +103,7 @@ class LockCase(Case):
     def dep(self, payload: dict[str, Any], app: str, name: str) -> dict[str, Any]:
         """One app's dependency in a `specone.stack/1` payload."""
         for item in payload["apps"]:
-            if item["name"] == app:
+            if app in (item["name"], item["path"]):
                 for dep in item["dependencies"]:
                     if dep["name"] == name:
                         return dict(dep)
@@ -111,7 +111,7 @@ class LockCase(Case):
 
     def app(self, payload: dict[str, Any], name: str) -> dict[str, Any]:
         """One app of a `specone.stack/1` payload."""
-        return next(a for a in payload["apps"] if a["name"] == name)
+        return next(a for a in payload["apps"] if name in (a["name"], a["path"]))
 
 
 # --- MORE-LOCKFILES-AC01: npm-shrinkwrap.json is read as package-lock.json ----
@@ -127,7 +127,8 @@ class ShrinkwrapAC01(LockCase):
         _code, data = self.audit_json(root, fake)
         self.assertEqual(warnings_of(data, "lock_unsupported"), [])
         data.pop("generated_at", None)
-        return json.dumps(data, sort_keys=True).replace(lock_name, "LOCK"), sent(fake)
+        text = json.dumps(data, sort_keys=True).replace(lock_name, "LOCK")
+        return text.replace(root.name, "ROOT"), sent(fake)
 
     def test_MORE_LOCKFILES_AC01_same_output_as_package_lock(self) -> None:
         shrink, shrink_sent = self.run_named("npm-shrinkwrap.json")
@@ -136,7 +137,11 @@ class ShrinkwrapAC01(LockCase):
         self.assertEqual(shrink_sent, plain_sent)
         self.assertEqual(
             shrink_sent,
-            {("npm", "minimist", "1.2.0"), ("npm", "minimist", "0.0.8"), ("npm", "wordwrap", "0.0.2")},
+            {
+                ("npm", "minimist", "1.2.0"),
+                ("npm", "minimist", "0.0.8"),
+                ("npm", "wordwrap", "0.0.2"),
+            },
         )
         self.assertIn('"via": ["minimist"]', shrink)
         self.assertIn('"reason": "private registry"', shrink)
@@ -154,7 +159,9 @@ class ShrinkwrapAC01(LockCase):
         )
         payload = self.stack_json(root)
         dep = self.dep(payload, "app", "lodash")
-        self.assertEqual((dep["resolved"], dep["resolved_from"]), ("4.17.20", "npm-shrinkwrap.json"))
+        self.assertEqual(
+            (dep["resolved"], dep["resolved_from"]), ("4.17.20", "npm-shrinkwrap.json")
+        )
         self.assertNotIn("package-lock.json", json.dumps(self.app(payload, "app")))
         self.assertNotIn("app/package-lock.json", json.dumps(payload["warnings"]))
         sub = self.dep(payload, "sub", "lodash")
@@ -272,9 +279,11 @@ class BunLockAC02(LockCase):
         payload = self.stack_json(self.project(bun_project()))
         self.assertEqual(self.app(payload, "web")["package_manager"]["name"], "bun")
         lodash = self.dep(payload, "web", "lodash")
-        self.assertEqual((lodash["resolved"], lodash["resolved_from"]), ("4.17.20", "../../bun.lock"))
+        self.assertEqual(
+            (lodash["resolved"], lodash["resolved_from"]), ("4.17.20", "../../bun.lock")
+        )
         self.assertEqual(self.dep(payload, "web", "express")["resolved"], "4.18.0")
-        self.assertEqual(self.dep(payload, "mono", "lodash")["resolved"], "4.17.21")
+        self.assertEqual(self.dep(payload, ".", "lodash")["resolved"], "4.17.21")
         manager = self.stack_json(
             self.project(
                 {
@@ -413,7 +422,9 @@ class PylockAC03(LockCase):
         root = self.project({"api/pyproject.toml": PYPROJECT, "api/pylock.toml": PYLOCK})
         payload = self.stack_json(root)
         requests = self.dep(payload, "api", "requests")
-        self.assertEqual((requests["resolved"], requests["resolved_from"]), ("2.19.0", "pylock.toml"))
+        self.assertEqual(
+            (requests["resolved"], requests["resolved_from"]), ("2.19.0", "pylock.toml")
+        )
         fake = FakeOsv(hits={}, records={})
         self.audit_json(root, fake)
         self.assertEqual(
@@ -443,9 +454,7 @@ class PylockAC03(LockCase):
         self.assertEqual(reasons.get("mylib"), "not a registry entry")
 
     def test_MORE_LOCKFILES_AC03_recorded_source_and_private_index(self) -> None:
-        root = self.project(
-            {"api/pyproject.toml": PYPROJECT + UV_INDEX, "api/pylock.toml": PYLOCK}
-        )
+        root = self.project({"api/pyproject.toml": PYPROJECT + UV_INDEX, "api/pylock.toml": PYLOCK})
         fake = FakeOsv(hits={}, records={})
         _code, data = self.audit_json(root, fake)
         self.assertEqual(
@@ -544,7 +553,7 @@ class BrokenAC04(LockCase):
             if crlf:
                 files = {k: v.replace("\n", "\r\n") for k, v in files.items()}
             payload = self.stack_json(self.project(files))
-            return {a["name"]: a["dependencies"] for a in payload["apps"]}
+            return {a["path"]: a["dependencies"] for a in payload["apps"]}
 
         lf, crlf = detect(False), detect(True)
         self.assertEqual(lf, crlf)
