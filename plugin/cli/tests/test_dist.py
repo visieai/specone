@@ -1014,8 +1014,9 @@ class ReleaseWorkflowTest(unittest.TestCase):
             with self.subTest(job=job):
                 self.assertRegex(text, rf"(?m)^  {job}:$")
         # CLI-WINDOWS ends the D0041 Windows waiver: the os-tests job runs the test
-        # suites on macOS and Windows (not a required check until green).
-        self.assertIn("os: [macos-latest, windows-latest]", text)
+        # suites on macOS and Windows (in the merge queue, CI-SPEED-AC02).
+        self.assertIn("- os: macos-latest", text)
+        self.assertIn("- os: windows-latest", text)
 
     def test_DEPENDABOT_PIP_AC01_dependabot_watches_actions_and_pip_dev_tools(self) -> None:
         # DEPENDABOT-PIP-AC01: a pip entry for the root (requirements-dev.txt), weekly with a

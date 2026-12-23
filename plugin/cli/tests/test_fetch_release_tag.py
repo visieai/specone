@@ -26,7 +26,8 @@ from tests.test_ci_tool_check import CI, job_block, steps
 SCRIPT = REPO / "scripts" / "fetch_release_tag.py"
 VERSION_FILE = "plugin/cli/src/specone/__init__.py"
 FETCH_RUN = "run: python scripts/fetch_release_tag.py"
-CODE_IF = "if: needs.changes.outputs.code != 'false'"
+# CI-FETCH-TAGS-AC01 (amended by CI-SPEED-AC01): a pull request skips the step.
+CODE_IF = "if: github.event_name != 'pull_request'"
 
 
 def load_script() -> ModuleType:

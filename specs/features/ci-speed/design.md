@@ -62,9 +62,9 @@ None.
 
 ### 1. Failing tests
 
-- [ ] 1.1 Write failing tests for the workflow shape, matrix, concurrency and docs (covers: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC04, CI-SPEED-AC05; reuse: evaluate (plugin/cli/tests/test_ci_docs_fast.py:39), job_block (plugin/cli/tests/test_ci_tool_check.py:17))
-- [ ] 1.2 Write failing tests for `--shard` and the test step commands (covers: CI-SPEED-AC03; reuse: load (plugin/cli/tests/test_test_fast.py:58), work_list (scripts/par_tests.py:118))
-- [ ] 1.3 Rewrite the amended ACs' tests (covers: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC03; reuse: step_if (plugin/cli/tests/test_ci_hygiene.py:50))
+- [x] 1.1 Write failing tests for the workflow shape, matrix, concurrency and docs (covers: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC04, CI-SPEED-AC05; reuse: evaluate (plugin/cli/tests/test_ci_docs_fast.py:39), job_block (plugin/cli/tests/test_ci_tool_check.py:17))
+- [x] 1.2 Write failing tests for `--shard` and the test step commands (covers: CI-SPEED-AC03; reuse: load (plugin/cli/tests/test_test_fast.py:58), work_list (scripts/par_tests.py:118))
+- [x] 1.3 Rewrite the amended ACs' tests (covers: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC03; reuse: step_if (plugin/cli/tests/test_ci_hygiene.py:50))
 
 ### 2. Code
 
