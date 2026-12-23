@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-CHECK",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -157,6 +157,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4747 tests, 3 workers (load 7.5 on 10 CPUs)\n",
       "move_index": 8,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-CHECK",
+      "command_sha256": "318d56fe65d49d28f0b48809dc00e1199ac13b0a0c03fd8b0031994c57977abb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ad87bc2705902c0cae23b40e2d250dada0e9bf18",
+      "dirty": false,
+      "duration_s": 4.482,
+      "started_at": "2026-12-23T11:40:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-CHECK\"\nOK: 1 modules, 15 tests, 7 workers (load 3.3 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -286,6 +303,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:40:43Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
