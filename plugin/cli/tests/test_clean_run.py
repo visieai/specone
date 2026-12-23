@@ -96,7 +96,8 @@ class CleanRunCase(SharedProofCase):
 
     def seen(self) -> dict[str, Any]:
         """Returns what the command saw."""
-        return json.loads(self.report.read_text(encoding="utf-8"))
+        seen: dict[str, Any] = json.loads(self.report.read_text(encoding="utf-8"))
+        return seen
 
     def worktrees(self, root: Path) -> list[str]:
         """Lists the worktree paths git knows for the project."""

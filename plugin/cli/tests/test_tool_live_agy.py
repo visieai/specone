@@ -10,33 +10,16 @@ Reuses TOOL-LIVE's fake-tool harness (`test_tool_live.LiveBase`); the fake
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import shutil
 import sys
 import time
-from pathlib import Path
-from types import ModuleType
 from typing import Any
 from unittest import mock
 
-HERE = Path(__file__).resolve().parent
+from tests import test_tool_live as base  # TOOL-LIVE's harness only
 
-
-def _load_base() -> ModuleType:
-    """Imports the TOOL-LIVE test module from its file (its harness only)."""
-    path = HERE / "test_tool_live.py"
-    spec = importlib.util.spec_from_file_location("specone_test_tool_live", path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"cannot load {path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["specone_test_tool_live"] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-base = _load_base()
 OLD_LOGIN = 'if args[:2] == ["login", "status"]:\n'
 NEW_LOGIN = (
     'if args[:2] in (["login", "status"], ["login", "--status"]):\n'

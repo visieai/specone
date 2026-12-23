@@ -23,7 +23,7 @@ THEIRS = f"feat({OTHER}): theirs"
 class SkipCase(ReuseCase):
     """DEMO and a second spec OTHER; DEMO reviewed by both lenses at commit C."""
 
-    def reviewed(self, code: str = "", tests: str | None = None) -> Path:  # type: ignore[override]
+    def reviewed(self, code: str = "", tests: str | None = None) -> Path:
         """DEMO with the given entries (none by default), reviewed at commit C."""
         root = self.branch()
         extra = f"code: {code}\n" if code else ""

@@ -67,7 +67,9 @@ def run(name: str, at: str | None, **extra: Any) -> dict[str, Any]:
     return item
 
 
-def state(moves: tuple[str, ...] = ("draft", "approved", "implementing"), **extra: Any) -> dict:
+def state(
+    moves: tuple[str, ...] = ("draft", "approved", "implementing"), **extra: Any
+) -> dict[str, Any]:
     """Builds a state record for spec X."""
     data: dict[str, Any] = {
         "schema_version": 1,
