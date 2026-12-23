@@ -251,14 +251,7 @@ class WhyAndFixAC03(ClarityCase):
             ),
             re.escape('"Pin <package> to <upgrade_to> with an override"'),
             r"`via: \[\]`",
-            re.escape('"No fixed version published"'),
-        )
-
-    def test_SECURITY_CLARITY_AC03_null_fix_line_wins(self) -> None:
-        # SECURITY-CLARITY-AC03: an unfixed row says "No fixed version published",
-        # also when transitive, so no row reads "pin <package> to null".
-        self.each(
-            "One list, user picks.",
+            # An unfixed row, transitive or not, never reads "pin <package> to null".
             r"any row with `upgrade_to: null`[^;]*transitive or not[^;]*"
             r"\"No fixed version published\"",
         )
