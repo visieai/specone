@@ -46,6 +46,14 @@ DENYLIST: tuple[str, ...] = (
     ".ssh/",
     ".aws/",
     "secrets/",
+    # SECRET-LIST-MORE-AC01: token files the GitHub templates and tools' docs name.
+    "*.tfvars.json",
+    "*.tfstate.*",
+    ".terraformrc",
+    "terraform.rc",
+    "postgresql/pgpass.conf",
+    ".yarnrc",
+    ".s3cfg",
 )
 """The CLI's built-in list, in the same order (SECRET-LIST-AC07)."""
 

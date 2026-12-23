@@ -22,5 +22,5 @@ so they follow without change. SECRET-LIST's tests that pinned the list at
 ## Tasks
 
 - [ ] 1.1 Write failing tests for the seven patterns, the matcher and the mechanisms on the longer list (covers: SECRET-LIST-MORE-AC01; reuse: ListAC01Test (plugin/cli/tests/test_secret_list.py:108))
-- [ ] 2.1 The seven patterns in secrets.py and the Action mirror (covers: SECRET-LIST-MORE-AC01; reuse: DENYLIST (plugin/cli/src/specone/secrets.py:30))
+- [x] 2.1 The seven patterns in secrets.py and the Action mirror (covers: SECRET-LIST-MORE-AC01; reuse: DENYLIST (plugin/cli/src/specone/secrets.py:30))
 - [ ] 2.2 Skills block, agent lines and the install list (covers: SECRET-LIST-MORE-AC01; new pattern: none, text only)

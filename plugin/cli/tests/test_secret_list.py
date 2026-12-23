@@ -126,8 +126,8 @@ class ListAC01Test(unittest.TestCase):
     def test_SECRET_LIST_AC01_lookalikes_are_not_secret(self) -> None:
         names = (
             # SECRET-LIST-MORE-AC01: two former look-alikes are now secret.
-            "pip.config", "variables.tf", "prod.tfvars.example", "config.json", "config", "jks.txt", "keystore.md",
-            "secrets.py",
+            "pip.config", "variables.tf", "prod.tfvars.example", "config.json", "config",
+            "jks.txt", "keystore.md", "secrets.py",
         )  # fmt: skip
         for name in names:
             with self.subTest(name=name):

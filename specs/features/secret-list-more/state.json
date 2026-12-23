@@ -22,7 +22,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECRET-LIST-MORE",
+      "command_sha256": "26874023230cd906d28b858cadf41e9614617e442dbd7c9cd7ad5071fd7ba6a1",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1da1752767f02cad7c35f6d5b67e878665860f16",
+      "dirty": false,
+      "duration_s": 2.67,
+      "started_at": "2026-12-23T06:42:11Z",
+      "output_tail": "ts.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files (tests.test_secret_list_more.ListMoreAC01Test.test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files) (path='terraform.tfstate.1700000000.backup')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_list_more.py\", line 59, in test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files (tests.test_secret_list_more.ListMoreAC01Test.test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files) (path='terraform.rc')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_list_more.py\", line 59, in test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files (tests.test_secret_list_more.ListMoreAC01Test.test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files) (path='.yarnrc')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_list_more.py\", line 59, in test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files (tests.test_secret_list_more.ListMoreAC01Test.test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files) (path='.s3cfg')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_list_more.py\", line 59, in test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files (tests.test_secret_list_more.ListMoreAC01Test.test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files) (path='C:\\\\Users\\\\u\\\\AppData\\\\Roaming\\\\postgresql\\\\pgpass.conf')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_list_more.py\", line 59, in test_SECRET_LIST_MORE_AC01_matcher_on_the_new_files\n    self.assertTrue(secrets.is_secret(path))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_SECRET_LIST_MORE_AC01_mechanisms_read_the_longer_list (tests.test_secret_list_more.ListMoreAC01Test.test_SECRET_LIST_MORE_AC01_mechanisms_read_the_longer_list)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_secret_list_more.py\", line 69, in test_SECRET_LIST_MORE_AC01_mechanisms_read_the_longer_list\n    self.assertEqual(len(rules), 68)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\nAssertionError: 54 != 68\n\n----------------------------------------------------------------------\nRan 3 tests in 0.016s\n\nFAILED (failures=8)\nFAILED: 1 of 3 modules failed (3 modules, 89 tests, 7 workers (load 3.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
