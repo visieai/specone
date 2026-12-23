@@ -49,10 +49,10 @@ each makes an existing behavior correct, clearer or cheaper.
 ### FIX-BATCH-TWO-AC01: The phase rule comes first
 
 - **Given** an app with no test command
-- **When** `specone testrun <id> --phase green --skip-proven` runs
+- **When** `specone testrun <id> --phase red --skip-proven` runs
 - **Then** it exits 2 with the usage error that `--skip-proven` works with
-  `--phase verify` only, does not report a missing test command, and records
-  no run
+  `--phase green` or `verify` only, does not report a missing test command,
+  and records no run
 
 ### FIX-BATCH-TWO-AC02: Shown commands stay on one line
 
@@ -105,3 +105,4 @@ each makes an existing behavior correct, clearer or cheaper.
 - 2026-12-14: Spec review applied: item count, Glossary, testable Thens for
   AC01-AC05, portable done copy in `code:`, Requirement 5 narrowed.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-fix-batch-two.md.
+- 2026-12-23: AC01: GREEN-ONCE-AC01 made `--skip-proven` work with `--phase green`, so the unsupported phase is now `red` and the usage error names green or verify.
