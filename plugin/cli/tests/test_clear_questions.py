@@ -275,6 +275,38 @@ class RunnersAC03(unittest.TestCase):
                 runner.main([str(path), "--json"], agent=agent)
         self.assertEqual(calls[:2], ["go", "A: yes\nB: Not now.\nC: Use your suggested answer."])
 
+    def test_CLEAR_QUESTIONS_AC03_agent_runner_bare_fallback(self) -> None:
+        # CLEAR-QUESTIONS-AC03: with `bare_fallback = true` a lettered message no
+        # rule matches gets the fallback as it is (a bare `yes`), so an eval can
+        # measure that one reply takes every recommendation.
+        runner = load("cq_agent_runner4", REPO / "evals" / "agent" / "runner.py")
+        calls: list[str] = []
+        replies = [LETTERED, "Done."]
+
+        def agent(message: str, session: str | None, cwd: Path) -> tuple[str, str, list[Any]]:
+            calls.append(message)
+            return "s1", replies[min(len(calls) - 1, 1)], []
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "01-q.toml"
+            path.write_text(
+                textwrap.dedent(
+                    """\
+                    name = "01-q"
+                    fixture = "empty"
+                    runs = 1
+                    [user_script]
+                    say = ["go"]
+                    fallback = "yes"
+                    bare_fallback = true
+                    """
+                ),
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                runner.main([str(path), "--json"], agent=agent)
+        self.assertEqual(calls[:2], ["go", "yes"])
+
     def test_CLEAR_QUESTIONS_AC03_ab_runner_answers_each_letter(self) -> None:
         # CLEAR-QUESTIONS-AC03: the A/B runner reads each lettered question and
         # answers it by letter (scripted rule, approval or default).

@@ -655,6 +655,7 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
     rules = [dict(r) for r in script.get("answers") or []]
     used: set[int] = set()
     fallback = str(script.get("fallback") or DEFAULT_FALLBACK)
+    bare = bool(script.get("bare_fallback"))
     max_turns = int(script.get("max_turns") or DEFAULT_MAX_TURNS)
     stop = script.get("interrupt_after")
     session: str | None = None
@@ -700,11 +701,13 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
             command = _next_command(root)
             if command and command in text:
                 break  # the final next-step offer is never answered
-            lettered = lettered_reply(text, fallback)
+            lettered = "" if bare else lettered_reply(text, fallback)
             if lettered:
                 turn.answered_by = "fallback"
                 message = lettered
-            elif QUESTION_RE.search(text.strip().splitlines()[-1] if text.strip() else ""):
+            elif (bare and lettered_questions(text)) or QUESTION_RE.search(
+                text.strip().splitlines()[-1] if text.strip() else ""
+            ):
                 turn.answered_by = "fallback"
                 message = fallback
 

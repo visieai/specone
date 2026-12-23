@@ -44,22 +44,29 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ### Spec states
 
-Snapshot of `v032` at `90346839` (2026-12-23, after the `track/docs`
+Snapshot of `v032` at `c999e105` (2026-12-23, after the `track/install-short`
 merge). The source of truth is `specone state list --json` on `v032`.
 
-- `verifying` (91): every v0.32 spec except the one below, all rebuilt
-  and end-reviewed (`chore(<ID>): end review after rebuild`).
-- `spec_review` (1): README-SECURITY, waiting for the owner's
-  re-approval (AC01: the Security check section moves after Commands;
-  AC02: waiver wording).
+- `verifying` (92): every v0.32 spec, all rebuilt and end-reviewed
+  (`chore(<ID>): end review after rebuild`).
 - `done` (79), `draft` (34, legacy specs), `cancelled` (2: DONE-LESSON,
-  REDACT-PATHS). None in `approved`, `implementing` or `reviewing`.
-- Final audit fixes (2026-12-23): the front matter `test` of STATE-SIZE,
-  AUDIT-INPUTS, INPUT-ROBUST and SECRET-LIST-MORE changed from
-  `make check` (no Makefile in `plugin/cli`) to
-  `make -C ../.. test-spec SPEC=<ID>`. `specone validate` reports
-  `approval_stale` for these four until the owner re-approves them; then
-  record their verify runs.
+  REDACT-PATHS). None in `spec_review`, `approved`, `implementing` or
+  `reviewing`; `specone validate` reports no `approval_stale`.
+- Final audit (Fable): 43 findings, all fixed on the `track/fa-*`
+  branches. The owner re-approved the amended specs (`393758fe`):
+  AUDIT-INPUTS, INPUT-ROBUST, SECRET-LIST-MORE and STATE-SIZE (front
+  matter `test` now `make -C ../.. test-spec SPEC=<ID>`), HUMAN-ONLY
+  (AC01: the guard also refuses `specone state merge`), VERIFY-ONCE
+  (AC04) and README-SECURITY (AC01, AC02); all 7 rebuilt and
+  end-reviewed. CLEAN-RUN AC01 was amended (a link to a dependency folder,
+  such as a linked `.venv`, is linked too) after AC-HASH-FULL's failed
+  clean verify run; rebuilt and end-reviewed.
+- Re-audit of the fixes: findings being fixed on the `track/ra-*`
+  branches.
+- Install: `docs/install.md` shortened; reference parts moved
+  (`3bde4aec`). The `dist` layout was compared with the standard plugin
+  layout: no change; the 10 `plugin/templates` files no command reads
+  are kept (D0029, D0035).
 
 ### Branches
 
@@ -77,11 +84,10 @@ final audit fixes and are merged into `v032`.
 
 1. Done: all builds merged into `v032`; the superseded branches above
    are not merged.
-2. Done: the owner re-approved the amended specs, except README-SECURITY
-   and the four specs whose `test` field changed (Spec states).
+2. Done: the owner re-approved the amended specs (Spec states).
 3. Done: rebuild and end review of every re-approved spec.
-4. Done: final batch audit (Fable). In progress: its fixes on the
-   `track/fa-*` branches, then the owner's re-approvals of step 2.
+4. Done: final batch audit (Fable) and its fixes. In progress: the
+   re-audit fixes (`track/ra-*`), merge them into `v032`.
 5. Done steps (closing several specs: commit all done files once, then
    re-review and verify one by one, then move each to done).
 6. `make release VERSION=0.32.0`, commit; owner runs `make release-eval`
