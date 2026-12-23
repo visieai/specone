@@ -336,18 +336,18 @@
     {
       "from": "done",
       "to": "draft",
-      "at": "2026-12-23T02:14:33Z",
+      "at": "2026-12-23T00:58:01Z",
       "by": "specone",
-      "note": "STATE-SIZE: text and title limits, run trimming, size refusal",
+      "note": "Amended by RUN-SCOPE: AC04 red and green may run the app's test narrowed to the spec's own test files and record scope: spec; AC05 a red or green run with scope: spec counts",
       "rework": true,
       "forced": false
     },
     {
       "from": "draft",
       "to": "spec_review",
-      "at": "2026-12-23T02:14:34Z",
+      "at": "2026-12-23T00:58:02Z",
       "by": "specone",
-      "note": "STATE-SIZE: text and title limits, run trimming, size refusal",
+      "note": "Amended by RUN-SCOPE: AC04 red and green may run the app's test narrowed to the spec's own test files and record scope: spec; AC05 a red or green run with scope: spec counts",
       "rework": false,
       "forced": false
     }
