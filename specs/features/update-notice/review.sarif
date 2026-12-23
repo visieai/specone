@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "UPDATE-NOTICE",
+        "last_review": {
+          "commit": "859dc4987ab0dadb4e6baf342a5afbf651309314",
+          "spec_sha256": "3e8b7f1f9e19cc7f2b10ae43ec3080ddf2416772780415ebb239ba5829819ace",
+          "ac_sha256": "49353d432d876bd5216eb9ae2e0ff6f02af3393da04ebeef5d31bf8c81f30aad",
+          "at": "2026-12-23T17:16:21Z",
+          "lenses": {
+            "spec-compliance": "859dc4987ab0dadb4e6baf342a5afbf651309314",
+            "security": "859dc4987ab0dadb4e6baf342a5afbf651309314"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}
