@@ -125,7 +125,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
        `summary`, from `specone findings scope` or `specone findings list`),
        so a finding still present is reported with the same `slug`; tell it
        to set `same_as` to a finding's `id` when it reports that finding
-       again, even under another slug;
+       again, even under another slug, and in an end review to return
+       `{"fixed": true, "same_as": "<id>", "evidence": "..."}` for one whose
+       line no longer shows the problem (FIX-FIRST);
      - for security only: `secret_files` (never opened; a tracked one is
        reported by path only) and
        `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
@@ -160,7 +162,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `"verified": false`.
      Give it the diff file and, per finding, only `file`, `line` and
      `summary`, plus `same_as` when set. It returns the findings it
-     reproduced, complete, with `"verified": false`. Inline: do the second pass yourself after
+     reproduced, complete, with `"verified": false`. Fixed claims
+     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself after
      re-reading only the code each finding points at. Tell the user how
      many blocker and major findings were dropped.
    - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to

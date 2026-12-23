@@ -136,6 +136,13 @@ fields: the CLI sets them (`task` from `--task`). One example:
 reports again, in the same file (or with no file on both). Omit it or set
 `null` otherwise, and keep it in verify mode.
 
+Open findings (FIX-FIRST): in an end review, re-check each open finding at its `file:line`
+you were given. Still present: report it again, with `same_as`. Only when
+the line no longer shows the problem, add the item
+`{"fixed": true, "same_as": "<F<n>>", "evidence": "<what its file:line shows now>"}`
+(no other fields; never in a per-task review). Leaving a finding out never
+closes it while its file is unchanged.
+
 With no problems, return an empty `findings` list.
 
 - `"blocked"`: add `"reason"` and `"question"`.

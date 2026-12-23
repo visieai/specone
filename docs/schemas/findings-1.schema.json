@@ -154,6 +154,13 @@
               "null"
             ]
           },
+          "fixed": {
+            "description": "Input only, never stored: true makes the item a fixed claim on the open finding `same_as`, with `evidence` (FIX-FIRST-AC02); false or null counts as absent.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "drift_ac": {
             "description": "Optional: the AC of another spec whose text the change makes untrue; only with lens `spec-compliance` and severity `minor` or `nit`, so it never blocks (DRIFT-CHECK-AC02). Stored only when set.",
             "type": "string"
@@ -172,6 +179,38 @@
           },
           "first_seen": {
             "type": "string"
+          },
+          "seen_commit": {
+            "description": "The HEAD of the run that last reported the finding; null outside git (FIX-FIRST-AC01). Older findings have none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fix_claim": {
+            "description": "A reviewer's evidenced claim that the open finding is fixed, made at `commit`; it closes the finding once both end-review lenses are recorded clean at that commit (FIX-FIRST-AC01).",
+            "type": "object",
+            "properties": {
+              "lens": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "lens",
+              "commit",
+              "evidence",
+              "at"
+            ],
+            "additionalProperties": false
           },
           "fixed_at": {
             "type": [
@@ -255,6 +294,10 @@
                   "string",
                   "null"
                 ]
+              },
+              "claim": {
+                "description": "True when a fixed claim closed the finding (FIX-FIRST-AC01).",
+                "const": true
               }
             },
             "required": [

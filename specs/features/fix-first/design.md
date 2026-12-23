@@ -78,5 +78,5 @@ None.
 
 ### Phase 1: CLI
 - [x] 1.1 Write failing tests: claim stored and closed by the other lens, closed at once with both lenses, change closes as today, seen_commit; claim reasons and dropped claim; input refusals; report and silence remove a claim; unclaimed rule unchanged; agent and skill text (covers: FIX-FIRST-AC01, FIX-FIRST-AC02, FIX-FIRST-AC03)
-- [ ] 1.2 Fixed claims in findings add: input check, seen_commit, fix_claim, the claim close step (covers: FIX-FIRST-AC01, FIX-FIRST-AC02, FIX-FIRST-AC03; reuse: `merge`, `_keep_open`, `_older_changed`, `_strictly_older`, `_check_same_as` (plugin/cli/src/specone/findings.py), `secrets.mask_secret_values`)
-- [ ] 1.3 Schemas, cli-json, reviewer agents, review skill and amends of FINDINGS-CLOSE, CLI-FINDINGS and FINDING-SAME-AS (covers: FIX-FIRST-AC01, FIX-FIRST-AC02, FIX-FIRST-AC03; reuse: the `findings/1` row (docs/cli-json.md))
+- [x] 1.2 Fixed claims in findings add: input check, seen_commit, fix_claim, the claim close step (covers: FIX-FIRST-AC01, FIX-FIRST-AC02, FIX-FIRST-AC03; reuse: `merge`, `_keep_open`, `_older_changed`, `_strictly_older`, `_check_same_as` (plugin/cli/src/specone/findings.py), `secrets.mask_secret_values`)
+- [x] 1.3 Schemas, cli-json, reviewer agents, review skill and amends of FINDINGS-CLOSE, CLI-FINDINGS and FINDING-SAME-AS (covers: FIX-FIRST-AC01, FIX-FIRST-AC02, FIX-FIRST-AC03; reuse: the `findings/1` row (docs/cli-json.md))
