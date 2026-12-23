@@ -197,6 +197,7 @@ def _folder_glob(base: str, rules: SecretRules) -> str | None:
     return None
 
 
+GLOB_LIST = re.compile(r"\s+|,(?![^{]*\})")  # white space, or a comma outside braces
 JOINED_FLAG = re.compile(r"-[A-Za-z]")  # a short flag with its value joined: `-T<file>`
 
 
@@ -230,7 +231,9 @@ def secret_name(
         pieces += word.split(":")
     if JOINED_FLAG.match(word):
         pieces.append(word[2:])
-    pieces += [piece[1:] for piece in pieces if piece.startswith("@")]
+    glued = [piece.strip()[1:] for piece in pieces if piece.strip().startswith(("@", "<"))]
+    # curl's form suffixes: `f=@<file>;type=text/plain` (final audit re-check)
+    pieces += [*glued, *(re.split(r"[;,]", piece, maxsplit=1)[0].strip() for piece in glued)]
     for piece in dict.fromkeys(pieces):
         path = piece.replace("\\", "/")
         if not path.strip("/"):
@@ -457,6 +460,10 @@ def named_secret(
             for k in keys
         ]
         for value, allow, is_folder in list(paths):
+            if isinstance(value, str) and not allow and tool == "Grep":
+                # Grep may split `glob` into several globs (final audit re-check).
+                parts = GLOB_LIST.split(value)
+                paths += [(part, allow, is_folder) for part in parts if part and part != value]
             if not isinstance(value, str) or "{" not in value or allow:
                 continue
             # A Grep or Glob pattern's brace list, expanded as for Bash (final audit).
@@ -882,18 +889,29 @@ RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 
 
-def _drop_heredocs(command: str) -> str:
-    """Removes heredoc bodies: their lines are data, not commands."""
+def _drop_heredocs(command: str, quoted_only: bool = False) -> str:
+    """Removes heredoc bodies: their lines are data, not commands.
+
+    With `quoted_only`, only bodies whose delimiter is quoted (`<<'EOF'`) go:
+    bash expands `$(...)` in the others (final audit re-check).
+    """
     lines = command.split("\n")
     kept: list[str] = []
-    ends: deque[str] = deque()
+    ends: deque[tuple[str, bool]] = deque()
     for line in lines:
         if ends:
-            if line.strip() == ends[0]:
+            end, drop = ends[0]
+            if line.strip() == end:
                 ends.popleft()
+            if drop:
+                continue
+            kept.append(line)
             continue
         kept.append(line)
-        ends.extend(match.group(2) for match in HEREDOC.finditer(line))
+        ends.extend(
+            (match.group(2), not quoted_only or bool(match.group(1)))
+            for match in HEREDOC.finditer(line)
+        )
     return "\n".join(kept)
 
 
@@ -966,16 +984,22 @@ def _close_paren(text: str, index: int) -> int:
     return size
 
 
+CASE_WORD = re.compile(r"(?<![\w-])case\s")
+WORD_START = " \t\n;&|()"
+
+
 def quoted_substitutions(command: str) -> list[str]:
     """The text of each `$(...)` or backtick inside double quotes (final audit).
 
     Bash runs them, but `shlex` keeps a double-quoted word whole, so the
-    checks read each one as its own command. Single-quoted text is never
-    run, so it is skipped. One left-to-right scan; nested ones are found
-    when the caller reads the returned text.
+    checks read each one as its own command. Single-quoted text, `$'...'`,
+    comments and quoted-heredoc bodies are never run, so they are skipped.
+    One left-to-right scan; nested ones are found when the caller reads the
+    returned text.
     """
     if "$(" not in command and "`" not in command:
         return []
+    command = _drop_heredocs(command, quoted_only=True)
     found: list[str] = []
     index = 0
     size = len(command)
@@ -985,20 +1009,36 @@ def quoted_substitutions(command: str) -> list[str]:
         if char == "\\":
             index += 2
             continue
+        if not double and command.startswith("$'", index):  # `$'\''`: escapes inside
+            index += 2
+            while index < size and command[index] != "'":
+                index += 2 if command[index] == "\\" else 1
+            index += 1
+            continue
         if char == "'" and not double:
             closing = command.find("'", index + 1)
             index = size if closing < 0 else closing + 1
+            continue
+        if char == "#" and not double and (index == 0 or command[index - 1] in WORD_START):
+            closing = command.find("\n", index)  # a comment runs to the end of its line
+            index = size if closing < 0 else closing
             continue
         if char == '"':
             double = not double
         elif double and command.startswith("$(", index):
             end = _close_paren(command, index + 2)
-            found.append(command[index + 2 : end])
+            inner = command[index + 2 : end]
+            if CASE_WORD.search(inner):  # a `case` pattern's `)` closes too early:
+                found.append(command[index + 2 :])  # read the rest once, then stop
+                break
+            found.append(inner)
             index = end
         elif double and char == "`":
-            end = command.find("`", index + 1)
-            end = size if end < 0 else end
-            found.append(command[index + 1 : end])
+            end = index + 1
+            while end < size and command[end] != "`":
+                end += 2 if command[end] == "\\" else 1
+            end = min(end, size)
+            found.append(command[index + 1 : end].replace("\\`", "`").replace("\\\\", "\\"))
             index = end
         index += 1
     return found
@@ -1292,18 +1332,19 @@ def _human_only(command: str, depth: int = 0) -> str | None:
     return None
 
 
-def _guarded_names(name: str) -> set[str]:
-    """The guarded file names a base name can be: itself, or what its wildcards or braces make.
+def _guarded_names(name: str) -> tuple[set[str], set[str]]:
+    """The guarded names a base name makes for sure, and those its wildcards may reach.
 
-    Final audit: bash expands `state.jso?` or `state.{json,x}` to the real file.
+    Final audit: bash makes `state.{json,x}` whatever exists, so a brace name
+    counts as written; `state.jso?` only reaches a file that is there.
     """
     names = {name}
     if "{" in name:
         expanded = _expand_words([name], [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS])
         names.update(expanded or [name.translate(BRACE_MARKS)])
     globs = [n for n in names if any(char in n for char in GLOB_CHARS)]
-    names.update(g for g in WRITE_GUARDED for n in globs if _glob_match(g, n))
-    return names & set(WRITE_GUARDED)
+    reached = {g for g in WRITE_GUARDED for n in globs if _glob_match(g, n)}
+    return names & set(WRITE_GUARDED), reached
 
 
 def _proof_file(value: str, cwd: str) -> str | None:
@@ -1316,25 +1357,36 @@ def _proof_file(value: str, cwd: str) -> str | None:
     path = value.strip().strip("'\"").replace("\\", "/")
     if _proof_name(path, cwd):
         return path
-    full = posixpath.normpath(os.path.expanduser(_full(path, cwd)))
+    raw = os.path.expanduser(_full(path, cwd))
+    full = posixpath.normpath(raw)
     if not posixpath.isabs(full) or any(char in path for char in "*?[{"):
         return None
-    real = _realpath(full)
+    real = _realpath(raw)  # `link/../x`: bash follows the link before `..` (final audit re-check)
     return path if real and real != full and _proof_name(real.replace("\\", "/"), "") else None
 
 
 def _proof_name(path: str, cwd: str) -> bool:
-    """Whether a path's name and place make it a proof file (no link followed)."""
-    names = _guarded_names(posixpath.basename(path).lower())
-    if WAIVER_STORE in names:  # WAIVER-STORE-AC05: any folder, any case
+    """Whether a path's name and place make it a proof file (no link followed).
+
+    A wildcard name counts only in a spec folder or where the guarded file
+    really is, so `rm -rf dist/*` stays allowed (final audit re-check).
+    """
+    sure, reached = _guarded_names(posixpath.basename(path).lower())
+    if WAIVER_STORE in sure:  # WAIVER-STORE-AC05: any folder, any case
         return True
-    if not names:  # any case (GUARD-GAPS-TWO-AC02)
+    if not sure and not reached:  # any case (GUARD-GAPS-TWO-AC02)
         return False
     full = posixpath.normpath(posixpath.join(cwd.replace("\\", "/"), path)) if cwd else path
-    if "specs" in full.lower().split("/")[:-1]:
+    folders = full.lower().split("/")[:-1]
+    if "specs" in folders or any(
+        _glob_match("specs", part) for part in folders if any(c in part for c in GLOB_CHARS)
+    ):  # `spec?/x/state.json` reaches `specs/` too
         return True
+    folder = os.path.dirname(full)
     try:
-        return os.path.isfile(os.path.join(os.path.dirname(full), "spec.md"))
+        if os.path.isfile(os.path.join(folder, "spec.md")):
+            return True
+        return any(os.path.isfile(os.path.join(folder, name)) for name in reached - sure)
     except (OSError, ValueError):
         return False
 
@@ -1469,6 +1521,36 @@ def _write_targets(words: list[str]) -> list[str]:
     return []
 
 
+def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
+    """The link path and the path it points to for an `ln` command, or None.
+
+    A later write under the link in the same command reaches the source:
+    `ln -s <spec dir> l && echo x > l/state.json` (final audit re-check).
+    """
+    words = _unwrap(words)
+    if not words or words[0].rsplit("/", 1)[-1].lower() != "ln":
+        return None
+    files: list[str] = []
+    symbolic = skip = False
+    for word in words[1:]:
+        if skip:
+            skip = False
+        elif word in LN_VALUE_FLAGS:
+            skip = True
+        elif word.startswith("-"):
+            symbolic = (
+                symbolic or word == "--symbolic" or ("s" in word and not word.startswith("--"))
+            )
+        else:
+            files.append(word)
+    if len(files) not in (1, 2):
+        return None
+    source, link = files[0], files[-1] if len(files) == 2 else posixpath.basename(files[0])
+    link = posixpath.normpath(posixpath.join(cwd, link.rstrip("/")))
+    base = posixpath.dirname(link) if symbolic else cwd
+    return link, posixpath.normpath(posixpath.join(base, source))
+
+
 def _bash_writes(
     command: str,
     cwd: str,
@@ -1487,6 +1569,7 @@ def _bash_writes(
     if len(command) > MAX_COMMAND:
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
+    links: dict[str, str] = {}  # links this command makes: link path -> source
     for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
@@ -1503,6 +1586,17 @@ def _bash_writes(
                 found = match(target, cwd)
                 if found:
                     return found
+                place = posixpath.normpath(posixpath.join(cwd, target)) if links else ""
+                link = place
+                while links and link not in ("", "/", "."):  # each folder above: no pair scan
+                    if link in links:
+                        found = match(links[link] + place[len(link) :], "")
+                        if found:
+                            return found
+                    link = posixpath.dirname(link)
+            made = _link_made(words, cwd.replace("\\", "/"))
+            if made:
+                links[made[0]] = made[1]
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
             found = _bash_writes(inner, cwd, match, names, more, depth + 1)
