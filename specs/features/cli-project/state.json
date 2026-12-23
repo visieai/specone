@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "CLI-PROJECT",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:31Z",
+    "hash": "50a8fe435e8300ff4cc83c5215dfa53bfe8893c88019cf24f872ee1d45316a1c",
+    "ac_hashes": {
+      "CLI-PROJECT-AC01": "7af83e9088fd93e9c2fb44b50b9772f3ac9f3d5b47da9966d59f6091f931fae0",
+      "CLI-PROJECT-AC02": "af3798efb4e94bc2a034e3747a5e2d6cb4b2646c17970db08a3c39562bf8c00f",
+      "CLI-PROJECT-AC03": "4ae1ca72ebc353ad72a1434afa8ec8f4fb130bf13fed5dc8fbae42584df50697",
+      "CLI-PROJECT-AC04": "fccc50020f4b08cfdffda4ecafcb4840cee7f0a09b62e7f1a93d140aa6d5855c"
+    },
+    "hash_version": 2,
+    "test_hash": "b269fd6219540b951943a20bf0e68b63778944a0ba0e4c57501e5804708ded17",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "a7a0fc05783ca130f1741ffe099d9c2d074096d2d1b64a48b19cc3aac09ce6fa"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

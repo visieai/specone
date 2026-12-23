@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "CLI-METRICS",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:30Z",
+    "hash": "816fe8f50416d2c884c9161aa138b95813b7dc2e17e4a3d5791647a76524d42b",
+    "ac_hashes": {
+      "CLI-METRICS-AC01": "268e15cc32c72d5e4e7a36385039e11febeaed04d79c0954c3b67440b975dcd9",
+      "CLI-METRICS-AC02": "3a7c54eb3c6fd7ad9d2cf0b07ce5b9a7b6e577485c4ca4bbfd6e524a80075430"
+    },
+    "hash_version": 2,
+    "test_hash": "1ea668e8c46f2d11f48447ea499312dcc099dd4b2dc124b69bb1ee6986d4c614",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "48541e25ebd5b3253e8a6ad8c7dbad6d5ac33927670e679cd02af616a459faef"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

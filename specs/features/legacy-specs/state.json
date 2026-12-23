@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "LEGACY-SPECS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:25Z",
+    "hash": "c788e5859c167f9a69ae5a59625850ac81e204bafb3b7099ae21c207c441807c",
+    "ac_hashes": {
+      "LEGACY-SPECS-AC01": "5dd46507b443b09dd4ed1c0e28eb258ddcc3f2760421c669f2d35dd3090980c6",
+      "LEGACY-SPECS-AC02": "4e585eb618cdbcd48543db293e956f058ac0871ba018e347aa1941e4f8d32d60",
+      "LEGACY-SPECS-AC03": "915684ce4717c04f9177591190d6fa7e05abb169552fbe6721f17607151dcab2",
+      "LEGACY-SPECS-AC04": "8eed587d714220c608210f59dc54d6f423c75d05f59683fb360d4ee480092c1f"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -427,6 +447,15 @@
       "at": "2026-12-23T05:23:32Z",
       "by": "specone",
       "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:25Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

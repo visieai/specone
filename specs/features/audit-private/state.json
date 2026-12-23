@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "AUDIT-PRIVATE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:20Z",
+    "hash": "c5d7bf7ac6b747305996b87da7fe65b458816123c6cedf3b63c3dfcad58e75d4",
+    "ac_hashes": {
+      "AUDIT-PRIVATE-AC01": "4cdd0859bd337e1f75848a59e040a3dc3f585790d36a50d989ec4ff4928958bd",
+      "AUDIT-PRIVATE-AC02": "7d40397a4f62dc4fb40e245a25d83f7154feb30e699979e6b23f4df839b6b5b5",
+      "AUDIT-PRIVATE-AC03": "da986a2a282e9e08b1d06d757ecd30dd6bf4d4e1d407589e0e820c39d0de2a4d",
+      "AUDIT-PRIVATE-AC04": "ac6a02fedbada1ab1e458c9681d9b3f5c5060a5ea0430067a28bb0ed9cf85959"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -129,6 +149,15 @@
       "by": "specone",
       "note": "amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:20Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

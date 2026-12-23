@@ -1,9 +1,33 @@
 {
   "schema_version": 1,
   "id": "AUDIT-TRANSITIVE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "quick",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:21Z",
+    "hash": "bfcb7c52a6402d6dcb657d7dc31f9301092dc303108c1243d36635c75021c4b7",
+    "ac_hashes": {
+      "AUDIT-TRANSITIVE-AC01": "18178e6a97669b8717c5f6e2ba93300edc41a711faabf8ea53d55c143450b83b",
+      "AUDIT-TRANSITIVE-AC02": "fc5037e79a7b72773df470078ef4e4cc9733872d873281cae7e0418cf2928f7b",
+      "AUDIT-TRANSITIVE-AC03": "7ab920c9e71e794b5476ef6f9d33df78675ab4ae9dc7551e8cebb59daf0fbc80",
+      "AUDIT-TRANSITIVE-AC04": "660c71fd22ef7fb1ff30e775d307c8ae3942ad279cbc41e4ca2e07e55d27646e",
+      "AUDIT-TRANSITIVE-AC05": "02064a959a50567c3da873c1a164e97bdf60500b6f7a38aec71890fa5db475b0",
+      "AUDIT-TRANSITIVE-AC06": "4ad6aeae4b167ab5e8d902ba61058a39f4b0feb1c55b55571ae144618cc8fa95",
+      "AUDIT-TRANSITIVE-AC07": "62561b3a41e25449534a4b936848e850a627c8dd3a4bac91c0b1db4ff07fe35b",
+      "AUDIT-TRANSITIVE-AC08": "a708fff3e386b5ba2b6be13388d90c9f0b8f97a2e953998e81aa5c16bf1d2580"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -899,6 +923,15 @@
       "at": "2026-12-23T07:05:56Z",
       "by": "specone",
       "note": "amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:21Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

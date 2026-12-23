@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-INIT",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:31Z",
+    "hash": "aa70c867a356ee51486bce8306730fc9d0531ac069e2a9242ea50fc574d33a37",
+    "ac_hashes": {
+      "SKILL-INIT-AC01": "363e1e75a83f21dcb9de270c077c996e32d6af9c6d5521008438074fcf0a6cbb",
+      "SKILL-INIT-AC02": "40d3e49483f02e2259ebaebd586465a586eac1faafb73ca988a7846168416d6d",
+      "SKILL-INIT-AC03": "471d60d55732282d1f3013f47a01b886bc9c9971d3d92e403999fa60db4dac44",
+      "SKILL-INIT-AC04": "295a97c447adeaf10309d647f98b1b23315371a83b763ea043e7a37a59381882",
+      "SKILL-INIT-AC05": "67afbce2e3dbc76cdc02ffc0cca2371f500a388657ed414e916f1c1a1ca5c98b"
+    },
+    "hash_version": 2,
+    "test_hash": "9427d826412663a9c890c6f758cadd1ba14a212bd57688347c4f7d4cc0122daa",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "cf7a543171eaf4b56e3055f001fe7c7005f3f07a6133668197d9bc22d4d74f1c"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

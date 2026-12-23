@@ -1,9 +1,27 @@
 {
   "schema_version": 1,
   "id": "SPEC-AMEND",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:28Z",
+    "hash": "b0508f6ff3dc6cde25624c72b45cda8e99ee463d2a2adaafc05b30a799044c57",
+    "ac_hashes": {
+      "SPEC-AMEND-AC01": "dbfa5a74307449e4e83d9cf68f2d9d56ba8fdbbd3d58c8cc6c49a38a1c11ea0d",
+      "SPEC-AMEND-AC02": "ee01f89989d066527f3ad16b485285553eee9635a661c2716300bb8fdc3fa0b2"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -224,6 +242,15 @@
       "at": "2026-12-23T05:23:34Z",
       "by": "specone",
       "note": "LEGACY-BASELINE covers specs whose only record is a baseline approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:28Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

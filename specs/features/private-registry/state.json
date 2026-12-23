@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "PRIVATE-REGISTRY",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:26Z",
+    "hash": "aef4780cf007549bdef010bf4e95aef53ffd452db28ddb33b86344352828d6de",
+    "ac_hashes": {
+      "PRIVATE-REGISTRY-AC01": "26ecc91b2f304faf5e353232e6363e0369a8207ae6376490b9006f033663befc",
+      "PRIVATE-REGISTRY-AC02": "fdfaba1591373e0a4889bf6d194aca1c5bc8df529c5c4eeda931e10b2134fb72",
+      "PRIVATE-REGISTRY-AC03": "1bfcc863076f39c9b09a4f40a1892e9f7eb5b6ea688ece67fb8dcb160a1469cc",
+      "PRIVATE-REGISTRY-AC04": "0691a6912a29fd2a7381a067b278e07b0a04527573e25a2a1796e9e910c8529e",
+      "PRIVATE-REGISTRY-AC05": "91446cbe2fe9c904f5c91d8cf86b97a14661fcbba6c54183ec17d039d1db68a6"
+    },
+    "hash_version": 2,
+    "test_hash": "aa76d0dd13961fcc1740ea1271b3c1ef3f0d5052d47dcacb5fd063d0339671fb",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "48b0868b5d89ab0cc2bb96e5c066c242afd772613bca1eaecb7b51ed1f866617"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -376,6 +397,15 @@
       "at": "2026-12-23T07:05:57Z",
       "by": "specone",
       "note": "amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:26Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "CLI-TRACE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:22Z",
+    "hash": "67fe1b68b637deafa04cf5abc6aa12d32e8687a810e0f60236e62ec31a1c352c",
+    "ac_hashes": {
+      "CLI-TRACE-AC01": "cd3807169c6f7554dffdb8d6a34524db0621a9497bbeb0b97b816d7eb6665e74",
+      "CLI-TRACE-AC02": "e24263b5ee43e44149e4e7ec30fc127732bb297ef46d3e3a0792c2c94456835c",
+      "CLI-TRACE-AC03": "e19c77762f50fec076ca17784676f7744ae047b91ba363a79a2ef04934b0a500",
+      "CLI-TRACE-AC04": "a61fbbb17bb49121c8dbc480b873b751930b45ae59eeda8687f3c21877a107e1",
+      "CLI-TRACE-AC05": "5587bb6d3f3e7df041b0ec9417863c19e7ab993ab31824d1b1841a42ea919133",
+      "CLI-TRACE-AC06": "30a8ae381fd06e7851823c7f3a066b103f0377cc6f7d9b07fb2e7374509e3500"
+    },
+    "hash_version": 2,
+    "test_hash": "771ff823b4e4e1414d7a81428370211ef184210d5767022f7a6e8f67491a3849",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "e4b85472b053aa5bf1f894bc02bb053869ad488d5ac42a6ec7665135aa72ab79"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -540,6 +562,15 @@
       "at": "2026-12-23T05:14:23Z",
       "by": "specone",
       "note": "AMENDED-BY-AC03: each AC row of the trace report gains amended_by, the later specs that amend that AC.",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:22Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "METRICS-BASELINE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:25Z",
+    "hash": "1c4fc03e32ab8ed3d48280c7bf1fc9d68ce010f0ea75fa6a1fd319ec6f22d942",
+    "ac_hashes": {
+      "METRICS-BASELINE-AC01": "9cb826a320fa8c4c05dd7f4a7df17f94aed8fac6c81b2bc0f38fcd15b99cdf2a",
+      "METRICS-BASELINE-AC02": "cb0ae378a03e3c80cc4226a0d930bc963f24dc993a4f188d9791c2ca9e55858f",
+      "METRICS-BASELINE-AC03": "225cb121496e0c5692ef987c2b4f8c8cd5f582f93f54695b617d9cc1d598db77"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -324,6 +343,15 @@
       "at": "2026-12-23T06:37:34Z",
       "by": "specone",
       "note": "METRICS-SINCE: AC03 gains the since field and the --since text line",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:25Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

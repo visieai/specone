@@ -1,9 +1,34 @@
 {
   "schema_version": 1,
   "id": "SECRET-LIST",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:27Z",
+    "hash": "fa34e753aacf46dc2246a7b32f72abd90176beda28375a4a4caf8484c934c15f",
+    "ac_hashes": {
+      "SECRET-LIST-AC01": "6a7782fd3439bfdac13b9816296d126c508cd42ab61d4d882c729bf381d99429",
+      "SECRET-LIST-AC02": "8c938191f5494efc532f1ff9d9364aad61fbb77eff473c041857ba1d91aaf636",
+      "SECRET-LIST-AC03": "6fa11a437b12d8a155b83f9f89f68032392cd00cd914666c685bf527dde51c25",
+      "SECRET-LIST-AC04": "d9c613c9ed2a91c19162873234550ccda4db2f34e25e5f3b6fd3289bd99ee2c1",
+      "SECRET-LIST-AC05": "44ce2b01404906ec35c759fe14c1300408f96eca61aa552aac978e383877d546",
+      "SECRET-LIST-AC06": "197c5dbb10f8cb8f07353a4e61e68f2e25f53ac22f8eeb4adca8d6fc098f2a94",
+      "SECRET-LIST-AC07": "b1b89a41eac7ad3775dc65d38b01875ea0b79dc8a29b3f1712f7b5a96f72035b",
+      "SECRET-LIST-AC08": "b351dddb0c9751ea926830b6d1b54cb8fe2398f7847ad9272683ae770a31dd47",
+      "SECRET-LIST-AC09": "5757e7dde178f661e4654f7ec68f09874195031ba494f0f08be4380169798e31"
+    },
+    "hash_version": 2,
+    "test_hash": "2ae398ba62c8a8d391a92c081dd0c52dc29335703155038f42c089cef0f02941",
+    "test_field_hashes": {
+      "test": "3cfe6ed13b98b03cede98b06b019a3fb71d6f7053b912b8c9df7195bd094af5a",
+      "tests": "62cd720ab37cc14b8b237ccff4bb124cdb23c13fbc4ab73b3d3d6274f8bfea71"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -159,6 +184,15 @@
       "by": "specone",
       "note": "AC05 pattern bound and linear matching (F12), AC06/AC07 links resolved (F13), AC06 other project config edits (F15), AC08 ignored entries get no deny rule, AC01/AC07/AC09 amended by SECRET-LIST-MORE (owner decisions 2026-12-23)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

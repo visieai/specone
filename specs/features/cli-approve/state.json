@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "CLI-APPROVE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:21Z",
+    "hash": "b6876f01a5ecbb70951387294bd80f64ff67ea79cf9e819580192744b49048d7",
+    "ac_hashes": {
+      "CLI-APPROVE-AC01": "2fa842ac8bc7857a600188dc29ae66ae982d5fc9e1ccfd428ab99a21c147eba9",
+      "CLI-APPROVE-AC02": "82473cc726ac62a5ec4686f65e6a4476fa8c65d6ec3d63c101b3b5208c3e9984",
+      "CLI-APPROVE-AC03": "303af7f83d4f44407297ff8c61a78b79bf0108f72969a9b78f5752537f19413b",
+      "CLI-APPROVE-AC04": "640a4adff44df0818af365c36d050224a66d1bee4133d92644ad6d6d9a234705",
+      "CLI-APPROVE-AC05": "a9e11693cbf1c8639dbd19b5dfd509a34ea6c8aeb848386e2db967429d89b962",
+      "CLI-APPROVE-AC06": "a4da34be8a9006b369dd43565e30197c95ac75e7db418482dc87cbdf2a4f8e13"
+    },
+    "hash_version": 2,
+    "test_hash": "0830ff61cc2b804cfbd8d9c759bbbc37e35f44f2cea2d6c4295b1cd7781e4b32",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "d1a11a63ecb70453480992399e9f8591716b5f782dcc2550b8e5b6518f25b7d6"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -183,6 +205,15 @@
       "at": "2026-12-23T05:53:44Z",
       "by": "specone",
       "note": "AC-HASH-FULL: AC01 records hash_version 2; AC02 a changed wrapped clause line of a version 2 approval makes it stale, and previous_hash_version is kept; Constraints name both hash rules",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:21Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

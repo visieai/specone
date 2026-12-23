@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "SECURITY-NEXT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:28Z",
+    "hash": "0876d5f2f861cbaa55cb020be6fd5ec228fc02a480fdbae8580f624f213456e2",
+    "ac_hashes": {
+      "SECURITY-NEXT-AC01": "b7306555f6eb6af0e0dd98f670852ce5bf26b38438395d648945afcd89851019",
+      "SECURITY-NEXT-AC02": "121e7c7570cf8c43d4d5652b8ea3ec0be65ef103821fd438f7773b03eaf82b7c",
+      "SECURITY-NEXT-AC03": "61bb4d67c4207691ac26256a78b151e8ac75434e23c49798b3607d936168577d"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -417,6 +436,15 @@
       "by": "specone",
       "note": "amended by AUDIT-INPUTS (v0.32 audit input fixes)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:28Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

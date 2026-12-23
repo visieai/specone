@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "AUDIT-GO-STDLIB",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:19Z",
+    "hash": "8cd6a43610b37d9ff9c524c4e2b2d3396198d3512a8f1c2c831c5e6f8e9b7a51",
+    "ac_hashes": {
+      "AUDIT-GO-STDLIB-AC01": "f4342ac509ccd07acdd7a09a30dca5ea98b0faf78ac6942b8fa1c9b1fd026f8f",
+      "AUDIT-GO-STDLIB-AC02": "19f6f1fcdcac1e04f06278104adaa7cbdcb0c35be3d2487e075eb50ab8cbe821",
+      "AUDIT-GO-STDLIB-AC03": "0cb72aae8aa1f6e4d817a41b963e11198b32128186473eb44c27864b6f0122f4",
+      "AUDIT-GO-STDLIB-AC04": "9038eaca11a73136f9010091df4dc5907b740e1cf933e10575bc769326cd160a"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -211,6 +231,15 @@
       "by": "specone",
       "note": "amended by GO-VERSION-OVERRIDE: [audit] go_version replaces the go.mod Go version",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:19Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "AUDIT-NO-FIX",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:20Z",
+    "hash": "d09b30d99bed9e830b4fd051640d7b8784075ead61159db8d5bd3690ea588061",
+    "ac_hashes": {
+      "AUDIT-NO-FIX-AC01": "626d191cfca2001c56ef516d835ac9aed3c7cae504d3e67d2a1ec7bbffdd6b16",
+      "AUDIT-NO-FIX-AC02": "1039a0ce3dcd0290618c4e9031b4cce50a9772e4860f2e4ae5dff3658b583c2e",
+      "AUDIT-NO-FIX-AC03": "2225ed2785d303dc7ae7991fc41f1e0881cfdc5f96f12829e2360007ef3ea8f9",
+      "AUDIT-NO-FIX-AC04": "c6168a64ea676a98b8f9727b440eb391bc5a9ed56dc4ffefcf57e302f2f10306"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -277,6 +297,15 @@
       "by": "specone",
       "note": "WAIVER-STORE: advisory waivers stored for 30 days in .specone/audit-waivers.toml",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:20Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
