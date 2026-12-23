@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVER-HUMAN",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -107,6 +107,22 @@
       "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\nOK: 2 modules, 21 tests, 1 workers (load 45.5 on 10 CPUs)\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fcc5b51480a53200cf207965990670061d979f1a",
+      "dirty": false,
+      "duration_s": 2.959,
+      "started_at": "2026-12-23T16:56:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\nOK: 2 modules, 22 tests, 4 workers (load 6.6 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -208,6 +224,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:56:49Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
