@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "COMMAND-CONSISTENCY",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -480,6 +480,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T18:16:41Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -490,8 +499,8 @@
     "COMMAND-CONSISTENCY-AC05": "de6ad2b8e707409957a9a7942b726f193076a5a6af2de480dcbdf795b6d216a2"
   },
   "last_review": {
-    "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
-    "at": "2026-12-23T17:15:45Z"
+    "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+    "at": "2026-12-23T18:16:20Z"
   },
   "knowledge": {
     "at": "2026-12-22T11:03:43Z",

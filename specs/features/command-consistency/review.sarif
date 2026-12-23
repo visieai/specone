@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/ac04-help-step-number",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "AC04 names plugin/skills/help/SKILL.md step 6, but WAIVE-ONE renumbered the help steps: the three CLI groups are now in step 3."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T17:15:45Z",
             "seen_commit": "da1de850d3d3880e00dda428591b59ac85736c24",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T18:16:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+              "at": "2026-12-23T18:16:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "2c5d3eaf7cdb15770cbf3b1110714b0e6f4aa077e299d182183b7891f967ce01"
@@ -61,15 +67,15 @@
       "properties": {
         "spec_id": "COMMAND-CONSISTENCY",
         "last_review": {
-          "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
-          "spec_sha256": "2c5d3eaf7cdb15770cbf3b1110714b0e6f4aa077e299d182183b7891f967ce01",
-          "ac_sha256": "2747f83172000ccd156b772f7d2d25b9ac7366294e3a628422e56d6783901ab5",
-          "at": "2026-12-23T17:15:45Z",
+          "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+          "spec_sha256": "e915df1b627aa94c182a4f197ef5ede5f4768b3ba7b940b3dc5b6160176a6c03",
+          "ac_sha256": "31b4c362f70a2baad6340346cb0bde20999c5d9cf81177557c9b9ece4ca13227",
+          "at": "2026-12-23T18:16:20Z",
           "lenses": {
-            "spec-compliance": "da1de850d3d3880e00dda428591b59ac85736c24",
-            "security": "da1de850d3d3880e00dda428591b59ac85736c24"
+            "spec-compliance": "b620d236ce9849990871a37af01a08497542ae1f",
+            "security": "b620d236ce9849990871a37af01a08497542ae1f"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
