@@ -847,6 +847,11 @@ def apply_move(
             approval = state.get("approval")
             if isinstance(approval, dict) and isinstance(approval.get("ac_hashes"), dict):
                 state["previous_ac_hashes"] = approval["ac_hashes"]
+                # AC-HASH-FULL-AC04: the version stays paired with the hashes.
+                if "hash_version" in approval:
+                    state["previous_hash_version"] = approval["hash_version"]
+                else:
+                    state.pop("previous_hash_version", None)
             state["approval"] = None
         if mutate is not None:
             mutate(state)

@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import IO, Any, cast
 
 from specone import secrets
-from specone.approve import ac_hash, ac_hashes, test_field_hashes
+from specone.approve import ac_hash, ac_hashes, hash_version, test_field_hashes
 from specone.branch import branch_start, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test
@@ -583,17 +583,24 @@ def acs_to_approve(spec: Spec, state: StateData) -> list[str]:
 
     Returns:
         AC IDs whose hash differs from the approval's per-AC hash (or, with
-        no approval, from `previous_ac_hashes`); every AC when the spec was
-        never approved.
+        no approval, from `previous_ac_hashes`), hashed with the version
+        stored with those hashes (AC-HASH-FULL-AC04); every AC when the spec
+        was never approved or the version is unknown.
     """
     approval = state.get("approval")
     stored = approval.get("ac_hashes") if isinstance(approval, dict) else None
+    version = hash_version(approval) if isinstance(approval, dict) else None
     if not isinstance(stored, dict):
         # CLI-WORKFLOW-AC02: after a move to spec_review, the cleared approval's hashes.
         stored = state.get("previous_ac_hashes")
-    if not isinstance(stored, dict):
+        version = hash_version(state, "previous_hash_version")  # AC-HASH-FULL-AC04
+    if not isinstance(stored, dict) or version is None:
         stored = {}
-    return [ac.id for ac in spec.acs if ac.id is not None and stored.get(ac.id) != ac_hash(ac)]
+    return [
+        ac.id
+        for ac in spec.acs
+        if ac.id is not None and stored.get(ac.id) != ac_hash(ac, version or 1)
+    ]
 
 
 # --- guards ------------------------------------------------------------------

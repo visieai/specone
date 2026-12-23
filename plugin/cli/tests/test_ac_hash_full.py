@@ -225,13 +225,13 @@ class LaneAC04Test(HashCase):
     def clear(self, root: Path) -> dict[str, Any]:
         code, payload = self.cli(root, "state", "set", SPEC, "spec_review")
         self.assertEqual(code, 0, payload)
+        self.assertEqual(check(payload, load_schema("move-1")), [], payload)
         return read_state(root, SPEC)
 
     def test_AC_HASH_FULL_AC04_clear_keeps_previous_hash_version(self) -> None:
         root = self.approved_project()
         data = self.clear(root)
         self.assertEqual(data.get("previous_hash_version"), 2, data)
-        self.assertEqual(check(data, load_schema("state-1")), [], data)
         root = self.approved_project()
         self.with_v1_approval(root)
         data = self.clear(root)
