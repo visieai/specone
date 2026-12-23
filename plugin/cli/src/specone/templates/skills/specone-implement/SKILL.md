@@ -103,9 +103,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
    If the spec is not yet `implementing`, run
    `specone state set <ID> implementing --by specone --note "start" --json`.
-   If it was `blocked`, leave it with
-   `specone state set <ID> implementing --by specone --note - --json` (stdin: <answer>),
-   with the user's answer to the recorded question as the note. If the CLI
+   If it was `blocked`, run `specone next <ID> --json` (its `cli_command`
+   names the target), then
+   `specone state set <ID> <target> --by specone --note - --json` (stdin: <answer>). If the CLI
    refuses, show each `refusals[].message` and stop.
 4. **Route** by lane and host plan:
    - Full lane, no host plan (`design.md` Host plan is "None."): steps 5

@@ -70,8 +70,10 @@ touch secrets unless the user approved it in this session.
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
 
 - Only read. This command changes no file.
-- A run line from `specone context <ID>` (`last run:`, with `, proven by <ID>`
-  for a reused verify run) is shown unchanged.
+- A spec whose last run (the last `runs[]` item in `specone state list
+  --json`, read once for all specs) has `proven_by` gets `proven by <ID>`
+  (that `proven_by` value) on its table row: its verify run was reused from
+  that spec.
 
 ## Tell the human the next step
 

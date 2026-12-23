@@ -19,10 +19,12 @@ AC). Then, without asking:
 
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:
-fix it, change the spec, or waive it? Recommended: <one, with a reason>".
+fix it or change the spec? Recommended: <one, with a reason>". Waiving is
+human-only, never an option ([questions.md](questions.md)): the
+owner may still say they want to waive it.
 A waiver needs a reason the user typed in this session, and the owner
 runs it. Only once the owner chooses to waive, show the plugin's waive
-command with `<ID> <id> <their reason>` (the `owner_command` from `specone
+command with `<ID> <id> <their reason>` as the one `Next:` line (the `owner_command` from `specone
 next <ID> --json` is it only when `<id>` is the first open blocker; the
 name comes from `git config user.name`). If this skill is named `specone-review`, show
 instead `specone findings waive <ID> <id> --reason "<their reason>"`, the
