@@ -56,6 +56,7 @@ class ModuleFormTest(unittest.TestCase):
         cases = {
             "python3 -m specone.__main__ approve A": approve,
             "eval python3 -m specone.cli approve A": approve,
+            "py -3 -m specone.cli approve A": approve,
             "python3 -Imspecone.__main__ findings waive A F1 --reason -": waive,
             "python3 plugin/cli/src/specone/__main__.py approve A": approve,
             "stdbuf -oL python3 Plugin/CLI/src/SPECONE/__MAIN__.PY approve A": approve,

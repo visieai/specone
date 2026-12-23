@@ -903,16 +903,15 @@ def _cli_starts(words: list[str]) -> list[int]:
         ):
             starts.append(index + 1)
         module_next = joined is not None and not joined[1]
-        python = python or bool(
-            PYTHON.fullmatch(word.replace("\\", "/").rsplit("/", 1)[-1].lower())
-        )
+        # any `py...` word (python3, py, pypy3) counts, failing closed
+        python = python or word.replace("\\", "/").rsplit("/", 1)[-1].lower().startswith("py")
     return starts
 
 
 def _module_word(name: str, python: bool) -> bool:
     """Tells whether a `-m` value runs the CLI (GUARD-GAPS-TWO review F2).
 
-    `specone` always; `specone.<x>` only after a python word, so
+    `specone` always; `specone.<x>` only after a `py...` word, so
     `git commit -m specone.notes` is not the CLI.
     """
     return name == "specone" or (python and _specone_module(name))
