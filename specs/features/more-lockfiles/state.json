@@ -74,6 +74,22 @@
       "output_tail": "python3 scripts/test_spec.py \"MORE-LOCKFILES\"\n==== FAILED cli: tests.test_more_lockfiles (exit 1) ====\n.F.................\n======================================================================\nFAIL: test_MORE_LOCKFILES_AC04_hostile_bun_lock_fails_fast (tests.test_more_lockfiles.BrokenAC04.test_MORE_LOCKFILES_AC04_hostile_bun_lock_fails_fast) (start='\"\\\\\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_more_lockfiles.py\", line 555, in test_MORE_LOCKFILES_AC04_hostile_bun_lock_fails_fast\n    self.assertLess(time.monotonic() - started, 1.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 2.104341415921226 not less than 1.0\n\n----------------------------------------------------------------------\nRan 19 tests in 3.424s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 44 tests, 1 workers (load 20.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=MORE-LOCKFILES",
+      "command_sha256": "9edf0e16ddd1b5286b3da8f6e340f97b925176208efcca4323a30659240f3b8a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "588b424bd10e39d247ea6f21ed7a9ff80212fcdd",
+      "dirty": false,
+      "duration_s": 2.138,
+      "started_at": "2026-12-23T07:08:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"MORE-LOCKFILES\"\nOK: 2 modules, 44 tests, 1 workers (load 19.3 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
