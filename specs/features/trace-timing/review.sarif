@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "TRACE-TIMING",
         "last_review": {
-          "commit": "ff2e7d319944d12f6217982b5bd3db7da61612f2",
+          "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
           "spec_sha256": "a0b6d6b0a01fad1ce0c90b066a433f1cbf64114d09c1dfa31848ab423f20c79d",
           "ac_sha256": "2fc1de81eefb35b8c3b620906cb4813b4750e7273a580257338e2a3d4e745350",
-          "at": "2026-12-23T00:18:34Z",
+          "at": "2026-12-23T08:19:06Z",
           "lenses": {
-            "spec-compliance": "ff2e7d319944d12f6217982b5bd3db7da61612f2",
-            "security": "ff2e7d319944d12f6217982b5bd3db7da61612f2"
+            "spec-compliance": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+            "security": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
