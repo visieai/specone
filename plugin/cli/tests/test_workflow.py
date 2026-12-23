@@ -1992,6 +1992,39 @@ class NotStartedAC04Test(WorkflowCase):
         self.assertFalse(not_started(1, "FAILED (failures=1)\nAssertionError: 2 != 3\n"))
         self.assertFalse(not_started(1, "E   AssertionError: value not found in list\n"))
 
+    def test_CLI_WORKFLOW_AC04_make_missing_target_not_started(self) -> None:
+        # CLI-WORKFLOW-AC04 (owner 2026-12-23): make's missing-target error
+        # (GNU make, gmake, BSD make, nmake) is a run that could not run.
+        from specone.workflow import not_started
+
+        cases = (
+            "make: *** No rule to make target `check'.  Stop.\n",
+            "make: *** No rule to make target 'check'.  Stop.\n",
+            "gmake: *** No rule to make target 'test'.  Stop.\n",
+            "make[1]: *** No rule to make target 'x', needed by 'test'.  Stop.\n",
+            "make: don't know how to make check. Stop\n",
+            "NMAKE : fatal error U1073: don't know how to make 'check'\n",
+        )
+        for output in cases:
+            with self.subTest(output=output):
+                self.assertTrue(not_started(2, output))
+        self.assertFalse(not_started(0, cases[0]))
+
+    def test_CLI_WORKFLOW_AC04_make_missing_target_never_matches(self) -> None:
+        # CLI-WORKFLOW-AC04 (owner 2026-12-23): a red run of `make <missing>`
+        # is recorded with `matched` false, like exit 127.
+        root = self.project()
+        write_state(root, SPEC, state="implementing", history=path_to("implementing"))
+        command = py_cmd(
+            "import sys; q = chr(39); sys.stderr.write('make: *** No rule to make target '"
+            " + q + 'check' + q + '.  Stop.' + chr(10)); sys.exit(2)"
+        )
+        for phase in ("red", "green"):
+            with self.subTest(phase=phase):
+                code, payload = self.cli(root, "testrun", SPEC, "--phase", phase, "--cmd", command)
+                self.assertEqual(code, 1, payload)
+                self.assertIs(payload["run"]["matched"], False)
+
 
 # --- CLI-WORKFLOW-AC05: red before green -------------------------------------
 
