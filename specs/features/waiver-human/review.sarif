@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/portable-waive-command"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/portable-waive-command",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The portable copy renders the Claude Code owner command as `specone-waive <ID> <their reason>`, a skill the portable copies do not ship."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/templates/skills/specone-security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 443
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "portable-waive-command",
+            "file": "plugin/cli/src/specone/templates/skills/specone-security/SKILL.md",
+            "line": 443,
+            "ac": "WAIVER-HUMAN-AC05",
+            "summary": "The portable copy renders the Claude Code owner command as `specone-waive <ID> <their reason>`, a skill the portable copies do not ship.",
+            "evidence": "make skills rewrites `/specone:waive` to `specone-waive` (tools.py PLUGIN_COMMAND_RE); OWNER-COMMANDS-AC02 says the portable copies have no owner skills. In Claude Code with skill copies and no plugin, the shown `/specone-waive` line would not run; the other-tools line `specone audit waive <ID> --reason '...'` is correct.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Accept as is (AC05 requires both copies to say the same), or in a later spec keep `/specone:waive` unrendered in the portable copy.",
+            "status": "fixed",
+            "first_seen": "2026-12-23T10:14:13Z",
+            "fixed_at": "2026-12-23T10:26:58Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "90c7939147d2323c06cad542f351e21f41530b94",
+              "at": "2026-12-23T10:26:58Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "e1f045472e54abe5eef7d725ae5e30cf3c6367dd467986022195cbd64bd3ef69"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "WAIVER-HUMAN",
+        "last_review": {
+          "commit": "90c7939147d2323c06cad542f351e21f41530b94",
+          "spec_sha256": "6b5c2af8f07c1deb7d92dda05840065c2d316b78e3ad0fd512791e861f3c8bc5",
+          "ac_sha256": "56cdbc283b77c21d5fc824e2ab27b3fa26fafab4f4812cbbc9d445333fc143c6",
+          "at": "2026-12-23T10:26:58Z",
+          "lenses": {
+            "spec-compliance": "90c7939147d2323c06cad542f351e21f41530b94",
+            "security": "90c7939147d2323c06cad542f351e21f41530b94"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
+            "2.2": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
+            "2.3": "313707d887f587a184cb9f21ebbda13d6757ae2c",
+            "2.4": "f842154d90ff1acebc21cabea021ef93abba495c"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -48,8 +48,8 @@ for forced moves (decision D0051, item 5).
 - **When** an agent's or subagent's Bash call runs the specone CLI (a word
   whose last path part is `specone`, a word whose last path part starts
   with `python` followed by `-m specone` or `-m specone.<module>`, or the
-  package's `specone/__main__.py`) with `approve`, `findings waive`
-  or `findings accept`, or with `--force` (or `--force=...`) on any
+  package's `specone/__main__.py`) with `approve`, `findings waive`,
+  `findings accept` or `audit waive` (WAIVER-HUMAN-AC04), or with `--force` (or `--force=...`) on any
   specone command; also when global flags come before the command word
   (`specone --root . approve A --by me`), inside a longer command
   (`cd x && specone approve A --by me`), or when the command cannot be
@@ -193,3 +193,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC06 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; the guard denies agent writes to that file too.
 - 2026-12-23: HUMAN-ONLY-AC01 and AC06 amended by GUARD-GAPS-TWO-AC01 to AC03 (module forms; any letter case; `ln`, `rsync`, `git mv`, `dd of=`, `truncate`) and AC06 by WAIVER-STORE-AC05; the old approval did not see the earlier wrapped-line edit (the AC-HASH-FULL gap), so the owner re-approves.
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): HUMAN-ONLY-AC01's list of human-only commands gains `audit waive`. AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: HUMAN-ONLY-AC01 amended: WAIVER-HUMAN: audit waive joins the human-only commands in AC01

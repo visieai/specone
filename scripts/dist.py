@@ -57,7 +57,7 @@ from pathlib import Path
 from typing import Literal
 
 from specone.command import SpeconeError
-from specone.tools import PREFIX, render_portable
+from specone.tools import PREFIX, owner_only, render_portable
 
 DIST_BRANCH = "dist"
 DIST_REF = f"refs/heads/{DIST_BRANCH}"
@@ -465,19 +465,6 @@ def commit_dist(repo: Path, commit: str, entries: Sequence[Entry]) -> DistResult
     new = text(repo, "commit-tree", tree, *parents, "-m", message)
     git(repo, "update-ref", DIST_REF, new, tip or "")
     return DistResult("updated" if tip else "created", new)
-
-
-def owner_only(path: Path) -> bool:
-    """Tells whether a skill only a person may start (`disable-model-invocation: true`).
-
-    Args:
-        path: A `SKILL.md` file.
-
-    Returns:
-        True when its front matter turns model invocation off.
-    """
-    head = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
-    return "\ndisable-model-invocation: true\n" in f"{head}\n"
 
 
 def portable_render(files: Mapping[str, bytes]) -> dict[str, bytes]:

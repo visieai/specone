@@ -24,7 +24,6 @@ from tests.osv_records import (
     LODASH_ID,
     MODERATE_ID,
     REQUESTS_GHSA,
-    REQUESTS_PYSEC,
     UNRATED_ID,
     FakeOsv,
 )
@@ -106,22 +105,27 @@ def waiver(by: str = "Dev", reason: str = "not reachable", until: str = UNTIL) -
 
 
 class ReportStoresAC01(StoreCase):
-    """WAIVER-STORE-AC01: the report run stores advisory waivers."""
+    """WAIVER-STORE-AC01: the owner's `audit waive` stores; the report shows it."""
 
-    def test_WAIVER_STORE_AC01_advisory_waiver_is_stored_and_reported(self) -> None:
+    def test_WAIVER_STORE_AC01_owner_waiver_is_stored_and_reported(self) -> None:
         token = "ghp_" + "C" * 36
-        data = {
-            "findings": [],
-            "waivers": [{"id": REQUESTS_PYSEC, "by": "Dev", "reason": f"key {token}"}],
-        }
-        code, out, after, written = self.run_audit("--json", data=data)
-        self.assertEqual(code, 0, out)
-        assert after is not None and written is not None
+        data: dict[str, list[Any]] = {"findings": [], "waivers": []}
+        with audit_tests.temp_dir() as tmp:
+            root = audit_tests.write(tmp, audit_tests.PROJECT)
+            (root / "input.json").write_text(json.dumps(data), encoding="utf-8")
+            with audit_tests.chdir(root):
+                waive = ("waive", REQUESTS_GHSA, "--reason", f"key {token}", "--by", "Dev")
+                code, out, err = self.cli(root, *waive)
+                self.assertEqual(code, 0, out + err)
+                sarif = ("--sarif", "r.sarif", "--input", "input.json", "--json")
+                code, out, err = self.cli(root, *sarif, fake=FakeOsv())
+            self.assertEqual(code, 0, out + err)
+            after = (root / STORE).read_text(encoding="utf-8")
+            written = json.loads((root / "r.sarif").read_text(encoding="utf-8"))
         self.assertEqual(after.splitlines()[0], HEADER)
         stored = tomllib.loads(after)["waivers"]
         self.assertEqual(len(stored), 1)
         self.assertEqual(set(stored[0]), {"id", "by", "reason", "at", "until"})
-        self.assertEqual(stored[0]["id"], REQUESTS_GHSA)  # the listed ID, not the alias
         self.assertEqual((stored[0]["at"], stored[0]["until"]), (TODAY, UNTIL))
         self.assertNotIn(token, after)
         result = results_by_id(written)[REQUESTS_GHSA]
@@ -139,21 +143,6 @@ class ReportStoresAC01(StoreCase):
         self.assertIsNone(after)
         assert written is not None
         self.assertIn("suppressions", results_by_id(written)["F1"])
-
-    def test_WAIVER_STORE_AC01_replace_drop_expired_keep_others(self) -> None:
-        old = store(
-            entry("GHSA-zzzz-gone-0000"),
-            entry(REQUESTS_GHSA, by="Old", reason="old words"),
-            entry("GHSA-aaaa-old0-0000", until=YESTERDAY),
-        )
-        data = {"findings": [], "waivers": [{"id": REQUESTS_GHSA, "by": "New", "reason": "new"}]}
-        code, out, after, _w = self.run_audit("--json", waivers=old, data=data)
-        self.assertEqual(code, 0, out)
-        assert after is not None
-        stored = tomllib.loads(after)["waivers"]
-        self.assertEqual([s["id"] for s in stored], [REQUESTS_GHSA, "GHSA-zzzz-gone-0000"])
-        self.assertEqual((stored[0]["by"], stored[0]["reason"]), ("New", "new"))
-        self.assertEqual(stored[1], tomllib.loads(entry("GHSA-zzzz-gone-0000"))["waivers"][0])
 
     def test_WAIVER_STORE_AC01_failed_run_leaves_file_unchanged(self) -> None:
         old = store(entry("GHSA-zzzz-gone-0000"))
@@ -175,8 +164,7 @@ class ReportStoresAC01(StoreCase):
                 self.assertEqual(after, old)
                 self.assertIsNone(written)
 
-    def test_WAIVER_STORE_AC01_unwritable_store_exits_1_without_report(self) -> None:
-        data = {"findings": [], "waivers": [{"id": REQUESTS_GHSA, "by": "D", "reason": "r"}]}
+    def test_WAIVER_STORE_AC01_unwritable_store_exits_1_naming_it(self) -> None:
         for kind in ("folder", "symlink"):
             with self.subTest(kind=kind), audit_tests.temp_dir() as tmp:
                 root = audit_tests.write(tmp, audit_tests.PROJECT)
@@ -186,24 +174,15 @@ class ReportStoresAC01(StoreCase):
                 else:
                     (root / "elsewhere.toml").write_text("", encoding="utf-8")
                     os.symlink(root / "elsewhere.toml", root / STORE)
-                (root / "input.json").write_text(json.dumps(data), encoding="utf-8")
                 with audit_tests.chdir(root):
-                    code, out, err = self.cli(
-                        root,
-                        "--sarif",
-                        "r.sarif",
-                        "--input",
-                        "input.json",
-                        "--json",
-                        fake=FakeOsv(),
-                    )
+                    waive = ("waive", REQUESTS_GHSA, "--reason", "r", "--by", "D", "--json")
+                    code, out, err = self.cli(root, *waive)
                 self.assertEqual(code, 1, out)
                 self.assertIn(STORE, out + err)
-                self.assertFalse((root / "r.sarif").exists())
                 if kind == "symlink":
                     self.assertEqual((root / "elsewhere.toml").read_text(encoding="utf-8"), "")
 
-    def test_WAIVER_STORE_AC01_report_write_failure_restores_file(self) -> None:
+    def test_WAIVER_STORE_AC01_report_write_failure_leaves_file(self) -> None:
         from unittest import mock
 
         data = {"findings": [], "waivers": [{"id": REQUESTS_GHSA, "by": "D", "reason": "r"}]}
@@ -289,12 +268,12 @@ class SkillAC03(unittest.TestCase):
             r"with no other item left to pick, the \"Which should I fix\?\" question is not asked",
         )
 
-    def test_WAIVER_STORE_AC03_step8_and_9_use_the_store(self) -> None:
+    def test_WAIVER_STORE_AC03_step8_and_9_use_the_store_and_show_the_owner_command(self) -> None:
         self.each(
             r"(?i)send no input waiver for an advisory with a stored waiver",
             r"counts as waived, not open, and it is never the `Next:` command",
-            r"`waive` choice[^.]*stored[^.]*30 days",
-            re.escape("`Waived until <until>`"),
+            r"`waive` choice of step 6: each input waiver is kept in this report only",
+            re.escape("`Kept in this report only. To keep a waiver for 30 days, type:`"),
         )
 
     def test_WAIVER_STORE_AC03_both_copies_say_the_same(self) -> None:
@@ -390,6 +369,7 @@ class GuardAC05(unittest.TestCase):
                 text = reason(call)
                 self.assertIn("only the specone CLI writes", text)
                 self.assertIn("owner edits it by hand", text)
+                self.assertIn("/specone:waive", text)
 
     def test_WAIVER_STORE_AC05_reads_and_git_are_allowed(self) -> None:
         for command in (

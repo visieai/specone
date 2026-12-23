@@ -1,7 +1,7 @@
 ---
 name: waive
-description: Waive an open review finding as the owner, with your reason. Only a person can start it.
-argument-hint: "<ID> <finding> <reason>"
+description: Waive an open review finding, or a dependency advisory for 30 days, as the owner, with your reason. Only a person can start it.
+argument-hint: "<ID> <finding> <reason> | <advisory ID> <reason>"
 disable-model-invocation: true
 allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner waive --exit-zero *)
 license: MIT

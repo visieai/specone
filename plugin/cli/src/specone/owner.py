@@ -3,7 +3,8 @@
 The plugin skills `/specone:approve`, `/specone:waive` and `/specone:accept`
 pass the owner's words through a quoted heredoc, so no shell reads them. This
 module splits them on whitespace, checks them, and runs the matching CLI
-command (`specone approve`, `specone findings waive|accept`) through its own
+command (`specone approve`, `specone findings waive|accept`, or `specone audit
+waive` for an advisory, WAIVER-HUMAN-AC03) through its own
 parser and run function, then adds the next step of the spec it acted on
 (OWNER-NEXT), in the plugin form `/specone:<name>`.
 """
@@ -29,10 +30,13 @@ USAGES = {
     "waive": f"{SLASH['waive']} <ID> <finding> <reason>",
     "accept": f"{SLASH['accept']} <ID> <finding>...",
 }
+# WAIVER-HUMAN-AC03: `/specone:waive` also stores an advisory waiver.
+ADVISORY_USAGE = f"{SLASH['waive']} <advisory ID> <reason>"
 # A placeholder left in the words, such as `<reason>` or `<their reason>`.
 _DELEGATED = "SPECONE_OWNER_DELEGATED"
 _PLACEHOLDER_RE = re.compile(r"<[^<>\s][^<>]*>")
 _WAIVE_RE = re.compile(r"\s*(\S+)\s+(\S+)(?:\s+(.*))?", re.DOTALL)
+_ADVISORY_WAIVE_RE = re.compile(r"\s*(\S+)(?:\s+(.*))?", re.DOTALL)
 # OWNER-NEXT-AC02: a step written for other tools, shown as the plugin command.
 _SKILL_FORM_RE = re.compile(r"(?<![\w-])the skill specone-(\w[\w-]*)")
 
@@ -61,8 +65,9 @@ def register(subparsers: Subparsers) -> None:
 
 
 def _bad(action: str, problem: str) -> UsageError:
-    """A usage error that shows the slash command's usage (AC01)."""
-    return UsageError(f"{problem}; usage: {USAGES[action]}")
+    """A usage error that shows the slash command's usage (AC01); `waive` shows both forms."""
+    usage = f"{USAGES['waive']} or {ADVISORY_USAGE}" if action == "waive" else USAGES[action]
+    return UsageError(f"{problem}; usage: {usage}")
 
 
 def _plain(action: str, word: str, what: str) -> str:
@@ -100,25 +105,45 @@ def approve_argv(words: str) -> list[str]:
     return argv + ([f"--pr={pr}"] if pr is not None else [])
 
 
-def waive_argv(words: str) -> list[str]:
+def waive_argv(words: str, is_spec: Callable[[str], bool] = lambda _word: True) -> list[str]:
     """Builds `specone findings waive <ID> <finding> --reason <reason>`.
 
+    When the first word is not a spec ID but an advisory ID, builds
+    `specone audit waive <ID> --reason <reason>` (WAIVER-HUMAN-AC03).
     The reason is the rest of the words exactly as typed; its line breaks
     (with the spaces around them) become one space.
+
+    Args:
+        words: The owner's words.
+        is_spec: Tells whether a word names a spec of the project.
     """
+    from specone.audit import ADVISORY_ID_RE
+
+    first = _ADVISORY_WAIVE_RE.fullmatch(words)
+    if first is None:
+        raise _bad("waive", "the spec ID, the finding and a reason are needed")
+    if not is_spec(_plain("waive", first.group(1), "spec ID")):
+        if not ADVISORY_ID_RE.fullmatch(first.group(1)):
+            raise _bad("waive", f"{first.group(1)!r} is neither a spec ID nor an advisory ID")
+        return ["audit", "waive", first.group(1), f"--reason={_reason(first.group(2))}"]
     match = _WAIVE_RE.fullmatch(words)
     if match is None:
         raise _bad("waive", "the spec ID, the finding and a reason are needed")
     spec_id = _plain("waive", match.group(1), "spec ID")
     finding = _plain("waive", match.group(2), "finding ID")
-    reason = " ".join(line.strip() for line in (match.group(3) or "").splitlines() if line.strip())
+    return ["findings", "waive", spec_id, finding, f"--reason={_reason(match.group(3))}"]
+
+
+def _reason(rest: str | None) -> str:
+    """The typed reason with line breaks joined by one space, checked (AC01)."""
+    reason = " ".join(line.strip() for line in (rest or "").splitlines() if line.strip())
     if not reason:
         raise _bad("waive", "the reason must not be empty")
     if reason.startswith("--"):  # an option such as `--reason`; "-1 day" is text
         raise _bad("waive", f"unknown option {reason.split()[0]!r}")
     if found := _PLACEHOLDER_RE.search(reason):
         raise _bad("waive", f"replace the placeholder {found.group(0)!r} with your reason")
-    return ["findings", "waive", spec_id, finding, f"--reason={reason}"]
+    return reason
 
 
 def accept_argv(words: str) -> list[str]:
@@ -139,12 +164,13 @@ BUILDERS: dict[str, Callable[[str], list[str]]] = {
 
 def _parse(action: str, argv: list[str]) -> argparse.Namespace:
     """Parses argv with the CLI command's own parser, so its checks and defaults apply."""
-    from specone import approve, findings  # the commands' own register functions
+    from specone import approve, audit, findings  # the commands' own register functions
     from specone.cli import _Parser
 
     parser = _Parser(prog="specone")
     subparsers = cast(Subparsers, parser.add_subparsers(dest="command", parser_class=_Parser))
     approve.register(subparsers)
+    audit.register(subparsers)
     findings.register(subparsers)
     try:
         return parser.parse_args(argv)
@@ -242,6 +268,8 @@ def _typed_ids(argv: list[str]) -> list[str]:
     """The spec IDs the owner typed, from the inner argv (OWNER-NEXT-AC01)."""
     if argv[0] == "approve":
         return [word for word in argv[1:] if not word.startswith("--")]
+    if argv[0] == "audit":
+        return []  # WAIVER-HUMAN-AC03: an advisory waiver acts on no spec
     return [argv[2]]  # findings waive|accept <ID> ...
 
 
@@ -284,7 +312,10 @@ def _run(args: argparse.Namespace, project: Project, acted: list[str]) -> Result
     words = sys.stdin.read()
     if delegated := _delegate(project, action, words, bool(getattr(args, "json", False))):
         return delegated
-    argv = BUILDERS[action](words)
+    if action == "waive":  # WAIVER-HUMAN-AC03: a spec ID first, else an advisory ID
+        argv = waive_argv(words, lambda word: _is_spec(project, word))
+    else:
+        argv = BUILDERS[action](words)
     inner = _parse(action, argv)
     try:
         result: Result = inner.run(inner, project)
@@ -302,6 +333,19 @@ def _run(args: argparse.Namespace, project: Project, acted: list[str]) -> Result
     if shown:
         lines.append(f"Next: {shown}")
     return Result(result.schema, result.data, result.exit_code, "\n".join(lines))
+
+
+def _is_spec(project: Project, word: str) -> bool:
+    """Tells whether a word names a spec of the project, as `findings waive` finds it.
+
+    A matching spec that cannot be read still counts, so `findings waive`
+    reports it instead of the word being read as an advisory ID.
+    """
+    from specone.spec import load_specs, select
+
+    specs, failures = load_specs(project)
+    found, broken, _unknown = select(specs, failures, [word])
+    return bool(found or broken)
 
 
 def _delegate(project: Project, action: str, words: str, want_json: bool) -> Result | None:

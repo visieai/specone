@@ -226,6 +226,12 @@ class CommandMatrixTests(Case):
             ("adopt", ["adopt", "--dry-run"], ""),
             ("superpowers", ["superpowers", "newest"], ""),
             ("audit", ["audit"], ""),  # offline: no dependency file to look up
+            # WAIVER-HUMAN-AC01: the owner's advisory waiver; no network.
+            (
+                "audit-waive",
+                ["audit", "waive", "GHSA-xxxx-yyyy-0001", "--reason", "r", "--by", "t"],
+                "",
+            ),
             ("pr", ["pr", SPEC], ""),  # refusal: the spec is not done
             ("new", ["new", "OTHER", "--title", "Other"], ""),
             ("lane", ["lane", "OTHER", "quick"], ""),
