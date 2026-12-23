@@ -47,7 +47,7 @@ Every specone command must know which project it works on. A developer often run
 
 - **Given** a project with files named `.env`, `.env.local`, `server.pem`, `server.key`, `cert.p12`, `cert.pfx`, `id_rsa`, `id_ed25519`, `credentials.json`, `.npmrc`, `.netrc` and `.pypirc`, some of them inside test folders
 - **When** the shared project file walker lists the project, and `is_secret(name)` is called for each file name
-- **Then** the walker never returns or opens these files; `is_secret(name)` is true for each of them and false for `config.py`; and the denylist patterns are exactly `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`, `.pypirc`
+- **Then** the walker never returns or opens these files; `is_secret(name)` is true for each of them and false for `config.py`; and the denylist patterns are exactly the 27 patterns SECRET-LIST-AC01 names, starting with `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`, `.pypirc`
 
 ### CLI-PROJECT-AC04: The file walker follows git's view of the project
 

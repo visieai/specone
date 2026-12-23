@@ -85,14 +85,15 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - **And** the root `pip.conf` and `tools/.env.ci` are not secret; `app/pip.conf` and `tools/.env.prod` still are
 - **And** entries use gitignore-style patterns: `*`, `?`, `[...]` and `**`; a trailing `/` means a folder; a leading `/` or an inner `/` anchors the pattern to the project root; matching ignores case
 - **And** a `!` entry must be one root-relative file path with no glob character, no `..`, no leading `/` and no trailing `/`; it allows only that exact file
+- **And** a `!` entry can never allow a key-type file: a path that matches `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `id_rsa*` or `id_ed25519*`, or that has `.ssh` as a folder part (owner decision 2026-12-23)
 - **And** the rules apply in order: the built-in list first, then the entries as written, and the last entry that matches a file decides; so `["!pip.conf", "pip.conf"]` leaves the root `pip.conf` secret
 - **And** with no `[secrets]` table, or `files = []`, only the built-in list applies
 
 ### SECRET-LIST-AC05: A bad or unreadable setting fails safe
 
-- **Given** `[secrets] files` set to a value that is not a list of strings, or with an empty entry, a line break or NUL, more than 200 entries, or a `!` entry that breaks AC04's rule (`"!*.key"`, `"!.env.*"`, `"!../x"`, `"!/abs"`, `"!certs/"`)
+- **Given** `[secrets] files` set to a value that is not a list of strings, or with an empty entry, a line break or NUL, more than 200 entries, or a `!` entry that breaks AC04's rules (`"!*.key"`, `"!.env.*"`, `"!../x"`, `"!/abs"`, `"!certs/"`, `"!deploy/server.pem"`, `"!.ssh/config"`)
 - **When** `specone validate`, `specone init`, `specone findings scope`, `specone audit` or the hook runs
-- **Then** `specone validate` reports the error `secrets_config_invalid`, naming the first bad entry and the rule it breaks, for example "[secrets] files: `!*.key` is not allowed: `!` takes one exact file path, so a pattern can never open every matching secret file"
+- **Then** `specone validate` reports the error `secrets_config_invalid`, naming the first bad entry and the rule it breaks, for example "[secrets] files: `!*.key` is not allowed: `!` takes one exact file path, so a pattern can never open every matching secret file"; for a key-type file, "[secrets] files: `!deploy/server.pem` is not allowed: `!` never opens a key file (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `id_rsa*`, `id_ed25519*` or a file under `.ssh/`)"
 - **And** `specone init`, `findings scope` and `audit` add the warning `secrets_config_invalid` with the same message and go on
 - **And** while any entry is bad, the built-in list and every valid adding entry still apply. No `!` entry applies, so a bad value never opens a file.
 - **And** the hook, given a project whose `.specone/config.toml` is missing, unreadable, a symlink, larger than 1 MB or not valid TOML, uses the built-in list only, prints nothing extra and exits 0 for calls that name no secret file
@@ -132,7 +133,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - **And** a name pattern is written as it is; a path pattern as `**/<pattern>` (`Read(**/.docker/config.json)`); a folder pattern as `**/<folder>/**` (`Read(**/.ssh/**)`, `Read(**/certs/**)`); an anchored entry as `/<path>` relative to the project (`Read(/config/prod.yaml)`)
 - **And** on a project set up with today's 24 rules, a re-run appends only the missing rules at the end; the user's own rules, their order and every other setting are kept, a rule the user already has is not added twice, and another run changes nothing
 - **And** init never removes a deny rule, also when the user removes a config entry
-- **And** when a file allowed by the `.env` example exception or a `!` entry exists and a deny rule in the settings still matches it (such as `Read(.env.*)` for `.env.example`), init adds one warning `secret_allow_denied` per file naming the file and the rule, because Claude Code deny rules have no exceptions; the rule is kept
+- **And** when a file allowed by the `.env` example exception or a `!` entry exists and a deny rule in the settings still matches it (such as `Read(.env.*)` for `.env.example`), init adds one warning `secret_allow_denied` per file naming the file and the rule, because Claude Code deny rules have no exceptions; the rule is kept, as the safe default (owner decision 2026-12-23)
 - **And** a settings file that is not valid JSON is left as it is with `claude_settings_invalid`, as today
 
 ### SECRET-LIST-AC09: Skills, agents and docs name the list and its limits
@@ -154,11 +155,11 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - Standard: the pattern style follows `.gitignore`, as do Claude Code permission rules, Cursor's `.cursorignore`, Kiro and Aider's ignore files. `!` re-includes as in `.gitignore`, but only for one exact file. `!*.key` is refused, not warned, so a broad pattern can never open every key file without notice (AC05).
 - Order: built-in first, then entries in order, last match wins (gitignore rule). The `.env` example exception is part of the built-in step.
 - Agent edits: `[secrets]` is the user's setting. The hook refuses agent writes that touch it (AC06), so an agent or an injected prompt cannot add `!.env` and then read `.env`. Skills already tell agents never to edit the config by hand.
-- `!` on key patterns: the owner's rule allows `!` for any built-in pattern when it names one exact file. Narrowing it (for example no `!` on `*.key` or `.ssh/` files) is not in this spec.
+- `!` on key files (owner decision 2026-12-23): `!` never allows a key-type file (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `id_rsa*`, `id_ed25519*`, files under `.ssh/`); such an entry is invalid (AC04, AC05). Token-config files such as `pip.conf`, `.env.*` and `*.tfvars` can be allowed one path at a time.
 - Fail safe: any bad entry turns off every `!` entry until it is fixed; adding entries still apply. The hook never fails a session over the config (SECRET-GUARD-AC03); it only reads a regular file of at most 1 MB.
 - Path patterns are matched on the path's last parts after `\` becomes `/`. A project whose root folder is itself named `.docker` has its root `config.json` refused; that over-match is safe.
 - Deny rule forms follow Claude Code's permission syntax: a bare name matches at any depth, `**/` reaches any folder, `/path` is relative to the project. The plan checks these against the current permissions docs (CLAUDE.md rule 8) before building. Deny rules cover the project only; home files (`~/.ssh/config`) are covered by the hook (AC06); init writes no `~/` rules.
-- Claude Code deny rules have no exceptions, so `Read(.env.*)` still refuses `.env.example` in Claude Code until the user removes or narrows that rule; init keeps the rule (fail safe) and warns `secret_allow_denied` (AC08). Other tools and specone's own commands follow the exception.
+- Claude Code deny rules have no exceptions, so `Read(.env.*)` still refuses `.env.example` in Claude Code until the user removes or narrows that rule; init keeps the rule and warns `secret_allow_denied` (AC08). This is the safe default the owner chose on 2026-12-23; leaving the rule out would open `.env.*` files in Claude Code projects without the plugin. Other tools and specone's own commands follow the exception.
 - Case: matching ignores case on every OS, as today (Windows and macOS disks ignore case). On Linux `PIP.CONF` is also refused; that over-match is safe.
 - Folders named like a name pattern: a folder `pip.conf/` or `x.keystore/` is not a file; files inside it are not secret by name, but the hook refuses a path or word that names the folder itself, as it does for `.env/` today. A file named `secrets` is not a folder and is not secret.
 - Symlinks: the walker and readers already skip links, and the hook checks a file tool's link target (SECRET-GUARD); the new patterns get the same handling.
@@ -198,3 +199,4 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - 2026-12-23: Spec review applied: CLI-PROJECT and SECRET-GUARD-AC04 amends, hook checks whole Glob/Grep values and names folder patterns in its reason, trailing globs, audit check folded in.
 - 2026-12-23: Owner scope 2026-12-23 after a standards check: `*.tfstate`, `.ssh/`, `.aws/` and `secrets/` folders, allowed example env files, the `[secrets] files` key, and honest docs on what the hook blocks.
 - 2026-12-23: Second spec review applied: agent writes of `[secrets]` refused, Action uses base and head entries, `!` allows only resolved paths in the hook, audit fail-safe for setting files, protected specone files, folder rule without a project, long commands, amend list, glossary.
+- 2026-12-23: Owner answers 2026-12-23: init keeps deny rules and warns `secret_allow_denied` (safe default); `!` never allows a key-type file.

@@ -40,7 +40,7 @@ adds the same deny rules to the project's Claude Code settings.
 ### SECRET-GUARD-AC01: File tools refused on secret files
 
 - **Given** a Claude Code session with the specone plugin
-- **When** an agent (or a subagent) calls Read, Edit, Write, MultiEdit or NotebookEdit on a file whose name the CLI's secret list matches (for example `.env`, `.env.local`, `deploy/key.pem`)
+- **When** an agent (or a subagent) calls Read, Edit, Write, MultiEdit or NotebookEdit on a file the CLI's secret list matches (its name, path and folder patterns and the project's `[secrets] files`, SECRET-LIST; for example `.env`, `.env.local`, `deploy/key.pem`)
 - **Then** the plugin's PreToolUse hook (`specone guard`) refuses the call with `permissionDecision: "deny"` and a reason naming the file and saying the user must handle it, and the file is never opened
 
 ### SECRET-GUARD-AC02: Searches and shell commands that name a secret file are refused
@@ -53,13 +53,13 @@ adds the same deny rules to the project's Claude Code settings.
 
 - **Given** a tool call on a non-secret file, or hook input that is not valid JSON or lacks the expected fields
 - **When** `specone guard` runs
-- **Then** it prints nothing and exits 0, so the call goes on; it never raises, and it does not wait: it reads only the hook input and starts no network call or other process
+- **Then** it prints nothing and exits 0, so the call goes on; it never raises, and it does not wait: it reads only the hook input and the project's `.specone/config.toml` (SECRET-LIST-AC06) and starts no network call or other process
 
 ### SECRET-GUARD-AC04: init adds the deny rules for Claude Code
 
 - **Given** a project set up with `specone init --tools claude`, or one that already has a `.claude/` folder
 - **When** `specone init` runs
-- **Then** `.claude/settings.json` gets `permissions.deny` entries `Read(<pattern>)` and `Edit(<pattern>)` for each pattern of the CLI's secret list (bare names, so they match at any depth); missing entries are added, the user's other settings and rules are kept, a second run changes nothing, and a file that is not valid JSON is left as it is with the warning `claude_settings_invalid`
+- **Then** `.claude/settings.json` gets `permissions.deny` entries `Read(<pattern>)` and `Edit(<pattern>)` for each pattern of the CLI's secret list and each adding `[secrets] files` entry (bare names for name patterns, so they match at any depth; the forms of SECRET-LIST-AC08 for path, folder and anchored patterns); missing entries are added, the user's other settings and rules are kept, a second run changes nothing, and a file that is not valid JSON is left as it is with the warning `claude_settings_invalid`
 
 ### SECRET-GUARD-AC05: The plugin ships the hook
 
@@ -99,3 +99,4 @@ adds the same deny rules to the project's Claude Code settings.
 - 2026-12-23: Amended (owner decision 2026-12-23): AC03's one-second limit is replaced by a check that the hook does no waiting work, so a busy machine cannot fail it.
 - 2026-12-23: SECRET-GUARD-AC03 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line
 - 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
+- 2026-12-23: SECRET-GUARD-AC01, SECRET-GUARD-AC03, SECRET-GUARD-AC04 amended: SECRET-LIST (owner scope 2026-12-23): AC01, AC03, AC04 cover path and folder patterns, [secrets] files and the hook reading .specone/config.toml
