@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import argparse
 import datetime
-from typing import cast
+from typing import Any, cast
 
 from specone import secrets
 from specone.approve import changed_acs
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.context import next_for_spec, with_launcher
 from specone.project import Project
+from specone.shared_proof import REBUILD, amend_proof
 from specone.state import (
     LAUNCHER,
     Move,
@@ -44,6 +45,12 @@ def register(subparsers: Subparsers) -> None:
     parser.add_argument("id", metavar="ID", help="spec ID or folder name")
     parser.add_argument("--note", required=True, help="why the ACs changed (`-` reads stdin)")
     parser.add_argument("--by", default="specone", help="who moves it (default: specone)")
+    parser.add_argument(
+        "--source",
+        metavar="SRC",
+        help="the spec that built and proved the amended behavior; after approval the spec "
+        "goes straight to verifying with SRC's proof",
+    )
     parser.set_defaults(run=run)
 
 
@@ -73,7 +80,7 @@ def add_history(text: str, line: str) -> str:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone amend` (SPEC-AMEND-AC01, LEGACY-BASELINE-AC06).
+    """Runs `specone amend` (SPEC-AMEND-AC01, LEGACY-BASELINE-AC06, AMEND-PROOF-AC01).
 
     Args:
         args: The parsed arguments.
@@ -85,7 +92,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     Raises:
         UsageError: For an empty reason.
         SpeconeError: When the spec is not approved or later, no AC changed
-            since approval, or a move is refused.
+            since approval, a move is refused, or `--source` has no proof.
     """
     reason = cast(str, secrets.mask_secret_values(" ".join(args.note.split())))
     if not reason:
@@ -109,18 +116,41 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     refusals = review_ready_guard(move)
     if refusals:
         raise SpeconeError("; ".join(r.message for r in refusals))
+    source: str | None = None
+    proof: dict[str, Any] | None = None
+    if args.source is not None:  # AMEND-PROOF-AC01: checked before any write
+        proof, why = amend_proof(project, spec, args.source)
+        if proof is None:
+            raise SpeconeError(f"--source {args.source}: {why}; {REBUILD}")
+        source = cast(str, find_spec(project, args.source).id)
+
+    def mark(data: dict[str, Any]) -> None:
+        data["history"][-1]["amend_source"] = source
+
     for to in steps:
-        outcome = apply_move(project, spec, to, by=args.by, note=args.note.strip())
+        outcome = apply_move(
+            project,
+            spec,
+            to,
+            by=args.by,
+            note=args.note.strip(),
+            mutate=mark if source is not None and to == "spec_review" else None,
+        )
         if not outcome.moved:
             raise SpeconeError("; ".join(r.message for r in outcome.refusals))
     today = datetime.date.today().isoformat()
     path = spec.path
     text = path.read_text(encoding="utf-8")
-    write_text_atomic(path, add_history(text, f"- {today}: {', '.join(changed)} amended: {reason}"))
+    by_source = f"Amended by {source}: " if source is not None else ""
+    line = f"- {today}: {by_source}{', '.join(changed)} amended: {reason}"
+    write_text_atomic(path, add_history(text, line))
     step = next_for_spec(project, spec, load_state(project, spec_id))
     if (project.root / LAUNCHER).is_file():
         step = with_launcher(step, LAUNCHER)
     approve = step.get("cli_command")
     data = {"id": spec_id, "from": origin, "changed": changed, "approve": approve}
     text = f"{spec_id} amended ({', '.join(changed)}); back in spec_review\n  you run: {approve}"
+    if source is not None:
+        data.update(source=source, proof=proof)
+        text += f"\n  after approval it goes to verifying with {source}'s proof"
     return Result(SCHEMA, data, 0, text)

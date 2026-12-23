@@ -31,11 +31,15 @@ from typing import IO, Any, cast
 from specone import secrets
 from specone.approve import ac_hash, ac_hashes, hash_version, test_field_hashes
 from specone.branch import branch_start, spec_branches
+from specone.checkout import Checkout, clean_checkout
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.project import Project, app_for, spec_test
 from specone.secrets import read_text_bounded
 from specone.shared_proof import (
     all_runs,
+    amend_move_refusal,
+    amend_path_source,
+    amend_proof,
     failed_by,
     is_failed,
     reused_record,
@@ -1245,6 +1249,25 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
     Returns:
         True when the last such green run matched (passed).
     """
+    return green_missing_note(project, spec, state) is None
+
+
+def green_missing_note(project: Project, spec: Spec, state: StateData) -> str | None:
+    """Tells why the last green run since implementing began does not count (GREEN-ONCE-AC03).
+
+    As `green_since_implementing`; a `proven_by` last run counts only while
+    no failed run of its command at its commit exists and every state file
+    can be read.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state: The spec's state data.
+
+    Returns:
+        None when the last such green run passed and counts; else "" or the
+        reason a reused run is spoiled (it names the spec or the file).
+    """
     configured = configured_tests(project, spec)
     resolved = spec_scoped_test(project, spec)
     resolved_sha = command_sha256(resolved) if resolved is not None else None
@@ -1256,7 +1279,11 @@ def green_since_implementing(project: Project, spec: Spec, state: StateData) -> 
             or any(same_command(item, masked, sha) for masked, sha in configured)
         ):
             last = item
-    return last is not None and bool(last.get("matched"))
+    if last is None or not last.get("matched"):
+        return ""
+    if "proven_by" in last:
+        return spoiled(all_runs(project), last)
+    return None
 
 
 def green_runs(state: StateData, *, dirty: bool = False) -> list[dict[str, Any]]:
@@ -1328,6 +1355,8 @@ def _red_green_guard(move: Move) -> list[Refusal]:
         index = item.get("move_index")
         if not isinstance(index, int) or index < start or not item.get("matched"):
             continue
+        if "proven_by" in item:  # GREEN-ONCE-AC03: red then green stays the spec's own proof
+            continue
         spec_scoped = (  # RUN-SCOPE-AC02; AC05 by hash, also for runs before it
             item.get("scope") == "spec"
             or (resolved_sha is not None and item.get("command_sha256") == resolved_sha)
@@ -1382,8 +1411,8 @@ def _done_guard(move: Move) -> list[Refusal]:
     Returns:
         Forceable `done_validate`, `done_test_missing` (no test command, D0051
         A6; then no `done_verify_missing`), `done_verify_missing`,
-        `done_review_missing` and `done_uncommitted` (D0051 A2) refusals, or
-        nothing.
+        `done_review_missing`, `done_uncommitted` (D0051 A2) and
+        `amend_source_open` (AMEND-PROOF-AC04) refusals, or nothing.
     """
     if move.to != "done":
         return []
@@ -1410,6 +1439,11 @@ def _done_guard(move: Move) -> list[Refusal]:
             hint += f' --cmd "{secrets.mask_secret_values(check)}"'
         message = "; ".join(problems) + f"; run `{hint}`"
         refusals.append(Refusal("done_verify_missing", message, True))
+    source = amend_path_source(move.state)
+    if source is not None:  # AMEND-PROOF-AC04: the source must still have its proof
+        _run, gone = amend_proof(move.project, move.spec, source)
+        if gone:
+            refusals.append(Refusal("amend_source_open", f"amend source {source}: {gone}", True))
     reviewed, why = review_at_head(move.project, move.spec)
     if not reviewed:
         refusals.append(Refusal("done_review_missing", why, True))
@@ -1436,7 +1470,25 @@ def _done_guard(move: Move) -> list[Refusal]:
     return refusals
 
 
+def _amend_guard(move: Move) -> list[Refusal]:
+    """Guards the amend path move `approved -> verifying` (AMEND-PROOF-AC03).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        A non-forceable `amend_proof_missing` refusal, or nothing.
+    """
+    if move.frm != "approved" or move.to != "verifying":
+        return []
+    why = amend_move_refusal(move.project, move.spec, move.state)
+    if why is None:
+        return []
+    return [Refusal("amend_proof_missing", f"no amend proof: {why}", False)]
+
+
 register_guard(_plan_guard)
+register_guard(_amend_guard)
 register_guard(review_ready_guard)
 register_guard(_red_green_guard)
 register_guard(_done_guard)
@@ -1560,8 +1612,8 @@ def register(subparsers: Subparsers) -> None:
     testrun.add_argument(
         "--skip-proven",
         action="store_true",
-        help="verify only: when a clean passing run of this command (the spec's own, or "
-        "another spec's that covers it) is at HEAD, run and record nothing",
+        help="green or verify: when a clean passing run of this command (the spec's own, or "
+        "another spec's that covers it) is at HEAD, run nothing",
     )
     testrun.set_defaults(run=run_testrun)
 
@@ -2451,8 +2503,8 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     app = app_for(project, spec)
-    if args.skip_proven and args.phase != "verify":
-        raise UsageError("--skip-proven works with --phase verify only")
+    if args.skip_proven and args.phase == "red":
+        raise UsageError("--skip-proven works with --phase green or verify only")
     if args.cmd is not None and not args.cmd.strip():  # INPUT-ROBUST-AC06
         raise UsageError(
             "--cmd is empty: give a test command, or leave out --cmd to use the spec's or "
@@ -2460,8 +2512,12 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         )
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
     scope: str | None = None
+    green_skip = args.skip_proven and args.phase == "green"
     resolved = spec_scoped_test(project, spec) if args.phase in ("red", "green") else None
-    if resolved is not None and not args.cmd and not spec_test(spec):  # RUN-SCOPE-AC05
+    if green_skip:
+        # GREEN-ONCE-AC01: the full test command other specs can share; never narrowed.
+        command = args.cmd or (app.get("test") if app else None) or spec_test(spec)
+    elif resolved is not None and not args.cmd and not spec_test(spec):  # RUN-SCOPE-AC05
         command, scope = resolved, "spec"
     elif resolved is not None and args.cmd and command_sha256(args.cmd) == command_sha256(resolved):
         scope = "spec"
@@ -2482,7 +2538,17 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if not cwd.is_dir() or not cwd.resolve().is_relative_to(project.root):
         raise SpeconeError(f"app path {app_path!r} is not a folder inside the project")
     reuse_note: str | None = None
-    if args.skip_proven:
+    current = load_state(project, spec_id) if green_skip else None
+    if current is not None and current["state"] == "implementing":
+        # GREEN-ONCE-AC01, AC02: reuse only while implementing; spoiled runs are no proof.
+        counted, _notes = drop_spoiled(project, current)
+        shared = _shared_proof(
+            project, spec, command, relative(cwd, project.root), counted, "green"
+        )
+        if isinstance(shared, Result):
+            return shared
+        reuse_note = shared
+    elif args.skip_proven and not green_skip:
         # VERIFY-ONCE-AC03: a spoiled `proven_by` run is no proof here either.
         counted, _notes = drop_spoiled(project, load_state(project, spec_id))
         # FLOW-TRIM-AC04: the spec's `test`, else the app's, with or without `check`.
@@ -2512,10 +2578,18 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
 
     claims = Claims(project)
     claim = claims.record(spec_id, args.by)
-    started_at = now_iso()
-    clock = time.monotonic()
-    exit_code, timed_out, output = _execute(command, cwd, args.timeout)
-    duration = round(time.monotonic() - clock, 3)
+    rel_cwd = relative(cwd, project.root)
+    # CLEAN-RUN-AC01, AC03: verify runs, and green runs with --skip-proven, of an
+    # app with `clean_run = true` run in a clean checkout of HEAD.
+    clean = (args.phase == "verify" or green_skip) and bool(app and app.get("clean_run") is True)
+    with contextlib.ExitStack() as stack:
+        box = stack.enter_context(clean_checkout(project.root, rel_cwd)) if clean else None
+        run_cwd = box.root / rel_cwd if box is not None and box.root is not None else cwd
+        started_at = now_iso()
+        clock = time.monotonic()
+        exit_code, timed_out, output = _execute(command, run_cwd, args.timeout)
+        duration = round(time.monotonic() - clock, 3)
+    in_checkout = box is not None and box.root is not None
     phase: str = args.phase
     not_run = not_started(exit_code, output)
     collected = collection_error(command, exit_code, output)
@@ -2524,18 +2598,18 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     )
     # The state file is committed (D.3): secret values never reach it (recheck round 3).
     # CLI-HARDENING-AC08: local paths are masked on the full output, then the tail is cut.
-    local = secrets.mask_local_paths(output, project.root)
+    local = secrets.mask_local_paths(output, project.root, box.root if box is not None else None)
     tail = cast(str, secrets.mask_secret_values(local[-OUTPUT_TAIL_CHARS:]))
     record: dict[str, Any] = {
         "phase": phase,
         "command": secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)),
         "command_sha256": command_sha256(command),  # RUN-HASH-AC01
-        "cwd": relative(cwd, project.root),
+        "cwd": rel_cwd,
         "exit_code": exit_code,
         "timed_out": timed_out,
         "matched": matched,
-        "commit": commit,
-        "dirty": None if dirty is None else bool(dirty),
+        "commit": box.head if box is not None and box.root is not None else commit,
+        "dirty": False if in_checkout else None if dirty is None else bool(dirty),
         "duration_s": duration,
         "started_at": started_at,
         "output_tail": tail,
@@ -2544,9 +2618,12 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     }
     if scope is not None:
         record["scope"] = scope  # RUN-SCOPE-AC01
-    loaders = ignored_loaders(project)
+    if in_checkout:
+        record["checkout"] = "clean"  # CLEAN-RUN-AC01
+    # HARDENING-AC02; a clean checkout has no git-ignored loader file (CLEAN-RUN-AC01).
+    loaders = [] if in_checkout else ignored_loaders(project)
     if loaders:
-        record["ignored_loaders"] = loaders  # HARDENING-AC02
+        record["ignored_loaders"] = loaders
     update_state(project, spec_id, lambda s: append_run(s, record))
     result = "timed out" if timed_out else f"exit {exit_code}"
     text = f"{spec_id}: {phase} run {result}, {'matched' if matched else 'not matched'}"
@@ -2555,6 +2632,8 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
     if reuse_note:
         text += f"\nnote: {reuse_note}"
+    if box is not None:
+        text += "".join(f"\nnote: {n}" for n in _checkout_notes(box, dirty))
     text += _loader_warning(loaders)
     if not matched:
         text += "\n" + tail
@@ -2564,6 +2643,20 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if message := claims.describe(spec_id, result_data, claim):
         text += "\n" + message
     return Result("specone.testrun/1", result_data, 0 if matched else 1, text)
+
+
+def _checkout_notes(box: Checkout, dirty: list[str] | None) -> list[str]:
+    """Returns the notes of a run that tried a clean checkout (CLEAN-RUN-AC01, AC02)."""
+    if box.root is None:
+        notes = [f"clean checkout not used: {box.reason}"]
+    else:
+        notes = [f"ran in a clean checkout of HEAD {box.head[:7]}"]
+        left_out = [n for n in dirty or [] if n not in (DIRTY_UNKNOWN, DIRTY_OTHER_TREE)]
+        if left_out:
+            notes.append(f"{len(left_out)} uncommitted files were not part of the run")
+    if box.cleanup_error:
+        notes.append(f"could not remove the clean checkout {box.path}: {box.cleanup_error}")
+    return notes
 
 
 def _loader_warning(loaders: list[str]) -> str:
@@ -2577,18 +2670,20 @@ def _loader_warning(loaders: list[str]) -> str:
     )
 
 
-def _earlier_verify(
-    state: StateData, masked: str, digest: str, cwd: str, head: str
+def _earlier_proof(
+    state: StateData, phase: str, masked: str, digest: str, cwd: str, head: str
 ) -> dict[str, Any] | None:
-    """Finds the spec's passing verify run of a command at HEAD (VERIFY-ONCE-AC01).
+    """Finds the spec's passing run of a phase of a command at HEAD (VERIFY-ONCE-AC01).
 
-    Only verify runs since the spec last entered `verifying` count, own or
+    Only verify runs since the spec last entered `verifying` count (for
+    `green`: green runs since implementing began, GREEN-ONCE-AC01), own or
     `proven_by`, recorded with a clean tree in the same `cwd`, with no later
     failed green or verify run of the command. A failed run matches as in
     AC02: without `command_sha256` by masked text, without `cwd` in any folder.
 
     Args:
         state: The spec's state data, spoiled `proven_by` runs left out.
+        phase: `verify` or `green`.
         masked: The command's masked text.
         digest: The command's `command_sha256`.
         cwd: The root-relative folder.
@@ -2597,7 +2692,7 @@ def _earlier_verify(
     Returns:
         The latest such run, or None.
     """
-    counted = verify_runs(state)
+    counted = verify_runs(state) if phase == "verify" else green_runs(state)
     runs = [item for item in state.get("runs", []) if isinstance(item, dict)]
     found: dict[str, Any] | None = None
     for item in runs:
@@ -2618,7 +2713,12 @@ def _earlier_verify(
 
 
 def _shared_proof(
-    project: Project, spec: Spec, command: str, cwd: str, state: StateData
+    project: Project,
+    spec: Spec,
+    command: str,
+    cwd: str,
+    state: StateData,
+    phase: str = "verify",
 ) -> Result | str | None:
     """Reuses a clean passing run of the command at HEAD (VERIFY-ONCE-AC01, AC02).
 
@@ -2628,6 +2728,7 @@ def _shared_proof(
         command: The raw command.
         cwd: The root-relative folder the command runs in.
         state: The spec's state data, spoiled `proven_by` runs left out.
+        phase: The phase to record, `verify` or `green` (GREEN-ONCE-AC01).
 
     Returns:
         The `specone.testrun/1` result when nothing needs to run; else why
@@ -2639,11 +2740,11 @@ def _shared_proof(
         return None
     digest = command_sha256(command)
     masked = cast(str, secrets.mask_secret_values(secrets.mask_local_paths(command, project.root)))
-    earlier = _earlier_verify(state, masked, digest, cwd, head)
+    earlier = _earlier_proof(state, phase, masked, digest, cwd, head)
     if earlier is not None:
         data = {"id": spec_id, "skipped": "proven", "proof": earlier}
         text = (
-            f"{spec_id}: verify run skipped: a passing verify run of "
+            f"{spec_id}: {phase} run skipped: a passing {phase} run of "
             f"`{earlier.get('command')}` is at the current commit"
         )
         return Result("specone.testrun/1", data, 0, text)
@@ -2662,7 +2763,7 @@ def _shared_proof(
     holder: dict[str, Any] = {}
 
     def append(data: StateData) -> None:
-        holder["run"] = reused_record(source, other, len(data["history"]))
+        holder["run"] = reused_record(source, other, len(data["history"]), phase)
         append_run(data, holder["run"])
 
     update_state(project, spec_id, append)
@@ -2675,7 +2776,7 @@ def _shared_proof(
         "proof": source,
     }
     text = (
-        f"{spec_id}: verify run of `{record.get('command')}` reused from {other}: a clean "
+        f"{spec_id}: {phase} run of `{record.get('command')}` reused from {other}: a clean "
         f"passing {source.get('phase')} run of it is at the current commit"
     )
     loaders = record.get("ignored_loaders")

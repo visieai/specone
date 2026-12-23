@@ -126,7 +126,14 @@ session ends.
 ```
 draft → spec_review → approved → planned → implementing → reviewing → verifying → done
 any active state → blocked → (back to the same state) | spec_review | cancelled
+approved → verifying   (the amend path only, AMEND-PROOF)
 ```
+
+The amend path: a spec amended with `specone amend <ID> --source <SRC>` only
+to match behavior SRC already built and proved goes from `approved` straight
+to `verifying`, with SRC's passing full-suite run linked as its green run
+(`proven_by`). The move is guarded and cannot be forced; verify, the end
+review and every done check still run.
 
 Lanes: every spec is in the `full` lane (default) or the `quick` lane for
 small changes; the rules are in [D0017](decisions/0017-quick-lane.md) and the

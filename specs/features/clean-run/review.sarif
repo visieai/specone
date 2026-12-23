@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "security/checkout-top-unmasked"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/checkout-top-unmasked",
+          "level": "warning",
+          "message": {
+            "text": "When the project root is below the git top level, only the project folder inside the checkout is masked; a path to the checkout's top level outside the project would reach the committed output_tail unmasked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 2558
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "checkout-top-unmasked",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 2558,
+            "ac": "CLEAN-RUN-AC01",
+            "summary": "When the project root is below the git top level, only the project folder inside the checkout is masked; a path to the checkout's top level outside the project would reach the committed output_tail unmasked.",
+            "evidence": "secrets.mask_local_paths(output, project.root, box.root ...) masks box.root, not box.path",
+            "verified": false,
+            "cwe": "CWE-200",
+            "fix": "Also mask the checkout's top folder, for example as <checkout>.",
+            "status": "open",
+            "first_seen": "2026-12-23T09:59:27Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "0de1ef328749716ed278df086b7d836e2b02ff0a01f7bba05c38f9ce03a31786"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CLEAN-RUN",
+        "last_review": {
+          "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
+          "spec_sha256": "d6692b8e0abc0c95f3c6cfb7952a4d5d8c6f26c1ff90c6aaf08599b491b8cd0c",
+          "ac_sha256": "2ab3722ba7b9e026dbec082689f3029afa7bb3f1911851d5e2695f5ba24d25e5",
+          "at": "2026-12-23T09:59:27Z",
+          "lenses": {
+            "spec-compliance": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
+            "security": "8131a024b4f9b1eef7219b31bb2f823337c6c86b"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
+            "1.3": "8131a024b4f9b1eef7219b31bb2f823337c6c86b"
+          }
+        }
+      }
+    }
+  ]
+}

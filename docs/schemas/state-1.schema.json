@@ -198,6 +198,10 @@
             "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
             "type": "string"
           },
+          "checkout": {
+            "description": "`clean` when the run used a clean checkout of HEAD (CLEAN-RUN-AC01).",
+            "type": "string"
+          },
           "move_index": {
             "type": "integer",
             "minimum": 0
@@ -285,6 +289,10 @@
           },
           "no_behavior_change": {
             "type": "boolean"
+          },
+          "amend_source": {
+            "type": "string",
+            "description": "AMEND-PROOF: on the move into `spec_review` made by `specone amend --source`, and on the amend path move `approved` to `verifying`: the spec whose proof counts."
           }
         },
         "required": [

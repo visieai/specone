@@ -32,7 +32,12 @@ An ID resumes the spec where it is, or reopens it for a change.
      `specone validate <ID> --json` and fix its errors (at most 3 rounds),
      then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the
      History line and moves the spec to `spec_review` (`done` through
-     `draft`); the CLI clears the approval. Never show `specone amend` to
+     `draft`); the CLI clears the approval. Add `--source <SRC>` only when
+     the AC edit describes behavior that spec SRC already built and proved,
+     as SRC's spec names in its "Amends" line; never for a fix or a new
+     behavior. After approval such a spec goes straight to `verifying`
+     with SRC's proof. If `--source` is refused, amend without it.
+     Never show `specone amend` to
      the user; show the changed ACs. If it fails, show its `error`
      and go to **Finish**.
    - `draft`, `spec_review`: leave it. Edit the spec.

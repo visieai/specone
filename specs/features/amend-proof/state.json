@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AMEND-PROOF",
-  "state": "approved",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -26,7 +26,56 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AMEND-PROOF",
+      "command_sha256": "09d49e7a18a166c3caba677b015481c0f0835c41d66735b0e81428fe05c7a861",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "08df73e832335bb4a560b202e2102f1404180522",
+      "dirty": true,
+      "duration_s": 3.142,
+      "started_at": "2026-12-23T09:39:38Z",
+      "output_tail": "}, 'hash_version': 2, 'test_hash': '8aae9e7317f57f3fdab75082b133fa9409265fc15469a694458e306d75a8ef4e', 'test_field_hashes': {'test': '74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b', 'tests': '74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b'}, 'git': {'name': None, 'email': None}}, 'blocked_from': None, 'question': None, 'runs': [], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False, 'amend_source': 'OTHER'}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-23T09:39:41Z', 'by': 'anna', 'note': 'approved', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'implementing', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}]}}\n\n======================================================================\nFAIL: test_AMEND_PROOF_AC03_state_set_does_what_ac02_does (tests.test_amend_proof.GuardAC03Test.test_AMEND_PROOF_AC03_state_set_does_what_ac02_does)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_amend_proof.py\", line 296, in test_AMEND_PROOF_AC03_state_set_does_what_ac02_does\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : {'schema': 'specone.move/1', 'ok': False, 'id': 'DEMO', 'from': 'approved', 'to': 'verifying', 'moved': False, 'rework': False, 'forced': False, 'no_behavior_change': False, 'refusals': [{'code': 'not_allowed', 'message': 'cannot move DEMO from approved to verifying; allowed: spec_review, planned, blocked, cancelled', 'forceable': False}], 'allowed': ['spec_review', 'planned', 'blocked', 'cancelled'], 'state': {'id': 'DEMO', 'state': 'approved', 'lane': 'full', 'approval': {'by': 'anna', 'at': '2026-12-23T09:39:41Z', 'hash': 'bd4717566a1a95955131d103dde3278ac74739e111ea53f814bf638e85dcc07a', 'ac_hashes': {'DEMO-AC01': '1c64efdf8b4730e96cc0e2c3a6438b24f1708d780802d286216b7e63f40c34d5', 'DEMO-AC02': 'e0c0c876cff8a1c88809dea613fd0a35d613c4a6d30e1130792d697f9c650481'}, 'hash_version': 2, 'test_hash': '8aae9e7317f57f3fdab75082b133fa9409265fc15469a694458e306d75a8ef4e', 'test_field_hashes': {'test': '74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b', 'tests': '74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b'}, 'git': {'name': None, 'email': None}}, 'blocked_from': None, 'question': None, 'runs': [], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False, 'amend_source': 'OTHER'}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-23T09:39:41Z', 'by': 'anna', 'note': 'approved', 'rework': False, 'forced': False}]}}\n\n----------------------------------------------------------------------\nRan 15 tests in 2.664s\n\nFAILED (failures=22, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 15 tests, 1 workers (load 41.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AMEND-PROOF",
+      "command_sha256": "09d49e7a18a166c3caba677b015481c0f0835c41d66735b0e81428fe05c7a861",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d6ae5149b5c278fba24fcb64346a5cd9f8057df4",
+      "dirty": false,
+      "duration_s": 3.814,
+      "started_at": "2026-12-23T09:43:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMEND-PROOF\"\nOK: 1 modules, 15 tests, 1 workers (load 19.9 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AMEND-PROOF",
+      "command_sha256": "09d49e7a18a166c3caba677b015481c0f0835c41d66735b0e81428fe05c7a861",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "74d89204079b19db1da5fe9717e1b4d2a738e42d",
+      "dirty": false,
+      "duration_s": 3.533,
+      "started_at": "2026-12-23T09:46:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMEND-PROOF\"\nOK: 1 modules, 15 tests, 1 workers (load 17.1 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -54,6 +103,46 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T09:37:54Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T09:37:54Z",
+      "by": "specone",
+      "note": "build",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T09:48:04Z",
+      "by": "specone",
+      "note": "build done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:48:40Z",
+      "by": "specone",
+      "note": "end review: no blocker or major",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "0ee2479e86ebb6654062ef35a69ff010ec34bd08",
+    "at": "2026-12-23T09:48:39Z"
+  }
 }

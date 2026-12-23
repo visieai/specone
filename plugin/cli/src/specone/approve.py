@@ -23,6 +23,7 @@ from specone.branch import spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.project import Project
+from specone.shared_proof import amend_mutate, amend_source
 from specone.spec import AC, SARIF_NAME, Spec, load_specs, select
 from specone.state import (
     Move,
@@ -764,6 +765,7 @@ def _result(
     refusals: list[Refusal],
     state: StateData,
     picked: dict[str, Any] | None = None,
+    amend: tuple[dict[str, Any] | None, str] | None = None,
 ) -> Result:
     """Builds the `specone.approve/1` result.
 
@@ -773,6 +775,8 @@ def _result(
         state: The state data after the command.
         picked: `title` and `picked_by` when the spec was picked without an ID
             (APPROVE-NO-ID-AC01).
+        amend: On the amend path, the `proven_by` run (or None) and the text
+            line (AMEND-PROOF-AC02).
 
     Returns:
         The result: exit 0 when approved, else 1.
@@ -786,8 +790,12 @@ def _result(
         "state": state["state"],
         **(picked or {}),
     }
+    if amend is not None:
+        data["amend_proof"] = amend[0]
     if approved:
         text = f"{spec_id}: approved by {state['approval']['by']}"
+        if amend is not None:
+            text += f"\n{amend[1]}"
     else:
         text = "\n".join(
             [f"{spec_id}: not approved"] + [f"refused ({r.code}): {r.message}" for r in refusals]
@@ -1307,7 +1315,54 @@ def record(
     if not outcome.moved:
         return _result(spec_id, outcome.refusals, outcome.state, picked)
     _close_review_request(spec)
-    return _result(spec_id, [], outcome.state, picked)
+    source = amend_source(outcome.state)
+    if source is None:
+        return _result(spec_id, [], outcome.state, picked)
+    return _amend_path(project, spec, source, by, picked)
+
+
+def _amend_path(
+    project: Project, spec: Spec, source: str, by: str, picked: dict[str, Any] | None
+) -> Result:
+    """Moves a just approved spec on to `verifying` with SRC's proof (AMEND-PROOF-AC02).
+
+    The approval is already written; when the move is refused, the spec
+    stays in `approved` and the text says why.
+
+    Args:
+        project: The project.
+        spec: The approved spec.
+        source: SRC, the spec named by the last `specone amend --source`.
+        by: Who approved.
+        picked: The `title`/`picked_by` fields when picked without an ID.
+
+    Returns:
+        The `specone.approve/1` result with `amend_proof`.
+    """
+    spec_id = cast(str, spec.id)
+    note = f"amend proof from {source}"
+    try:
+        outcome = apply_move(
+            project,
+            spec,
+            "verifying",
+            by=by,
+            note=note,
+            via="approve",
+            mutate=amend_mutate(project, spec),
+        )
+        why = "; ".join(r.message for r in outcome.refusals)
+    except SpeconeError as error:
+        outcome, why = None, str(error)
+    if outcome is not None and outcome.moved:
+        run = outcome.state["runs"][-1]
+        return _result(spec_id, [], outcome.state, picked, (run, f"{note}: now in verifying"))
+    line = (
+        f"stays in approved: {why}; the build goes on as usual (plan, implement, red, green), "
+        f"or `{cli_launcher(project)} state set {spec_id} verifying` retries once {source} "
+        "has a proof"
+    )
+    return _result(spec_id, [], load_state(project, spec_id), picked, (None, line))
 
 
 def approval_record(

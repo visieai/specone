@@ -343,9 +343,9 @@ class SkipProvenTest(GitProject):
                 self.assert_ran(root, runs, payload)
 
     def test_DONE_LEAN_AC02_skip_proven_needs_phase_verify(self) -> None:
-        # DONE-LEAN-AC02: --skip-proven works with --phase verify only; with
-        # `green` or `red` it is a usage error (exit 2) and nothing is recorded.
-        for phase in ("green", "red"):
+        # DONE-LEAN-AC02 (amended by GREEN-ONCE-AC01): --skip-proven with
+        # `red` is a usage error (exit 2) and nothing is recorded.
+        for phase in ("red",):
             with self.subTest(phase=phase):
                 root, head = self.committed(PASS)
                 runs = [proof_run("green", PASS, head)]

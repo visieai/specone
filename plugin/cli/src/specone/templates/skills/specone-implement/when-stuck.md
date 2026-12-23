@@ -88,9 +88,11 @@ separate small pull request), so other branches get it.
   green run, as in the skill's steps 6 to 8.
 - A fix that changes no behavior (lint, types, a nit, removing unneeded
   code): commit the fix (a green run with uncommitted files does not
-  count), then `specone testrun <ID> --phase green --json`
-  (never with `--cmd`: it runs the spec-scoped or the configured test
-  command), then leave with
+  count), then the green run
+  `specone testrun <ID> --phase green --skip-proven --json` (never with
+  `--cmd`; a result with `"skipped": "proven"` is a passing green run:
+  another spec's clean run of the full test at HEAD, or this spec's own),
+  then leave with
   `specone state set <ID> <next> --by specone --no-behavior-change --note - --json`
   (stdin: `<review|verify> fix <name>, no behavior change`). It waives only
   the red/green check; a missing task review or an open major still stops

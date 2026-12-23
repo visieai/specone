@@ -13,6 +13,8 @@ check = "make -C ../.. check"
 test = "make -C ../.. test"
 # RUN-SCOPE-AC05: red and green run only the spec's own tests.
 test_spec = "make -C ../.. test-spec SPEC={id}"
+# CLEAN-RUN: verify runs in a clean checkout of HEAD (.venv is linked in).
+clean_run = true
 
 # The spec-aware PR review Action (D0038).
 [[apps]]
@@ -20,3 +22,4 @@ name = "action"
 path = "review"
 check = "make -C .. check"
 test = "PYTHONPATH=src python3 -m unittest"
+clean_run = true

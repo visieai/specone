@@ -66,7 +66,8 @@ def load_config(path: Path) -> dict[str, Any]:
     Raises:
         SpeconeError: (exit 1) when the file cannot be read, is not valid TOML,
             `specs_dir` is not a string or points outside the project root, or
-            an `[[apps]]` `test_spec` is not a string containing `{id}`.
+            an `[[apps]]` `test_spec` is not a string containing `{id}`, or
+            an `[[apps]]` `clean_run` is not a boolean.
     """
     try:
         with path.open("rb") as handle:
@@ -93,6 +94,10 @@ def load_config(path: Path) -> dict[str, Any]:
         if value is not None and not (isinstance(value, str) and "{id}" in value):
             # RUN-SCOPE-AC05: the spec ID must have a place in the command.
             raise SpeconeError(f"{path}: [[apps]] test_spec must be a string containing {{id}}")
+        clean = app.get("clean_run") if isinstance(app, dict) else None
+        if clean is not None and not isinstance(clean, bool):
+            # CLEAN-RUN-AC03: the clean checkout is opted into with true or false only.
+            raise SpeconeError(f"{path}: [[apps]] clean_run must be true or false")
     return config
 
 
