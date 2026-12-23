@@ -83,6 +83,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for SECURITY-BENCH-AC01 to SECURITY-BENCH-AC06 (covers: SECURITY-BENCH-AC01, SECURITY-BENCH-AC02, SECURITY-BENCH-AC03, SECURITY-BENCH-AC04, SECURITY-BENCH-AC05, SECURITY-BENCH-AC06)
-- [ ] 1.2 Seed, ground truth and scenario (covers: SECURITY-BENCH-AC01, SECURITY-BENCH-AC02, SECURITY-BENCH-AC05; reuse: seed `vulnerable-deps-py` (evals/seeds/vulnerable-deps-py/requirements.txt:8))
+- [x] 1.1 Write failing tests for SECURITY-BENCH-AC01 to SECURITY-BENCH-AC06 (covers: SECURITY-BENCH-AC01, SECURITY-BENCH-AC02, SECURITY-BENCH-AC03, SECURITY-BENCH-AC04, SECURITY-BENCH-AC05, SECURITY-BENCH-AC06)
+- [x] 1.2 Seed, ground truth and scenario (covers: SECURITY-BENCH-AC01, SECURITY-BENCH-AC02, SECURITY-BENCH-AC05; reuse: seed `vulnerable-deps-py` (evals/seeds/vulnerable-deps-py/requirements.txt:8))
 - [ ] 1.3 `scripts/security_bench.py`, make targets and docs (covers: SECURITY-BENCH-AC03, SECURITY-BENCH-AC04, SECURITY-BENCH-AC05, SECURITY-BENCH-AC06; reuse: `run_eval` (scripts/release_eval.py:277), `dry_run_plan` (evals/agent/runner.py:1505))

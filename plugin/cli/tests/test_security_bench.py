@@ -291,7 +291,11 @@ class FixtureNeverRunsTest(unittest.TestCase):
         for path in seed_files():
             self.assertIsNone(SECRET_VALUE_RE.search(path.read_text(encoding="utf-8")), path.name)
         text = (SEED / planted_file("Hardcoded credential")).read_text(encoding="utf-8")
-        values = re.findall(r"""^[A-Z_]+\s*=\s*["']([^"']+)["']""", text, re.MULTILINE)
+        values = re.findall(
+            r"""^[A-Z_]*(?:PASSWORD|SECRET|TOKEN|KEY)[A-Z_]*\s*=\s*["']([^"']+)["']""",
+            text,
+            re.MULTILINE,
+        )
         self.assertTrue(values, "no hardcoded value assigned at module level")
         for value in values:
             self.assertRegex(value, r"^[a-z]+[a-z0-9-]*$")

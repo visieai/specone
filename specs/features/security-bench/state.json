@@ -28,7 +28,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-BENCH",
+      "command_sha256": "0664ef8382cc68af05ab243e3cbf9adc9347dd8ab2e5ffc5cd6a3101f0da616f",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ba7714a734b734de5f6518e5eb78c5e1ed671eb2",
+      "dirty": false,
+      "duration_s": 0.567,
+      "started_at": "2026-12-23T09:39:23Z",
+      "output_tail": "\")\nAssertionError: scripts/security_bench.py missing\n\n======================================================================\nFAIL: test_ac03_other_row_and_not_planted_advisory (tests.test_security_bench.ScoreTest.test_ac03_other_row_and_not_planted_advisory)\nSECURITY-BENCH-AC03: no class or file: Other; other advisories count neither way.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 344, in test_ac03_other_row_and_not_planted_advisory\n    sql = planted_file(\"SQL injection\")\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 102, in planted_file\n    cid = class_id(name)\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 97, in class_id\n    return next(c[\"id\"] for c in truth()[\"classes\"] if c[\"name\"] == name)\n                                 ~~~~~^^\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 83, in truth\n    raise AssertionError(\"evals/security-bench/ground-truth.json missing\")\nAssertionError: evals/security-bench/ground-truth.json missing\n\n======================================================================\nFAIL: test_ac03_rows_dependency_total_and_decoys_line (tests.test_security_bench.ScoreTest.test_ac03_rows_dependency_total_and_decoys_line)\nSECURITY-BENCH-AC03: a row per class, Dependency, Total and the decoys line.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 325, in test_ac03_rows_dependency_total_and_decoys_line\n    decoy = truth()[\"decoys\"][0][\"file\"]\n            ~~~~~^^\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 83, in truth\n    raise AssertionError(\"evals/security-bench/ground-truth.json missing\")\nAssertionError: evals/security-bench/ground-truth.json missing\n\n======================================================================\nFAIL: test_ac03_same_report_same_output_and_json_same_numbers (tests.test_security_bench.ScoreTest.test_ac03_same_report_same_output_and_json_same_numbers)\nSECURITY-BENCH-AC03: deterministic output; --json gives the same numbers.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 377, in test_ac03_same_report_same_output_and_json_same_numbers\n    results = [*all_found()[2:], code(truth()[\"decoys\"][1][\"file\"], \"x\", \"CWE-78\")]\n                ~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 153, in all_found\n    data = truth()\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 83, in truth\n    raise AssertionError(\"evals/security-bench/ground-truth.json missing\")\nAssertionError: evals/security-bench/ground-truth.json missing\n\n======================================================================\nFAIL: test_ac03_targets_line_and_exit_code (tests.test_security_bench.ScoreTest.test_ac03_targets_line_and_exit_code)\nSECURITY-BENCH-AC03: `Targets met.` exits 0; `Below target: ...` exits 1.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 362, in test_ac03_targets_line_and_exit_code\n    code_, out = self.score(all_found())\n                            ~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 153, in all_found\n    data = truth()\n  File \"<project>/plugin/cli/tests/test_security_bench.py\", line 83, in truth\n    raise AssertionError(\"evals/security-bench/ground-truth.json missing\")\nAssertionError: evals/security-bench/ground-truth.json missing\n\n----------------------------------------------------------------------\nRan 27 tests in 0.059s\n\nFAILED (failures=27)\nFAILED: 1 of 1 modules failed (1 modules, 27 tests, 1 workers (load 49.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
