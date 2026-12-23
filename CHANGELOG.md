@@ -78,9 +78,8 @@ The detailed log of how 0.1.0 was built is in
 
 - One owner command closes review findings: `/specone:waive <ID>
   <finding>... <false-positive|accepted-risk|wont-fix> <reason>` (several
-  findings, one reason type); `/specone:accept` and `specone findings
-  accept` were removed, old accepted findings read as `accepted-risk`
-  waivers, and `/specone:help` lists commands only (WAIVE-ONE).
+  findings, one reason type); `/specone:help` lists commands only
+  (WAIVE-ONE).
 
 - **Behavior change:** the secret list grows from 12 to 34 patterns, among
   them `pip.conf`, `*.tfvars`, `*.tfstate`, `.yarnrc`, `.pgpass`,
@@ -155,6 +154,16 @@ The detailed log of how 0.1.0 was built is in
 - A `--skip-proven` run that cannot reuse another spec's run because of
   uncommitted feature files says so, and the JSON names every refusal in
   `reuse_refused` (FINISH-TOUCHES).
+
+### Removed
+
+- `/specone:accept`, `specone findings accept` and `specone owner accept`
+  (added in 0.31.0) are removed without a deprecation release (an
+  owner-approved pre-1.0 exception, see `docs/contract.md`). They exit 2,
+  change nothing and name the waive form: `specone findings waive <ID>
+  <finding>... --type accepted-risk --reason <text>` (or `/specone:waive <ID>
+  <finding>... accepted-risk <reason>`). Findings accepted with them still
+  load, as `accepted-risk` waivers (WAIVE-ONE).
 
 ### Fixed
 

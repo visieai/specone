@@ -1,6 +1,6 @@
 # D0059: The owner's steps are user commands
 
-- Status: accepted
+- Status: accepted; changed by WAIVE-ONE (v0.32): accept merged into waive --type
 - Date: 2026-12-23 (records OWNER-COMMANDS, shipped in v0.31.0 on 2026-12-22)
 - Decided by: product owner (OWNER-COMMANDS approval)
 - Changes: D0040 item 1 (the user command list)

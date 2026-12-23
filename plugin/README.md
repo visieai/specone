@@ -57,8 +57,11 @@ commands get it both ways (official plugins manifest reference,
 Folder names, the portable `specone-<name>` copies, how skills find the CLI
 (`${CLAUDE_PLUGIN_ROOT}`) and hidden internal steps are defined in
 [D0028](../docs/decisions/0028-plugin-layout-and-portable-names.md). Every
-skill ends with one next step from `specone next --json` (D0023) and has a
-"Without subagents or hooks" section (D0014).
+skill but help ends with one `Next:` step (D0023): from `specone next
+--json`, or for the owner's `approve` and `waive` the `Next:` line their one
+CLI command prints; help lists commands only and names no step
+(WAIVE-ONE). Every skill but `approve` and `waive` has a "Without subagents
+or hooks" section (D0014).
 
 ## Install
 

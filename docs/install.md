@@ -76,7 +76,7 @@ branch: only the launcher, the plugin and the CLI.
 ```sh
 git submodule add -b dist https://github.com/visieai/specone.git tools/specone
 tools/specone/specone init --tools codex,cursor
-git add .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-*
+git add .gitattributes .gitmodules tools/specone .specone AGENTS.md .agents/skills/specone-*
 git commit -m "chore: add specone"
 ```
 

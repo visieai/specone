@@ -60,7 +60,11 @@ type the command the agent shows: `/specone:approve CHECKOUT`. Only a
 person can start it. The approver name comes from git `user.name`. You can
 leave out the ID when only one spec waits, or when your branch names it.
 In other tools, run `specone approve CHECKOUT` in a terminal; `--by
-"<name>"` approves under another name. `/specone:waive <ID> <finding>... <type> <reason>` closes review findings
+"<name>"` approves under another name. Legacy specs (no `state.json`,
+for example written before specone was set up): run `specone approve
+--baseline [<ID>...]` once to record
+your approval of their current ACs without moving them, so a later change
+shows as `approval_stale`. `/specone:waive <ID> <finding>... <type> <reason>` closes review findings
 the same way, with one reason type: `false-positive` (the finding is
 wrong), `accepted-risk` (it is real, and you accept the risk) or `wont-fix`
 (it is real, and you will not fix it). In
