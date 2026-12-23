@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SEVERITY-ONE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -117,6 +117,15 @@
       "at": "2026-12-23T05:01:14Z",
       "by": "specone",
       "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:46:59Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
