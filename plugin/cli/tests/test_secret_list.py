@@ -617,12 +617,13 @@ class HookAC06Test(unittest.TestCase):
                 ),
                 "",
             )
-            for old, new in (('"certs/"', '"keys/"'), ('"a"', '"b"\n[x]\nfiles = 1')):
+            for old, new in (('"certs/"', '"keys/"'), ('"certs/"', '"certs/", "!pip.conf"')):
                 with self.subTest(old=old, new=new):
                     reason = self.reason(
                         self.decide("Edit", file_path=path, old_string=old, new_string=new)
                     )
                     self.assertIn("[secrets]", reason)
+            self.reason(self.decide("Write", file_path=path, content='autonomy = "a"\n'))
             linked = other / "linked"
             (linked / ".specone").mkdir(parents=True)
             (linked / config).symlink_to(other / config)

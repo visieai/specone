@@ -1320,8 +1320,8 @@ def setting_write(
     `.specone/config.toml` whose new text names `secrets`, or whose result
     would read a different `[secrets]` value (the edit is applied to the
     config text the hook read; however the TOML spells the key), or that
-    is not the project's own config the hook read; and any Bash command
-    that writes one.
+    the hook cannot read (another project's config is read the same safe
+    way, review F15); and any Bash command that writes one.
     """
     rules = _rules(rules)
     if tool == "Bash":
@@ -1350,7 +1350,9 @@ def setting_write(
     if path is None:
         return None
     if not rules.text or not _own_config(path, cwd, rules):
-        return path  # not the config the hook read: its `[secrets]` is unknown
+        rules = _other_config(path, cwd)  # another project's config (review F15)
+        if not rules.text or not _own_config(path, cwd, rules):
+            return path  # a config the hook cannot read: its `[secrets]` is unknown
     after = _after_write(tool, tool_input, rules.text)
     if after is None or SECRETS_WORD.search(after[1]):
         return path
@@ -1360,6 +1362,17 @@ def setting_write(
 
 
 _BROKEN = object()
+
+
+def _other_config(path: str, cwd: str) -> SecretRules:
+    """The rules of the project whose config an Edit or Write names (review F15).
+
+    Read as the hook reads its own: a regular file (no link) of at most
+    1 MB that is valid TOML; otherwise the rules carry no text.
+    """
+    full = posixpath.normpath(os.path.expanduser(_full(path.replace("\\", "/"), cwd)))
+    root = posixpath.dirname(posixpath.dirname(full))
+    return secrets.load_rules(root) if posixpath.isabs(root) else secrets.BUILT_IN
 
 
 def _secrets_value(text: str) -> object:
