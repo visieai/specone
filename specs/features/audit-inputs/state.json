@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "AUDIT-INPUTS",
+  "state": "spec_review",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:40:10Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:41:42Z",
+      "by": "specone",
+      "note": "fix: audit drops npm aliases, -r includes and URL lines, crashes or overwrites on bad --sarif paths, overruns the issue cap, ignores missing app folders, prints raw line breaks and drops Go's v; ready for approval",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

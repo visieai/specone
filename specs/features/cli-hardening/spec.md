@@ -203,3 +203,4 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-13: Spec review applied (`.specone/reports/` stays writable; command masked too; exact limits and commands).
 - 2026-12-13: Task review: Constraints say the clean error reaches every command that loads a damaged record.
 - 2026-12-13: Done (full lane); change note changes/2026-12-13-cli-hardening.md.
+- 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC01 (a folder, a path under a file and `-` are refused; an existing file is overwritten only when it is a specone SARIF report). AC text unchanged until `specone amend` and the owner's approval.

@@ -52,3 +52,4 @@ against OSV. Go modules are skipped, so a Go project gets no dependency check.
 - 2026-12-12: Created (owner: "do support for go").
 - 2026-12-12: Task review: Constraints name the checked modules, the stack-deps side effect and private paths (AC text unchanged).
 - 2026-12-13: Done (full lane); change note changes/2026-12-13-go-audit.md.
+- 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC01 (a Go module `upgrade_to` keeps its `v`). AC text unchanged until `specone amend` and the owner's approval.

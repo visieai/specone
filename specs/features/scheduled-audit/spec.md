@@ -80,3 +80,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-scheduled-audit.md.
 - 2026-12-22: Changed by CLEAR-QUESTIONS (owner decision 2026-12-22): AC04's question ends with the recommended answer `yes` in the CLEAR-QUESTIONS form, not `Suggested: yes`.
 - 2026-12-22: SCHEDULED-AUDIT-AC04 amended: Owner decision 2026-12-22: CLEAR-QUESTIONS: question ends with recommended yes, not Suggested: yes
+- 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC03 (the 60,000-character cap counts the whole text, the "How to fix" section included). AC text unchanged until `specone amend` and the owner's approval.
