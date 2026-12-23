@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LEGACY-BASELINE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -126,6 +126,23 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e079275d84090bd030b20d5fcaa6e48969acd6e5",
+      "dirty": false,
+      "duration_s": 4.95,
+      "started_at": "2026-12-23T07:35:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\nOK: 2 modules, 50 tests, 1 workers (load 9.2 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -227,10 +244,28 @@
       "note": "review fixes validate-per-spec",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:35:46Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:35:55Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "3945c276fe5b4624222d5cd33438825e447d9dec",
-    "at": "2026-12-23T07:05:48Z"
+    "commit": "e079275d84090bd030b20d5fcaa6e48969acd6e5",
+    "at": "2026-12-23T07:35:55Z"
   }
 }
