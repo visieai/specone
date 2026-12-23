@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-NEXT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -200,6 +200,22 @@
       "started_at": "2026-12-22T19:24:13Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 169 modules, 4553 tests, 10 workers\n10 slowest tests:\n14.41s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n10.34s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n10.11s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n9.78s cli: tests.test_done_shared_files.OtherFilesStaleAC02Test.test_DONE_SHARED_FILES_AC02_other_files_make_review_stale\n7.76s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.51s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n7.41s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n6.12s cli: tests.test_hardening.TestrunLimitsTest.test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe\n6.01s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n5.67s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\n",
       "move_index": 23,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a92659916d7c59a6f802d525407b828dd53301e1",
+      "dirty": false,
+      "duration_s": 862.169,
+      "started_at": "2026-12-23T09:22:05Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 1 workers (load 10.4 on 10 CPUs)\n",
+      "move_index": 29,
       "collection_error": false
     }
   ],
@@ -464,6 +480,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T09:36:27Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; full suite green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
