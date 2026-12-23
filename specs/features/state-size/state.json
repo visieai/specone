@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STATE-SIZE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -220,11 +220,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:36:30Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
-    "at": "2026-12-23T05:56:27Z"
+    "commit": "53a33a52573ad1250b41ff87c20a630e7c335798",
+    "at": "2026-12-23T09:36:27Z"
   },
   "previous_ac_hashes": {
     "STATE-SIZE-AC01": "d28a521ca106bf5c7d8c42ef802fc4274adb6e05fe332126896d18a738e85ec5",

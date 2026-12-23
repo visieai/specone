@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/trim-drops-cross-spec-spoiler",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "trim_runs keeps failed green/verify runs only at the newest run's commit, so a source spec's failed run at an older commit can be trimmed and another spec's proven_by run at that commit stops being spoiled; the VERIFY-ONCE-AC03 spoil check then differs between full and trimmed runs. Fixing it means keeping more runs than AC04 lists, so it needs the owner's choice."
           },
@@ -49,10 +50,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T05:56:26Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T09:36:27Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac6815fac562908f21a51cbbbb5535bf7126440d",
+              "at": "2026-12-23T09:36:27Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -62,7 +68,8 @@
         },
         {
           "ruleId": "spec-compliance/private-is-failed-import",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "workflow imports the private helper _is_failed from shared_proof; a public name would state the shared contract."
           },
@@ -91,10 +98,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T05:56:26Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T09:36:27Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ac6815fac562908f21a51cbbbb5535bf7126440d",
+              "at": "2026-12-23T09:36:27Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -106,19 +118,16 @@
       "properties": {
         "spec_id": "STATE-SIZE",
         "last_review": {
-          "commit": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
-          "spec_sha256": "7db997b210e591a993576e77f0c1bdc26638758beba951156925e7d9dcefed04",
-          "ac_sha256": "c171a5adebdab3f1b27fec30a5cee56dc48a107d9b134c4c986ec58e20414ade",
-          "at": "2026-12-23T05:56:27Z",
+          "commit": "53a33a52573ad1250b41ff87c20a630e7c335798",
+          "spec_sha256": "51eb8d7f64b150ec4231c413a259a58412234815426c192d6a359a2ec576ad42",
+          "ac_sha256": "de280c41f04135bdeb8e4b84783232b456e4cbbbbd82e61295ab66397660ed04",
+          "at": "2026-12-23T09:36:27Z",
           "lenses": {
-            "spec-compliance": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5",
-            "security": "ce7105ef8fd03f2bfe77b19bddcdbc0b651bbac5"
+            "spec-compliance": "ac6815fac562908f21a51cbbbb5535bf7126440d",
+            "security": "53a33a52573ad1250b41ff87c20a630e7c335798"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }
