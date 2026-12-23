@@ -29,7 +29,23 @@ The detailed log of how 0.1.0 was built is in
   diffs and `init` deny rules all use it (SECRET-LIST).
 - Advisory waivers are kept in `.specone/audit-waivers.toml` for 30 days,
   so `/specone:security` stops asking about a waived advisory until the
-  waiver expires (WAIVER-STORE).
+  waiver expires (WAIVER-STORE). Only the owner stores one, with
+  `specone audit waive <ID> --reason <text>` or `/specone:waive <advisory ID>
+  <reason>`; the report run keeps a typed waiver in that report only, and
+  the guard refuses an agent's `audit waive` (WAIVER-HUMAN).
+- `[[apps]] clean_run = true`: verify runs, and green runs with
+  `--skip-proven`, run in a clean temporary checkout of HEAD, so another
+  agent's uncommitted edits never take part (CLEAN-RUN).
+- `specone init` in a git project sets up a merge driver for `state.json`
+  (a `.gitattributes` line and the local git config): runs added on both
+  sides are joined and a change made on one side is kept; real
+  disagreements stay a conflict (STATE-MERGE).
+- `specone amend <ID> --source <SPEC>`: an AC amended to match behavior
+  another spec built reuses that spec's proof and goes straight to
+  `verifying` after approval (AMEND-PROOF).
+- `specone testrun --phase green --skip-proven`: a clean passing full run of
+  another spec at the same commit is reused as this spec's green run
+  (GREEN-ONCE).
 - `specone approve --baseline`: the owner records AC hashes for an old
   `legacy` spec without moving it, so the stability guards and
   `specone amend` work for it (LEGACY-BASELINE).
@@ -104,13 +120,21 @@ The detailed log of how 0.1.0 was built is in
   (REVIEW-REUSE, DONE-SHARED-FILES, EARLY-SYNC).
 - After `/specone:approve`, the `Next:` line names the spec just acted on
   (OWNER-NEXT).
+- Reviews: the review diff holds only the spec's own files and counts the
+  rest in `left_out` (REVIEW-SCOPE); the review lists other specs whose
+  files the change touches, and an AC that no longer matches is recorded as
+  a non-blocking `drift_ac` finding for the owner to amend or revert
+  (DRIFT-CHECK); a re-review is skipped when none of the spec's files
+  changed (REVIEW-SKIP); a finding fixed before it was recorded closes after
+  a full two-lens review (FIX-FIRST); the task fix loop stops after 3
+  rounds, and a fourth move from `reviewing` back to `implementing` is
+  refused with `review_round_limit` (REVIEW-LOOP).
 - `pr.md` takes its review counts from the recorded metrics
   (PR-TEXT-FROM-METRICS).
 - `specone map --fill` refuses a branch that is behind the main branch
   (MAP-FILL-BRANCH); `specone trace` stays fast on long files (TRACE-TIMING).
-- CI: docs-only changes skip the slow jobs (CI-DOCS-FAST); `make check` can
-  run twice at once (PARALLEL-CHECK); CI lists the 10 slowest tests
-  (SLOW-TESTS).
+- `make check` can run twice at once (PARALLEL-CHECK); CI lists the 10
+  slowest tests (SLOW-TESTS).
 - Docs: specone pushes only after your yes and never merges or deploys
   (D0058); the owner commands are recorded in D0059.
 
@@ -127,6 +151,15 @@ The detailed log of how 0.1.0 was built is in
 
 ### Internal
 
+- CI: a pull request runs lint, types and the Linux tests; macOS, Windows
+  (2 shards), the fixture matrix, the tool check and the benchmark run only
+  in the merge queue, and a new push cancels the older pull request run
+  (CI-SPEED, CI-DOCS-FAST).
+- `make tool-live` runs one live scenario in Gemini CLI, OpenCode, Codex
+  and Antigravity CLI and writes the results to `docs/install.md`
+  (TOOL-LIVE, TOOL-LIVE-AGY); `make security-bench` scores the security
+  audit on a seeded benchmark app (SECURITY-BENCH). Both are paid owner
+  runs.
 - CI and the release workflow fetch only the previous release tag for the
   upgrade tests (CI-FETCH-TAGS); `init --replace-skills` backups use less
   code with the same paths and output (BACKUP-LIGHT). Approved specs
