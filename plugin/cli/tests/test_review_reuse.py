@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from tests.flow_support import spec_rel, write_state
+from tests.flow_support import spec_md, spec_rel, write_state
 from tests.git_support import git
 from tests.support import run_cli
 from tests.test_hardening_batch import ReviewHelpers
@@ -23,8 +23,25 @@ NOTHING_TEXT = "nothing changed since the last review; reuse its result"
 SECRET_NAME = ".env.local"  # noqa: S105 (a fake secret file name, as in HARDENING tests)
 
 
+OTHER = "OTHER"
+
+
 class ReuseCase(ReviewHelpers):
-    """DEMO with `code` and `tests` entries, reviewed by both lenses at commit C."""
+    """DEMO with `code` and `tests` entries, reviewed by both lenses at commit C.
+
+    A second spec OTHER exists, and later commits are OTHER's by default: a
+    commit with no spec scope keeps its files in DEMO's review (REVIEW-SKIP-AC01).
+    """
+
+    def branch(self) -> Path:
+        root = super().branch()
+        super().commit(root, {spec_rel(OTHER): spec_md(OTHER)}, f"docs({OTHER}): spec")
+        return root
+
+    def commit(
+        self, root: Path, files: dict[str, str], message: str = f"feat({OTHER}): work"
+    ) -> str:
+        return super().commit(root, files, message)
 
     def reviewed_b(self, code: str = "[src/a.py]", tests: str | None = "[tests/t.py]") -> Path:
         """Writes the entries, commits, records both lenses and returns the root."""
@@ -69,7 +86,8 @@ class ReuseAC01Test(ReuseCase):
         self.commit(root, {"src/b.py": "y = 2\n"})
         payload = self.scope(root)
         self.assertIs(payload["reuse"], True, payload)
-        self.assertIn("src/b.py", payload["changed_files"])
+        self.assertNotIn("src/b.py", payload["changed_files"])  # another spec's file
+        self.assertEqual(payload["left_out"], 1)
         self.assertIn(REUSE_TEXT, self.text(root))
 
     def test_REVIEW_REUSE_AC01_uncommitted_and_untracked_elsewhere_reuse(self) -> None:
@@ -250,11 +268,14 @@ class NoReuseAC02Test(ReuseCase):
         self.assertIs(self.reuse(root, "--base", head), False)
         self.assertIs(self.reuse(root, "--full"), False)
 
-    def test_REVIEW_REUSE_AC02_no_entries_reuses_only_without_change(self) -> None:
-        # REVIEW-REUSE-AC02: no `code` and no `tests`: reuse only as today.
+    def test_REVIEW_REUSE_AC02_no_entries_reuse_by_kept_files(self) -> None:
+        # REVIEW-REUSE-AC02 (amended by REVIEW-SKIP): no `code` and no `tests`:
+        # another spec's change reuses, a commit with no scope does not.
         root = self.reviewed_b(code="", tests=None)
         self.assertIs(self.reuse(root), True)
         self.commit(root, {"src/b.py": "y = 2\n"})
+        self.assertIs(self.reuse(root), True)
+        self.commit(root, {"src/b.py": "y = 3\n"}, "work")
         self.assertIs(self.reuse(root), False)
 
     def test_REVIEW_REUSE_AC02_review_commit_gone(self) -> None:

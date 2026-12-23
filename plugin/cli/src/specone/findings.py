@@ -1991,12 +1991,12 @@ def _entries_at(project: Project, spec: Spec, commit: str) -> list[list[str]] | 
 def review_untouched(
     project: Project, spec: Spec, commit: str, end: str | None, paths: Sequence[str]
 ) -> bool:
-    """Tells whether changed paths leave a reviewed spec's files alone (REVIEW-REUSE).
+    """Tells whether changed paths leave a reviewed spec's files alone (REVIEW-SKIP).
 
-    `findings scope` (committed plus working-tree paths) and the done guard
-    (the review commit to HEAD) both ask this, so they never disagree
-    (REVIEW-REUSE-AC03). The caller has checked that the ACs and test fields
-    are unchanged (`same_review_spec`).
+    `findings scope` (committed plus working-tree paths), the done guard (the
+    review commit to HEAD) and the spec sync all ask this, so they never
+    disagree (REVIEW-REUSE-AC03, REVIEW-SKIP-AC03). The caller has checked
+    that the ACs and test fields are unchanged (`same_review_spec`).
 
     Args:
         project: The project.
@@ -2006,22 +2006,30 @@ def review_untouched(
         paths: Every path changed since `commit` (`review_paths`).
 
     Returns:
-        True when no path counts: none changed (besides runtime files and
-        `review.sarif`), or, for a spec with `code` or `tests` entries equal
-        to those at `commit`, none is a secret file, `.specone/config.toml`,
-        under an entry or in the spec's folder (other than `review.sarif`,
-        `spec.md`, `pr.md` and `changes/*.md`) (REVIEW-REUSE-AC01, AC02).
+        True when no path counts: none changed (besides runtime files,
+        `review.sarif` and the spec's `spec.md`, `pr.md` and `changes/*.md`),
+        or, with good entries equal to those at `commit`, none is a secret
+        file, `.specone/config.toml` or a kept file by REVIEW-SCOPE-AC02 from
+        `commit` (REVIEW-SKIP-AC01). Uncommitted files count only when kept
+        by another mark, or as any feature file for a spec with no entries
+        (REVIEW-SKIP-AC02).
     """
     from specone.context import secret_renames  # context imports this module
 
     specs = relative(project.specs_dir, project.root)
     sarif = _sarif_rel(spec)
-    names = [p for p in paths if p != sarif and not not_proof_file(p, specs)]
+    folder = relative(spec.path.parent, project.root).rstrip("/") + "/"
+
+    def done_file(name: str) -> bool:
+        rest = name[len(folder) :].split("/") if name.startswith(folder) else []
+        return rest in (["spec.md"], ["pr.md"]) or (
+            len(rest) == 2 and rest[0] == "changes" and rest[1].endswith(".md")
+        )
+
+    names = [p for p in paths if p != sarif and not not_proof_file(p, specs) and not done_file(p)]
     if not names:
         return True
     code, tests = spec.list_field("code"), spec.list_field("tests")
-    if not code and not tests:
-        return False  # no entries: reuse only when nothing changed, as before
     for entry in (*code, *tests):
         posix = PurePosixPath(entry)
         if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
@@ -2032,19 +2040,12 @@ def review_untouched(
         return False
     if secret_renames(project, commit, end, paths):
         return False
-    folder = relative(spec.path.parent, project.root).rstrip("/") + "/"
-    matchers = [_entry_matcher(project, entry) for entry in (*code, *tests)]
-    for name in names:
-        if name.startswith(folder):
-            rest = name[len(folder) :].split("/")
-            done_file = rest in (["spec.md"], ["pr.md"]) or (
-                len(rest) == 2 and rest[0] == "changes" and rest[1].endswith(".md")
-            )
-            if not done_file:
-                return False
-        if any(match(name) for match in matchers):
-            return False
-    return True
+    # REVIEW-SKIP-AC01, AC02: no kept file from the review commit; a failed
+    # git call keeps every file. Uncommitted work alone counts only when the
+    # spec has no entries to tell its owner by (and never for the done guard).
+    keep_uncommitted = end is None and not code and not tests
+    kept, _left_out = _kept_files(project, spec, commit, names, keep_uncommitted=keep_uncommitted)
+    return not kept
 
 
 MAX_AC_SCAN_BYTES = 8 * 1024 * 1024
@@ -2105,7 +2106,12 @@ def _names_ac(root: Path, rel: str, ac_ids: Collection[str]) -> bool:
 
 
 def _kept_files(
-    project: Project, spec: Spec, base: str | None, changed: Sequence[str]
+    project: Project,
+    spec: Spec,
+    base: str | None,
+    changed: Sequence[str],
+    *,
+    keep_uncommitted: bool = True,
 ) -> tuple[list[str], int]:
     """Keeps the changed files that belong to the spec or to no spec (REVIEW-SCOPE-AC02).
 
@@ -2117,6 +2123,8 @@ def _kept_files(
         spec: The spec under review.
         base: The review base, or None.
         changed: Every changed file of the default review scope.
+        keep_uncommitted: Keep every uncommitted or untracked file (the
+            review diff); False keeps one only by another mark (REVIEW-SKIP-AC02).
 
     Returns:
         The kept files, in order, and the count of the files left out.
@@ -2141,7 +2149,7 @@ def _kept_files(
     if recent is None or since is None or prefix is None or status is None:
         return everything
     known = {str(s.id).upper() for s in load_specs(project)[0] if s.id}
-    marked = set(status) | {CONFIG_FILE}
+    marked = (set(status) if keep_uncommitted else set()) | {CONFIG_FILE}
     marked |= {str(f.get("file")) for f in load_findings(spec) if f["status"] == "open"}
     for _merge, subject, files in recent:
         if own in _scope_names(subject):
@@ -2166,8 +2174,8 @@ def _kept_files(
 def _sync_reuse(project: Project, spec: Spec, ac_sha: str) -> bool:
     """Tells whether the recorded clean sync still holds (EARLY-SYNC-AC01).
 
-    REVIEW-REUSE's own-file rule (`review_untouched`), from `last_sync`'s
-    commit to the working tree, with the same AC hash.
+    The rule `reuse` uses (`review_untouched`, REVIEW-SKIP-AC03), from
+    `last_sync`'s commit to the working tree, with the same AC hash.
 
     Args:
         project: The project.
@@ -2346,7 +2354,7 @@ def _scope(
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
     if base_from:
         lines[0] += f" ({base_from})"
-    if reuse and changed:
+    if reuse and (changed or left_out):
         lines.append("no change to this spec's files since the last review; reuse its result")
     elif reuse:
         lines.append("nothing changed since the last review; reuse its result")

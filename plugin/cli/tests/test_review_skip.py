@@ -12,11 +12,10 @@ from __future__ import annotations
 from pathlib import Path
 from unittest import mock
 
-from tests.flow_support import spec_md, spec_rel
-from tests.test_review_reuse import NOTHING_TEXT, REUSE_TEXT, SECRET_NAME, ReuseCase
+from tests.flow_support import spec_rel
+from tests.test_review_reuse import NOTHING_TEXT, OTHER, REUSE_TEXT, SECRET_NAME, ReuseCase
 from tests.test_workflow import SPEC
 
-OTHER = "OTHER"
 MINE = f"feat({SPEC}): mine"
 THEIRS = f"feat({OTHER}): theirs"
 
@@ -25,9 +24,8 @@ class SkipCase(ReuseCase):
     """DEMO and a second spec OTHER; DEMO reviewed by both lenses at commit C."""
 
     def reviewed(self, code: str = "", tests: str | None = None) -> Path:  # type: ignore[override]
-        """DEMO with the given entries (none by default), reviewed after OTHER exists."""
+        """DEMO with the given entries (none by default), reviewed at commit C."""
         root = self.branch()
-        self.commit(root, {spec_rel(OTHER): spec_md(OTHER)}, f"docs({OTHER}): spec")
         extra = f"code: {code}\n" if code else ""
         extra += f"tests: {tests}\n" if tests else ""
         self.set_front(root, extra)
@@ -172,4 +170,3 @@ class SharedAC03Test(SkipCase):
             self.assertFalse(self.at_head(root))
             self.assertIs(self.scope(root, "--full")["sync_reuse"], False)
         self.assertGreaterEqual(shared.call_count, 3)
-
