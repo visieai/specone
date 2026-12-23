@@ -39,7 +39,8 @@ The detailed log of how 0.1.0 was built is in
 - `specone init` in a git project sets up a merge driver for `state.json`
   (a `.gitattributes` line and the local git config): runs added on both
   sides are joined and a change made on one side is kept; real
-  disagreements stay a conflict (STATE-MERGE).
+  disagreements stay a conflict; the plugin hook stops an agent from
+  running the driver itself (STATE-MERGE).
 - `specone amend <ID> --source <SPEC>`: an AC amended to match behavior
   another spec built reuses that spec's proof and goes straight to
   `verifying` after approval (AMEND-PROOF).
