@@ -120,6 +120,7 @@ Steps the runner does before the agent starts. The agent never sees them.
 | `say` | Messages the user sends, in order. The next one is sent when the agent ends its turn and no answer rule matches |
 | `answers` | List of `{ when, answer, repeat }`. When the agent's last message matches the regex `when`, the runner sends `answer`. A rule is used once unless `repeat = true` |
 | `fallback` | Sent when the agent asks something no rule matches (default: "Use your suggested answer.") |
+| `bare_fallback` | `true`: a lettered message no rule matches gets the `fallback` as it is (for example a bare `yes`), not one `A: <answer>` line per question |
 | `max_turns` | Stop after this many agent turns (default 30) |
 | `interrupt_after` | Regex. The runner ends the session right after the first tool call that matches, as if the user closed it. The next `say` is sent after that |
 
