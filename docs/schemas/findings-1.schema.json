@@ -154,6 +154,14 @@
               "null"
             ]
           },
+          "drift_ac": {
+            "description": "Optional: the AC of another spec whose text the change makes untrue; only with lens `spec-compliance` and severity `minor` or `nit`, so it never blocks (DRIFT-CHECK-AC02). Stored only when set.",
+            "type": "string"
+          },
+          "drift_ac_sha256": {
+            "description": "Stored with `drift_ac`: the hash of that AC's text when last reported; an unreported finding closes when it differs (DRIFT-CHECK-AC03).",
+            "type": "string"
+          },
           "status": {
             "enum": [
               "open",

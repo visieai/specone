@@ -94,7 +94,9 @@ INPUT_FIELDS = (
     "verified",
     "cwe",
     "fix",
+    "drift_ac",
 )
+DRIFT_SEVERITIES = ("minor", "nit")  # DRIFT-CHECK-AC02: drift never blocks
 STATUSES = ("open", "fixed", "waived", "accepted")
 CLOSED = ("waived", "accepted")  # never marked fixed, never reopened (D0034)
 
@@ -177,7 +179,11 @@ def _file_problem(value: object) -> str | None:
 
 
 def _check_one(
-    index: int, item: dict[str, Any], lens: str | None, ac_ids: Collection[str] | None
+    index: int,
+    item: dict[str, Any],
+    lens: str | None,
+    ac_ids: Collection[str] | None,
+    drift_acs: Collection[str] | None = None,
 ) -> Iterator[FieldError]:
     """Checks one finding.
 
@@ -186,6 +192,8 @@ def _check_one(
         item: The finding.
         lens: The expected lens, or None to accept any lens slug.
         ac_ids: The spec's AC IDs, or None to accept any AC-shaped ID.
+        drift_acs: The AC IDs of the project's other specs, or None to accept
+            any AC-shaped `drift_ac` (DRIFT-CHECK-AC02).
 
     Yields:
         One error per failing field.
@@ -233,6 +241,19 @@ def _check_one(
     fix = item.get("fix")
     if fix is not None and not isinstance(fix, str):
         yield FieldError(index, "fix", "must be a string")
+    drift = item.get("drift_ac")
+    if drift is None:
+        return
+    if not isinstance(drift, str) or not AC_ID_RE.match(drift):
+        yield FieldError(index, "drift_ac", "must be an AC ID of another spec, or null")
+    elif item.get("lens") != "spec-compliance":
+        yield FieldError(index, "drift_ac", "is allowed only with lens `spec-compliance`")
+    elif item.get("severity") not in DRIFT_SEVERITIES:
+        yield FieldError(index, "drift_ac", "needs severity `minor` or `nit`; drift never blocks")
+    elif ac_ids is not None and drift in ac_ids:
+        yield FieldError(index, "drift_ac", f"{drift} is an AC of this spec, not another spec")
+    elif drift_acs is not None and drift not in drift_acs:
+        yield FieldError(index, "drift_ac", f"{drift} is not an AC of another spec")
 
 
 MAX_LOCATION_BYTES = 8 * 1024 * 1024
@@ -298,7 +319,11 @@ def check_locations(root: Path, findings: Sequence[dict[str, Any]]) -> list[Fiel
 
 
 def check_findings(
-    items: Sequence[object], *, lens: str | None, ac_ids: Collection[str] | None
+    items: Sequence[object],
+    *,
+    lens: str | None,
+    ac_ids: Collection[str] | None,
+    drift_acs: Collection[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[FieldError]]:
     """Checks reviewer findings.
 
@@ -306,6 +331,7 @@ def check_findings(
         items: The findings from `parse_input`.
         lens: The expected lens, or None to accept any lens slug.
         ac_ids: The spec's AC IDs, or None to accept any AC-shaped ID.
+        drift_acs: The other specs' AC IDs for `drift_ac` (DRIFT-CHECK-AC02).
 
     Returns:
         The normalized findings (every input field present, missing ones
@@ -318,10 +344,12 @@ def check_findings(
         if not isinstance(item, dict):
             errors.append(FieldError(index, "finding", "must be an object"))
             continue
-        found = list(_check_one(index, item, lens, ac_ids))
+        found = list(_check_one(index, item, lens, ac_ids, drift_acs))
         errors.extend(found)
         if not found:
             clean = {key: item.get(key) for key in INPUT_FIELDS}
+            if clean["drift_ac"] is None:
+                del clean["drift_ac"]  # stored only on a drift finding
             for name in ("summary", "evidence", "fix"):
                 if name in clean:
                     clean[name] = secrets.mask_secret_values(clean[name])  # AC01, D0019
@@ -724,6 +752,11 @@ def merge(
             continue
         for name in ("severity", "line", "summary", "evidence", "verified", "cwe", "fix"):
             current[name] = item[name]
+        for name in ("drift_ac", "drift_ac_sha256"):  # DRIFT-CHECK-AC03: reset on a report
+            if name in item:
+                current[name] = item[name]
+            else:
+                current.pop(name, None)
         if current["status"] == "fixed":
             current["status"] = "open"
             current["fixed_at"] = None
@@ -1433,10 +1466,37 @@ def _valid_baseline(stored: object, key: str) -> bool:
     return isinstance(value, str) and bool(re.fullmatch(r"[0-9a-f]{64}|size:\d+:mtime:\d+", value))
 
 
+def _other_ac_hashes(project: Project, spec: Spec) -> dict[str, str]:
+    """The AC hash of every AC of the project's other specs (DRIFT-CHECK-AC02, AC03)."""
+    from specone.approve import ac_hash  # approve imports modules that import this one
+    from specone.spec import load_specs
+
+    own = str(spec.id).upper()
+    return {
+        ac.id: ac_hash(ac)
+        for other in load_specs(project)[0]
+        if other.id and str(other.id).upper() != own
+        for ac in other.acs
+        if ac.id is not None
+    }
+
+
 def _keep_open(project: Project, spec: Spec, baseline_of: Baseline) -> KeepOpen:
-    """Returns the close rule of one run (FINDINGS-CLOSE-AC01 to AC03, AC06)."""
+    """Returns the close rule of one run (FINDINGS-CLOSE-AC01 to AC03, AC06).
+
+    A `drift_ac` finding also closes when that AC's text changed since the
+    report that stored `drift_ac_sha256` (DRIFT-CHECK-AC03).
+    """
+    hashes: dict[str, str] | None = None
 
     def keep_open(finding: dict[str, Any]) -> str | None:
+        nonlocal hashes
+        drift, stored = finding.get("drift_ac"), finding.get("drift_ac_sha256")
+        if isinstance(drift, str) and isinstance(stored, str):
+            if hashes is None:
+                hashes = _other_ac_hashes(project, spec)
+            if hashes.get(drift) != stored:
+                return None
         has_file = isinstance(finding.get("file"), str) and bool(finding.get("file"))
         unchanged = "file unchanged" if has_file else "no feature file changed"
         if "baseline" not in finding:
@@ -1491,7 +1551,13 @@ def _add(
             item["lens"] = lens
         same_as.append(item.pop("same_as", None) if isinstance(item, dict) else None)
     ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
-    reported, errors = check_findings(items, lens=lens, ac_ids=ac_ids)
+    # DRIFT-CHECK-AC02: the other specs are read only when a finding names drift.
+    drifts = any(isinstance(i, dict) and i.get("drift_ac") is not None for i in items)
+    others = _other_ac_hashes(project, spec) if drifts else {}
+    reported, errors = check_findings(items, lens=lens, ac_ids=ac_ids, drift_acs=others)
+    for item in reported:
+        if "drift_ac" in item:
+            item["drift_ac_sha256"] = others[item["drift_ac"]]
     if not errors:  # INPUT-ROBUST-AC05: one key twice in one input is refused
         errors = duplicate_keys(reported, same_as)
     if not errors and root is not None:
