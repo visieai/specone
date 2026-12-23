@@ -1448,7 +1448,7 @@ def _result(
                 if item["status"] == "waived":
                     waiver = item.get("waiver") or {}
                     lines.append(
-                        f"{item['id']} waived ({waiver.get('type') or 'no type'}) by "
+                        f"{item['id']} waived ({waiver.get('type') or 'untyped'}) by "
                         f"{waiver.get('by')}: {waiver.get('reason')}"
                     )
         if task_round is not None and task_round["limit_reached"]:

@@ -167,12 +167,18 @@
                 "wont-fix": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "untyped": {
+                  "description": "Old waivers stored without a type (WAIVE-ONE-AC02); the four keys add up to by_status.waived.",
+                  "type": "integer",
+                  "minimum": 0
                 }
               },
               "required": [
                 "false-positive",
                 "accepted-risk",
-                "wont-fix"
+                "wont-fix",
+                "untyped"
               ],
               "additionalProperties": false
             }

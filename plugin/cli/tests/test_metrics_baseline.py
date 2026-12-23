@@ -433,7 +433,8 @@ class SummaryAC02Test(BaselineCase):
         )
         self.assertEqual(
             summary["findings"].get("waived_by_type"),
-            {"false-positive": 0, "accepted-risk": 1, "wont-fix": 0},
+            # WAIVE-ONE-AC02 (amended): waivers stored without a type count as untyped.
+            {"false-positive": 0, "accepted-risk": 1, "wont-fix": 0, "untyped": 2},
         )
         # Lifetime: one round before the re-approval, one after, even after a
         # verify question; the move with another note is not a round.
@@ -484,7 +485,7 @@ class SummaryAC02Test(BaselineCase):
         )
         self.assertEqual(
             summary["findings"].get("waived_by_type"),
-            {"false-positive": 0, "accepted-risk": 0, "wont-fix": 0},
+            {"false-positive": 0, "accepted-risk": 0, "wont-fix": 0, "untyped": 0},
         )
         self.assertEqual(summary.get("verify_rounds_total"), 0)
         self.assert_schema(self.read(root), "metrics-1")
