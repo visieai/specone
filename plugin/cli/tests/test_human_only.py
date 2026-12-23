@@ -563,10 +563,7 @@ class SkillsAC05Test(unittest.TestCase):
                 self.assertIn("show the command again", self.text(path))
 
 
-AGENTS_TEMPLATES = (
-    REPO / "plugin" / "templates" / "AGENTS.md",
-    REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "AGENTS.md",
-)
+AGENTS_TEMPLATES = (REPO / "plugin" / "cli" / "src" / "specone" / "templates" / "AGENTS.md",)
 PR_SKILLS = (SKILLS / "spec" / "review-and-approval.md", SKILLS / "fix" / "SKILL.md")
 
 

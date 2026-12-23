@@ -38,10 +38,7 @@ MARKDOWN_FILES = (
     REPO / "docs" / "troubleshooting.md",
     REPO / "docs" / "cli-json.md",
 )
-AGENTS_FILES = (
-    REPO / "plugin" / "templates" / "AGENTS.md",
-    SOURCE / "templates" / "AGENTS.md",
-)
+AGENTS_FILES = (SOURCE / "templates" / "AGENTS.md",)
 APPROVE_SCHEMA = REPO / "docs" / "schemas" / "approve-1.schema.json"
 
 APPROVE = re.compile(r"specone approve\s+(?P<rest>[^`\n]*)")

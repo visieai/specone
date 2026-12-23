@@ -23,7 +23,6 @@ from unittest import mock
 
 from tests.support import POSIX_ONLY, copy_fixture, run_cli
 from tests.test_init import (
-    REPO_AGENTS,
     TEMPLATES,
     InitTestCase,
     clean_env,
@@ -40,7 +39,7 @@ NAMING_SENTENCE = (
     "Start a feature with the skill `specone-spec <idea>` and a bug with `specone-fix <bug>`."
 )
 CLI_AGENTS = TEMPLATES / "AGENTS.md"
-TEMPLATE_COPIES = (CLI_AGENTS, REPO_AGENTS)
+TEMPLATE_COPIES = (CLI_AGENTS,)
 
 
 def flat(text: str) -> str:
@@ -51,13 +50,14 @@ def flat(text: str) -> str:
 class AgentsTemplateTests(InitTestCase):
     """INIT-NUDGE-AC02: AGENTS.md says small edits need no spec."""
 
-    def test_INIT_NUDGE_AC02_both_copies_byte_identical(self) -> None:
-        # INIT-NUDGE-AC02: both template copies are byte-identical.
-        self.assertEqual(CLI_AGENTS.read_bytes(), REPO_AGENTS.read_bytes())
+    def test_INIT_NUDGE_AC02_one_template_copy(self) -> None:
+        # INIT-NUDGE-AC02 (amended by FINISH-TOUCHES-AC02): the CLI copy is the one template.
+        self.assertTrue(CLI_AGENTS.is_file())
+        self.assertFalse((TEMPLATES.parents[3] / "templates" / "AGENTS.md").exists())
 
     def test_INIT_NUDGE_AC02_sentence_right_after_naming_sentence(self) -> None:
         # INIT-NUDGE-AC02: the exact sentence comes right after the sentence that
-        # names `specone-spec <idea>` and `specone-fix <bug>`, once, in each copy.
+        # names `specone-spec <idea>` and `specone-fix <bug>`, once.
         for path in TEMPLATE_COPIES:
             with self.subTest(copy=str(path)):
                 text = flat(path.read_text(encoding="utf-8"))

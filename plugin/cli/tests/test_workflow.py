@@ -350,14 +350,13 @@ class NewAC01Test(WorkflowCase):
         self.assertEqual(self.files_under(root), files)
         self.assertFalse((root / "specs/features/ghost/spec.md").exists())
 
-    def test_CLI_WORKFLOW_AC01_template_matches_repo_template(self) -> None:
-        # CLI-WORKFLOW-AC01: the embedded template equals plugin/templates/feature-spec.md.
+    def test_CLI_WORKFLOW_AC01_template_is_the_one_source(self) -> None:
+        # CLI-WORKFLOW-AC01: the embedded template is the one spec template (D0060).
         from specone.workflow import SPEC_TEMPLATE
 
-        repo_template = (REPO / "plugin" / "templates" / "feature-spec.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertEqual(SPEC_TEMPLATE, repo_template)
+        for heading in ("## Acceptance criteria", "## Open questions", "## History"):
+            self.assertIn(heading, SPEC_TEMPLATE)
+        self.assertFalse((REPO / "plugin" / "templates" / "feature-spec.md").exists())
 
 
 # --- CLI-WORKFLOW-AC02: choose the lane --------------------------------------
