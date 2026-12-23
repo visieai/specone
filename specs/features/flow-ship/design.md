@@ -39,5 +39,5 @@ both skills' text.
 - [ ] 5. Skill text and History lines (FLOW-SHIP-AC01, FLOW-SHIP-AC02, FLOW-SHIP-AC03, FLOW-SHIP-AC04). new pattern: skill wording only
 - [x] 6. Amended AC03 with SCHEDULED-AUDIT-AC04: no PR check question in the automatic first-run setup (FLOW-SHIP-AC03). new pattern: skill wording only
 - [x] 7. Amended AC02 and AC03 (CLEAR-QUESTIONS): the push and PR-check questions end with the recommended answer `yes` in the CLEAR-QUESTIONS form, not `Suggested: yes`; tests check that form (delivered by the CLEAR-QUESTIONS skill text) (FLOW-SHIP-AC02, FLOW-SHIP-AC03). new pattern: skill wording only
-- [ ] 8. Write failing tests for amended AC01: approve loads the fix skill for a spec whose change type is fix, the fix skill resumes an approved spec at its reproduce step (covers: FLOW-SHIP-AC01; reuse: skill (plugin/cli/tests/test_flow_ship.py:63))
-- [ ] 9. Approve and fix skill text for the fix route (covers: FLOW-SHIP-AC01; new pattern: skill wording only)
+- [x] 8. Write failing tests for amended AC01: approve loads the fix skill for a spec whose change type is fix, the fix skill resumes an approved spec at its reproduce step (covers: FLOW-SHIP-AC01; reuse: skill (plugin/cli/tests/test_flow_ship.py:63))
+- [x] 9. Approve and fix skill text for the fix route (covers: FLOW-SHIP-AC01; new pattern: skill wording only)

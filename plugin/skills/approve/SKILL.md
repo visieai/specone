@@ -28,6 +28,8 @@ command: on a `refused (exit <N>)` line, show the error, that line and one
 
 The one exception (FLOW-SHIP-AC01): when the approval succeeded, the words
 named no `--pr`, and the `Next:` line is `/specone:spec <ID>` for the ID just
-approved, load the spec skill with the Skill tool (`specone:spec`) and
-continue the build of that spec in the same reply. On a refusal, with
-`--pr`, or with any other next step, end with the `Next:` line.
+approved, continue the build of that spec in the same reply. Run
+`specone context <ID> --json` (the CLI path above) and read `state.change_type`: for `fix`, load
+the fix skill with the Skill tool (`specone:fix`) with the ID, so it resumes
+at its reproduce step; else load the spec skill (`specone:spec`). On a
+refusal, with `--pr`, or with any other next step, end with the `Next:` line.
