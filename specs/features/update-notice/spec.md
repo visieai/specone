@@ -77,3 +77,4 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-22: AC04 amended (final check): plugin found as init finds it, `#dist` installs update with `claude plugin update`, the submodule path comes from .gitmodules and init runs through the launcher.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-update-notice.md.
 - 2026-12-23: UPDATE-NOTICE-AC03 amended: help no longer shows the notice, since it lists commands only (WAIVE-ONE-AC06).
+- 2026-12-23: UPDATE-NOTICE-AC03 amended: v0.32 next-step check (2026-12-23): AC follows WAIVE-ONE; owner re-approval

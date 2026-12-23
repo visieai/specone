@@ -56,3 +56,4 @@ yet.
 - 2026-12-10: Created from pilot friction 5, 6 and 8 (owner: "do all").
 - 2026-12-11: Done (full lane); change note changes/2026-12-11-friction-fixes.md.
 - 2026-12-23: FRICTION-FIXES-AC02 amended: the reason follows `step`, so text and JSON agree (v0.32 next-step check).
+- 2026-12-23: FRICTION-FIXES-AC02 amended: v0.32 next-step check (2026-12-23): AC follows WAIVE-ONE; owner re-approval
