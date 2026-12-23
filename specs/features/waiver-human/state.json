@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVER-HUMAN",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -27,7 +27,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "22e2d5b7336895fe45fe12b758f774fcaa51f88f",
+      "dirty": true,
+      "duration_s": 2.026,
+      "started_at": "2026-12-23T10:05:12Z",
+      "output_tail": "ave directive `config` and an `upgrade_to` gets `/specone:fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`, not the `upgrade <package>` text. For a Go `stdlib` row with no `upgrade_to` (any directive, `config` too) it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command. An advisory with a stored waiver counts as waived, not open, and it is never the `Next:` command. For each advisory waived in this run, the summary says `Waived until <until>` (the `waiver.until` of the step 8 output). '\n\n======================================================================\nFAIL: test_WAIVER_HUMAN_AC05_step9_lists_the_owner_command (tests.test_waiver_human.SkillAC05.test_WAIVER_HUMAN_AC05_step9_lists_the_owner_command) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waiver_human.py\", line 273, in each\n    check_one(text)\n    ~~~~~~~~~^^^^^^\n  File \"<project>/plugin/cli/tests/test_waiver_human.py\", line 287, in one\n    self.assertIn(\"`Kept in this report only. To keep a waiver for 30 days, type:`\", step9)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`Kept in this report only. To keep a waiver for 30 days, type:`' not found in '9. **Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; when a report was written, on the line after the report path, step 5\\'s mapping prefixed `Levels: ` (never when there is no report); each spec branch and the `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item (found, not fixed or waived in this run), most severe first by shown severity (critical, high, unknown, medium, low, as in step 5), with its shown severity word and one fix command: a code finding as `specone-fix <summary> (<file>:<line>)`; an advisory with an `upgrade_to` as `specone-fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an advisory with none (not picked and not waived, or picked but unanswered, failed or stopped) as `specone-fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)` (no line: the source alone). A Go `stdlib` advisory whose `go_stdlib` items have directive `config` and an `upgrade_to` gets `specone-fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`, not the `upgrade <package>` text. For a Go `stdlib` row with no `upgrade_to` (any directive, `config` too) it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command. An advisory with a stored waiver counts as waived, not open, and it is never the `Next:` command. For each advisory waived in this run, the summary says `Waived until <until>` (the `waiver.until` of the step 8 output). '\n\n----------------------------------------------------------------------\nRan 15 tests in 1.131s\n\nFAILED (failures=22, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 15 tests, 1 workers (load 23.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -53,6 +70,24 @@
       "at": "2026-12-23T10:00:31Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T10:03:46Z",
+      "by": "specone",
+      "note": "plan",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T10:03:52Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
