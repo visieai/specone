@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-VERSION-OVERRIDE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -156,6 +156,22 @@
       "move_index": 10,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GO-VERSION-OVERRIDE",
+      "command_sha256": "f96cada19c337278658b4acb70c9a933eacd254a6180aec5608c3605a36eb527",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ca0afe338b8ec0ff0c9ec69f9a1ae099fbfb164a",
+      "dirty": false,
+      "duration_s": 0.961,
+      "started_at": "2026-12-23T17:56:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-VERSION-OVERRIDE\"\nOK: 1 modules, 15 tests, 5 workers (load 21.3 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -257,6 +273,16 @@
       "note": "final audit fix (v0.32, 2026-12-23): test-first fix landed on a fix branch",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:56:53Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_sync": {
