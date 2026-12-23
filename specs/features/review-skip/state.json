@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SKIP",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-SKIP",
+      "command_sha256": "344ebba24f9d5a46134fce20ddf38ac2e03ce962647faf606c47371987aa8bc4",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "aa75800fa7f145feee104a3507c2c4a0b20e377e",
+      "dirty": true,
+      "duration_s": 15.968,
+      "started_at": "2026-12-23T09:37:33Z",
+      "output_tail": "p.ReuseAC01Test.test_REVIEW_SKIP_AC01_done_files_never_block)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 91, in test_REVIEW_SKIP_AC01_done_files_never_block\n    self.assertIs(self.reuse(root), True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC01_other_specs_change_reuses_with_or_without_entries (tests.test_review_skip.ReuseAC01Test.test_REVIEW_SKIP_AC01_other_specs_change_reuses_with_or_without_entries) (code='')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 49, in test_REVIEW_SKIP_AC01_other_specs_change_reuses_with_or_without_entries\n    self.assertIs(self.reuse(root), True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC01_other_specs_change_reuses_with_or_without_entries (tests.test_review_skip.ReuseAC01Test.test_REVIEW_SKIP_AC01_other_specs_change_reuses_with_or_without_entries) (code='[src/a.py]')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 50, in test_REVIEW_SKIP_AC01_other_specs_change_reuses_with_or_without_entries\n    self.assertIn(REUSE_TEXT, self.text(root))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"no change to this spec's files since the last review; reuse its result\" not found in \"DEMO: review from 892a89f4e5b74f8b47e2cb9181b71ae0004fae20 (last_review)\\nnothing changed since the last review; reuse its result\\n1 file(s) left out: changed only by other specs' commits\\n\"\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC03_done_guard_accepts_and_dirty_tree_refused (tests.test_review_skip.SharedAC03Test.test_REVIEW_SKIP_AC03_done_guard_accepts_and_dirty_tree_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 146, in test_REVIEW_SKIP_AC03_done_guard_accepts_and_dirty_tree_refused\n    self.assertTrue(self.at_head(root))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC03_sync_reuse_by_the_same_rule (tests.test_review_skip.SharedAC03Test.test_REVIEW_SKIP_AC03_sync_reuse_by_the_same_rule)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 159, in test_REVIEW_SKIP_AC03_sync_reuse_by_the_same_rule\n    self.assertIs(self.scope(root, \"--full\")[\"sync_reuse\"], True)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not True\n\n======================================================================\nFAIL: test_REVIEW_SKIP_AC02_entries_spec_blocks_only_on_a_kept_file (tests.test_review_skip.UncommittedAC02Test.test_REVIEW_SKIP_AC02_entries_spec_blocks_only_on_a_kept_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_review_skip.py\", line 126, in test_REVIEW_SKIP_AC02_entries_spec_blocks_only_on_a_kept_file\n    self.assertIs(self.reuse(root), False)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not False\n\n----------------------------------------------------------------------\nRan 11 tests in 15.478s\n\nFAILED (failures=6)\nFAILED: 1 of 1 modules failed (1 modules, 11 tests, 1 workers (load 11.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -51,6 +68,24 @@
       "at": "2026-12-23T09:25:24Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T09:36:39Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T09:36:42Z",
+      "by": "specone",
+      "note": "",
       "rework": false,
       "forced": false
     }
