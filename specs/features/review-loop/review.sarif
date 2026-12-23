@@ -15,13 +15,20 @@
         "spec_id": "REVIEW-LOOP",
         "last_review": {
           "task_reviews": {
-            "1.2": "039e0b371e7823fd8cf304722aca1892d687e1fe"
+            "1.2": "039e0b371e7823fd8cf304722aca1892d687e1fe",
+            "1.3": "db8628d1557b4683bccac587b42def4fdda55871"
           },
           "task_rounds": {
             "1.2": [
               {
                 "commit": "039e0b371e7823fd8cf304722aca1892d687e1fe",
                 "at": "2026-12-23T10:21:07Z"
+              }
+            ],
+            "1.3": [
+              {
+                "commit": "db8628d1557b4683bccac587b42def4fdda55871",
+                "at": "2026-12-23T10:24:38Z"
               }
             ]
           }
