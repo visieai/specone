@@ -33,7 +33,7 @@ from specone.secrets import (
     read_bounded,
     walk_files,
 )
-from specone.spec import Spec, SpecLoadError, load_specs, relative
+from specone.spec import Spec, SpecLoadError, amended_by, load_specs, relative
 from specone.state import (
     ACTIVE,
     CANCELLED_CLI,
@@ -651,6 +651,7 @@ def build_context(
         for ac in spec.acs
         if ac.id is not None
     ]
+    amends = amended_by(spec, {s.id for s in specs if s.id is not None})
     app = _app_entry(project, spec)
     names = spec.list_field("app")
     app_name = names[0] if names else (app["name"] if app else None)
@@ -719,8 +720,13 @@ def build_context(
         "spec": {
             "file": spec.rel_path,
             "frontmatter": dict(spec.frontmatter.values) if spec.frontmatter else {},
-            "acs": [
-                {"id": ac.id, "title": ac.title, "line": ac.line}
+            "acs": [  # AMENDED-BY-AC02: the later specs that amend each AC
+                {
+                    "id": ac.id,
+                    "title": ac.title,
+                    "line": ac.line,
+                    "amended_by": amends.get(ac.id, []),
+                }
                 for ac in spec.acs
                 if ac.id is not None
             ],
@@ -1717,6 +1723,11 @@ def run_context(args: argparse.Namespace, project: Project) -> Result:
         return _brief(project, spec, data)
     text = [f"{data['id']}: {data['state']['state']} ({data['state']['lane']})"]
     text += [f"  {row['path']}  {row['tokens']} tokens" for row in data["files"]]
+    text += [
+        f"  {row['id']} amended by {', '.join(row['amended_by'])}"
+        for row in data["spec"]["acs"]
+        if row["amended_by"]
+    ]
     text.append(
         f"estimated tokens: {data['estimated_tokens']} of {data['max_context_tokens']}"
         + (" (over budget)" if data["over_budget"] else "")

@@ -133,8 +133,8 @@ Files that already exist are left alone.
 - 2026-12-20: Constraints (`.specone/.gitignore`) amended by FIX-DEPS-INIT-AC07: it also ignores `reports/` (owner approval of FIX-DEPS-INIT, D0034).
 - 2026-12-22: fix: AC08 added and AC01 points to it: a Django app folder inside a Python app was detected as an app of its own.
 - 2026-12-22: AC01 amended: the root app always takes the project folder's name, so a template default `name` in package.json (such as `my-app`) no longer names it; sub-folder apps keep their package.json name.
-- 2026-12-22: Amended by UPDATE-NOTICE and SCHEDULED-AUDIT (84c748df): when specs already exist, init's first next step is `specone next`. No AC text changed.
-- 2026-12-22: Amended by FLOW-SHIP-AC03: `specone init --no-pr-check` writes `[ci] pr_check = false` in `.specone/config.toml`. No AC text changed.
+- 2026-12-22: Amended by UPDATE-NOTICE and SCHEDULED-AUDIT (84c748df): CLI-INIT-AC03: when specs already exist, init's first next step is `specone next`. No AC text changed.
+- 2026-12-22: Amended by FLOW-SHIP-AC03: CLI-INIT-AC02: `specone init --no-pr-check` writes `[ci] pr_check = false` in `.specone/config.toml`. No AC text changed.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-init.md.
 - 2026-12-22: Constraints (`.specone/.gitignore`) amended by INIT-CONFLICT-HELP-AC02: it also ignores `backup/` (owner decision 2026-12-22, D0034). AC text unchanged.
 - 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC03 `--app NAME=PATH` with a name already in `[[apps]]` at another path warns `app_name_taken`.

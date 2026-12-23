@@ -638,9 +638,15 @@ class TraceReportAC04Test(TraceCase):
                     "id": ac_id("LOGIN", 1),
                     "title": "One",
                     "tests": [{"file": rel, "line": 1}, {"file": rel, "line": 3}],
+                    "amended_by": [],
                 },
-                {"id": ac_id("LOGIN", 2), "title": "Two", "tests": []},
-                {"id": ac_id("LOGIN", 3), "title": "Three", "tests": [{"file": rel, "line": 2}]},
+                {"id": ac_id("LOGIN", 2), "title": "Two", "tests": [], "amended_by": []},
+                {
+                    "id": ac_id("LOGIN", 3),
+                    "title": "Three",
+                    "tests": [{"file": rel, "line": 2}],
+                    "amended_by": [],
+                },
             ],
         )
         pay = specs["PAY"]

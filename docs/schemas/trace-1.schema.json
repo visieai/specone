@@ -33,9 +33,10 @@
                     "required": ["file", "line"],
                     "additionalProperties": false
                   }
-                }
+                },
+                "amended_by": {"type": "array", "items": {"type": "string"}}
               },
-              "required": ["id", "title", "tests"],
+              "required": ["id", "title", "tests", "amended_by"],
               "additionalProperties": false
             }
           }

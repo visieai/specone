@@ -64,7 +64,7 @@ flowchart TD
 | `superpowers.py` | `specone superpowers hook|newest`: the plugin's `PostToolUse` hook (plan filter, project root from the plan's path, adopt in process, `additionalContext` text capped at 9,000 characters, always exit 0) and `newest` (the newest plan in `docs/superpowers/plans/`; see "HOST-SUPERPOWERS" below). Imports `adopt`, `project` | HOST-SUPERPOWERS |
 | `map.py` | `specone map`: changed files to specs and ACs (uses trace's `compile_glob`) | CLI-MAP |
 | `validate.py` | `specone validate`, `Issue`, check registry | CLI-VALIDATE |
-| `spec.py` | `Spec` and `AC` data classes, parse, discover, select | CLI-VALIDATE |
+| `spec.py` | `Spec` and `AC` data classes, parse, discover, select; `amend_lines` and `amended_by` read History amend lines once for context, trace and validate | CLI-VALIDATE, AMENDED-BY |
 | `frontmatter.py` | Front matter subset parser (D0008) | CLI-VALIDATE |
 | `project.py` | Project root and config | CLI-PROJECT |
 | `secrets.py` | Secret denylist and the shared file walker | CLI-PROJECT |
