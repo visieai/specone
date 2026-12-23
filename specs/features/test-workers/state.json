@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TEST-WORKERS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -105,6 +105,38 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_test_hygiene (exit 1) ====\n.....F..................\n======================================================================\nFAIL: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file (tests.test_test_hygiene.NoMadeUpAcIdsTest.test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_test_hygiene.py\", line 282, in test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file\n    self.assertEqual(found, [], f\"test files name AC IDs no spec defines: {found}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['plugin/cli/tests/test_test_workers.py:51[34 chars]pec'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'plugin/cli/tests/test_test_workers.py:51: FOO-AC01 is not defined by any spec'\n\n+ []\n- ['plugin/cli/tests/test_test_workers.py:51: FOO-AC01 is not defined by any '\n-  'spec'] : test files name AC IDs no spec defines: ['plugin/cli/tests/test_test_workers.py:51: FOO-AC01 is not defined by any spec']\n\n----------------------------------------------------------------------\nRan 24 tests in 2.805s\n\nFAILED (failures=1)\n==== FAILED cli: tests.test_guard_gaps_two (exit 1) ====\n......F.\n======================================================================\nFAIL: test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused (tests.test_guard_gaps_two.WriteToolsTest.test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_gaps_two.py\", line 116, in test_GUARD_GAPS_TWO_AC03_extra_tools_are_refused\n    self.assertIn(\"written only by the specone CLI\", reason(bash(command)), command)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'written only by the specone CLI' not found in '' : rsync -t /tmp/state.json specs/features/login/\n\n----------------------------------------------------------------------\nRan 8 tests in 0.045s\n\nFAILED (failures=1)\nFAILED: 2 of 186 modules failed (186 modules, 4778 tests, 1 workers (load 78.0 on 10 CPUs))\nmake: *** [test] Error 1\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0d7e2dea53c1ebf0b4755121c3d8645e9d8011d9",
+      "dirty": true,
+      "duration_s": 824.948,
+      "started_at": "2026-12-23T06:11:31Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4778 tests, 1 workers (load 44.9 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "09b7db564c3c2355d00dcef768ba6810fcfff5c3",
+      "dirty": false,
+      "duration_s": 142.776,
+      "started_at": "2026-12-23T06:28:07Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4778 tests, 6 workers (load 4.8 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -170,11 +202,30 @@
       "note": "review fixes F1",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T06:31:10Z",
+      "by": "specone",
+      "note": "test-only fixes F1 F2",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T06:31:15Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "316b8c2c55e41756b36d163efefb3dccad749141",
-    "at": "2026-12-23T06:11:12Z"
+    "commit": "8c057b2c3d5c22551580df07bbfbce9f3efc62a8",
+    "at": "2026-12-23T06:31:15Z"
   },
   "last_sync": {
     "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
