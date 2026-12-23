@@ -88,6 +88,36 @@ class ApproveContinuesTests(unittest.TestCase):
                 self.assertNotRegex(skill(name).lower(), r"load\w* the spec skill")
         self.assertIn("/specone:spec <ID>", skill("approve"))
 
+    def test_FLOW_SHIP_AC01_fix_spec_continues_with_the_fix_skill(self) -> None:
+        # FLOW-SHIP-AC01 (amended 2026-12-23): the approve skill reads the change
+        # type from the CLI and loads the fix skill for `fix`, else the spec skill.
+        text = skill("approve")
+        self.assertIn("state.change_type", text)
+        self.assertIn("specone context <ID> --json", text)
+        self.assertIn("`specone:fix`", text)
+        self.assertIn("`specone:spec`", text)
+        fix_at = text.index("`specone:fix`")
+        self.assertRegex(text[max(0, fix_at - 200) : fix_at], r"`fix`")
+        self.assertRegex(text.lower(), r"else[^.]*`specone:spec`")
+        self.assertRegex(text.lower(), r"reproduce")
+
+    def test_FLOW_SHIP_AC01_fix_skill_resumes_an_approved_spec_at_reproduce(self) -> None:
+        # FLOW-SHIP-AC01: the fix skill, loaded with an approved spec's ID, goes
+        # straight to its branch and state step and then the reproduce step: one
+        # test for the fix AC, and the evidence request when the bug does not
+        # reproduce. It never rewrites the AC or asks for approval again.
+        text = skill("fix")
+        resume = text[text.index("**Resume") :]
+        resume = resume[: resume.index("1. **Owning spec.**")]
+        self.assertRegex(resume, r"`approved`")
+        self.assertRegex(resume, r"step 6")
+        self.assertRegex(resume.lower(), r"skip[^.]*steps? 1 to 5|steps? 1 to 5[^.]*skip")
+        self.assertIn("specone state get <ID> --json", resume)
+        self.assertRegex(resume.lower(), r"reproduce")
+        steps = text[text.index("7. **Reproduce.**") :]
+        self.assertIn("Bug not reproduced", steps)
+        self.assertRegex(steps, r"Write one test for the fix AC")
+
 
 # --------------------------------------------------------------------------- AC02
 
