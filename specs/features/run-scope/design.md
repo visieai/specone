@@ -97,5 +97,5 @@ Phase 3: skills and specs
 - [x] 3.2 Edit the three skill files; amend History lines in CLI-WORKFLOW, RUN-HASH, VERIFY-CHECK (covers: RUN-SCOPE-AC04; reuse: step 6 and step 8 text (plugin/skills/implement/SKILL.md:114), dated History line format (specs/features/run-hash/spec.md))
 
 Phase 4: test_spec setting
-- [ ] 4.1 Write failing tests: red/green run the resolved `test_spec` with `scope`; a `--cmd` with its hash gets `scope` while front matter `test` stays the default; the guard counts an unscoped run of the resolved command; verify never runs it; a value without `{id}` is a config error naming `test_spec` (covers: RUN-SCOPE-AC05)
-- [ ] 4.2 Add `spec_scoped_test`, use it in `run_testrun` and `_red_green_guard`; validate `test_spec` in `load_config`; config and docs (covers: RUN-SCOPE-AC05; reuse: `app_for`, `command_sha256` (plugin/cli/src/specone/workflow.py), `load_config` (plugin/cli/src/specone/project.py:60))
+- [x] 4.1 Write failing tests: red/green run the resolved `test_spec` with `scope`; a `--cmd` with its hash gets `scope` while front matter `test` stays the default; the guard counts an unscoped run of the resolved command; verify never runs it; a value without `{id}` is a config error naming `test_spec` (covers: RUN-SCOPE-AC05)
+- [x] 4.2 Add `spec_scoped_test`, use it in `run_testrun` and `_red_green_guard`; validate `test_spec` in `load_config`; config and docs (covers: RUN-SCOPE-AC05; reuse: `app_for`, `command_sha256` (plugin/cli/src/specone/workflow.py), `load_config` (plugin/cli/src/specone/project.py:60))

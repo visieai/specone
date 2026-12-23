@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RUN-SCOPE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -122,6 +122,22 @@
       "output_tail": "'', 'move_index': 5, 'command_sha256': '81f8c17f9fc659ccf0d647ee8648837e11b9cc0bbfb236c8b713bbfb1253e658'}, {'phase': 'green', 'command': 'python3 -c \"import sys; sys.exit(1)\" DEMO', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': None, 'dirty': None, 'duration_s': 0.5, 'started_at': '2026-12-01T10:00:00Z', 'output_tail': '', 'move_index': 5, 'command_sha256': '81f8c17f9fc659ccf0d647ee8648837e11b9cc0bbfb236c8b713bbfb1253e658'}], 'history': [{'from': None, 'to': 'draft', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'draft', 'to': 'spec_review', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'spec_review', 'to': 'approved', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'approved', 'to': 'planned', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}, {'from': 'planned', 'to': 'implementing', 'at': '2026-12-01T09:00:00Z', 'by': 'specone', 'note': '', 'rework': False, 'forced': False}]}}\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope (tests.test_run_scope.TestSpecAC05Test.test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope) (phase='red')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 281, in test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope\n    self.assertEqual((found[\"command\"], found.get(\"scope\")), (RESOLVED, \"spec\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('python3 -m unittest tests/test_b.py', 'spec') != ('python3 -c \"import sys; sys.exit(1)\" DEMO', 'spec')\n\nFirst differing element 0:\n'python3 -m unittest tests/test_b.py'\n'python3 -c \"import sys; sys.exit(1)\" DEMO'\n\n- ('python3 -m unittest tests/test_b.py', 'spec')\n+ ('python3 -c \"import sys; sys.exit(1)\" DEMO', 'spec')\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope (tests.test_run_scope.TestSpecAC05Test.test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope) (phase='green')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 281, in test_RUN_SCOPE_AC05_red_and_green_run_the_resolved_command_with_scope\n    self.assertEqual((found[\"command\"], found.get(\"scope\")), (RESOLVED, \"spec\"))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: ('python3 -m unittest tests/test_b.py', 'spec') != ('python3 -c \"import sys; sys.exit(1)\" DEMO', 'spec')\n\nFirst differing element 0:\n'python3 -m unittest tests/test_b.py'\n'python3 -c \"import sys; sys.exit(1)\" DEMO'\n\n- ('python3 -m unittest tests/test_b.py', 'spec')\n+ ('python3 -c \"import sys; sys.exit(1)\" DEMO', 'spec')\n\n======================================================================\nFAIL: test_RUN_SCOPE_AC05_verify_skips_it_and_a_value_without_id_is_refused (tests.test_run_scope.TestSpecAC05Test.test_RUN_SCOPE_AC05_verify_skips_it_and_a_value_without_id_is_refused)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_run_scope.py\", line 313, in test_RUN_SCOPE_AC05_verify_skips_it_and_a_value_without_id_is_refused\n    self.assertNotEqual(code, 0)\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 == 0\n\n----------------------------------------------------------------------\nRan 19 tests in 2.661s\n\nFAILED (failures=5)\nFAILED: 1 of 1 modules failed (1 modules, 19 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
       "move_index": 11,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cc381521de40018e6c279939d162f9cb5df47d37",
+      "dirty": false,
+      "duration_s": 2.879,
+      "started_at": "2026-12-23T05:48:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"RUN-SCOPE\"\nOK: 1 modules, 19 tests, 10 workers\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -223,11 +239,29 @@
       "note": "AC05",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:50:09Z",
+      "by": "specone",
+      "note": "AC05 green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:50:09Z",
+      "by": "specone",
+      "note": "AC05 review recorded; minors ac05-tests-after-main-guard, ac03-skip-proven-untested left open",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "de3945ac46be3177a7a76e04c290f1b87cdfeb89",
-    "at": "2026-12-23T01:00:43Z"
+    "commit": "4ac8d7f85e5fe4f6fe9cf3ed55fd49243d8e50b6",
+    "at": "2026-12-23T05:50:03Z"
   },
   "previous_ac_hashes": {
     "RUN-SCOPE-AC01": "679fec0c7859372226bbaf3eaead86b7239996fbff236f9d88478c50c487514a",
