@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-FIXTURE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -203,11 +203,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:44Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "19c7e1484152f7456ece109776d14abc5705af57",
-    "at": "2026-12-23T09:58:17Z"
+    "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+    "at": "2026-12-23T12:12:40Z"
   },
   "previous_ac_hashes": {
     "GO-FIXTURE-AC01": "3924626f5eb78d1c67de24b0a308b7d82cf1b085bfc4129062849626750381e8",

@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/stack-md-modules-in-stack-deps",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "AC02 says stack.md names both required modules; init writes them to stack-deps.md (CLI-STACK), which stack.md points to, so the test reads stack-deps.md for the modules. Owner to confirm the AC wording or ask for the modules in stack.md."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T09:58:17Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T12:12:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+              "at": "2026-12-23T12:12:40Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,16 +67,19 @@
       "properties": {
         "spec_id": "GO-FIXTURE",
         "last_review": {
-          "commit": "19c7e1484152f7456ece109776d14abc5705af57",
-          "spec_sha256": "14cb09175fc1b246a358803a1da1a68e96f5e4a20e01a72ce353f2633e43090f",
-          "ac_sha256": "4e83ffaac0bc194059dc1c7eb3ff09b429dd4f86892c9e2cd81a617bbf76a660",
-          "at": "2026-12-23T09:58:17Z",
+          "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+          "spec_sha256": "c1efbb72461ad7fa9312f5e06059c621a35dbf31ae6e33947ecd9a4c3bb33e2a",
+          "ac_sha256": "bb9b58c3e0caaa6335bd5851706ed53bb09161061c258bba0c0b6e24d80cae84",
+          "at": "2026-12-23T12:12:40Z",
           "lenses": {
-            "security": "19c7e1484152f7456ece109776d14abc5705af57",
-            "spec-compliance": "19c7e1484152f7456ece109776d14abc5705af57"
+            "security": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+            "spec-compliance": "d37617f7c31051337ccf06f90dbbbacdfeb708b4"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "64f385818e19605a4f5a563fe619c159142d3b0c",
             "2.2": "3e57397902111198438dcee2684ad6974846a062",
