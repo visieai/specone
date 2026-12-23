@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "SCHEDULED-AUDIT",
         "last_review": {
-          "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
-          "spec_sha256": "cc13b1dcf14b6379b8de96c33001728b6e5d92d647008f7e1a1828759fe5a4e5",
-          "ac_sha256": "957a9a8771ef0dcd31c9b4f9f0cd55ffb0749dcc41f7414ebc55a5e6d0040357",
-          "at": "2026-12-22T19:28:29Z",
+          "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+          "spec_sha256": "a42561cd68dc2ebcb67f9e60eb5c3e1fd7c5b9771ce6e5c811ae32878352f9f5",
+          "ac_sha256": "524806477b7f491d9cdce6c3549a87319431a74e8e6eef72c64a008009f26470",
+          "at": "2026-12-23T10:14:57Z",
           "lenses": {
-            "spec-compliance": "c81ba2500b0e463984494db5bd69d0e829d87694",
-            "security": "c81ba2500b0e463984494db5bd69d0e829d87694"
+            "spec-compliance": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+            "security": "2a575bcda04d13ccee30c34ab5144d7aec050cb9"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SCHEDULED-AUDIT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -543,6 +543,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:15:00Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -552,8 +561,8 @@
     "SCHEDULED-AUDIT-AC04": "5834ab8d2870766dd3de4a4d355143f409410dfcbade71334c836e8f098dfe4e"
   },
   "last_review": {
-    "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
-    "at": "2026-12-22T19:28:29Z"
+    "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+    "at": "2026-12-23T10:14:57Z"
   },
   "knowledge": {
     "at": "2026-12-22T11:03:39Z",
