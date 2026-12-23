@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "AUDIT-INPUTS",
         "last_review": {
-          "commit": "67b7e5a64d3aaecdec63df678878213c10ca4baf",
-          "spec_sha256": "fb4493b13c6f8e90d2bb2f541a235bf68757d9ff785f706e6279ff7be3e9f319",
-          "ac_sha256": "0578676491b62b8e30ec2fc82d6a0b683d1c276af9a81bc3eee3f83b0f89c51f",
-          "at": "2026-12-23T08:45:55Z",
+          "commit": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+          "spec_sha256": "eba956d000f6f78bee6b0c1e32967f8829bf5306f709ee7eb5fc4c1ca6a5fc0e",
+          "ac_sha256": "3268d4c8f775cb48b7bbade5087a30a7363d6d75e6fa9cd5361701008eb285bc",
+          "at": "2026-12-23T13:11:36Z",
           "lenses": {
-            "spec-compliance": "67b7e5a64d3aaecdec63df678878213c10ca4baf",
-            "security": "67b7e5a64d3aaecdec63df678878213c10ca4baf"
+            "spec-compliance": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+            "security": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
