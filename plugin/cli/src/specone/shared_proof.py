@@ -8,8 +8,10 @@ A state file that cannot be read refuses reuse, as it may hide a failed run.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from specone.command import SpeconeError
@@ -48,8 +50,29 @@ class AllRuns:
     unreadable: str | None = None
 
 
+# The last answer of `all_runs` per specs folder, with the state files'
+# fingerprint it was read from (v0.32 speed audit: `next` asks once per spec).
+_CACHE: dict[str, tuple[tuple[Any, ...], AllRuns]] = {}
+
+
+def _fingerprint(folders: list[Path]) -> tuple[Any, ...]:
+    """Each folder's link flag and its state file's identity, size and times."""
+    marks: list[Any] = []
+    for folder in folders:
+        try:
+            st = os.lstat(folder / STATE_FILE)
+            mark: Any = (st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_mode)
+        except OSError:
+            mark = None
+        marks.append((folder.name, folder.is_symlink(), mark))
+    return tuple(marks)
+
+
 def all_runs(project: Project) -> AllRuns:
     """Reads the runs of every `specs_dir/*/state.json` (VERIFY-ONCE-AC02).
+
+    The answer is kept for the process and read again only when a state file
+    or a spec folder changes.
 
     Args:
         project: The project.
@@ -59,13 +82,24 @@ def all_runs(project: Project) -> AllRuns:
         special file, or cannot be read or parsed, or the specs folder when
         it cannot be listed.
     """
-    found = AllRuns()
     try:
         folders = sorted(p for p in project.specs_dir.iterdir() if p.is_dir())
     except OSError:
         # The folder cannot be listed: it may hide a failed run (VERIFY-ONCE-AC03).
-        found.unreadable = relative(project.specs_dir, project.root)
-        return found
+        return AllRuns(unreadable=relative(project.specs_dir, project.root))
+    key = str(project.specs_dir.resolve())
+    marks = _fingerprint(folders)
+    kept = _CACHE.get(key)
+    if kept is not None and kept[0] == marks:
+        return AllRuns(list(kept[1].runs), kept[1].unreadable)
+    found = _read_runs(project, folders)
+    _CACHE[key] = (marks, AllRuns(list(found.runs), found.unreadable))
+    return found
+
+
+def _read_runs(project: Project, folders: list[Path]) -> AllRuns:
+    """Reads the runs of the state files in `folders` (see `all_runs`)."""
+    found = AllRuns()
     for folder in folders:
         path = folder / STATE_FILE
         if not path.is_symlink() and not path.exists():
