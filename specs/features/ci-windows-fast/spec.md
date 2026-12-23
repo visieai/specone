@@ -61,3 +61,4 @@ The Windows test job takes about 10 minutes (test step 558 s with 4 workers) whi
 - 2026-12-21: Created.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-ci-windows-fast.md.
 - 2026-12-23: To be amended by TEST-WORKERS: the Constraint "`make test` keeps one worker per CPU" becomes one per CPU minus the load, or `SPECONE_TEST_JOBS`; CI is unchanged.
+- 2026-12-23: Amended by CI-SPEED-AC03: CI-WINDOWS-FAST-AC02: the Windows test step also passes `--shard <n>/2`, on 2 runners. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
