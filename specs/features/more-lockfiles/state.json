@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MORE-LOCKFILES",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -286,11 +286,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T18:16:25Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-    "at": "2026-12-23T08:18:33Z"
+    "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+    "at": "2026-12-23T18:16:18Z"
   },
   "previous_ac_hashes": {
     "MORE-LOCKFILES-AC01": "60936499fc8c947fe863f3be07a051d3ab22c798ea1a6e4437246fcdd9171425",

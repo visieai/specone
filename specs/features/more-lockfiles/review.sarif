@@ -60,7 +60,6 @@
               "at": "2026-12-23T07:08:36Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "544ce0358f6544b1eb6036364b3eb5021dce834cd1fa4ab20a1fe30cdb1e48c6"
@@ -109,7 +108,6 @@
               "at": "2026-12-23T08:18:33Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "97ef594a79e9bff102c02d987458225b5ef1d8e598df5bb1b43788630ff2dc2e"
             }
@@ -119,13 +117,13 @@
       "properties": {
         "spec_id": "MORE-LOCKFILES",
         "last_review": {
-          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-          "spec_sha256": "648d1998acea4728da9aacee80bf405e862be04822de8a9326265b77cdada410",
-          "ac_sha256": "033aa75c0f16a38773142925a65afbcc9e05feeffd4eee5ba3735f23842480ed",
-          "at": "2026-12-23T08:18:33Z",
+          "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+          "spec_sha256": "f4dc9cdd096595dd7a2409ee3c0b86de1e6adb8d7d00c0878403c57290154d66",
+          "ac_sha256": "123c47237c0fc21cc78b92ed538fc72aac261d31ea19bb283ae4d09163cb7664",
+          "at": "2026-12-23T18:16:18Z",
           "lenses": {
-            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
+            "spec-compliance": "b620d236ce9849990871a37af01a08497542ae1f",
+            "security": "b620d236ce9849990871a37af01a08497542ae1f"
           },
           "base_from": "last_review",
           "dirty_lenses": [
