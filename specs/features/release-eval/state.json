@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -115,6 +115,24 @@
       "note": "build done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T06:49:09Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "a9a40dce0a341d7ef976fb13ad0d3d68df5cf0fc",
+    "at": "2026-12-23T06:49:05Z"
+  },
+  "last_sync": {
+    "commit": "a9a40dce0a341d7ef976fb13ad0d3d68df5cf0fc",
+    "ac_sha256": "2f42a257cad4d500d2de2cd23b3ded21bebd3eb8915a9ab01b71718a50209556",
+    "at": "2026-12-23T06:49:17Z"
+  }
 }
