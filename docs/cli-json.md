@@ -897,7 +897,9 @@ launcher and never passed to it.
 
 When the project has the launcher `.specone/bin/specone`, commands in `reason`,
 `command` and `cli_command` name it instead of bare `specone` (bare `specone` is
-not on PATH in a project).
+not on PATH in a project). Run from a subfolder of the project root, the
+launcher is named relative to that folder (`../../.specone/bin/specone` from
+`apps/web`), so the command runs as typed there.
 
 Without `.specone/config.toml`, `specone next [id]` returns
 `{"spec_id": null, "action": "init", "command": "/specone:spec <idea>",

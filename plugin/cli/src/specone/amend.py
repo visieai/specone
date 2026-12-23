@@ -22,6 +22,7 @@ from specone.state import (
     Move,
     allowed_moves,
     apply_move,
+    cli_launcher,
     find_spec,
     is_baseline_only,
     load_state,
@@ -146,7 +147,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     write_text_atomic(path, add_history(text, line))
     step = next_for_spec(project, spec, load_state(project, spec_id))
     if (project.root / LAUNCHER).is_file():
-        step = with_launcher(step, LAUNCHER)
+        step = with_launcher(step, cli_launcher(project))
     approve = step.get("cli_command")
     data = {"id": spec_id, "from": origin, "changed": changed, "approve": approve}
     text = f"{spec_id} amended ({', '.join(changed)}); back in spec_review\n  you run: {approve}"

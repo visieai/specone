@@ -42,6 +42,7 @@ from specone.state import (
     STATE_DIR,
     StateData,
     allowed_moves,
+    cli_launcher,
     find_spec,
     is_baseline_only,
     load_state,
@@ -1810,7 +1811,7 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
     else:
         data = next_for_project(project)
     if project.has_config and (project.root / LAUNCHER).is_file():
-        data = with_launcher(data, LAUNCHER)
+        data = with_launcher(data, cli_launcher(project))
     from specone import update
 
     # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.

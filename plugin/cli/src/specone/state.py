@@ -225,9 +225,18 @@ def cli_launcher(project: Project) -> str:
         project: The project.
 
     Returns:
-        `.specone/bin/specone` when the project has it, else `specone`.
+        `.specone/bin/specone` when the project has it, else `specone`; from a
+        subfolder of the root the launcher is named relative to that folder
+        (`../../.specone/bin/specone`), so the hint runs as typed there
+        (CLI-PROJECT-AC01).
     """
-    return LAUNCHER if (project.root / LAUNCHER).is_file() else "specone"
+    if not (project.root / LAUNCHER).is_file():
+        return "specone"
+    try:
+        depth = len(Path.cwd().resolve().relative_to(project.root.resolve()).parts)
+    except (OSError, ValueError):  # the shell is outside the project: keep the root form
+        depth = 0
+    return "../" * depth + LAUNCHER
 
 
 def find_spec(
