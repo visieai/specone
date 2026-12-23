@@ -179,7 +179,7 @@ Read **Fix mode** in [when-stuck.md](when-stuck.md) and follow it.
 
 ## Without subagents or hooks
 
-Read **Without subagents or hooks** in [when-stuck.md](when-stuck.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md`).
+Read **Without subagents or hooks** in [when-stuck.md](when-stuck.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md`; in other tools `references/test-writer.md` and `references/implementer.md`).
 
 ## Finish
 

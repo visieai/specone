@@ -253,7 +253,7 @@ one in a later reply. Batched questions (D0023) stay allowed.
 
 ## Without subagents or hooks
 
-Read **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`).
+Read **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, in other tools `references/spec-reviewer.md`).
 
 ## Finish
 
