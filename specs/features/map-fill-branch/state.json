@@ -121,6 +121,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 154 modules, 4232 tests, 10 workers\n",
       "move_index": 7,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=MAP-FILL-BRANCH",
+      "command_sha256": "32ea4f6085c293439500611ce2e28bed89894828f0466eb593d06bf5e98c99b9",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5081847b20065b043dbd4b460cc92f233e71e0ce",
+      "dirty": false,
+      "duration_s": 8.303,
+      "started_at": "2026-12-23T06:24:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"MAP-FILL-BRANCH\"\nOK: 1 modules, 18 tests, 1 workers (load 13.3 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
