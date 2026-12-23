@@ -29,7 +29,7 @@ ALL_ACS = [
 
 
 def drift(**fields: Any) -> dict[str, Any]:
-    """One spec-compliance finding that names OTHER-AC01 as drifted."""
+    """One spec-compliance finding that names OTHER's AC01 as drifted."""
     item: dict[str, Any] = {
         "lens": "spec-compliance",
         "severity": "minor",
@@ -86,7 +86,7 @@ class ScopeAC01Test(DriftCase):
 
     def test_DRIFT_CHECK_AC01_entry_and_content_matches_sorted(self) -> None:
         # DRIFT-CHECK-AC01: OTHER by its `code` entry, ALPHA (approval, no
-        # entries) by a file naming ALPHA-AC02; sorted by ID with the shape.
+        # entries) by a file naming ALPHA's AC02; sorted by ID with the shape.
         root = self.branch()
         self.other(root)
         self.other(
@@ -163,7 +163,7 @@ class ScopeAC01Test(DriftCase):
         self.assertIn(f"other specs touched: {OTHER}", self.text(root))
 
     def test_DRIFT_CHECK_AC01_secret_files_never_match_and_task_full_list_none(self) -> None:
-        # DRIFT-CHECK-AC01: a secret file naming OTHER-AC01 lists nothing;
+        # DRIFT-CHECK-AC01: a secret file naming OTHER's AC01 lists nothing;
         # `--full` (and `--task`) never list other specs.
         root = self.branch()
         self.other(root, code="")

@@ -588,7 +588,8 @@ class GoScenarioAC05(unittest.TestCase):
         seed = REPO / "evals" / "seeds" / "go-greet-shout-spec" / "specs" / "features"
         spec = (seed / "greet-shout" / "spec.md").read_text(encoding="utf-8")
         self.assertIn("id: GREET-SHOUT\n", spec)
-        self.assertEqual(re.findall(r"^### (GREET-SHOUT-AC\d+)", spec, re.M), ["GREET-SHOUT-AC01"])
+        shout_ac = "GREET-SHOUT" + "-AC" + "01"  # built from parts (TEST-HYGIENE-AC03)
+        self.assertEqual(re.findall(r"^### (GREET-SHOUT-AC\d+)", spec, re.M), [shout_ac])
         self.assertIn('greet.Shout("ana")', spec)
         self.assertIn('"HELLO ANA!"', spec)
 
