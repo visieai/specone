@@ -237,13 +237,21 @@ class GuardCacheAC01Test(LauncherCase):
                     self.assertFalse(folder.exists(), folder)
 
     def test_FINISH_TOUCHES_AC01_other_commands_and_user_prefix(self) -> None:
-        # FINISH-TOUCHES-AC01: other commands write no bytecode; a user's
-        # PYTHONPYCACHEPREFIX is kept.
+        # FINISH-TOUCHES-AC01 (owner decision 2026-12-23, v0.32 speed audit):
+        # every command uses the same cache; without a safe cache folder it
+        # writes no bytecode; a user's PYTHONPYCACHEPREFIX is kept.
+        cache = expected_cache(self.home)
         code, out, err = self.run_launcher(self.env(), "--version")
         self.assertEqual(code, 0, err)
         self.assertIn("specone", out)
+        self.assertTrue(pyc_files(cache), f"no bytecode under {cache}")
+        self.assertEqual([p for p in pyc_files(self.tmp) if not p.is_relative_to(cache)], [])
+        shutil.rmtree(self.home)
+        self.home.mkdir()
+        home_var = "LOCALAPPDATA" if os.name == "nt" else "HOME"
+        code, out, err = self.run_launcher(self.env(**{home_var: str(self.project)}), "--version")
+        self.assertEqual(code, 0, err)
         self.assertEqual(pyc_files(self.tmp), [])
-        self.assertFalse(expected_cache(self.home).exists())
         own = self.tmp / "own"
         code, _out, err = self.run_launcher(self.env(PYTHONPYCACHEPREFIX=str(own)))
         self.assertEqual(code, 0, err)

@@ -57,12 +57,12 @@ def cache_folder(env, platform):
 # No __pycache__ next to the source: in a git submodule it would show the
 # submodule as changed in the parent repository.
 sys.dont_write_bytecode = True
-# The guard hook runs before every tool call: keep its compiled code in the
-# user cache (or the user's own pycache prefix), never next to the source or in
-# the project. A cache folder inside the current folder or the plugin folder is
-# not used. Any failure leaves bytecode off and prints nothing.
+# Every command (the guard hook runs before each tool call) keeps its compiled
+# code in the user cache (or the user's own pycache prefix), never next to the
+# source or in the project. A cache folder inside the current folder or the
+# plugin folder is not used. Any failure leaves bytecode off and prints nothing.
 HERE = os.path.dirname(os.path.realpath(__file__))
-if sys.argv[1:2] == ["guard"] and not sys.flags.dont_write_bytecode:
+if not sys.flags.dont_write_bytecode:
     if sys.pycache_prefix is None:
         try:
             folder = cache_folder(os.environ, sys.platform)

@@ -537,10 +537,11 @@ contract) and each spec's design. The shared rules:
   `cache/<mkt>/specone/<version>/` with a specone manifest (the Bash tool has
   no `CLAUDE_PLUGIN_ROOT`). `bin/specone` and the generated
   `.specone/bin/specone` are sh / Python files: the shell part finds the
-  first Python 3.11+ on PATH (`python3.14` down to `python3`) and re-runs the
-  file with it; Python reads that part as a string.
-  `bin/specone` sets `sys.dont_write_bytecode`, so a dist submodule stays
-  clean. `scripts/dist.py` (`make dist`, dev
+  first Python 3.11+ on PATH (`python3.14` down to `python3`, then `python`
+  and `py -3`) and re-runs the file with it, else exits 2; Python reads that
+  part as a string. `bin/specone` writes compiled code only to the user cache
+  folder (`sys.pycache_prefix`, FINISH-TOUCHES-AC01), never next to the
+  source, so a dist submodule stays clean. `scripts/dist.py` (`make dist`, dev
   tooling outside the package and outside `dist`) is type-checked and
   covered with the CLI (`pyproject.toml` lists `../../scripts`).
 - `evals/mass/runner.py` (QA-MASS-AC01): runs every CLI command on a copy of
