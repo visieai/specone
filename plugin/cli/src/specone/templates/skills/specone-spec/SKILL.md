@@ -41,7 +41,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -253,15 +253,7 @@ one in a later reply. Batched questions (D0023) stay allowed.
 
 ## Without subagents or hooks
 
-Do the spec review yourself, in a separate pass: read the agent file
-(`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, or
-`${CLAUDE_SKILL_DIR}/references/spec-reviewer.md`; in other tools:
-`references/spec-reviewer.md` in this skill's folder), reread only the
-files it lists as input, play a strict spec reviewer, and use its
-checklist and its return format. Record and show the findings exactly as
-in step 1 and step 2 of **Review and approval**. Run every build step yourself, in this
-session, in the same order, and write the handoff note after each step.
-Reviews run inline, one lens after the other.
+Read **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`).
 
 ## Finish
 

@@ -43,7 +43,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -182,13 +182,7 @@ Read **Fix mode** in [when-stuck.md](when-stuck.md) and follow it.
 
 ## Without subagents or hooks
 
-Do each task yourself, in order, one at a time, following the agent files
-as instructions: `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and
-`${CLAUDE_PLUGIN_ROOT}/agents/implementer.md` (in other tools,
-`references/test-writer.md` and `references/implementer.md` in this
-skill's folder). Finish all test tasks and a valid red run before you open
-any non-test file for editing. Run `specone handoff <ID> --note - --json`
-(stdin: <done, next>) after each task so a new session can resume.
+Read **Without subagents or hooks** in [when-stuck.md](when-stuck.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md`).
 
 ## Finish
 

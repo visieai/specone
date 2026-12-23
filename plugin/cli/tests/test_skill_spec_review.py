@@ -339,8 +339,12 @@ class SkillTextAC01Test(unittest.TestCase):
         # SKILL-SPEC-REVIEW-AC01: without subagents the skill reads the agent file
         # (plugin path or references/spec-reviewer.md), and the portable copy ships
         # that reference with the same checklist.
-        text = read(SPEC_SKILL)
+        # SKILL-TRIM: the fallback lives in build-exceptions.md; the skill's
+        # pointer still names the agent file, so the portable copy ships it.
+        text = read(SPEC_SKILL.parent / "build-exceptions.md")
         flat = normalize(section(text, "Without subagents or hooks"))
+        pointer = normalize(section(read(SPEC_SKILL), "Without subagents or hooks"))
+        self.assertIn("`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`", pointer)
         self.assertIn("`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`", flat)
         self.assertIn("`references/spec-reviewer.md`", flat)
         self.assertIn("Record and show the findings exactly as in step 1", flat)
@@ -776,7 +780,9 @@ class ReviewFixesTest(unittest.TestCase):
             "exists, do the review as in **Without subagents or hooks**",
             review,
         )
-        inline = normalize(section(text, "Without subagents or hooks"))
+        # SKILL-TRIM: the fallback lives in build-exceptions.md.
+        exceptions = read(SPEC_SKILL.parent / "build-exceptions.md")
+        inline = normalize(section(exceptions, "Without subagents or hooks"))
         self.assertIn("`${CLAUDE_SKILL_DIR}/references/spec-reviewer.md`", inline)
 
     def test_SKILL_SPEC_REVIEW_AC01_dependency_paths_from_context(self) -> None:

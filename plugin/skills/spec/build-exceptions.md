@@ -34,3 +34,15 @@ A step returned `handoff`: run
 `specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again;
 a fresh agent starts from `specone context <ID> --json` and the handoff
 note only.
+
+## Without subagents or hooks
+
+Do the spec review yourself, in a separate pass: read the agent file
+(`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, or
+`${CLAUDE_SKILL_DIR}/references/spec-reviewer.md`; in other tools:
+`references/spec-reviewer.md` in this skill's folder), reread only the
+files it lists as input, play a strict spec reviewer, and use its
+checklist and its return format. Record and show the findings exactly as
+in step 1 and step 2 of **Review and approval**. Run every build step yourself, in this
+session, in the same order, and write the handoff note after each step.
+Reviews run inline, one lens after the other.

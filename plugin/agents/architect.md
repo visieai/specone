@@ -92,7 +92,7 @@ code you need to find the project's pattern.
   `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
   `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
   `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-  `secrets/`, and the `[secrets] files` entries in `.specone/config.toml`
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`
   (`.env.example`, `.env.sample` and `.env.template` are allowed).
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.

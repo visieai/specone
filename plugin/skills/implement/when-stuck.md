@@ -93,3 +93,13 @@ separate small pull request), so other branches get it.
   (stdin: `<review|verify> fix <name>, no behavior change`). It waives only
   the red/green check; a missing task review or an open major still stops
   the move. Never use `--force`.
+
+## Without subagents or hooks
+
+Do each task yourself, in order, one at a time, following the agent files
+as instructions: `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and
+`${CLAUDE_PLUGIN_ROOT}/agents/implementer.md` (in other tools,
+`references/test-writer.md` and `references/implementer.md` in this
+skill's folder). Finish all test tasks and a valid red run before you open
+any non-test file for editing. Run `specone handoff <ID> --note - --json`
+(stdin: <done, next>) after each task so a new session can resume.

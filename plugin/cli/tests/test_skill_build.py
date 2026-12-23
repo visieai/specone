@@ -664,7 +664,10 @@ class SkillTextAC05Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, hand)
-        alone = part("Without subagents or hooks")
+        # SKILL-TRIM: the fallback lives in build-exceptions.md.
+        alone = normalize(
+            section(read(SKILL.parent / "build-exceptions.md"), "Without subagents or hooks")
+        )
         self.assertIn("in the same order", alone)
         self.assertIn("handoff", alone)
 

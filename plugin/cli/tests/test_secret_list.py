@@ -819,7 +819,8 @@ def rule_form(pattern: str) -> str:
 EXPECTED_RULES = [
     f"{tool}({form})"
     for form in [
-        *(rule_form(p) for p in OLD_LIST + NEW_PATTERNS),
+        # SECRET-LIST-MORE-AC01: the whole built-in list, then the entries.
+        *(rule_form(p) for p in secrets.DENYLIST),
         "**/certs/**",
         "*.secret.txt",
         "/config/prod.yaml",
@@ -850,7 +851,7 @@ class InitAC08Test(unittest.TestCase):
         root = self.project({CONFIG: AC04_CONFIG})
         self.init(root)
         self.assertEqual(self.deny(root), EXPECTED_RULES)
-        self.assertEqual(len(EXPECTED_RULES), 60)
+        self.assertEqual(len(EXPECTED_RULES), 2 * len(secrets.DENYLIST) + 6)
 
     def test_SECRET_LIST_AC08_rerun_appends_only_missing_rules(self) -> None:
         mine = ["Bash(rm:*)", *OLD_RULES, "Read(**/.ssh/**)", "Read(my.txt)"]
