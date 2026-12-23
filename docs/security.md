@@ -118,11 +118,12 @@ or extend a waiver, delete the entry or change `until` in your editor. An
 expired or broken entry never hides an advisory: it is listed open with a
 warning.
 
-The guard refuses agent edits of this file, but the `specone audit` report
-run that writes it takes the waiver from its input. The control is the file
-itself: it is committed (`.specone/.gitignore` does not cover it), so
-every new or changed waiver shows in the pull request diff. Check that
-diff in review.
+The guard refuses direct agent edits of this file, but that alone does not
+control it: the `specone audit` report run that writes it takes the waiver
+from its input, and an agent can run that command. The control is the
+committed file's diff: the file is not git-ignored (`.specone/.gitignore`
+does not cover it), so every new or changed waiver shows in the pull
+request diff. Check who waived what, and why, in that diff in review.
 
 ## Secret files
 
