@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "README-SECURITY",
         "last_review": {
-          "commit": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
+          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
           "spec_sha256": "e52b6a792c95a728d6bf7a09de45b8a1269ef2cb0681f2bf678a7ca68b328418",
           "ac_sha256": "b0daa7270fd257c5b19cc5d38e2bd545f4f68726ef71a3c6ec967b06e1f2ebb7",
-          "at": "2026-12-23T00:10:27Z",
+          "at": "2026-12-23T08:18:32Z",
           "lenses": {
-            "spec-compliance": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
-            "security": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b"
+            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b"
           }
