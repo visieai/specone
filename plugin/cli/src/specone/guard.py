@@ -126,20 +126,30 @@ def _path_secret(path: str, cwd: str, rules: SecretRules, allow: bool, folder: b
     if any(char in name for char in GLOB_CHARS):
         glob = name.lower()
         samples = _samples(rules.adding)
-        hit = next((s for s in samples if fnmatch.fnmatchcase(s, glob)), None)
-        if hit and not any(fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES):
+        hit = next((s for s in samples if _glob_match(s, glob)), None)
+        if hit and not any(_glob_match(s, glob) for s in ORDINARY_SAMPLES):
             return name
     if any(char in folder_part for folder_part in base.split("/")[:-1] for char in GLOB_CHARS):
         return _folder_glob(base, rules)
     return None
 
 
+def _glob_match(name: str, glob: str) -> bool:
+    """Whether a name matches a glob; a `[` with no `]` after it is literal (SECRET-GUARD-AC03).
+
+    Such a `[` is a plain character either way, but fnmatch looks for its `]`
+    in the rest of the word each time: a word full of `[` took seconds.
+    """
+    last = glob.rfind("]")
+    if "[" in glob[last + 1 :]:
+        glob = glob[: last + 1] + glob[last + 1 :].replace("[", "[[]")
+    return fnmatch.fnmatchcase(name, glob)
+
+
 def _glob_hits(glob: str, sample: str) -> bool:
     """Whether a path part with wildcards reaches a secret sample and no ordinary name."""
     glob = glob.lower()
-    return fnmatch.fnmatchcase(sample, glob) and not any(
-        fnmatch.fnmatchcase(s, glob) for s in ORDINARY_SAMPLES
-    )
+    return _glob_match(sample, glob) and not any(_glob_match(s, glob) for s in ORDINARY_SAMPLES)
 
 
 def _folder_glob(base: str, rules: SecretRules) -> str | None:
@@ -1451,7 +1461,7 @@ def _holds_config(path: str, cwd: str, rules: SecretRules) -> bool:
     target = posixpath.normpath(_full(path, cwd) if glob else os.path.realpath(_full(path, cwd)))
     for root in rules.roots:
         folder = posixpath.normpath(os.path.realpath(posixpath.join(root, ".specone")))
-        if folder == target or (glob and fnmatch.fnmatchcase(folder, target)):
+        if folder == target or (glob and _glob_match(folder, target)):
             return True
     return False
 
