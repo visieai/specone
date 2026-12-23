@@ -103,6 +103,15 @@ class CommandsB1Test(unittest.TestCase):
         self.assertEqual(users, USER_COMMANDS)
         self.assertEqual(hidden, INTERNAL_STEPS)
 
+    def test_PLUGIN_BASE_AC07_owner_commands_are_owner_only(self) -> None:
+        # PLUGIN-BASE-AC07: approve and waive are user commands only a person
+        # can start (`disable-model-invocation: true`), not internal steps.
+        for name in ("approve", "waive"):
+            with self.subTest(name=name):
+                head = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
+                self.assertIn("disable-model-invocation: true", head)
+                self.assertNotIn("user-invocable: false", head)
+
     def test_PLUGIN_BASE_AC07_removed_commands_are_gone(self) -> None:
         # PLUGIN-BASE-AC07: build, validate, superpowers-check and the old name
         # secure exist neither as skills nor as portable copies, and no skill or
