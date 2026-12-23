@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "SPEC-AMEND",
         "last_review": {
-          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-          "spec_sha256": "93e8b0c2e28454d642751f1691ad658793384e8adef63626494ea0a2a3e4fabf",
-          "ac_sha256": "9abbb5323d6f489a8d3ffa7e3cf58f64f64de256972da7fbb7c918f524420cbb",
-          "at": "2026-12-23T09:24:07Z",
+          "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+          "spec_sha256": "88829802d00a388290a413fec6683b5166911ac63a5c7edcc5ba0330c222064a",
+          "ac_sha256": "05a288a1335bbaa29e44afb1d5067dd1d0149c25cd64b379cef8d1e4d6a4a12d",
+          "at": "2026-12-23T12:13:21Z",
           "lenses": {
-            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
+            "spec-compliance": "c4cd859c070879a510b7f13808646e9b00b15239",
+            "security": "c4cd859c070879a510b7f13808646e9b00b15239"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
