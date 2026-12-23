@@ -34,7 +34,7 @@ specone counts a few things per spec so the team can see how well the process wo
 
 - **Given** an existing spec
 - **When** `specone metrics add <id> --question <text>`, `specone metrics add <id> --spec-finding <text>` or `specone metrics add <id> --tokens <n> --step <step>` runs
-- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `<spec folder>/metrics.json`, creating the file if needed; none of `--question`, `--spec-finding` or `--tokens`, more than one of them, or `--tokens` that is not a whole number of 0 or more, is a usage error (exit 2); a `--question` or `--spec-finding` text over 10,000 characters is a usage error (exit 2, STATE-SIZE-AC01); a write that would make `metrics.json` larger than 1,000,000 bytes exits 1 and leaves the file unchanged (STATE-SIZE-AC06); and an unknown ID exits 1 and nothing is written
+- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `<spec folder>/metrics.json`, creating the file if needed; none of `--question`, `--spec-finding` or `--tokens`, more than one of them, or `--tokens` (or `--agents`) that is not a whole number of 0 or more, or is above 10^15, is a usage error (exit 2); a `--question` or `--spec-finding` text over 10,000 characters is a usage error (exit 2, STATE-SIZE-AC01); a write that would make `metrics.json` larger than 1,000,000 bytes exits 1 and leaves the file unchanged (STATE-SIZE-AC06); and an unknown ID exits 1 and nothing is written
 
 ### CLI-METRICS-AC02: Record the summary
 
@@ -77,3 +77,4 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-23: Amended by PR-TEXT-FROM-METRICS-AC01: CLI-METRICS-AC02: the `metrics record` result adds `review_text` (not stored in the file). AC text unchanged.
 - 2026-12-23: STATE-SIZE (draft) adds a 10,000-character text limit to AC01 and refuses a write that would make metrics.json unreadable; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
 - 2026-12-23: CLI-METRICS-AC01 amended by STATE-SIZE-AC01 and STATE-SIZE-AC06 (text limit, size refusal); `specone amend` cannot run on this spec (no state file), so the owner re-approves it with STATE-SIZE.
+- 2026-12-23: CLI-METRICS-AC01 amended: FINISH-TOUCHES: `--tokens` and `--agents` above 10^15 exit 2, as the code does (METRICS-BASELINE added `--agents`).

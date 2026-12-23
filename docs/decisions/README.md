@@ -4,7 +4,7 @@ One file per decision, ADR format (`plugin/templates/decision.md`). A
 newer decision overrides older text. Each file's Status line has the
 details; this table is the index. Number 0052 is unused (withdrawn); the
 review Action's own early decisions are in [review/](review/). Decisions
-before D0037 say "fspec", specone's old name. The latest is D0059.
+before D0037 say "fspec", specone's old name. The latest is D0060.
 
 | No. | Title | Status | Changed or superseded by |
 |---|---|---|---|
@@ -36,13 +36,13 @@ before D0037 say "fspec", specone's old name. The latest is D0059.
 | [D0026](0026-detect-first.md) | Detect the project first, then adapt everything to it | accepted | - |
 | [D0027](0027-bounded-agents-and-handoff.md) | Bounded agents, handoff thresholds and file-based sync | accepted, partly superseded | D0031 |
 | [D0028](0028-plugin-layout-and-portable-names.md) | The CLI lives inside the plugin; portable skill copies get an `fspec-` prefix | accepted | - |
-| [D0029](0029-slim-dist-branch.md) | Projects track a slim `dist` branch when using fspec as a submodule | accepted | - |
+| [D0029](0029-slim-dist-branch.md) | Projects track a slim `dist` branch when using fspec as a submodule | accepted, partly superseded | D0060 |
 | [D0030](0030-ab-benchmark.md) | Prove it: A/B benchmark of fspec versus plain prompting | accepted, partly superseded | D0040 |
 | [D0031](0031-proof-layer.md) | fspec is the proof layer for spec-driven development, plus a lite flow | accepted, partly superseded | D0040 |
 | [D0032](0032-six-use-cases.md) | fspec is defined by six specific use cases | accepted, partly superseded | D0040 |
 | [D0033](0033-code-review-product-next.md) | The spec-aware code review product is the next focus | accepted, changed | D0038 |
 | [D0034](0034-stability-humans-change-ai-proposes.md) | Stability: approved things are frozen; AI proposes, humans change | accepted, partly superseded | D0056 |
-| [D0035](0035-common-knowledge-ships-inside-fspec.md) | Common knowledge ships inside fspec | accepted | - |
+| [D0035](0035-common-knowledge-ships-inside-fspec.md) | Common knowledge ships inside fspec | accepted, partly superseded | D0060 |
 | [D0036](0036-knowledge-mode-common-or-app-based.md) | Knowledge mode, common or app-based | accepted | - |
 | [D0037](0037-rename-to-specone.md) | Rename fspec to specone | accepted | - |
 | [D0038](0038-review-is-free-and-in-specone.md) | The review Action is free and lives in the specone repo | accepted | - |
@@ -66,3 +66,4 @@ before D0037 say "fspec", specone's old name. The latest is D0059.
 | [D0057](0057-v030-leftovers-in-batch.md) | The v0.30.0 leftovers ship in the same batch | accepted | - |
 | [D0058](0058-push-with-consent.md) | specone pushes only after the user's yes | accepted | - |
 | [D0059](0059-owner-slash-commands.md) | The owner's steps are user commands | accepted | - |
+| [D0060](0060-plugin-ships-only-read-templates.md) | The plugin ships only the templates a skill reads | accepted | - |

@@ -1,6 +1,7 @@
 # 0035: Common knowledge ships inside fspec
 
-- Status: accepted; supersedes the `fspec-knowledge-common` part of 0009
+- Status: accepted; supersedes the `fspec-knowledge-common` part of 0009;
+  superseded in part by D0060 (item 2: no copy in `plugin/templates/`)
 - Date: 2026-12-01
 - Decided by: product owner ("fspec-knowledge-common isnt need to separate
   within code repo it can have")

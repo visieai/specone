@@ -77,11 +77,11 @@ rule.
 
 ### INIT-NUDGE-AC02: AGENTS.md says small edits need no spec
 
-- **Given** the `AGENTS.md` template (both copies:
-  `plugin/cli/src/specone/templates/AGENTS.md` and `plugin/templates/AGENTS.md`)
+- **Given** the `AGENTS.md` template
+  (`plugin/cli/src/specone/templates/AGENTS.md`)
 - **When** `specone init` creates `AGENTS.md`, or shows the specone section to
   add to an existing one (CLI-INIT-AC03)
-- **Then** both copies are byte-identical and hold the exact sentence
+- **Then** it holds the exact sentence
   `Small edits (typos, renames, docs) need no spec.` right after the sentence
   that names `specone-spec <idea>` and `specone-fix <bug>`; no
   `specone:rule` markers are added to `AGENTS.md` and the existing
@@ -154,3 +154,4 @@ rule.
   that appeared during the run, is read-only, or cannot be written; security
   review) (owner: "change the spec"). Needs re-approval.
 - 2026-12-15: Done (full lane); change note changes/2026-12-15-init-nudge.md.
+- 2026-12-23: INIT-NUDGE-AC02 amended: FINISH-TOUCHES-AC02: the plugin copy `plugin/templates/AGENTS.md` is removed (D0060), so the CLI copy is the one template.
