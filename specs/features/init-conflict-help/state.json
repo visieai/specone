@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-CONFLICT-HELP",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -185,6 +185,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_upgrade_release (exit 1) ====\n.....previous release v0.31.0\nF..\n======================================================================\nFAIL: test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict (tests.test_upgrade_release.UpgradeFromPreviousReleaseTest.test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_release.py\", line 295, in test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict\n    self.assertEqual(stray, [], f\"{note}: init changed more than skills and config\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.specone/.gitignore'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'.specone/.gitignore'\n\n- ['.specone/.gitignore']\n+ [] : previous release v0.31.0: init changed more than skills and config\n\n----------------------------------------------------------------------\nRan 8 tests in 13.388s\n\nFAILED (failures=1)\nFAILED: 1 of 169 modules failed (169 modules, 4553 tests, 10 workers)\n10 slowest tests:\n20.14s cli: tests.test_done_shared_files.OtherFilesStaleAC02Test.test_DONE_SHARED_FILES_AC02_other_files_make_review_stale\n19.84s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n19.72s cli: tests.test_tool_check.ToolCheckTest.test_INSTALL_ANY_TOOL_AC02_every_supported_tool_passes\n19.64s cli: tests.test_review_reuse.ReuseAC01Test.test_REVIEW_REUSE_AC01_entry_matching\n16.27s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n15.03s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n14.18s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n14.13s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n14.03s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\n13.10s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\nmake: *** [test] Error 1\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9c1e3c6f34f0d6ee2a01a42b6329b42b2d7509fe",
+      "dirty": true,
+      "duration_s": 111.182,
+      "started_at": "2026-12-23T00:19:11Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 173 modules, 4624 tests, 10 workers\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -304,6 +320,24 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T00:22:20Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T00:23:46Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -313,7 +347,7 @@
     "INIT-CONFLICT-HELP-AC04": "3a8a5db3f212190fce6f57b6ae102dbade577149569d32673c89ebe0c1d8ca48"
   },
   "last_review": {
-    "commit": "745ce4744d263e417aa125593fb5994ad23155e0",
-    "at": "2026-12-22T15:29:46Z"
+    "commit": "3a14f064a189d40c81b1914d8e14472d239c46de",
+    "at": "2026-12-23T00:23:46Z"
   }
 }

@@ -153,6 +153,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_trace (exit 1) ====\n...............................................................F.....\n======================================================================\nFAIL: test_TRACE_TIMING_AC03_quadratic_scan_fails (tests.test_trace.TraceTimingAC03Test.test_TRACE_TIMING_AC03_quadratic_scan_fails)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_trace.py\", line 1569, in test_TRACE_TIMING_AC03_quadratic_scan_fails\n    self.assertLess(spent, 10.0)\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nAssertionError: 11.66872979188338 not less than 10.0\n\n----------------------------------------------------------------------\nRan 69 tests in 31.061s\n\nFAILED (failures=1)\nFAILED: 1 of 169 modules failed (169 modules, 4552 tests, 10 workers)\n10 slowest tests:\n54.94s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n41.99s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n33.39s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n31.42s cli: tests.test_done_shared_files.OtherFilesStaleAC02Test.test_DONE_SHARED_FILES_AC02_other_files_make_review_stale\n25.04s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n24.19s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n22.63s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n20.00s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n15.58s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\n15.15s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\nmake: *** [test] Error 1\n",
       "move_index": 10,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3a14f064a189d40c81b1914d8e14472d239c46de",
+      "dirty": true,
+      "duration_s": 111.974,
+      "started_at": "2026-12-23T00:21:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 173 modules, 4624 tests, 10 workers\n",
+      "move_index": 10,
+      "collection_error": false
     }
   ],
   "history": [
