@@ -793,7 +793,8 @@
         },
         {
           "ruleId": "spec-compliance/ac08-ignored-entry-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Amended SECRET-LIST-AC08 says an adding entry that would hide specone's own files (such as `*.md`) gets no deny rule; deny_forms does this (secrets.py:785) but no test citing AC08 runs init with such an entry and checks that no Read/Edit rule is written."
           },
@@ -822,10 +823,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:15:08Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T12:13:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+              "at": "2026-12-23T12:13:20Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -837,13 +843,13 @@
       "properties": {
         "spec_id": "SECRET-LIST",
         "last_review": {
-          "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
-          "spec_sha256": "294cc2e5f8927ec5322389ce30db6fa64b9cbe80d2b01989367a1e0499cdc98d",
-          "ac_sha256": "d38b5e6d5a98e2c0bae5665fe220016ded8d9b203270beee0609199b722ba3df",
-          "at": "2026-12-23T10:15:09Z",
+          "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+          "spec_sha256": "5793ad4695731409c90af116a8ea75b7982e1dafc7cb85f9cfc16b4e77c3ce52",
+          "ac_sha256": "dc4acaf20e178003f4c0c2d7431a37aa7169728cf77421ae314128c1b1fd93ec",
+          "at": "2026-12-23T12:13:21Z",
           "lenses": {
-            "security": "d7a64651d51fc380cebe83c4f859ada750629b27",
-            "spec-compliance": "d7a64651d51fc380cebe83c4f859ada750629b27"
+            "security": "c4cd859c070879a510b7f13808646e9b00b15239",
+            "spec-compliance": "c4cd859c070879a510b7f13808646e9b00b15239"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
