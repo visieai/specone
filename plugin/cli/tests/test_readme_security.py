@@ -44,13 +44,13 @@ def text_blocks() -> list[list[str]]:
 
 
 class ShortSectionAC01(unittest.TestCase):
-    """README-SECURITY-AC01: a short section before Quick start."""
+    """README-SECURITY-AC01: a short section after Commands."""
 
-    def test_README_SECURITY_AC01_heading_between_how_it_works_and_quick_start(self) -> None:
+    def test_README_SECURITY_AC01_heading_after_quick_start_and_commands(self) -> None:
         self.assertIn("## Security check", HEADINGS)
         index = HEADINGS.index("## Security check")
-        self.assertLess(HEADINGS.index("## How it works"), index)
-        self.assertLess(index, HEADINGS.index("## Quick start"))
+        self.assertLess(HEADINGS.index("## Quick start"), index)
+        self.assertLess(HEADINGS.index("## Commands"), index)
 
     def test_README_SECURITY_AC01_at_most_30_lines_with_link(self) -> None:
         self.assertLessEqual(len(section_lines()), 30)
@@ -98,7 +98,7 @@ class AccurateAC02(unittest.TestCase):
             r"needs your reason",
             r"test that fails first",
             r"not committed",
-            r"replaced, removed, mitigated in code or waived",
+            r"replaced \(or removed\), mitigated in code, or waived with a reason",
             r"sarif report",
             r"weekly",
             r"can miss problems",

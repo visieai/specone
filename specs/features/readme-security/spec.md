@@ -14,27 +14,27 @@ last_reviewed: 2026-12-22
 
 ## Purpose
 
-The README names `/specone:security` in one row of the command table only, and readers sent there from the security post find nothing about what it checks, what a result looks like or how a fix is proven. This spec adds a short "Security check" section before the Quick start, at most 30 lines, so a reader learns what the check does, in which tools, and where the details are.
+The README names `/specone:security` in one row of the command table only, and readers sent there from the security post find nothing about what it checks, what a result looks like or how a fix is proven. This spec adds a short "Security check" section after the Commands, at most 30 lines, so a reader learns what the check does, in which tools, and where the details are.
 
 ## Users and scenarios
 
-- A reader from the security post opens the README and sees, before the Quick start, what the security check does and an example result.
+- A reader from the security post opens the README and finds, in the table of contents and after the Commands, what the security check does and an example result.
 - A Codex or Copilot user sees how to start the same check in their tool.
 
 ## Requirements
 
-- When a reader opens the README, the system shall show a "Security check" section before the Quick start.
+- When a reader opens the README, the system shall show a "Security check" section after the Commands.
 - When the section names the check, the system shall say how to start it in Claude Code, in Codex and in other tools.
 - When the section shows an example result, the system shall use the same format the security skill shows (SECURITY-CLARITY).
 - When the section names a fact, the system shall state only what the skill and CLI do, and link to `docs/security.md` for the details.
 
 ## Acceptance criteria
 
-### README-SECURITY-AC01: A short section before Quick start
+### README-SECURITY-AC01: A short section after Commands
 
 - **Given** `README.md`
 - **When** it is read
-- **Then** it has a `## Security check` heading after `## How it works` and before `## Quick start`.
+- **Then** it has a `## Security check` heading after `## Quick start` and `## Commands`.
 - **And** the section, from its heading up to the next `## ` heading, is at most 30 source lines, the text block and blank lines included.
 - **And** the section links to `docs/security.md`.
 - **And** the `/specone:security` row of the command table stays.
@@ -50,7 +50,7 @@ The README names `/specone:security` in one row of the command table only, and r
 - **And** it says you pick what to fix, and each item not picked needs your reason.
 - **And** it says a code finding a local test can reproduce is fixed through `/specone:fix` with a test that fails first.
 - **And** it says other picked items and upgrades (each after your yes) are changed on a `fix/secure-<date>` branch and left uncommitted for you to review.
-- **And** it says each open item gets one `/specone:fix` command; an advisory with no fixed version can be replaced, removed, mitigated in code or waived.
+- **And** it says each open item gets one `/specone:fix` command; an advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason.
 - **And** it says a SARIF report is written to `.specone/reports/`.
 - **And** it says `specone init --audit-schedule` adds an optional weekly dependency check in GitHub Actions, with a link to `#check-every-pull-request` instead of restating its details.
 - **And** it has one short limits line: an AI review can miss problems, and a package whose lockfile does not record its registry is sent to OSV unless a private setting or `[audit] private_packages` covers it; the line links to `docs/security.md`.
@@ -87,7 +87,6 @@ The README names `/specone:security` in one row of the command table only, and r
 
 ## Glossary
 
-- **Before Quick start**: the part of the README above `## Quick start`.
 - **Open item**: a found item not fixed or waived in a run, listed at the end with its fix command (SECURITY-NEXT).
 
 ## Open questions
@@ -102,3 +101,4 @@ The README names `/specone:security` in one row of the command table only, and r
 - 2026-12-22: Created (v0.32 plan item F3).
 - 2026-12-22: Spec review applied: AC02 claims match the skill and docs (private registries, fix commands, coverage, reviewer, offline, fix branch); exact test strings; example ends at the step 9 list; placeholders; Status line moved to Constraints; "first screen" renamed.
 - 2026-12-22: Amended (owner decision 2026-12-22): AC02 matches AUDIT-NO-FIX (every open item has a fix command; no "listed to watch") and AUDIT-PRIVATE (packages with no recorded source are withheld when a private setting exists).
+- 2026-12-23: README-SECURITY-AC01, README-SECURITY-AC02 amended: README-SECURITY-AC01, README-SECURITY-AC02 amended (v0.32 docs pass, owner plan): the Security check section moves after Commands so Quick start follows How it works (Standard Readme order); the no-fix advisory wording is 'replaced (or removed), mitigated in code, or waived with a reason' (AUDIT-NO-FIX, WAIVER-HUMAN).

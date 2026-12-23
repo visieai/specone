@@ -1,6 +1,6 @@
 # Proposal: measure the harness, not only build it
 
-Status: proposed (2026-12-22), for after v0.32. Raised by the owner's question
+Status: accepted into v0.32 (owner, 2026-12-23): H1 RELEASE-EVAL, H2 METRICS-SINCE. Proposed 2026-12-22, for after v0.32. Raised by the owner's question
 "anything need to add for harness engineering?".
 
 ## Why

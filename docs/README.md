@@ -29,7 +29,7 @@
 - [Roadmap](ROADMAP.md): the phases
 - [Progress](PROGRESS.md): where we are now and what is next
   ([full history](archive/PROGRESS-history-2026-12.md) up to 2026-12-11)
-- [Decisions](decisions/): accepted decisions; newer ones override older
+- [Decisions](decisions/README.md) (index): accepted decisions; newer ones override older
   text. The review Action's own early decisions are in
   [decisions/review](decisions/review/). Number 0052 is unused (withdrawn).
 - [Proposals](proposals/): changes waiting for the owner (D0034)

@@ -2,7 +2,10 @@
 
 [![CI](https://github.com/visieai/specone/actions/workflows/ci.yml/badge.svg?event=merge_group)](https://github.com/visieai/specone/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/visieai/specone)](https://github.com/visieai/specone/releases)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](#requirements)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Spec-driven development for AI coding agents, with tests proven red then green by a CLI.
 
 specone turns a plain idea into tested, reviewed code with your AI coding
 agent. You approve a short spec; the CLI, not the AI, checks that every
@@ -13,6 +16,14 @@ what you asked. specone checks it by code, and asks you only when a
 decision is needed. More: [why spec-driven](#why-spec-driven).
 
 **Status:** version 0.31.0, see [Versions](#versions).
+
+**Contents:** [How it works](#how-it-works) ·
+[Requirements](#requirements) · [Quick start](#quick-start) ·
+[What's new](#whats-new-in-v032) · [Commands](#commands) ·
+[Security check](#security-check) · [Supported AI tools](#supported-ai-tools) ·
+[CI](#check-every-pull-request) · [Privacy](#privacy) ·
+[Versions](#versions) · [Learn more](#learn-more) · [Support](#support) ·
+[Contributing](#contributing) · [License](#license)
 
 ## How it works
 
@@ -49,45 +60,34 @@ files and tasks that cover every AC).
   (such as `.env`), or files you list in `[secrets] files`; in Claude Code a
   hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
-- **Next step often one key away:** setup turns on prompt suggestions in
-  Claude Code, so the `Next:` step often shows as grey text you accept
-  with the right arrow or Tab. Claude Code makes these suggestions on a
-  best-effort basis and skips them in some turns; the `Next:` line always has
-  the command. Turn it off in `/config`.
 
-## Security check
+## Requirements
 
-`/specone:security [folder]` in Claude Code, `$specone-security` in Codex,
-or ask for the skill `specone-security` in Copilot and other tools. It checks
-the whole project or one folder; the dependency check is always project-wide.
-
-- **Code:** an AI security review (a separate read-only reviewer where the tool has subagents), then a second pass keeps only findings it can reproduce.
-- **Dependencies:** the versions in your Python, Node and Go manifests are checked against OSV (osv.dev); with a supported lockfile, the packages it pulls in too (list in [docs/security.md](docs/security.md)). A package a lockfile resolves from a private registry is not sent and is listed by name only; when the project sets a private registry or index, packages whose lockfile does not record their source are not sent either. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
-- **Fixes:** you pick what to fix, and each item not picked needs your reason. A code finding a local test can reproduce is fixed through `/specone:fix` with a test that fails first; other picked items and upgrades (each after your yes) are changed on a `fix/secure-<date>` branch and not committed, so you review them first. Each open item gets one `/specone:fix` command; an advisory with no fixed version can be replaced, removed, mitigated in code or waived. A SARIF report is written to `.specone/reports/`.
-- **Weekly:** `specone init --audit-schedule` adds an optional weekly dependency check in GitHub Actions ([details](#check-every-pull-request)).
-- **Limits:** an AI review can miss problems, and a package whose lockfile does not record its registry is sent to OSV unless a private setting or `[audit] private_packages` covers it ([docs/security.md](docs/security.md)).
-
-```text
-1 code issue (1 critical) and 1 vulnerable package (1 high).
-F1 critical src/pay.py:12 Stripe key sk_live_**** committed in code
-Why it matters: anyone with the code can charge cards with this key
-Fix: read the key from the environment and rotate it
-GHSA-0000-0000-0000 high requirements.txt:3 example-lib 1.2.0 allows path traversal
-Why it matters: a crafted file name can read files outside the upload folder
-Fix: Upgrade example-lib to 1.2.5
-...
-Open items: F1 critical /specone:fix Stripe key committed in code (src/pay.py:12)
-Next: /specone:fix Stripe key committed in code (src/pay.py:12)
-```
+- Python 3.11 or newer, and git.
+- For the Claude Code plugin: Claude Code 2.1.275 or later (older
+  versions: [docs/install.md](docs/install.md#claude-code-plugin)).
+- For other AI tools or a terminal: [uv](https://docs.astral.sh/uv/getting-started/installation/)
+  (or pipx, see [docs/install.md](docs/install.md#one-person-uv-or-pipx)).
+- `gh` (GitHub CLI) only for `specone pr` and `specone approve --pr`.
+- The network only for `specone audit` and the daily update check
+  ([Privacy](#privacy)).
+- macOS, Linux or Windows; CI tests all three.
 
 ## Quick start
 
-You need Python 3.11 or newer and git. specone detects Python, Node
-(JavaScript and TypeScript) and Go projects. Python, Node and Go projects are
-each tested end to end in CI on fixture projects. In Claude Code, install once:
+specone detects Python, Node (JavaScript and TypeScript) and Go projects
+(`specone audit` covers the same three ecosystems). Python, Node and Go
+projects are each tested end to end in CI on fixture projects. In Claude
+Code, install once:
 
 ```text
 /plugin install specone --marketplace visieai/specone#dist-v0.31.0
+```
+
+For any other AI tool, or a terminal, install the CLI once:
+
+```sh
+uv tool install "git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli"
 ```
 
 Then, in your project:
@@ -96,12 +96,15 @@ Then, in your project:
 /specone:spec Users can reset their password by email
 ```
 
-Or just describe what you want in your own words; specone starts by itself
-(use `/specone:spec` to be sure). The first run sets up the project, with at
+Or describe the feature in plain words; specone usually picks it up (use
+`/specone:spec` to be sure). The first run sets up the project, with at
 most one setup question. Then specone asks only what the code cannot answer,
 writes the spec and waits for you to approve its ACs. After that it plans,
 writes tests that fail first, writes the code, reviews, verifies, updates
-the project's knowledge notes and finishes.
+the project's knowledge notes and finishes. Each reply ends with one
+`Next:` line; setup turns on prompt suggestions in Claude Code, so that
+step often shows as grey text you accept with Tab
+([details](docs/guide.md#what-you-do)).
 
 <details>
 <summary>What a run looks like (shortened)</summary>
@@ -140,10 +143,8 @@ spec's `state.json`, so the evidence stays in the repository.
 
 - **Using OpenAI Codex?** Follow the [Specone setup for Codex](#openai-codex-cli).
 - **Using GitHub Copilot?** Follow the [Copilot setup](#github-copilot).
-- **Another AI tool or a terminal?** Install specone with
-  [uv](https://docs.astral.sh/uv/getting-started/installation/):
-  `uv tool install "git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli"`,
-  then run `specone init --tools <name>` once in the project (other tools
+- **Another AI tool?** Install the CLI (above), run
+  `specone init --tools <name>` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
   Follow the setup steps printed by `specone init`.
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
@@ -154,9 +155,8 @@ spec's `state.json`, so the evidence stays in the repository.
 - **Upgrading?** Install the new tag
   ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then
   update with `/specone:init`, or `specone init` in a terminal, once in each
-  project. `specone next` tells you when it is needed, and also when a
-  newer release is out (turn that notice off with
-  `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`).
+  project; `specone next` tells you when. If you edited a skill copy,
+  `specone init --replace-skills` backs it up and places the new one.
 
 Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read
@@ -164,11 +164,7 @@ the one-page [guide](docs/guide.md).
 
 ### OpenAI Codex CLI
 
-1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
-
-   ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli"
-   ```
+1. Install the CLI ([above](#quick-start)).
 
 2. In a terminal, run:
 
@@ -198,11 +194,7 @@ the one-page [guide](docs/guide.md).
 
 ### GitHub Copilot
 
-1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/):
-
-   ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli"
-   ```
+1. Install the CLI ([above](#quick-start)).
 
 2. In a terminal, run:
 
@@ -219,6 +211,23 @@ the one-page [guide](docs/guide.md).
 
 In VS Code, enable `chat.useAgentsMdFile` so Copilot reads the project
 instructions in `AGENTS.md`.
+
+## What's new in v0.32
+
+- `specone init --replace-skills` places the new skill when you edited a
+  copy (yours goes to `.specone/backup/`); untouched skills a release no
+  longer ships are removed.
+- `specone audit`: `[audit] private_packages` and `GOPRIVATE` keep names
+  off OSV, and the Go standard library is checked. An advisory with no fix
+  can be replaced, mitigated or waived; only you store a waiver
+  (`/specone:waive <advisory ID> <reason>`, for 30 days).
+- The security report uses four severities: critical, high, medium, low.
+- Questions come as a picker, or as lettered text with a recommended
+  answer; `yes` accepts every recommendation.
+- Red and green runs run only the spec's own tests; the full suite runs in
+  verify.
+
+Full list, with the behavior changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Optional settings
 
@@ -256,7 +265,7 @@ terminal commands for you.
 | `$specone-security [folder]` | `/specone:security [folder]` | Review the code and audit the dependencies for security problems |
 | `$specone-init` | `/specone:init` | Set up again, or change settings |
 | `specone approve <ID>` (terminal) | `/specone:approve [<ID>...] [--pr <N>]` | Approve a spec's ACs (only you can start it) |
-| `specone findings waive <ID> <F> --reason "<text>"` (terminal) | `/specone:waive <ID> <finding> <reason>` | Waive a review finding with a reason (only you) |
+| `specone findings waive <ID> <F> --reason "<text>"` or `specone audit waive <advisory ID> --reason "<text>"` (terminal) | `/specone:waive <ID> <finding> <reason>` or `/specone:waive <advisory ID> <reason>` | Waive a review finding, or a dependency advisory for 30 days, with a reason (only you) |
 | `specone findings accept <ID> <F>` (terminal) | `/specone:accept <ID> <finding>` | Accept a review finding's risk (only you) |
 
 A stopped run (a question, your approval) goes on with the same command.
@@ -279,6 +288,31 @@ For example, `specone status` and `.specone/bin/specone status` both show projec
 `status`, `next`, `validate`, `audit`), **you decide** (`approve`) and
 **used by the skills** (the rest).
 
+## Security check
+
+`/specone:security [folder]` in Claude Code, `$specone-security` in Codex,
+or ask for the skill `specone-security` in Copilot and other tools. It checks
+the whole project or one folder; the dependency check is always project-wide.
+
+- **Code:** an AI security review (a separate read-only reviewer where the tool has subagents), then a second pass keeps only findings it can reproduce.
+- **Dependencies:** the versions in your Python, Node and Go manifests are checked against OSV (osv.dev); with a supported lockfile, the packages it pulls in too (list in [docs/security.md](docs/security.md)). For Go, the standard library is checked at the `toolchain` or `go` version in `go.mod`. A package a lockfile resolves from a private registry is not sent and is listed by name only; when the project sets a private registry or index, packages whose lockfile does not record their source are not sent either. It needs the network: offline it shows the code findings, writes no report and fixes nothing.
+- **Fixes:** you pick what to fix, and each item not picked needs your reason. A code finding a local test can reproduce is fixed through `/specone:fix` with a test that fails first; other picked items and upgrades (each after your yes) are changed on a `fix/secure-<date>` branch and not committed, so you review them first. Each open item gets one `/specone:fix` command; an advisory with no fixed version can be replaced (or removed), mitigated in code, or waived with a reason. A SARIF report is written to `.specone/reports/`.
+- **Weekly:** `specone init --audit-schedule` adds an optional weekly dependency check in GitHub Actions ([details](#check-every-pull-request)).
+- **Limits:** an AI review can miss problems, and a package whose lockfile does not record its registry is sent to OSV unless a private setting or `[audit] private_packages` covers it ([docs/security.md](docs/security.md)).
+
+```text
+1 code issue (1 critical) and 1 vulnerable package (1 high).
+F1 critical src/pay.py:12 Stripe key sk_live_**** committed in code
+Why it matters: anyone with the code can charge cards with this key
+Fix: read the key from the environment and rotate it
+GHSA-0000-0000-0000 high requirements.txt:3 example-lib 1.2.0 allows path traversal
+Why it matters: a crafted file name can read files outside the upload folder
+Fix: Upgrade example-lib to 1.2.5
+...
+Open items: F1 critical /specone:fix Stripe key committed in code (src/pay.py:12)
+Next: /specone:fix Stripe key committed in code (src/pay.py:12)
+```
+
 ## Supported AI tools
 
 Every tool gets the same skills and rules. The status says how far each
@@ -298,10 +332,13 @@ Native plugins for other tools are a proposal
 
 Verified: Claude Code. Integration files verified: OpenAI Codex and
 GitHub Copilot. Compatible: Cursor, Antigravity CLI (`agy`), Gemini CLI,
-Windsurf, Cline, OpenCode, Zed and Aider (no `--tools` name; it reads
-`AGENTS.md`). The full table (the `--tools`
+Windsurf, Cline, OpenCode, Zed, and Aider (Aider has no `--tools` name; it
+reads `AGENTS.md`). The full table (the `--tools`
 name, skills folder and how to start in each tool) is in
-[docs/install.md](docs/install.md#supported-ai-tools).
+[docs/install.md](docs/install.md#supported-ai-tools). Live checks: the
+owner runs one headless scenario in Gemini CLI, OpenCode, Codex and
+Antigravity once per release; the results, once run, are in
+[docs/install.md](docs/install.md#live-checks).
 
 Several at once: `specone init --tools codex,cursor`. With the plugin, leave
 `claude` out, or each skill shows twice.
@@ -362,6 +399,18 @@ workflows in a public repository after 60 days without activity.
 adds a GitHub Actions workflow that runs `specone validate --require-tests`
 on each pull request. [Details](docs/install.md#pull-request-check).
 
+## Privacy
+
+specone sends no telemetry. `specone next` asks GitHub for the latest
+release at most once a day; it sends no project data, is off in CI, and
+`SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false` turns it off.
+`specone audit` sends package names and versions to OSV (osv.dev), never
+packages from a private registry or named in `[audit] private_packages`.
+`specone pr` and `specone approve --pr` talk to GitHub through `gh`, with
+your login. The review Action sends the pull request diff to the LLM
+provider whose key you give it. Details:
+[network use](docs/install.md#network-use).
+
 ## Versions
 
 The latest stable release is v0.31.0, and releases follow semantic
@@ -378,11 +427,19 @@ when one is needed, is in the [changelog](CHANGELOG.md).
   tool, CI, Spec Kit and Superpowers
 - [Use cases](docs/USE_CASES.md): the seven jobs specone does
 - [Spec format](docs/spec-format.md): specone's open spec format, version 1
+- [CLI JSON output](docs/cli-json.md): for scripts
+- [What semver covers](docs/contract.md): the stable surface
 - [Review Action](review/README.md)
 - [Troubleshooting](docs/troubleshooting.md): setup and upgrade problems
 - [All documentation](docs/README.md), including the developer docs
 - [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and the
   [Changelog](CHANGELOG.md)
+
+## Support
+
+Questions and bugs: [GitHub issues](https://github.com/visieai/specone/issues)
+(use the issue forms). Security problems: report them privately, see
+[SECURITY.md](SECURITY.md).
 
 ## Contributing
 

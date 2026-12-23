@@ -1,6 +1,6 @@
 # Proposal: a human-only way to store advisory waivers
 
-Status: proposed (2026-12-23), for v0.33. From the v0.32 release audit
+Status: accepted (2026-12-23); built in v0.32 as WAIVER-HUMAN. From the v0.32 release audit
 (WAIVER-STORE).
 
 **Problem.** `specone audit --sarif --input` stores every advisory waiver

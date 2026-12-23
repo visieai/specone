@@ -295,7 +295,7 @@ Every user command ends with one suggested next step computed by
 `specone next`, and offers to run it (D0023).
 
 Hidden skills: plan, implement, review, verify, done. Removed as user
-commands (owner plan 2026-12-02, PROGRESS section B.3): `/specone:build`
+commands (D0040, owner plan 2026-12-02; history): `/specone:build`
 (its flow is in `spec`), `/specone:validate` (the CLI `specone validate`
 stays) and `/specone:superpowers-check` (the hook stays).
 `specone --help` groups the CLI into "you use" (init, status, next,

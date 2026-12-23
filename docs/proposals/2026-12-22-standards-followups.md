@@ -1,6 +1,6 @@
 # Proposal: standards follow-ups after v0.32
 
-Status: proposed (2026-12-22), for the batch after v0.32. From the v0.32
+Status: accepted into v0.32 (owner, 2026-12-23): S1 GO-VERSION-OVERRIDE, S2 WAIVER-STORE, S3 MORE-LOCKFILES, S4 METRICS-SINCE, S5-S7 as below. Proposed 2026-12-22, for the batch after v0.32. From the v0.32
 standards check (owner rule: every change follows the common practice of
 similar tools).
 
