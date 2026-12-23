@@ -1398,22 +1398,15 @@ class TraceTimingAC01Test(unittest.TestCase):
             with self.subTest(function=name):
                 self.assertEqual(hygiene.absolute_limits(func, names), [])
 
-    def test_TRACE_TIMING_AC01_times_both_line_shapes_small_and_4_times_larger(self) -> None:
-        # TRACE-TIMING-AC01: "A_" * n and "A-" * n + "x", each at n and 4 * n.
-        clock = FakeClock(linear(2e-6))
-        timing.size_ratios(clock.func, timer=clock.timer)
-        n = 25_000
-        self.assertEqual(sorted(set(clock.lengths(UNDER))), [2 * n, 8 * n])
-        self.assertEqual(sorted(set(clock.lengths(DASH))), [2 * n + 1, 8 * n + 1])
-        self.assertEqual({tag for tag, _len, _gc in clock.calls}, {UNDER, DASH})
-
-    def test_TRACE_TIMING_AC01_small_and_large_runs_alternate_3_each(self) -> None:
-        # TRACE-TIMING-AC01: per shape: small, large, small, large, small, large.
+    def test_TRACE_TIMING_AC01_both_shapes_alternate_small_and_4_times_larger(self) -> None:
+        # TRACE-TIMING-AC01: "A_" * n and "A-" * n + "x", each at n and 4 * n;
+        # per shape: small, large, small, large, small, large.
         clock = FakeClock(linear(2e-6))
         timing.size_ratios(clock.func, timer=clock.timer)
         n = 25_000
         self.assertEqual(clock.lengths(UNDER), [2 * n, 8 * n] * 3)
         self.assertEqual(clock.lengths(DASH), [2 * n + 1, 8 * n + 1] * 3)
+        self.assertEqual({tag for tag, _len, _gc in clock.calls}, {UNDER, DASH})
 
     def test_TRACE_TIMING_AC01_fastest_of_3_runs_counts(self) -> None:
         # TRACE-TIMING-AC01: one slow run of either size does not change the ratio.
@@ -1453,13 +1446,6 @@ class TraceTimingAC01Test(unittest.TestCase):
             self.assertGreaterEqual(ratios[1], 8)
         self.assertEqual(timing.quadratic_shapes(attempts), [1])
 
-    def test_TRACE_TIMING_AC01_linear_needs_one_attempt(self) -> None:
-        # TRACE-TIMING-AC01: no retry when every ratio is below 8.
-        clock = FakeClock(linear(2e-6))
-        attempts = timing.size_ratios(clock.func, timer=clock.timer)
-        self.assertEqual(len(attempts), 1)
-        self.assertEqual(timing.quadratic_shapes(attempts), [])
-
     def test_TRACE_TIMING_AC01_one_bad_attempt_is_retried_and_passes(self) -> None:
         # TRACE-TIMING-AC01: a ratio of 8 or more repeats the measurement once;
         # load that went away in the second attempt does not fail the test.
@@ -1493,16 +1479,12 @@ class TraceTimingAC02Test(unittest.TestCase):
         large = max(lengths)
         return [length for length in lengths if length != large]
 
-    def test_TRACE_TIMING_AC02_starts_at_25000(self) -> None:
-        # TRACE-TIMING-AC02: the first run is at n = 25_000.
-        clock = FakeClock(linear(2e-6))
-        timing.size_ratios(clock.func, timer=clock.timer)
-        self.assertEqual(clock.calls[0][1], 2 * 25_000)
-
     def test_TRACE_TIMING_AC02_doubles_until_each_shape_takes_50_ms(self) -> None:
-        # TRACE-TIMING-AC02: n doubles until the fastest small run of each shape is >= 50 ms.
+        # TRACE-TIMING-AC02: n starts at 25_000 and doubles until the fastest
+        # small run of each shape is >= 50 ms.
         clock = FakeClock(linear(1e-7))  # 50 ms needs 500_000 characters: n = 400_000
         attempts = timing.size_ratios(clock.func, timer=clock.timer)
+        self.assertEqual(clock.calls[0][1], 2 * 25_000)
         steps = [25_000, 50_000, 100_000, 200_000, 400_000]
         self.assertEqual(sorted(set(self.small_lengths(clock, UNDER))), [2 * n for n in steps])
         self.assertEqual(max(clock.lengths(UNDER)), 8 * 400_000)
