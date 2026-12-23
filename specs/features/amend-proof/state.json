@@ -58,6 +58,22 @@
       "output_tail": "python3 scripts/test_spec.py \"AMEND-PROOF\"\nOK: 1 modules, 15 tests, 1 workers (load 19.9 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AMEND-PROOF",
+      "command_sha256": "09d49e7a18a166c3caba677b015481c0f0835c41d66735b0e81428fe05c7a861",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "74d89204079b19db1da5fe9717e1b4d2a738e42d",
+      "dirty": false,
+      "duration_s": 3.533,
+      "started_at": "2026-12-23T09:46:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMEND-PROOF\"\nOK: 1 modules, 15 tests, 1 workers (load 17.1 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [

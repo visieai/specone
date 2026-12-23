@@ -51,6 +51,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for AMEND-PROOF-AC01, AMEND-PROOF-AC02, AMEND-PROOF-AC03 and AMEND-PROOF-AC04 (covers: AMEND-PROOF-AC01, AMEND-PROOF-AC02, AMEND-PROOF-AC03, AMEND-PROOF-AC04)
-- [ ] 1.2 Proof rule, `amend --source`, the guarded move, approve's second move and the done check (covers: AMEND-PROOF-AC01, AMEND-PROOF-AC02, AMEND-PROOF-AC03, AMEND-PROOF-AC04; reuse: `all_runs` (plugin/cli/src/specone/shared_proof.py:50), `failed_by` (plugin/cli/src/specone/shared_proof.py:97), `reused_record` (plugin/cli/src/specone/shared_proof.py:172), `implementing_start` (plugin/cli/src/specone/workflow.py:1121))
-- [ ] 1.3 Schemas, docs, reopen skill text; amends of SPEC-AMEND and CLI-STATE (covers: AMEND-PROOF-AC01, AMEND-PROOF-AC02, AMEND-PROOF-AC03; reuse: `add_history` (plugin/cli/src/specone/amend.py:50), `make skills` (Makefile))
+- [x] 1.1 Write failing tests for AMEND-PROOF-AC01, AMEND-PROOF-AC02, AMEND-PROOF-AC03 and AMEND-PROOF-AC04 (covers: AMEND-PROOF-AC01, AMEND-PROOF-AC02, AMEND-PROOF-AC03, AMEND-PROOF-AC04)
+- [x] 1.2 Proof rule, `amend --source`, the guarded move, approve's second move and the done check (covers: AMEND-PROOF-AC01, AMEND-PROOF-AC02, AMEND-PROOF-AC03, AMEND-PROOF-AC04; reuse: `all_runs` (plugin/cli/src/specone/shared_proof.py:50), `failed_by` (plugin/cli/src/specone/shared_proof.py:97), `reused_record` (plugin/cli/src/specone/shared_proof.py:172), `implementing_start` (plugin/cli/src/specone/workflow.py:1121))
+- [x] 1.3 Schemas, docs, reopen skill text; amends of SPEC-AMEND and CLI-STATE (covers: AMEND-PROOF-AC01, AMEND-PROOF-AC02, AMEND-PROOF-AC03; reuse: `add_history` (plugin/cli/src/specone/amend.py:50), `make skills` (Makefile))
