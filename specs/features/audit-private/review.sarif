@@ -7,22 +7,114 @@
         "driver": {
           "name": "specone",
           "version": "0.31.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/amended-ac02-lockfiles-untested"
+            },
+            {
+              "id": "spec-compliance/cli-json-recorded-source-list-stale"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/cli-json-recorded-source-list-stale",
+          "level": "warning",
+          "message": {
+            "text": "docs/cli-json.md says a source is recorded 'only by' npm and yarn v1 resolved, uv, Poetry legacy and Pipfile index, omitting npm-shrinkwrap.json, bun.lock and pylock.toml that amended AC02 adds."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 503
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "cli-json-recorded-source-list-stale",
+            "file": "docs/cli-json.md",
+            "line": 503,
+            "ac": "AUDIT-PRIVATE-AC02",
+            "summary": "docs/cli-json.md says a source is recorded 'only by' npm and yarn v1 resolved, uv, Poetry legacy and Pipfile index, omitting npm-shrinkwrap.json, bun.lock and pylock.toml that amended AC02 adds.",
+            "evidence": "cli-json.md: 'A source is recorded only by npm and yarn v1 resolved, uv source.registry, a Poetry legacy url and a Pipfile index.' vs AC02 And: '... a non-empty bun.lock registry item ... pylock.toml index else sdist and wheels URLs'; code locks.private_entries reads bun.lock and pylock.toml.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T09:23:59Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "9abfa6a5dc1a6e6f920cb1ec55e336d80948401009d11fbac1aa20aac245572f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/amended-ac02-lockfiles-untested",
+          "level": "warning",
+          "message": {
+            "text": "No test citing AUDIT-PRIVATE-AC02 covers the amended recorded-source lockfiles (npm-shrinkwrap.json, bun.lock, pylock.toml) under a private setting; only pylock.toml is exercised, by a MORE-LOCKFILES-AC03 test."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_audit_private.py"
+                },
+                "region": {
+                  "startLine": 248
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "amended-ac02-lockfiles-untested",
+            "file": "plugin/cli/tests/test_audit_private.py",
+            "line": 248,
+            "ac": "AUDIT-PRIVATE-AC02",
+            "summary": "No test citing AUDIT-PRIVATE-AC02 covers the amended recorded-source lockfiles (npm-shrinkwrap.json, bun.lock, pylock.toml) under a private setting; only pylock.toml is exercised, by a MORE-LOCKFILES-AC03 test.",
+            "evidence": "grep finds no bun/pylock/shrinkwrap in test_audit_private.py; test_more_lockfiles.py:468 test_MORE_LOCKFILES_AC03_recorded_source_and_private_index. Behavior checked ad hoc: bun.lock '' registry entries withheld with registry_unrecorded, shrinkwrap resolved entries judged by source.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T09:23:59Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "7678fa8cd3be1d33984f20f5952811ccf808dec48e9890dcdc23a16ad25d5a42"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "AUDIT-PRIVATE",
         "last_review": {
-          "commit": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
-          "spec_sha256": "72e12c6a95d1d3fe1a4f9f75bd0408c975da96538a76391528a595b3f3680258",
-          "ac_sha256": "dfc9cff7eca40abf402fef998c99646063d978625ad8a2a381a6a723d114b464",
-          "at": "2026-12-23T00:03:28Z",
+          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+          "spec_sha256": "199e1b516519805d9905af0d7de54b7209f4d72051e70993c2a8f1a0f339efea",
+          "ac_sha256": "bb4a52b3ba5ffc6c783cf7869f300387d4fb68a991fceb8a7fbb2b95549bb586",
+          "at": "2026-12-23T09:23:59Z",
           "lenses": {
-            "spec-compliance": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
-            "security": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b"
+            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "1.2": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
