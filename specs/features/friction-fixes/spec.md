@@ -34,8 +34,9 @@ yet.
 
 - **Given** a spec in `verifying`
 - **When** `specone next <ID>` prints text
-- **Then** the reason names the step: run the review if none is current, else
-  verify (tests, lint, typecheck and the spec check)
+- **Then** the reason names the step `specone next` gives in `step`: run the
+  review when `step` is `review`, else verify (tests, lint, typecheck and the
+  spec check), so the text and the JSON agree
 
 ### FRICTION-FIXES-AC03: The implement skill explains a valid red run
 
@@ -54,3 +55,4 @@ yet.
 
 - 2026-12-10: Created from pilot friction 5, 6 and 8 (owner: "do all").
 - 2026-12-11: Done (full lane); change note changes/2026-12-11-friction-fixes.md.
+- 2026-12-23: FRICTION-FIXES-AC02 amended: the reason follows `step`, so text and JSON agree (v0.32 next-step check).

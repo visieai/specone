@@ -137,3 +137,4 @@ verify note); the other rows by the AC tests and
 
 - 2026-12-23: Created (owner: "do all in 32"; v0.32 leftovers: hook bytecode cache, unused plugin templates, help grouping, reuse note, DIST-SMOKE F3).
 - 2026-12-23: FINISH-TOUCHES-AC02 amended: the removed-path scan leaves out the bodies of D0013, D0029 and D0035, which stay unchanged as records; their Status line carries the note (build found the two rules conflicted).
+- 2026-12-23: FINISH-TOUCHES-AC02 amended: review and build findings (2026-12-23): AC wording follows the owner decisions; owner re-approval

@@ -238,3 +238,4 @@ lists the commands; the one next step is shown by `/specone:status`.
   several findings, owner-word errors, the exact last line of help, the
   shared next-step block.
 - 2026-12-23: WAIVE-ONE-AC02 amended: old waivers without a type count as `untyped` (owner, review F2).
+- 2026-12-23: WAIVE-ONE-AC02 amended: review and build findings (2026-12-23): AC wording follows the owner decisions; owner re-approval

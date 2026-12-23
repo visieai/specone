@@ -1,32 +1,9 @@
 {
   "schema_version": 1,
   "id": "WAIVE-ONE",
-  "state": "reviewing",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T16:04:32Z",
-    "hash": "60aaf70274e84bbaf9be090df079d43bba00f1ca1956b93acdd9d660a1242edf",
-    "ac_hashes": {
-      "WAIVE-ONE-AC01": "2a8bf9974402259e9547b21e49c3e2d32ba8b800b42fc50d09215d83b9f18271",
-      "WAIVE-ONE-AC02": "c9b0c59525e7636396dc2f8922757f1e430f9225b98c88fbd561e584c7801f0a",
-      "WAIVE-ONE-AC03": "93405e942958019c80aa75903466dc5b832b4875dad75fe44556336908acf821",
-      "WAIVE-ONE-AC04": "bad463b5d7dbc563560daa5bd63caef90cfc7a80493889c803324d725f45f9f7",
-      "WAIVE-ONE-AC05": "e4d511f1c2ac5ebe602f8ed787d32fe7d7f778587911291abdf67622c7ace61f",
-      "WAIVE-ONE-AC06": "ec1fa3ad5c7979bec5e3f7281303fcf0106b5bd2a15f2b5ab8144f9bb9cb698c",
-      "WAIVE-ONE-AC07": "f6ab02d948777e7ded2abd55a70b13932a64bb00be8cf8cc11764d4a2b5fce47"
-    },
-    "hash_version": 2,
-    "test_hash": "74775437b1bf4d7db1a106c323405899e1d54f3071ad8e9f8144f89267fe0ca9",
-    "test_field_hashes": {
-      "test": "6edcce31b8a23080e4e7bb6b3a0dadd792e2fc19e12cfa92747b820ef0ddfa48",
-      "tests": "8fbf2c0cd874aad4c062c900acb5a90b33d258178cf88bc0f7797e90af619dd0"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -117,10 +94,29 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-23T16:57:03Z",
+      "by": "specone",
+      "note": "review and build findings (2026-12-23): AC wording follows the owner decisions; owner re-approval",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "3af7a29ac2caefc37b389935af7e2b05e10a8d2d",
     "at": "2026-12-23T16:39:02Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "WAIVE-ONE-AC01": "2a8bf9974402259e9547b21e49c3e2d32ba8b800b42fc50d09215d83b9f18271",
+    "WAIVE-ONE-AC02": "c9b0c59525e7636396dc2f8922757f1e430f9225b98c88fbd561e584c7801f0a",
+    "WAIVE-ONE-AC03": "93405e942958019c80aa75903466dc5b832b4875dad75fe44556336908acf821",
+    "WAIVE-ONE-AC04": "bad463b5d7dbc563560daa5bd63caef90cfc7a80493889c803324d725f45f9f7",
+    "WAIVE-ONE-AC05": "e4d511f1c2ac5ebe602f8ed787d32fe7d7f778587911291abdf67622c7ace61f",
+    "WAIVE-ONE-AC06": "ec1fa3ad5c7979bec5e3f7281303fcf0106b5bd2a15f2b5ab8144f9bb9cb698c",
+    "WAIVE-ONE-AC07": "f6ab02d948777e7ded2abd55a70b13932a64bb00be8cf8cc11764d4a2b5fce47"
+  },
+  "previous_hash_version": 2
 }
