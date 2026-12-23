@@ -1061,6 +1061,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             known = ", ".join(KNOWN_LENSES)
             raise UsageError(f"unknown_lens: --lens {args.lens!r} is not one of {known}")
         spec = find_spec(project, args.id, writes=True)
+        # JSON-CONTRACT-AC05: an unreadable state.json fails before review.sarif is written.
+        load_state(project, str(spec.id), spec=spec)
         lock = _local_file(project, spec)
         task = _task_arg(args.task)
         dirty = task is None and bool(dirty_feature_files(project, spec))

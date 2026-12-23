@@ -13,6 +13,7 @@ import os
 import sys
 from collections.abc import Callable, Sequence
 from importlib import import_module
+from pathlib import Path
 from typing import Any, NoReturn, cast
 
 from specone import __version__
@@ -27,7 +28,7 @@ from specone.command import (
 )
 from specone.command import SpeconeError as SpeconeError
 from specone.command import error_payload as error_payload
-from specone.project import load_project
+from specone.project import DEFAULT_CONFIG, Project, load_project
 
 
 def _commands() -> tuple[Callable[[Subparsers], None], ...]:
@@ -374,7 +375,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.print_help()
             return 0
         read_free_text(args)
-        project = load_project(getattr(args, "root", None), need_config=args.needs_config)
+        try:
+            project = load_project(getattr(args, "root", None), need_config=args.needs_config)
+        except SpeconeError:
+            if not getattr(args, "config_errors_ok", False):
+                raise
+            # JSON-CONTRACT-AC04: the command reports the config error itself.
+            project = Project(root=Path.cwd(), config=dict(DEFAULT_CONFIG), has_config=False)
         result: Result = args.run(args, project)
     except SpeconeError as err:
         _report_error(str(err), want_json)
