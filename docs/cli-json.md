@@ -17,7 +17,7 @@ messages for people go to stderr.
   from stdin. These options accept it: `--note` (`state set`, `approve`,
   `amend`, `handoff`), `--question` (`state set`, `metrics add`), `--spec-finding`
   (`metrics add`), `--title` (`new`), `--reason` (`findings waive`,
-  `knowledge record`) and `--summary` (`knowledge record`). One trailing
+  `audit waive`, `knowledge record`) and `--summary` (`knowledge record`). One trailing
   newline is removed. The rest is used exactly as given: `$(...)`,
   backticks and quotes are stored unchanged. Empty stdin is a usage error
   (exit 2), and so are two options given as `-` in one command. Skills pass

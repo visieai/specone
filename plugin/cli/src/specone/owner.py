@@ -336,14 +336,16 @@ def _run(args: argparse.Namespace, project: Project, acted: list[str]) -> Result
 
 
 def _is_spec(project: Project, word: str) -> bool:
-    """Tells whether a word names a spec of the project, as `findings waive` finds it."""
-    from specone.state import find_spec
+    """Tells whether a word names a spec of the project, as `findings waive` finds it.
 
-    try:
-        find_spec(project, word)
-    except SpeconeError:
-        return False
-    return True
+    A matching spec that cannot be read still counts, so `findings waive`
+    reports it instead of the word being read as an advisory ID.
+    """
+    from specone.spec import load_specs, select
+
+    specs, failures = load_specs(project)
+    found, broken, _unknown = select(specs, failures, [word])
+    return bool(found or broken)
 
 
 def _delegate(project: Project, action: str, words: str, want_json: bool) -> Result | None:
