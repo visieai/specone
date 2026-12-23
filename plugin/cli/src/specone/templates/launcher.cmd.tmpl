@@ -10,5 +10,5 @@ where python >nul 2>nul || goto nopython
 python "%SPECONE_LAUNCHER%" %*
 exit /b %ERRORLEVEL%
 :nopython
->&2 echo specone needs Python 3.11 or newer (found none); get it at https://www.python.org/downloads/
+>&2 echo specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: none)
 exit /b 2

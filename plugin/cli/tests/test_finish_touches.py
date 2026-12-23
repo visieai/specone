@@ -205,19 +205,53 @@ class GuardCacheAC01Test(LauncherCase):
             ("darwin", {"HOME": ""}, None),
             ("linux", {}, None),
             ("win32", {"LOCALAPPDATA": "", "HOME": home}, None),
+            # v0.32 final audit: only an absolute HOME or LOCALAPPDATA is used.
+            ("darwin", {"HOME": "rel"}, None),
+            ("linux", {"HOME": "~"}, None),
+            ("linux", {"HOME": "rel", "XDG_CACHE_HOME": xdg}, None),
+            ("win32", {"LOCALAPPDATA": "rel"}, None),
         ]
         for platform, env, want in rows:
             with self.subTest(platform=platform, env=env):
                 self.assertEqual(cache_folder(env, platform), want)
 
+    def test_FINISH_TOUCHES_AC01_cache_inside_project_or_plugin_is_not_used(self) -> None:
+        # FINISH-TOUCHES-AC01 (v0.32 final audit): a home that is the current
+        # folder, inside it, inside the plugin folder, relative or `~` gives no
+        # cache: no bytecode anywhere, output as without the cache.
+        baseline = self.run_launcher(self.env(HOME="", LOCALAPPDATA=""))
+        home_var = "LOCALAPPDATA" if os.name == "nt" else "HOME"
+        cases = {
+            "project": str(self.project),
+            "inside project": str(self.project / "sub"),
+            "inside plugin": str(self.plugin / "cli"),
+            "relative": "sub",
+            "tilde": "~",
+        }
+        for case, home in cases.items():
+            with self.subTest(case=case):
+                self.assertEqual(self.run_launcher(self.env(**{home_var: home})), baseline)
+                self.assertEqual(pyc_files(self.tmp), [])
+                self.assert_no_pycache()
+                for folder in (self.project / "sub", self.project / "~"):
+                    self.assertFalse(folder.exists(), folder)
+
     def test_FINISH_TOUCHES_AC01_other_commands_and_user_prefix(self) -> None:
-        # FINISH-TOUCHES-AC01: other commands write no bytecode; a user's
-        # PYTHONPYCACHEPREFIX is kept.
+        # FINISH-TOUCHES-AC01 (owner decision 2026-12-23, v0.32 speed audit):
+        # every command uses the same cache; without a safe cache folder it
+        # writes no bytecode; a user's PYTHONPYCACHEPREFIX is kept.
+        cache = expected_cache(self.home)
         code, out, err = self.run_launcher(self.env(), "--version")
         self.assertEqual(code, 0, err)
         self.assertIn("specone", out)
+        self.assertTrue(pyc_files(cache), f"no bytecode under {cache}")
+        self.assertEqual([p for p in pyc_files(self.tmp) if not p.is_relative_to(cache)], [])
+        shutil.rmtree(self.home)
+        self.home.mkdir()
+        home_var = "LOCALAPPDATA" if os.name == "nt" else "HOME"
+        code, out, err = self.run_launcher(self.env(**{home_var: str(self.project)}), "--version")
+        self.assertEqual(code, 0, err)
         self.assertEqual(pyc_files(self.tmp), [])
-        self.assertFalse(expected_cache(self.home).exists())
         own = self.tmp / "own"
         code, _out, err = self.run_launcher(self.env(PYTHONPYCACHEPREFIX=str(own)))
         self.assertEqual(code, 0, err)

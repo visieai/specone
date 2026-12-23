@@ -1390,6 +1390,59 @@ class LauncherTests(InitTestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertIn(f"specone {__version__}", proc.stdout)
 
+    @POSIX_ONLY  # the POSIX shell part of the launcher
+    def test_CLI_INIT_AC05_launcher_finds_python_and_py_or_blocks(self) -> None:
+        # CLI-INIT-AC05, PLUGIN-BASE-AC02 (owner decision 2026-12-23): like
+        # bin/specone, the project launcher also tries `python` and `py -3`;
+        # with only an old Python, or none, it exits 2 naming what it found.
+        with temp_dir() as tmp:
+            init = init_module()
+            root = write_files(tmp / "proj", {".specone/config.toml": "specs_dir = 'specs'\n"})
+            launcher = root / LAUNCHER
+            launcher.parent.mkdir(parents=True, exist_ok=True)
+            cli = CLI_DIR / "bin" / "specone"
+            launcher.write_text(init.render_launcher(init.Launcher("absolute", str(cli))), "utf-8")
+            launcher.chmod(0o755)
+            folders = {name: tmp / name for name in ("plain", "pylauncher", "old", "empty")}
+            for folder in folders.values():
+                folder.mkdir()
+            (folders["plain"] / "python").symlink_to(sys.executable)
+            scripts = {
+                folders["pylauncher"] / "py": (
+                    f'#!/bin/sh\n[ "$1" = "-3" ] || exit 9\nshift\nexec "{sys.executable}" "$@"\n'
+                ),
+                folders["old"] / "python3": "#!/bin/sh\necho 3.9\nexit 1\n",
+            }
+            for script, body in scripts.items():
+                script.write_text(body, encoding="utf-8")
+                script.chmod(0o755)
+            needs = (
+                "specone needs Python 3.11 or newer: install it from "
+                "https://www.python.org/downloads/ (found: "
+            )
+            cases = [
+                ("plain", 0, ""),
+                ("pylauncher", 0, ""),
+                ("old", 2, f"{needs}python3 3.9)\n"),
+                ("empty", 2, f"{needs}none)\n"),
+            ]
+            for name, want_code, want_err in cases:
+                with self.subTest(path=name):
+                    proc = subprocess.run(
+                        [str(launcher), "--version"],
+                        capture_output=True,
+                        text=True,
+                        env=clean_env(PATH=str(folders[name])),
+                        cwd=tmp,
+                        timeout=60,
+                        check=False,
+                    )
+                    self.assertEqual(proc.returncode, want_code, proc.stdout + proc.stderr)
+                    if want_code:
+                        self.assertEqual(proc.stderr, want_err)
+                    else:
+                        self.assertIn(f"specone {__version__}", proc.stdout)
+
     def test_CLI_INIT_AC05_module_hint_installs_a_tag(self) -> None:
         # CLI-INIT-AC05 (recheck round 2, ease 2; plan F.2): the install hint names
         # the tag of this CLI, never `main`.

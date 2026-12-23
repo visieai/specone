@@ -624,3 +624,32 @@ class SkillAndContextTest(SharedProofCase):
         lines = [line for line in out.splitlines() if f", proven by {OTHER}" in line]
         self.assertEqual(len(lines), 1, out)
         self.assertIn(CHECK, lines[0])
+
+
+class AllRunsCacheTest(SharedProofCase):
+    """VERIFY-ONCE-AC02: the runs of every spec are read once per process (v0.32 speed audit)."""
+
+    def test_VERIFY_ONCE_AC02_all_runs_reads_each_state_once_until_one_changes(self) -> None:
+        # VERIFY-ONCE-AC02: a second call with no state file changed reads none
+        # and gives the same answer; a changed state file is read again.
+        from specone import shared_proof
+        from specone.project import load_project
+        from specone.state import load_state, update_state
+
+        root = self.committed()
+        self.other(root, [clean_run(self.cmd, self.head(root))])
+        self.verifying(root)
+        project = load_project(str(root))
+        target = "specone.shared_proof.load_state"
+        with mock.patch(target, side_effect=load_state) as loads:
+            first = shared_proof.all_runs(project)
+            count = loads.call_count
+            self.assertEqual(count, 2)
+            second = shared_proof.all_runs(project)
+            self.assertEqual(loads.call_count, count)
+            self.assertEqual(second, first)
+            update_state(project, OTHER, lambda s: s["runs"].append(failed_run(CHECK, "abc")))
+            third = shared_proof.all_runs(project)
+            self.assertGreater(loads.call_count, count)
+        self.assertEqual(third.runs[-1], (OTHER, failed_run(CHECK, "abc")))
+        self.assertEqual(len(third.runs), len(first.runs) + 1)

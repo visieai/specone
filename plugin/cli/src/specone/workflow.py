@@ -2593,6 +2593,9 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         clock = time.monotonic()
         exit_code, timed_out, output = _execute(command, run_cwd, args.timeout)
         duration = round(time.monotonic() - clock, 3)
+        # A linked dependency folder can load uncommitted work-tree code (an
+        # editable install), so such a run keeps the work tree's `dirty`.
+        linked = box is not None and bool(box.links)
     in_checkout = box is not None and box.root is not None
     phase: str = args.phase
     not_run = not_started(exit_code, output)
@@ -2618,7 +2621,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         "timed_out": timed_out,
         "matched": matched,
         "commit": box.head if box is not None and box.root is not None else commit,
-        "dirty": False if in_checkout else None if dirty is None else bool(dirty),
+        "dirty": False if in_checkout and not linked else None if dirty is None else bool(dirty),
         "duration_s": duration,
         "started_at": started_at,
         "output_tail": tail,
