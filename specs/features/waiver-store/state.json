@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVER-STORE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -230,11 +230,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:14:54Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8116699c120f05ac02c6bd6888de9b85198b8bbe",
-    "at": "2026-12-23T08:17:10Z"
+    "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+    "at": "2026-12-23T12:13:32Z"
   },
   "previous_ac_hashes": {
     "WAIVER-STORE-AC01": "e1846bfdc1edc083298084cdffcfca07355cc509aca2811f6d59633ab256d379",
