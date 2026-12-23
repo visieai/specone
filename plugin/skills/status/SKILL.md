@@ -1,6 +1,6 @@
 ---
 name: status
-description: Show every specone spec in this project with its state, lane, tested ACs and what waits for the user, explain each spec problem (from specone validate --require-tests, including untested Spec Kit or Superpowers plan tasks) and its fix, then suggest one next step. Use when the user asks what exists, what state specs are in, or what needs their attention.
+description: Show each spec's state and untested Spec Kit or Superpowers plan tasks. Use when the user asks for status, what exists or what needs attention.
 license: MIT
 metadata:
   spec: PLUGIN-BASE, SKILL-SPEC-REVIEW, HOST-SUPERPOWERS

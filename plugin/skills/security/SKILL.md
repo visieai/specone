@@ -1,6 +1,6 @@
 ---
 name: security
-description: Audit the whole project, or one folder, for security problems without needing a spec. Scans the code with the read-only security reviewer, checks every dependency version for known vulnerabilities with specone audit (OSV), lets the user pick what to fix, fixes code findings through the fix flow, and writes a SARIF report through the CLI. Use when the user asks for a security check, audit or scan.
+description: Scan the project or a folder for security problems and vulnerable dependencies. Use when the user asks for a security check, audit or scan.
 argument-hint: "[folder]"
 license: MIT
 metadata:

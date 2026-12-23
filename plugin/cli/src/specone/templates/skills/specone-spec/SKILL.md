@@ -1,6 +1,6 @@
 ---
 name: specone-spec
-description: The one specone command. Takes a feature idea (or a spec ID to resume) all the way to done - sets specone up on first use, brainstorms, writes and validates the spec, runs the spec review, gets the owner's AC approval, then plans, writes failing tests, codes, reviews, verifies, updates knowledge and finishes. Stops only when a human decision is needed. Use when the user wants to add, change, build, continue or finish a feature.
+description: Take a feature idea or spec ID to done: spec, approval, tests, code, review. Use when the user wants to build, change, continue or finish a feature.
 argument-hint: "<idea> | <SPEC-ID> | brainstorm: <idea>"
 license: MIT
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: specone-init
-description: Set specone up again or change its settings. Runs specone init, confirms the detected stack, then drafts knowledge files (architecture, domain, integrations, product) from the real code with a source for every fact. specone-spec and specone-fix run it on first use. Use when the user wants to re-run setup, refresh knowledge or change settings.
+description: Re-run specone setup and refresh knowledge files from the code. Use when the user wants to re-run setup, refresh knowledge or change settings.
 license: MIT
 metadata:
   spec: SKILL-INIT

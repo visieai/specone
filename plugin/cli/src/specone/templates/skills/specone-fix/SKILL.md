@@ -1,6 +1,6 @@
 ---
 name: specone-fix
-description: Fix a bug the spec-driven way. Finds the spec that owns the broken behavior (or creates one), writes the correct behavior as an approved acceptance criterion, reproduces the bug with a failing test, then fixes it and runs the remaining build steps. Use when the user reports a bug or wrong behavior.
+description: Fix a bug: approved AC and failing test first, then the code. Use when the user reports a bug or wrong behavior.
 argument-hint: "<what is wrong>"
 license: MIT
 metadata:
