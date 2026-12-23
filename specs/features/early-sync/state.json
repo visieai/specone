@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "EARLY-SYNC",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -219,6 +219,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4747 tests, 1 workers (load 9.3 on 10 CPUs)\n",
       "move_index": 16,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=EARLY-SYNC",
+      "command_sha256": "fc4a6c09d4618d17b626d648573a16bbbafa4076ea80ca99679a5b842f013b2c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8dcbc38f268ce7ddb65cfad85341c9d434e3b539",
+      "dirty": false,
+      "duration_s": 8.52,
+      "started_at": "2026-12-23T11:27:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"EARLY-SYNC\"\nOK: 2 modules, 37 tests, 2 workers (load 8.3 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -420,6 +437,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:27:57Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
