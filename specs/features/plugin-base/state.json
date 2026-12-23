@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PLUGIN-BASE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -46,6 +46,23 @@
       "move_index": 2,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=PLUGIN-BASE",
+      "command_sha256": "9c611928960e1e2c145136f7e1aba548e0bc325a57a29a35fae2245cd5a9b9db",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a83fc7310a1c52985d62297d97593bcb78c1a6a0",
+      "dirty": false,
+      "duration_s": 27.438,
+      "started_at": "2026-12-23T18:09:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"PLUGIN-BASE\"\nOK: 7 modules, 366 tests, 5 workers (load 7.5 on 10 CPUs)\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -84,6 +101,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:10:16Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
