@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/commit-step-names-gitattributes",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The init 'git add' next step now names .gitattributes when init wrote it; no AC requires it (it keeps the driver line committable)."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T09:37:00Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T12:13:22Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+              "at": "2026-12-23T12:13:22Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,16 +67,19 @@
       "properties": {
         "spec_id": "STATE-MERGE",
         "last_review": {
-          "commit": "276c2ec70875c272e30c1273c6b0be1359d3a259",
-          "spec_sha256": "4f1b496d399c534ef355a9483f2daefec3d3e79a895be15219d2ae950c67fbda",
-          "ac_sha256": "d7025f0d1e9289d9e0b969aad3f195f54e9c6b5777dff2be250a2392327abf46",
-          "at": "2026-12-23T09:37:00Z",
+          "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+          "spec_sha256": "e068f5262d2003d842067e6dbc0f2871805d4581c9586e610ec6bf4078f102e2",
+          "ac_sha256": "546fe19ed40978ae202b799e9850606300a8ba973f4569e190a26b10b2e154a6",
+          "at": "2026-12-23T12:13:22Z",
           "lenses": {
-            "spec-compliance": "276c2ec70875c272e30c1273c6b0be1359d3a259",
-            "security": "276c2ec70875c272e30c1273c6b0be1359d3a259"
+            "spec-compliance": "c4cd859c070879a510b7f13808646e9b00b15239",
+            "security": "c4cd859c070879a510b7f13808646e9b00b15239"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "276c2ec70875c272e30c1273c6b0be1359d3a259",
             "2.2": "276c2ec70875c272e30c1273c6b0be1359d3a259"
