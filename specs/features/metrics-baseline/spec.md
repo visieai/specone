@@ -80,6 +80,8 @@ on single runs.
 - **Then** it returns `specone.metrics-summary/1` with `lanes.quick` and
   `lanes.full` (the lane read from each spec's state file), and the
   top-level `missing_summary` (sorted IDs of `done` specs with no summary)
+  and `since`: null without `--since <ref>`; with it, every value here is
+  computed over the specs finished since that ref only (METRICS-SINCE-AC01)
 - **And** each lane has `specs` (the `done` specs with a summary),
   `with_tokens` (those with tokens), and for each of `tokens`, `agent_runs`,
   `build_seconds`, `verify_rounds_total` and `findings.by_status.waived`:
@@ -88,7 +90,8 @@ on single runs.
 - **And** with no specs every value is 0 or null and it exits 0; a spec whose
   metrics or state file cannot be read is listed in `unreadable` (ID and
   message), is left out, and the exit code is 1
-- **And** it writes no file; without `--json` it prints one line per lane
+- **And** it writes no file; without `--json` it prints one line per lane,
+  and with `--since` one more line (METRICS-SINCE-AC02)
 
 ## Constraints and non-goals
 
@@ -146,3 +149,5 @@ on single runs.
 - 2026-12-12: Verify spec sync (owner): Constraints for the bounded reader on every state/metrics read, a non-object summary listed as unreadable, and unloadable spec.md files left out.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-metrics-baseline.md.
 - 2026-12-23: METRICS-SINCE (draft) adds `--since <ref>` and the `since` field to METRICS-BASELINE-AC03; the AC text here changes only through `specone amend` after METRICS-SINCE is built and approved.
+- 2026-12-23: AC03 amended by METRICS-SINCE (built): the `since` field (null without `--since`; with it, values over the specs finished since the ref) and the extra text line. Needs the owner's re-approval.
+- 2026-12-23: METRICS-BASELINE-AC03 amended: METRICS-SINCE: AC03 gains the since field and the --since text line

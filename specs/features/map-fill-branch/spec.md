@@ -35,7 +35,9 @@ last_reviewed: 2026-12-22
 - **When** `specone map --fill <ID> --json` runs from `main`, from another branch, with `feat/<id>` checked out, or with a detached HEAD
 - **Then** it exits 1 with a `specone.error/1` payload whose message names `feat/<id>`, the base it was checked against (for example `main`) and the reason
 - **And** the message ends with the fix: `git rebase <base>` then `specone map --fill <ID>`, or delete the branch
-- **And** `spec.md` and every other file are unchanged (same bytes)
+- **And** `spec.md` and every other file are unchanged (same bytes), except
+  that the spec's `metrics.json` gains one `fill_refused` entry
+  (METRICS-SINCE-AC04)
 
 ### MAP-FILL-BRANCH-AC02: Which base the check uses
 
@@ -95,3 +97,5 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Created (v0.32 plan item C2).
 - 2026-12-22: Revised after spec review: either base tip accepted, no-main fill from `branch_base` kept, reasons listed, detached HEAD and deleted remote branch named.
 - 2026-12-23: METRICS-SINCE (draft) makes an old-branch refusal add one `fill_refused` entry to the spec's `metrics.json` (MAP-FILL-BRANCH-AC01's "every other file is unchanged" then excludes that entry); the AC text here changes only through `specone amend` after METRICS-SINCE is built and approved.
+- 2026-12-23: AC01 amended by METRICS-SINCE (built): an old-branch refusal adds one `fill_refused` entry to the spec's `metrics.json`; every other file is unchanged. Needs the owner's re-approval.
+- 2026-12-23: MAP-FILL-BRANCH-AC01 amended: METRICS-SINCE: AC01 lets the spec's metrics.json gain one fill_refused entry on an old-branch refusal

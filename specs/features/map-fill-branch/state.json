@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "MAP-FILL-BRANCH",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T14:12:09Z",
-    "hash": "5333d5f0fd6b266fc557feb236135709d1d662e56e0b1268cc8b242a7e6f946c",
-    "ac_hashes": {
-      "MAP-FILL-BRANCH-AC01": "33a264592d475b8fc1f21da68561d822eecb35e8a30396a0a4ee9129aeff2a79",
-      "MAP-FILL-BRANCH-AC02": "a6b1192ae3350ee17b2bb83fe63bfbf1effc8db44aff8c6eda3171efbadc52ee",
-      "MAP-FILL-BRANCH-AC03": "f0d9e7d7b9de68b363e4dd2f08ca43359c2dd2b9ecf424d821407f0c5a331d16",
-      "MAP-FILL-BRANCH-AC04": "7e3fee4e9921bf43018995aa0e3b32d686c5b1a759c4b0a1257fcfcb26e11dc3"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -205,10 +186,25 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T06:37:38Z",
+      "by": "specone",
+      "note": "METRICS-SINCE: AC01 lets the spec's metrics.json gain one fill_refused entry on an old-branch refusal",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f",
     "at": "2026-12-22T17:21:35Z"
+  },
+  "previous_ac_hashes": {
+    "MAP-FILL-BRANCH-AC01": "33a264592d475b8fc1f21da68561d822eecb35e8a30396a0a4ee9129aeff2a79",
+    "MAP-FILL-BRANCH-AC02": "a6b1192ae3350ee17b2bb83fe63bfbf1effc8db44aff8c6eda3171efbadc52ee",
+    "MAP-FILL-BRANCH-AC03": "f0d9e7d7b9de68b363e4dd2f08ca43359c2dd2b9ecf424d821407f0c5a331d16",
+    "MAP-FILL-BRANCH-AC04": "7e3fee4e9921bf43018995aa0e3b32d686c5b1a759c4b0a1257fcfcb26e11dc3"
   }
 }
