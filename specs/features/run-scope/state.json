@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RUN-SCOPE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -170,6 +170,22 @@
       "output_tail": "python3 scripts/test_spec.py \"RUN-SCOPE\"\nOK: 1 modules, 20 tests, 1 workers (load 47.1 on 10 CPUs)\n",
       "move_index": 14,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=RUN-SCOPE",
+      "command_sha256": "311f9e257bcb40f2ef034482d027d32bc6ef35e73f88c17a8e0f69762e4e0389",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b91018ca471d9ae742d52d11b3bff1102f2f364d",
+      "dirty": false,
+      "duration_s": 4.469,
+      "started_at": "2026-12-23T17:56:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"RUN-SCOPE\"\nOK: 1 modules, 23 tests, 5 workers (load 21.3 on 10 CPUs)\n",
+      "move_index": 17,
+      "collection_error": false
     }
   ],
   "history": [
@@ -326,6 +342,16 @@
       "note": "final audit fix (v0.32, 2026-12-23): test-first fix landed on a fix branch",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:56:45Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
