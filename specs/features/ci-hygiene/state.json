@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-HYGIENE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -133,6 +133,23 @@
       "output_tail": "ner allowed this force for the CLI-TRACE and CLI-WORKFLOW fixes, 2026-12-06\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/implementer-wording/spec.md:46: warning untested_ac: IMPLEMENTER-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC01.\nspecs/features/implementer-wording/spec.md:56: warning untested_ac: IMPLEMENTER-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC02.\nspecs/features/implementer-wording/spec.md:69: warning untested_ac: IMPLEMENTER-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC03.\nspecs/features/implementer-wording/spec.md:78: warning untested_ac: IMPLEMENTER-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC04.\nspecs/features/implementer-wording/spec.md:89: warning untested_ac: IMPLEMENTER-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains IMPLEMENTER-WORDING-AC05.\nspecs/features/metrics-baseline/spec.md:43: warning untested_ac: METRICS-BASELINE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC01.\nspecs/features/metrics-baseline/spec.md:56: warning untested_ac: METRICS-BASELINE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC02.\nspecs/features/metrics-baseline/spec.md:76: warning untested_ac: METRICS-BASELINE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains METRICS-BASELINE-AC03.\nspecs/features/minors-cleanup/spec.md:42: warning untested_ac: MINORS-CLEANUP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC01.\nspecs/features/minors-cleanup/spec.md:53: warning untested_ac: MINORS-CLEANUP-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC02.\nspecs/features/minors-cleanup/spec.md:65: warning untested_ac: MINORS-CLEANUP-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains MINORS-CLEANUP-AC03.\nspecs/features/run-hash/spec.md:44: warning untested_ac: RUN-HASH-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC01.\nspecs/features/run-hash/spec.md:56: warning untested_ac: RUN-HASH-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC02.\nspecs/features/run-hash/spec.md:74: warning untested_ac: RUN-HASH-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains RUN-HASH-AC03.\nspecs/features/skill-wording/spec.md:46: warning untested_ac: SKILL-WORDING-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC01.\nspecs/features/skill-wording/spec.md:53: warning untested_ac: SKILL-WORDING-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC02.\nspecs/features/skill-wording/spec.md:62: warning untested_ac: SKILL-WORDING-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC03.\nspecs/features/skill-wording/spec.md:69: warning untested_ac: SKILL-WORDING-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC04.\nspecs/features/skill-wording/spec.md:79: warning untested_ac: SKILL-WORDING-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains SKILL-WORDING-AC05.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 29 warning(s) in 94 spec(s)\n",
       "move_index": 9,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-HYGIENE",
+      "command_sha256": "67b942bdea67093b2a505ea200fdc38331debcdffbf3f1825c0dca116680b61a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "76409083cacf460486800d0be616ba4a56ce3fb5",
+      "dirty": false,
+      "duration_s": 0.583,
+      "started_at": "2026-12-23T11:22:05Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-HYGIENE\"\nOK: 1 modules, 12 tests, 1 workers (load 12.3 on 10 CPUs)\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -270,6 +287,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:22:06Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
