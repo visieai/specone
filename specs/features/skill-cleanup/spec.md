@@ -36,6 +36,13 @@ can move it to the backup with `--replace-skills` (INIT-CONFLICT-HELP).
   link to a skill the submodule no longer has points nowhere; init removes it.
 - A team runs `specone init --dry-run` first to see what would be removed.
 
+## Expected outcome
+
+| Measure | Before | After |
+|---|---|---|
+| Untouched `specone-*` skill folders the release no longer ships, left after `specone init` | all | 0 |
+| Edited copies of such skills removed | 0 | 0 |
+
 ## Requirements
 
 - When a tool's skills folder holds a `specone-*` folder for a skill the
@@ -245,3 +252,4 @@ can move it to the backup with `--replace-skills` (INIT-CONFLICT-HELP).
 - 2026-12-22: Created at the owner's request (leftover skills after a release drops or renames one).
 - 2026-12-22: Spec review applied: real-path dedupe, `-rm-` staging name, backup and failed-write cases in AC04, empty and unlistable folders, moved-submodule links, item order, untagged names out of scope.
 - 2026-12-23: SKILL-CLEANUP-AC04 amended: BACKUP-LIGHT: with --replace-skills no re-check before the move to the backup (AC02); a copy changed since planning is moved whole with its changes (AC04)
+- 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.

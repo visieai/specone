@@ -23,6 +23,13 @@ last_reviewed: 2026-12-22
 - A Go developer who ran `go env -w GOPRIVATE=github.com/acme/*` runs `specone audit`: `github.com/acme/billing` is not sent.
 - A yarn berry team adds `private_packages = ["@acme/*"]` to `.specone/config.toml`: those packages are not sent.
 
+## Expected outcome
+
+| Measure | Before | After |
+|---|---|---|
+| Package names that `[audit] private_packages`, `GOPRIVATE` or AC02's private registry setting covers, sent to OSV in the test fixture apps | all | 0 |
+| Public packages with a recorded public source still checked | all | all |
+
 ## Requirements
 
 - When a package name matches an `[audit] private_packages` entry, the system shall leave every version of it out of every OSV query.
@@ -162,3 +169,4 @@ last_reviewed: 2026-12-22
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC02: `bun.lock` and `pylock.toml` join the lockfiles whose recorded source is read; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
 - 2026-12-23: AUDIT-PRIVATE-AC02 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` join the lockfiles whose recorded source is read.
 - 2026-12-23: AUDIT-PRIVATE-AC02 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
+- 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.

@@ -22,6 +22,13 @@ last_reviewed: 2026-12-22
 - A monorepo has three Go apps on different Go versions; each version is checked once and each advisory names the apps that use it.
 - An old `go.mod` with no `go` line still audits its modules and says the Go version could not be checked.
 
+## Expected outcome
+
+| Measure | Before | After |
+|---|---|---|
+| Go apps whose toolchain or `go` version has a Go standard library advisory, with that advisory listed by `specone audit` | 0 | all |
+| Go apps with no readable Go version given a stdlib `not_checkable` row instead of a silent pass | 0 | all |
+
 ## Requirements
 
 - When `specone audit` runs on a Go app, the system shall send one OSV query with the ecosystem `Go`, the package `stdlib` and the app's Go version.
@@ -141,3 +148,4 @@ last_reviewed: 2026-12-22
 - 2026-12-23: To be amended by GO-VERSION-OVERRIDE (AC01, AC02, AC04): `[audit] go_version` in `.specone/config.toml` replaces the go.mod version for every Go app (`go_stdlib` directive `config`, `line: null`, no stdlib `not_checkable` row), and the security skill runs no `go get toolchain` for such a row. The AC text changes through `specone amend` after the owner approves GO-VERSION-OVERRIDE.
 - 2026-12-23: AUDIT-GO-STDLIB-AC01, AC02 and AC04 amended by GO-VERSION-OVERRIDE (built): `[audit] go_version` replaces the go.mod version for every Go app (directive `config`, `line: null`, no stdlib `not_checkable` row), and the security skill runs no `go get toolchain` for such a row.
 - 2026-12-23: AUDIT-GO-STDLIB-AC01, AUDIT-GO-STDLIB-AC02, AUDIT-GO-STDLIB-AC04 amended: amended by GO-VERSION-OVERRIDE: [audit] go_version replaces the go.mod Go version
+- 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.

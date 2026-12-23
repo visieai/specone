@@ -22,6 +22,13 @@ last_reviewed: 2026-12-22
 - A developer with a bun app runs `/specone:security`; the result says the `bun.lock` is not read and only exact versions in `package.json` were checked, instead of a quiet short list.
 - A Python app with only `requirements.txt` gets a warning that only its pinned direct dependencies were checked.
 
+## Expected outcome
+
+| Measure | Before | After |
+|---|---|---|
+| Node upgrade commands that `/specone:security` runs without `--ignore-scripts` (or the package manager's no-scripts flag) | all | 0 |
+| Apps with an unsupported or missing lockfile that get no warning | all | 0 |
+
 ## Requirements
 
 - When the security skill runs an npm, pnpm or yarn command to upgrade or override a package, the system shall run it with that manager's flag that skips install scripts.
@@ -128,3 +135,4 @@ last_reviewed: 2026-12-22
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC01 and AC03: `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` are read, so only `bun.lockb` and `pylock.<name>.toml` stay unread; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
 - 2026-12-23: AUDIT-SAFE-INSTALL-AC01 and AC03 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` are read, so only `bun.lockb` and `pylock.<name>.toml` stay unread.
 - 2026-12-23: AUDIT-SAFE-INSTALL-AC01, AUDIT-SAFE-INSTALL-AC03 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
+- 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.

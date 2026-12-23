@@ -33,6 +33,12 @@ although the owner typed a Claude Code slash command. This change makes the
 - The owner waives or accepts a finding: the `Next:` line names that
   finding's spec.
 
+## Expected outcome
+
+| Measure | Before | After |
+|---|---|---|
+| `Next:` lines after `/specone:approve <ID>` that name a spec other than `<ID>` while `<ID>` has a next step | 1 or more (owner report) | 0 |
+
 ## Requirements
 
 - When an owner step (`specone owner approve|waive|accept`) succeeds or is refused, the system shall show the next step of the first spec it acted on that has one.
@@ -80,3 +86,4 @@ although the owner typed a Claude Code slash command. This change makes the
 ## History
 
 - 2026-12-22: Created (fix) from an owner report: after `/specone:approve A` the `Next:` line named another waiting spec, B, in the other-tools form.
+- 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
