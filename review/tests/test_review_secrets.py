@@ -131,7 +131,7 @@ class SecretRunCase(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
-    def sent(self) -> str:
+    def sent(self, trees: dict[str, dict[str, bytes]] | None = None) -> str:
         output_file = self.tmp / "out"
         summary_file = self.tmp / "summary"
         output_file.write_text("")
@@ -166,7 +166,7 @@ class SecretRunCase(unittest.TestCase):
                 parse_inputs(env, "specs/features"),
                 event,
                 env,
-                git=FakeGit(_fixture(), merge_base=BASE_SHA),
+                git=FakeGit(trees or _fixture(), merge_base=BASE_SHA),
                 specone=SpeconeCli(["specone"], runner=FakeSpeconeRunner(payloads([APP]))),
                 github=FakeGitHub(),
                 llm=stub,
@@ -193,6 +193,79 @@ class SecretFilesTest(SecretRunCase):
         self.assertFalse(PEM_MARKER in text, "config/prod.pem content reached a request")
         self.assertFalse("MIIEvQIBADANBgkqhkiG9w0BAQEFAASC" in text, "key body sent")
         self.assertFalse(PEM_PATH in text, "config/prod.pem path reached a request")
+
+
+# REVIEW-HARDEN-AC08 (amended with SECRET-LIST-AC07): path and folder patterns,
+# and the adding `[secrets] files` entries of the base and the head config.
+LISTED = {
+    ".kube/config": "kube-marker-5501",
+    "k8s/secrets/db.yaml": "folder-marker-5502",
+    "certs/a.crt": "base-entry-marker-5503",
+    "app.secret.txt": "head-entry-marker-5504",
+    "pip.conf": "allowed-by-head-marker-5505",
+}
+KEPT = {"config.json": "plain-config-marker-5506", ".env.example": "example-env-marker-5507"}
+
+
+def _listed_fixture() -> dict[str, dict[str, bytes]]:
+    """Base config adds `certs/`; the head drops it, adds `*.secret.txt` and `!pip.conf`."""
+    trees = commits([APP])
+    base = dict(trees[BASE_SHA])
+    files = [*LISTED, *KEPT]
+    base[APP.spec_path] = APP.spec_md().replace(
+        f"code: [{APP.code_path}]".encode(),
+        f"code: [{', '.join([APP.code_path, *files])}]".encode(),
+    )
+    base[".specone/config.toml"] += b'\n[secrets]\nfiles = ["certs/"]\n'
+    head = {**base, **{k: v for k, v in trees[HEAD_SHA].items() if k != ".specone/config.toml"}}
+    head[APP.spec_path] = base[APP.spec_path]
+    head[".specone/config.toml"] = (
+        b'specs_dir = "specs/features"\n\n[secrets]\nfiles = ["*.secret.txt", "!pip.conf"]\n'
+    )
+    for path, marker in {**LISTED, **KEPT}.items():
+        head[path] = f"value = {marker}\n".encode()
+    return {BASE_SHA: base, HEAD_SHA: head}
+
+
+class ListedFilesTest(SecretRunCase):
+    def test_REVIEW_HARDEN_AC08_path_folder_and_config_entries_left_out(self) -> None:
+        text = self.sent(_listed_fixture())
+        for path, marker in LISTED.items():
+            with self.subTest(path=path):
+                self.assertFalse(marker in text, f"{path} content reached a request")
+                self.assertFalse(f'file "{path}"' in text, f"{path} hunk reached a request")
+        for path, marker in KEPT.items():
+            with self.subTest(path=path):
+                self.assertIn(marker, text, f"{path} should be reviewed")
+
+    def test_REVIEW_HARDEN_AC08_rules_match_the_clis_on_paths(self) -> None:
+        from specone_review import secrets
+
+        cli = _load_cli_secrets()
+        samples = (
+            ".kube/config", "deploy/.KUBE/Config", "a/.ssh/known_hosts", "k8s/secrets/db.yaml",
+            "src/secrets.py", "config.json", "docker/config.json", ".docker/config.json",
+            ".env.example", ".env.examples", "app/.env.sample", "prod.auto.tfvars",
+            "my-secrets/x.txt", "secrets", "terraform.tfstate.backup", "release.keystore",
+        )  # fmt: skip
+        for path in samples:
+            with self.subTest(path=path):
+                self.assertEqual(secrets.is_secret(path), cli.is_secret(path))
+
+
+class ActionMirrorTest(SecretRunCase):
+    def test_SECRET_LIST_AC07_action_mirror_and_config_entries(self) -> None:
+        from specone_review import secrets
+
+        cli = _load_cli_secrets()
+        self.assertEqual(tuple(secrets.DENYLIST), tuple(cli.DENYLIST))
+        self.assertEqual(len(secrets.DENYLIST), 27)
+        self.assertEqual(tuple(secrets.ENV_EXAMPLES), tuple(cli.ENV_EXAMPLES))
+        text = self.sent(_listed_fixture())
+        self.assertNotIn(LISTED["certs/a.crt"], text)  # base entry, dropped at head
+        self.assertNotIn(LISTED["pip.conf"], text)  # a head `!` entry never applies
+        self.assertIn(KEPT[".env.example"], text)
+        self.assertIn(KEPT["config.json"], text)
 
 
 class SecretValuesTest(SecretRunCase):

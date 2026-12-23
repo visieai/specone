@@ -52,6 +52,22 @@ EXPECTED_DENYLIST = (
     ".npmrc",
     ".netrc",
     ".pypirc",
+    # CLI-PROJECT-AC03 (amended with SECRET-LIST-AC01): the 15 token files and folders.
+    ".yarnrc.yml",
+    ".git-credentials",
+    "pip.conf",
+    "pip.ini",
+    "*.tfvars",
+    "*.tfstate",
+    ".pgpass",
+    ".dockercfg",
+    ".docker/config.json",
+    ".kube/config",
+    "*.jks",
+    "*.keystore",
+    ".ssh/",
+    ".aws/",
+    "secrets/",
 )
 
 

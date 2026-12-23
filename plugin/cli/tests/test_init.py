@@ -671,7 +671,7 @@ class ConfigAndFilesTests(InitTestCase):
     def test_CLI_INIT_AC02_secret_files_never_leak(self) -> None:
         # Constraint: the secret denylist reaches init through CLI-STACK.
         with temp_dir() as tmp:
-            root = copy_fixture("secrets", tmp)
+            root = copy_fixture("secret-values", tmp)
             code, out, _err = run_cli(["--root", str(root), "init", "--json"])
             self.assertEqual(code, 0, out)
             self.assertNotIn(MARKER, out)
@@ -2118,12 +2118,37 @@ class ClaudeDenyRulesTests(InitTestCase):
             root = self.project(tmp)
             payload = self.init_ok(root, "--tools", "claude")
             rules = self.deny(root)
+            # SECRET-GUARD-AC04 (amended with SECRET-LIST-AC08): a name pattern as
+            # it is, a path pattern under `**/`, a folder pattern as `**/<folder>/**`.
             for pattern in DENYLIST:
-                self.assertIn(f"Read({pattern})", rules)
-                self.assertIn(f"Edit({pattern})", rules)
+                if pattern.endswith("/"):
+                    form = f"**/{pattern}**"
+                elif "/" in pattern:
+                    form = f"**/{pattern}"
+                else:
+                    form = pattern
+                self.assertIn(f"Read({form})", rules)
+                self.assertIn(f"Edit({form})", rules)
+            for rule in ("Read(.env)", "Read(**/.kube/config)", "Edit(**/.ssh/**)"):
+                self.assertIn(rule, rules)
+            self.assertEqual(len(rules), 2 * len(DENYLIST))
             self.assertIn(".claude/settings.json", payload["created"])
             again = self.init_ok(root, "--tools", "claude")
             self.assertNotIn(".claude/settings.json", again["created"] + again["updated"])
+
+    def test_SECRET_GUARD_AC04_added_entries_get_rules(self) -> None:
+        # SECRET-GUARD-AC04 (amended): each adding `[secrets] files` entry gets its
+        # Read and Edit rules after the built-in ones; a `!` entry gets none.
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            write_files(
+                root,
+                {".specone/config.toml": '[secrets]\nfiles = ["certs/", "!pip.conf"]\n'},
+            )
+            self.init_ok(root, "--tools", "claude")
+            rules = self.deny(root)
+            self.assertEqual(rules[-2:], ["Read(**/certs/**)", "Edit(**/certs/**)"])
+            self.assertFalse(any("!" in rule for rule in rules))
 
     def test_SECRET_GUARD_AC04_existing_settings_are_kept(self) -> None:
         with temp_dir() as tmp:

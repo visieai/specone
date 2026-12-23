@@ -519,8 +519,10 @@ class SharedBlocksAC06Test(unittest.TestCase):
 
     def test_PLUGIN_BASE_AC06_secret_list_equals_cli_denylist(self) -> None:
         # PLUGIN-BASE-AC06: the secret-files block copies CLI-PROJECT-AC03 exactly.
+        # SECRET-LIST-AC09: the 27 patterns come first, then the allowed example
+        # env files and the project's `[secrets] files` setting.
         patterns = re.findall(r"`([^`]+)`", shared_blocks()["secret-files"])
-        self.assertEqual(patterns, list(DENYLIST))
+        self.assertEqual(patterns[: len(DENYLIST)], list(DENYLIST))
 
 
 INTERPRETER_RULE = (

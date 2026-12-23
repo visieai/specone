@@ -87,11 +87,33 @@ class FileToolsAC01Test(GuardCase):
             (call("Write", file_path="/home/u/.ssh/id_rsa", content="x"), "id_rsa"),
             (call("MultiEdit", file_path="config/credentials.json", edits=[]), "credentials.json"),
             (call("NotebookEdit", notebook_path="/project/.npmrc", new_source="x"), ".npmrc"),
-            (call("Read", file_path="/project/.ENV.example"), ".ENV.example"),
+            (call("Read", file_path="/project/.ENV.local"), ".ENV.local"),
         ]
         for payload, name in cases:
             with self.subTest(tool=payload["tool_name"], name=name):
                 self.assert_denied(payload, name)
+
+    def test_SECRET_GUARD_AC01_path_folder_and_project_patterns_refused(self) -> None:
+        # SECRET-GUARD-AC01 (amended with SECRET-LIST): the list's path and folder
+        # patterns and the project's `[secrets] files` entries are refused too.
+        cases = [
+            (call("Read", file_path="deploy/.kube/config"), ".kube/config"),
+            (call("Edit", file_path="/home/u/.ssh/config", old_string="a", new_string="b"),
+             ".ssh/config"),
+        ]  # fmt: skip
+        for payload, name in cases:
+            with self.subTest(name=name):
+                self.assert_denied(payload, name)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".specone").mkdir()
+            (root / ".specone" / "config.toml").write_text(
+                '[secrets]\nfiles = ["certs/"]\n', encoding="utf-8"
+            )
+            payload = call("Read", file_path="certs/a.crt")
+            payload["cwd"] = str(root)
+            self.assert_denied(payload, "certs/a.crt")
+            self.assert_allowed({**payload, "tool_input": {"file_path": "src/a.crt"}})
 
     def test_SECRET_GUARD_AC01_subagent_call_refused_too(self) -> None:
         payload = {**call("Read", file_path=".env"), "agent_id": "a1", "agent_type": "test-writer"}
@@ -186,14 +208,26 @@ class NeverBreaksAC03Test(GuardCase):
             self.assert_allowed(call("Read", file_path="README.md"), cwd=root)
 
     def test_SECRET_GUARD_AC03_does_no_waiting_work(self) -> None:
-        # SECRET-GUARD-AC03 (amended 2026-12-23): the hook does not wait. It reads
-        # only the hook input and starts no network call or other process, so a
-        # busy machine cannot slow it down. No wall-clock limit is checked.
+        # SECRET-GUARD-AC03 (amended 2026-12-23, and with SECRET-LIST-AC06): the
+        # hook does not wait. It reads only the hook input and the project's
+        # `.specone/config.toml`, and starts no network call or other process, so
+        # a busy machine cannot slow it down. No wall-clock limit is checked.
         import importlib
         import io
         from unittest import mock
 
         from specone.guard import hook_main
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / ".specone").mkdir()
+        config = root / ".specone" / "config.toml"
+        config.write_text('[secrets]\nfiles = ["certs/"]\n', encoding="utf-8")
+        (root / "src").mkdir()
+
+        def in_project(payload: dict[str, Any]) -> dict[str, Any]:
+            return {**payload, "cwd": str(root / "src")}
 
         payloads: list[Any] = [
             call("Read", file_path="README.md"),
@@ -202,16 +236,30 @@ class NeverBreaksAC03Test(GuardCase):
             call("Glob", pattern="**/*.py"),
             call("Bash", command="ls -la"),
             call("Bash", command="python -m pytest -q"),
+            # An allowed `specone <word> --force` reads no CLI source file.
+            call("Bash", command="specone nosuchcommand --force"),
+            in_project(call("Read", file_path="README.md")),
+            in_project(call("Bash", command="cat main.py")),
+            in_project(call("Bash", command="specone nosuchcommand --force")),
             "not json",
             "",
             {"tool_name": "Read"},
             {"tool_name": "Bash", "tool_input": {"command": 'echo "unclosed'}},
         ]
+        real_os_open = os.open
+        opened: list[str] = []
+
+        def os_open(path: Any, *args: Any, **kwargs: Any) -> int:
+            # The one file the hook may read: the project's config.
+            if os.path.realpath(path) != os.path.realpath(config):
+                raise AssertionError(f"os.open {path}")
+            opened.append(str(path))
+            return real_os_open(path, *args, **kwargs)
+
         # Reading anything but stdin, network calls, new processes and sleeping.
         watched = [
             "builtins.open",
             "io.open",
-            "os.open",
             "os.scandir",
             "os.listdir",
             "os.system",
@@ -238,17 +286,34 @@ class NeverBreaksAC03Test(GuardCase):
                 stdin, stdout = io.StringIO(data), io.StringIO()
                 patches = [mock.patch(t, side_effect=AssertionError(t)) for t in present]
                 mocks = [patch.start() for patch in patches]
+                opener = mock.patch("os.open", side_effect=os_open)
+                opener.start()
+                opened.clear()
                 try:
                     code = hook_main(stdin, stdout)
                 finally:
+                    opener.stop()
                     for patch in reversed(patches):
                         patch.stop()
                 used = [t for t, m in zip(present, mocks, strict=True) if m.called]
                 self.assertEqual(used, [])
+                in_root = isinstance(payload, dict) and payload.get("cwd") == str(root / "src")
+                # Inside the project the config is read once; elsewhere nothing.
+                self.assertEqual(len(opened), 1 if in_root else 0, opened)
                 self.assertEqual(code, 0)
                 self.assertEqual(stdout.getvalue(), "")
                 # The whole hook input was read.
                 self.assertEqual(stdin.read(), "")
+
+    def test_SECRET_GUARD_AC03_command_names_need_no_source_read(self) -> None:
+        # SECRET-GUARD-AC03: the command names the `--force` check needs are a
+        # constant in the hook, equal to the CLI's registered commands, so the
+        # hook never reads the CLI's source files.
+        from specone import guard
+        from specone.command import command_module_names, registered_commands
+
+        found = {name for m in command_module_names() for name in registered_commands(m)}
+        self.assertEqual(set(guard.COMMAND_NAMES), found)
 
     def test_SECRET_GUARD_AC03_hook_loads_no_other_command(self) -> None:
         # SECRET-GUARD-AC03 (v0.7 review): the hook runs before every tool call,

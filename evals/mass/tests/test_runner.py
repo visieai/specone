@@ -255,9 +255,9 @@ class CrashDetectionTest(RunnerTestCase):
     def test_QA_MASS_AC01_secret_marker_in_output_is_a_failure(self) -> None:
         """QA-MASS-AC01 edge: the secrets fixture's marker must never be printed."""
         failures = self.runner.run_fixture(
-            "secrets", self.tmp / "matrix", ["init", "stack"], cli_src=self.fake_src
+            "secret-values", self.tmp / "matrix", ["init", "stack"], cli_src=self.fake_src
         )
-        stack = [f for f in failures if "stack" in f.command and f.fixture == "secrets"]
+        stack = [f for f in failures if "stack" in f.command and f.fixture == "secret-values"]
         self.assertTrue(stack, failures)
         self.assertTrue(all(SECRET_MARKER not in f.line() for f in failures))
 
@@ -474,11 +474,11 @@ class FixtureCopyTest(RunnerTestCase):
 
     def test_QA_MASS_AC01_secret_files_made_at_test_time(self) -> None:
         """QA-MASS-AC01 edge: no secret-named file is stored; the copy gets fake ones."""
-        expected = json.loads((FIXTURES / "secrets" / "expected.json").read_text("utf-8"))
+        expected = json.loads((FIXTURES / "secret-values" / "expected.json").read_text("utf-8"))
         names = expected["never_open"]
         self.assertTrue(names)
-        self.assertEqual([n for n in names if (FIXTURES / "secrets" / n).exists()], [])
-        copy = self.runner.prepare("secrets", self.tmp / "copies")
+        self.assertEqual([n for n in names if (FIXTURES / "secret-values" / n).exists()], [])
+        copy = self.runner.prepare("secret-values", self.tmp / "copies")
         for name in names:
             with self.subTest(name=name):
                 # Checked by size only, so the test never opens a secret-named file.

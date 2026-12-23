@@ -1434,9 +1434,9 @@ class SecretsAndBrokenTest(StackTestCase):
     def test_CLI_STACK_AC05_secrets_fixture_never_opened(self) -> None:
         # CLI-STACK-AC05: in the secrets fixture no denylisted file is opened,
         # also with --write, and the marker never shows up in any output.
-        expected = load_expected("secrets")
+        expected = load_expected("secret-values")
         with temp_dir() as tmp:
-            root = copy_fixture("secrets", tmp)
+            root = copy_fixture("secret-values", tmp)
             self.assertTrue(all((root / rel).is_file() for rel in expected["never_open"]))
             with open_spy() as opened, patched_today(DATE):
                 code, out, err = run_cli(
@@ -1451,7 +1451,7 @@ class SecretsAndBrokenTest(StackTestCase):
             self.assertEqual(opened_rel & set(expected["never_open"]), set())
             self.assertEqual([p for p in opened if is_secret(Path(p).name)], [])
             self.assertNotIn(MARKER, out + err)
-            written = (root / STACK_MD.format(app="secrets")).read_text(encoding="utf-8")
+            written = (root / STACK_MD.format(app="secret-values")).read_text(encoding="utf-8")
             self.assertNotIn(MARKER, written)
 
     def test_CLI_STACK_AC05_invalid_pyproject_warns_exit_0(self) -> None:
