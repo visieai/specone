@@ -1292,18 +1292,19 @@ def _human_only(command: str, depth: int = 0) -> str | None:
     return None
 
 
-def _guarded_names(name: str) -> set[str]:
-    """The guarded file names a base name can be: itself, or what its wildcards or braces make.
+def _guarded_names(name: str) -> tuple[set[str], set[str]]:
+    """The guarded names a base name makes for sure, and those its wildcards may reach.
 
-    Final audit: bash expands `state.jso?` or `state.{json,x}` to the real file.
+    Final audit: bash makes `state.{json,x}` whatever exists, so a brace name
+    counts as written; `state.jso?` only reaches a file that is there.
     """
     names = {name}
     if "{" in name:
         expanded = _expand_words([name], [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS])
         names.update(expanded or [name.translate(BRACE_MARKS)])
     globs = [n for n in names if any(char in n for char in GLOB_CHARS)]
-    names.update(g for g in WRITE_GUARDED for n in globs if _glob_match(g, n))
-    return names & set(WRITE_GUARDED)
+    reached = {g for g in WRITE_GUARDED for n in globs if _glob_match(g, n)}
+    return names & set(WRITE_GUARDED), reached
 
 
 def _proof_file(value: str, cwd: str) -> str | None:
@@ -1324,17 +1325,27 @@ def _proof_file(value: str, cwd: str) -> str | None:
 
 
 def _proof_name(path: str, cwd: str) -> bool:
-    """Whether a path's name and place make it a proof file (no link followed)."""
-    names = _guarded_names(posixpath.basename(path).lower())
-    if WAIVER_STORE in names:  # WAIVER-STORE-AC05: any folder, any case
+    """Whether a path's name and place make it a proof file (no link followed).
+
+    A wildcard name counts only in a spec folder or where the guarded file
+    really is, so `rm -rf dist/*` stays allowed (final audit re-check).
+    """
+    sure, reached = _guarded_names(posixpath.basename(path).lower())
+    if WAIVER_STORE in sure:  # WAIVER-STORE-AC05: any folder, any case
         return True
-    if not names:  # any case (GUARD-GAPS-TWO-AC02)
+    if not sure and not reached:  # any case (GUARD-GAPS-TWO-AC02)
         return False
     full = posixpath.normpath(posixpath.join(cwd.replace("\\", "/"), path)) if cwd else path
-    if "specs" in full.lower().split("/")[:-1]:
+    folders = full.lower().split("/")[:-1]
+    if "specs" in folders or any(
+        _glob_match("specs", part) for part in folders if any(c in part for c in GLOB_CHARS)
+    ):  # `spec?/x/state.json` reaches `specs/` too
         return True
+    folder = os.path.dirname(full)
     try:
-        return os.path.isfile(os.path.join(os.path.dirname(full), "spec.md"))
+        if os.path.isfile(os.path.join(folder, "spec.md")):
+            return True
+        return any(os.path.isfile(os.path.join(folder, name)) for name in reached - sure)
     except (OSError, ValueError):
         return False
 
