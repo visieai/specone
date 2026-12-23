@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.29.0",
+          "version": "0.31.0",
           "rules": [
             {
               "id": "security/record-text-output-unmasked"
@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/dot-path-citation-unchecked",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A backticked `path:line` whose path starts with a dot folder (for example `.github/workflows/ci.yml:999`) is never checked, so a missing file or a line past the end gives no knowledge_source_missing."
           },
@@ -121,15 +122,19 @@
       "properties": {
         "spec_id": "CLI-KNOWLEDGE",
         "last_review": {
-          "commit": "f36d1f180b27a600be6b70abdb752b5efb03638c",
-          "spec_sha256": "6cfc9e10f99c7ff124779bbab57aec5d11ee1962dbb500494105566913890a85",
-          "ac_sha256": "e2dbc9699f45afcae125c64fd8bb6072a8df6936615add5742e40ac3ff6fcf7b",
-          "at": "2026-12-18T11:20:48Z",
+          "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+          "spec_sha256": "8f71376618e8ed7e34f34e26e9bed24ba5d56ebe0217b256f33dbb517afb2eb4",
+          "ac_sha256": "0daeef2d7322261a6324695bee3a331091df509386ed852fb6cf5011bd7b014b",
+          "at": "2026-12-23T10:01:27Z",
           "lenses": {
-            "spec-compliance": "f36d1f180b27a600be6b70abdb752b5efb03638c",
-            "security": "f36d1f180b27a600be6b70abdb752b5efb03638c"
+            "spec-compliance": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+            "security": "f66010d90753ab5108f682d466ff4c5a49b8730c"
           },
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

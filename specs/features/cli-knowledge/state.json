@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-KNOWLEDGE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -334,12 +334,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:01:32Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "32dc1c915e881c55967ea532558a18824f753a8f",
   "last_review": {
-    "commit": "f36d1f180b27a600be6b70abdb752b5efb03638c",
-    "at": "2026-12-18T11:20:48Z"
+    "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+    "at": "2026-12-23T10:01:27Z"
   },
   "knowledge": {
     "at": "2026-12-18T11:23:36Z",
