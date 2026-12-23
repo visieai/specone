@@ -108,6 +108,18 @@ def _full(path: str, cwd: str) -> str:
     return posixpath.join(cwd.replace("\\", "/"), path)
 
 
+def _realpath(path: str) -> str | None:
+    """A path with links followed, or None when it cannot be resolved.
+
+    A lone surrogate or a NUL makes `os.path.realpath` raise; such a path is
+    left to the name checks, so it never skips the others (final audit).
+    """
+    try:
+        return os.path.realpath(path)
+    except (OSError, ValueError):
+        return None
+
+
 def _path_secret(path: str, cwd: str, rules: SecretRules, allow: bool, folder: bool) -> str | None:
     """The secret file or folder one whole value names (SECRET-LIST-AC06)."""
     base = path.rstrip("/")
@@ -142,6 +154,7 @@ def _glob_match(name: str, glob: str) -> bool:
     Such a `[` is a plain character either way, but fnmatch looks for its `]`
     in the rest of the word each time: a word full of `[` took seconds.
     """
+    glob = glob.replace("[^", "[!")  # bash's `[^x]` is fnmatch's `[!x]` (final audit)
     last = glob.rfind("]")
     if "[" in glob[last + 1 :]:
         glob = glob[: last + 1] + glob[last + 1 :].replace("[", "[[]")
@@ -184,6 +197,9 @@ def _folder_glob(base: str, rules: SecretRules) -> str | None:
     return None
 
 
+JOINED_FLAG = re.compile(r"-[A-Za-z]")  # a short flag with its value joined: `-T<file>`
+
+
 def secret_name(
     value: str,
     cwd: str = "",
@@ -207,7 +223,15 @@ def secret_name(
     """
     rules = _rules(rules)
     word = value.strip().strip("'\"")
-    for piece in (word, *word.split("=")[1:]):  # `X=.env` names `.env`
+    pieces = [word, *word.split("=")[1:]]  # `X=.env` names `.env`
+    # Final audit: a name glued to a prefix: `rev:<file>` and `<file>:/dst`, a
+    # joined short flag (`-T<file>`), and curl's `@<file>` (`-d@<file>`, `f=@<file>`).
+    if ":" in word:
+        pieces += word.split(":")
+    if JOINED_FLAG.match(word):
+        pieces.append(word[2:])
+    pieces += [piece[1:] for piece in pieces if piece.startswith("@")]
+    for piece in dict.fromkeys(pieces):
         path = piece.replace("\\", "/")
         if not path.strip("/"):
             continue
@@ -246,7 +270,7 @@ def shell_words(command: str) -> list[str]:
     return [w for w in words if w and not SHELL_SPLIT.fullmatch(w)]
 
 
-def _bash_secret_words(command: str, rules: SecretRules) -> list[str]:
+def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list[str]:
     """The words a Bash command can open a file by, as bash reads them (SECRET-GUARD-AC02).
 
     Each `$'...'` is decoded, the `$` of `$"..."` dropped and each brace list
@@ -254,8 +278,14 @@ def _bash_secret_words(command: str, rules: SecretRules) -> list[str]:
     braced word is matched as a pattern instead: the secret sample it can
     make is added as a word.
     """
-    words = shell_words(_ansi_c(command))
+    text = _ansi_c(command)
+    words = shell_words(text)
     words += [word[1:] for word in words if word.startswith("$") and len(word) > 1]
+    if '$"' in text:  # bash drops the `$` of `$"..."` inside a word too (final audit)
+        words += shell_words(text.replace('$"', '"'))
+    if depth < MAX_NESTING:  # `"$(cat <file>)"`: bash runs it (final audit)
+        for inner in quoted_substitutions(command):
+            words += _bash_secret_words(inner, rules, depth + 1)
     braced = [word for word in words if "{" in word and "}" in word]
     if len(command) > MAX_COMMAND:
         braced = [w for w in _ansi_c(command).split() if "{" in w and "}" in w]
@@ -416,6 +446,7 @@ def named_secret(
     if tool == "Bash":
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
+        words = list(dict.fromkeys(words))  # nested substitutions repeat words
         # After `cd` a word may name another folder's file: no `!` entry applies.
         allow = not (isinstance(command, str) and CHANGES_FOLDER.search(command))
         values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
@@ -425,8 +456,20 @@ def named_secret(
             (tool_input.get(k), (tool, k) not in PATTERN_KEYS, (tool, k) in FOLDER_KEYS)
             for k in keys
         ]
+        for value, allow, is_folder in list(paths):
+            if not isinstance(value, str) or "{" not in value or allow:
+                continue
+            # A Grep or Glob pattern's brace list, expanded as for Bash (final audit).
+            budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]
+            expanded = _expand_words([value], budget)
+            if expanded is None:
+                hit = _brace_hit(value, rules)
+                if hit:
+                    return hit
+                continue
+            paths += [(word, allow, is_folder) for word in expanded if word != value]
         real = [
-            (os.path.realpath(os.path.join(cwd, p)), allow, is_folder)
+            (_realpath(os.path.join(cwd, p)), allow, is_folder)
             for p, allow, is_folder in paths
             if isinstance(p, str) and p and not any(c in p for c in GLOB_CHARS)
         ]
@@ -440,12 +483,15 @@ def named_secret(
 
 
 # HUMAN-ONLY: the commands only the owner runs, and the files only the CLI writes.
+MERGE_DRIVER = "state merge"
 HUMAN_ONLY = {
     ("approve",): "approve",
     ("findings", "waive"): "findings waive",
     ("findings", "accept"): "findings accept",
     ("audit", "waive"): "audit waive",  # WAIVER-HUMAN-AC04: stores an advisory waiver
     ("owner",): "owner",  # OWNER-COMMANDS-AC01: the owner skills' own command
+    # STATE-MERGE: git runs the merge driver; an agent running it writes any state.json.
+    ("state", "merge"): MERGE_DRIVER,
 }
 # OWNER-COMMANDS-AC04: the slash command a person types for each human-only command.
 SLASH_COMMANDS = {
@@ -469,7 +515,7 @@ OPERATOR = re.compile(r"<<<|<<|>>|\$\(|[()`<>]")
 REDIRECTS = ("<<<", "<<", ">>", "<", ">")
 WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b", re.IGNORECASE)
-RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner)\b|--force(?![\w-])")
+RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b|--force(?![\w-])")
 RAW_QUOTES = re.compile(r"[\\\"']")
 # APPROVE-PR-AC06: an agent never approves a pull request on GitHub, since
 # `specone approve --pr` would record that review as the owner's approval.
@@ -692,7 +738,8 @@ def _cli_name(word: str) -> bool:
     The last path part, without case and with one `.cmd`, `.exe`, `.bat` or
     `.py` cut, is `specone`.
     """
-    name = word.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    # A trailing `/` is the package folder, which python runs too (final audit).
+    name = word.replace("\\", "/").rstrip("/").rsplit("/", 1)[-1].lower()
     for suffix in CLI_SUFFIXES:
         if name.endswith(suffix):
             name = name[: -len(suffix)]
@@ -889,6 +936,74 @@ def _parts(command: str) -> list[str]:
     return parts
 
 
+MAX_NESTING = 3  # double-quoted substitutions read inside each other (final audit)
+
+
+def _close_paren(text: str, index: int) -> int:
+    """The index of the `)` that closes a `$(` whose text starts at `index` (or the end).
+
+    Quoted text inside is skipped, so a `)` in a string does not close it.
+    """
+    depth = 1
+    size = len(text)
+    while index < size:
+        char = text[index]
+        if char == "\\":
+            index += 1
+        elif char in "'\"":
+            closing = text.find(char, index + 1)
+            if char == '"':
+                while closing > 0 and text[closing - 1] == "\\":
+                    closing = text.find(char, closing + 1)
+            index = size if closing < 0 else closing
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                return index
+        index += 1
+    return size
+
+
+def quoted_substitutions(command: str) -> list[str]:
+    """The text of each `$(...)` or backtick inside double quotes (final audit).
+
+    Bash runs them, but `shlex` keeps a double-quoted word whole, so the
+    checks read each one as its own command. Single-quoted text is never
+    run, so it is skipped. One left-to-right scan; nested ones are found
+    when the caller reads the returned text.
+    """
+    if "$(" not in command and "`" not in command:
+        return []
+    found: list[str] = []
+    index = 0
+    size = len(command)
+    double = False
+    while index < size:
+        char = command[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char == "'" and not double:
+            closing = command.find("'", index + 1)
+            index = size if closing < 0 else closing + 1
+            continue
+        if char == '"':
+            double = not double
+        elif double and command.startswith("$(", index):
+            end = _close_paren(command, index + 2)
+            found.append(command[index + 2 : end])
+            index = end
+        elif double and char == "`":
+            end = command.find("`", index + 1)
+            end = size if end < 0 else end
+            found.append(command[index + 1 : end])
+            index = end
+        index += 1
+    return found
+
+
 def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
     """Splits one command part into simple commands and their write targets.
 
@@ -993,7 +1108,7 @@ def _python_module_start(words: list[str], index: int) -> int | None:
             follows = words[index + 1] if index + 1 < len(words) else ""
             return index + 2 if _specone_module(follows) else None
         if not word.startswith("-"):
-            return index + 1 if _main_file(word) else None
+            return index + 1 if _main_file(word) or _cli_name(word) else None
         index += 2 if word in PYTHON_VALUE_FLAGS else 1
     return None
 
@@ -1077,10 +1192,22 @@ def _human_only_words(words: list[str]) -> str | None:
     # each closed `$'...'`.
     words = [word[1:] if word.startswith("$") and len(word) > 1 else word for word in words]
     helps = [index for index, word in enumerate(words) if word in HELP_WORDS]
-    last_help = helps[-1] if helps else -1
+    dashes = [index for index, word in enumerate(words) if word == "--"]
+
+    def help_from(start: int) -> int | None:
+        """The first help word at or after `start` and before the next `--`, or None.
+
+        After `--` argparse reads `-h` as a value, not as help (final audit).
+        """
+        at = bisect.bisect_left(helps, start)
+        dash = bisect.bisect_left(dashes, start)
+        if at == len(helps) or (dash < len(dashes) and dashes[dash] < helps[at]):
+            return None
+        return helps[at]
+
     forces = [i for i, w in enumerate(words) if w == "--force" or w.startswith("--force=")]
     command = _command_start(words) if forces else None
-    if command is not None and forces[-1] >= command and last_help < command:
+    if command is not None and forces[-1] >= command and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
     for position, start in enumerate(starts):
@@ -1091,10 +1218,10 @@ def _human_only_words(words: list[str]) -> str | None:
             # a help word sits between the specone word and the force.
             at = bisect.bisect_right(forces, names[0][0])
             if at < len(forces):
-                help_at = bisect.bisect_left(helps, start)
-                if help_at == len(helps) or helps[help_at] > forces[at]:
+                help_at = help_from(start)
+                if help_at is None or help_at > forces[at]:
                     return "--force"
-        if last_help >= start:
+        if help_from(start) is not None:
             continue
         key = tuple(word for _index, word in names[:2])
         found = HUMAN_ONLY.get(key[:1]) or HUMAN_ONLY.get(key)
@@ -1113,7 +1240,7 @@ def human_only(command: str) -> str | None:
         return None
 
 
-def _human_only(command: str) -> str | None:
+def _human_only(command: str, depth: int = 0) -> str | None:
     """Returns the human-only command a Bash command runs, or None (AC01, AC02).
 
     Each part (split at `;`, `&&`, `||`, `|`, `&` and newlines) and each
@@ -1156,29 +1283,60 @@ def _human_only(command: str) -> str | None:
             found = _human_only_words(words) or (GH_REVIEW if approves else None)
             if found:
                 return found
+    for inner in quoted_substitutions(command):  # `"$(specone approve X)"` (final audit)
+        if depth >= MAX_NESTING:
+            return TOO_COMPLEX if "specone" in inner.lower() or _raw_gh_review(inner) else None
+        found = _human_only(inner, depth + 1)
+        if found:
+            return found
     return None
+
+
+def _guarded_names(name: str) -> set[str]:
+    """The guarded file names a base name can be: itself, or what its wildcards or braces make.
+
+    Final audit: bash expands `state.jso?` or `state.{json,x}` to the real file.
+    """
+    names = {name}
+    if "{" in name:
+        expanded = _expand_words([name], [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS])
+        names.update(expanded or [name.translate(BRACE_MARKS)])
+    globs = [n for n in names if any(char in n for char in GLOB_CHARS)]
+    names.update(g for g in WRITE_GUARDED for n in globs if _glob_match(g, n))
+    return names & set(WRITE_GUARDED)
 
 
 def _proof_file(value: str, cwd: str) -> str | None:
     """Returns the path when it names a spec's `state.json` or `review.sarif`.
 
     The path is resolved against the working folder; it counts when a folder
-    on it is named `specs` or a `spec.md` sits next to it.
+    on it is named `specs` or a `spec.md` sits next to it. A link is followed,
+    so a link of another name to a proof file counts too (final audit).
     """
     path = value.strip().strip("'\"").replace("\\", "/")
-    name = posixpath.basename(path).lower()
-    if name == WAIVER_STORE:  # WAIVER-STORE-AC05: any folder, any case
+    if _proof_name(path, cwd):
         return path
-    if name not in PROOF_FILES:  # any case (GUARD-GAPS-TWO-AC02)
+    full = posixpath.normpath(os.path.expanduser(_full(path, cwd)))
+    if not posixpath.isabs(full) or any(char in path for char in "*?[{"):
         return None
+    real = _realpath(full)
+    return path if real and real != full and _proof_name(real.replace("\\", "/"), "") else None
+
+
+def _proof_name(path: str, cwd: str) -> bool:
+    """Whether a path's name and place make it a proof file (no link followed)."""
+    names = _guarded_names(posixpath.basename(path).lower())
+    if WAIVER_STORE in names:  # WAIVER-STORE-AC05: any folder, any case
+        return True
+    if not names:  # any case (GUARD-GAPS-TWO-AC02)
+        return False
     full = posixpath.normpath(posixpath.join(cwd.replace("\\", "/"), path)) if cwd else path
     if "specs" in full.lower().split("/")[:-1]:
-        return path
+        return True
     try:
-        beside = os.path.isfile(os.path.join(os.path.dirname(full), "spec.md"))
+        return os.path.isfile(os.path.join(os.path.dirname(full), "spec.md"))
     except (OSError, ValueError):
-        beside = False
-    return path if beside else None
+        return False
 
 
 def _copy_targets(
@@ -1300,8 +1458,8 @@ def _write_targets(words: list[str]) -> list[str]:
         return [word[3:] for word in words[1:] if word.startswith("of=")]
     if tool == "truncate":
         return _truncate_targets(words[1:])
-    if tool == "ln":
-        return _copy_targets(words[1:], LN_VALUE_FLAGS, one_here=True)
+    if tool == "ln":  # a link to a proof file is a way to write it: sources count (final audit)
+        return [*_copy_targets(words[1:], LN_VALUE_FLAGS, one_here=True), *args]
     if tool == "rsync":
         return _copy_targets(words[1:], RSYNC_VALUE_FLAGS, target_flag=False)
     if tool == "git":
@@ -1317,6 +1475,7 @@ def _bash_writes(
     match: Callable[[str, str], str | None] | None = None,
     names: tuple[str, ...] = WRITE_GUARDED,
     more: Callable[[list[str]], list[str]] | None = None,
+    depth: int = 0,
 ) -> str | None:
     """The file a Bash command writes that `match` picks, following `cd`.
 
@@ -1328,12 +1487,15 @@ def _bash_writes(
     if len(command) > MAX_COMMAND:
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
-    for part in _parts(command):
+    for part in _parts(_ansi_c(command)):  # `$'...'` read as bash does (final audit)
         segments = _segments(part)
         if segments is None:  # bash may accept what shlex cannot split: keep its redirects
             segments = [([], RAW_REDIRECT.findall(part))]
-        for words, writes in segments:
-            if words[:1] == ["cd"] and len(words) > 1:
+        for split, split_writes in segments:
+            # Bash reads `$"x"` as `x`; shlex keeps the `$` (as in `_human_only_words`).
+            words = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split]
+            writes = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split_writes]
+            if words[:1] in (["cd"], ["pushd"]) and len(words) > 1:
                 cwd = posixpath.join(cwd.replace("\\", "/"), words[1]) if cwd else words[1]
                 continue
             extra = more(words) if more else []
@@ -1341,6 +1503,11 @@ def _bash_writes(
                 found = match(target, cwd)
                 if found:
                     return found
+    if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
+        for inner in quoted_substitutions(command):
+            found = _bash_writes(inner, cwd, match, names, more, depth + 1)
+            if found:
+                return found
     return None
 
 
@@ -1466,9 +1633,12 @@ def _holds_config(path: str, cwd: str, rules: SecretRules) -> bool:
     if not path or not rules.text:
         return False
     glob = any(char in path for char in GLOB_CHARS)
-    target = posixpath.normpath(_full(path, cwd) if glob else os.path.realpath(_full(path, cwd)))
+    real = _full(path, cwd) if glob else _realpath(_full(path, cwd))
+    if real is None:
+        return False
+    target = posixpath.normpath(real)
     for root in rules.roots:
-        folder = posixpath.normpath(os.path.realpath(posixpath.join(root, ".specone")))
+        folder = posixpath.normpath(_realpath(posixpath.join(root, ".specone")) or root)
         if folder == target or (glob and _glob_match(folder, target)):
             return True
     return False
@@ -1476,10 +1646,9 @@ def _holds_config(path: str, cwd: str, rules: SecretRules) -> bool:
 
 def _own_config(path: str, cwd: str, rules: SecretRules) -> bool:
     """Whether a path is the project config the hook read (links followed, no read)."""
-    target = os.path.realpath(_full(path, cwd))
-    return any(
-        target == os.path.realpath(posixpath.join(root, secrets.CONFIG_FILE))
-        for root in rules.roots
+    target = _realpath(_full(path, cwd))
+    return target is not None and any(
+        target == _realpath(posixpath.join(root, secrets.CONFIG_FILE)) for root in rules.roots
     )
 
 
@@ -1537,6 +1706,12 @@ def deny(reason: str) -> dict[str, Any]:
 
 def human_only_reason(name: str, command: str) -> str:
     """The refusal reason for a human-only command (HUMAN-ONLY-AC01)."""
+    if name.startswith("state"):  # `state merge`, also from a line that cannot be split
+        return (
+            f"specone: `{MERGE_DRIVER}` is git's merge driver for state.json; git runs it "
+            "during a merge, an agent never does (HUMAN-ONLY-AC01, STATE-MERGE). Run "
+            "`git merge` and let git call it."
+        )
     shown = command.strip()
     shown = shown if len(shown) <= 500 else shown[:500] + " ..."
     if name == "waive" and RAW_AUDIT_WAIVE.search(command):
@@ -1614,28 +1789,43 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
         where = cwd if isinstance(cwd, str) else ""
         # SECRET-LIST-AC06: the project's rules, from the one config found from `cwd`.
         rules = secrets.load_rules(where) if where else secrets.BUILT_IN
-        with secrets.active(rules):
-            found = named_secret(tool, tool_input, where, rules)
-            if found:
-                stdout.write(json.dumps(decision(found)) + "\n")
-                return 0
-            written = proof_file_write(tool, tool_input, where)
-            if written:
-                stdout.write(json.dumps(deny(proof_file_reason(written))) + "\n")
-                return 0
-            setting = setting_write(tool, tool_input, where, rules)
-            if setting:
-                stdout.write(json.dumps(deny(setting_reason(setting))) + "\n")
-                return 0
         command = tool_input.get("command")
-        if tool != "Bash" or not isinstance(command, str):
-            return 0
-        name = human_only(command)
-        if name:
-            stdout.write(json.dumps(deny(human_only_reason(name, command))) + "\n")
+        checks: list[Callable[[], dict[str, Any] | None]] = [
+            lambda: _maybe(named_secret(tool, tool_input, where, rules), decision),
+            lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
+            lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
+        ]
+        if tool == "Bash" and isinstance(command, str):
+            checks.append(lambda: _maybe(human_only(command), _human_only_deny(command)))
+        with secrets.active(rules):
+            for check in checks:
+                try:  # an error in one check never skips the others (final audit)
+                    found = check()
+                except Exception:  # the hook must never break the session (AC03)
+                    found = None
+                if found:
+                    stdout.write(json.dumps(found) + "\n")
+                    return 0
     except Exception:  # a hook must never break the session (AC03)
         return 0
     return 0
+
+
+def _maybe(value: str | None, make: Callable[[str], dict[str, Any]]) -> dict[str, Any] | None:
+    """The decision `make` builds for a check's finding, or None when it found nothing."""
+    return make(value) if value else None
+
+
+def _proof_file_deny(path: str) -> dict[str, Any]:
+    return deny(proof_file_reason(path))
+
+
+def _setting_deny(path: str) -> dict[str, Any]:
+    return deny(setting_reason(path))
+
+
+def _human_only_deny(command: str) -> Callable[[str], dict[str, Any]]:
+    return lambda name: deny(human_only_reason(name, command))
 
 
 def run(args: Any, project: Any) -> Result:
