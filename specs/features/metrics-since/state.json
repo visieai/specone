@@ -25,7 +25,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=METRICS-SINCE",
+      "command_sha256": "3181de6d363adca1a650f5231adbf688c971c7ad121aad58c4fe628d6de54116",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dfcd6901cd46c56ea82d46aa47ebe0f41e838254",
+      "dirty": false,
+      "duration_s": 10.928,
+      "started_at": "2026-12-23T06:33:35Z",
+      "output_tail": "\n  File \"<project>/plugin/cli/tests/test_metrics_since.py\", line 207, in test_METRICS_SINCE_AC01_project_in_a_subfolder\n    self.assertEqual(payload[\"since\"][\"specs\"], [\"NEWB\"])\n                     ~~~~~~~^^^^^^^^^\nKeyError: 'since'\n\n======================================================================\nERROR: test_METRICS_SINCE_AC01_without_since_output_as_today (tests.test_metrics_since.PickAC01Test.test_METRICS_SINCE_AC01_without_since_output_as_today)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_metrics_since.py\", line 214, in test_METRICS_SINCE_AC01_without_since_output_as_today\n    self.assertIsNone(payload[\"since\"])\n                      ~~~~~~~^^^^^^^^^\nKeyError: 'since'\n\n======================================================================\nFAIL: test_METRICS_SINCE_AC03_git_not_installed (tests.test_metrics_since.BadRefAC03Test.test_METRICS_SINCE_AC03_git_not_installed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_metrics_since.py\", line 314, in test_METRICS_SINCE_AC03_git_not_installed\n    self.assert_error(root, \"v1\", \"git is not installed\")\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_metrics_since.py\", line 297, in assert_error\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --since v1'}\n\n======================================================================\nFAIL: test_METRICS_SINCE_AC03_unknown_ref_and_no_work_tree (tests.test_metrics_since.BadRefAC03Test.test_METRICS_SINCE_AC03_unknown_ref_and_no_work_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_metrics_since.py\", line 306, in test_METRICS_SINCE_AC03_unknown_ref_and_no_work_tree\n    self.assert_error(root, \"v9\", \"cannot resolve\")\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_metrics_since.py\", line 297, in assert_error\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --since v9'}\n\n======================================================================\nFAIL: test_METRICS_SINCE_AC02_bad_value_is_unreadable (tests.test_metrics_since.MeasuresAC02Test.test_METRICS_SINCE_AC02_bad_value_is_unreadable)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_metrics_since.py\", line 274, in test_METRICS_SINCE_AC02_bad_value_is_unreadable\n    self.assertEqual(code, 1, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 1 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --since v1'}\n\n======================================================================\nFAIL: test_METRICS_SINCE_AC01_picks_specs_with_more_moves_into_done (tests.test_metrics_since.PickAC01Test.test_METRICS_SINCE_AC01_picks_specs_with_more_moves_into_done)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_metrics_since.py\", line 181, in test_METRICS_SINCE_AC01_picks_specs_with_more_moves_into_done\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --since v1'}\n\n----------------------------------------------------------------------\nRan 15 tests in 2.696s\n\nFAILED (failures=4, errors=8)\nFAILED: 1 of 2 modules failed (2 modules, 38 tests, 3 workers (load 7.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,

@@ -12,6 +12,7 @@ branch to its `code` and `tests` front matter lists; only those two lines
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import re
 from collections.abc import Sequence
@@ -326,7 +327,8 @@ def _usable_branch(project: Project, spec_id: str) -> str:
 
     Raises:
         SpeconeError: When every existing spec branch is old or unrelated to
-            the base (exit 1); the message names each one.
+            the base (exit 1); the message names each one. When one of them
+            is old, a `fill_refused` entry is added first (METRICS-SINCE-AC04).
     """
     root = project.root
     names = spec_branches(spec_id)  # feat/, fix/ or the older specone/ (CLI-WORKFLOW-AC09)
@@ -336,19 +338,42 @@ def _usable_branch(project: Project, spec_id: str) -> str:
         if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
     ]
     refused: list[tuple[str, str]] = []
+    old = False
     for name in existing:
         why = _not_usable(project, name)
         if why is None:
             return name
         refused.append(why)
+        old = old or why[1] == f"{name} is not based on the current {why[0]}"
     if not refused:
         return names[0]
     base = refused[0][0]
     reasons = "; ".join(reason for _base, reason in refused)
-    raise SpeconeError(
+    message = (
         f"{spec_id}: no spec branch to fill from: {reasons}. Fix: run `git rebase {base}` "
         f"on the branch, then `specone map --fill {spec_id}`, or delete the branch"
     )
+    if old:
+        _record_refusal(project, spec_id, message)
+    raise SpeconeError(message)
+
+
+def _record_refusal(project: Project, spec_id: str, message: str) -> None:
+    """Adds a `fill_refused` entry to the spec's metrics file (METRICS-SINCE-AC04).
+
+    The entry is written under the metrics lock without waiting for it; when
+    it cannot be written (unreadable file, busy lock, size limit), nothing is
+    written and the refusal stays the same.
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+        message: The refusal message.
+    """
+    from specone.metrics import FILL_REFUSED, add_entry  # lazy: only on a refusal
+
+    with contextlib.suppress(SpeconeError, OSError):
+        add_entry(project, spec_id, FILL_REFUSED, message, None, wait=False)
 
 
 def _front_matter_problem(spec: Spec) -> str | None:
