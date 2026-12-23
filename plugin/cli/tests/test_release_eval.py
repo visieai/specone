@@ -306,6 +306,18 @@ class RunnerOptionsAC01(unittest.TestCase):
         self.assertEqual(report["scenarios"][0]["agent_calls"], 4)
         self.assertEqual(len(replies), 4)
 
+    def test_RELEASE_EVAL_AC01_agent_calls_keeps_turns_of_a_run_that_errors(self) -> None:
+        # Review F1: a runner_error run still counts the calls it made before the error.
+        def agent(message: str, session: str | None, cwd: Path) -> Any:
+            if message != "/specone:help":
+                raise RuntimeError("agent broke")
+            return "s1", "Which name? Suggested: DEMO", []
+
+        _code, report = self.main([str(self.scenario())], agent)
+        row = report["scenarios"][0]
+        self.assertEqual(row["failed_checks"], {"runner_error": 1})
+        self.assertEqual(row["agent_calls"], 1)
+
 
 class TableAC02(unittest.TestCase):
     """RELEASE-EVAL-AC02: the result table goes into the release notes."""

@@ -996,8 +996,9 @@ def _swap(
 
     Shared by `_update` (SKILL-UPGRADE-AC01) and `_replace`
     (INIT-CONFLICT-HELP-AC04). The new copy is written into a hidden folder
-    next to the target first; `aside` checks the target again and moves the
-    old copy away; the new copy is moved into place. A failure before the
+    next to the target first; `aside` moves the old copy away (`_update`'s
+    also checks the target again first, `_replace`'s does not,
+    BACKUP-LIGHT-AC02); the new copy is moved into place. A failure before the
     old copy moved leaves it in place; a failed move into place moves it
     back. The staging folder is removed on every failure except a failed
     undo, which `both_failed` reports.
@@ -1006,7 +1007,7 @@ def _swap(
         source: The current skill folder.
         target: The target folder, under its resolved parent.
         fail: Builds the error for a failed step.
-        aside: Checks the target and moves the old copy; returns where it went.
+        aside: Moves the old copy (after a re-check, in `_update`); returns where it went.
         both_failed: Builds the error when the move into place and the undo fail.
         undo: Cleans up after a failure that left the old copy in place.
 

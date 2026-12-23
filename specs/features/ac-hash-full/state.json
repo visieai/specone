@@ -57,6 +57,22 @@
       "output_tail": "python3 scripts/test_spec.py \"AC-HASH-FULL\"\nOK: 1 modules, 10 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AC-HASH-FULL",
+      "command_sha256": "c7ac77e166721597e2502855382e5cd8438e1595180e3c1729265568a3109e3e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d06138982822bd022d5dbc844ac314a232bd1efa",
+      "dirty": false,
+      "duration_s": 3.33,
+      "started_at": "2026-12-23T07:15:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"AC-HASH-FULL\"\nOK: 1 modules, 11 tests, 1 workers (load 44.5 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
@@ -122,10 +138,38 @@
       "note": "review: 1 minor (F1), no blocker or major",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:01:17Z",
+      "by": "specone",
+      "note": "review fixes F1 baseline-not-on-branch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:15:54Z",
+      "by": "specone",
+      "note": "test-only fix baseline-not-on-branch",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:16:37Z",
+      "by": "specone",
+      "note": "review clean (fix diff)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "dafb1045a4076da3e25088e19a14ed39f1aecf4a",
-    "at": "2026-12-23T05:54:45Z"
+    "commit": "1ae5216e7bdd11b22aa6e1d0e131f53c2dc6b5ec",
+    "at": "2026-12-23T07:16:29Z"
   }
 }

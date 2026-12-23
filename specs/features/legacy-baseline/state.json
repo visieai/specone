@@ -75,6 +75,74 @@
       "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\nOK: 2 modules, 49 tests, 1 workers (load 14.2 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d395c63851f0563bd78203b2803bc5c5ff3df8d4",
+      "dirty": true,
+      "duration_s": 4.664,
+      "started_at": "2026-12-23T07:05:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\n==== FAILED cli: tests.test_legacy_baseline (exit 1) ====\n........F..........\n======================================================================\nFAIL: test_LEGACY_BASELINE_AC04_each_refused_in_order (tests.test_legacy_baseline.BaselineAC04Test.test_LEGACY_BASELINE_AC04_each_refused_in_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_baseline.py\", line 256, in test_LEGACY_BASELINE_AC04_each_refused_in_order\n    self.assertIn(\"generated\", messages[1])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'generated' not found in 'SK001-LOGIN is not a legacy spec (state draft); the baseline is only for specs without state.json'\n\n----------------------------------------------------------------------\nRan 19 tests in 1.074s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 49 tests, 2 workers (load 8.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "df0710af353879b3c7be08b8f2110ab168ff7d6c",
+      "dirty": true,
+      "duration_s": 3.864,
+      "started_at": "2026-12-23T07:05:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\nOK: 2 modules, 49 tests, 4 workers (load 6.2 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3ae001cdb9f5b569b893e1ff76e57e5a95157555",
+      "dirty": true,
+      "duration_s": 3.904,
+      "started_at": "2026-12-23T07:34:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\n==== FAILED cli: tests.test_legacy_baseline (exit 1) ====\n......F.............\n======================================================================\nFAIL: test_LEGACY_BASELINE_AC01_validates_the_project_once (tests.test_legacy_baseline.BaselineAC01Test.test_LEGACY_BASELINE_AC01_validates_the_project_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_legacy_baseline.py\", line 126, in test_LEGACY_BASELINE_AC01_validates_the_project_once\n    self.assertEqual(spy.call_count, 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\nAssertionError: 3 != 1\n\n----------------------------------------------------------------------\nRan 20 tests in 1.174s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 50 tests, 4 workers (load 6.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEGACY-BASELINE",
+      "command_sha256": "0b21c1a2b30757639b47ac65b57b928935500b64f99805a85854b0dad542e148",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e079275d84090bd030b20d5fcaa6e48969acd6e5",
+      "dirty": false,
+      "duration_s": 4.95,
+      "started_at": "2026-12-23T07:35:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEGACY-BASELINE\"\nOK: 2 modules, 50 tests, 1 workers (load 9.2 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -140,10 +208,64 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:05:01Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:05:44Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:05:48Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:34:54Z",
+      "by": "specone",
+      "note": "review fixes validate-per-spec",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:35:46Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:35:55Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
-    "at": "2026-12-23T05:57:20Z"
+    "commit": "e079275d84090bd030b20d5fcaa6e48969acd6e5",
+    "at": "2026-12-23T07:35:55Z"
   }
 }

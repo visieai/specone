@@ -117,6 +117,12 @@ class AmendedByAC01Test(AmendedByTestCase):
         # AMENDED-BY-AC01: `AC03` right after `/` in item 3 is FLOW-SHIP-AC03.
         self.assertEqual(parsed(ITEMS[2:]), {ac(TRACE, 4): [ac(SHIP, 2), ac(SHIP, 3)]})
 
+    def test_AMENDED_BY_AC01_own_ac_after_join_is_named_not_a_source(self) -> None:
+        # AMENDED-BY-AC01: a spec never amends itself, so its own AC after
+        # ` and ` ends the source list and is the AC the line names.
+        item = f"- 2026-12-22: Amended by {SHIP} and {ac(TRACE, 4)}: it changed"
+        self.assertEqual(parsed([item]), {ac(TRACE, 4): [SHIP]})
+
 
 class AmendedByAC02Test(AmendedByTestCase):
     """AMENDED-BY-AC02: `specone context` lists the amending specs per AC."""

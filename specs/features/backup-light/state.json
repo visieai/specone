@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "BACKUP-LIGHT",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -72,6 +72,55 @@
       "output_tail": "python3 scripts/test_spec.py \"BACKUP-LIGHT\"\nOK: 3 modules, 63 tests, 1 workers (load 20.3 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=BACKUP-LIGHT",
+      "command_sha256": "cfb66e8e772db595e0f42696c7dbb146d0753e8bec3c9bcafcbd74653a40c453",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c9db4976843c4b4991b24e66e73b5dc5659bc8f7",
+      "dirty": false,
+      "duration_s": 3.319,
+      "started_at": "2026-12-23T07:12:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"BACKUP-LIGHT\"\nOK: 3 modules, 63 tests, 4 workers (load 6.9 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "a992dd12a3c8c5bcafa0ed758304600c5870a752",
+      "dirty": false,
+      "duration_s": 281.394,
+      "started_at": "2026-12-23T07:12:58Z",
+      "output_tail": "n4. verify still failing after 3 rounds (`verify_rounds` from the brief\\n   `specone context` call above), and the other\\n   retry limits a step returns as `stopped`: 3 red attempts, 3 green\\n   failures;\\n5. anything that would install a package, push or touch secrets.\\n\\nOtherwise continue without asking. Ask a step\\'s\\nquestion as the step wrote it, at most 4 in one message. A stopped run resumes with the\\nsame command.\\n\\n### Blocked and outgrown\\n\\n- State `blocked`, or a step returns `blocked`: read **Blocked** in\\n  [build-exceptions.md](build-exceptions.md) and follow it.\\n- Implement returns `outgrown`: read **Quick lane outgrown** in the same file.\\n\\n### Handoff and summaries only\\n\\n- A step returns `handoff`: read **Handoff** in\\n  [build-exceptions.md](build-exceptions.md) and follow it.\\n- Never paste a subagent\\'s transcript or a step\\'s tool output into this\\n  session; keep only the four-field results.\\n- A new session resumes from `specone context` and\\n  `.specone/state/<ID>.handoff.md` alone.\\n\\n## Rules\\n\\nSeparate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.\\n\\n- Never write code, tests or `design.md` yourself in this skill; the steps\\n  do.\\n- Never push, never merge into the base branch, never open the PR. Only\\n  `specone pr <ID>` after a yes (Finish) may.\\n- Never change an approved AC without the owner\\'s new approval.\\n- Never pass `--force`; a fix with no behavior change uses `--no-behavior-change` instead.\\n\\n## Tell the human the next step\\n\\nCodex progress updates have no `Next:` line. Show a resume command\\nonly when a stopped run needs resuming.\\nOnly for a command handoff, end every reply with exactly one `Next:` line\\nas the last line: `Next: <text>`, the step `specone next` gives,\\nusing exactly what the user types: show its `command` (the skill\\n`/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,\\nits `owner_command` in Claude Code (`command` for an open blocker) and\\nelsewhere the exact `cli_command` from `specone next`, bare, never your own\\nfull CLI path. Show it whole, on one line, in a code span. No condition word (\"if\", \"first\", \"after\")\\nand nothing else on the line. Put prerequisites above that line.\\nAsk for at most one command per reply, in that `Next:` line; ask for the next\\none in a later reply. Batched questions (D0023) stay allowed.\\n\\n## Without subagents or hooks\\n\\nRead **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`).\\n\\n## Finish\\n\\nRun `specone next --json`. End with exactly one next step: its reason and its\\ncommand. Offer to run it. Never make up a different step.\\n\\nFor an existing spec run `specone next <ID> --json` instead. Use global next\\nfor an unknown ID or no `command` (`done`). For a `cancelled` spec,\\n`specone next <ID>` gives `/specone:spec <idea>`: start a new spec. A human-only step (developer review too) is\\nshown as in **Tell the human the next step**; never offer to run it. Show\\n`update.text`, when set, right above `Next:`.\\n\\nWhen the spec reached `done` in this run, ask \"Push `<branch>` and open a\\nPR? Recommended: yes\". Run `specone pr <ID> --json` only on the user\\'s yes and\\nshow its output. On a no, end with the done step\\'s line: \"Branch `<branch>` is ready (the spec\\'s branch, such as\\n`feat/<id-lower>`): push it and open a PR titled with the first line of\\n`specs/features/<id-lower>/pr.md`, the rest as the description.\" Offer nothing else.\\n\\nEvery run ends here, also when the user stops before approval.\\n'\n\n----------------------------------------------------------------------\nRan 73 tests in 16.846s\n\nFAILED (failures=3)\nFAILED: 1 of 191 modules failed (191 modules, 4897 tests, 4 workers (load 7.0 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 8,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c613d16c940a3192b0066d00c873cd93ccc6fa28",
+      "dirty": false,
+      "duration_s": 740.406,
+      "started_at": "2026-12-23T07:18:27Z",
+      "output_tail": "4. verify still failing after 3 rounds (`verify_rounds` from the brief\\n   `specone context` call above), and the other\\n   retry limits a step returns as `stopped`: 3 red attempts, 3 green\\n   failures;\\n5. anything that would install a package, push or touch secrets.\\n\\nOtherwise continue without asking. Ask a step\\'s\\nquestion as the step wrote it, at most 4 in one message. A stopped run resumes with the\\nsame command.\\n\\n### Blocked and outgrown\\n\\n- State `blocked`, or a step returns `blocked`: read **Blocked** in\\n  [build-exceptions.md](build-exceptions.md) and follow it.\\n- Implement returns `outgrown`: read **Quick lane outgrown** in the same file.\\n\\n### Handoff and summaries only\\n\\n- A step returns `handoff`: read **Handoff** in\\n  [build-exceptions.md](build-exceptions.md) and follow it.\\n- Never paste a subagent\\'s transcript or a step\\'s tool output into this\\n  session; keep only the four-field results.\\n- A new session resumes from `specone context` and\\n  `.specone/state/<ID>.handoff.md` alone.\\n\\n## Rules\\n\\nSeparate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.\\n\\n- Never write code, tests or `design.md` yourself in this skill; the steps\\n  do.\\n- Never push, never merge into the base branch, never open the PR. Only\\n  `specone pr <ID>` after a yes (Finish) may.\\n- Never change an approved AC without the owner\\'s new approval.\\n- Never pass `--force`; a fix with no behavior change uses `--no-behavior-change` instead.\\n\\n## Tell the human the next step\\n\\nCodex progress updates have no `Next:` line. Show a resume command\\nonly when a stopped run needs resuming.\\nOnly for a command handoff, end every reply with exactly one `Next:` line\\nas the last line: `Next: <text>`, the step `specone next` gives,\\nusing exactly what the user types: show its `command` (the skill\\n`/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,\\nits `owner_command` in Claude Code (`command` for an open blocker) and\\nelsewhere the exact `cli_command` from `specone next`, bare, never your own\\nfull CLI path. Show it whole, on one line, in a code span. No condition word (\"if\", \"first\", \"after\")\\nand nothing else on the line. Put prerequisites above that line.\\nAsk for at most one command per reply, in that `Next:` line; ask for the next\\none in a later reply. Batched questions (D0023) stay allowed.\\n\\n## Without subagents or hooks\\n\\nRead **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`).\\n\\n## Finish\\n\\nRun `specone next --json`. End with exactly one next step: its reason and its\\ncommand. Offer to run it. Never make up a different step.\\n\\nFor an existing spec run `specone next <ID> --json` instead. Use global next\\nfor an unknown ID or no `command` (`done`). For a `cancelled` spec,\\n`specone next <ID>` gives `/specone:spec <idea>`: start a new spec. A human-only step (developer review too) is\\nshown as in **Tell the human the next step**; never offer to run it. Show\\n`update.text`, when set, right above `Next:`.\\n\\nWhen the spec reached `done` in this run, ask \"Push `<branch>` and open a\\nPR? Recommended: yes\". Run `specone pr <ID> --json` only on the user\\'s yes and\\nshow its output. On a no, end with the done step\\'s line: \"Branch `<branch>` is ready (the spec\\'s branch, such as\\n`feat/<id-lower>`): push it and open a PR titled with the first line of\\n`specs/features/<id-lower>/pr.md`, the rest as the description.\" Offer nothing else.\\n\\nEvery run ends here, also when the user stops before approval.\\n'\n\n----------------------------------------------------------------------\nRan 73 tests in 10.571s\n\nFAILED (failures=3)\nFAILED: 1 of 191 modules failed (191 modules, 4897 tests, 1 workers (load 32.2 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
@@ -137,10 +186,19 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:12:17Z",
+      "by": "specone",
+      "note": "review fixes F1 (swap-doc-stale-recheck)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "b8aea9e4790f7107848dca73568a6acc88dc5d16",
-    "at": "2026-12-23T05:57:18Z"
+    "commit": "c9db4976843c4b4991b24e66e73b5dc5659bc8f7",
+    "at": "2026-12-23T07:12:40Z"
   }
 }

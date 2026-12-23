@@ -128,11 +128,14 @@ class ReadCache:
         scans: The test tree scans per `check_syntax` flag (filled by trace.py).
         files: The project's file list, root-relative POSIX, walked once
             (PATTERN-PATHS-AC01); None until a check needs it.
+        by_id: Every loaded spec by ID, built once (AMENDED-BY-AC04); None
+            until a check needs it.
     """
 
     states: dict[str, StateData | SpeconeError] = dataclasses.field(default_factory=dict)
     scans: dict[bool, object] = dataclasses.field(default_factory=dict)
     files: list[str] | None = None
+    by_id: dict[str, Spec] | None = None
 
     def project_files(self, root: Path) -> list[str]:
         """Walks the project's files once and keeps them (PATTERN-PATHS-AC01).
@@ -688,7 +691,9 @@ def _check_amend_lines(context: CheckContext, spec: Spec) -> list[Issue]:
     """
     if not _valid_id(spec.id):
         return []
-    by_id = {other.id: other for other in context.specs if other.id is not None}
+    if context.cache.by_id is None:
+        context.cache.by_id = {o.id: o for o in context.specs if o.id is not None}
+    by_id = context.cache.by_id
     root = root_id(str(spec.id))
     first = next((ac.id for ac in spec.acs if ac.id is not None), f"{root}-AC01")
     return [

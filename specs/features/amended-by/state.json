@@ -73,6 +73,57 @@
       "output_tail": "python3 scripts/test_spec.py \"AMENDED-BY\"\nOK: 1 modules, 10 tests, 1 workers (load 78.0 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AMENDED-BY",
+      "command_sha256": "c0497c76a4bcdb0096be252c5f00c3b9fa36e6c0696c4d2da131ca38b346e991",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6c9051c1fc67ff0bbdd5128e37a660a3e37050ca",
+      "dirty": true,
+      "duration_s": 1.083,
+      "started_at": "2026-12-23T07:06:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMENDED-BY\"\n==== FAILED cli: tests.test_amended_by (exit 1) ====\n..F........\n======================================================================\nFAIL: test_AMENDED_BY_AC01_own_ac_after_join_is_named_not_a_source (tests.test_amended_by.AmendedByAC01Test.test_AMENDED_BY_AC01_own_ac_after_join_is_named_not_a_source)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_amended_by.py\", line 124, in test_AMENDED_BY_AC01_own_ac_after_join_is_named_not_a_source\n    self.assertEqual(parsed([item]), {ac(TRACE, 4): [SHIP]})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {} != {'CLI-TRACE-AC04': ['FLOW-SHIP']}\n- {}\n+ {'CLI-TRACE-AC04': ['FLOW-SHIP']}\n\n----------------------------------------------------------------------\nRan 11 tests in 0.582s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 11 tests, 3 workers (load 7.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AMENDED-BY",
+      "command_sha256": "c0497c76a4bcdb0096be252c5f00c3b9fa36e6c0696c4d2da131ca38b346e991",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7f9a7c4f105c3ef263c4f6702a96221a1cbafe5e",
+      "dirty": true,
+      "duration_s": 0.777,
+      "started_at": "2026-12-23T07:10:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMENDED-BY\"\nOK: 1 modules, 11 tests, 1 workers (load 11.0 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AMENDED-BY",
+      "command_sha256": "c0497c76a4bcdb0096be252c5f00c3b9fa36e6c0696c4d2da131ca38b346e991",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e65dcce1eb0177ad3cf2a8822b26346678668985",
+      "dirty": false,
+      "duration_s": 1.267,
+      "started_at": "2026-12-23T07:15:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"AMENDED-BY\"\nOK: 1 modules, 11 tests, 1 workers (load 52.7 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -138,10 +189,37 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:06:15Z",
+      "by": "specone",
+      "note": "review fixes F1 own-ac-after-join, F2 by-id-per-spec",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:15:55Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:16:38Z",
+      "by": "specone",
+      "note": "review clean (fix diff)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c884890dc00095c86b28ce3fa0b3359c18e1b532",
-    "at": "2026-12-23T05:57:05Z"
+    "commit": "1ae5216e7bdd11b22aa6e1d0e131f53c2dc6b5ec",
+    "at": "2026-12-23T07:16:33Z"
   }
 }

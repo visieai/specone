@@ -18,6 +18,7 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+from unittest import mock
 
 from tests.git_support import REPO, commit_all, git, git_env
 from tests.test_ci_tool_check import CI, job_block, steps
@@ -159,8 +160,11 @@ class ScriptTest(unittest.TestCase):
     def test_CI_FETCH_TAGS_AC03_failures_retry_3_times_then_name_step_tag_stderr(self) -> None:
         fail = (128, "", "fatal: unable to access 'https://x-token:s3cret@example.invalid/'")
         fake = Fake([fail, fail, fail])
+        pause = self.enterContext(mock.patch.object(self.mod, "pause", create=True))
         code, _, err = call(self.mod, self.tmp, fake)
         self.assertEqual((code, len(fake.calls)), (1, 4))  # rev-parse + 3 ls-remote
+        # a short pause between attempts, none after the last
+        self.assertEqual([c.args for c in pause.call_args_list], [(5,), (5,)])
         self.assertIn("ls-remote failed after 3 attempts: fatal: unable to access", err)
         self.assertNotIn("s3cret", err)
 

@@ -169,5 +169,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 lines.append(f"{sid}: {message}")
         text = "\n".join(lines)
     text = "\n".join([text, *warning_lines(warnings)])
-    # INPUT-ROBUST-AC02: with no broken spec the output is unchanged (no `warnings` key).
+    # INPUT-ROBUST-AC02: with no broken spec the output is unchanged (no `warnings` key;
+    # FAST-STATUS-AC02 goldens).
     return Result(SCHEMA, {"specs": rows, **({"warnings": warnings} if warnings else {})}, 0, text)

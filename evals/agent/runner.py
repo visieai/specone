@@ -1257,8 +1257,12 @@ def run_once(
     agent: AgentFn | None,
     keep: Path | None = None,
     number: int = 1,
+    started: list[Run] | None = None,
 ) -> tuple[bool, list[str], list[str], int]:
     """Runs a scenario once in a fresh temporary folder.
+
+    `started` gets the run once it exists, so a caller can count the agent
+    calls of a run that raised (RELEASE-EVAL-AC01).
 
     Returns:
         (passed, failed check labels, skipped items, agent calls made).
@@ -1270,6 +1274,8 @@ def run_once(
             setup_files=snapshot(root),
             skipped=[f"setup.{s}" for s in skipped],
         )
+        if started is not None:
+            started.append(run)
         if (scenario.get("user_script") or {}).get("say"):
             if agent is None:
                 raise UsageError("this scenario needs an agent; claude is not on PATH")
@@ -1314,15 +1320,17 @@ def run_scenario(
     if missing:  # `[host] requires`: programs the scenario needs on PATH
         return Outcome(name, 0, 0, 0.0, True, {}, [f"needs {', '.join(missing)}"])
     for number in range(1, count + 1):
+        started: list[Run] = []
         try:
-            ok, failed, skip, made = run_once(scenario, agent, keep, number)
+            ok, failed, skip, made = run_once(scenario, agent, keep, number, started)
         except SkipScenario as why:
             return Outcome(name, 0, 0, 0.0, True, {}, [f"scenario: {why}"])
         except UsageError:
             raise
         except Exception as err:  # noqa: BLE001 - one bad run must not end a paid batch
             print(f"runner_error {name}: {type(err).__name__}: {err}", file=sys.stderr)
-            ok, failed, skip, made = False, ["runner_error"], [], 0
+            made = len(started[0].turns) if started else 0  # calls made before the error
+            ok, failed, skip = False, ["runner_error"], []
         passed += ok
         calls += made
         skipped.update(skip)

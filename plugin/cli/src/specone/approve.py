@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
@@ -684,13 +685,17 @@ def _positive_int(text: str) -> int:
     return int(text)
 
 
-def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
+def _refusals(
+    project: Project, spec: Spec, state: StateData, issues: list[Issue] | None = None
+) -> list[Refusal]:
     """Collects every reason a spec cannot be approved (CLI-APPROVE-AC01).
 
     Args:
         project: The project.
         spec: The spec.
         state: Its state data.
+        issues: Validate issues already found for a run over several specs
+            (LEGACY-BASELINE-AC01); None validates this spec now.
 
     Returns:
         The refusals, none forceable.
@@ -708,7 +713,8 @@ def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
             command = f"{cli_launcher(project)} state set {spec.id} spec_review --by <name>"
             message += f"; run `{command}` first"
         refusals.append(Refusal("not_in_spec_review", message, False))
-    issues, _count = validate(project, [cast(str, spec.id)])
+    if issues is None:
+        issues, _count = validate(project, [cast(str, spec.id)])
     refusals.extend(
         Refusal("validation_errors", f"{issue.code}: {issue.message}", False)
         for issue in issues
@@ -859,8 +865,8 @@ def _run_many(args: argparse.Namespace, project: Project, ids: list[str]) -> Res
     return Result(SCHEMA, {"results": [r.data for r in results]}, code, "\n".join(lines))
 
 
-def _legacy_kind(project: Project, spec: Spec, state_exists: bool) -> str | None:
-    """Why a spec is not a legacy spec for the baseline (LEGACY-BASELINE-AC04).
+def _not_legacy_reason(project: Project, spec: Spec, state_exists: bool) -> str | None:
+    """Why a spec with no baseline `state.json` is not legacy (LEGACY-BASELINE-AC04).
 
     Args:
         project: The project.
@@ -868,9 +874,9 @@ def _legacy_kind(project: Project, spec: Spec, state_exists: bool) -> str | None
         state_exists: Whether its `state.json` exists.
 
     Returns:
-        `not_legacy` for a generated spec, a spec that lost its state or one
-        with a `state.json` that is not a baseline, else None. The caller
-        checks the baseline-only case.
+        The `(why); rule` text of the `not_legacy` refusal for a generated
+        spec or a spec that lost its state, else None. The caller checks a `state.json`
+        that is not a baseline.
 
     Raises:
         SpeconeError: When a specone-written file of the spec is a symlink.
@@ -878,14 +884,21 @@ def _legacy_kind(project: Project, spec: Spec, state_exists: bool) -> str | None
     from specone.adopt import generated_tool  # lazy: only the baseline needs it
 
     if generated_tool(spec.frontmatter.values if spec.frontmatter else None) is not None:
-        return "not_legacy"
-    if state_exists:
+        return "(generated); the baseline is only for hand-written specs"
+    if state_exists or not lost_state(project, cast(str, spec.id), spec=spec):
         return None
-    return "not_legacy" if lost_state(project, cast(str, spec.id), spec=spec) else None
+    return (
+        "(it lost its state.json; its folder still holds specone records); "
+        "the baseline is only for specs that never had one"
+    )
 
 
 def _baseline_one(
-    project: Project, ref: str, by: str, identity: dict[str, str | None]
+    project: Project,
+    ref: str,
+    by: str,
+    identity: dict[str, str | None],
+    issues: Callable[[], list[Issue]] | None = None,
 ) -> dict[str, Any]:
     """Records or refuses the baseline of one spec (LEGACY-BASELINE-AC01, AC03, AC04).
 
@@ -894,6 +907,8 @@ def _baseline_one(
         ref: The spec ID or folder name.
         by: Who approves.
         identity: The git identity to store.
+        issues: Gives the validate issues of every spec of the run, found
+            once (review nit validate-per-spec); None validates this spec.
 
     Returns:
         One `results` entry: `id`, `approved` (false), `outcome`, `acs`,
@@ -930,19 +945,16 @@ def _baseline_one(
         path = state_path(project, spec_id, spec=spec)
         exists = path.exists()
         state = load_state(project, spec_id, spec=spec, path=path)
-        kind = _legacy_kind(project, spec, exists)
+        reason = _not_legacy_reason(project, spec, exists)
     except SpeconeError as error:
         return entry(
             spec_id, "refused", acs, [Refusal("state_unreadable", str(error), False)], None
         )
-    if kind is None and exists and not is_baseline_only(state):
-        kind = "not_legacy"
-    if kind is not None:
-        message = (
-            f"{spec_id} is not a legacy spec (state {state['state']}); "
-            "the baseline is only for specs without state.json"
-        )
-        return entry(spec_id, "refused", acs, [Refusal(kind, message, False)], state)
+    if reason is None and exists and not is_baseline_only(state):
+        reason = f"(state {state['state']}); the baseline is only for specs without state.json"
+    if reason is not None:
+        message = f"{spec_id} is not a legacy spec {reason}"
+        return entry(spec_id, "refused", acs, [Refusal("not_legacy", message, False)], state)
     if exists:  # baseline-only: unchanged, or stale (LEGACY-BASELINE-AC03)
         if is_stale(spec, state):
             message = f"{stale_text(spec, state)}; run `specone amend {spec_id} --note <why>`"
@@ -950,7 +962,10 @@ def _baseline_one(
                 spec_id, "refused", acs, [Refusal("approval_stale", message, False)], state
             )
         return entry(spec_id, "unchanged", acs, [], state)
-    refusals = [r for r in _refusals(project, spec, state) if r.code != "not_in_spec_review"]
+    found_issues = issues() if issues is not None else None
+    refusals = [
+        r for r in _refusals(project, spec, state, found_issues) if r.code != "not_in_spec_review"
+    ]
     if refusals:
         return entry(spec_id, "refused", acs, refusals, state)
     with locked(local_file(project, f"{spec_id}.json")):
@@ -985,7 +1000,7 @@ def _baseline_ids(project: Project) -> list[str]:
         try:
             path = state_path(project, spec_id, spec=spec)
             exists = path.exists()
-            if _legacy_kind(project, spec, exists) is not None:
+            if _not_legacy_reason(project, spec, exists) is not None:
                 continue
             if exists and not is_baseline_only(load_state(project, spec_id, spec=spec, path=path)):
                 continue
@@ -1024,7 +1039,14 @@ def _run_baseline(args: argparse.Namespace, project: Project, ids: list[str]) ->
     if not by:
         raise UsageError("no approver name: set git user.name, or give --by with your name")
     refs = ids or _baseline_ids(project)
-    results = [_baseline_one(project, ref, by, identity) for ref in refs]
+    found: list[list[Issue]] = []
+
+    def issues() -> list[Issue]:
+        if not found:  # one validate for every spec of the run, only when one needs it
+            found.append(validate(project, refs)[0])
+        return found[0]
+
+    results = [_baseline_one(project, ref, by, identity, issues) for ref in refs]
     lines = []
     for result in results:
         approval = result["approval"] or {}

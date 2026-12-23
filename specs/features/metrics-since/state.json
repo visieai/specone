@@ -57,6 +57,22 @@
       "output_tail": "python3 scripts/test_spec.py \"METRICS-SINCE\"\nOK: 2 modules, 38 tests, 1 workers (load 9.5 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=METRICS-SINCE",
+      "command_sha256": "3181de6d363adca1a650f5231adbf688c971c7ad121aad58c4fe628d6de54116",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c9db4976843c4b4991b24e66e73b5dc5659bc8f7",
+      "dirty": false,
+      "duration_s": 8.823,
+      "started_at": "2026-12-23T07:12:21Z",
+      "output_tail": "python3 scripts/test_spec.py \"METRICS-SINCE\"\nOK: 2 modules, 38 tests, 4 workers (load 7.0 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
@@ -122,11 +138,39 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:12:17Z",
+      "by": "specone",
+      "note": "review fixes F1 (old-reason-string-coupling)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:12:47Z",
+      "by": "specone",
+      "note": "green, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:28:34Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "6e571334dd6c78c9fe82bc67ee394ebbee4fe3b0",
-    "at": "2026-12-23T06:38:12Z"
+    "commit": "c613d16c940a3192b0066d00c873cd93ccc6fa28",
+    "at": "2026-12-23T07:28:34Z"
   },
   "last_sync": {
     "commit": "6e571334dd6c78c9fe82bc67ee394ebbee4fe3b0",

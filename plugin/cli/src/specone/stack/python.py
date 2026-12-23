@@ -282,7 +282,8 @@ def requirement_files(app: AppFiles) -> tuple[list[tuple[str, str, str]], list[S
     top-level files only by themselves), so a cycle ends. An include that is
     a URL, leaves the project root, has a secret name, is missing or cannot
     be read is never opened or fetched and gives a
-    `requirements_include_unread` warning.
+    `requirements_include_unread` warning; one that exists but cannot be
+    read is also kept in `app.unread_includes`.
 
     Args:
         app: The app's file reader (top-level read errors go to `invalid`).
@@ -320,6 +321,7 @@ def requirement_files(app: AppFiles) -> tuple[list[tuple[str, str, str]], list[S
                             continue
                         except ReadError as exc:
                             reason = str(exc)
+                            app.unread_includes.append(target)
                 shown = "<URL>" if reason == "a URL include is never fetched" else include
                 warnings.append(
                     StackWarning(

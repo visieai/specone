@@ -285,9 +285,7 @@ class HookConfigTests(Case):
                 code, out, _err = run_cli(["superpowers", "hook", "--root", str(self.root)])
                 self.assertEqual(code, 0)
                 if name == "other":
-                    self.assertEqual(
-                        out.strip(), ""
-                    )  # a bare newline is nothing (HOST-SUPERPOWERS)
+                    self.assertEqual(out, "")  # not even a bare newline
                 else:
                     lines = out.splitlines()
                     self.assertEqual(len(lines), 1, out)

@@ -58,6 +58,57 @@
       "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2f4ca18667e27c91c82da309d9acac80bc755f56",
+      "dirty": true,
+      "duration_s": 3.194,
+      "started_at": "2026-12-23T07:01:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\n==== FAILED cli: tests.test_json_contract (exit 1) ====\n..F...\n======================================================================\nFAIL: test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config (tests.test_json_contract.HookConfigTests.test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config) (file='other')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_json_contract.py\", line 288, in test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config\n    self.assertEqual(out, \"\")  # not even a bare newline\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: '\\n' != ''\n- \n\n\n----------------------------------------------------------------------\nRan 6 tests in 2.713s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 6 tests, 3 workers (load 7.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7ba51d447020160b3cc1a57ecdcb666d56605ce",
+      "dirty": true,
+      "duration_s": 3.876,
+      "started_at": "2026-12-23T07:02:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 2 workers (load 8.2 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "753584ed0f2230321fce64a16544b0ed609cf332",
+      "dirty": false,
+      "duration_s": 4.428,
+      "started_at": "2026-12-23T07:15:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 1 workers (load 42.5 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -123,11 +174,38 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:01:45Z",
+      "by": "specone",
+      "note": "review fixes F1 hook-blank-line",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:15:54Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:16:38Z",
+      "by": "specone",
+      "note": "review clean (fix diff)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
-    "at": "2026-12-23T05:55:45Z"
+    "commit": "1ae5216e7bdd11b22aa6e1d0e131f53c2dc6b5ec",
+    "at": "2026-12-23T07:16:30Z"
   },
   "last_sync": {
     "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",

@@ -16,9 +16,10 @@ from typing import Any
 
 from specone.spec import parse_spec
 from specone.validate import _KEYWORD_RE, bare_line
-from tests.flow_support import GWT, read_state, spec_md, spec_rel, write_state
+from tests.flow_support import GWT, ac_ids, read_state, spec_md, spec_rel, write_state
 from tests.schema_check import check, load_schema
 from tests.test_approve import AC1, AC2, SPEC, path_to
+from tests.test_legacy_baseline import A, BaselineCase
 from tests.test_spec_amend import REASON, AmendCase, flat
 from tests.test_spec_pr_sync import REVIEWER, ImportCase
 
@@ -28,10 +29,10 @@ FIRST_WORD = ("  prints the result", "  prints the outcome")
 NESTED_WORD = ("  - a fixed message", "  - a fixed warning")
 
 
-def wrapped_spec() -> str:
+def wrapped_spec(spec_id: str = SPEC) -> str:
     """The default two-AC spec whose AC01 Then clause wraps onto two lines."""
-    text = spec_md(SPEC)
-    marker = f"### {AC1}: Behaviour 1\n\n{GWT}"
+    text = spec_md(spec_id)
+    marker = f"### {ac_ids(spec_id, 1)[0]}: Behaviour 1\n\n{GWT}"
     return text.replace(marker, marker.replace(f"{THEN}\n", WRAPPED), 1)
 
 
@@ -119,6 +120,27 @@ class PrApprovalAC01Test(ImportCase):
     def test_AC_HASH_FULL_AC01_pr_approval_records_version_2(self) -> None:
         data = self.assert_imported(REVIEWER, 101)
         self.assertEqual(data["approval"].get("hash_version"), 2, data["approval"])
+
+
+class BaselineApprovalAC01Test(BaselineCase):
+    """AC-HASH-FULL-AC01: `approve --baseline` records hash version 2."""
+
+    def test_AC_HASH_FULL_AC01_baseline_records_version_2(self) -> None:
+        text = wrapped_spec(A)
+        root = self.project({spec_rel(A): text})
+        code, payload = self.baseline(root, A)
+        self.assertEqual(code, 0, payload)
+        approval = read_state(root, A)["approval"]
+        self.assertEqual(approval.get("hash_version"), 2, approval)
+        self.assertEqual(payload["results"][0]["approval"], approval)
+        first = ac_ids(A, 1)[0]
+        self.assertNotEqual(approval["ac_hashes"][first], v1_approval(text)["ac_hashes"][first])
+        # Constraints: a second run compares by version 2, so a wrapped-line edit is stale.
+        self.assertEqual(self.baseline(root, A)[1]["results"][0]["outcome"], "unchanged")
+        (root / spec_rel(A)).write_text(text.replace(*FIRST_WORD), encoding="utf-8")
+        _code, again = self.baseline(root, A)
+        codes = [r["code"] for r in again["results"][0]["refusals"]]
+        self.assertEqual(codes, ["approval_stale"], again)
 
 
 class ClauseEditAC02Test(HashCase):

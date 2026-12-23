@@ -311,9 +311,16 @@ def spec_warnings(
 
 
 def warning_lines(warnings: list[dict[str, Any]]) -> list[str]:
-    """Renders spec warnings as `warning: <file>: <message>` text lines (INPUT-ROBUST-AC02)."""
+    r"""Renders spec warnings as `warning: <file>: <message>` text lines (INPUT-ROBUST-AC02).
+
+    Control characters in a folder name or message are written as `\xNN`.
+    """
+    from specone.validate import escape  # lazy: validate imports state
+
     return [
-        f"warning: {w['file']}: {w['message']}" if "file" in w else f"warning: {w['message']}"
+        escape(
+            f"warning: {w['file']}: {w['message']}" if "file" in w else f"warning: {w['message']}"
+        )
         for w in warnings
     ]
 
