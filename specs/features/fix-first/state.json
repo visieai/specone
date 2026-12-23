@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FIX-FIRST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -72,6 +72,22 @@
       "started_at": "2026-12-23T10:13:52Z",
       "output_tail": "python3 scripts/test_spec.py \"FIX-FIRST\"\nOK: 1 modules, 13 tests, 1 workers (load 19.4 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FIX-FIRST",
+      "command_sha256": "aef46151aca5f0820466c275e9f1642339f612c1fd1d63fe6816f555e973389d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "56e22c74ab5b2c450f6e137b2919ede04a02708b",
+      "dirty": false,
+      "duration_s": 7.456,
+      "started_at": "2026-12-23T11:36:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"FIX-FIRST\"\nOK: 1 modules, 14 tests, 2 workers (load 8.3 on 10 CPUs)\n",
+      "move_index": 11,
       "collection_error": false
     }
   ],
@@ -174,6 +190,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:36:19Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
