@@ -354,6 +354,80 @@ class HeadAttributesTest(unittest.TestCase):
         self.assertEqual(logo.hunks, ())
 
 
+@unittest.skipIf(GIT_EXE is None, "git is not installed")
+class EntryWithoutAddedLineTest(unittest.TestCase):
+    """A head-only entry whose config diff adds no line still gives its finding."""
+
+    def kept(self, base: dict[str, bytes], config: bytes) -> list[Any]:
+        from specone_review import checks, secrets
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        head = {".specone/config.toml": config, "src/app.py": b"v = 2\n"}
+        repo = make_repo(root, {**base, "src/app.py": b"v = 1\n"}, head)
+        diff = parse_diff(Git(repo.work).diff(repo.base_sha, repo.head_sha))
+        hidden = secrets.head_only_hidden([], ["src/"], (d.path for d in diff))
+        self.assertEqual(hidden, {"src/": ["src/app.py"]})
+        kept, dropped = checks.screen(
+            [checks.secret_entry_hides(e, f, diff) for e, f in hidden.items()], diff
+        )
+        self.assertEqual(dropped, {})
+        return kept
+
+    def assert_file_level(self, kept: list[Any]) -> None:
+        self.assertEqual([f.rule for f in kept], ["secret-entry-hides-files"])
+        location = kept[0].location
+        assert location is not None
+        self.assertEqual(location.path, ".specone/config.toml")
+        self.assertIn("src/app.py", kept[0].summary)
+
+    def test_SECRET_LIST_AC07_renamed_config_keeps_the_entry_finding(self) -> None:
+        # v0.32 final audit: a base file renamed to the config has no hunk,
+        # so `screen` dropped the finding while src/app.py stayed hidden.
+        config = b'specs_dir = "specs/features"\n[secrets]\nfiles = ["src/"]\n'
+        self.assert_file_level(self.kept({"fixtures/c.toml": config}, config))
+
+    def test_SECRET_LIST_AC07_deletion_only_config_change_keeps_the_entry_finding(
+        self,
+    ) -> None:
+        base = b'specs_dir = "specs/features"\n[secrets]\n[other]\nfiles = ["src/"]\n'
+        head = b'specs_dir = "specs/features"\n[secrets]\nfiles = ["src/"]\n'
+        self.assert_file_level(self.kept({".specone/config.toml": base}, head))
+
+
+@unittest.skipIf(GIT_EXE is None, "git is not installed")
+class LateNulTest(unittest.TestCase):
+    """A NUL byte late in a text file drops only its own hunk, with a note."""
+
+    def test_SECRET_LIST_AC07_late_nul_keeps_the_other_hunks_and_is_reported(self) -> None:
+        # v0.32 final audit: one NUL anywhere dropped all of a file's hunks,
+        # while git calls a file binary only for a NUL in its first 8000 bytes.
+        from specone_review import summary
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        lines = [f"var line{i} = {i};\n".encode() for i in range(2000)]
+        base = b"".join(lines)
+        head = b"".join([*lines[:1000], b"evil()\n", *lines[1001:], b"var s = '\x00';\n"])
+        repo = make_repo(root, {"src/app.js": base}, {"src/app.js": head})
+        diff = parse_diff(Git(repo.work).diff(repo.base_sha, repo.head_sha))
+        app = next(d for d in diff if d.path == "src/app.js")
+        self.assertTrue(any("+evil()" in h.lines for h in app.hunks))
+        self.assertFalse(any("\0" in line for h in app.hunks for line in h.lines))
+        notes = summary.nul_hunk_notes(diff)
+        self.assertEqual(len(notes), 1)
+        self.assertIn("src/app.js", notes[0])
+        self.assertIn("1 hunk", notes[0])
+
+    def test_SECRET_LIST_AC07_real_binary_file_gives_no_note(self) -> None:
+        from specone_review import summary
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\n"
+        repo = make_repo(root, {"a.txt": b"a\n"}, {"a.txt": b"a\n", "logo.png": png})
+        diff = parse_diff(Git(repo.work).diff(repo.base_sha, repo.head_sha))
+        self.assertEqual(next(d for d in diff if d.path == "logo.png").hunks, ())
+        self.assertEqual(summary.nul_hunk_notes(diff), [])
+
+
 class BoundedPatternsTest(unittest.TestCase):
     def test_SECRET_LIST_AC07_crafted_entry_cannot_stall_the_action(self) -> None:
         # SECRET-LIST-AC07 (review F12): a head-config entry with many

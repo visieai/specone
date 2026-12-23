@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from specone_review import markers
 from specone_review.budget import CostReport, format_usd
+from specone_review.diff import FileDiff
 from specone_review.findings import Finding, Severity
 from specone_review.fingerprint import short
 from specone_review.limits import Partial
@@ -118,6 +119,16 @@ def code(text: str) -> str:
 def reused_note(sha: str) -> str:
     """Returns the note of a reused run (REVIEW-INCREMENTAL-AC04)."""
     return f"reused result of {code(sha[:7])}: nothing relevant changed, so no LLM call was made"
+
+
+def nul_hunk_notes(diff: Sequence[FileDiff]) -> list[str]:
+    """Returns a note per text file whose hunks with a NUL were left out (SECRET-LIST-AC07)."""
+    return [
+        f"Not reviewed: {d.nul_hunks} hunk{'s' if d.nul_hunks != 1 else ''} of "
+        f"{code(d.path)} with a NUL byte."
+        for d in diff
+        if d.nul_hunks
+    ]
 
 
 def partial_notes(partials: Sequence[Partial]) -> list[str]:

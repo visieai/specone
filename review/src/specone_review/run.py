@@ -202,6 +202,7 @@ def run(
         return 0
 
     notes = [NO_KEY_NOTE] if inputs.mode in LLM_MODES and not inputs.api_key else []
+    notes += summary.nul_hunk_notes(diff)
     if analyze:
         notes.append(summary.FORK_GATE_NOTE)
     # Fork content never reaches the LLM in a job that holds the key (FORK-SECURITY-AC08).
