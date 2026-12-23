@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RUN-SCOPE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -161,6 +161,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T01:00:47Z",
+      "by": "specone",
+      "note": "review recorded; minor ac03-skip-proven-untested left open",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "de3945ac46be3177a7a76e04c290f1b87cdfeb89",
+    "at": "2026-12-23T01:00:43Z"
+  }
 }
