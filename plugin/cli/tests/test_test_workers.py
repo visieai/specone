@@ -42,7 +42,8 @@ class WorkersTest(unittest.TestCase):
         """Runs par_tests.main with run_all faked; returns the jobs it got."""
         with mock.patch.object(self.par, "run_all", return_value=0) as run:
             self.assertEqual(self.par.main(argv), 0)
-        return run.call_args.kwargs["jobs"]
+        jobs: int = run.call_args.kwargs["jobs"]
+        return jobs
 
     def test_TEST_WORKERS_AC01_variable_sets_the_count_in_both_scripts(self) -> None:
         # TEST-WORKERS-AC01: SPECONE_TEST_JOBS=3 gives 3 workers and `3 workers` in the summary.
