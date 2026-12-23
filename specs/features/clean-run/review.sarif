@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "security/checkout-top-unmasked",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "When the project root is below the git top level, only the project folder inside the checkout is masked; a path to the checkout's top level outside the project would reach the committed output_tail unmasked."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": "CWE-200",
             "fix": "Also mask the checkout's top folder, for example as <checkout>.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T09:59:27Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T13:18:42Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "3c8d93acd142e6a47dd78e2ae076535973993e51",
+              "at": "2026-12-23T13:18:42Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,15 +67,15 @@
       "properties": {
         "spec_id": "CLEAN-RUN",
         "last_review": {
-          "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
-          "spec_sha256": "d6692b8e0abc0c95f3c6cfb7952a4d5d8c6f26c1ff90c6aaf08599b491b8cd0c",
-          "ac_sha256": "2ab3722ba7b9e026dbec082689f3029afa7bb3f1911851d5e2695f5ba24d25e5",
-          "at": "2026-12-23T09:59:27Z",
+          "commit": "3c8d93acd142e6a47dd78e2ae076535973993e51",
+          "spec_sha256": "caa83f75fd79d62e9036479419635aae4b3de6c61c7e39ed05e7c861732ac809",
+          "ac_sha256": "6d86858dbe1f6a103dc97792aea9de428d7ad6ac2bc25ea30da68351cfad564e",
+          "at": "2026-12-23T13:18:42Z",
           "lenses": {
-            "spec-compliance": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
-            "security": "8131a024b4f9b1eef7219b31bb2f823337c6c86b"
+            "spec-compliance": "3c8d93acd142e6a47dd78e2ae076535973993e51",
+            "security": "3c8d93acd142e6a47dd78e2ae076535973993e51"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "1.2": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",

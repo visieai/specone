@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLEAN-RUN",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -231,11 +231,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T13:18:45Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
-    "at": "2026-12-23T09:59:27Z"
+    "commit": "3c8d93acd142e6a47dd78e2ae076535973993e51",
+    "at": "2026-12-23T13:18:42Z"
   },
   "last_sync": {
     "commit": "8131a024b4f9b1eef7219b31bb2f823337c6c86b",
