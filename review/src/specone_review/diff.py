@@ -40,6 +40,8 @@ class FileDiff:
     old_path: str | None
     status: Literal["A", "M", "D", "R"]
     hunks: tuple[Hunk, ...]
+    nul_hunks: int = field(default=0, compare=False)
+    """Hunks of a text file left out for a NUL byte (SECRET-LIST-AC07)."""
 
 
 _STATUSES = ("A", "M", "D", "R")
@@ -191,11 +193,31 @@ def _parse_file(header: str, lines: list[str]) -> FileDiff:
     if status == "M" and old_path != path:
         status = "R"
     renamed_from = old_path if status == "R" else None
-    if any("\0" in line for body in bodies for line in body):
-        # git's own binary rule (`Git.diff` runs with `--text`): no hunks.
-        heads, bodies = [], []
     hunks = tuple(
         Hunk(path, *head, lines=tuple(body), old_path=renamed_from)
         for head, body in zip(heads, bodies, strict=True)
     )
-    return FileDiff(path, renamed_from, status, hunks)
+    kept = tuple(h for h in hunks if not any("\0" in line for line in h.lines))
+    if len(kept) == len(hunks):
+        return FileDiff(path, renamed_from, status, hunks)
+    if _binary(hunks[0]):
+        return FileDiff(path, renamed_from, status, ())
+    return FileDiff(path, renamed_from, status, kept, len(hunks) - len(kept))
+
+
+_BINARY_PREFIX = 8000
+
+
+def _binary(first: Hunk) -> bool:
+    """Whether a file is binary by git's rule: a NUL in its first 8000 bytes.
+
+    `Git.diff` runs with `--text`, so the rule is applied here, to a side of
+    the first hunk that starts at line 1; a later NUL drops only its hunk.
+    """
+    sides = ((first.old_start, "-"), (first.new_start, "+"))
+    texts = (
+        "".join(line[1:] + "\n" for line in first.lines if line[:1] in (" ", sign))
+        for start, sign in sides
+        if start == 1
+    )
+    return any(b"\0" in text.encode()[:_BINARY_PREFIX] for text in texts)

@@ -85,8 +85,9 @@ class Git:
 
         `--text` keeps the pull request's own `.gitattributes` (`-diff`,
         `binary`) from removing a file's hunks (SECRET-LIST-AC07); bytes that
-        are not UTF-8 are replaced, and `parse_diff` still treats a file
-        with a NUL byte as binary, as git does.
+        are not UTF-8 are replaced; `parse_diff` treats a file with a NUL
+        in its first 8000 bytes as binary, as git does, and leaves out only
+        the hunks that hold a later NUL, with a note.
 
         Raises:
             ReviewError: git failed.
