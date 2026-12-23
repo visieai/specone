@@ -111,3 +111,4 @@ specone detects Go apps (GO-STACK) and audits Go modules (GO-AUDIT, AUDIT-GO-STD
 ## History
 
 - 2026-12-23: Created (owner: Go end-to-end coverage in v0.32).
+- 2026-12-23: Owner: installs Go 1.22+ locally (`brew install go`); until then the local Go row is skipped, CI runs it.
