@@ -241,8 +241,11 @@ naming it (REVIEW-HARDEN-AC07). Symlinks and submodules are skipped, and so is a
 `workspace._unsafe(path)` holds: a `..` part, or a `.git` part in any
 letter case (`sub/.GIT/config` must never become a git config that git or
 specone reads, FORK-SECURITY-AC05). No checkout, no hooks, no
-`.gitattributes` filters. Base and head trees go to a temp dir; specone runs
-on each with `--root`.
+`.gitattributes` filters. The diff runs with `--text`, so a `-diff` or
+`binary` line in the pull request's `.gitattributes` cannot drop a file's
+hunks; `parse_diff` gives a file with a NUL byte no hunks, as git's own
+binary rule does (SECRET-LIST-AC07). Base and head trees go to a temp dir;
+specone runs on each with `--root`.
 
 ```python
 class Git:
@@ -250,7 +253,7 @@ class Git:
     def fetch(self, *refs: str) -> None          # git fetch --no-tags --depth=? origin <refs>
     def merge_base(self, a: str, b: str) -> str
     def is_ancestor(self, a: str, b: str) -> bool
-    def diff(self, a: str, b: str) -> str        # git diff --no-color --no-ext-diff --no-textconv -U3 -M a b
+    def diff(self, a: str, b: str) -> str        # git diff --no-color --no-ext-diff --no-textconv --text -U3 -M a b
     def changed_paths(self, a: str, b: str) -> list[ChangedPath]
     def tree(self, sha: str) -> Iterator[tuple[str, str, str]]   # (mode, blob sha, path)
     def blobs(self, shas: Sequence[str]) -> Iterator[bytes]
