@@ -243,6 +243,7 @@ class OwnFolderTest(FixtureRunCase):
     def test_PARALLEL_CHECK_AC01_child_process_data_stays_in_the_run_folder(self) -> None:
         # PARALLEL-CHECK-AC01: COVERAGE_FILE is <temp>/<run folder>/cli/.coverage; a child
         # process started by a test is measured there, and nothing lands in the project.
+        # PARALLEL-CHECK-AC03: a passing run exits 0 and removes its folder.
         cli = make_fixture(
             self.root, "cli", {"child_only.py": CHILD_ONLY}, {"test_c.py": CHILD_TEST}
         )
@@ -271,15 +272,6 @@ class OwnFolderTest(FixtureRunCase):
             self.assertEqual(code, 0, out)
             seen.append(self.marker.read_text(encoding="utf-8"))
         self.assertNotEqual(seen[0], seen[1])
-
-    def test_PARALLEL_CHECK_AC01_overall_floor_miss_fails(self) -> None:
-        # PARALLEL-CHECK-AC01: a fixture below the 90% floor exits non-zero, as before.
-        cli = make_fixture(
-            self.root, "cli", {"split.py": SPLIT, "low.py": LOW}, {"test_s.py": SLEEPY_TEST}
-        )
-        code, out = self.run_make(cli, self.review_fixture())
-        self.assertNotEqual(code, 0, out)
-        self.assertFalse(self.marker.exists(), "the review part ran after a floor miss")
 
     def test_PARALLEL_CHECK_AC01_guard_floor_miss_fails(self) -> None:
         # PARALLEL-CHECK-AC01: overall >= 90% but guard.py < 90% exits non-zero (GUARD-COVERAGE).
@@ -342,14 +334,6 @@ class TwoRunsTest(FixtureRunCase):
 class CleanUpTest(FixtureRunCase):
     """PARALLEL-CHECK-AC03: the folder is removed on every exit."""
 
-    def test_PARALLEL_CHECK_AC03_passing_run_removes_the_folder(self) -> None:
-        # PARALLEL-CHECK-AC03: pass -> exit 0, both parts ran, no folder left.
-        cli = make_fixture(self.root, "cli", {"split.py": SPLIT}, {"test_s.py": SLEEPY_TEST})
-        code, out = self.run_make(cli, self.review_fixture())
-        self.assertEqual(code, 0, out)
-        self.assertTrue(self.marker.exists(), "the review part did not run")
-        self.assert_temp_empty(out)
-
     def test_PARALLEL_CHECK_AC03_test_failure_skips_later_parts(self) -> None:
         # PARALLEL-CHECK-AC03: a CLI test failure gives status 1, skips the review part,
         # and the folder is removed.
@@ -374,12 +358,15 @@ class CleanUpTest(FixtureRunCase):
 
     def test_PARALLEL_CHECK_AC03_floor_miss_keeps_the_report_status(self) -> None:
         # PARALLEL-CHECK-AC03: a floor miss gives coverage report's status (2), folder gone.
+        # PARALLEL-CHECK-AC01: an overall floor miss exits non-zero as before; the review
+        # part does not run.
         cli = make_fixture(
             self.root, "cli", {"split.py": SPLIT, "low.py": LOW}, {"test_s.py": SLEEPY_TEST}
         )
         code, out = self.run_make(cli, self.review_fixture())
         self.assertNotEqual(code, 0, out)
         self.assertEqual(recipe_status(out), 2, out)
+        self.assertFalse(self.marker.exists(), "the review part ran after a floor miss")
         self.assert_temp_empty(out)
 
     def test_PARALLEL_CHECK_AC03_term_to_the_process_group_removes_the_folder(self) -> None:

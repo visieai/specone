@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PARALLEL-CHECK",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -352,6 +352,15 @@
       "by": "claude",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T06:30:57Z",
+      "by": "specone",
+      "note": "test trim",
+      "rework": true,
       "forced": false
     }
   ],
