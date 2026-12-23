@@ -4,7 +4,7 @@ Claude Code sends each tool call's JSON on stdin. A `deny` decision, with a
 reason Claude sees, goes to a call that names a secret file (the CLI's own
 list, `secrets.DENYLIST`; SECRET-GUARD AC01, AC02), a Bash call that runs a
 human-only command (`specone approve`, also with `--pr`, `findings waive`,
-`findings accept`, `audit waive`, `--force`; HUMAN-ONLY-AC01, APPROVE-PR-AC03,
+the removed `findings accept`, `audit waive`, `--force`; HUMAN-ONLY-AC01, APPROVE-PR-AC03,
 WAIVER-HUMAN-AC04) or approves a
 pull request with `gh` (APPROVE-PR-AC06), or a call
 that writes a spec's `state.json` or `review.sarif` (HUMAN-ONLY-AC06), or

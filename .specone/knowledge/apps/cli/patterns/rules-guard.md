@@ -4,7 +4,7 @@
 
 - Use: `plugin/cli/src/specone/guard.py:140`
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/cli.py`
-- Rule: Human-only commands (HUMAN-ONLY): `specone guard` refuses agent Bash runs of `approve`, `findings waive|accept` and `--force`, and agent writes to a spec's `state.json`/`review.sarif`; parsing is quote- and heredoc-aware, one pass, capped at 64 KB. Skills show the owner `! <cli> ...` and re-check with `state get` / `findings list`. The CLI rejects shortened options (`allow_abbrev=False`) so flags are seen by full name.
+- Rule: Human-only commands (HUMAN-ONLY): `specone guard` refuses agent Bash runs of `approve`, `findings waive`, the removed `findings accept` and `--force`, and agent writes to a spec's `state.json`/`review.sarif`; parsing is quote- and heredoc-aware, one pass, capped at 64 KB. Skills show the owner `! <cli> ...` and re-check with `state get` / `findings list`. The CLI rejects shortened options (`allow_abbrev=False`) so flags are seen by full name.
 
 ## How the guard checks a very long command for secrets
 

@@ -110,9 +110,10 @@ The full index of docs is [docs/README.md](docs/README.md).
 
 ### Owner approvals
 
-- Only a person runs `/specone:approve`, `/specone:waive` and
-  `/specone:accept` (or `specone approve`, `specone findings waive|accept`
-  and `specone audit waive` in a terminal), and only a person pushes,
+- Only a person runs `/specone:approve` and `/specone:waive` (or
+  `specone approve`, `specone findings waive --type
+  false-positive|accepted-risk|wont-fix` and `specone audit waive` in a
+  terminal), and only a person pushes,
   merges, tags or installs packages (D0058, D0059). In Claude Code a hook
   refuses these when an agent tries them.
 - An agent shows the owner's command on one `Next:` line and waits.

@@ -288,8 +288,7 @@ User commands (D0006):
 | `/specone:security [folder]` | Full-project security audit, no spec needed: code scan plus dependency vulnerabilities (`specone audit`, OSV); chosen code findings are fixed through the `/specone:fix` flow (spec, failing test, fix); ones that cannot be tested are fixed directly and marked `Untested` (D0019) |
 | `/specone:init` | Set up again or change settings: detect apps and stack, write config and knowledge base, copy any missing common knowledge starter file (D0035) |
 | `/specone:approve [<id>] [--pr <n>]` | Owner only: approve a spec's ACs (`specone owner approve`; terminal elsewhere: `specone approve <id>`) |
-| `/specone:waive <id> <finding> <reason>` | Owner only: waive a review finding with a reason (terminal: `specone findings waive`) |
-| `/specone:accept <id> <finding>` | Owner only: accept a review finding's risk (terminal: `specone findings accept`) |
+| `/specone:waive <id> <finding>... <false-positive\|accepted-risk\|wont-fix> <reason>` | Owner only: waive review findings with a reason type and a reason (terminal: `specone findings waive <id> <F>... --type false-positive\|accepted-risk\|wont-fix --reason "<text>"`); `accepted-risk` replaces the old accept command (WAIVE-ONE) |
 
 Every user command ends with one suggested next step computed by
 `specone next`, and offers to run it (D0023).
