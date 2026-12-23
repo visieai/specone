@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LEGACY-BASELINE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -120,6 +120,15 @@
       "at": "2026-12-23T05:16:45Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:47:30Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
