@@ -1116,7 +1116,7 @@ def _go_parents(
 
 STDLIB = "stdlib"
 STDLIB_REASON = "no released Go version in the go or toolchain line"
-GO_RELEASE_RE = re.compile(r"(\d+)\.(\d+)(?:\.(\d+))?")
+GO_RELEASE_RE = re.compile(r"(\d+)\.(\d+)(?:\.(\d+))?", re.ASCII)
 
 
 def _go_release(value: str) -> tuple[int, int, int] | None:
@@ -2881,7 +2881,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         detection,
         (),
         report_info,
-        [*tree_warnings, *unrecorded, *env_warnings, *go_warnings, *secrets_warnings, *stored.warnings],
+        [
+            *tree_warnings,
+            *unrecorded,
+            *env_warnings,
+            *go_warnings,
+            *secrets_warnings,
+            *stored.warnings,
+        ],
         stdlib_items,
         missing,
     )

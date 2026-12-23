@@ -243,7 +243,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      (stdlib)" and its fix is "use Go <upgrade_to> or later"; when its
      `go_stdlib` items have directive `config`, the fix is "build with Go
      <upgrade_to> or later, then set [audit] go_version to <upgrade_to>"
-     (step 6).
+     (step 6); with `upgrade_to: null` (any directive, `config` too), "No
+     fixed version published".
 
    `not_checkable[]` items, `warnings` and the project-wide note for a path
    scan are shown as before, after the items.
@@ -424,7 +425,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    (no line: the source alone). A Go `stdlib` advisory whose `go_stdlib`
    items have directive `config` and an `upgrade_to` gets
    `/specone:fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`,
-   not the `upgrade <package>` text. For a Go `stdlib` row it ends
+   not the `upgrade <package>` text. For a Go `stdlib` row with no
+   `upgrade_to` (any directive, `config` too) it ends
    `has no fixed version: mitigate (...)`; for a row with `transitive: true`
    and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`.
    `<version>` is the version installed after step 6 (a mixed row whose

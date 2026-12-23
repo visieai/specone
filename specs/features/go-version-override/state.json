@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-VERSION-OVERRIDE",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -55,6 +55,22 @@
       "started_at": "2026-12-23T07:20:27Z",
       "output_tail": "python3 scripts/test_spec.py \"GO-VERSION-OVERRIDE\"\nOK: 1 modules, 13 tests, 1 workers (load 10.4 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GO-VERSION-OVERRIDE",
+      "command_sha256": "f96cada19c337278658b4acb70c9a933eacd254a6180aec5608c3605a36eb527",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e8ca8e473fb5c9f92a360981a738daa1312565ab",
+      "dirty": true,
+      "duration_s": 0.955,
+      "started_at": "2026-12-23T07:24:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-VERSION-OVERRIDE\"\n==== FAILED cli: tests.test_go_version_override (exit 1) ====\n.FF............\n======================================================================\nFAIL: test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value (tests.test_go_version_override.BadValueAC02.test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value) (value='\"\u0661.\u0662\u0663.\u0664\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_version_override.py\", line 205, in test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value\n    self.assertEqual(code, 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 != 1\n\n======================================================================\nFAIL: test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value (tests.test_go_version_override.BadValueAC02.test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value) (value='\"1.\uff12\uff13.4\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_go_version_override.py\", line 205, in test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value\n    self.assertEqual(code, 1)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: 0 != 1\n\n----------------------------------------------------------------------\nRan 14 tests in 0.426s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 14 tests, 4 workers (load 6.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
       "collection_error": false
     }
   ],
@@ -120,6 +136,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:24:04Z",
+      "by": "specone",
+      "note": "review fix F1",
+      "rework": true,
       "forced": false
     }
   ],

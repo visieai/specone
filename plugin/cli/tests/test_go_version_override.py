@@ -11,7 +11,7 @@ import json
 import re
 import unittest
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from tests.flow_support import portable_skill_text, with_linked_parts
 from tests.osv_records import FakeOsv
@@ -70,7 +70,11 @@ class OverrideAC01(StdlibCase):
         self.assertEqual(code, 0)
         self.assertEqual(stdlib_queries(fake), [("Go", "stdlib", "1.23.4")])
         self.assertEqual(stdlib(payload), [item("a"), item("b")])
-        sent = [q["package"]["name"] for _m, _p, b in fake.calls for q in b["queries"]]
+        sent = [
+            q["package"]["name"]
+            for _m, _p, b in fake.calls
+            for q in cast(dict[str, Any], b)["queries"]
+        ]
         self.assertIn(MODULE, sent)
         self.assertEqual(check(payload, load_schema("audit-1")), [])
 
@@ -190,6 +194,17 @@ class BadValueAC02(StdlibCase):
                     self.assertEqual(payload["schema"], "specone.error/1")
                     self.assertEqual(payload["error"], ERROR)
                     self.assertEqual(fake.calls, [])
+
+    def test_GO_VERSION_OVERRIDE_AC02_non_ascii_digits_are_a_bad_value(self) -> None:
+        # GO-VERSION-OVERRIDE-AC02: digits only means ASCII digits; Arabic-Indic
+        # or full-width digits exit 1 with the error and send nothing.
+        for value in ('"\u0661.\u0662\u0663.\u0664"', '"1.\uff12\uff13.4"'):
+            with self.subTest(value=value):
+                files = {CONFIG: config(value), "svc/go.mod": go_mod("go 1.22")}
+                code, payload, fake = self.audit_json(files)
+                self.assertEqual(code, 1)
+                self.assertEqual(payload["error"], ERROR)
+                self.assertEqual(fake.calls, [])
 
     def test_GO_VERSION_OVERRIDE_AC02_text_run_and_no_report(self) -> None:
         # GO-VERSION-OVERRIDE-AC02: the text run exits 1 with the message, and a
