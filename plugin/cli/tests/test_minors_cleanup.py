@@ -261,6 +261,10 @@ KEPT_ON_RAW_GIT = {
     "context.py:secret_renames: rev-parse --show-prefix",
     "context.py:_secret_copies: rev-parse --show-prefix",
     "context.py:uncommitted_files: rev-parse --show-prefix",
+    # None (outside git) and "" (the root) differ here too: everything is kept
+    # outside git (REVIEW-SCOPE-AC02), and the merge driver is skipped (STATE-MERGE-AC04).
+    "findings.py:_kept_files: rev-parse --show-prefix",
+    "init.py:merge_driver: rev-parse --show-prefix",
 }
 GIT_TEXT = "secrets.py:git_text: "
 """The helper itself: `git(root, *args)` has no literal arguments."""

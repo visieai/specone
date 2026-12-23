@@ -38,6 +38,7 @@ from specone.secrets import (
     deny_forms,
     deny_rule_matches,
     git,
+    git_text,
     ignored_warnings,
     is_regular_file,
     is_secret,
@@ -858,8 +859,7 @@ def _driver_warning(code: str, message: str) -> dict[str, Any]:
 
 def _local_config(root: Path, key: str) -> str | None:
     """Reads one key of the local git config, or None when it is not set."""
-    out = git(root, "config", "--local", "--get", key)
-    return None if out is None else os.fsdecode(out).strip()
+    return git_text(root, "config", "--local", "--get", key)
 
 
 def merge_driver(root: Path, write: bool) -> tuple[dict[str, str], dict[str, Any] | None]:
