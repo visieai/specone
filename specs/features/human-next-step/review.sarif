@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.30.0",
+          "version": "0.31.0",
           "rules": [
             {
               "id": "spec-compliance/design-text-differs-from-skill-sentence"
@@ -26,7 +26,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/plan-reuse-skill-texts-not-used",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Task 2.1 claims reuse of skill_texts, which the AC04 test does not use."
           },
@@ -65,7 +66,6 @@
               "at": "2026-12-21T18:49:34Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "4f6244c1b1d711a6953acbe85bda4d2431f1ecb108c1e3a6b0780ff48b02264b"
@@ -74,7 +74,8 @@
         },
         {
           "ruleId": "spec-compliance/never-that-path-implicit",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The sentence says 'never that path' only through an ambiguous 'instead'."
           },
@@ -113,7 +114,6 @@
               "at": "2026-12-21T18:49:35Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "125240810fcf31d3897fc2fc1b6329714152603917f9109baeef7eabc468204f"
@@ -122,7 +122,8 @@
         },
         {
           "ruleId": "spec-compliance/design-text-differs-from-skill-sentence",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "design.md describes another wording than the shipped sentence."
           },
@@ -161,7 +162,6 @@
               "at": "2026-12-21T18:49:36Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "4f6244c1b1d711a6953acbe85bda4d2431f1ecb108c1e3a6b0780ff48b02264b"
             }
@@ -169,7 +169,8 @@
         },
         {
           "ruleId": "spec-compliance/human-commands-quotes-old-rule",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "HUMAN-COMMANDS quotes the old rule text no skill has."
           },
@@ -208,7 +209,6 @@
               "at": "2026-12-21T18:49:36Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "45fbdac86751686d54211c15cfa51ccc2cddbb9b5ebb566f2000ac53f42fba9c"
             }
@@ -218,15 +218,19 @@
       "properties": {
         "spec_id": "HUMAN-NEXT-STEP",
         "last_review": {
-          "commit": "77c3a1b0565fcccf477400762757067e1d574253",
-          "spec_sha256": "04e64c1f81db1142af775c0cc3c9e6c919a3117249c78a62cae5e994b8a68e7f",
-          "ac_sha256": "f4e0b2745fe5ed54862d89d3ab5c024c5fd7cfc4c4c221b6cbd9b1a8a3141aa7",
-          "at": "2026-12-21T18:58:45Z",
+          "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+          "spec_sha256": "c240398803c38d53684c161274a13267896bb5526cce5bf5cf0c878dc67f0f9a",
+          "ac_sha256": "2151a88745943ae6ee322baf1276b7f49239e14a955d60563e6ecf4c11d8ccd3",
+          "at": "2026-12-23T18:16:21Z",
           "lenses": {
-            "security": "77c3a1b0565fcccf477400762757067e1d574253",
-            "spec-compliance": "77c3a1b0565fcccf477400762757067e1d574253"
+            "security": "b620d236ce9849990871a37af01a08497542ae1f",
+            "spec-compliance": "b620d236ce9849990871a37af01a08497542ae1f"
           },
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "77c3a1b0565fcccf477400762757067e1d574253",
             "2.2": "77c3a1b0565fcccf477400762757067e1d574253"
