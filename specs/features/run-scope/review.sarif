@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/ac05-tests-after-main-guard",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The AC05 test class is defined after the `if __name__ == \"__main__\": unittest.main()` block, so running the file directly skips the AC05 tests."
           },
@@ -49,10 +50,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T05:50:02Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:18:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "4",
+              "commit": "c3f0e621e78cf58aad6b56afa0aebfa742b2b997",
+              "at": "2026-12-23T08:18:16Z"
+            },
             "waiver": null,
             "acceptance": null,
             "task": "4",
@@ -63,7 +69,8 @@
         },
         {
           "ruleId": "spec-compliance/ac03-skip-proven-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test checks that a scope \"spec\" run never counts as a --skip-proven proof (FLOW-TRIM-AC04)."
           },
@@ -92,10 +99,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T05:50:02Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:18:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "4",
+              "commit": "c3f0e621e78cf58aad6b56afa0aebfa742b2b997",
+              "at": "2026-12-23T08:18:16Z"
+            },
             "waiver": null,
             "acceptance": null,
             "task": "4",
@@ -108,18 +120,21 @@
       "properties": {
         "spec_id": "RUN-SCOPE",
         "last_review": {
-          "commit": "4ac8d7f85e5fe4f6fe9cf3ed55fd49243d8e50b6",
+          "commit": "ca67c611c87b614a6efe573b479b2c785bdd6f9f",
           "spec_sha256": "3e02b79576cc268dbf1d1246087156cbc897c88b28f6b7b850df7b6e4e638668",
           "ac_sha256": "484a1a0da9f0ebddff78b392a6439d8248d571ac8b196954d3c06c847c08d119",
-          "at": "2026-12-23T05:50:03Z",
+          "at": "2026-12-23T08:18:02Z",
           "lenses": {
-            "spec-compliance": "4ac8d7f85e5fe4f6fe9cf3ed55fd49243d8e50b6",
-            "security": "4ac8d7f85e5fe4f6fe9cf3ed55fd49243d8e50b6"
+            "spec-compliance": "b96a216f9c79785b04582f341bd25dfc93cc2100",
+            "security": "ca67c611c87b614a6efe573b479b2c785bdd6f9f"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
-            "4": "4ac8d7f85e5fe4f6fe9cf3ed55fd49243d8e50b6"
+            "4": "c3f0e621e78cf58aad6b56afa0aebfa742b2b997"
           }
         }
       }
