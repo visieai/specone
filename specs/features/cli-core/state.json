@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-CORE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -109,6 +109,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:16:26Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -118,5 +127,9 @@
     "CLI-CORE-AC04": "b1f61852ec09e090a18d1f605734b7ec39cb3c8fd742b14c139510291d35d64e",
     "CLI-CORE-AC05": "492d38584e803ffe9727a37adb0a0c0e4c1d94ff867610d06fff6459b658ee35"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "859dc4987ab0dadb4e6baf342a5afbf651309314",
+    "at": "2026-12-23T17:16:22Z"
+  }
 }
