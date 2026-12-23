@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "README-SECURITY",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T13:08:44Z",
+    "hash": "330b7a7081b4280b5fae1fd37f7ce333aaf901c8630666fee5467c8543371e3b",
+    "ac_hashes": {
+      "README-SECURITY-AC01": "fa6422b6f2990bdf2db5ec6dae4fb21ce97d6a305bd326001bc9b3565adc04f2",
+      "README-SECURITY-AC02": "680186d790a092f288bcdaf9c1d47ddaafef76fa76770eb79403b88f4507a10b",
+      "README-SECURITY-AC03": "044a25e082a02a3e827c14b3bf0182dfe159067b2fd0305d6b2acbfafbd19b53",
+      "README-SECURITY-AC04": "bcbd0b244e31720d3d1c75b991c1ac18c511b4d65042cc0415e3a205508fc0bb"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -129,6 +149,15 @@
       "by": "specone",
       "note": "README-SECURITY-AC01, README-SECURITY-AC02 amended (v0.32 docs pass, owner plan): the Security check section moves after Commands so Quick start follows How it works (Standard Readme order); the no-fix advisory wording is 'replaced (or removed), mitigated in code, or waived with a reason' (AUDIT-NO-FIX, WAIVER-HUMAN).",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T13:08:44Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],

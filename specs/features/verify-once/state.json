@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "VERIFY-ONCE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T13:08:45Z",
+    "hash": "fc9770ae688f6f9f0d47b2f15a7e48440a0b3390c3f56789d025f6ffe08cf12f",
+    "ac_hashes": {
+      "VERIFY-ONCE-AC01": "c311ad56f529f8892549ebc2b3f42127ffe91665e11cb6abc219d9e41f7fc310",
+      "VERIFY-ONCE-AC02": "8e403c0dd355651882410bf88968bc55a8073342dc01f27d671dd1f5755a0800",
+      "VERIFY-ONCE-AC03": "e7cba390b322f9141993842c97f85a7feb143b57214888446d808650b35a190d",
+      "VERIFY-ONCE-AC04": "8ef6e10ec489d2eeb93435d1b31dc4d3a3e585c0883b20feb5d7914d7e659ca1"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -328,6 +348,15 @@
       "by": "specone",
       "note": "v0.32 final audit fix (2026-12-23): AC text or test command aligned with the code",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T13:08:45Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
