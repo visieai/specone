@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "MORE-LOCKFILES",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -159,6 +159,22 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=MORE-LOCKFILES",
+      "command_sha256": "9edf0e16ddd1b5286b3da8f6e340f97b925176208efcca4323a30659240f3b8a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "27695f7fe6ecc86ce555612c6cb5b9fe244ad4c5",
+      "dirty": false,
+      "duration_s": 1.063,
+      "started_at": "2026-12-23T18:05:24Z",
+      "output_tail": "python3 scripts/test_spec.py \"MORE-LOCKFILES\"\nOK: 2 modules, 46 tests, 5 workers (load 24.7 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -260,6 +276,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:05:25Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
