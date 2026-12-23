@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINISH-TOUCHES",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -58,6 +58,22 @@
       "started_at": "2026-12-23T16:46:04Z",
       "output_tail": "python3 scripts/test_spec.py \"FINISH-TOUCHES\"\nOK: 4 modules, 237 tests, 5 workers (load 5.5 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FINISH-TOUCHES",
+      "command_sha256": "02fa87aba0ef10c131d25ed9595ada58842c6e40250c7543735d4f8b46314d0d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "008bf89db0a8d794c1c86761c0927e78a49d964b",
+      "dirty": false,
+      "duration_s": 19.83,
+      "started_at": "2026-12-23T17:06:53Z",
+      "output_tail": "python3 scripts/test_spec.py \"FINISH-TOUCHES\"\nOK: 4 modules, 237 tests, 4 workers (load 6.3 on 10 CPUs)\n",
+      "move_index": 10,
       "collection_error": false
     }
   ],
@@ -151,6 +167,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:07:13Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on their fix branches (failing test commit, then fix; see git log); amended ACs owner-approved 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
