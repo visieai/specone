@@ -57,7 +57,6 @@
               "at": "2026-12-23T12:13:59Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "6c7ae9779a60122540a8a117151447754b2328e98c5fa83609e72963da1b95ab"
             }
@@ -67,13 +66,13 @@
       "properties": {
         "spec_id": "UPGRADE-TEST",
         "last_review": {
-          "commit": "00cfc9daca2f8679bb25917233b57f4100eaf279",
-          "spec_sha256": "cb27377156a4952a12eee71fa1e832fc77718ade3cad3bc8c659e734b813063b",
-          "ac_sha256": "ee4c1476f72dc9fb53dedb5e2cc4273bffb919dcdfa96e2023b833002601d1ab",
-          "at": "2026-12-23T12:14:04Z",
+          "commit": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
+          "spec_sha256": "9e8f11f16d2b3e76bc5eadf59785e7f23543ad6588c3d5e8b4f92004b5a590ce",
+          "ac_sha256": "c3c634b3642be2f0ce02ded06516cf14343ae6fef1e9ce31c906217b67dbfeec",
+          "at": "2026-12-23T18:16:54Z",
           "lenses": {
-            "spec-compliance": "00cfc9daca2f8679bb25917233b57f4100eaf279",
-            "security": "00cfc9daca2f8679bb25917233b57f4100eaf279"
+            "spec-compliance": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
+            "security": "b52c915311b9cc8e93bf992719761038a7e3ff0c"
           },
           "base_from": "last_review",
           "dirty_lenses": [
