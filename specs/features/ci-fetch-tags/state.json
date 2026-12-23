@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FETCH-TAGS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -177,10 +177,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:55:35Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d7af9e4b6eaaefc0f005cd42ee01c61d10891e7b",
-    "at": "2026-12-23T00:58:46Z"
+    "commit": "fcc1b6dc54753607c6707f48b62e69b5bf9410c2",
+    "at": "2026-12-23T05:55:31Z"
   }
 }
