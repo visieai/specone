@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "VERIFY-ONCE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -403,11 +403,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T13:11:58Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "2da0be942c7b9078ec0cc54139f47afd6720a017",
-    "at": "2026-12-23T12:14:58Z"
+    "commit": "7e5b8c3cc7fe23a062b152e34577d2bc10ea5584",
+    "at": "2026-12-23T13:11:55Z"
   },
   "previous_ac_hashes": {
     "VERIFY-ONCE-AC01": "c311ad56f529f8892549ebc2b3f42127ffe91665e11cb6abc219d9e41f7fc310",

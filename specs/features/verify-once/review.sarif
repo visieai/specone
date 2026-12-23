@@ -380,16 +380,19 @@
       "properties": {
         "spec_id": "VERIFY-ONCE",
         "last_review": {
-          "commit": "2da0be942c7b9078ec0cc54139f47afd6720a017",
-          "spec_sha256": "81b2cbcb1a1f604f2411b913b287ce5a31d45b182542c338f6f556b8d73f8980",
-          "ac_sha256": "f5a47ec5b35ab6fbbce949a994563c1c46d378e4ea3e802b6f66b01b309baa64",
-          "at": "2026-12-23T12:14:58Z",
+          "commit": "7e5b8c3cc7fe23a062b152e34577d2bc10ea5584",
+          "spec_sha256": "7fa48a1c63570a5e625d4320caddc249372b2c408145c9f6540456e370b4d47a",
+          "ac_sha256": "9223e7888fb67b3c955eea8975289e61adc61cf31840f1190301b10de7e1734b",
+          "at": "2026-12-23T13:11:55Z",
           "lenses": {
-            "spec-compliance": "2da0be942c7b9078ec0cc54139f47afd6720a017",
-            "security": "2da0be942c7b9078ec0cc54139f47afd6720a017"
+            "spec-compliance": "7e5b8c3cc7fe23a062b152e34577d2bc10ea5584",
+            "security": "7e5b8c3cc7fe23a062b152e34577d2bc10ea5584"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
