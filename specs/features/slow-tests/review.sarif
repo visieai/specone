@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/other-par-tests-tests-do-not-pin-ci",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The spec's Constraints say tests that start par_tests.py set or clear CI themselves, but the TEST-FAST and CI-WINDOWS-FAST tests that call run_all do not touch CI, so in CI they make timing folders and print the list."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T00:26:27Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:19:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+              "at": "2026-12-23T08:19:05Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,16 +67,19 @@
       "properties": {
         "spec_id": "SLOW-TESTS",
         "last_review": {
-          "commit": "a8d2f1b1af7fc64b3e82f16b615818c08a88a460",
+          "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
           "spec_sha256": "413843258f25f2741606b7f9a728607cb3a012e9f7c82e009a6626060aad4702",
           "ac_sha256": "61c4c7a15278945a99ba1f487ce9977139a27c5bdf9a13eab04d6c750a9ebee1",
-          "at": "2026-12-23T00:26:27Z",
+          "at": "2026-12-23T08:19:06Z",
           "lenses": {
-            "spec-compliance": "a8d2f1b1af7fc64b3e82f16b615818c08a88a460",
-            "security": "a8d2f1b1af7fc64b3e82f16b615818c08a88a460"
+            "spec-compliance": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+            "security": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
