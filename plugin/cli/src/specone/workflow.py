@@ -2565,7 +2565,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         "exit_code": exit_code,
         "timed_out": timed_out,
         "matched": matched,
-        "commit": box.head if box is not None and in_checkout else commit,
+        "commit": box.head if box is not None and box.root is not None else commit,
         "dirty": False if in_checkout else None if dirty is None else bool(dirty),
         "duration_s": duration,
         "started_at": started_at,

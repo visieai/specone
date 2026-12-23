@@ -73,6 +73,8 @@ def _unlink(link: Path) -> None:
     """Removes a link to a folder without touching the folder it points to."""
     try:
         link.unlink()
+    except FileNotFoundError:
+        return  # the run removed it
     except OSError:
         link.rmdir()  # a directory link on Windows
 
@@ -121,7 +123,11 @@ def _prepare(project_root: Path, app_rel: str, checkout: Checkout) -> Path:
         checkout.reason = "git worktree add failed"
         return top
     checkout.path, checkout.head = path, head
-    inner = project_root.resolve().relative_to(top.resolve())
+    try:
+        inner = project_root.resolve().relative_to(top.resolve())
+    except ValueError:
+        checkout.reason = "the project is not inside the git work tree"
+        return top
     root = path / inner
     if not (root / app_rel).is_dir():
         checkout.reason = f"the app folder {app_rel} is not in HEAD"
