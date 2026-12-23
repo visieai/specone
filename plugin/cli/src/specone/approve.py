@@ -82,12 +82,42 @@ HASH_VERSION = 2
 """The hash version new approvals record (AC-HASH-FULL-AC01)."""
 
 
+def _visible(text: str, comment: bool) -> tuple[str, bool]:
+    """Drops HTML comments from a line that starts or continues one.
+
+    Args:
+        text: The stripped line.
+        comment: Whether a comment is open before the line.
+
+    Returns:
+        The text outside comments, stripped, and whether a comment is still
+        open after the line.
+    """
+    kept: list[str] = []
+    while text:
+        if comment:
+            end = text.find("-->")
+            if end < 0:
+                break
+            text, comment = text[end + 3 :], False
+        else:
+            start = text.find("<!--")
+            if start < 0:
+                kept.append(text)
+                break
+            kept.append(text[:start])
+            text, comment = text[start + 4 :], True
+    return "".join(kept).strip(), comment
+
+
 def _clauses(ac: AC) -> list[str]:
     """Returns an AC body as whole clauses (AC-HASH-FULL-AC01, AC02).
 
     A Given/When/Then/And/But line starts a clause; every other non-blank
     line joins the current one (text before the first keyword line is its own
-    clause). HTML comment lines (`<!--` to `-->`) are skipped.
+    clause). HTML comments (`<!--` to `-->`) are skipped, but visible text
+    after `-->` on the same line is kept. Fenced code lines, markers
+    included, join the current clause.
 
     Args:
         ac: The AC.
@@ -97,14 +127,16 @@ def _clauses(ac: AC) -> list[str]:
     """
     clauses: list[list[str]] = []
     comment = False
-    for _, line in ac.body:
+    fenced = {number for number, _ in ac.fenced}
+    for number, line in sorted(ac.body + ac.fenced):
         text = line.strip()
-        if comment or text.startswith("<!--"):
-            comment = "-->" not in text
-            continue
+        code = number in fenced
+        if not code and (comment or text.startswith("<!--")):
+            text, comment = _visible(text, comment)
+            line = text
         if not text:
             continue
-        if not clauses or _KEYWORD_RE.match(bare_line(line)):
+        if not clauses or (not code and _KEYWORD_RE.match(bare_line(line))):
             clauses.append([])
         clauses[-1].append(text)
     return [_collapse(" ".join(clause)) for clause in clauses]

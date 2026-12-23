@@ -56,6 +56,7 @@ When the owner approves a spec, specone stores a hash (a fingerprint) of each ac
 - **Then** validate reports the error `approval_stale` naming that AC, and `specone amend <ID> --note -` lists that AC as changed
 - **And** these edits leave the approval valid (no `approval_stale`): adding or removing blank lines between or inside clauses, changing the indent or the spaces inside a line, and saving the file with CRLF line ends instead of LF
 - **And** an edited AC heading still makes it stale, as today; and an AC whose body has only blank lines and keyword lines (or only a heading) has the same hash in versions 1 and 2
+- **And** a changed line of a fenced code block inside a clause (markers included), or changed visible text after `-->` on an HTML comment line, also makes it stale; a change inside the comment does not
 
 ### AC-HASH-FULL-AC03: Older approvals keep the old check
 
@@ -89,7 +90,7 @@ When the owner approves a spec, specone stores a hash (a fingerprint) of each ac
 
 ## Glossary
 
-- **Clause**: one Given, When, Then, And or But line of an AC, plus every following non-blank line up to the next such line or the next heading (its continuation lines, including nested list items).
+- **Clause**: one Given, When, Then, And or But line of an AC, plus every following non-blank line up to the next such line or the next heading (its continuation lines, including nested list items and fenced code lines; HTML comments are left out, the visible text after `-->` is kept).
 - **Continuation line**: a line of a clause after its keyword line, such as the wrapped end of a long Then.
 - **Clause rule (version 2)**: the AC hash covers the heading, then each clause as one line: its lines stripped, joined by one space, each whitespace run collapsed to one space (list marker and bold kept).
 - **Version 1 rule**: the old hash: the heading and only the keyword lines (CLI-APPROVE).
@@ -101,3 +102,4 @@ When the owner approves a spec, specone stores a hash (a fingerprint) of each ac
 
 - 2026-12-23: Created (owner decision 2026-12-23: new hash, old kept; bug: wrapped AC lines not hashed).
 - 2026-12-23: Spec review applied: AC02 equal-hash case excludes text before the first keyword; AC02 names the first continuation line; AC03 needs no upgrade step; Requirement for an unknown hash version; `previous_hash_version` kept paired with `previous_ac_hashes`.
+- 2026-12-23: AC-HASH-FULL-AC02 amended: Owner decision 2026-12-23 (audit): AC02 - hash version 2 (not shipped) also covers fenced code blocks inside a clause and visible text after --> on a comment line.
