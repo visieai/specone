@@ -1,25 +1,9 @@
 {
   "schema_version": 1,
   "id": "SECRET-LIST-MORE",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T00:47:59Z",
-    "hash": "9f964e5b6b3fd60a646dca43126f3915ef99c231f1f1c4c488e2fc1d79a0cd75",
-    "ac_hashes": {
-      "SECRET-LIST-MORE-AC01": "9f964e5b6b3fd60a646dca43126f3915ef99c231f1f1c4c488e2fc1d79a0cd75"
-    },
-    "test_hash": "48170b6719f56c427a68f5c2b4174bfb1efa53fc4f9d566313989c28111b9658",
-    "test_field_hashes": {
-      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
-      "tests": "62cd720ab37cc14b8b237ccff4bb124cdb23c13fbc4ab73b3d3d6274f8bfea71"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -121,10 +105,22 @@
       "note": "end review: no open blocker or major",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T13:07:53Z",
+      "by": "specone",
+      "note": "front matter test command fixed to run from the app folder (v0.32 final audit); needs owner re-approval",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
     "commit": "8878667e0dc4cfa26b6c924089e295251b72d81e",
     "at": "2026-12-23T08:20:09Z"
+  },
+  "previous_ac_hashes": {
+    "SECRET-LIST-MORE-AC01": "9f964e5b6b3fd60a646dca43126f3915ef99c231f1f1c4c488e2fc1d79a0cd75"
   }
 }

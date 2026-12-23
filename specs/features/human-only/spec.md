@@ -198,3 +198,4 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): HUMAN-ONLY-AC01's list of human-only commands gains `audit waive`. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: HUMAN-ONLY-AC01 amended: WAIVER-HUMAN: audit waive joins the human-only commands in AC01
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit: `state merge` (git's merge driver) is refused, since an agent running it writes any state.json; a help word after `--` no longer exempts a command.
+- 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit fix (2026-12-23): AC text or test command aligned with the code

@@ -122,3 +122,4 @@ When several specs close together, each one runs the same app `check` at the sam
 - 2026-12-23: AC04's status-skill clause describes the skill as commit ebf42cf0 changed it: `proven by <ID>` on the table row, read from `specone state list` (end review F7).
 - 2026-12-23: VERIFY-ONCE-AC04 amended: Commit ebf42cf0 changed the status skill to show proven by <ID> from specone state list on table rows (end review F7)
 - 2026-12-23: VERIFY-ONCE-AC04 amended: v0.32 final audit: `specone state list --json` is megabytes on a large project, so the status skill reads `proven_by` from the `specone status --json` row it already reads
+- 2026-12-23: VERIFY-ONCE-AC04 amended: v0.32 final audit fix (2026-12-23): AC text or test command aligned with the code

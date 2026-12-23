@@ -1,34 +1,9 @@
 {
   "schema_version": 1,
   "id": "AUDIT-INPUTS",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T08:13:09Z",
-    "hash": "21f7e9449068c8e131ac66e268cda4de3d2a1fec1e8874f7156a7051e35080b7",
-    "ac_hashes": {
-      "AUDIT-INPUTS-AC01": "31fecb0310242950a1c50548eac9c2caf364c60f9d0ebe52b3e896e88a0c8170",
-      "AUDIT-INPUTS-AC02": "a1c519561907042d580a835835ca6635bb135bb36c931e88c2a81a776d3d72f7",
-      "AUDIT-INPUTS-AC03": "cba9b46c0b9fae172296e2ad88a65a6790d24cb2043a6f85ff26283c31a8c464",
-      "AUDIT-INPUTS-AC04": "a411ac0cc5a0487799ec7b076a82c7fb45f5eb822aef0d3741aa191f812b0233",
-      "AUDIT-INPUTS-AC05": "7e394e28765d8c661a5f9b942946606888028c28e168821ee4c25b48cf94a874",
-      "AUDIT-INPUTS-AC06": "9354660c6572b166097853c6bcdc99bffe9c94183ee83f08fa3fe9cdc61eb302",
-      "AUDIT-INPUTS-AC07": "394f0a07d05d2fa2b4568fd0532086a99a5146d2c08f3fe161ab44380de9aaba",
-      "AUDIT-INPUTS-AC08": "d0f61117ea883d5db2366fb2fb6fc01097b5c55779bba80f66ae49f91f586562",
-      "AUDIT-INPUTS-AC09": "70195f97d868998904f9ed9ccdecbd829075a12b81c7bbfaf56a0afbf1682414"
-    },
-    "hash_version": 2,
-    "test_hash": "c2adcc45b8c573f13e0430df560b7885b039671d14f85cda16b4166f4d7412dc",
-    "test_field_hashes": {
-      "test": "6a01519eaba38d6ce552e9104a469cd69a36a028a1acc1cabd7b7cef2ab65128",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -249,6 +224,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T13:07:52Z",
+      "by": "specone",
+      "note": "front matter test command fixed to run from the app folder (v0.32 final audit); needs owner re-approval",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -257,7 +241,7 @@
   },
   "previous_ac_hashes": {
     "AUDIT-INPUTS-AC01": "31fecb0310242950a1c50548eac9c2caf364c60f9d0ebe52b3e896e88a0c8170",
-    "AUDIT-INPUTS-AC02": "a8b3f714431cab218383322c7d091a8a7bce0ecfb182e86888e4fedf02e129e5",
+    "AUDIT-INPUTS-AC02": "a1c519561907042d580a835835ca6635bb135bb36c931e88c2a81a776d3d72f7",
     "AUDIT-INPUTS-AC03": "cba9b46c0b9fae172296e2ad88a65a6790d24cb2043a6f85ff26283c31a8c464",
     "AUDIT-INPUTS-AC04": "a411ac0cc5a0487799ec7b076a82c7fb45f5eb822aef0d3741aa191f812b0233",
     "AUDIT-INPUTS-AC05": "7e394e28765d8c661a5f9b942946606888028c28e168821ee4c25b48cf94a874",
