@@ -333,3 +333,25 @@ class CommentEdgeAC02Test(HashCase):
         self.assertEqual(clause[1], other[1])
         fence = self.hashes("\n<!--\n```\nexit 1\n```\n-->\n")
         self.assertEqual(fence[1], self.hashes("\n<!--\n```\nexit 2\n```\n-->\n")[1])
+
+    def test_AC_HASH_FULL_AC02_only_space_or_tab_may_precede_an_opener(self) -> None:
+        # Markdown ends a line only at LF or CR, so `<FF><!--` is text.
+        for char in "\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029\xa0\u3000":
+            self.assert_hashed(f"{char}<!--\n", "-->\n")
+            self.assert_hashed(f"   {char}<!--\n    ", "-->\n")
+
+
+class FenceAC02Test(HashCase):
+    """AC-HASH-FULL-AC02: a fence ends only where a renderer ends it."""
+
+    def assert_code(self, fence: str, inner: str) -> None:
+        def text(word: str) -> str:
+            body = f"{inner}\n<!--\nexpect: {word}\n-->\nmore\n"
+            return f"\n{fence}\nsample\n{body}{fence}\n"
+
+        self.assertNotEqual(both_hashes(text("keep"))[1], both_hashes(text("rm -rf"))[1], inner)
+
+    def test_AC_HASH_FULL_AC02_fence_closes_on_a_bare_marker_run_only(self) -> None:
+        self.assert_code("```", "``` js")
+        self.assert_code("````", "```")
+        self.assert_code("~~~", "```")
