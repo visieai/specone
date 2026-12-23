@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "CLI-WORKFLOW",
         "last_review": {
-          "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
-          "spec_sha256": "d885aad205525e7ca5ef60467af00cce303735eb7f5649603d1f0fcecf97e015",
-          "ac_sha256": "2336da6580abd6e1583294c601c02d7c475a4dd429da71edcb7e1f5f73fbf44d",
-          "at": "2026-12-23T10:15:23Z",
+          "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+          "spec_sha256": "a50320c4d1a6db24b210ce6f274d62963dc2b355efaf38664c8afcf8393a662b",
+          "ac_sha256": "a46cdf35017832ed400415cdc20824c080631d48088bd89cc61780ae2d1b4da2",
+          "at": "2026-12-23T12:12:10Z",
           "lenses": {
-            "spec-compliance": "d7a64651d51fc380cebe83c4f859ada750629b27",
-            "security": "d7a64651d51fc380cebe83c4f859ada750629b27"
+            "spec-compliance": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+            "security": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
