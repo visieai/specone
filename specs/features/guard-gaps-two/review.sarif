@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/rsync-t-is-not-target-dir",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "rsync reuses _copy_targets, which reads -t as cp's target-directory flag, but rsync -t means keep times, so `rsync -t /tmp/state.json specs/features/login/` takes the source as the folder and the proof-file write is allowed."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T06:11:42Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T07:11:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7f9a7c4f105c3ef263c4f6702a96221a1cbafe5e",
+              "at": "2026-12-23T07:11:09Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,13 +67,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "0b7b1b5b9fda5fc0f5c11113bf2ffb627a5e71bc",
+          "commit": "7f9a7c4f105c3ef263c4f6702a96221a1cbafe5e",
           "spec_sha256": "8610d29061837c3ea39a1e6342470e4d5850b4127d6e5c28b4ea47f760eacc3a",
           "ac_sha256": "d5eae44fa6bb59e15233daa76549ecd0d027677e40774037f53ec12f8c6e9cca",
-          "at": "2026-12-23T06:25:50Z",
+          "at": "2026-12-23T07:11:09Z",
           "lenses": {
-            "spec-compliance": "0b7b1b5b9fda5fc0f5c11113bf2ffb627a5e71bc",
-            "security": "0b7b1b5b9fda5fc0f5c11113bf2ffb627a5e71bc"
+            "spec-compliance": "7f9a7c4f105c3ef263c4f6702a96221a1cbafe5e",
+            "security": "7f9a7c4f105c3ef263c4f6702a96221a1cbafe5e"
           },
           "base_from": "last_review",
           "dirty_lenses": [
