@@ -7,13 +7,117 @@
         "driver": {
           "name": "specone",
           "version": "0.31.0",
-          "rules": []
+          "rules": [
+            {
+              "id": "spec-compliance/round-guard-metrics-unforceable"
+            },
+            {
+              "id": "spec-compliance/scope-docs-task-rounds"
+            }
+          ]
         }
       },
-      "results": [],
+      "results": [
+        {
+          "ruleId": "spec-compliance/round-guard-metrics-unforceable",
+          "level": "warning",
+          "message": {
+            "text": "The review_round_limit guard reads metrics.json on every reviewing -> implementing move; a damaged metrics.json raises an error instead of a refusal, so the move fails even with --force, while AC02 says the refusal is forceable like the other guards."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/state.py"
+                },
+                "region": {
+                  "startLine": 1123
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "round-guard-metrics-unforceable",
+            "file": "plugin/cli/src/specone/state.py",
+            "line": 1123,
+            "ac": "REVIEW-LOOP-AC02",
+            "summary": "The review_round_limit guard reads metrics.json on every reviewing -> implementing move; a damaged metrics.json raises an error instead of a refusal, so the move fails even with --force, while AC02 says the refusal is forceable like the other guards.",
+            "evidence": "if review_fix_rounds(move.project, move.state) < REVIEW_ROUND_LIMIT: (review_fix_rounds -> asked_at -> load_metrics raises SpeconeError)",
+            "verified": false,
+            "cwe": null,
+            "fix": "Count from the history first; read metrics only at 3 or more, and turn a read error into the forceable refusal.",
+            "status": "open",
+            "first_seen": "2026-12-23T10:25:15Z",
+            "seen_commit": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "db96b6df76da8725ebf474de4b14e5ca2f30cf3572987c1a64cd3453072c0260"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/scope-docs-task-rounds",
+          "level": "note",
+          "message": {
+            "text": "The findings-scope row describes last_review.task_reviews but not the new last_review.task_rounds that the schema now allows."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 56
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "scope-docs-task-rounds",
+            "file": "docs/cli-json.md",
+            "line": 56,
+            "ac": "REVIEW-LOOP-AC01",
+            "summary": "The findings-scope row describes last_review.task_reviews but not the new last_review.task_rounds that the schema now allows.",
+            "evidence": "`last_review.task_reviews`, after a per-task review, maps each plan task number to the commit it reviewed",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name task_rounds next to task_reviews.",
+            "status": "open",
+            "first_seen": "2026-12-23T10:25:15Z",
+            "seen_commit": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "17e2b6ca2425d3441c958a8caabaa612897ee889cabccc0816158a91530adaec"
+            }
+          }
+        }
+      ],
       "properties": {
         "spec_id": "REVIEW-LOOP",
         "last_review": {
+          "commit": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c",
+          "spec_sha256": "cb5cef101e2ae2c829fd68719968efb64991978a8c2ad25986fc74224610644f",
+          "ac_sha256": "6805813df43efffcedf364d47e4505df857b86bb01a8a7ebc97acf6a9adfc4c4",
+          "at": "2026-12-23T10:25:15Z",
+          "lenses": {
+            "spec-compliance": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c",
+            "security": "1b4ec2efbae690c1f734c8d40f860f36a88fcf9c"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "039e0b371e7823fd8cf304722aca1892d687e1fe",
             "1.3": "db8628d1557b4683bccac587b42def4fdda55871"
