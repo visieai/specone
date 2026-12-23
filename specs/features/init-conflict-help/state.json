@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-CONFLICT-HELP",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -401,6 +401,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:28:16Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -410,7 +419,7 @@
     "INIT-CONFLICT-HELP-AC04": "3a8a5db3f212190fce6f57b6ae102dbade577149569d32673c89ebe0c1d8ca48"
   },
   "last_review": {
-    "commit": "3a14f064a189d40c81b1914d8e14472d239c46de",
-    "at": "2026-12-23T00:23:46Z"
+    "commit": "366b5370105c7a78ad9779a7ed8bd12599820dd9",
+    "at": "2026-12-23T10:28:12Z"
   }
 }
