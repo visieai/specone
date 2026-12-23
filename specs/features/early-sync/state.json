@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "EARLY-SYNC",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -447,11 +447,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:15Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-    "at": "2026-12-23T08:18:28Z"
+    "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+    "at": "2026-12-23T12:12:11Z"
   },
   "previous_ac_hashes": {
     "EARLY-SYNC-AC01": "0137dc9fbfeba8181e8da1c28e31be3898f4cef4cedb18e32189523cc3d6751b",
