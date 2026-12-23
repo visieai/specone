@@ -172,6 +172,14 @@ every new or changed waiver shows in the pull request diff. Outside Claude
 Code there is no hook, so that diff is the only check: look at who waived
 what, and why, in review.
 
+What the hook does not stop: it stops the forms agents normally type for
+the human-only commands, for writes to the proof files and for secret
+files. It is not a sandbox: a deliberate script (`eval`, a variable that
+holds the command, an interpreter such as `python -c`, a renamed folder)
+can get past it. The real control is the pull request diff of `state.json`,
+`review.sarif` and `.specone/audit-waivers.toml`, and the owner's git
+identity on each approval.
+
 ## Secret files
 
 specone keeps agents away from secret files (the list is in

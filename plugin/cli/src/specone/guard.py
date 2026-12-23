@@ -35,7 +35,6 @@ import re
 import shlex
 import sys
 import tomllib
-from collections import deque
 from collections.abc import Callable, Iterable
 from typing import IO, Any
 
@@ -886,33 +885,125 @@ GIT_VALUE_FLAGS = ("-C", "-c", "--git-dir", "--work-tree", "--namespace")
 RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 
 
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
+HEREDOC_WORD_END = " \t\n;&|<>()"
 
 
-def _drop_heredocs(command: str, quoted_only: bool = False) -> str:
-    """Removes heredoc bodies: their lines are data, not commands.
+@functools.lru_cache(maxsize=32)
+def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
+    """The command with heredoc bodies taken out, and the bodies bash expands.
 
-    With `quoted_only`, only bodies whose delimiter is quoted (`<<'EOF'`) go:
-    bash expands `$(...)` in the others (final audit re-check).
+    One scan that keeps bash's quoting (final audit, third round): a `<<`
+    is a heredoc only in command text, not inside quotes, a comment or
+    `$((...))`, after a backslash or as `<<<`. The delimiter is a whole shell
+    word (`EOF-1`, `E"O"F`). A quoted delimiter keeps its body pure data;
+    bash runs the `$(...)` and backticks of an unquoted body, so those bodies
+    are returned to be checked.
     """
-    lines = command.split("\n")
+    if "<<" not in command:
+        return command, ()
     kept: list[str] = []
-    ends: deque[tuple[str, bool]] = deque()
-    for line in lines:
-        if ends:
-            end, drop = ends[0]
-            if line.strip() == end:
-                ends.popleft()
-            if drop:
-                continue
-            kept.append(line)
+    bodies: list[str] = []
+    stack = ["c"]  # c: command, b: backticks, q: '...', d: "...", A: $((...)), a: (...) in it
+    pending: list[tuple[str, bool, bool]] = []  # delimiter, quoted, `<<-`
+    index = copied = 0
+    size = len(command)
+    while index < size:
+        char, top = command[index], stack[-1]
+        if char == "\n" and pending and top not in "qd":
+            kept.append(command[copied : index + 1])
+            index += 1
+            for end, quoted, tabs in pending:
+                lines: list[str] = []
+                while index < size:
+                    stop = command.find("\n", index)
+                    stop = size if stop < 0 else stop
+                    line = command[index:stop]
+                    if (line.lstrip("\t") if tabs else line).strip() == end:
+                        index = stop
+                        break
+                    lines.append(line)
+                    index = stop + 1
+                if not quoted:
+                    bodies.append("\n".join(lines))
+            pending = []
+            copied = index
             continue
-        kept.append(line)
-        ends.extend(
-            (match.group(2), not quoted_only or bool(match.group(1)))
-            for match in HEREDOC.finditer(line)
-        )
-    return "\n".join(kept)
+        step = 1
+        if top == "q":
+            if char == "'":
+                stack.pop()
+        elif char == "\\":
+            step = 2
+        elif top == "d" and char == '"':
+            stack.pop()
+        elif command.startswith("$((", index) and top != "q":
+            stack.append("A")
+            step = 3
+        elif command.startswith("$(", index):
+            stack.append("c")
+            step = 2
+        elif char == "`":
+            if top == "b":
+                stack.pop()
+            else:
+                stack.append("b")
+        elif top == "d":
+            pass
+        elif top in "Aa":
+            if char == "(":
+                stack.append("a")
+            elif char == ")":
+                step = 2 if top == "A" and command.startswith("))", index) else 1
+                stack.pop()
+            elif char in "'\"":
+                stack.append("q" if char == "'" else "d")
+        elif char in "'\"":
+            stack.append("q" if char == "'" else "d")
+        elif char == "#" and (index == 0 or command[index - 1] in WORD_START):
+            stop = command.find("\n", index)  # a comment runs to the end of its line
+            step = (size if stop < 0 else stop) - index
+        elif command.startswith("((", index) and (index == 0 or command[index - 1] in WORD_START):
+            stack.append("A")
+            step = 2
+        elif char == "(":
+            stack.append("c")
+        elif char == ")":
+            if len(stack) > 1:
+                stack.pop()
+        elif command.startswith("<<<", index):
+            step = 3
+        elif command.startswith("<<", index):
+            step = _heredoc_word(command, index, pending) - index
+        index += max(step, 1)
+    kept.append(command[copied:])
+    return "".join(kept), tuple(bodies)
+
+
+def _heredoc_word(command: str, index: int, pending: list[tuple[str, bool, bool]]) -> int:
+    """Reads the delimiter after the `<<` at `index`; returns the index after it."""
+    end = index + 2
+    tabs = command.startswith("-", end)
+    end += tabs
+    while end < len(command) and command[end] in " \t":
+        end += 1
+    word: list[str] = []
+    quoted = False
+    while end < len(command) and command[end] not in HEREDOC_WORD_END:
+        char = command[end]
+        if char in "'\"":
+            closing = command.find(char, end + 1)
+            closing = len(command) if closing < 0 else closing
+            word.append(command[end + 1 : closing])
+            quoted, end = True, closing + 1
+        elif char == "\\":
+            word.append(command[end + 1 : end + 2])
+            quoted, end = True, end + 2
+        else:
+            word.append(char)
+            end += 1
+    if word or quoted:
+        pending.append(("".join(word), quoted, tabs))
+    return end
 
 
 def _parts(command: str) -> list[str]:
@@ -922,7 +1013,7 @@ def _parts(command: str) -> list[str]:
     `>|`, `>&file` and `&>` read as `>`. Text inside quotes stays in its part,
     so a multi-line message is not read as commands.
     """
-    text = CLOBBER.sub(">", _drop_heredocs(command).replace("\\\n", " "))
+    text = CLOBBER.sub(">", _heredocs(command)[0].replace("\\\n", " "))
     parts: list[str] = []
     current: list[str] = []
     quote = ""
@@ -944,6 +1035,8 @@ def _parts(command: str) -> list[str]:
             current.append(text[index : index + 2])
             index += 2
             continue
+        elif char == "&" and current and current[-1] in "<>":
+            current.append(char)  # `2>&1`, `>&2`, `<&0`: a redirect, not `&` (final audit)
         elif char in ";|&\n":
             parts.append("".join(current))
             current = []
@@ -993,17 +1086,26 @@ def quoted_substitutions(command: str) -> list[str]:
 
     Bash runs them, but `shlex` keeps a double-quoted word whole, so the
     checks read each one as its own command. Single-quoted text, `$'...'`,
-    comments and quoted-heredoc bodies are never run, so they are skipped.
-    One left-to-right scan; nested ones are found when the caller reads the
-    returned text.
+    comments and quoted-heredoc bodies are never run, so they are skipped;
+    an unquoted heredoc body is read as double-quoted text whose quotes are
+    plain characters (final audit, third round). Nested ones are found when
+    the caller reads the returned text.
     """
     if "$(" not in command and "`" not in command:
         return []
-    command = _drop_heredocs(command, quoted_only=True)
+    text, bodies = _heredocs(command)
+    found = _substitutions(text)
+    for body in bodies:
+        found += _substitutions(body, body=True)
+    return found
+
+
+def _substitutions(command: str, body: bool = False) -> list[str]:
+    """One left-to-right scan for `quoted_substitutions`; a `body` is all double-quoted."""
     found: list[str] = []
     index = 0
     size = len(command)
-    double = False
+    double = body
     while index < size:
         char = command[index]
         if char == "\\":
@@ -1023,7 +1125,7 @@ def quoted_substitutions(command: str) -> list[str]:
             closing = command.find("\n", index)  # a comment runs to the end of its line
             index = size if closing < 0 else closing
             continue
-        if char == '"':
+        if char == '"' and not body:
             double = not double
         elif double and command.startswith("$(", index):
             end = _close_paren(command, index + 2)
@@ -1051,9 +1153,10 @@ def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
     redirect's target is taken out of the words (and kept when it is written),
     and comments are dropped. Returns None when the part cannot be split.
     """
+    part = PWD_WORD.sub("$PWD", _drop_comment(part))
     spaced = OPERATOR.sub(lambda m: f" {m.group(0)} ", part)
     try:
-        tokens = shlex.split(spaced, comments=True, posix=True)
+        tokens = shlex.split(spaced, posix=True)
     except ValueError:
         return None
     segments: list[tuple[list[str], list[str]]] = [([], [])]
@@ -1064,7 +1167,7 @@ def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
             pending = None  # a substitution as the target: its words are its own command
             segments.append(([], []))
         elif pending is not None:
-            if pending in WRITES:
+            if pending in WRITES and not token.startswith("&"):
                 writes.append(token)
             pending = None
         elif token in REDIRECTS:
@@ -1076,6 +1179,46 @@ def _segments(part: str) -> list[tuple[list[str], list[str]]] | None:
         else:
             words.append(token)
     return [segment for segment in segments if segment[0] or segment[1]]
+
+
+# `$(pwd)` and `` `pwd` `` are the current folder, as `$PWD` is (final audit, third round).
+PWD_WORD = re.compile(r"\$\(\s*pwd\s*\)|`\s*pwd\s*`")
+
+
+def _drop_comment(part: str) -> str:
+    """A part without its comments: a `#` that starts a word, outside quotes, to the line end.
+
+    `shlex` would also cut at a `#` inside a word (`a#b`), which bash keeps
+    (final audit, third round).
+    """
+    if "#" not in part:
+        return part
+    out: list[str] = []
+    index = copied = 0
+    size = len(part)
+    while index < size:
+        char = part[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char == "'":
+            closing = part.find("'", index + 1)
+            index = size if closing < 0 else closing + 1
+            continue
+        if char == '"':
+            index += 1
+            while index < size and part[index] != '"':
+                index += 2 if part[index] == "\\" else 1
+            index += 1
+            continue
+        if char == "#" and (index == 0 or part[index - 1] in WORD_START + "<>`"):
+            stop = part.find("\n", index)
+            out.append(part[copied:index])
+            index = copied = size if stop < 0 else stop
+            continue
+        index += 1
+    out.append(part[copied:])
+    return "".join(out)
 
 
 def _specone_module(name: str) -> bool:
@@ -1128,6 +1271,8 @@ WRAPPERS = frozenset(
     {"env", "command", "exec", "sudo", "nohup", "time", "timeout", "nice", "xargs", "uvx"}
 )
 RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
+# Shell words that come before a command: `if x; then rm y; fi`, `{ rm y; }`, `! rm y`.
+KEYWORDS = frozenset({"if", "then", "else", "elif", "while", "until", "do", "!", "{", "builtin"})
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.DOTALL)
 PYTHON = re.compile(r"python(?:3(?:\.\d+)?)?")
 PYTHON_VALUE_FLAGS = ("-X", "-W")
@@ -1171,6 +1316,8 @@ def _command_start(words: list[str]) -> int | None:
             return _python_module_start(words, index + 1)
         if wrapped and word.startswith("-") and len(word) > 1:
             after_option = True
+        elif not wrapped and word in KEYWORDS:
+            pass  # `then specone ...`, `! specone ...` (final audit, third round)
         elif ASSIGNMENT.fullmatch(word):
             after_option = False
         elif name in WRAPPERS:
@@ -1246,8 +1393,21 @@ def _human_only_words(words: list[str]) -> str | None:
         return helps[at]
 
     forces = [i for i, w in enumerate(words) if w == "--force" or w.startswith("--force=")]
+
+    def force_from(start: int) -> int | None:
+        """The first `--force` at or after `start` and before the next `--`, or None.
+
+        After `--` it belongs to the command specone runs (`testrun ... -- npm
+        test -- --force`; final audit, third round).
+        """
+        at = bisect.bisect_left(forces, start)
+        dash = bisect.bisect_left(dashes, start)
+        if at == len(forces) or (dash < len(dashes) and dashes[dash] < forces[at]):
+            return None
+        return forces[at]
+
     command = _command_start(words) if forces else None
-    if command is not None and forces[-1] >= command and help_from(command) is None:
+    if command is not None and force_from(command) is not None and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
     for position, start in enumerate(starts):
@@ -1256,10 +1416,10 @@ def _human_only_words(words: list[str]) -> str | None:
         if forces and names and names[0][1] in _command_names():
             # GUARD-GAPS-AC01: `specone <command> ... --force` after any prefix, unless
             # a help word sits between the specone word and the force.
-            at = bisect.bisect_right(forces, names[0][0])
-            if at < len(forces):
+            force = force_from(names[0][0] + 1)
+            if force is not None:
                 help_at = help_from(start)
-                if help_at is None or help_at > forces[at]:
+                if help_at is None or help_at > force:
                     return "--force"
         if help_from(start) is not None:
             continue
@@ -1378,9 +1538,13 @@ def _proof_name(path: str, cwd: str) -> bool:
         return False
     full = posixpath.normpath(posixpath.join(cwd.replace("\\", "/"), path)) if cwd else path
     folders = full.lower().split("/")[:-1]
+    # `spec?/x/state.json` reaches `specs/` too; a bare `*` or `**` folder does
+    # only for a sure name: `src/**/*.json` is no spec folder (final audit, third round).
     if "specs" in folders or any(
-        _glob_match("specs", part) for part in folders if any(c in part for c in GLOB_CHARS)
-    ):  # `spec?/x/state.json` reaches `specs/` too
+        _glob_match("specs", part)
+        for part in folders
+        if any(c in part for c in GLOB_CHARS) and (sure or part.strip("*"))
+    ):
         return True
     folder = os.path.dirname(full)
     try:
@@ -1578,8 +1742,11 @@ def _bash_writes(
             # Bash reads `$"x"` as `x`; shlex keeps the `$` (as in `_human_only_words`).
             words = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split]
             writes = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split_writes]
-            if words[:1] in (["cd"], ["pushd"]) and len(words) > 1:
-                cwd = posixpath.join(cwd.replace("\\", "/"), words[1]) if cwd else words[1]
+            while words and words[0] in KEYWORDS:  # final audit, third round
+                words = words[1:]
+            if words[:1] in (["cd"], ["pushd"]) and _cd_folder(words):
+                folder = _cd_folder(words)
+                cwd = posixpath.join(cwd.replace("\\", "/"), folder) if cwd else folder
                 continue
             extra = more(words) if more else []
             for target in [*writes, *_write_targets(words), *extra]:
@@ -1603,6 +1770,16 @@ def _bash_writes(
             if found:
                 return found
     return None
+
+
+def _cd_folder(words: list[str]) -> str:
+    """The folder a `cd` or `pushd` goes to, past `-P`, `-L` and `--` ("" when none)."""
+    for index, word in enumerate(words[1:], 1):
+        if word == "--":
+            return words[index + 1] if index + 1 < len(words) else ""
+        if not word.startswith("-") or word == "-":
+            return word
+    return ""
 
 
 SECRETS_WORD = re.compile(r"secrets", re.IGNORECASE)
@@ -1733,9 +1910,22 @@ def _holds_config(path: str, cwd: str, rules: SecretRules) -> bool:
     target = posixpath.normpath(real)
     for root in rules.roots:
         folder = posixpath.normpath(_realpath(posixpath.join(root, ".specone")) or root)
-        if folder == target or (glob and _glob_match(folder, target)):
+        if folder == target or (glob and _dot_glob_match(folder, target)):
             return True
     return False
+
+
+def _dot_glob_match(path: str, glob: str) -> bool:
+    """Whether a glob reaches a path part by part, as bash does.
+
+    A `*` never matches a leading `.`: `rm -rf ./*` leaves `.specone`
+    (final audit, third round).
+    """
+    names, parts = path.split("/"), glob.split("/")
+    return len(names) == len(parts) and all(
+        _glob_match(name, part) and (part.startswith(".") or not name.startswith("."))
+        for name, part in zip(names, parts, strict=True)
+    )
 
 
 def _own_config(path: str, cwd: str, rules: SecretRules) -> bool:

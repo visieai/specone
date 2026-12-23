@@ -96,7 +96,7 @@ agent shows you yourself: in Claude Code the slash command (for example
 `/specone:approve CHECKOUT`, `/specone:waive` or `/specone:accept`, which
 only a person can start), or the CLI command in a terminal. The hook is a
 safety net, not a sandbox: a script that calls the CLI itself is not
-caught.
+caught (see [what the hook does not stop](security.md#stored-waivers)).
 
 The hook reads the command as bash would: brace lists (`{--force,}`) and
 `$'...'` escapes are expanded, and `specone.cmd`, `.exe`, `.bat` and `.py`,
