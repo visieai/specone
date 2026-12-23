@@ -244,6 +244,7 @@ class ListedFilesTest(SecretRunCase):
         cli = _load_cli_secrets()
         samples = (
             ".kube/config", "deploy/.KUBE/Config", "a/.ssh/known_hosts", "k8s/secrets/db.yaml",
+            ".git-credentials", "infra/prod.tfvars", ".aws/config",
             "src/secrets.py", "config.json", "docker/config.json", ".docker/config.json",
             ".env.example", ".env.examples", "app/.env.sample", "prod.auto.tfvars",
             "my-secrets/x.txt", "secrets", "terraform.tfstate.backup", "release.keystore",

@@ -54,7 +54,6 @@ ENV_EXAMPLES: tuple[str, ...] = (".env.example", ".env.sample", ".env.template")
 
 CONFIG_FILE = ".specone/config.toml"
 MAX_CONFIG_BYTES = 1_000_000
-MAX_SECRET_ENTRIES = 200
 PROTECTED_NAMES = ("spec.md", "design.md", "state.json", "review.sarif")
 
 SECRET_VALUE_RE = re.compile(
@@ -216,7 +215,8 @@ def config_entries(root: Path) -> list[str]:
     files = table.get("files") if isinstance(table, dict) else None
     if not isinstance(files, list):
         return []
-    return [i for i in files[:MAX_SECRET_ENTRIES] if isinstance(i, str) and _entry(i)]
+    # Every valid adding entry applies, as in the CLI (a long list only warns there).
+    return [i for i in files if isinstance(i, str) and _entry(i)]
 
 
 def use_entries(entries: Iterable[str], specs_dir: str = "specs/features") -> None:
