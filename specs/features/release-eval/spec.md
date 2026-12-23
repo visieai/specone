@@ -25,7 +25,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 
 ## Requirements
 
-- When the maintainer runs `make release-eval`, the system shall build the dist and run the five release scenarios once each with the main model on it.
+- When the maintainer runs `make release-eval`, the system shall build the dist and run the six release scenarios once each with the main model on it.
 - When the run finishes, the system shall write the result table, with the previous release's results beside it, into the current version's `CHANGELOG.md` section.
 - When a scenario passed in the previous table and fails now, the system shall mark it as a regression and exit 1.
 - If the run cannot start or is stopped, the system shall leave `CHANGELOG.md` unchanged.
@@ -37,7 +37,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 
 - **Given** a committed release commit whose `CHANGELOG.md` has a `## [X.Y.Z]` section for the version in `specone.__version__`
 - **When** `make release-eval PY=<p>` runs
-- **Then** it builds the dist with `scripts/dist.py build --repo .`, then runs `evals/agent/runner.py --runs 1 --model-main --json --plugin-dir build/dist/plugin` on these five scenarios, in this order: `evals/init/01-confirm-stack.toml`, `evals/spec/05-valid-draft.toml`, `evals/spec-review/01-po-review.toml`, `evals/fix/01-new-owning-spec.toml`, `evals/secure/01-no-spec-needed.toml`
+- **Then** it builds the dist with `scripts/dist.py build --repo .`, then runs `evals/agent/runner.py --runs 1 --model-main --json --plugin-dir build/dist/plugin` on these six scenarios, in this order: `evals/init/01-confirm-stack.toml`, `evals/spec/05-valid-draft.toml`, `evals/spec-review/01-po-review.toml`, `evals/fix/01-new-owning-spec.toml`, `evals/secure/01-no-spec-needed.toml`, `evals/build/13-go-quick-lane.toml`
 - **And** the runner's new `--plugin-dir <folder>` option replaces the source `plugin/` folder in every agent call and in `--dry-run` output; without it the runner behaves as before
 - **And** the runner's JSON gives each scenario `agent_calls`: the number of agent calls (turns) it made over all its runs
 
@@ -46,7 +46,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 - **Given** a finished run of AC01 (the runner exited 0 or 1)
 - **When** `make release-eval` writes the result
 - **Then** the `## [X.Y.Z]` section of `CHANGELOG.md` ends with a `### Evals` subsection: one line `Built dist from <12-character commit>, 1 run per scenario, model <model>.`, then a table with the columns `Scenario`, `Result`, `Agent calls`, `Previous result` and `Previous calls`, one row per scenario in AC01's order
-- **And** `Scenario` is `<folder>/<file stem>` (for example `init/01-confirm-stack`), and `Result` is `pass` or `FAIL`; a check the runner reports as skipped counts neither way, as in the runner
+- **And** `Scenario` is `<folder>/<file stem>` (for example `init/01-confirm-stack`), and `Result` is `pass`, `FAIL` or `skipped` (a scenario the runner skipped, with 0 runs; neither a pass nor a regression); a check the runner reports as skipped counts neither way, as in the runner
 - **And** a second run for the same version replaces that `### Evals` subsection, and every other line of `CHANGELOG.md` stays unchanged
 
 ### RELEASE-EVAL-AC03: A scenario that passed before and fails now is a regression
@@ -55,7 +55,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 - **When** `make release-eval` writes the table
 - **Then** `Previous result` and `Previous calls` come from that row of the previous table, and are `-` when there is no previous table or the scenario has no row in it
 - **And** a scenario with previous result `pass` and result `FAIL` gets the result `FAIL (regression)`, and the command exits 1 after writing the table; with no regression it exits 0
-- **And** a previous result that is `FAIL`, `FAIL (regression)` or `FAIL (accepted: <reason>)` is not a pass, so failing again is a plain `FAIL`; a `FAIL` with previous result `-` is also a plain `FAIL` and does not change the exit code
+- **And** a previous result that is `FAIL`, `FAIL (regression)`, `FAIL (accepted: <reason>)` or `skipped` is not a pass, so failing again is a plain `FAIL`; a `FAIL` with previous result `-` is also a plain `FAIL` and does not change the exit code; a `skipped` result is never a regression and does not change the exit code
 - **And** a previous table that cannot be read (no table rows, or no `Scenario` and `Result` columns) counts as no previous table, and the command prints a warning naming its version
 
 ### RELEASE-EVAL-AC04: A run that cannot finish writes nothing
@@ -72,7 +72,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 - **Then** after the five parts of RELEASE-CHECK-AC01 it runs a sixth part, `release-eval`, which starts no agent and reads only `CHANGELOG.md` and git
 - **And** the part fails when the current version's section has no `### Evals` subsection, when a row's result is `FAIL (regression)`, or when files under `plugin/` changed between the commit named in the subsection and `HEAD` (the table is stale); its log names which case and the command to run
 - **And** when that commit is not in the history of `HEAD`, or `git` cannot run, the table counts as stale and the log says why
-- **And** it passes when every regression row was changed by the owner to `FAIL (accepted: <reason>)` with a non-empty reason; a plain `FAIL` that is not a regression does not fail it
+- **And** it passes when every regression row was changed by the owner to `FAIL (accepted: <reason>)` with a non-empty reason; a plain `FAIL` that is not a regression, or a `skipped` row, does not fail it
 - **And** its summary line comes last, after `releases-stale`, and it follows RELEASE-CHECK-AC02 for logs, order and exit code
 
 ### RELEASE-EVAL-AC06: The release rules name the eval run
@@ -88,7 +88,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 - Owner-triggered because a live run costs money: no CI job, other make target, release workflow step or skill runs `make release-eval`. `make release-check` only reads its table.
 - One run per scenario (`--runs 1`), not the runner's default 5: a single flaky failure shows as a regression, and the owner fixes it, re-runs or accepts it.
 - `--model-main`: the release run uses the maintainer's main model, as the runner's docs say for the final release check.
-- The five scenarios are a fixed list in `scripts/release_eval.py`, one per core skill (init, spec, spec-review, fix, security). Changing the list is a spec change. A scenario added later has `-` as its previous result.
+- The six scenarios are a fixed list in `scripts/release_eval.py`, one per core skill (init, spec, spec-review, fix, security) and one live Go build last (GO-FIXTURE-AC05). Changing the list is a spec change. A scenario added later has `-` as its previous result.
 - No new file or folder for results: the table in `CHANGELOG.md` is the only record, so the comparison reads the previous section.
 - A re-run replaces the whole table, so an owner's acceptance is dropped and must be written again if the regression remains.
 - A table is stale when anything under `plugin/` changed after the commit it names (the dist is built from `plugin/`); a change to docs, `evals/` or `CHANGELOG.md` alone needs no new run.
@@ -104,7 +104,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 ## Glossary
 
 - **Built dist**: the install tree `scripts/dist.py build` writes to `build/dist/` from `HEAD`; its `plugin/` folder is what users install.
-- **Release scenarios**: the five eval scenarios of AC01.
+- **Release scenarios**: the six eval scenarios of AC01.
 - **Regression**: a scenario whose previous result was `pass` and whose result is now `FAIL`.
 - **Previous table**: the `### Evals` table of the nearest older version section that has one.
 - **Agent call**: one headless `claude -p` call in an eval run (one turn).
@@ -125,3 +125,5 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-23: Written from plan item H1 (docs/proposals/2026-12-22-harness-measure.md), moved into v0.32 by the owner.
 - 2026-12-23: Revised after spec review: a first-time FAIL, a missing eval commit or git, dirty tree and parallel runs.
 - 2026-12-23: To be amended by GO-FIXTURE (v0.32): RELEASE-EVAL-AC01 (a sixth scenario, `evals/build/13-go-quick-lane.toml`, last) and AC02, AC03, AC05 (a scenario the runner skips reads `skipped`, neither a pass nor a regression); the Constraint "five scenarios" becomes six. AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: Amended by GO-FIXTURE: AC01 runs six scenarios (`evals/build/13-go-quick-lane.toml` last); AC02, AC03 and AC05 add the result `skipped` (0 runs), neither a pass nor a regression; the Constraint and Glossary say six.
+- 2026-12-23: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC05 amended: GO-FIXTURE (v0.32): RELEASE-EVAL-AC01 runs six scenarios with evals/build/13-go-quick-lane.toml last; AC02, AC03 and AC05 add the result skipped (0 runs), neither a pass nor a regression.
