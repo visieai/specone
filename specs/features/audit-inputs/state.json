@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-INPUTS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -110,6 +110,22 @@
       "started_at": "2026-12-23T08:23:22Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 7 workers (load 3.9 on 10 CPUs)\n",
       "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "956f1baa144fdb0873d04343c3be372d4da59bfb78cfcafe1a6899187c44cb04",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6aafbeb25ea095fe76208042e5bcea2fe46123fa",
+      "dirty": false,
+      "duration_s": 4.46,
+      "started_at": "2026-12-23T13:08:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-INPUTS\"\nOK: 3 modules, 78 tests, 4 workers (load 6.9 on 10 CPUs)\n",
+      "move_index": 19,
       "collection_error": false
     }
   ],
@@ -285,6 +301,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T13:08:55Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
