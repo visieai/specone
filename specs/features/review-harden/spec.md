@@ -221,3 +221,4 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
 - 2026-12-22: fix: AC08 added: the Action filtered no secret files or values before calling the model provider (privacy check).
 - 2026-12-22: REVIEW-HARDEN-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-review-harden.md.
+- 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.

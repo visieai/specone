@@ -98,3 +98,4 @@ adds the same deny rules to the project's Claude Code settings.
 - 2026-12-07: Owner: the front matter names the test command (`make check`) and the tests folder, so the build can reach done (no AC change).
 - 2026-12-23: Amended (owner decision 2026-12-23): AC03's one-second limit is replaced by a check that the hook does no waiting work, so a busy machine cannot fail it.
 - 2026-12-23: SECRET-GUARD-AC03 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line
+- 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.

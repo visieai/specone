@@ -81,3 +81,4 @@ Every specone command must know which project it works on. A developer often run
 - 2026-12-01: Clarification from the Step 1.1 review added to Constraints (owner may object).
 - 2026-12-01: Added AC04 (git-aware walker) from the pilot website check; approved by the product owner.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
