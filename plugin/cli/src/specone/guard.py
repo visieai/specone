@@ -292,21 +292,51 @@ FOLDER_SAMPLES = tuple(
 )
 
 
+def _brace_parts(word: str) -> list[str]:
+    """A word split on `/` outside brace lists: an item may hold a `/`."""
+    parts, depth, start = [], 0, 0
+    for index, char in enumerate(word):
+        if char == "{":
+            depth += 1
+        elif char == "}" and depth:
+            depth -= 1
+        elif char == "/" and not depth:
+            parts.append(word[start:index])
+            start = index + 1
+    return [*parts, word[start:]]
+
+
+ITEM_FOLDERS = re.compile(r"(?<=[{,])[^{},]*/")
+
+
 def _brace_hit(word: str, rules: SecretRules) -> str | None:
     """The secret name or folder sample a braced word can make, or None (linear)."""
-    for part in word.strip("'\"").replace("\\", "/").split("/"):
-        if "{" not in part or len(part) > MAX_BRACE_PART:
-            continue  # SECRET-GUARD-AC03: the scan stays fast
-        try:
-            pattern = re.compile(_brace_regex(part.lower()))
-        except re.error:
+    samples = (*_samples(rules.adding), *FOLDER_SAMPLES)
+    for part in _brace_parts(word.strip("'\"").replace("\\", "/").lower()):
+        if "{" not in part:
             continue
-        if any(pattern.fullmatch(s) for s in ORDINARY_SAMPLES):
-            continue
-        for sample in (*_samples(rules.adding), *FOLDER_SAMPLES):
-            if pattern.fullmatch(sample):
-                return sample if sample not in FOLDER_SAMPLES else sample + "/"
+        if len(part) > MAX_BRACE_PART:  # SECRET-GUARD-AC03: no regex; over-match instead
+            flat = part.translate(BRACE_MARKS)
+            hit = next((s for s in samples if s in flat), None)
+        else:
+            # An item may lead into a folder (`{a/.e,b}nv`): its last part counts too.
+            hit = None
+            for text in dict.fromkeys((part, ITEM_FOLDERS.sub("", part))):
+                try:
+                    pattern = re.compile(_brace_regex(text))
+                except re.error:
+                    continue
+                if any(pattern.fullmatch(s) for s in ORDINARY_SAMPLES):
+                    continue
+                hit = next((s for s in samples if pattern.fullmatch(s)), None)
+                if hit:
+                    break
+        if hit:
+            return hit + "/" if hit in FOLDER_SAMPLES else hit
     return None
+
+
+BRACE_MARKS = str.maketrans("", "", "{},")
 
 
 # The search values that are patterns: a `!` entry never applies to them,
@@ -1220,13 +1250,19 @@ def _secrets_value(text: str) -> object:
 
 
 def _holds_config(path: str, cwd: str, rules: SecretRules) -> bool:
-    """Whether a path is the project's `.specone` folder or a folder above it."""
-    if not path:
+    """Whether a path (or a glob) is the `.specone` folder of the config the hook read.
+
+    Only with a config: a project without one has no `[secrets]` to change
+    (SECRET-LIST-AC05). Folders above it, such as `.`, are not counted, so
+    `git restore .` or `mv x .` stay allowed.
+    """
+    if not path or not rules.text:
         return False
-    target = posixpath.normpath(os.path.realpath(_full(path, cwd)))
+    glob = any(char in path for char in GLOB_CHARS)
+    target = posixpath.normpath(_full(path, cwd) if glob else os.path.realpath(_full(path, cwd)))
     for root in rules.roots:
         folder = posixpath.normpath(os.path.realpath(posixpath.join(root, ".specone")))
-        if folder == target or folder.startswith(target.rstrip("/") + "/"):
+        if folder == target or (glob and fnmatch.fnmatchcase(folder, target)):
             return True
     return False
 

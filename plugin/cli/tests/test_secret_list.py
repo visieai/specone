@@ -597,6 +597,8 @@ class HookAC06Test(unittest.TestCase):
         # word is matched as a pattern; `$'...'` is decoded in a long command too.
         for command in (
             "echo {1..300} && cat .{e" + "nv,x}",
+            "echo {1..300} && cat .{e,/}nv",
+            "echo {1..300} && cat {a/.e,b}nv",
             "echo " + "a " * 40000 + "&& cat $'.e\\x6ev'",
         ):
             with self.subTest(command=command[:40]):
@@ -612,16 +614,27 @@ class HookAC06Test(unittest.TestCase):
             "mv .specone/config.toml old.toml",
             "truncate -s0 .specone/config.toml",
             "git checkout HEAD~1 -- .specone/config.toml",
-            # Second pass: the config's folder, a folder above it, `git -C`.
+            # Second pass: the config's folder (also as a glob) and `git -C`.
             "ln -s .specone s && printf x >> s/config.toml",
             "mv .specone old",
             "rm -rf .specone",
-            "git checkout HEAD~1 -- .",
             "git -C .specone restore config.toml",
+            "ln -s .speco?e s && printf x >> s/config.toml",
+            "rm -rf .speco?e",
         ):
             with self.subTest(command=command):
                 self.assertIn("[secrets]", self.reason(self.decide("Bash", command=command)))
-        for command in ("cp .specone/config.toml /tmp/x.toml", "cp notes.txt .", "rm -rf build"):
+        # End review (SECRET-LIST-AC05): a folder above the config is no config write.
+        allowed = (
+            "cp .specone/config.toml /tmp/x.toml",
+            "cp notes.txt .",
+            "rm -rf build",
+            "git restore .",
+            "git checkout -- .",
+            "mv notes.txt .",
+            "chmod -R u+w .",
+        )
+        for command in allowed:
             with self.subTest(command=command):
                 self.assertEqual(self.decide("Bash", command=command), "")
 
