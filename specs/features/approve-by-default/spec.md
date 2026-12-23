@@ -4,7 +4,7 @@ title: specone approve takes the approver's name from git
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/approve.py, README.md, docs/cli-json.md, docs/guide.md, docs/schemas/approve-1.schema.json, docs/troubleshooting.md, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/templates/AGENTS.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/spec/review-and-approval.md, plugin/templates/AGENTS.md]
+code: [plugin/cli/src/specone/approve.py, README.md, docs/cli-json.md, docs/guide.md, docs/schemas/approve-1.schema.json, docs/troubleshooting.md, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/templates/AGENTS.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/spec/review-and-approval.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-APPROVE]

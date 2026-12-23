@@ -65,8 +65,9 @@ merge). The source of truth is `specone state list --json` on `v032`.
   branches.
 - Install: `docs/install.md` shortened; reference parts moved
   (`3bde4aec`). The `dist` layout was compared with the standard plugin
-  layout: no change; the 10 `plugin/templates` files no command reads
-  are kept (D0029, D0035).
+  layout: no change. FINISH-TOUCHES later removed the `plugin/templates`
+  files no command reads: only `design.md` and `change-note.md` stay; the
+  decision template is `docs/decisions/TEMPLATE.md`.
 
 ### Branches
 

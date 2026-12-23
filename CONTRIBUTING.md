@@ -39,7 +39,7 @@ specone/
 ├── specone                     # launcher for a checkout or submodule
 ├── plugin/                     # Claude Code plugin (D0028)
 │   ├── skills/  agents/  hooks/  integrations/speckit/
-│   ├── templates/              # spec, design, decision, knowledge starter files
+│   ├── templates/              # design.md and change-note.md (FINISH-TOUCHES)
 │   └── cli/                    # the Python CLI, stdlib only (D0001, D0003)
 │       ├── src/specone/        # code; design in plugin/cli/ARCHITECTURE.md
 │       ├── tests/

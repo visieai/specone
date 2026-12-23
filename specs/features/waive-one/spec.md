@@ -193,9 +193,9 @@ lists the commands; the one next step is shown by `/specone:status`.
 - `--type` takes only the type; `--reason` stays the free text (`-` reads
   stdin, CLI-CORE-AC04). One waive may name several findings of one spec;
   they all get the same type and reason (owner decision 2026-12-23).
-- The help skill keeps the shared next-step block of every skill
-  (NEXT-ONE-STEP-AC03, SIMPLE-NEXT-AC02); it makes no command handoff, so
-  that block adds no `Next:` line to its reply.
+- The help skill has no next-step block: it does not run `specone next`
+  and writes no `Next:` line (AC06). NEXT-ONE-STEP-AC03 and
+  SIMPLE-NEXT-AC02 still say help keeps that block; they need an amend.
 - Old `review.sarif` files keep loading (AC04); old `metrics.json` files with
   `by_status.accepted` stay valid; a re-run of `metrics record` on an old
   spec may rewrite its summary once.

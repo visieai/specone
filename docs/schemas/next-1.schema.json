@@ -103,7 +103,7 @@
         "string",
         "null"
       ],
-      "description": "The owner's slash command for an owner step: /specone:approve [<ID>] or /specone:waive <ID> <finding> <reason>; null otherwise (OWNER-COMMANDS-AC03)"
+      "description": "The owner's slash command for an owner step: /specone:approve [<ID>] or /specone:waive <ID> <finding> <type> <reason>; null otherwise (OWNER-COMMANDS-AC03, WAIVE-ONE-AC01)"
     },
     "step": {
       "enum": [

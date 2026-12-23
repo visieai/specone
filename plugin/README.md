@@ -20,7 +20,7 @@ plugin/
     security/SKILL.md             # /specone:security (SKILL-SECURE)
     init/SKILL.md                 # /specone:init     re-setup and settings (SKILL-INIT)
     approve/SKILL.md              # /specone:approve  owner only: approve ACs (OWNER-COMMANDS)
-    waive/SKILL.md                # /specone:waive    owner only: waive findings with --type false-positive|accepted-risk|wont-fix (OWNER-COMMANDS, WAIVE-ONE)
+    waive/SKILL.md                # /specone:waive    owner only: waive findings with a reason type, false-positive|accepted-risk|wont-fix (OWNER-COMMANDS, WAIVE-ONE)
     plan/SKILL.md                 # hidden step     (SKILL-PLAN)
     implement/SKILL.md            # hidden step     (SKILL-IMPLEMENT)
     review/SKILL.md               # hidden step     (SKILL-REVIEW)
@@ -39,7 +39,7 @@ plugin/
                                   # `gh pr review --approve` and writes to state.json or review.sarif (HUMAN-ONLY);
                                   # PostToolUse Write|Edit: adopt Superpowers plans (HOST-SUPERPOWERS)
     superpowers-plan.sh           # POSIX wrapper: runs `specone superpowers hook`, always exits 0
-  templates/                      # spec, design, change note, decision, AGENTS.md, knowledge starters
+  templates/                      # design.md and change-note.md (the skills read them)
   integrations/speckit/           # Spec Kit extension (HOST-SPECKIT), installed with `specify`
   cli/                            # the specone CLI, shipped inside the plugin (D0028)
     bin/specone                   # sh / Python file: finds Python 3.11+, then runs the CLI

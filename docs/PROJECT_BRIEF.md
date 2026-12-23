@@ -284,14 +284,16 @@ User commands (D0006):
 | `/specone:spec <idea or id>` | Stages 1 to 8: setup on first use, then idea to done; with an ID it resumes or changes that spec |
 | `/specone:fix <bug>` | Bug fix: AC plus failing test that reproduces it, then the fix; quick lane when it fits (D0019); setup on first use |
 | `/specone:status` | Specs, states, blockers, open questions, what waits for the user, and how to fix each `specone validate` problem |
-| `/specone:help` | What to do now in this project (D0023) |
+| `/specone:help` | Lists the main commands; `/specone:status` gives the next step (WAIVE-ONE) |
 | `/specone:security [folder]` | Full-project security audit, no spec needed: code scan plus dependency vulnerabilities (`specone audit`, OSV); chosen code findings are fixed through the `/specone:fix` flow (spec, failing test, fix); ones that cannot be tested are fixed directly and marked `Untested` (D0019) |
 | `/specone:init` | Set up again or change settings: detect apps and stack, write config and knowledge base, copy any missing common knowledge starter file (D0035) |
 | `/specone:approve [<id>] [--pr <n>]` | Owner only: approve a spec's ACs (`specone owner approve`; terminal elsewhere: `specone approve <id>`) |
 | `/specone:waive <id> <finding>... <false-positive\|accepted-risk\|wont-fix> <reason>` | Owner only: waive review findings with a reason type and a reason (terminal: `specone findings waive <id> <F>... --type false-positive\|accepted-risk\|wont-fix --reason "<text>"`); `accepted-risk` replaces the old accept command (WAIVE-ONE) |
 
-Every user command ends with one suggested next step computed by
-`specone next`, and offers to run it (D0023).
+When a user command hands off to the user, it ends with one `Next:` line
+computed by `specone next` (D0023, NEXT-HINT); `/specone:status` always
+shows the next step. `/specone:help` only lists the commands and points to
+`/specone:status` (WAIVE-ONE).
 
 Hidden skills: plan, implement, review, verify, done. Removed as user
 commands (D0040, owner plan 2026-12-02; history): `/specone:build`
@@ -519,8 +521,8 @@ shows trends (Phase 3).
 specone/
 ├── specone                          # root launcher; for submodule use: tools/specone/specone
 ├── plugin/                        # Claude Code plugin (D0028): skills/, agents/, hooks/, integrations/
-│   ├── templates/                 # spec, design, change note, decision, AGENTS.md (D0029),
-│   │                              # knowledge/common/ starter files (D0035)
+│   ├── templates/                 # design.md and change-note.md (FINISH-TOUCHES); AGENTS.md
+│   │                              # and knowledge starters live in cli/src/specone/templates/
 │   └── cli/                       # Python CLI, stdlib only (D0001, D0003)
 │       ├── bin/specone              # run from a checkout or submodule
 │       ├── src/specone/             # CLI code (design: ARCHITECTURE.md)
