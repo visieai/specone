@@ -39,7 +39,7 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - **And** every `specone-*` folder of a skill `HEAD` still ships equals `HEAD`'s skill
 - **And** every key that was in `.specone/config.toml` keeps its value; new lines that `HEAD`'s init adds are allowed
 - **And** `specs/features/demo/` (spec.md and state.json) is byte-identical to before
-- **And** `git status --porcelain` lists changes only under the tools' skill folders, in `.specone/config.toml`, in `.specone/.gitignore` (INIT-CONFLICT-HELP-AC02 adds `backup/`) and in `.claude/settings.json` (SECRET-LIST-AC08 appends the new deny rules)
+- **And** `git status --porcelain` lists changes only under the tools' skill folders, in `.specone/config.toml`, in `.specone/.gitignore` (INIT-CONFLICT-HELP-AC02 adds `backup/`) in `.claude/settings.json` (SECRET-LIST-AC08 appends the new deny rules) and in `.gitattributes` (STATE-MERGE-AC04 adds the `state.json` merge line)
 - **And** a second `init` run right after reports only `unchanged` items (re-run is safe)
 
 ### UPGRADE-TEST-AC02: Old specs and state.json still read
@@ -114,3 +114,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-23: UPGRADE-TEST-AC04 amended: CI-FETCH-TAGS: AC04 now names the one-tag fetch (scripts/fetch_release_tag.py) instead of fetch-depth: 0, and the new no-tag message
 - 2026-12-23: Amended (owner decision 2026-12-23): AC01 also allows `.claude/settings.json`, where SECRET-LIST-AC08 appends the new deny rules on upgrade.
 - 2026-12-23: UPGRADE-TEST-AC01 amended: AC01: the porcelain list also allows .claude/settings.json, where SECRET-LIST-AC08 appends the new deny rules (owner decision 2026-12-23)
+- 2026-12-23: AC01: `.gitattributes` may change too, since STATE-MERGE-AC04 adds the `state.json` merge line on init.
