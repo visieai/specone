@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "AUDIT-MAJOR",
         "last_review": {
-          "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
+          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
           "spec_sha256": "4d4ccde786d23efc894233b34873b472ee52c3f12a4693ea4b995fb80cde9f2f",
           "ac_sha256": "6dc84bbca11421f2a8a8f96610960c339962d65d77d0c6a60cc0f882f51b5249",
-          "at": "2026-12-22T19:28:27Z",
+          "at": "2026-12-23T08:18:32Z",
           "lenses": {
-            "spec-compliance": "c81ba2500b0e463984494db5bd69d0e829d87694",
-            "security": "c81ba2500b0e463984494db5bd69d0e829d87694"
+            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
