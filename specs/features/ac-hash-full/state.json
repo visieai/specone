@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AC-HASH-FULL",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -104,6 +104,28 @@
       "note": "start tests",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:54:35Z",
+      "by": "specone",
+      "note": "build done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:54:48Z",
+      "by": "specone",
+      "note": "review: 1 minor (F1), no blocker or major",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "dafb1045a4076da3e25088e19a14ed39f1aecf4a",
+    "at": "2026-12-23T05:54:45Z"
+  }
 }
