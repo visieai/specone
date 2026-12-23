@@ -25,8 +25,8 @@ import sys
 import tempfile
 import textwrap
 import unittest
+from collections.abc import Sequence
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 from tests.git_support import git
@@ -54,8 +54,11 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 HEADER = "| Scenario | Result | Agent calls | Previous result | Previous calls |"
 
 
-def load(path: Path, name: str) -> ModuleType:
-    """Imports a script from its file, failing (not erroring) when it is missing."""
+def load(path: Path, name: str) -> Any:
+    """Imports a script from its file, failing (not erroring) when it is missing.
+
+    Typed `Any` so tests can patch the module's functions (run, head_commit, GIT).
+    """
     if not path.is_file():
         raise AssertionError(f"{path.name} missing")
     spec = importlib.util.spec_from_file_location(name, path)
@@ -66,7 +69,7 @@ def load(path: Path, name: str) -> ModuleType:
     return module
 
 
-def table(rows: list[tuple[str, ...]], commit: str = "aaaaaaaaaaaa") -> str:
+def table(rows: Sequence[tuple[str, ...]], commit: str = "aaaaaaaaaaaa") -> str:
     """An `### Evals` subsection with the given (scenario, result, calls) rows."""
     body = [
         "### Evals",
@@ -423,7 +426,7 @@ class NothingWrittenAC04(unittest.TestCase):
     """RELEASE-EVAL-AC04: a run that cannot finish writes nothing."""
 
     def test_RELEASE_EVAL_AC04_missing_section_build_or_runner_failure_exit_2(self) -> None:
-        cases = [
+        cases: list[tuple[str, dict[str, Any], str, str]] = [
             ("section", {}, "0.4.0", r"make release VERSION=0\.4\.0"),
             ("build", {"build": 1}, "0.3.0", r"(?i)build"),
             ("runner", {"runner": 2}, "0.3.0", r"(?i)runner"),
