@@ -57,7 +57,7 @@ last_reviewed: 2026-12-22
 - **When** the developer runs `specone audit --json`
 - **Then** a setting is private when its URL has no `http`/`https` host or its host is not a public host (the built-in hosts plus `[audit] public_registries`).
 - **And** one rule applies: when the app has any private setting for an ecosystem, every package of that app and ecosystem whose lockfile entry does not record its source (or that is an exact pin with no lockfile entry) is not sent to OSV.
-- **And** an entry records its source only where specone reads one today (PRIVATE-REGISTRY: npm and yarn v1 `resolved`, uv `source.registry`, Poetry `legacy` `url`, Pipfile `index`); such entries are judged by that source, as today.
+- **And** an entry records its source only where specone reads one today (PRIVATE-REGISTRY: npm (`package-lock.json`, `npm-shrinkwrap.json`) and yarn v1 `resolved`, a non-empty `bun.lock` registry item, uv `source.registry`, Poetry `legacy` `url`, Pipfile `index`, `pylock.toml` `index` else `sdist` and `wheels` URLs); such entries are judged by that source, as today.
 - **And** a withheld direct dependency is listed by name only, with `"reason": "private registry"`. A withheld tree package is skipped without a row, and the walk does not go on below it.
 - **And** each app and ecosystem with at least one withheld package adds one `registry_unrecorded` warning. Its `app` is the app, and its `files` are the config files that named the private setting. Its message is `<files>: a private registry or index is set and <lockfile or "the pins"> does not record each package's source; <n> packages not sent`.
 - **And** neither the warning nor any output shows a URL, host, user info or token from these files.
@@ -160,3 +160,5 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Amended (owner decision 2026-12-22): AC02 is one rule (a private setting withholds every package with no recorded source); no per-format source cases, no `--find-links` or `[tool.uv]` index keys, no cross-app rule; one warning order with AUDIT-SAFE-INSTALL.
 - 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC02: `bun.lock` and `pylock.toml` join the lockfiles whose recorded source is read; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
+- 2026-12-23: AUDIT-PRIVATE-AC02 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` join the lockfiles whose recorded source is read.
+- 2026-12-23: AUDIT-PRIVATE-AC02 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)

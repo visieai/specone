@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "PRIVATE-REGISTRY",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-21T13:53:38Z",
-    "hash": "13c0be2ff2c3abb3c5ba73b2297b6035b8c88b145f3024528017545a2d6f0fce",
-    "ac_hashes": {
-      "PRIVATE-REGISTRY-AC01": "44e5517bff2e3df7ae3ac7ea60c3adf7511d6c11e3c27b908e1d868d242aa127",
-      "PRIVATE-REGISTRY-AC02": "391c7409c91e6400f79951bbfdd4cd2655059fa6c7cfbe5571ca4706171f844d",
-      "PRIVATE-REGISTRY-AC03": "f77a318f5845dfb29be4ba17e9fa28bf7b4581869110740259880871ff111311",
-      "PRIVATE-REGISTRY-AC04": "5f87d53d84980124a8a45ed26e0d94376e67d51d735979680b611b7ce7065a8a",
-      "PRIVATE-REGISTRY-AC05": "a4defb9fdb43d09f3b8020b387a6cadb4ab8c73e29229163ecd77b2ab6d432a7"
-    },
-    "test_hash": "aa76d0dd13961fcc1740ea1271b3c1ef3f0d5052d47dcacb5fd063d0339671fb",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "48b0868b5d89ab0cc2bb96e5c066c242afd772613bca1eaecb7b51ed1f866617"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -380,6 +360,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T07:05:56Z",
+      "by": "specone",
+      "note": "amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T07:05:57Z",
+      "by": "specone",
+      "note": "amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -393,5 +391,12 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 15
+  },
+  "previous_ac_hashes": {
+    "PRIVATE-REGISTRY-AC01": "44e5517bff2e3df7ae3ac7ea60c3adf7511d6c11e3c27b908e1d868d242aa127",
+    "PRIVATE-REGISTRY-AC02": "391c7409c91e6400f79951bbfdd4cd2655059fa6c7cfbe5571ca4706171f844d",
+    "PRIVATE-REGISTRY-AC03": "f77a318f5845dfb29be4ba17e9fa28bf7b4581869110740259880871ff111311",
+    "PRIVATE-REGISTRY-AC04": "5f87d53d84980124a8a45ed26e0d94376e67d51d735979680b611b7ce7065a8a",
+    "PRIVATE-REGISTRY-AC05": "a4defb9fdb43d09f3b8020b387a6cadb4ab8c73e29229163ecd77b2ab6d432a7"
   }
 }
