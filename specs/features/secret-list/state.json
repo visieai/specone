@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-LIST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -111,6 +111,22 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 174 modules, 4686 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7fb1e6fa6e0bebce579e30c65743e6a55b2698a2",
+      "dirty": false,
+      "duration_s": 257.121,
+      "started_at": "2026-12-23T10:04:10Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 4 workers\n",
+      "move_index": 11,
+      "collection_error": false
     }
   ],
   "history": [
@@ -212,6 +228,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T10:08:27Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; full suite green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
