@@ -44,6 +44,38 @@
       "output_tail": " major verify done: make check passed at commit 4f2a9c1 done: PWRESET done; change note and PR text written specone: A. Push `feat/pwreset` and open a PR? Replies: `yes`, `no`. Recommended: yes > yes ``` In Claude Code the same questions come as a picker with the recommended option first. Your part is the answer and the approval. The CLI records each run in the spec\\'s `state.json`, so the evidence stays in the repository. </details> - **Using OpenAI Codex?** Follow the [Specone setup for Codex](#openai-codex-cli). - **Using GitHub Copilot?** Follow the [Copilot setup](#github-copilot). - **Another AI tool or a terminal?** Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/): `uv tool install \"git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli\"`, then run `specone init --tools <name>` once in the project (other tools [below](#supported-ai-tools)) and ask for the skill `specone-spec`. Follow the setup steps printed by `specone init`. - **Always the newest release:** use `#dist` (or `@dist`) instead of the tag, and turn on plugin auto-update. - **No AI tool?** Run `specone init` once in the project; then `specone new <ID> --title \"<title>\"` writes the spec template and `specone validate <ID>` checks it. - **Upgrading?** Install the new tag ([how](docs/install.md#claude-code-plugin)), restart Claude Code, then update with `/specone:init`, or `specone init` in a terminal, once in each project. `specone next` tells you when it is needed, and also when a newer release is out (turn that notice off with `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`). Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall: [docs/install.md](docs/install.md). New to spec-driven development? Read the one-page [guide](docs/guide.md). ### OpenAI Codex CLI 1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/): ```sh uv tool install \"git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli\" ``` 2. In a terminal, run: ```sh cd your-project specone init --tools codex ``` 3. Follow the setup steps init prints: check the detected app stacks and test commands, resolve any warnings, confirm the stack with `specone stack detect --write --confirmed`, fill the TODO notes in `.specone/knowledge/`, and commit the files init created, including the skills in `.agents/skills/`. 4. Start a new Codex session and type `$specone-spec Add CSV export for the current report`. The project instructions route feature requests to `specone-spec`. Review the summary and approve the criteria before the build starts. If you maintain your own `AGENTS.md`, include the routing instructions from the [project template](plugin/cli/src/specone/templates/AGENTS.md). You can also choose `specone-spec` from `/skills` or describe the feature in plain language. For the short command guide, type `$specone-help`. To see the complete CLI command list, type `$specone-help all`. You can also describe an advanced Specone operation in plain language; Codex checks that command\\'s built-in help before using the project launcher. ### GitHub Copilot 1. Install specone with [uv](https://docs.astral.sh/uv/getting-started/installation/): ```sh uv tool install \"git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli\" ``` 2. In a terminal, run: ```sh cd your-project specone init --tools copilot ``` 3. Follow the setup steps init prints, as in step 3 of [OpenAI Codex CLI](#openai-codex-cli). 4. Start a new Copilot chat and ask for the `specone-spec` skill, for example: \"use the skill specone-spec: users can reset their password by email\". In VS Code, enable `chat.useAgentsMdFile` so Copilot reads the project instructions in `AGENTS.md`.'\n\n----------------------------------------------------------------------\nRan 3 tests in 0.009s\n\nFAILED (failures=4)\nFAILED: 2 of 2 modules failed (2 modules, 30 tests, 1 workers (load 35.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GO-FIXTURE",
+      "command_sha256": "e4004c6a267446a096bda035b21dfb67ef12ceede0eb03aaaac9de06155d94fb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "85741387a71bd59f648c00cd57bfec93584631ca",
+      "dirty": false,
+      "duration_s": 4.018,
+      "started_at": "2026-12-23T09:56:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 2 modules, 30 tests, 1 workers (load 33.1 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GO-FIXTURE",
+      "command_sha256": "e4004c6a267446a096bda035b21dfb67ef12ceede0eb03aaaac9de06155d94fb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4f7835479f64e692f53e5dc34778a1362b742961",
+      "dirty": false,
+      "duration_s": 3.851,
+      "started_at": "2026-12-23T09:57:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"GO-FIXTURE\"\nOK: 2 modules, 30 tests, 1 workers (load 31.8 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
     }
   ],
   "history": [
