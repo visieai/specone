@@ -897,7 +897,9 @@ launcher and never passed to it.
 
 When the project has the launcher `.specone/bin/specone`, commands in `reason`,
 `command` and `cli_command` name it instead of bare `specone` (bare `specone` is
-not on PATH in a project).
+not on PATH in a project). Run from a subfolder of the project root, the
+launcher is named relative to that folder (`../../.specone/bin/specone` from
+`apps/web`), so the command runs as typed there.
 
 Without `.specone/config.toml`, `specone next [id]` returns
 `{"spec_id": null, "action": "init", "command": "/specone:spec <idea>",
@@ -917,7 +919,7 @@ For one spec (`specone next <id>`), the first matching rule wins:
 | 0 | a generated spec (`generated: specone adopt`) | `prove` (its host tool owns the flow) | `/speckit.specone.verify` (Spec Kit) or `/specone:status` (Superpowers); `cli_command`: `specone adopt <source> && specone validate --require-tests <ID>` |
 | 1 | state `blocked` | `answer blocked question` (reason = the question) | `/specone:spec <ID>` |
 | 2 | open blocker findings and an active state or `done` | `fix blockers` (reason lists IDs) | `/specone:spec <ID>` (`cli_command`: `specone findings waive <ID> <F> --type <type> --reason <text>`, no `--by`, HUMAN-COMMANDS-AC01; `owner_command`: `/specone:waive <ID> <F> <type> <reason>`) |
-| 2a | approval stale (ACs changed after approval; not `draft`, `spec_review`, `cancelled`) | `re-approve` (reason names the ACs) | `/specone:spec <ID>` (`cli_command`: `specone state set <ID> spec_review --by <name>`; the text prints `run:`, COMMAND-CONSISTENCY-AC03); when the spec is `done`: `specone state set <ID> draft --by <name>`, a human-only step (`you run:`) |
+| 2a | approval stale (ACs changed after approval; not `draft`, `spec_review`, `cancelled`) | `re-approve` (reason names the ACs) | `/specone:spec <ID>` (`cli_command`: `specone state set <ID> spec_review`; the text prints `run:`, COMMAND-CONSISTENCY-AC03); when the spec is `done`: `specone state set <ID> draft`, a human-only step (`you run:`) |
 | 3 | `spec_review` and `review-request.md` exists | `developer review` (reason: the spec waits for a developer to review and approve it) | `specone approve <ID>` (`specone approve` without the ID when it is the only spec waiting; it records the git `user.name` as the approver, `--by "<name>"` for another name; `owner_command`: `/specone:approve [<ID>]`) |
 | 4 | `spec_review` | `approve` | `/specone:spec <ID>` (`cli_command`: `specone approve <ID>`, or `specone approve` when this is the only spec waiting; `owner_command`: `/specone:approve [<ID>]`) |
 | 5 | `draft` | `review spec` | `/specone:spec <ID>` |

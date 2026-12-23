@@ -504,7 +504,7 @@ class CliAC02Test(BuildCase):
         self.bring_to("implementing")
         self.block()
         cmd = self.ok("next", SPEC)["cli_command"]
-        self.assertEqual(cmd, f"specone state set {SPEC} implementing --by <name> --note <answer>")
+        self.assertEqual(cmd, f"specone state set {SPEC} implementing --note <answer>")
         self.setUp()
         self.bring_to("approved")
         self.block()

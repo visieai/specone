@@ -225,9 +225,18 @@ def cli_launcher(project: Project) -> str:
         project: The project.
 
     Returns:
-        `.specone/bin/specone` when the project has it, else `specone`.
+        `.specone/bin/specone` when the project has it, else `specone`; from a
+        subfolder of the root the launcher is named relative to that folder
+        (`../../.specone/bin/specone`), so the hint runs as typed there
+        (CLI-PROJECT-AC01).
     """
-    return LAUNCHER if (project.root / LAUNCHER).is_file() else "specone"
+    if not (project.root / LAUNCHER).is_file():
+        return "specone"
+    try:
+        depth = len(Path.cwd().resolve().relative_to(project.root.resolve()).parts)
+    except (OSError, ValueError):  # the shell is outside the project: keep the root form
+        depth = 0
+    return "../" * depth + LAUNCHER
 
 
 def find_spec(
@@ -1384,9 +1393,7 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
         if not_allowed and (outcome.allowed or outcome.frm == "cancelled"):
             launcher = cli_launcher(project)
             if outcome.allowed:
-                lines.append(
-                    f"next: {launcher} state set {spec_id} {outcome.allowed[0]} --by <name>"
-                )
+                lines.append(f"next: {launcher} state set {spec_id} {outcome.allowed[0]}")
             else:  # HUMAN-COMMANDS-AC03: no move leaves cancelled
                 lines.append(f"next: {launcher}{CANCELLED_CLI.removeprefix('specone')}")
         if not not_allowed and outcome.to not in outcome.allowed:
