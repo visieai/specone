@@ -68,7 +68,7 @@ None.
 ## Tasks
 
 ### Phase 1: CLI
-- [ ] 1.1 Write failing tests: other_specs matching, acs filter, specs folder, approved only, text, secret files; drift_ac checks; close on AC text change; skill and agent text (covers: DRIFT-CHECK-AC01, DRIFT-CHECK-AC02, DRIFT-CHECK-AC03)
-- [ ] 1.2 other_specs in findings scope (covers: DRIFT-CHECK-AC01; reuse: `map_files` (plugin/cli/src/specone/map.py), `_kept_files`, `_names_ac`, `_diff_text` (plugin/cli/src/specone/findings.py), `load_state` (plugin/cli/src/specone/state.py))
-- [ ] 1.3 drift_ac in findings add and the close rule (covers: DRIFT-CHECK-AC02, DRIFT-CHECK-AC03; reuse: `_check_one`, `merge`, `_keep_open` (plugin/cli/src/specone/findings.py), `ac_hash` (plugin/cli/src/specone/approve.py))
-- [ ] 1.4 Schemas, cli-json, review skill, reviewer agent and amends of CLI-FINDINGS and FINDINGS-CLOSE (covers: DRIFT-CHECK-AC01, DRIFT-CHECK-AC02, DRIFT-CHECK-AC03; reuse: the `findings-scope/1` and `findings/1` rows (docs/cli-json.md))
+- [x] 1.1 Write failing tests: other_specs matching, acs filter, specs folder, approved only, text, secret files; drift_ac checks; close on AC text change; skill and agent text (covers: DRIFT-CHECK-AC01, DRIFT-CHECK-AC02, DRIFT-CHECK-AC03)
+- [x] 1.2 other_specs in findings scope (covers: DRIFT-CHECK-AC01; reuse: `map_files` (plugin/cli/src/specone/map.py), `_kept_files`, `_names_ac`, `_diff_text` (plugin/cli/src/specone/findings.py), `load_state` (plugin/cli/src/specone/state.py))
+- [x] 1.3 drift_ac in findings add and the close rule (covers: DRIFT-CHECK-AC02, DRIFT-CHECK-AC03; reuse: `_check_one`, `merge`, `_keep_open` (plugin/cli/src/specone/findings.py), `ac_hash` (plugin/cli/src/specone/approve.py))
+- [x] 1.4 Schemas, cli-json, review skill, reviewer agent and amends of CLI-FINDINGS and FINDINGS-CLOSE (covers: DRIFT-CHECK-AC01, DRIFT-CHECK-AC02, DRIFT-CHECK-AC03; reuse: the `findings-scope/1` and `findings/1` rows (docs/cli-json.md))
