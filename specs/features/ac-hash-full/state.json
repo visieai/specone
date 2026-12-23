@@ -57,6 +57,22 @@
       "output_tail": "python3 scripts/test_spec.py \"AC-HASH-FULL\"\nOK: 1 modules, 10 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=AC-HASH-FULL",
+      "command_sha256": "c7ac77e166721597e2502855382e5cd8438e1595180e3c1729265568a3109e3e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d06138982822bd022d5dbc844ac314a232bd1efa",
+      "dirty": false,
+      "duration_s": 3.33,
+      "started_at": "2026-12-23T07:15:30Z",
+      "output_tail": "python3 scripts/test_spec.py \"AC-HASH-FULL\"\nOK: 1 modules, 11 tests, 1 workers (load 44.5 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false
     }
   ],
   "history": [
