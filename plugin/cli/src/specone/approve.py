@@ -957,7 +957,13 @@ def _baseline_one(
         return entry(spec_id, "refused", acs, [Refusal("not_legacy", message, False)], state)
     if exists:  # baseline-only: unchanged, or stale (LEGACY-BASELINE-AC03)
         if is_stale(spec, state):
-            message = f"{stale_text(spec, state)}; run `specone amend {spec_id} --note <why>`"
+            # Amend needs a changed AC; a change of `test`/`tests` only is re-approved.
+            hint = (
+                f"run `specone amend {spec_id} --note <why>`"
+                if changed_acs(spec, state)
+                else reapprove_hint(spec_id, state)
+            )
+            message = f"{stale_text(spec, state)}; {hint}"
             return entry(
                 spec_id, "refused", acs, [Refusal("approval_stale", message, False)], state
             )
