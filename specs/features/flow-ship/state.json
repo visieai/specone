@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FLOW-SHIP",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -247,6 +247,22 @@
       "duration_s": 147.234,
       "started_at": "2026-12-23T05:51:10Z",
       "output_tail": "ite --confirmed --json` (it rewrites `stack.md` and `stack-deps.md` from the project\\'s files). 5. **Metrics.** Run in step 2; it writes `<spec folder>/metrics.json`. 6. **PR text.** Write `pr.md` next to `spec.md`. First line, a Conventional Commit title: `feat(<ID>): <title>` (`fix(<ID>): ...` for a fix). With a ticket from step 2, the next line is `Ticket: <value>`, right below the title. Then these sections, always all of them: - `## What changed`: from the change note. - `## Acceptance criteria`: a table of AC ID, title and test files (the `trace` of step 0). - `## Red and green`: the red run and the green run of `runs` in `specone state get <ID> --json`: phase, command, exit code, time. - `## Review`: its first non-empty line is `review_text` exactly; never count findings yourself. - `## Waivers`: every waived finding from `review.sarif` with its ID, slug, reason and who waived it (its `suppressions` and `waiver`); \"Waivers: none\" when there are none. - `## Change note`: a link to the change note. 7. **Move to done.** Run `specone branch <ID> --dry-run --json` and keep its `branch` (it switches nothing). Outside git, skip both commits. Commit first, still in `verifying`: check `git branch --show-current` is that `branch`, stage the files this step wrote (spec, change note, `pr.md`, knowledge files, `stack.md`, `stack-deps.md`), `<spec folder>/state.json`, `<spec folder>/metrics.json` and `review.sarif`, and commit with `docs(<ID>): done, change note and knowledge`; \"nothing to commit\" is not a failure. When the first commit fails, the spec stays in `verifying`: show the error and stop with status `refused`. Then run `specone state set <ID> done --by specone --note \"done\" --json`. Never pass `--force`: a forced done would break the proof. Its own files keep the end review current. If the guard refuses, the spec stays in `verifying`: show each refusal `code` and `message` (for `open_blockers` also the finding IDs and `/specone:spec <ID>`), say the files stay and the next run rewrites them, and stop with status `refused`; the next `/specone:spec <ID>` runs verify again. 8. **Commit.** Check `git branch --show-current` is still that `branch` and stage the same three state files. When HEAD is step 7\\'s commit, run `git commit --amend --no-edit`; else make a new commit `docs(<ID>): done`. When the amend or the new commit fails, show the error and the exact `git add` and `git commit` lines to run, and stop with status `refused`. Never stage another path. Never run `git push`, `gh pr create` or any other command that opens a PR. Commit only in steps 7 and 8. A blocked spec is never moved by this step. ## Blocked and handoff Read **Blocked and handoff** in [knowledge.md](knowledge.md) and follow it. ## Without subagents or hooks Read the `knowledge-curator` agent file (`${CLAUDE_PLUGIN_ROOT}/agents/knowledge-curator.md`, or `references/knowledge-curator.md` in this skill\\'s folder) and draft the knowledge items yourself in its update mode and by its rules. The same write and record rules apply. ## Finish List the files this step wrote and committed. Then say one line: \"Branch `<branch>` is ready (the spec\\'s branch, such as `feat/<id-lower>`): push it and open a PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest as the description.\" When `/specone:spec` runs this step, return to it only: `{\"step\": \"done\", \"status\": \"ok\" | \"refused\" | \"stopped\", \"summary\": \"<= 300 words\", \"next\": \"<from specone next>\"}` (`stopped`: the user stopped at a question or the state was not `verifying`). When run alone, run `specone next --json`, end with exactly that one next step, and offer to run it. A human-only step is only shown, as in the spec skill\\'s **Tell the human the next step**.' : plugin/skills/done/SKILL.md\n\n----------------------------------------------------------------------\nRan 4 tests in 0.332s\n\nFAILED (failures=1)\nFAILED: 2 of 174 modules failed (174 modules, 4683 tests, 10 workers)\nmake: *** [test] Error 1\n",
+      "move_index": 32,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d09710336bd6b9c635e147611f636855105723d5",
+      "dirty": false,
+      "duration_s": 153.44,
+      "started_at": "2026-12-23T05:59:31Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 174 modules, 4683 tests, 10 workers\n",
       "move_index": 32,
       "collection_error": false
     }
@@ -539,6 +555,15 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T06:10:57Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -548,8 +573,8 @@
     "FLOW-SHIP-AC04": "fa087d2191b62298c9bcf22b235ba3b68c9e95df56e709ef23c616c48acf949c"
   },
   "last_review": {
-    "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
-    "at": "2026-12-22T19:28:28Z"
+    "commit": "d09710336bd6b9c635e147611f636855105723d5",
+    "at": "2026-12-23T06:16:13Z"
   },
   "knowledge": {
     "at": "2026-12-22T11:03:39Z",

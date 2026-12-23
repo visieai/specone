@@ -127,8 +127,8 @@ do not offer to run it. Execute it now.
 Keep the same spec ID. If blocked, ask the blocking question;
 changed criteria require fresh approval.
 
-**Resume after approval.** When the arguments are a spec ID (as after
-`specone-approve`), run `specone state get <ID> --json`. In `approved`, the
+**Resume after approval.** When the arguments are a spec ID (as after the
+owner's approval), run `specone state get <ID> --json`. In `approved`, the
 fix AC is already written and approved: skip steps 1 to 5 and go on at step 6,
 then step 7 (reproduce). The bug is the newest `fix: <bug>` note in
 `state.history` other than `fix: AC ready for approval`; without one, the
