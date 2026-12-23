@@ -15,6 +15,7 @@ git clone https://github.com/visieai/specone.git
 cd specone
 make setup        # creates .venv with the dev tools (ruff, mypy, coverage)
 make check        # lint, type check, tests with branch coverage: what CI runs
+make help         # list every make target with one line each
 ./specone --help  # run the CLI from the checkout, no install needed
 ```
 
@@ -50,8 +51,12 @@ specone/
 ├── specs/features/             # specone's own specs (CLI, plugin, review)
 ├── evals/                      # agent scenarios, mass tests, A/B benchmark
 ├── scripts/                    # dev tools (dist, tool check); not shipped
+├── build/dist/                 # `make dist` output (not committed)
 └── docs/                       # brief, roadmap, decisions, proposals, research
 ```
+
+Batch worktrees live outside the checkout, in `~/specone-wt/<track>`, or in
+`.claude/worktrees/`; neither is committed.
 
 The full index of docs is [docs/README.md](docs/README.md).
 
@@ -83,6 +88,38 @@ The full index of docs is [docs/README.md](docs/README.md).
    https://code.claude.com/docs before changing them. Never put a symlink
    in `plugin/`: `make skills` and `make dist` refuse it.
 
+## Maintainer workflow (batches)
+
+- Work ships in batches: one integration branch (`vNNN`, such as `v032`)
+  per release, and one release per batch, never one per spec. The current
+  batch, its specs and its branches are in
+  [docs/PROGRESS.md](docs/PROGRESS.md).
+- Parallel builds run only in separate git worktrees
+  (`git worktree add ~/specone-wt/<track> -b track/<name> vNNN`), each with
+  its own files. Never run two code-writing agents in one folder.
+- Specs are stacked locally and pushed once at the end, as one pull
+  request (CI is slow). Make only the commits you need; fold `state.json`
+  into the code commits. Never squash a commit that a run in a
+  `state.json` names.
+- Tests are lean: one or two per Then/And clause. Red and green runs run
+  only the spec's own tests (`make test-spec SPEC=<ID>`); the full suite
+  runs for recorded runs (verify) only.
+- To close several specs: commit all their done files once, then re-review
+  and verify them one by one, then move each to done.
+- Commits and pull requests carry no AI-attribution trailer or footer.
+
+### Owner approvals
+
+- Only a person runs `/specone:approve`, `/specone:waive` and
+  `/specone:accept` (or `specone approve`, `specone findings waive|accept`
+  and `specone audit waive` in a terminal), and only a person pushes,
+  merges, tags or installs packages (D0058, D0059). In Claude Code a hook
+  refuses these when an agent tries them.
+- An agent shows the owner's command on one `Next:` line and waits.
+- A change to an accepted decision or an approved AC goes to
+  `docs/proposals/<date>-<slug>.md`; proposals are raised in one batch at
+  a checkpoint (D0034).
+
 ## Code style (D0013)
 
 - [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html),
@@ -109,15 +146,19 @@ The full index of docs is [docs/README.md](docs/README.md).
   scenarios once each with the main model on it, then writes their result
   table into the version's `CHANGELOG.md` section beside the previous
   release's. A live run costs money, so only the owner starts it; commit the
-  updated `CHANGELOG.md`. A scenario that passed before and fails now is a
+  updated `CHANGELOG.md`. Its cost has no fixed figure yet: `python3
+  evals/agent/runner.py <scenario> --dry-run` prints the minimum agent
+  calls first, and the table's `Agent calls` column records the real
+  number. A scenario that passed before and fails now is a
   `FAIL (regression)` and blocks the release until it is fixed and the eval
   is run again, or the owner accepts it. Only the owner accepts a regression,
   by changing its result to `FAIL (accepted: <reason>)`; an agent never
   writes that change, and `scripts/release_eval.py` has no option that
   writes it.
 - The owner may also run `make tool-live` (TOOL-LIVE) once per release: one
-  headless spec scenario in Gemini CLI, OpenCode and Codex, scored from the
-  files. It costs money (under $1.50 for all three), so only the owner starts
+  headless spec scenario in Gemini CLI, OpenCode, Codex and Antigravity
+  (TOOL-LIVE-AGY), scored from the files. It costs money (under $1.50 for
+  all four), so only the owner starts
   it, after signing in to the tools; then commit the updated
   `docs/install.md`. It is not a release gate: a FAIL is information.
 - Once per release, after the release commit, the owner runs `make
@@ -180,6 +221,11 @@ The full index of docs is [docs/README.md](docs/README.md).
   docs pin `#dist-vX.Y.Z`, so a pinned install holds no tests or docs. A
   re-run of the same build pushes nothing; a `dist-vX.Y.Z` of another
   build fails the release.
+- `main` merges only through the merge queue: enqueue a green pull
+  request; a direct merge is refused. After the release pull request
+  merges, the owner tags its merge commit: `git fetch origin && git tag
+  vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are
+  never deleted or moved.
 - Release only from `main`. Merge the release pull request first, then tag
   the merge commit on `main`. The release workflow refuses a tag that is
   not on `main` (`scripts/dist.py check-main`). It runs `make check` and
@@ -187,6 +233,22 @@ The full index of docs is [docs/README.md](docs/README.md).
   the owner set a tag rule and branch protection as rulesets: `release-tags` (no deleting, moving or
   force-pushing a `v*` or `dist-v*` tag) and `dist-branch` (no deleting or
   force-pushing `dist`); only repository admins can bypass them.
+
+### Paid evals (owner only)
+
+Each runs a real model, so it costs money; no CI job, other target or
+skill starts one. Start with the dry run where there is one.
+
+| Target | When | Cost | Result goes to |
+|---|---|---|---|
+| `make release-eval` | each release, after the release commit | about one agent run per scenario, six scenarios (`evals/agent/runner.py --dry-run` prints the calls) | `CHANGELOG.md`, the version's `### Evals` table |
+| `make security-bench` (`DRY=1` first) | once per release | about US$3 a run (Claude Opus 5.5, list price) | `docs/security.md`, "What the security check finds" |
+| `make security-bench-audit` | any time | free (OSV only, needs the network) | printed only |
+| `make tool-live` (`scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for all four tools | `docs/install.md`, "Live checks" |
+
+The Go scenario (`evals/build/13-go-quick-lane.toml`, GO-FIXTURE) is the
+sixth `make release-eval` scenario; it needs `go` on the owner's machine,
+or its row reads `skipped`.
 
 ## Security
 

@@ -1,9 +1,9 @@
 # Evals
 
-Scenario tests for the plugin, built from Step 1.5. Each scenario has a
-fixture project, scripted user answers and checks on the result. Agents are
-not deterministic, so each scenario runs several times and reports a pass
-rate.
+Scenario tests for the plugin. Each scenario has a fixture project,
+scripted user answers and checks on the result. Agents are not
+deterministic, so a scenario can run its `runs` times and report a pass
+rate; releases use one run per scenario.
 
 ## Running the agent evals
 
@@ -260,5 +260,7 @@ in Step 1.5. Each is made up for the tests (QA-MASS constraints).
 
 ### Status
 
-Drafts. The runner, fixtures and seeds come in Step 1.5. Until then these
-files describe what each skill must do in a form a machine can check.
+The runner, fixtures and seeds are in use. Each release runs six
+scenarios once (`make release-eval`, owner only; see
+[CONTRIBUTING.md](../CONTRIBUTING.md#paid-evals-owner-only)). Ad hoc runs
+use `--runs 1`; A/B runs only when the owner asks.

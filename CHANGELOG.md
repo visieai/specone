@@ -48,9 +48,10 @@ The detailed log of how 0.1.0 was built is in
 - `SPECONE_TEST_JOBS` sets the number of test workers for `make test` and
   `make check`; a busy machine gets fewer by default, CI keeps one per CPU
   (TEST-WORKERS).
-- `make release-eval` runs five agent scenarios on the built dist once per
-  release and blocks a scenario that passed before and fails now
-  (RELEASE-EVAL).
+- `make release-eval` runs six agent scenarios on the built dist once per
+  release, a Go quick-lane build among them, and blocks a scenario that
+  passed before and fails now (RELEASE-EVAL, GO-FIXTURE). The fixture
+  matrix gains two Go projects (GO-FIXTURE).
 - `make release-check` runs every release check in one command
   (RELEASE-CHECK); CI tests the built `dist` copy before publishing
   (DIST-SMOKE) and upgrades a project from the previous release

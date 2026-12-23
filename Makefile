@@ -7,7 +7,10 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live security-bench security-bench-audit
+.PHONY: help setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live security-bench security-bench-audit
+
+help:             ## List the make targets with one line each
+	@grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) | sed 's/:[^#]*## /\t/' | expand -t 22
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -126,12 +129,12 @@ release-check:    ## check, mass, tool-check, the two stale checks, the changelo
 # RELEASE-EVAL: owner only, after the release commit (a live run costs money; no CI
 # job, other target or skill runs it). Builds the dist from HEAD and writes the
 # eval table into the version's CHANGELOG.md section.
-release-eval:     ## Five eval scenarios once on the built dist; table into CHANGELOG.md (owner)
+release-eval:     ## Six eval scenarios once on the built dist; table into CHANGELOG.md (owner)
 	$(PY) scripts/release_eval.py --py "$(PY)"
 
 # TOOL-LIVE: owner only, once per release (a live run costs money; no CI job, other
 # target, release check or skill runs it). Result rows go into docs/install.md.
-tool-live:        ## Live scenario in Gemini CLI, OpenCode and Codex; table into docs/install.md (owner)
+tool-live:        ## Live scenario in Gemini CLI, OpenCode, Codex and Antigravity; table into docs/install.md (owner)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_live.py
 
 # SECURITY-BENCH: owner only (a live run costs money; no CI job, other target or skill

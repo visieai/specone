@@ -1,6 +1,6 @@
 # Proposal: protect the rules in older specs
 
-Status: proposed (2026-12-23), for the owner's next checkpoint. From the
+Status: accepted into v0.32 (P1 LEGACY-BASELINE, P2 AMENDED-BY). Proposed 2026-12-23, for the owner's next checkpoint. From the
 v0.32 framework consistency check.
 
 ## P1: One-time baseline approval of the 36 legacy specs

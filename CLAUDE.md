@@ -8,12 +8,14 @@ spec-aware PR review GitHub Action (`review/`, D0038). Repo:
 **Start every session by reading `docs/PROGRESS.md`.** It says which phase
 and step we are in, what is done, and what is next. Details:
 `docs/PROJECT_BRIEF.md` (what specone is), `docs/ROADMAP.md` (phases),
-`docs/decisions/` (decisions; they override older text).
+[docs/decisions/README.md](docs/decisions/README.md) (index of decisions;
+they override older text).
 
 ## How we work
 
-1. Work in the phases of `docs/ROADMAP.md`, in order. Never build ahead of
-   the current phase.
+1. Work on the current batch in `docs/PROGRESS.md`; the phases of
+   `docs/ROADMAP.md` are the long-term order. Never build ahead of the
+   batch the owner picked.
 2. Start every step with a plan. Agreed rhythm (2026-11-30): work through a
    phase without stopping, except for new dependencies, unclear product
    decisions and AC approval. Stop at the end of each phase. New ideas go to
@@ -33,15 +35,23 @@ and step we are in, what is done, and what is next. Details:
 8. Before writing any plugin file (skills, agents, hooks, plugin.json,
    marketplace.json), read the current official docs at
    https://code.claude.com/docs and follow them, not memory.
-9. Never push, merge or install packages without approval.
+9. Never push, merge or install packages without approval. Commits and
+   pull requests carry no AI-attribution lines (no `Co-Authored-By`
+   trailer, no "Generated with" footer).
 10. Update `docs/PROGRESS.md` after every step: phase, done, next, open
     questions, decisions. A new session must be able to continue from it
     alone.
 11. Record decisions as described in [CONTRIBUTING.md](CONTRIBUTING.md)
     ("How changes are made", item 3).
-12. **Stability:** accepted decisions and approved ACs are frozen; propose
+12. Agent models: Opus by default; Fable for the release audit and the
+    final batch review; Sonnet or Haiku for lookups.
+13. **Stability:** accepted decisions and approved ACs are frozen; propose
     changes in `docs/proposals/<date>-<slug>.md`. Rules:
     [D0034](docs/decisions/0034-stability-humans-change-ai-proposes.md).
+
+Batch rules (integration branch, worktrees, one push per batch, lean tests)
+and the owner-only commands: [CONTRIBUTING.md](CONTRIBUTING.md)
+("Maintainer workflow (batches)").
 
 ## Standards and commands
 
