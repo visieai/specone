@@ -14,7 +14,9 @@ import contextlib
 import getpass
 import hashlib
 import os
+import posixpath
 import re
+import shlex
 import signal
 import subprocess
 import sys
@@ -58,7 +60,7 @@ from specone.state import (
     update_state,
 )
 from specone.tools import not_feature_file, not_proof_file
-from specone.trace import find_ac_refs
+from specone.trace import find_ac_refs, scan_tests
 from specone.validate import validate
 
 SPEC_TEMPLATE = """---
@@ -1209,16 +1211,23 @@ def _red_green_guard(move: Move) -> list[Refusal]:
         index = item.get("move_index")
         if not isinstance(index, int) or index < start or not item.get("matched"):
             continue
+        spec_scoped = item.get("scope") == "spec"  # RUN-SCOPE-AC02
         if item.get("phase") == "red":
-            if configured and not any(same_command(item, m, s) for m, s in configured):
+            if (
+                configured
+                and not spec_scoped
+                and not any(same_command(item, m, s) for m, s in configured)
+            ):
                 red_other = True  # AC05: with a configured test, only its red run counts
                 mismatch = mismatch or item.get("command") in masked_configured
                 continue
             reds.append(item)
         elif item.get("phase") == "green" and reds:
             hashed = _valid_sha(item.get("command_sha256"))
-            if any(same_command(item, m, s) for m, s in configured) or (
-                not (configured and hashed) and any(same_run(item, red) for red in reds)
+            if (
+                spec_scoped
+                or any(same_command(item, m, s) for m, s in configured)
+                or (not (configured and hashed) and any(same_run(item, red) for red in reds))
             ):
                 return []
             green_other = True
@@ -1230,11 +1239,14 @@ def _red_green_guard(move: Move) -> list[Refusal]:
         f"green run (`specone testrun {spec_id} --phase green`), since entering implementing"
     )
     if red_other:
-        message += f"; the red run must use the configured test command {_named(masked_configured)}"
+        message += (
+            f"; the red run must use the configured test command {_named(masked_configured)} "
+            "or the spec's own tests"
+        )
     if green_other:
         message += (
-            "; the green run must use the same command as the red run or the app's "
-            "configured test command"
+            "; the green run must use the same command as the red run, the app's "
+            "configured test command or the spec's own tests"
         )
     if mismatch:
         message += f"; {MASKED_MISMATCH}"
@@ -2058,7 +2070,7 @@ def _run_notes(state: StateData, record: dict[str, Any], not_run: bool) -> list[
             "no failing red run yet since entering implementing; this green run counts "
             "only after one"
         )
-    elif phase == "green" and reds and not same_run(reds[-1], record):
+    elif phase == "green" and reds and not same_run(reds[-1], record) and "scope" not in record:
         notes.append(
             f"the green command differs from the red run's command `{reds[-1].get('command')}`"
         )
@@ -2165,6 +2177,116 @@ def command_sha256(command: str) -> str:
     return hashlib.sha256(command.strip(" \t\n").encode("utf-8", "surrogateescape")).hexdigest()
 
 
+# RUN-SCOPE-AC01: a narrowed command longer than this runs the whole `test`.
+NARROW_MAX_CHARS = 8000
+_ENV_WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.S)
+_PYTHON = ("python", "python3")
+_CMD_SPECIAL = frozenset('&|<>^%!"()')
+
+
+def _runner_kind(words: list[str]) -> str | None:
+    """Names the known runner of a split `test` command (RUN-SCOPE Constraints).
+
+    Args:
+        words: The command's words after its leading `NAME=value` words.
+
+    Returns:
+        `files` (add the paths), `go` (replace `./...`) or None when unknown.
+    """
+    if words[:1] == ["pytest"]:
+        rest = words[1:]
+    elif len(words) >= 3 and words[0] in _PYTHON and words[1:3] == ["-m", "pytest"]:
+        rest = words[3:]
+    elif len(words) == 3 and words[0] in _PYTHON and words[1:3] == ["-m", "unittest"]:
+        return "files"
+    elif words == ["go", "test", "./..."]:
+        return "go"
+    elif words in (["npx", "jest"], ["npx", "vitest", "run"], ["jest"], ["vitest", "run"]):
+        return "files"
+    else:
+        return None
+    return "files" if all(word.startswith("-") for word in rest) else None
+
+
+def narrow_command(test: str, files: list[str]) -> str | None:
+    """Adds the spec's test files to a known runner command (RUN-SCOPE-AC01).
+
+    Args:
+        test: The app's `test` command.
+        files: The spec's test files, relative to the app folder, POSIX.
+
+    Returns:
+        The narrowed command, or None when the runner is unknown, there is no
+        file, or the result is longer than `NARROW_MAX_CHARS`.
+    """
+    kind = _runner_kind_of(test)
+    if not files or kind is None:
+        return None
+    base = test.rstrip()
+    paths = sorted(set(files))
+    if kind == "go":
+        base = base.removesuffix("./...").rstrip()
+        paths = sorted({"./" + d if (d := posixpath.dirname(f)) else "." for f in paths})
+    # A path read as an option or argument file, or one cmd.exe would read as an operator, is
+    # never added: the whole `test` runs instead (RUN-SCOPE-AC01 security).
+    if any(p.startswith(("-", "@")) or (os.name == "nt" and _CMD_SPECIAL & set(p)) for p in paths):
+        return None
+    quoted = subprocess.list2cmdline(paths) if os.name == "nt" else shlex.join(paths)
+    narrowed = f"{base} {quoted}"
+    return narrowed if len(narrowed) <= NARROW_MAX_CHARS else None
+
+
+def narrowed_test(project: Project, spec: Spec) -> str | None:
+    """Returns the app's `test` narrowed to the spec's test files (RUN-SCOPE-AC01).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The narrowed command; None when the spec sets its own `test`, the app
+        has no `test` or an unknown runner, or no test file inside the app
+        folder names one of the spec's AC IDs.
+    """
+    app = app_for(project, spec)
+    test = app.get("test") if app else None
+    if spec_test(spec) or not isinstance(test, str) or not test.strip() or app is None:
+        return None
+    if _runner_kind_of(test) is None:
+        return None
+    own = {ac.id for ac in spec.acs if ac.id is not None}
+    app_path = app.get("path")
+    folder = posixpath.normpath(app_path) if isinstance(app_path, str) and app_path else "."
+    prefix = "" if folder == "." else folder + "/"
+    specs, _failures = load_specs(project)
+    scan = scan_tests(project, specs)
+    files = {
+        mention.file.removeprefix(prefix)
+        for mention in scan.mentions
+        if mention.ac_id in own and mention.file.startswith(prefix)
+    }
+    return narrow_command(test, sorted(files))
+
+
+def _runner_kind_of(test: str) -> str | None:
+    """Names the known runner of a raw `test` command, or None (RUN-SCOPE Constraints).
+
+    Shell operators (`;`, `&`, `|`, `<`, `>`, `(`, `)`) and `#` are words of
+    their own, so a command list, a redirect or a comment is never a known
+    runner and nothing is appended after them.
+    """
+    lexer = shlex.shlex(test, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        words = list(lexer)
+    except ValueError:
+        return None
+    while words and _ENV_WORD_RE.fullmatch(words[0]):
+        words = words[1:]
+    return _runner_kind(words)
+
+
 def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     """Runs `specone testrun` (AC04).
 
@@ -2184,6 +2306,13 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if args.skip_proven and args.phase != "verify":
         raise UsageError("--skip-proven works with --phase verify only")
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
+    scope: str | None = None
+    if args.phase in ("red", "green") and isinstance(command, str):  # RUN-SCOPE-AC01, AC03
+        narrowed = narrowed_test(project, spec)
+        if narrowed is not None and not args.cmd:
+            command, scope = narrowed, "spec"
+        elif narrowed is not None and command_sha256(command) == command_sha256(narrowed):
+            scope = "spec"
     if not isinstance(command, str) or not command.strip():
         name = app.get("name", "(none)") if app else "(none)"
         raise UsageError(
@@ -2255,12 +2384,16 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         "move_index": move_index,
         "collection_error": collected,
     }
+    if scope is not None:
+        record["scope"] = scope  # RUN-SCOPE-AC01
     loaders = ignored_loaders(project)
     if loaders:
         record["ignored_loaders"] = loaders  # HARDENING-AC02
     update_state(project, spec_id, lambda s: s["runs"].append(record))
     result = "timed out" if timed_out else f"exit {exit_code}"
     text = f"{spec_id}: {phase} run {result}, {'matched' if matched else 'not matched'}"
+    if scope is not None:
+        text += f"\nnote: ran the spec's own tests: `{record['command']}`"
     text += "".join(f"\nnote: {n}" for n in _run_notes(before, record, not_run))
     if reuse_note:
         text += f"\nnote: {reuse_note}"
