@@ -260,7 +260,9 @@ class ParallelRunnerTest(unittest.TestCase):
         project = make_project(self.root, {"test_a.py": PASSING})
         with mock.patch.object(self.mod, "run_all", return_value=0) as run:
             self.assertEqual(self.mod.main(["--jobs", "3", "--coverage", str(project)]), 0)
-        run.assert_called_once_with([project.resolve()], jobs=3, coverage=True, note=None)
+        run.assert_called_once_with(
+            [project.resolve()], jobs=3, coverage=True, note=None, shard=None
+        )
         # In CI the default stays one worker per CPU (TEST-WORKERS).
         with (
             mock.patch.dict(os.environ, {"CI": "1", "SPECONE_TEST_JOBS": ""}),
@@ -268,7 +270,7 @@ class ParallelRunnerTest(unittest.TestCase):
         ):
             self.mod.main([])
         run.assert_called_once_with(
-            [Path.cwd()], jobs=self.mod.default_jobs(), coverage=False, note=None
+            [Path.cwd()], jobs=self.mod.default_jobs(), coverage=False, note=None, shard=None
         )
 
     def test_TEST_FAST_AC02_runs_in_a_thread_safe_order(self) -> None:

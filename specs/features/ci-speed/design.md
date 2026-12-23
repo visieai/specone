@@ -69,7 +69,7 @@ None.
 ### 2. Code
 
 - [x] 2.1 `par_tests.py --shard K/N` (covers: CI-SPEED-AC03; reuse: whole (scripts/par_tests.py:64), report (scripts/par_tests.py:218))
-- [ ] 2.2 `ci.yml`, delete `ci_changes.py`, `CONTRIBUTING.md`, knowledge patterns (covers: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC03, CI-SPEED-AC04, CI-SPEED-AC05; reuse: the CI-DOCS-FAST skipped-step pattern (.github/workflows/ci.yml:100))
+- [x] 2.2 `ci.yml`, delete `ci_changes.py`, `CONTRIBUTING.md`, knowledge patterns (covers: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC03, CI-SPEED-AC04, CI-SPEED-AC05; reuse: the CI-DOCS-FAST skipped-step pattern (.github/workflows/ci.yml:100))
 
 ### 3. Records
 

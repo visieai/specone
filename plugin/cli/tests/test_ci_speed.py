@@ -142,7 +142,11 @@ class FastPullRequestTest(unittest.TestCase):
         self.assertEqual(job_block(self.text, "changes"), [], "the changes job is still there")
         self.assertNotIn("needs.changes", self.text)
         self.assertFalse((SCRIPTS / "ci_changes.py").exists(), "scripts/ci_changes.py still exists")
-        users = [p.name for p in TESTS.glob("test_*.py") if 'load("ci_changes")' in p.read_text()]
+        users = [
+            p.name
+            for p in TESTS.glob("test_*.py")
+            if p.name != Path(__file__).name and 'load("ci_changes")' in p.read_text()
+        ]
         self.assertEqual(users, [], "tests still load ci_changes")
 
 
