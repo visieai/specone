@@ -92,9 +92,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      tests. A result with `"skipped": "proven"` counts as a pass:
      `--skip-proven` found a clean passing run of it at HEAD with no later
      failed run; name its `proven_by` spec in the result.
-     Verify passes only when every run passes. A run over the
-     900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and
-     `validate` apply. Any failed run: go to "When a check fails"; else go
+     Verify passes only when every run passes. The rules of step 2 for exit
+     codes and `validate` apply. Any failed run: go to "When a check fails"; else go
      on with step 3.
    - Neither the spec's front matter `test` nor the app's `test` is set:
      verify fails at once, unless `app.check` is set. Read
@@ -108,9 +107,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    passes its command with `--cmd` too, plus `--skip-proven`. Never run a check command yourself, before or after: the
    CLI's recorded run is the only result. Then run
    `specone validate <ID> --require-tests --json`.
-   - A check passes only with exit code 0. A command that cannot start
-     (exit code 127, or an error from the CLI) is a failed check, with the
-     reason from `output_tail`.
+   - A check passes only with exit code 0.
    - `validate` fails on any `error` issue. Its `forced_move` warnings name
      each forced move since the approval: show them to the user; they are
      warnings, not a failed check.

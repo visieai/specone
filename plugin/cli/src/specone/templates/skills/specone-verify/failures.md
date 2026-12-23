@@ -52,7 +52,9 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 
 1. **Print** each failed check from its recorded run (the `specone testrun`
    JSON): `command`, `exit_code` and the last lines of `output_tail`. Never
-   run a command again to get its output.
+   run a command again to get its output. A command that cannot start (exit
+   code 127, or an error from the CLI) is a failed check, with the reason
+   from `output_tail`. A run over the 900 s timeout fails as `timed_out`.
 2. **Round count.** After the move in step 3, read once `verify_rounds`
    from `specone context <ID> --brief --json`; never count rounds yourself. The CLI counts the
    `verifying -> implementing` moves whose note starts `verify failed:`,
