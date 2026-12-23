@@ -294,6 +294,9 @@
                 },
                 "no_behavior_change": {
                   "type": "boolean"
+                },
+                "amend_source": {
+                  "type": "string"
                 }
               },
               "required": [
