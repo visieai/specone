@@ -32,7 +32,7 @@ New users should never need to learn the command list. Help looks at the project
 
 - **Given** any project
 - **When** the user runs `/specone:help`
-- **Then** the first line is the result of `specone next` with the command to run; in a project without specone, it instead explains specone in two sentences as the proof layer for spec-driven development (D0031, `docs/USE_CASES.md`) and suggests `/specone:spec <idea>` only, which sets specone up on first use
+- **Then** it lists the commands (SKILL-HELP-AC02) with no next step and no `Next:` line (WAIVE-ONE-AC06); in a project without specone, it first explains specone in two sentences as the proof layer for spec-driven development (D0031, `docs/USE_CASES.md`) and says `/specone:spec <idea>` sets specone up on first use
 
 ### SKILL-HELP-AC02: Main commands only, more on request
 
@@ -58,3 +58,4 @@ New users should never need to learn the command list. Help looks at the project
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section B.1 and B.3)): AC01 suggests `/specone:spec` in a project without specone; AC02 lists only the B.1 commands (`spec`, `fix`, `status`, `security`), with `init` and the adopt line under `all`.
 - 2026-12-22: Amended by COMMAND-CONSISTENCY-AC01 (owner approval of COMMAND-CONSISTENCY): help's first line is the `specone next` reason with no `Next:` prefix, and the reply ends with one `Next:` line holding only the step (`/specone:spec <idea>` when not set up; none on a CLI error); `/specone:help all` lists `/specone:init` in Claude Code too; the adopt line names `specone adopt` without a launcher path. AC text unchanged.
+- 2026-12-23: SKILL-HELP-AC01 amended: WAIVE-ONE: help lists commands only; the next step is shown by /specone:status

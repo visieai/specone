@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "WAIVE-ONE",
+  "state": "draft",
+  "lane": "full",
+  "approval": null,
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T15:47:43Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    }
+  ]
+}

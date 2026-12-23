@@ -53,7 +53,7 @@ although the owner typed a Claude Code slash command. This change makes the
 - **Then** the text ends with the reason and the `Next:` line of `specone next A`, which is `/specone:spec A`
 - **And** with the words `A C`, the `Next:` line is A's step; when A's step shows no command, it is C's; when none shows one, it is the step of `specone next` with no ID, as today
 - **And** the IDs come from the inner command's result in typed order (`data.id`, or `data.results[].id`), so a folder name typed by the owner counts as its ID; an ID refused as `unknown_spec` is skipped, while a spec found but refused (for example `stale`) still counts, so `A C` with A refused shows A's step
-- **And** `waive <ID> <finding> <reason>` and `accept <ID> <finding> <reason>` use the next step of that `<ID>`; after waiving one of two open blockers on `<ID>`, the line is `/specone:spec <ID>`, not `/specone:waive` (OWNER-COMMANDS-AC04)
+- **And** `waive <ID> <finding> <type> <reason>` uses the next step of that `<ID>`; after waiving one of two open blockers on `<ID>`, the line is `/specone:spec <ID>`, not `/specone:waive` (OWNER-COMMANDS-AC04)
 - **And** a refused step with `--exit-zero` (`refused (exit <N>)`) shows the next step of the same spec in the same way
 - **And** with no ID (with or without `--pr <N>`), the spec the approve picked (the `id` in its result) is used; when it picked no spec (`no_spec_waiting`, `several_waiting`), the project's next step is shown, as today
 
@@ -87,3 +87,4 @@ although the owner typed a Claude Code slash command. This change makes the
 
 - 2026-12-22: Created (fix) from an owner report: after `/specone:approve A` the `Next:` line named another waiting spec, B, in the other-tools form.
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
+- 2026-12-23: OWNER-NEXT-AC01 amended: WAIVE-ONE: owner accept removed; waive takes a reason type

@@ -72,7 +72,7 @@ behaviour and adds no dependency.
 - **When** done step 0 runs
 - **Then** it reads `specone findings list <ID> --json`, writes nothing,
   names each open major's ID, says to fix it in the review step or close it
-  with `findings accept` or `findings waive`, and returns `refused`
+  with `findings waive`, and returns `refused`
 - **And** accepted and waived majors, and a spec with no `review.sarif`, do
   not stop it
 
@@ -116,3 +116,4 @@ behaviour and adds no dependency.
 - 2026-12-12: Created from the v0.21.0 plan (owner: "all fixes go into 21");
   the implementer items moved to IMPLEMENTER-WORDING after spec review.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-skill-wording.md.
+- 2026-12-23: SKILL-WORDING-AC04 amended: WAIVE-ONE: findings accept removed

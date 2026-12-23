@@ -34,11 +34,11 @@ The done step writes the `## Review` section of `pr.md` by hand from the `summar
 - **When** `specone metrics record <ID> --json` runs
 - **Then** its result has `review_text`, one line built only from the findings `summary`
 - **And** it is `Review: no findings.` when there are none, also with no `review.sarif`
-- **And** else it is `Review: <n> <finding|findings>; by severity: blocker <a>, major <b>, minor <c>, nit <d>; by lens: <lens> <count>, ...; open <o>, fixed <f>, waived <w>, accepted <x>.`
+- **And** else it is `Review: <n> <finding|findings>; by severity: blocker <a>, major <b>, minor <c>, nit <d>; by lens: <lens> <count>, ...; open <o>, fixed <f>, waived <w>.`, followed, when `<w>` is above 0, by ` Waived: false-positive <a>, accepted-risk <b>, wont-fix <c>.` (WAIVE-ONE-AC02)
 - **And** the count word is `finding` for exactly 1, else `findings`; every severity and status is printed, also when 0
 - **And** each lens with a count above 0 is listed, sorted by code point (task and ac-tested findings included)
-- **And** for example, one waived security major and one accepted task minor give `Review: 2 findings; by severity: blocker 0, major 1, minor 1, nit 0; by lens: security 1, task 1; open 0, fixed 0, waived 1, accepted 1.`
-- **And** a spec whose findings are all waived, accepted or fixed still shows them
+- **And** for example, one security major waived as false-positive and one task minor waived as accepted-risk give `Review: 2 findings; by severity: blocker 0, major 1, minor 1, nit 0; by lens: security 1, task 1; open 0, fixed 0, waived 2. Waived: false-positive 1, accepted-risk 1, wont-fix 0.`
+- **And** a spec whose findings are all waived or fixed still shows them
 - **And** `review_text` is not stored in `metrics.json` (it is computed from its summary, so a re-run keeps the file byte for byte); `docs/schemas/metrics-1.schema.json` names the field
 
 ### PR-TEXT-FROM-METRICS-AC02: The done step copies the line
@@ -76,3 +76,4 @@ The done step writes the `## Review` section of `pr.md` by hand from the `summar
 - 2026-12-22: Created (v0.32 plan item F2).
 - 2026-12-22: Spec review applied: exact line format ("1 finding"), quick lane checked the same way, guard failure cases, both template copies.
 - 2026-12-22: Amended (owner decision 2026-12-22): AC03 (the `done_review_counts` guard) dropped; the CLI still builds the Review line and the done step copies it.
+- 2026-12-23: PR-TEXT-FROM-METRICS-AC01 amended: WAIVE-ONE: accepted is no longer a status; waivers counted by type

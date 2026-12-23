@@ -95,9 +95,9 @@ The skills ask up to 4 numbered questions in one message, each ending with `Sugg
 ### CLEAR-QUESTIONS-AC05: Free text and owner commands stay as they are
 
 - **Given** the same skill files
-- **When** the skill needs a waiver reason or a human-only step (`approve`, `waive`, `accept`)
+- **When** the skill needs a waiver reason or a human-only step (`approve`, `waive`)
 - **Then** a waiver reason is still typed by the user and used word for word, with no letter, picker or recommendation.
-- **And** each waiver question names its ID ("Why not fix <id>? Type the reason."), and the user answers as `<ID>: <reason>`; one reason may cover a named group.
+- **And** each waiver question names its ID ("Why not fix <id>? Type false-positive, accepted-risk or wont-fix, then the reason."), and the user answers as `<ID>: <type> <reason>` (WAIVE-ONE-AC05); one reason may cover a named group.
 - **And** a bare `yes` or an empty reason never counts as a reason: it gets the AC03 re-ask, and after a second one the item stays `Not fixed: waiting for your choice`.
 - **And** a human-only step is still shown as the one `Next:` line with the owner command, never as a picker option.
 - **And** each question the skills count is still recorded with `specone metrics add <ID> --question - --json` before the message that asks it, a re-ask included.
@@ -147,3 +147,4 @@ The skills ask up to 4 numbered questions in one message, each ending with `Sugg
 - 2026-12-22: CLEAR-QUESTIONS-AC03 amended: Owner decision 2026-12-22: recommended is also an accept word
 - 2026-12-23: AC01's second set is "Only critical, high and unknown", the standard severity words SECURITY-CLARITY-AC02 (owner-approved) gave the security skill (end review F6).
 - 2026-12-23: CLEAR-QUESTIONS-AC01 amended: SECURITY-CLARITY-AC02 (owner-approved) changed the security skill's second set to Only critical, high and unknown (end review F6)
+- 2026-12-23: CLEAR-QUESTIONS-AC05 amended: WAIVE-ONE: one waive command with a reason type; accept removed

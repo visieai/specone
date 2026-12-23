@@ -32,26 +32,26 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 ### OWNER-COMMANDS-AC01: specone owner runs the owner's words safely
 
 - **Given** a project with a spec waiting for approval, and one with open findings
-- **When** `specone owner approve`, `specone owner waive` or `specone owner accept` reads the owner's words on stdin
-- **Then** `approve [<ID>...] [--pr <N>] [--baseline]` does what `specone approve` does (several IDs approved in order, CLI-APPROVE-AC06; `--baseline` as LEGACY-BASELINE-AC07); `waive <ID> <finding> <reason...>` does what `specone findings waive <ID> <finding> --reason <reason>` does, the reason being the rest of the words exactly as typed (quotes and apostrophes kept, line breaks joined by one space), and `waive <advisory ID> <reason...>`, when the first word is not a spec ID, does what `specone audit waive <ID> --reason <reason>` does (WAIVER-HUMAN-AC03); `accept <ID> <finding>...` does what `specone findings accept` does; words are split on whitespace only and never read by a shell; any other option, a missing word, an empty reason or a reason still holding a `<...>` placeholder exits 2 and writes nothing, with the usage written as the slash command; the output is the same as the CLI command's, followed by the next step as `specone next` gives it; and the guard refuses `specone owner` when an agent runs it, as it refuses `specone approve`
+- **When** `specone owner approve` or `specone owner waive` reads the owner's words on stdin
+- **Then** `approve [<ID>...] [--pr <N>] [--baseline]` does what `specone approve` does (several IDs approved in order, CLI-APPROVE-AC06; `--baseline` as LEGACY-BASELINE-AC07); `waive <ID> <finding> <type> <reason...>` does what `specone findings waive <ID> <finding> --why <type> --reason <reason>` does (WAIVE-ONE-AC01), the reason being the rest of the words exactly as typed (quotes and apostrophes kept, line breaks joined by one space), and `waive <advisory ID> <reason...>`, when the first word is not a spec ID, does what `specone audit waive <ID> --reason <reason>` does (WAIVER-HUMAN-AC03); words are split on whitespace only and never read by a shell; any other option, a missing word, an empty reason or a reason still holding a `<...>` placeholder exits 2 and writes nothing, with the usage written as the slash command; the output is the same as the CLI command's, followed by the next step as `specone next` gives it; and the guard refuses `specone owner` when an agent runs it, as it refuses `specone approve`
 
 ### OWNER-COMMANDS-AC02: Three owner skills only a person can start
 
 - **Given** the Claude Code plugin
 - **When** its skills are read
-- **Then** `approve`, `waive` and `accept` exist with `disable-model-invocation: true`; each runs, when it loads, the project launcher `.specone/bin/specone` when it exists (on Windows the plugin CLI runs the step itself, as the launcher is a shell script), else `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`, as `owner <action>` with `$ARGUMENTS` inside a heredoc quoted with the fixed end word `SPECONE_OWNER_WORDS_END`; `allowed-tools` names only those commands; the skill tells the agent to show the output and exit status as they are, run nothing else, and end with the `Next:` line the output names (on failure: the error and no other command); the portable copies for other tools have no such skills
+- **Then** `approve` and `waive` exist with `disable-model-invocation: true`; each runs, when it loads, the project launcher `.specone/bin/specone` when it exists (on Windows the plugin CLI runs the step itself, as the launcher is a shell script), else `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`, as `owner <action>` with `$ARGUMENTS` inside a heredoc quoted with the fixed end word `SPECONE_OWNER_WORDS_END`; `allowed-tools` names only those commands; the skill tells the agent to show the output and exit status as they are, run nothing else, and end with the `Next:` line the output names (on failure: the error and no other command); the portable copies for other tools have no such skills
 
 ### OWNER-COMMANDS-AC03: next names the slash command for owner steps
 
 - **Given** a spec waiting for approval (alone and among others), a spec waiting for a developer review, a spec with an open blocker, and a stale approval
 - **When** `specone next --json` runs
-- **Then** `owner_command` is `/specone:approve` (with the ID unless the spec waits alone) for approval and developer review, `/specone:waive <ID> <finding> <reason>` for an open blocker, and null for every other step, a stale approval included, and null in a project with copied Claude Code skills (`.claude/skills/specone-spec`), which have no owner skills (the agent reopens it with `/specone:spec <ID>`); the `reason` no longer names a CLI approve command; `cli_command` and the other fields are unchanged; docs/cli-json.md documents the field
+- **Then** `owner_command` is `/specone:approve` (with the ID unless the spec waits alone) for approval and developer review, `/specone:waive <ID> <finding> <type> <reason>` for an open blocker, and null for every other step, a stale approval included, and null in a project with copied Claude Code skills (`.claude/skills/specone-spec`), which have no owner skills (the agent reopens it with `/specone:spec <ID>`); the `reason` no longer names a CLI approve command; `cli_command` and the other fields are unchanged; docs/cli-json.md documents the field
 
 ### OWNER-COMMANDS-AC04: One form in Claude Code
 
 - **Given** the plugin skills, their portable copies, the guard's refusal text and the user docs (README.md, docs/guide.md, docs/install.md, docs/troubleshooting.md)
 - **When** a step is the owner's
-- **Then** in Claude Code the `Next:` line is the `owner_command` (no `!`, no path), except for an open blocker, where it stays the build command and `/specone:waive <ID> <finding> <their reason>` is shown only after the owner chooses to waive; in other tools it is the bare `cli_command` as before; the guard's refusal names the matching slash command; no skill, refusal or user doc tells a Claude Code user to type `! specone ...` or `! .specone/bin/specone ...`
+- **Then** in Claude Code the `Next:` line is the `owner_command` (no `!`, no path), except for an open blocker, where it stays the build command and `/specone:waive <ID> <finding> <type> <their reason>` is shown only after the owner chooses to waive; in other tools it is the bare `cli_command` as before; the guard's refusal names the matching slash command; no skill, refusal or user doc tells a Claude Code user to type `! specone ...` or `! .specone/bin/specone ...`
 
 ## Constraints and non-goals
 
@@ -88,3 +88,7 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-23: OWNER-COMMANDS-AC01 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): OWNER-COMMANDS-AC01's `waive` also takes `<advisory ID> <reason...>` and stores it as `specone audit waive`. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: OWNER-COMMANDS-AC01 amended: WAIVER-HUMAN: owner waive also takes <advisory ID> <reason> and runs specone audit waive (AC01)
+- 2026-12-23: OWNER-COMMANDS-AC01 amended: WAIVE-ONE: one waive command with a reason type; owner accept removed
+- 2026-12-23: OWNER-COMMANDS-AC02 amended: WAIVE-ONE: the accept skill is removed
+- 2026-12-23: OWNER-COMMANDS-AC03 amended: WAIVE-ONE: the waive command takes a reason type
+- 2026-12-23: OWNER-COMMANDS-AC04 amended: WAIVE-ONE: the waive command takes a reason type

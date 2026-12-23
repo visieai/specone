@@ -43,7 +43,7 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 - **Then** the text output is the same error text, then the line `refused (exit <N>)` with the code it would have exited with, then the next step as `specone next` gives it
 - **And** with `--json` the payload is the same as without `--exit-zero`, plus `exit_code` N (and `ok` false)
 - **And** it exits 0; `--exit-zero` is applied by this CLI after any hand-over to the project launcher and is never passed to it; without `--exit-zero` exit codes are as before
-- **And** the `approve`, `waive` and `accept` skills pass `--exit-zero` and show the error, the refused line and one `Next:` line
+- **And** the `approve` and `waive` skills pass `--exit-zero` and show the error, the refused line and one `Next:` line
 
 ### FLOW-TRIM-AC02: Setup gives the commit command
 
@@ -95,3 +95,4 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 - 2026-12-22: Changed by OWNER-NEXT (OWNER-NEXT-AC01): the `Next:` line after a refusal (FLOW-TRIM-AC01) is now the next step of the spec the owner step acted on, in the plugin form. AC text unchanged.
 - 2026-12-22: Amended by VERIFY-ONCE: AC04 `--skip-proven` works for any command, not only `test` (owner approval of VERIFY-ONCE, D0034). AC text unchanged.
 - 2026-12-22: Amended by EARLY-SYNC-AC04: AC05's skip rule is replaced by `sync_reuse`, the only skip rule. AC text unchanged.
+- 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE: the accept skill is removed

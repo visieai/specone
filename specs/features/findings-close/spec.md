@@ -75,10 +75,10 @@ D0051, item 2).
 
 - **Given** a finding marked fixed by a `specone findings add` run
 - **When** `review.sarif` or the `findings` list of `specone findings
-  add|waive|accept --json` is read
+  add|waive --json` is read
 - **Then** the finding has `fixed_by: {"lens", "task", "at", "commit"}`:
   the lens, the task or null, the same time as `fixed_at`, and HEAD or null
-  outside git; an open, waived or accepted finding has `fixed_by: null`
+  outside git; an open or waived finding has `fixed_by: null`
 
 ### FINDINGS-CLOSE-AC05: The baseline moves with each report
 
@@ -161,3 +161,4 @@ D0051, item 2).
 - 2026-12-23: Amended by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01: a finding kept open as `file unchanged` closes on a fixed claim confirmed by a full two-lens review at a newer commit. Applies only through `specone amend` after the owner approves FIX-FIRST. AC text unchanged.
 - 2026-12-23: FINDINGS-CLOSE-AC01 amended: DRIFT-CHECK-AC03: an unreported drift_ac finding also closes when that AC's text changed since it was last reported.
 - 2026-12-23: Changed by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01 gets an And: an unchanged-file finding closes on a fixed claim confirmed by a full two-lens review at a newer commit.
+- 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE: findings accept removed; old accepted findings read as waived
