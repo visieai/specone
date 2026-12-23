@@ -55,4 +55,4 @@ None.
 
 ### 3. Records
 
-- [ ] 3.1 Amend HUMAN-ONLY AC01/AC06 and add History lines (covers: GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py))
+- [x] 3.1 Amend HUMAN-ONLY AC01/AC06 and add History lines (covers: GUARD-GAPS-TWO-AC01, GUARD-GAPS-TWO-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py))
