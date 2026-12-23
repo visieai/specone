@@ -151,6 +151,22 @@ def scenarios() -> dict[str, dict[str, Any]]:
     return {path.stem: tomllib.loads(read(path)) for path in sorted(EVALS.glob("*.toml"))}
 
 
+def build_scenarios() -> dict[str, dict[str, Any]]:
+    """Loads the build eval scenarios that cover this spec's ACs.
+
+    Other specs may add scenarios to the folder (GO-FIXTURE-AC05 adds
+    13-go-quick-lane); their rules are checked by those specs' own tests.
+
+    Returns:
+        File stem to the parsed TOML, only scenarios covering SKILL-BUILD ACs.
+    """
+    return {
+        stem: data
+        for stem, data in scenarios().items()
+        if any(str(ac).startswith("SKILL-BUILD-") for ac in data["covers"])
+    }
+
+
 def checks(name: str, kind: str) -> list[dict[str, Any]]:
     """Lists the checks of one kind in one scenario.
 
@@ -701,7 +717,7 @@ class ScenarioTest(unittest.TestCase):
         # only this spec's ACs, 5 runs at 0.8, no draft note, existing fixtures,
         # seeds and tools, only runner setup fields and check kinds; every max
         # has a min (runner default minimum is 1).
-        found = scenarios()
+        found = build_scenarios()
         self.assertEqual(len(found), 12)
         ids = set(spec_ac_ids())
         self.assertEqual(len(ids), 6)  # AC06 (v0.8.0): grounded claims
@@ -737,7 +753,7 @@ class ScenarioTest(unittest.TestCase):
     def test_SKILL_BUILD_AC01_every_ac_has_a_scenario(self) -> None:
         # SKILL-BUILD-AC01..AC05: the scenarios cover every AC; 11 runs without
         # subagents and checks the handoff note.
-        covered = {ac for data in scenarios().values() for ac in data["covers"]}
+        covered = {ac for data in build_scenarios().values() for ac in data["covers"]}
         self.assertEqual(covered, set(spec_ac_ids()))
         off = scenarios()["11-subagents-off"]
         self.assertFalse(off["host"]["subagents"])
