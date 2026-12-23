@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SKIP",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -113,6 +113,19 @@
       "note": "",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:46:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "fe70699c23054c4e0ed133c9b926a9ced54d3e6a",
+    "at": "2026-12-23T09:46:10Z"
+  }
 }
