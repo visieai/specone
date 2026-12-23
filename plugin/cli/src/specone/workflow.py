@@ -2011,9 +2011,12 @@ NOT_RUN_EXIT_CODES = (126, 127, 9009)  # 9009: Windows cmd
 # The shell's words for a command that could not start (AC04, D0051 A10).
 # bash: `command not found`, `cd: x: No such file or directory`; dash:
 # `sh: 1: x: not found`, `cd: can't cd to x`; Windows cmd: `is not recognized
-# as an internal or external command` (review F1/F12).
+# as an internal or external command` (review F1/F12). make's missing
+# target: GNU make and gmake `No rule to make target`, BSD make and nmake
+# (U1073) `don't know how to make` (owner 2026-12-23).
 NOT_STARTED_RE = re.compile(
     r"command not found|\bcd: .*: No such file or directory"
+    r"|\bNo rule to make target\b|\bdon't know how to make\b"
     r"|^\S+: \d+: [^:\n]+: not found$|\bcan't cd to\b"
     r"|is not recognized as an internal or external command"
     r"|The system cannot find the path specified\.",
