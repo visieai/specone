@@ -380,6 +380,7 @@ def private_settings(
                         if any(locks.url_host(u) not in public for u in _requirement_urls(text)):
                             named.append(root_rel(where, rel))
                     unread += [path for path, _reason in reader.invalid]
+                    unread += reader.unread_includes
                     candidates = [PYPROJECT] if PYPROJECT in names else []
                 for name in candidates:
                     rel = f"{prefix}{name}"

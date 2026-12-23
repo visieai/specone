@@ -230,6 +230,8 @@ class AppFiles:
         self.files = files
         self.names = names_in(files, app_path)
         self.invalid: list[tuple[str, str]] = []
+        # Root-relative included files that exist but could not be read (AUDIT-INPUTS-AC02).
+        self.unread_includes: list[str] = []
 
     def has(self, rel: str) -> bool:
         """Tells whether an app-relative file exists in the walker's list."""

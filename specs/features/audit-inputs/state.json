@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-INPUTS",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -94,6 +94,23 @@
       "output_tail": "python3 scripts/test_spec.py \"AUDIT-INPUTS\"\nOK: 3 modules, 76 tests, 10 workers\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=AUDIT-INPUTS",
+      "command_sha256": "956f1baa144fdb0873d04343c3be372d4da59bfb78cfcafe1a6899187c44cb04",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ce30de05aeb6558ef6139a1433acedf8b2976a48",
+      "dirty": true,
+      "duration_s": 4.983,
+      "started_at": "2026-12-23T07:02:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"AUDIT-INPUTS\"\n==== FAILED cli: tests.test_audit_inputs (exit 1) ====\n..........F..........\n======================================================================\nFAIL: test_AUDIT_INPUTS_AC02_unreadable_include_fails_closed (tests.test_audit_inputs.IncludeTest.test_AUDIT_INPUTS_AC02_unreadable_include_fails_closed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_audit_inputs.py\", line 190, in test_AUDIT_INPUTS_AC02_unreadable_include_fails_closed\n    self.assertNotIn(\"requests\", {name for _eco, name, _version in sent(fake)})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'requests' unexpectedly found in {'requests'}\n\n----------------------------------------------------------------------\nRan 21 tests in 0.786s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 77 tests, 3 workers (load 7.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -158,6 +175,15 @@
       "by": "specone",
       "note": "review clean",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:02:42Z",
+      "by": "specone",
+      "note": "review fixes F2",
+      "rework": true,
       "forced": false
     }
   ],
