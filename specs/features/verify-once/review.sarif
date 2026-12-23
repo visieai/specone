@@ -367,13 +367,13 @@
       "properties": {
         "spec_id": "VERIFY-ONCE",
         "last_review": {
-          "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
-          "spec_sha256": "0f8e44a49afdb9da33ef0569cf9f1fc3a17dac3e29ee2ad0f0736807a3674588",
-          "ac_sha256": "1b3d06b963fa5dff1ad3fc622e5064a7d83ce43fc401b0dcc58c83edd824d93a",
-          "at": "2026-12-23T08:19:07Z",
+          "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+          "spec_sha256": "81b2cbcb1a1f604f2411b913b287ce5a31d45b182542c338f6f556b8d73f8980",
+          "ac_sha256": "f5a47ec5b35ab6fbbce949a994563c1c46d378e4ea3e802b6f66b01b309baa64",
+          "at": "2026-12-23T10:01:43Z",
           "lenses": {
-            "spec-compliance": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
-            "security": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8"
+            "spec-compliance": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+            "security": "f66010d90753ab5108f682d466ff4c5a49b8730c"
           },
           "base_from": "last_review",
           "dirty_lenses": [
