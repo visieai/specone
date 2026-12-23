@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVE-ONE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -60,6 +60,22 @@
       "started_at": "2026-12-23T16:34:56Z",
       "output_tail": "python3 scripts/test_spec.py \"WAIVE-ONE\"\nOK: 14 modules, 328 tests, 1 workers (load 9.7 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVE-ONE",
+      "command_sha256": "9e197b5b3caba58921d68ccb5825ba387fcf40b01ac75de1db447944844557d2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "aa720a07b334054bf2991801d573a56cdb041f5f",
+      "dirty": false,
+      "duration_s": 24.426,
+      "started_at": "2026-12-23T17:06:27Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVE-ONE\"\nOK: 19 modules, 373 tests, 3 workers (load 7.3 on 10 CPUs)\n",
+      "move_index": 10,
       "collection_error": false
     }
   ],
@@ -153,6 +169,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:06:52Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on their fix branches (failing test commit, then fix; see git log); amended ACs owner-approved 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
