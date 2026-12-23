@@ -120,7 +120,7 @@ tool-check:       ## init + hand-written spec + validate for each AI tool (no mo
 
 # RELEASE-CHECK: before the release push, run every CI check that can run locally,
 # one after another; scripts/release_check.py prints failed logs and a summary.
-release-check:    ## check, mass, tool-check and the two stale checks: make release-check
+release-check:    ## check, mass, tool-check, the two stale checks and the eval table: make release-check
 	$(PY) scripts/release_check.py --bin "$(BIN)" --py "$(PY)"
 
 # RELEASE-EVAL: owner only, after the release commit (a live run costs money; no CI

@@ -2,9 +2,11 @@
 
 `release_check.py --bin BIN --py PY` (run by `make release-check`) first notes
 the dirty paths of the working tree (`git status --porcelain`, once), then
-runs five parts one after another, each with its output in its own log file
-in one new temp folder: `make check`, `make mass`, `make tool-check`, and the
-portable-skill and skill-release stale checks of `scripts/dist.py`. Every part
+runs six parts one after another, each with its output in its own log file
+in one new temp folder: `make check`, `make mass`, `make tool-check`, the
+portable-skill and skill-release stale checks of `scripts/dist.py`, and
+`scripts/release_eval.py --check`, which reads the release's eval table
+(RELEASE-EVAL-AC05; it starts no agent). Every part
 runs even when an earlier one failed or could not start. At the end it prints
 the failed parts' logs in full, one `<part>: ok|FAILED` line per part, and
 last the dirty-tree warning (or why that check was skipped). It exits 1 when
@@ -31,7 +33,7 @@ Part = tuple[str, list[str], "dict[str, str] | None"]
 
 
 def parts(bin_dir: str, py: str) -> list[Part]:
-    """Returns the five parts in run order: (name, argv, extra environment or None).
+    """Returns the six parts in run order: (name, argv, extra environment or None).
 
     Args:
         bin_dir: The dev tools folder `make check` gets as `BIN=`.
@@ -43,6 +45,7 @@ def parts(bin_dir: str, py: str) -> list[Part]:
         ("tool-check", ["make", "tool-check", f"PY={py}"], None),
         ("skills-stale", [py, "scripts/dist.py", "skills", "--check", "--repo", "."], DIST_ENV),
         ("releases-stale", [py, "scripts/dist.py", "releases", "--check", "--repo", "."], DIST_ENV),
+        ("release-eval", [py, "scripts/release_eval.py", "--check"], None),
     ]
 
 
