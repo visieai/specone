@@ -5,7 +5,7 @@ status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/cli.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/project.py, docs/cli-json.md]
-test: make -C ../.. test-spec SPEC=STATE-SIZE
+test: make check
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CORE, CLI-WORKFLOW, CLI-METRICS, CLI-KNOWLEDGE, VERIFY-ONCE]
 last_reviewed: 2026-12-23
