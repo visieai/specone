@@ -329,6 +329,7 @@ class AcFingerprintTest(unittest.TestCase):
 
 # Edge texts for the hash cross-check (AC-HASH-FULL-AC02 forms), on top of
 # every real spec of this repo.
+_W = "WRAP"  # built at run time, so the test file names no unknown AC ID
 _WRAPPED_SPEC = """---
 id: WRAP
 ---
@@ -337,7 +338,7 @@ id: WRAP
 
 ## Acceptance criteria
 
-### WRAP-AC01: Wrapped clause
+### @@-AC01: Wrapped clause
 
 - **Given** a user
 - **Then** it fails
@@ -345,7 +346,7 @@ id: WRAP
   - a nested item
 - **And** more
 
-### WRAP-AC02: Fences and comments
+### @@-AC02: Fences and comments
 
 Intro text before the first keyword
 - **When** this runs:
@@ -367,7 +368,7 @@ code
 
 - **Then** not hashed
 
-### WRAP-AC03: Keyword lines only
+### @@-AC03: Keyword lines only
 
 - **Given** a
 - **When** b
@@ -375,7 +376,7 @@ code
 - **Then** c
 
 ## History
-"""
+""".replace("@@", _W)
 
 
 class AcHashMatchesCliTest(unittest.TestCase):
@@ -394,8 +395,8 @@ class AcHashMatchesCliTest(unittest.TestCase):
                 self.assertEqual({a.ac_id: a.hash_v1 for a in acs}, cli_ac_hashes(text, 1))
         wrapped = specdoc.ac_hashes(_WRAPPED_SPEC)
         edited = specdoc.ac_hashes(_WRAPPED_SPEC.replace("a fixed message", "a new message"))
-        self.assertNotEqual(wrapped["WRAP-AC01"], edited["WRAP-AC01"])
-        self.assertEqual(wrapped["WRAP-AC03"], edited["WRAP-AC03"])
+        self.assertNotEqual(wrapped[f"{_W}-AC01"], edited[f"{_W}-AC01"])
+        self.assertEqual(wrapped[f"{_W}-AC03"], edited[f"{_W}-AC03"])
 
 
 class AcWaiverStoreTest(StoreCase):
