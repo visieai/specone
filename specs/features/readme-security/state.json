@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "README-SECURITY",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -204,6 +204,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T13:11:29Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -213,7 +222,7 @@
     "README-SECURITY-AC04": "bcbd0b244e31720d3d1c75b991c1ac18c511b4d65042cc0415e3a205508fc0bb"
   },
   "last_review": {
-    "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-    "at": "2026-12-23T08:18:32Z"
+    "commit": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+    "at": "2026-12-23T13:11:25Z"
   }
 }

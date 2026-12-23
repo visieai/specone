@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "README-SECURITY",
         "last_review": {
-          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-          "spec_sha256": "e52b6a792c95a728d6bf7a09de45b8a1269ef2cb0681f2bf678a7ca68b328418",
-          "ac_sha256": "b0daa7270fd257c5b19cc5d38e2bd545f4f68726ef71a3c6ec967b06e1f2ebb7",
-          "at": "2026-12-23T08:18:32Z",
+          "commit": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+          "spec_sha256": "5ac9e39d51b00eed09edc44c793870a4834be161172fc2369c6e69a9f38abcc5",
+          "ac_sha256": "b8480479d2f516fb1b3add4b1c36dff1b961a98dcfe1c558dd516a1c5aea89e1",
+          "at": "2026-12-23T13:11:25Z",
           "lenses": {
-            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
+            "spec-compliance": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+            "security": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b"
           }
