@@ -24,6 +24,9 @@
               "id": "security/folder-glob-bypass"
             },
             {
+              "id": "spec-compliance/ac03-other-config-read-not-in-spec"
+            },
+            {
               "id": "spec-compliance/spec-stale-env-example-and-one-list"
             }
           ]
@@ -365,18 +368,60 @@
               "file_sha256": "fda37763aafefa12ad6e40ab1b640e1a769c42ecd49f9ce8fe795094ab209b6f"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-other-config-read-not-in-spec",
+          "level": "warning",
+          "message": {
+            "text": "The hook now also reads another project's .specone/config.toml when an Edit or Write names it (review F15 of SECRET-LIST), but SECRET-GUARD-AC03 still says it reads only the hook input and the project's own config, and its History has no line for this change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1402
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-other-config-read-not-in-spec",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1402,
+            "ac": "SECRET-GUARD-AC03",
+            "summary": "The hook now also reads another project's .specone/config.toml when an Edit or Write names it (review F15 of SECRET-LIST), but SECRET-GUARD-AC03 still says it reads only the hook input and the project's own config, and its History has no line for this change.",
+            "evidence": "guard.py:1402 `read = _other_config(path, cwd)` and guard.py:1416 `_other_config` calls secrets.load_rules(root) for the named config's project; SECRET-GUARD-AC03 Then: 'it reads only the hook input and the project's `.specone/config.toml` (SECRET-LIST-AC06)'. SECRET-LIST-AC06 (spec line 116) names the extra read; the SECRET-GUARD spec does not.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T08:19:42Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "756fd85cb9c011e4b6de3735d361b0ee7ea87b7a41e1bc8d3dfb27ca016152d9"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "SECRET-GUARD",
         "last_review": {
-          "commit": "3d714af7bb86f0ab21c888937cbd5a837e120c5d",
+          "commit": "35de983134f6a6031866345d76e95d77078c1800",
           "spec_sha256": "1af58d888229f11fa9c9ba227030678af2b0eb2dbde446a689559321de4dd91b",
           "ac_sha256": "bf74e0eb4ef1ef86b65fb8fccd236bf55025749307d89ab2931da78563145b86",
-          "at": "2026-12-23T06:33:38Z",
+          "at": "2026-12-23T08:19:42Z",
           "lenses": {
-            "spec-compliance": "9906ab310029fead0e102b9197f8871dec15d84a",
-            "security": "3d714af7bb86f0ab21c888937cbd5a837e120c5d"
+            "spec-compliance": "35de983134f6a6031866345d76e95d77078c1800",
+            "security": "35de983134f6a6031866345d76e95d77078c1800"
           },
           "base_from": "last_review",
           "dirty_lenses": []
