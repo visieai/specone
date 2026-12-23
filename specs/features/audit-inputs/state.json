@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-INPUTS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -150,10 +150,19 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:56:50Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ddeb908c19b6360d78756bfaf8b06e35f2cd9cf6",
-    "at": "2026-12-23T04:20:11Z"
+    "commit": "7ab59d12562879d4a1fc884aa022d7a892c56c5c",
+    "at": "2026-12-23T05:56:49Z"
   }
 }
