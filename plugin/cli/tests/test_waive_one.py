@@ -196,7 +196,8 @@ class WaiveShownAC02Test(WaiveCase):
         found = payload["summary"]["findings"]
         self.assertEqual(found["by_status"], {"open": 0, "fixed": 0, "waived": 3})
         self.assertEqual(
-            found["waived_by_type"], {"false-positive": 1, "accepted-risk": 1, "wont-fix": 1}
+            found["waived_by_type"],
+            {"false-positive": 1, "accepted-risk": 1, "wont-fix": 1, "untyped": 0},
         )
         self.assertTrue(
             payload["review_text"].endswith(
@@ -204,6 +205,31 @@ class WaiveShownAC02Test(WaiveCase):
             ),
             payload["review_text"],
         )
+
+    def test_WAIVE_ONE_AC02_old_waiver_without_type_is_untyped(self) -> None:
+        self.ok("findings", "waive", SPEC, "F1", "--type", "wont-fix", "--by", "A", "--reason", "r")
+        self.ok("findings", "waive", SPEC, "F2", "--type", "wont-fix", "--by", "A", "--reason", "r")
+        data = json.loads(self.sarif.read_text("utf-8"))
+        props = data["runs"][0]["results"][1]["properties"]
+        props["waiver"] = {"by": "Old", "at": "2026-01-02T00:00:00Z", "reason": "old"}
+        self.sarif.write_text(json.dumps(data), encoding="utf-8")
+        payload = self.ok("metrics", "record", SPEC)
+        self.assertEqual(check(payload, load_schema("metrics-1")), [], payload)
+        found = payload["summary"]["findings"]
+        self.assertEqual(
+            found["waived_by_type"],
+            {"false-positive": 0, "accepted-risk": 0, "wont-fix": 1, "untyped": 1},
+        )
+        self.assertEqual(sum(found["waived_by_type"].values()), found["by_status"]["waived"])
+        self.assertTrue(
+            payload["review_text"].endswith(
+                "waived 2. Waived: false-positive 0, accepted-risk 0, wont-fix 1, untyped 1."
+            ),
+            payload["review_text"],
+        )
+        code, out, _err = self.text("findings", "list", SPEC)
+        line = next(x for x in out.splitlines() if x.startswith("F2 "))
+        self.assertIn("(untyped)", line)
 
     def test_WAIVE_ONE_AC02_no_waived_part_at_zero(self) -> None:
         summary = {
