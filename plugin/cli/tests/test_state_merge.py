@@ -265,6 +265,12 @@ class OneSideTests(MergeCase):
         stuck = state(state="reviewing")  # changed state with no move
         self.assert_conflict(state(), stuck, moved)
 
+    def test_STATE_MERGE_AC02_draft_with_empty_history_is_merged(self) -> None:
+        new = state(("draft",), history=[])
+        got = self.merged(new, state(("draft",), history=[], lane="quick"), new)
+        self.assertEqual((got["state"], got["lane"], got["history"]), ("draft", "quick", []))
+        self.assert_conflict(new, state(("draft",), history=[], state="approved"), new)
+
 
 class ConflictTests(MergeCase):
     """STATE-MERGE-AC03."""
