@@ -25,7 +25,16 @@ REPO = CLI_DIR.parents[1]
 SKILLS_DIR = REPO / "plugin" / "skills"
 COPIES_DIR = CLI_DIR / "src" / "specone" / "templates" / "skills"
 
-BRIEF_KEYS = {"spec_id", "state", "lane", "question", "verify_rounds", "step", "design"}
+BRIEF_KEYS = {
+    "spec_id",
+    "state",
+    "lane",
+    "question",
+    "verify_rounds",
+    "review_fix_rounds",
+    "step",
+    "design",
+}
 TASK_KEYS = {"task", "estimated_tokens", "over_budget"}
 ROLES = ("plan", "test", "implement", "review")
 
