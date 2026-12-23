@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LEGACY-SPECS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -502,12 +502,21 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:33:57Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "7603e3a0a75fb1e03528d5fc2f09d4b5ab215525",
   "last_review": {
-    "commit": "2999067a82606d4c923b5ed56ba1b89786658566",
-    "at": "2026-12-18T11:38:13Z"
+    "commit": "a697d88890cf5b25391006869765b134655cfef0",
+    "at": "2026-12-23T10:33:52Z"
   },
   "knowledge": {
     "at": "2026-12-18T11:31:24Z",
