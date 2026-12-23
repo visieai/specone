@@ -337,6 +337,10 @@ MACHINE_WARNINGS = frozenset({"launcher_absolute", "test_command_not_found"})
 # holds init's own value: no `unread_setting` warning (INIT-DEFAULT-QUIET-AC01).
 RERUN_WARNINGS: tuple[dict[str, Any], ...] = ()
 
+# The fixture copies are never git repositories, so every init skips the
+# state.json merge driver with this warning (STATE-MERGE-AC04).
+OUTSIDE_GIT_WARNINGS: tuple[dict[str, Any], ...] = ({"code": "merge_driver_not_set", "app": None},)
+
 
 def _warning_reasons(exp: list[dict[str, Any]], act: list[dict[str, Any]]) -> list[str]:
     """Compares expected and actual warnings as a multiset of (code, app), plus files."""
@@ -539,8 +543,10 @@ def _expectation_reasons(
         return reasons
     if seen_init > 1 and payload.get("created"):
         return [f"second init created files: {payload['created']}"]
-    if seen_init > 1 and "warnings" in expected:
-        expected = {**expected, "warnings": [*expected["warnings"], *RERUN_WARNINGS]}
+    if "warnings" in expected:
+        rerun = RERUN_WARNINGS if seen_init > 1 else ()
+        warnings = [*expected["warnings"], *OUTSIDE_GIT_WARNINGS, *rerun]
+        expected = {**expected, "warnings": warnings}
     return expected_reasons("init", payload, expected)
 
 

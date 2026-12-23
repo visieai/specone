@@ -65,7 +65,9 @@ lockfile's presence.
 - Copy a fixture to a temporary folder **named after the fixture**, without
   `expected.json`, before running commands. A root app takes the project
   folder's name (CLI-INIT-AC01). The fixtures are not git repositories, so the
-  walker falls back to skipping hidden and build folders.
+  walker falls back to skipping hidden and build folders, and every `init`
+  also warns `merge_driver_not_set` (STATE-MERGE-AC04); the runner adds that
+  warning to each expected `init` result.
 - `broken-manifests` holds invalid files on purpose. Do not "fix" them.
 - `secret-values` stores no secret-named file, so a push is never blocked by
   secret scanning. The test helpers (`evals/mass/runner.py` `prepare`,

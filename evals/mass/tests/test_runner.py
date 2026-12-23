@@ -449,10 +449,12 @@ class ExpectedChecksTest(RunnerTestCase):
         init: dict[str, Any] = {"schema": "specone.init/1", "created": [], "warnings": []}
         expected = {"warnings": [{"code": "no_apps"}]}
         check = self.runner._expectation_reasons
-        init["warnings"] = [{"code": "no_apps", "app": None}]
+        # A fixture copy is never a git repository (STATE-MERGE-AC04).
+        outside_git = {"code": "merge_driver_not_set", "app": None}
+        init["warnings"] = [{"code": "no_apps", "app": None}, outside_git]
         self.assertEqual(check(("init",), None, init, expected, 1), [])
         self.assertEqual(check(("init",), None, init, expected, 2), [])
-        init["warnings"] = [{"code": "no_apps", "app": None}, unread]
+        init["warnings"] = [{"code": "no_apps", "app": None}, outside_git, unread]
         self.assertTrue(check(("init",), None, init, expected, 2))
         self.assertTrue(check(("init",), None, init, expected, 1))
 
