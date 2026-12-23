@@ -1,31 +1,9 @@
 {
   "schema_version": 1,
   "id": "FIX-DEPS-INIT",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-20T13:45:01Z",
-    "hash": "8e26ed3c503ce1fe0dd31913db080c645c4ed3033ae33b2c7477f36b1f171f99",
-    "ac_hashes": {
-      "FIX-DEPS-INIT-AC01": "fee6cd923c66a595b759d50089c6e5dc211e3b1bf7889c499dcb7a87e2b4b3f7",
-      "FIX-DEPS-INIT-AC02": "19dbe9dabb18a3b3999d5ddd1cae10db67c0f8e632ca12528c6dd9831d253fcd",
-      "FIX-DEPS-INIT-AC03": "7bca6fe38aa07f722d24ff6b0f5a949ad72087628bd11999e8afbb09970f08ab",
-      "FIX-DEPS-INIT-AC04": "4ae8adcd32d151ab9a94138387d95343b1942b0a70db7869c362ae8b8b232a80",
-      "FIX-DEPS-INIT-AC05": "c6f7651c759bc49603a8812aefbe5681aeb0e42e4a0a599c40bcafb353917710",
-      "FIX-DEPS-INIT-AC06": "86dfe27ba11337034fa6e87dd5f413ab3b1451acfec94a9ee1de4e920e63f044",
-      "FIX-DEPS-INIT-AC07": "ce12bc28304de8d8ad000c1a62b29d6981045b90ee0ef118ab4da6ba7aa4c641"
-    },
-    "test_hash": "27b685ab6d9a66f8aeff6292dd2fb154ccdaa9f6f9d8a4479961eb4f0eb95dfc",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "e4c7ed2833207ed871302f83c0a3a1b1f8b12a537cf36ede4ebef9e02aea7a61"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -343,6 +321,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T03:57:00Z",
+      "by": "specone",
+      "note": "amended by AUDIT-INPUTS (v0.32 audit input fixes)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T03:57:00Z",
+      "by": "specone",
+      "note": "amended by AUDIT-INPUTS (v0.32 audit input fixes)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -356,5 +352,14 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 14
+  },
+  "previous_ac_hashes": {
+    "FIX-DEPS-INIT-AC01": "fee6cd923c66a595b759d50089c6e5dc211e3b1bf7889c499dcb7a87e2b4b3f7",
+    "FIX-DEPS-INIT-AC02": "19dbe9dabb18a3b3999d5ddd1cae10db67c0f8e632ca12528c6dd9831d253fcd",
+    "FIX-DEPS-INIT-AC03": "7bca6fe38aa07f722d24ff6b0f5a949ad72087628bd11999e8afbb09970f08ab",
+    "FIX-DEPS-INIT-AC04": "4ae8adcd32d151ab9a94138387d95343b1942b0a70db7869c362ae8b8b232a80",
+    "FIX-DEPS-INIT-AC05": "c6f7651c759bc49603a8812aefbe5681aeb0e42e4a0a599c40bcafb353917710",
+    "FIX-DEPS-INIT-AC06": "86dfe27ba11337034fa6e87dd5f413ab3b1451acfec94a9ee1de4e920e63f044",
+    "FIX-DEPS-INIT-AC07": "ce12bc28304de8d8ad000c1a62b29d6981045b90ee0ef118ab4da6ba7aa4c641"
   }
 }

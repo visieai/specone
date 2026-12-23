@@ -197,6 +197,33 @@ def read_package_lock(text: str, app_rel: str) -> dict[str, str]:
     return found
 
 
+def package_lock_aliases(text: str, app_rel: str) -> dict[str, str]:
+    """Maps each top-level npm alias folder of a v2/v3 `package-lock.json` to its real name.
+
+    Spec: AUDIT-INPUTS-AC01. Only a registry entry whose `name` differs
+    from its folder counts; the app's own entries win over the lock
+    folder's, as in `read_package_lock`. A v1 lockfile gives none.
+
+    Raises:
+        ValueError: When the lockfile cannot be parsed.
+    """
+    data = json.loads(text)
+    packages = data.get("packages") if isinstance(data, dict) else None
+    if not isinstance(packages, dict):
+        return {}
+    found: dict[str, str] = {}
+    for prefix in ["node_modules/", *([f"{app_rel}/node_modules/"] if app_rel else [])]:
+        for key, info in packages.items():
+            folder = key[len(prefix) :] if key.startswith(prefix) else ""
+            if not folder or "/node_modules/" in folder or not isinstance(info, dict):
+                continue
+            found.pop(folder, None)
+            entry = _npm_registry_entry(key, info)
+            if entry is not None and entry[0] != folder:
+                found[folder] = entry[0]
+    return found
+
+
 def _indent(line: str) -> int:
     """Counts a line's leading spaces."""
     return len(line) - len(line.lstrip(" "))

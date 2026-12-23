@@ -14,6 +14,7 @@ standard library (D0003, D0019 amendment). Tests pass a fake transport.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import math
 import os
@@ -36,11 +37,19 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.findings import FieldError
 from specone.metrics import METRICS_FILE
 from specone.project import Project, skill_ref
-from specone.secrets import find_program, is_secret, mask_secret_values
+from specone.secrets import find_program, is_secret, mask_secret_values, read_bounded
 from specone.spec import SARIF_NAME
 from specone.stack import locks
 from specone.stack.detect import apps_from_config, detect
-from specone.stack.files import ReadError, find_up, list_files, pep503, read_text, root_rel
+from specone.stack.files import (
+    AppFiles,
+    ReadError,
+    find_up,
+    list_files,
+    pep503,
+    read_text,
+    root_rel,
+)
 from specone.stack.go import GO_MOD, GO_VERSION_MAX, directives
 from specone.stack.locks import LockTree, go_graph_via, transitive_packages
 from specone.stack.model import AppStack, Dependency, Detection
@@ -50,7 +59,7 @@ from specone.stack.python import (
     logical_lines,
     pep508_items,
     read_pyproject,
-    requirements_files,
+    requirement_files,
 )
 from specone.state import STATE_FILE, write_json_atomic
 
@@ -358,18 +367,19 @@ def private_settings(
                 if ecosystem == "node":
                     candidates = [PNPM_WORKSPACE] if PNPM_WORKSPACE in names else []
                 else:
-                    candidates = [n for n, _group in requirements_files(names)]
-                    candidates += [PYPROJECT] if PYPROJECT in names else []
+                    # Included files too (AUDIT-INPUTS-AC02): every file the stack reads.
+                    reader = AppFiles(root, app.name, where, files)
+                    for rel, _group, text in requirement_files(reader)[0]:
+                        if any(locks.url_host(u) not in public for u in _requirement_urls(text)):
+                            named.append(root_rel(where, rel))
+                    unread += [path for path, _reason in reader.invalid]
+                    candidates = [PYPROJECT] if PYPROJECT in names else []
                 for name in candidates:
                     rel = f"{prefix}{name}"
                     try:
                         text = read_text(root / rel)
-                        if name == PNPM_WORKSPACE:
-                            urls = _pnpm_urls(text)
-                        elif name == PYPROJECT:
-                            urls = _pyproject_urls(text)
-                        else:
-                            urls = _requirement_urls(text)
+                        reader_of = _pnpm_urls if name == PNPM_WORKSPACE else _pyproject_urls
+                        urls = reader_of(text)
                     except (ReadError, ValueError):
                         unread.append(rel)
                         continue
@@ -711,6 +721,77 @@ def _trees(
                 }
             )
     return trees, warnings, private
+
+
+# A registry package name: lower-case, an optional scope, no spaces, `:` or URL text.
+NPM_NAME_RE = re.compile(r"^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$")
+
+
+def npm_aliases(
+    root: Path, detection: Detection, private: PrivateKeys, named: Sequence[str] = ()
+) -> dict[tuple[str, str], str]:
+    """Finds the npm aliases to query by their real name (AUDIT-INPUTS-AC01).
+
+    Read from the `package-lock.json` each Node app's versions came from;
+    a private alias (by its folder key, or an alias named in
+    `[audit] private_packages`) keeps today's handling.
+
+    Returns:
+        `(app name, alias)` mapped to the real package name.
+    """
+    found: dict[tuple[str, str], str] = {}
+    for app in detection.apps:
+        deps = [
+            d
+            for d in app.dependencies
+            if d.ecosystem == "node"
+            and d.resolved
+            and (d.resolved_from or "").rsplit("/", 1)[-1] == "package-lock.json"
+        ]
+        if not deps:
+            continue
+        lock = root_rel(app.path, cast(str, deps[0].resolved_from))
+        try:
+            real = locks.package_lock_aliases(
+                read_text(root / lock), app_in_lock_folder(app.path, lock)
+            )
+        except (ReadError, ValueError, TypeError, RecursionError):
+            continue  # the tree step already warns about an unreadable lockfile
+        keys = private.get((app.name, "node"), frozenset())
+        for dep in deps:
+            private_alias = (dep.name, dep.resolved) in keys or named_private(
+                dep.name, "node", named
+            )
+            if dep.name in real and not private_alias and NPM_NAME_RE.match(real[dep.name]):
+                found[(app.name, dep.name)] = real[dep.name]
+    return found
+
+
+def real_names(
+    detection: Detection, aliases: Mapping[tuple[str, str], str]
+) -> tuple[Detection, dict[Query, str]]:
+    """Renames aliased npm dependencies to their real names (AUDIT-INPUTS-AC01).
+
+    Returns:
+        The renamed detection, and each query used only through one alias
+        mapped to that alias.
+    """
+    if not aliases:
+        return detection, {}
+    apps: list[AppStack] = []
+    used: dict[Query, set[str | None]] = {}
+    for app in detection.apps:
+        deps: list[Dependency] = []
+        for dep in app.dependencies:
+            alias = dep.name if (app.name, dep.name) in aliases else None
+            if alias is not None:
+                dep = dataclasses.replace(dep, name=aliases[(app.name, alias)])
+            if (query := _dep_query(dep)) is not None:
+                used.setdefault(query, set()).add(alias)
+            deps.append(dep)
+        apps.append(dataclasses.replace(app, dependencies=tuple(deps)))
+    named = {q: next(iter(a)) for q, a in used.items() if len(a) == 1 and None not in a}
+    return dataclasses.replace(detection, apps=tuple(apps)), cast(dict[Query, str], named)
 
 
 def _lock_warning(code: str, app: str, files: list[str], message: str) -> dict[str, Any]:
@@ -1220,6 +1301,20 @@ def collect(
                     }
                 )
                 continue
+            if dep.direct_url:
+                # Name only: never the URL (AUDIT-INPUTS-AC03).
+                not_checkable.append(
+                    {
+                        "app": app.name,
+                        "name": dep.name,
+                        "ecosystem": dep.ecosystem,
+                        "constraint": None,
+                        "source": source,
+                        "line": dep.line,
+                        "reason": "not a registry version",
+                    }
+                )
+                continue
             if query is None and _private(dep):
                 # Name only: no URL, path or version text (FIX-DEPS-INIT-AC02).
                 not_checkable.append(
@@ -1476,6 +1571,8 @@ def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
     ]
     summary = record.get("summary")
     upgrade = _upgrade_to(fixed, query.version)
+    if upgrade and query.ecosystem == "Go" and query.name != STDLIB and upgrade[0] != "v":
+        upgrade = "v" + upgrade  # `go get` needs the `v` (AUDIT-INPUTS-AC09)
     return {
         "id": record_id,
         "aliases": sorted(a for a in _list(record.get("aliases")) if isinstance(a, str)),
@@ -1815,7 +1912,7 @@ def advisory_findings(item: dict[str, Any]) -> list[dict[str, Any]]:
                 "evidence": f"OSV {item['id']} affects {label}; fixed in {fixed}",
                 "verified": False,
                 "cwe": item["cwe"][0] if item["cwe"] else None,
-                "fix": f"upgrade {item['package']} to {upgrade}"
+                "fix": f"upgrade {label_of(item)} to {upgrade}"
                 if upgrade
                 else "no fixed version published",
                 "status": "open",
@@ -1914,9 +2011,15 @@ def _sarif_target(project: Project, raw: str) -> tuple[Path, str]:
     Returns:
         The absolute path and its root-relative POSIX form.
 
+    Also refuses `-`, a folder, a path under a file and an existing file
+    that is not a specone SARIF report (AUDIT-INPUTS-AC04, AC05), all
+    before detection and any OSV call.
+
     Raises:
         SpeconeError: When the path is refused.
     """
+    if raw == "-":
+        raise UsageError("--sarif needs a file path; it does not write to stdout")
     path = Path(os.path.normpath(os.path.join(os.getcwd(), raw))).resolve()
     root = project.root.resolve()
     if not path.is_relative_to(root) or path == root:
@@ -1926,7 +2029,36 @@ def _sarif_target(project: Project, raw: str) -> tuple[Path, str]:
     rel = path.relative_to(root).as_posix()
     if _specone_owned(project, root, path):
         raise UsageError(f"--sarif {rel}: refusing to overwrite a specone file; pick another path")
+    if path.is_dir():
+        raise UsageError(f"--sarif {raw}: is a folder")
+    if any(p.exists() and not p.is_dir() for p in path.parents if p.is_relative_to(root)):
+        raise UsageError(f"--sarif {raw}: a parent is a file")
+    if (path.exists() or path.is_symlink()) and not _specone_report(path):
+        raise UsageError(
+            f"{raw} exists and is not a specone SARIF report; pick another path or delete it"
+        )
     return path, rel
+
+
+SARIF_REPLACE_MAX = 1024 * 1024
+
+
+def _specone_report(path: Path) -> bool:
+    """Tells whether a file is a SARIF log specone wrote (AUDIT-INPUTS-AC05).
+
+    True only for a regular file of at most 1 MB holding JSON whose
+    `runs[0].tool.driver.name` is `specone`; any read or parse error is False.
+    """
+    try:
+        raw = read_bounded(path, SARIF_REPLACE_MAX)
+        data = json.loads(raw) if len(raw) <= SARIF_REPLACE_MAX else None
+    except (OSError, ValueError, RecursionError):
+        return False
+    runs = data.get("runs") if isinstance(data, dict) else None
+    run = runs[0] if isinstance(runs, list) and runs else None
+    tool = run.get("tool") if isinstance(run, dict) else None
+    driver = tool.get("driver") if isinstance(tool, dict) else None
+    return isinstance(driver, dict) and driver.get("name") == "specone"
 
 
 def _specone_owned(project: Project, root: Path, path: Path) -> bool:
@@ -2002,7 +2134,7 @@ def packages(advisories: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
                 "advisories": sorted(str(item["id"]) for item in items),
                 "upgrade_to": upgrade,
                 "upgrade_major": _upgrade_major(version, upgrade),
-                **{k: items[0][k] for k in ("transitive", "via") if k in items[0]},
+                **{k: items[0][k] for k in ("transitive", "via", "alias") if k in items[0]},
             }
         )
     return rows
@@ -2017,10 +2149,12 @@ def _payload(
     report_info: dict[str, Any] | None = None,
     tree_warnings: Sequence[dict[str, Any]] = (),
     stdlib: Sequence[dict[str, Any]] = (),
+    app_warnings: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings.
 
-    `stdlib` is the `go_stdlib` list (AUDIT-GO-STDLIB-AC01).
+    `stdlib` is the `go_stdlib` list (AUDIT-GO-STDLIB-AC01); `app_warnings`
+    (`app_missing`, AUDIT-INPUTS-AC07) come first.
     """
     return {
         "checked": checked,
@@ -2029,6 +2163,7 @@ def _payload(
         "go_stdlib": list(stdlib),
         "not_checkable": not_checkable,
         "warnings": [
+            *app_warnings,
             *([w.to_dict() for w in detection.warnings] if detection else []),
             *tree_warnings,
         ],
@@ -2079,10 +2214,27 @@ def _direct_only(detection: Detection, trees: Trees) -> bool:
     return not trees or not needed <= set(trees)
 
 
+# C0, DEL, C1, the line and paragraph separators and the Unicode bidi controls.
+_CONTROL_RE = re.compile(
+    "[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]"
+)
+
+
+def one_line(value: object) -> str:
+    """Turns every line break and control character into a space (AUDIT-INPUTS-AC08)."""
+    return _CONTROL_RE.sub(" ", str(value))
+
+
+def label_of(item: Mapping[str, Any], key: str = "package") -> str:
+    """A package name as shown: `real (installed as alias)` for an npm alias (AUDIT-INPUTS-AC01)."""
+    alias = item.get("alias")
+    return f"{item[key]} (installed as {alias})" if alias else str(item[key])
+
+
 def _text(data: dict[str, Any], direct_only: bool) -> str:
     """Builds the text report; `direct_only` adds the direct-dependencies line."""
     lines = [
-        f"{a['severity']['level']} {a['package']} {a['version']} {a['id']} "
+        f"{a['severity']['level']} {label_of(a)} {a['version']} {a['id']} "
         f"fixed: {', '.join(a['fixed']) or 'none'}"
         + (f" (via {', '.join(a['via'])})" if a.get("via") else "")
         for a in data["advisories"]
@@ -2099,8 +2251,8 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
             name += f" {dep['constraint']}"
         lines.append(f"not checkable: {name} ({where}): {dep['reason']}")
     lines += [
-        f"upgrade {p['name']} {p['version']} to {p['upgrade_to']} (fixes {len(p['advisories'])})"
-        + (" (major)" if p["upgrade_major"] else "")
+        f"upgrade {label_of(p, 'name')} {p['version']} to {p['upgrade_to']} "
+        f"(fixes {len(p['advisories'])})" + (" (major)" if p["upgrade_major"] else "")
         for p in data["packages"]
         if p["upgrade_to"] and len(p["advisories"]) > 1
     ]
@@ -2123,14 +2275,14 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
         )
     if data["next"]:
         lines.append(f"next: {data['next']}")
-    return "\n".join(lines)
+    return "\n".join(one_line(line) for line in lines)  # AUDIT-INPUTS-AC08
 
 
 def fix_text(item: dict[str, Any]) -> str | None:
     """The fix skill's bug text for an advisory, or None without a fixed version."""
     if not item.get("upgrade_to"):
         return None
-    return f"upgrade {item['package']} to {item['upgrade_to']} ({item['id']})"
+    return f"upgrade {label_of(item)} to {item['upgrade_to']} ({item['id']})"
 
 
 def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | None:
@@ -2156,8 +2308,11 @@ ISSUE_LIMIT = 60_000
 
 
 def _cell(value: object) -> str:
-    """One table cell: `|` escaped and line breaks replaced by spaces (SCHEDULED-AUDIT-AC03)."""
-    return " ".join(str(value).replace("|", "\\|").splitlines())
+    """One table cell: `|` escaped and line breaks replaced by spaces (SCHEDULED-AUDIT-AC03).
+
+    Other control characters become spaces too, as in the text output (AUDIT-INPUTS-AC08).
+    """
+    return one_line(" ".join(str(value).replace("|", "\\|").splitlines()))
 
 
 def issue_text(data: dict[str, Any]) -> str:
@@ -2179,39 +2334,53 @@ def issue_text(data: dict[str, Any]) -> str:
     if not advisories:
         return "\n".join([*lines, "", "No known advisories."])
     lines += ["", "| Package | Version | Advisory | Fixed |", "| --- | --- | --- | --- |"]
-    commands: list[str] = []
-    size = len("\n".join(lines))
-    for shown, item in enumerate(advisories):
-        fixed = ", ".join(item["fixed"]) or "none"
-        row = (
-            f"| `{_cell(item['package'])}` | {_cell(item['version'])} | "
-            f"`{_cell(item['id'])}` | {_cell(fixed)} |"
-        )
-        text = fix_text(item)
-        command = f"- `/specone:fix {_cell(text)}`" if text else ""
-        extra = len(command) + 1 if command else 0
-        if size + len(row) + extra + 2 > ISSUE_LIMIT:  # row, command, line breaks, cut line
-            lines.append(f"... and {len(advisories) - shown} more; run specone audit locally")
-            break
-        lines.append(row)
-        size += 1 + len(row) + extra
-        if command:
-            commands.append(command)
-    lines += [
+    how = [
         "",
         "## How to fix",
         "",
         "Run `/specone:security` in Claude Code (or the skill `specone-security` in other "
         "tools): it fixes each advisory you pick with a test, on its own branch.",
     ]
+    intro = [
+        "",
+        "Or fix one advisory with its fix command (in other tools, the skill "
+        "`specone-fix` with the same text):",
+        "",
+    ]
+
+    def size(parts: Sequence[str]) -> int:
+        return sum(len(part) + 1 for part in parts)
+
+    def cut(left: int) -> str:
+        return f"... and {left} more; run specone audit locally"
+
+    # Every part counts: the head, rows, cut line, "How to fix" and commands (AUDIT-INPUTS-AC06).
+    used = size(lines) - 1 + size(how)
+    rows: list[str] = []
+    commands: list[str] = []
+    for shown, item in enumerate(advisories):
+        fixed = ", ".join(item["fixed"]) or "none"
+        row = (
+            f"| `{_cell(label_of(item))}` | {_cell(item['version'])} | "
+            f"`{_cell(item['id'])}` | {_cell(fixed)} |"
+        )
+        text = fix_text(item)
+        command = f"- `/specone:fix {_cell(text)}`" if text else ""
+        extra = len(row) + 1 + (len(command) + 1 if command else 0)
+        if command and not commands:
+            extra += size(intro)
+        left = len(advisories) - shown - 1
+        tail = len(cut(left)) + 1 if left else 0
+        if used + extra + tail > ISSUE_LIMIT:
+            rows.append(cut(len(advisories) - shown))
+            break
+        used += extra
+        rows.append(row)
+        if command:
+            commands.append(command)
+    lines += [*rows, *how]
     if commands:
-        lines += [
-            "",
-            "Or fix one advisory with its fix command (in other tools, the skill "
-            "`specone-fix` with the same text):",
-            "",
-            *commands,
-        ]
+        lines += [*intro, *commands]
     return "\n".join(lines)
 
 
@@ -2258,6 +2427,17 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     named = private_packages(project.config)
     go_patterns = go_private(os.environ)
     refs = apps_from_config(project.config) if project.has_config else None
+    missing = [
+        {
+            "code": "app_missing",
+            "app": ref.name,
+            "files": [],
+            "message": f"{ref.name}: [[apps]] path {ref.path} is not a folder; "
+            "fix the path in .specone/config.toml",
+        }
+        for ref in refs or []
+        if not (project.root / ref.path).is_dir()
+    ]  # AUDIT-INPUTS-AC07
     files = list_files(project.root)
     detection = detect(project.root, refs, files=files)
     go_all = False
@@ -2278,15 +2458,20 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         project.root, detection, public, settings, named, unrecorded
     )
     tree_warnings = _lock_warnings(files, detection, tree_warnings)
-    queries, not_checkable = collect(detection, trees, private, go_patterns, named, go_all)
+    # The tree walk finds an alias by its folder; queries use the real name.
+    queried, alias_of = real_names(detection, npm_aliases(project.root, detection, private, named))
+    queries, not_checkable = collect(queried, trees, private, go_patterns, named, go_all)
     stdlib_queries, stdlib_items, stdlib_rows = go_stdlib(project.root, detection)
     for query, uses in stdlib_queries.items():  # AUDIT-GO-STDLIB-AC01
         queries.setdefault(query, []).extend(uses)
     not_checkable = sorted([*not_checkable, *stdlib_rows], key=lambda d: (d["app"], d["name"]))
     go_via, go_warnings = _go_parents(project.root, detection)
-    marks = transitive_marks(detection, trees, go_via, private)
+    marks = transitive_marks(queried, trees, go_via, private)
     for query in stdlib_queries:
         marks.setdefault(query, {"transitive": False, "via": []})
+    for query, alias in alias_of.items():
+        if query in marks:
+            marks[query]["alias"] = alias
     try:
         found = lookup(list(queries))
     except OsvError as err:
@@ -2327,6 +2512,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         report_info,
         [*tree_warnings, *unrecorded, *env_warnings, *go_warnings],
         stdlib_items,
+        missing,
     )
     data["next"] = next_step(project, advisories)
     if args.issue:

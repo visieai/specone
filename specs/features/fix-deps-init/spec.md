@@ -73,6 +73,8 @@ apps, and `reports/` in `.specone/.gitignore`.
 - **Then** `certifi` resolves to `2024.2.2` and `idna` to `3.6`; both are
   checked against OSV; `stack.md` records those versions; each dependency
   reports the line number of its first line; nothing crashes
+- **And** a `-r` include is read, or named in a `requirements_include_unread`
+  warning (AUDIT-INPUTS-AC02)
 
 ### FIX-DEPS-INIT-AC02: Direct non-registry dependencies stay private
 
@@ -157,3 +159,4 @@ apps, and `reports/` in `.specone/.gitignore`.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-fix-deps-init.md.
 - 2026-12-21: AC02's rule (never sent to OSV) widened by PRIVATE-REGISTRY: entries from a private registry host and `GOPRIVATE` modules are not sent either, with the reason `private registry`; git, path, file and URL entries keep `not a registry entry`. AC text unchanged.
 - 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC01 (`-r` includes are read or named in a warning). AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: FIX-DEPS-INIT-AC01 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
