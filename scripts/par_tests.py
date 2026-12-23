@@ -15,6 +15,9 @@ run, removed at the end. Without `CI` nothing is measured or printed.
 Worker count (TEST-WORKERS): `--jobs N`, else `SPECONE_TEST_JOBS`, else one
 per CPU minus the whole part of the 1-minute load (at least 1); with `CI` set
 or no readable load, one per CPU. A bad value exits 2 before any test runs.
+`--shard K/N` runs only the work-list items at positions i with
+`i % N == K - 1`, so N runners split one list (CI-SPEED-AC03); a bad value
+or an empty shard exits 2 before any test runs.
 Standard library only.
 """
 
@@ -77,6 +80,19 @@ def jobs_arg(text: str) -> int:
         raise argparse.ArgumentTypeError(
             f"must be a whole number of 1 or more, got {text!r}"
         ) from None
+
+
+def shard_arg(text: str) -> tuple[int, int]:
+    """The argparse type of `--shard`: `K/N` with whole numbers 1 <= K <= N (CI-SPEED-AC03)."""
+    try:
+        k, n = (whole(part) for part in text.split("/"))
+        if k > n:
+            raise ValueError(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"must be K/N with whole numbers 1 <= K <= N, got {text!r}"
+        ) from None
+    return k, n
 
 
 def pick_jobs(environ: Mapping[str, str]) -> tuple[int, str | None]:
@@ -161,12 +177,29 @@ def run_module(project: Path, module: str, coverage: bool) -> Outcome:
     return Outcome(project, module, result.returncode, result.stdout + result.stderr)
 
 
-def run_all(projects: list[Path], jobs: int, coverage: bool, note: str | None = None) -> int:
-    """Runs every test file of the projects in `jobs` workers; returns the exit code."""
+def run_all(
+    projects: list[Path],
+    jobs: int,
+    coverage: bool,
+    note: str | None = None,
+    shard: tuple[int, int] | None = None,
+) -> int:
+    """Runs every test file of the projects in `jobs` workers; returns the exit code.
+
+    With `shard` (K, N) only the work-list items at positions i with
+    `i % N == K - 1` run; an empty shard exits 2 (CI-SPEED-AC03).
+    """
     if not all(discover(p) for p in projects):
         print("par_tests: no test files found", file=sys.stderr)
         return 1
-    return run_work(work_list(projects), jobs, coverage, note)
+    work = work_list(projects)
+    if shard is not None:
+        k, n = shard
+        work = [w for i, w in enumerate(work) if i % n == k - 1]
+        if not work:
+            print(f"par_tests: --shard {k}/{n} has no test file", file=sys.stderr)
+            return 2
+    return run_work(work, jobs, coverage, note, shard)
 
 
 def run_modules(
@@ -178,7 +211,11 @@ def run_modules(
 
 
 def run_work(
-    work: list[tuple[Path, str]], jobs: int, coverage: bool, note: str | None = None
+    work: list[tuple[Path, str]],
+    jobs: int,
+    coverage: bool,
+    note: str | None = None,
+    shard: tuple[int, int] | None = None,
 ) -> int:
     """Runs the (project, module) pairs in order in `jobs` workers; returns the exit code.
 
@@ -188,11 +225,11 @@ def run_work(
     reads old times (SLOW-TESTS-AC03).
     """
     if not os.environ.get("CI"):
-        return report(run_pool(work, jobs, coverage, None), jobs, note)
+        return report(run_pool(work, jobs, coverage, None), jobs, note, shard)
     folder = Path(tempfile.mkdtemp(prefix="par_tests-"))
     try:
         files = [folder / f"{i}.txt" for i in range(len(work))]
-        code = report(run_pool(work, jobs, coverage, files), jobs, note)
+        code = report(run_pool(work, jobs, coverage, files), jobs, note, shard)
         print_slowest([(p, m, f) for (p, m), f in zip(work, files, strict=True)])
         return code
     finally:
@@ -215,10 +252,16 @@ def run_pool(
         return list(pool.map(task, range(len(work))))
 
 
-def report(outcomes: list[Outcome], jobs: int, note: str | None = None) -> int:
+def report(
+    outcomes: list[Outcome],
+    jobs: int,
+    note: str | None = None,
+    shard: tuple[int, int] | None = None,
+) -> int:
     """Prints each failed module's output and the summary; returns the exit code.
 
-    `note` says why the count is lower than the CPU count (TEST-WORKERS-AC03).
+    `note` says why the count is lower than the CPU count (TEST-WORKERS-AC03);
+    `shard` adds `shard K/N` to the summary (CI-SPEED-AC03).
     """
     failed = [o for o in outcomes if o.code != 0]
     for o in failed:
@@ -227,6 +270,8 @@ def report(outcomes: list[Outcome], jobs: int, note: str | None = None) -> int:
     tests = sum(int(n) for o in outcomes for n in RAN.findall(o.output))
     workers = f"{jobs} workers" + (f" ({note})" if note else "")
     summary = f"{len(outcomes)} modules, {tests} tests, {workers}"
+    if shard is not None:
+        summary += f", shard {shard[0]}/{shard[1]}"
     if failed:
         print(f"FAILED: {len(failed)} of {len(outcomes)} modules failed ({summary})")
         return 1
@@ -283,6 +328,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("projects", nargs="*", help="project folders (src/ and tests/)")
     parser.add_argument("--jobs", type=jobs_arg, default=None)
     parser.add_argument("--coverage", action="store_true")
+    parser.add_argument("--shard", type=shard_arg, default=None, metavar="K/N")
     args = parser.parse_args(argv)
     note = None
     jobs = args.jobs
@@ -293,7 +339,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"par_tests: {error}", file=sys.stderr)
             return 2
     projects = [Path(p).resolve() for p in args.projects] or [Path.cwd()]
-    return run_all(projects, jobs=jobs, coverage=args.coverage, note=note)
+    return run_all(projects, jobs=jobs, coverage=args.coverage, note=note, shard=args.shard)
 
 
 if __name__ == "__main__":
