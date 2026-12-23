@@ -1695,8 +1695,7 @@ def run_new(args: argparse.Namespace, project: Project) -> Result:
     }
     text = f"created {data['file']} (draft, full lane)"
     text += note or (
-        f"\nnext: fill in the ACs, then "
-        f"`{cli_launcher(project)} state set {spec_id} spec_review --by <name>`"
+        f"\nnext: fill in the ACs, then `{cli_launcher(project)} state set {spec_id} spec_review`"
     )
     return Result("specone.new/1", data, 0, text)
 

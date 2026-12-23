@@ -962,9 +962,7 @@ class AcceptedNextTest(ContextCase):
         root = self.spec_project("approved", launcher)
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(code, 0, payload)
-        self.assertEqual(
-            payload["cli_command"], f".specone/bin/specone state set {SPEC} planned --by <name>"
-        )
+        self.assertEqual(payload["cli_command"], f".specone/bin/specone state set {SPEC} planned")
         root = self.spec_project(
             "spec_review", {**launcher, spec_rel(SPEC, "review-request.md"): "x"}
         )
@@ -985,7 +983,6 @@ class AcceptedNextTest(ContextCase):
         self.assertEqual(
             payload["cli_command"], "specone stack detect --app web --write --confirmed"
         )
-
 
     def test_CLI_CONTEXT_AC02_launcher_from_a_subfolder_runs_as_typed(self) -> None:
         # CLI-CONTEXT Constraints, CLI-PROJECT-AC01: from `apps/web` the hint

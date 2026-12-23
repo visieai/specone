@@ -463,16 +463,14 @@ class NextOwnerCommandAC03Test(ApproveCase):
         payload = self.next(root, DEMO)
         self.assertEqual(payload["action"], "re-approve")
         self.assertIsNone(payload["owner_command"])
-        self.assertEqual(
-            payload["cli_command"], f"specone state set {DEMO} spec_review --by <name>"
-        )
+        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} spec_review")
         self.assert_no_cli_approve(payload)
         data = read_state(root, DEMO)
         write_state(root, DEMO, state="done", approval=data["approval"], history=path_to("done"))
         payload = self.next(root, DEMO)
         self.assertEqual(payload["action"], "re-approve")
         self.assertIsNone(payload["owner_command"])
-        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} draft --by <name>")
+        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} draft")
         self.assert_no_cli_approve(payload)
 
     def test_OWNER_COMMANDS_AC03_other_steps_are_null(self) -> None:

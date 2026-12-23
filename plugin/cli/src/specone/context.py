@@ -908,7 +908,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     build = spec_command  # owner plan 2026-12-02 (B.3): spec resumes
     approve = f"specone approve {spec_id}"
     bare = False
-    to_review = f"specone state set {spec_id} spec_review --by <name>"
+    to_review = f"specone state set {spec_id} spec_review"
     if current == "blocked":
         question = state.get("question") or "no question recorded"
         back = state.get("blocked_from") or "<state>"
@@ -919,7 +919,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             "answer blocked question",
             f"blocked: {question}",
             build,
-            f"specone state set {spec_id} {back} --by <name> --note <answer>",
+            f"specone state set {spec_id} {back} --note <answer>",
         )
     if current in ACTIVE or current == "done":  # AC02: done specs report blockers too
         blockers = open_blockers(spec)
@@ -945,7 +945,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 "re-approve",
                 f"{changed} changed after approval; a done spec reopens through draft, "
                 "then spec review and approval",
-                f"specone state set {spec_id} draft --by <name>",
+                f"specone state set {spec_id} draft",
             )
         # COMMAND-CONSISTENCY-AC03: the spec skill moves an active spec to spec_review.
         return _step(
@@ -1004,7 +1004,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             "start build",
             "the spec is approved and not started",
             build,
-            f"specone state set {spec_id} {first} --by <name>",
+            f"specone state set {spec_id} {first}",
             step,
         )
     if current == "done":

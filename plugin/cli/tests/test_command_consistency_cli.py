@@ -101,9 +101,7 @@ class CliMessagesAC03Test(ApproveCase):
         payload = self.next_json(root)
         self.assertEqual(payload["action"], "re-approve")
         self.assertEqual(payload["command"], f"/specone:spec {DEMO}")
-        self.assertEqual(
-            payload["cli_command"], f"specone state set {DEMO} spec_review --by <name>"
-        )
+        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} spec_review")
         self.assertEqual(next_text(payload).splitlines()[1:], [f"  run: /specone:spec {DEMO}"])
         out = self.next_out(root)
         self.assertIn(f"run: /specone:spec {DEMO}", out)
@@ -121,9 +119,9 @@ class CliMessagesAC03Test(ApproveCase):
         write_state(root, DEMO, state="done", approval=data["approval"], history=path_to("done"))
         payload = self.next_json(root)
         self.assertEqual(payload["action"], "re-approve")
-        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} draft --by <name>")
+        self.assertEqual(payload["cli_command"], f"specone state set {DEMO} draft")
         out = self.next_out(root)
-        self.assertIn(f"you run: specone state set {DEMO} draft --by <name>", out)
+        self.assertIn(f"you run: specone state set {DEMO} draft", out)
 
     def test_COMMAND_CONSISTENCY_AC03_stale_done_cli_line_runs_as_typed(self) -> None:
         # A human-only cli_command holds no `<placeholder>` (a shell redirect); --by is optional.

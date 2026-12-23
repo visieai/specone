@@ -488,18 +488,15 @@ def reapprove_hint(spec_id: str | None, state: StateData | None = None) -> str:
         The hint, starting with a lowercase verb.
     """
     approve = approve_hint(cast(str, spec_id))
-    to_review = f"`specone state set {spec_id} spec_review --by <name>`"
+    to_review = f"`specone state set {spec_id} spec_review`"
     current = state["state"] if state is not None else None
     if current == "done":
         return (
-            f"a done spec reopens through draft: run `specone state set {spec_id} draft "
-            f"--by <name>`, then {to_review} and {approve}"
+            f"a done spec reopens through draft: run `specone state set {spec_id} draft`, "
+            f"then {to_review} and {approve}"
         )
     if current == "blocked":
-        return (
-            f"run `specone state set {spec_id} spec_review --by <name> --note <answer>`, "
-            f"then {approve}"
-        )
+        return f"run `specone state set {spec_id} spec_review --note <answer>`, then {approve}"
     if current == "cancelled":
         return "the spec is cancelled and cannot move; write a new spec for the change"
     return f"run {to_review}, then {approve}"
@@ -780,7 +777,7 @@ def _refusals(
         if is_stale(spec, state):
             message += f"; {reapprove_hint(spec.id, state)}"
         elif state["state"] == "draft":
-            command = f"{cli_launcher(project)} state set {spec.id} spec_review --by <name>"
+            command = f"{cli_launcher(project)} state set {spec.id} spec_review"
             message += f"; run `{command}` first"
         refusals.append(Refusal("not_in_spec_review", message, False))
     if issues is None:

@@ -1384,9 +1384,7 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
         if not_allowed and (outcome.allowed or outcome.frm == "cancelled"):
             launcher = cli_launcher(project)
             if outcome.allowed:
-                lines.append(
-                    f"next: {launcher} state set {spec_id} {outcome.allowed[0]} --by <name>"
-                )
+                lines.append(f"next: {launcher} state set {spec_id} {outcome.allowed[0]}")
             else:  # HUMAN-COMMANDS-AC03: no move leaves cancelled
                 lines.append(f"next: {launcher}{CANCELLED_CLI.removeprefix('specone')}")
         if not not_allowed and outcome.to not in outcome.allowed:
