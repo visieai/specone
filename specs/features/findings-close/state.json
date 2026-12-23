@@ -199,6 +199,23 @@
       "dirty": false,
       "move_index": 15,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=FINDINGS-CLOSE",
+      "command_sha256": "b58e5246df0ae8baf64d01c474c2b23e5c8296812633190d67267d9f0fdcafba",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7bd8a585dfb10e99e135073c0e14a8afe976a45b",
+      "dirty": true,
+      "duration_s": 11.928,
+      "started_at": "2026-12-23T16:39:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"FINDINGS-CLOSE\"\nOK: 2 modules, 73 tests, 2 workers (load 8.4 on 10 CPUs)\n",
+      "move_index": 19,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
