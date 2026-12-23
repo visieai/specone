@@ -1,0 +1,26 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "RUN-SCOPE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC02 claimed make test-spec prints 'No tests found' but scripts/test_spec.py prints another text, so an empty red run would count; now a stated script change (major)",
+      "step": null,
+      "at": "2026-12-23T00:45:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02 dropped the CLI-WORKFLOW-AC05 rule that green may use the red run's command; restored (minor)",
+      "step": null,
+      "at": "2026-12-23T00:45:38Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "No rule for which app is narrowed when a spec lists several apps; added Constraints line (minor)",
+      "step": null,
+      "at": "2026-12-23T00:45:38Z"
+    }
+  ],
+  "summary": null
+}
