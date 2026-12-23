@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AC-HASH-FULL",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -121,6 +121,15 @@
       "by": "specone",
       "note": "review: 1 minor (F1), no blocker or major",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:01:17Z",
+      "by": "specone",
+      "note": "review fixes F1 baseline-not-on-branch",
+      "rework": true,
       "forced": false
     }
   ],
