@@ -474,6 +474,28 @@ class LateNulTest(unittest.TestCase):
         self.assertEqual(summary.nul_hunk_notes(diff), [])
 
 
+class MidFileBinaryTest(SecretRunCase):
+    def test_SECRET_LIST_AC07_binary_file_changed_mid_file_sends_no_hunk(self) -> None:
+        # v0.32 final audit: a file was binary only for a NUL in a first hunk
+        # starting at line 1, so a mid-file change of a binary file reached
+        # the model. git's rule is a NUL in the first 8000 bytes of the file.
+        marker = "binary-marker-5509"
+        trees = commits([APP])
+        base = dict(trees[BASE_SHA])
+        base[APP.spec_path] = APP.spec_md().replace(
+            f"code: [{APP.code_path}]".encode(),
+            f"code: [{APP.code_path}, assets/blob.bin]".encode(),
+        )
+        lines = [f"row {i}\n".encode() for i in range(300)]
+        base["assets/blob.bin"] = b"\x00head\n" + b"".join(lines)
+        head = {**base, **trees[HEAD_SHA], APP.spec_path: base[APP.spec_path]}
+        lines[200] = f"row {marker}\n".encode()
+        head["assets/blob.bin"] = b"\x00head\n" + b"".join(lines)
+        text = self.sent({BASE_SHA: base, HEAD_SHA: head})
+        self.assertNotIn(marker, text)
+        self.assertNotIn('file "assets/blob.bin"', text)
+
+
 class BoundedPatternsTest(unittest.TestCase):
     def test_SECRET_LIST_AC07_crafted_entry_cannot_stall_the_action(self) -> None:
         # SECRET-LIST-AC07 (review F12): a head-config entry with many
