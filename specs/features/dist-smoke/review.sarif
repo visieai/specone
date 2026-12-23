@@ -119,7 +119,8 @@
         },
         {
           "ruleId": "spec-compliance/windows-launcher-form-differs",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "On Windows the launcher runs as sys.executable <copy>/specone, but the spec constraint says python3 <copy>/specone."
           },
@@ -148,10 +149,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-22T16:30:22Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T16:46:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7b83d72e07c854dffc9576d4a61fadd18daa7a12",
+              "at": "2026-12-23T16:46:41Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -163,18 +169,17 @@
       "properties": {
         "spec_id": "DIST-SMOKE",
         "last_review": {
-          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-          "spec_sha256": "cf0070f327a0fe51d7fdfcd6f1fb65c1f11655482569fbac0aa51e1aa2131ecf",
+          "commit": "7b83d72e07c854dffc9576d4a61fadd18daa7a12",
+          "spec_sha256": "a2204bbcc43e4ef402f4a6c036eb0e4c70a4abfbf52f5e85fdf192e27ee3db00",
           "ac_sha256": "63e30f53f8bba8c273a3ecd50d172754f16dcd86cdc129e030edc3a8c190d6b5",
-          "at": "2026-12-23T08:18:27Z",
+          "at": "2026-12-23T16:46:41Z",
           "lenses": {
-            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+            "spec-compliance": "7b83d72e07c854dffc9576d4a61fadd18daa7a12",
             "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
           },
           "base_from": "last_review",
           "dirty_lenses": [
-            "security",
-            "spec-compliance"
+            "security"
           ],
           "task_reviews": {
             "2.2": "4e99b550c8730ce183fd829ebc74d967acc3fe53"
