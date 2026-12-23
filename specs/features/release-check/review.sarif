@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "RELEASE-CHECK",
         "last_review": {
-          "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
-          "spec_sha256": "c31dff67ecaee5ad6166a7669b96ccc759f8527c6ee27a39b560d90ba490cdac",
-          "ac_sha256": "b479f07adb3d3ab13b3fc6a4747f960537cffae2774ac194caef52b8614028c0",
-          "at": "2026-12-23T08:19:04Z",
+          "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+          "spec_sha256": "de83b047c67533febca6fa05d2d0620ac677252056417c25dbc1479cc39c11a0",
+          "ac_sha256": "d0a6284314c55f010aea8373740bf60b681f9f6f61c3555256d3b0fe9be7cf3e",
+          "at": "2026-12-23T12:13:34Z",
           "lenses": {
-            "spec-compliance": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
-            "security": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8"
+            "spec-compliance": "c4cd859c070879a510b7f13808646e9b00b15239",
+            "security": "c4cd859c070879a510b7f13808646e9b00b15239"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
