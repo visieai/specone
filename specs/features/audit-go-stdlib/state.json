@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AUDIT-GO-STDLIB",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -301,6 +301,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T08:46:34Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -310,7 +319,7 @@
     "AUDIT-GO-STDLIB-AC04": "16bd6efe265d040a729a54d00b114031a1215cb663063422c3daec4b6aa2700e"
   },
   "last_review": {
-    "commit": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
-    "at": "2026-12-23T00:10:26Z"
+    "commit": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
+    "at": "2026-12-23T08:46:30Z"
   }
 }
