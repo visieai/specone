@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PLUGIN-BASE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -111,6 +111,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-23T18:13:55Z",
+      "by": "specone",
+      "note": "final re-audit fix (v0.32, 2026-12-24): test-first fix merged from track/fb-re",
+      "rework": true,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
