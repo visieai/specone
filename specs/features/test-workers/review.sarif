@@ -118,13 +118,13 @@
       "properties": {
         "spec_id": "TEST-WORKERS",
         "last_review": {
-          "commit": "8c057b2c3d5c22551580df07bbfbce9f3efc62a8",
+          "commit": "b96a216f9c79785b04582f341bd25dfc93cc2100",
           "spec_sha256": "8ea9ad6030817daed02b270b2efbbd09c43aaa5a5cb3e7274c0c7933ffc8a212",
           "ac_sha256": "1fd794bba671cbffa1a07461422617c5d590f4f738fb2177f49f6497575e96f8",
-          "at": "2026-12-23T06:31:15Z",
+          "at": "2026-12-23T08:18:01Z",
           "lenses": {
-            "spec-compliance": "8c057b2c3d5c22551580df07bbfbce9f3efc62a8",
-            "security": "8c057b2c3d5c22551580df07bbfbce9f3efc62a8"
+            "spec-compliance": "b96a216f9c79785b04582f341bd25dfc93cc2100",
+            "security": "b96a216f9c79785b04582f341bd25dfc93cc2100"
           },
           "base_from": "last_review",
           "dirty_lenses": [
