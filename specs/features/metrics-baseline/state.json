@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "METRICS-BASELINE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -240,6 +240,23 @@
       "dirty": false,
       "move_index": 22,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=METRICS-BASELINE",
+      "command_sha256": "b8d79fbd124f08903fa3045b7f9f3c9fc97897c689dd2241a4e2e1fdf63b5a63",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8fdd3f6e69c738293e37895471fefcaa454da710",
+      "dirty": false,
+      "duration_s": 0.903,
+      "started_at": "2026-12-23T16:55:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"METRICS-BASELINE\"\nOK: 2 modules, 39 tests, 5 workers (load 5.2 on 10 CPUs)\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -477,6 +494,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:55:49Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "0aab2ba7361eae546d16a244a1e88feab4fa6ab0",
