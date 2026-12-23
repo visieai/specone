@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-LIST",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -126,6 +126,22 @@
       "started_at": "2026-12-23T11:40:43Z",
       "output_tail": "python3 scripts/test_spec.py \"SECRET-LIST\"\nOK: 7 modules, 281 tests, 7 workers (load 3.6 on 10 CPUs)\n",
       "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECRET-LIST",
+      "command_sha256": "01818af36abb918e46f93381beef600c6fe9a25ead8692bafcccb0f2dcbeb5a9",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2f5388aa754a6b1e4befa156e873b689ee548d17",
+      "dirty": false,
+      "duration_s": 25.869,
+      "started_at": "2026-12-23T17:55:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECRET-LIST\"\nOK: 8 modules, 327 tests, 5 workers (load 5.9 on 10 CPUs)\n",
+      "move_index": 16,
       "collection_error": false
     }
   ],
@@ -274,6 +290,16 @@
       "note": "final audit fix (v0.32, 2026-12-23): test-first fix landed on a fix branch",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:56:15Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
