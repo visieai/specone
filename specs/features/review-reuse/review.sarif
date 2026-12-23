@@ -74,7 +74,8 @@
         },
         {
           "ruleId": "spec-compliance/done-guard-shared-files-disagree-with-scope",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The done guard still accepts a review through unchanged_since's shared-file rule (DONE-SHARED-FILES), which findings scope does not use, so for a spec with no code or tests the two can disagree when only shared batch files changed."
           },
@@ -103,10 +104,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-22T16:39:05Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:19:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+              "at": "2026-12-23T08:19:05Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -214,16 +220,19 @@
       "properties": {
         "spec_id": "REVIEW-REUSE",
         "last_review": {
-          "commit": "33f312d353454d13257dfe887c7017c7b489d9d9",
-          "spec_sha256": "f97b6c5333d171d5f8fe8eaeb387f89f316dc90c8d2f46bb257888c0f285adc4",
+          "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+          "spec_sha256": "bd0276762f322738a23d027c4b185f7af7155f7f8109632ed7166cedf86008e5",
           "ac_sha256": "650bb805d0137fd4315cc4f22ab98ddc658ae7115a7e752ce9ed4ddcfb565841",
-          "at": "2026-12-22T16:46:53Z",
+          "at": "2026-12-23T08:19:05Z",
           "lenses": {
-            "security": "33f312d353454d13257dfe887c7017c7b489d9d9",
-            "spec-compliance": "33f312d353454d13257dfe887c7017c7b489d9d9"
+            "security": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+            "spec-compliance": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
