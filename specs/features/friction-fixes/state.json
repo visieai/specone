@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FRICTION-FIXES",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -99,6 +99,22 @@
       "duration_s": 154.608,
       "started_at": "2026-12-23T16:59:28Z",
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_context (exit 1) ====\n................................................F\n======================================================================\nFAIL: test_FRICTION_FIXES_AC02_verifying_reason_names_step (tests.test_context.StartStepTest.test_FRICTION_FIXES_AC02_verifying_reason_names_step) (lane='full', fields=['history'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_context.py\", line 1140, in test_FRICTION_FIXES_AC02_verifying_reason_names_step\n    self.assertIn(words, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'verify (tests, lint, typecheck' not found in 'continue from verifying: run the review (none is current)'\n\n----------------------------------------------------------------------\nRan 49 tests in 5.825s\n\nFAILED (failures=1)\nFAILED: 1 of 213 modules failed (213 modules, 5278 tests, 8 workers (load 2.8 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 13,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f55db1645903b112328704bea751cb64cd997f9e",
+      "dirty": false,
+      "duration_s": 226.857,
+      "started_at": "2026-12-23T17:02:39Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 213 modules, 5278 tests, 4 workers (load 6.3 on 10 CPUs)\n",
       "move_index": 13,
       "collection_error": false
     }
@@ -218,6 +234,15 @@
       "at": "2026-12-23T16:59:27Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:06:27Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
