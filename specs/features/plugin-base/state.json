@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PLUGIN-BASE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -208,6 +208,15 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T18:19:59Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -221,7 +230,7 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
-    "at": "2026-12-23T18:16:49Z"
+    "commit": "220f79781561aa18c8c5a6eb888a2e1ce9db4138",
+    "at": "2026-12-23T18:19:56Z"
   }
 }

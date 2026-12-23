@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/project-launcher-no-path-specone-fallback",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The project launcher's shell part exits 2 when no Python 3.11+ is found, without the `specone` on PATH fallback that AC02 names for both launchers, so a module-mode project with a uv/pipx specone and only stock python3 3.9 is blocked."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T18:16:49Z",
             "seen_commit": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T18:19:56Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "220f79781561aa18c8c5a6eb888a2e1ce9db4138",
+              "at": "2026-12-23T18:19:56Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "f70f7c04be9e3a296f1996cfd6ae88cf896dc829d22e8e27c0dfbf389d0d9147"
@@ -61,19 +67,16 @@
       "properties": {
         "spec_id": "PLUGIN-BASE",
         "last_review": {
-          "commit": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
+          "commit": "220f79781561aa18c8c5a6eb888a2e1ce9db4138",
           "spec_sha256": "6f473cfd98b23ae363572ab4ab42c1fe19026ea59e106c1eb5d31f70cbe2e28c",
           "ac_sha256": "d172726c31febe7aa0ee76c7f820969aa6a1bf9e3a9ccb0427f30189ecf12c05",
-          "at": "2026-12-23T18:16:49Z",
+          "at": "2026-12-23T18:19:56Z",
           "lenses": {
-            "spec-compliance": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
-            "security": "b52c915311b9cc8e93bf992719761038a7e3ff0c"
+            "spec-compliance": "220f79781561aa18c8c5a6eb888a2e1ce9db4138",
+            "security": "220f79781561aa18c8c5a6eb888a2e1ce9db4138"
           },
-          "base_from": null,
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }
