@@ -997,6 +997,17 @@ class InitAC08Test(unittest.TestCase):
         self.init(root)
         self.assertIn("Read(**/certs/**)", self.deny(root))
 
+    def test_SECRET_LIST_AC08_entry_hiding_specone_files_gets_no_rule(self) -> None:
+        root = self.project({CONFIG: '[secrets]\nfiles = ["*.md", "certs/"]\n'})
+        payload = self.init(root)
+        rules = self.deny(root)
+        self.assertNotIn("Read(*.md)", rules)
+        self.assertNotIn("Edit(*.md)", rules)
+        self.assertIn("Read(**/certs/**)", rules)
+        ignored = [w for w in payload["warnings"] if w["code"] == "secrets_entry_ignored"]
+        self.assertEqual(len(ignored), 1, payload["warnings"])
+        self.assertIn("*.md", ignored[0]["message"])
+
     def test_SECRET_LIST_AC08_allowed_file_still_denied_warns(self) -> None:
         root = self.project({CONFIG: AC04_CONFIG, ".env.example": "A=\n",
                              "pip.conf": "[global]\n"})  # fmt: skip
