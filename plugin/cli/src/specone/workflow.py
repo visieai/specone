@@ -476,23 +476,6 @@ def configured_tests(project: Project, spec: Spec) -> list[tuple[str, str]]:
     return _command_pairs([spec_test(spec), app.get("test") if app else None])
 
 
-def spec_scoped_test(project: Project, spec: Spec) -> str | None:
-    """Returns the app's `test_spec` with `{id}` replaced by the spec ID (RUN-SCOPE-AC05).
-
-    Args:
-        project: The project.
-        spec: The spec.
-
-    Returns:
-        The resolved command, or None when the app sets no `test_spec`.
-    """
-    app = app_for(project, spec)
-    value = app.get("test_spec") if app else None
-    if not isinstance(value, str) or not value.strip() or spec.id is None:
-        return None
-    return value.replace("{id}", spec.id)
-
-
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -1220,8 +1203,6 @@ def _red_green_guard(move: Move) -> list[Refusal]:
     start = implementing_start(move.state)
     configured = configured_tests(move.project, move.spec)
     masked_configured = [masked for masked, _sha in configured]
-    resolved = spec_scoped_test(move.project, move.spec)
-    resolved_sha = command_sha256(resolved) if resolved is not None else None
     reds: list[dict[str, Any]] = []
     green_other = False
     red_other = False
@@ -1230,10 +1211,7 @@ def _red_green_guard(move: Move) -> list[Refusal]:
         index = item.get("move_index")
         if not isinstance(index, int) or index < start or not item.get("matched"):
             continue
-        spec_scoped = (  # RUN-SCOPE-AC02; AC05 by hash, also for runs before it
-            item.get("scope") == "spec"
-            or (resolved_sha is not None and item.get("command_sha256") == resolved_sha)
-        )
+        spec_scoped = item.get("scope") == "spec"  # RUN-SCOPE-AC02
         if item.get("phase") == "red":
             if (
                 configured
@@ -2329,12 +2307,7 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
         raise UsageError("--skip-proven works with --phase verify only")
     command = args.cmd or spec_test(spec) or (app.get("test") if app else None)
     scope: str | None = None
-    resolved = spec_scoped_test(project, spec) if args.phase in ("red", "green") else None
-    if resolved is not None and not args.cmd and not spec_test(spec):  # RUN-SCOPE-AC05
-        command, scope = resolved, "spec"
-    elif resolved is not None and args.cmd and command_sha256(args.cmd) == command_sha256(resolved):
-        scope = "spec"
-    elif args.phase in ("red", "green") and isinstance(command, str):  # RUN-SCOPE-AC01, AC03
+    if args.phase in ("red", "green") and isinstance(command, str):  # RUN-SCOPE-AC01, AC03
         narrowed = narrowed_test(project, spec)
         if narrowed is not None and not args.cmd:
             command, scope = narrowed, "spec"

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RUN-SCOPE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -187,6 +187,24 @@
       "at": "2026-12-23T05:47:06Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:47:59Z",
+      "by": "specone",
+      "note": "design updated with AC05 task",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:47:59Z",
+      "by": "specone",
+      "note": "AC05",
       "rework": false,
       "forced": false
     }
