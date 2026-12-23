@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-REUSE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -170,6 +170,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 186 modules, 4747 tests, 3 workers (load 7.6 on 10 CPUs)\n",
       "move_index": 10,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=REVIEW-REUSE",
+      "command_sha256": "9cd47f80a98c1717d01aaf8b1b5a2350d801b575138bbba34bd19a27f62b9509",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3100a85e8805bc6b1133d239dab8acea746fc43c",
+      "dirty": false,
+      "duration_s": 38.269,
+      "started_at": "2026-12-23T11:38:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"REVIEW-REUSE\"\nOK: 4 modules, 79 tests, 4 workers (load 6.8 on 10 CPUs)\n",
+      "move_index": 16,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -318,6 +335,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:39:00Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
