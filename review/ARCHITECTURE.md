@@ -243,8 +243,10 @@ letter case (`sub/.GIT/config` must never become a git config that git or
 specone reads, FORK-SECURITY-AC05). No checkout, no hooks, no
 `.gitattributes` filters. The diff runs with `--text`, so a `-diff` or
 `binary` line in the pull request's `.gitattributes` cannot drop a file's
-hunks; `parse_diff` gives a file with a NUL byte no hunks, as git's own
-binary rule does (SECRET-LIST-AC07). Base and head trees go to a temp dir;
+hunks; a file with a NUL byte in the first 8000 bytes of its base or head
+blob gets no hunks, as git's own binary rule does (`diff.without_binary`
+on the materialized trees, so a mid-file change counts too), and a later
+NUL drops only its own hunk, with a note (SECRET-LIST-AC07). Base and head trees go to a temp dir;
 specone runs on each with `--root`.
 
 ```python
