@@ -151,6 +151,9 @@ First uninstall the plugin or the CLI
   if specone created it, delete it;
 - in `.claude/settings.json`, delete only the specone deny rules (the ones
   that keep secret files out of reach); keep your own settings.
+- in `.gitattributes`, delete only the `merge=specone-state` line; if
+  specone created the file, delete it; then run
+  `git config --local --remove-section merge.specone-state`.
 
 Keep `specs/features/` (the specs and their proof: approvals and test runs)
 unless you want them gone.

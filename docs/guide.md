@@ -211,6 +211,14 @@ and lock files. It is never committed: `specone init` lists it in
 `.specone/.gitignore`. Deleting it loses no proof: the approvals and the red and
 green runs live in each spec's `state.json`.
 
+When two branches or worktrees record runs for the same spec, git merges its
+`state.json` with specone's merge driver: `specone init` adds
+`specs/features/*/state.json merge=specone-state` to `.gitattributes` and sets
+the driver in the local git config. The driver joins both sides' runs and
+keeps a move made on one side; two different moves or approvals stay a normal
+git conflict. A fresh clone or CI without the driver uses git's line merge;
+run `specone init` to set it.
+
 `.specone/reports/` holds generated reports. It is ignored through
 `.specone/.gitignore`, which `specone init` writes.
 

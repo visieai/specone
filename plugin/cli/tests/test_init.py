@@ -911,7 +911,7 @@ class NeverOverwriteTests(InitTestCase):
             # warning says to keep it out of git, so the git add line excludes it.
             self.assertIn("launcher_absolute", out)
             exclude = "':(exclude).specone/bin/specone' ':(exclude).specone/bin/specone.cmd'"
-            self.assertIn(f"git add .specone {exclude} AGENTS.md\n", steps + "\n")
+            self.assertIn(f"git add .specone {exclude} AGENTS.md .gitattributes\n", steps + "\n")
             self.assertIn("/specone:init with the Claude Code plugin", steps)
             code, out, _err = run_cli(["--root", str(root), "init", "--tools", "codex,cursor"])
             self.assertEqual(code, 0, out)

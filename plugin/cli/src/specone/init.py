@@ -821,6 +821,90 @@ def _gitignore_file(root: Path) -> PlannedFile:
     return PlannedFile(GITIGNORE_PATH, "update", text + sep + "\n".join(missing) + "\n", None)
 
 
+GITATTRIBUTES_PATH = ".gitattributes"
+MERGE_DRIVER = "specone-state"  # STATE-MERGE-AC04: the `state.json` merge driver's name
+
+
+def gitattributes_line(specs_dir: str) -> str:
+    """The `.gitattributes` line that names the merge driver for every `state.json`."""
+    folder = specs_dir.strip().removeprefix("./").strip("/")
+    return f"{folder}/*/state.json merge={MERGE_DRIVER}"
+
+
+def _gitattributes_file(root: Path, specs_dir: str) -> PlannedFile:
+    """Plans `.gitattributes`: create it, or add the driver line at the end (STATE-MERGE-AC04).
+
+    Other lines never change; a symlink or a file that cannot be read is skipped.
+    """
+    line = gitattributes_line(specs_dir)
+    path = root / GITATTRIBUTES_PATH
+    if not os.path.lexists(path):
+        return PlannedFile(GITATTRIBUTES_PATH, "create", line + "\n", None)
+    try:
+        text = read_text(path)
+    except ReadError:
+        return PlannedFile(GITATTRIBUTES_PATH, "skip", None, None)
+    if line in {item.strip() for item in text.splitlines()} or path.is_symlink():
+        return PlannedFile(GITATTRIBUTES_PATH, "skip", None, None)
+    sep = "" if not text or text.endswith("\n") else "\n"
+    return PlannedFile(GITATTRIBUTES_PATH, "update", text + sep + line + "\n", None)
+
+
+def _driver_warning(code: str, message: str) -> dict[str, Any]:
+    """A `merge_driver_kept` or `merge_driver_not_set` warning (STATE-MERGE-AC04)."""
+    return {"code": code, "app": None, "files": [], "message": message}
+
+
+def _local_config(root: Path, key: str) -> str | None:
+    """Reads one key of the local git config, or None when it is not set."""
+    out = git(root, "config", "--local", "--get", key)
+    return None if out is None else os.fsdecode(out).strip()
+
+
+def merge_driver(root: Path, write: bool) -> tuple[dict[str, str], dict[str, Any] | None]:
+    """Sets the `specone-state` merge driver in the local git config (STATE-MERGE-AC04).
+
+    Git runs a driver at the top of the work tree, so the launcher path is
+    relative to it. A driver set to something else is kept.
+
+    Args:
+        root: The project root.
+        write: False for a dry run: report what would be set.
+
+    Returns:
+        `{"action", "driver"}` (`set`, `unchanged`, `kept` or `skipped`) and a
+        warning or None.
+    """
+    prefix = git(root, "rev-parse", "--show-prefix")
+    if prefix is None:
+        message = (
+            "not a git repository: the state.json merge driver is not set; "
+            "run specone init again inside git"
+        )
+        return {"action": "skipped", "driver": ""}, _driver_warning("merge_driver_not_set", message)
+    launcher = shlex.quote(os.fsdecode(prefix).strip() + LAUNCHER_PATH)
+    driver = f"{launcher} state merge %O %A %B %P"
+    wanted = {"name": "specone state.json merge", "driver": driver}
+    current = {key: _local_config(root, f"merge.{MERGE_DRIVER}.{key}") for key in wanted}
+    if current["driver"] is not None and current["driver"] != driver:
+        message = (
+            f"git config merge.{MERGE_DRIVER}.driver is {current['driver']!r}, not {driver!r}; "
+            "it was kept"
+        )
+        return {"action": "kept", "driver": current["driver"]}, _driver_warning(
+            "merge_driver_kept", message
+        )
+    if current == wanted:
+        return {"action": "unchanged", "driver": driver}, None
+    for key, value in wanted.items():
+        if write and git(root, "config", "--local", f"merge.{MERGE_DRIVER}.{key}", value) is None:
+            message = f"git config merge.{MERGE_DRIVER}.{key} could not be set"
+            return {"action": "skipped", "driver": ""}, _driver_warning(
+                "merge_driver_not_set", message
+            )
+    return {"action": "set", "driver": driver}, None
+
+
 CLAUDE_SETTINGS_PATH = ".claude/settings.json"
 PROMPT_SUGGESTION_KEY = "promptSuggestionEnabled"
 
@@ -1570,6 +1654,7 @@ def _commit_command(plan: InitPlan, root: Path) -> str:
     # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
     written = {f.path for f in plan.files if f.action != "skip"}
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
+    add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []  # STATE-MERGE-AC04
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     return f"git add {' '.join(add)}"
@@ -1652,8 +1737,12 @@ def _report(
     completions: Sequence[dict[str, str]] = (),
     replace_command: str | None = None,
     replace_skills: bool = False,
+    driver_action: str | None = None,
 ) -> str:
     """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
+
+    `driver_action` names what happened to the `state.json` merge driver in
+    the local git config (STATE-MERGE-AC04).
 
     `rule_off` adds the line saying `[init] rule = false` (INIT-NUDGE-AC03);
     `replace_command` is the exact `--replace-skills` command a conflict note
@@ -1665,6 +1754,9 @@ def _report(
         words = {"create": "would create", "skip": "skipped", "update": "would update"}
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files]
+    if driver_action is not None:
+        word = "would set" if dry_run and driver_action == "set" else driver_action
+        lines.append(f"{word} git config merge.{MERGE_DRIVER}.driver")
     lines += tools.report_lines(plan.tools, dry_run, replace_command, replace_skills)
     for prompt in prompts:
         lines.append(f"{prompt['tool']}: {prompt['guidance']} {prompt['docs_url']}")
@@ -1869,6 +1961,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     claude_code = settings is not None or plan.launcher.mode == "plugin"
     skills = rule_uses_skills(root, record if record is not None else recorded)
     claude_md, claude_md_warning = claude_md_file(root, rule_on and claude_code, skills)
+    specs_dir = str(project.config.get("specs_dir", DEFAULT_CONFIG["specs_dir"]))
+    plan = dataclasses.replace(plan, files=(*plan.files, _gitattributes_file(root, specs_dir)))
+    driver, driver_warning = merge_driver(root, write=not dry_run)
+    if driver_warning is not None:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))
     if not dry_run:
         apply_plan(root, plan)
         # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
@@ -1933,6 +2030,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "updated": paths("update"),
         "migrated": migrated,
         "warnings": list(plan.warnings),
+        "merge_driver": driver,
         "agents_section": plan.agents_section,
         "launcher": {
             "path": LAUNCHER_PATH,
@@ -1958,6 +2056,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         completions=completions,
         replace_command=replace_command,
         replace_skills=bool(args.replace_skills),
+        driver_action=driver["action"],
     )
     if no_tools:
         report = NO_TOOLS
