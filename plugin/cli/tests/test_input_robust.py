@@ -194,11 +194,28 @@ class BrokenSpecsAC02Test(Case):
     def test_INPUT_ROBUST_AC02_no_broken_spec_no_warning(self) -> None:
         root = self.project()
         _code, payload = self.cli(root, "status")
-        self.assertEqual(payload.get("warnings", []), [])
+        self.assertEqual(payload["warnings"], [])
         _code, out, _err = self.text(root, "status")
         self.assertNotIn("warning:", out)
         _code, payload = self.cli(root, "next")
         self.assertEqual(payload.get("warnings", []), [])
+
+    def test_INPUT_ROBUST_AC02_warning_line_escapes_control_characters(self) -> None:
+        from specone.state import warning_lines
+
+        lines = warning_lines(
+            [
+                {"file": "specs/features/a\x1b[2Jb/spec.md", "message": "no id\r"},
+                {"folders": ["x"], "message": "spec ID A is in specs/features/c\x07d"},
+            ]
+        )
+        self.assertEqual(
+            lines,
+            [
+                "warning: specs/features/a\\x1b[2Jb/spec.md: no id\\x0d",
+                "warning: spec ID A is in specs/features/c\\x07d",
+            ],
+        )
 
     def test_INPUT_ROBUST_AC02_per_spec_bad_id_names_file(self) -> None:
         root = self.project(extra={"specs/features/lower/spec.md": spec_md("lower")})
