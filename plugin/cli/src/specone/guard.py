@@ -317,7 +317,7 @@ def _brace_hit(word: str, rules: SecretRules) -> str | None:
             continue
         if len(part) > MAX_BRACE_PART:  # SECRET-GUARD-AC03: no regex; over-match instead
             flat = part.translate(BRACE_MARKS)
-            hit = next((s for s in samples if s in flat), None)
+            hit = next((s for s in samples if _in_order(s, flat)), None)
         else:
             # An item may lead into a folder (`{a/.e,b}nv`): its last part counts too.
             hit = None
@@ -337,6 +337,12 @@ def _brace_hit(word: str, rules: SecretRules) -> str | None:
 
 
 BRACE_MARKS = str.maketrans("", "", "{},")
+
+
+def _in_order(sample: str, text: str) -> bool:
+    """Whether a sample's characters appear in a text in order (linear over-match)."""
+    chars = iter(text)
+    return all(char in chars for char in sample)
 
 
 # The search values that are patterns: a `!` entry never applies to them,

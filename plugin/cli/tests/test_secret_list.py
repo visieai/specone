@@ -599,6 +599,7 @@ class HookAC06Test(unittest.TestCase):
             "echo {1..300} && cat .{e" + "nv,x}",
             "echo {1..300} && cat .{e,/}nv",
             "echo {1..300} && cat {a/.e,b}nv",
+            "echo {1..300} && cat .{e," + "q" * 5000 + "}nv",
             "echo " + "a " * 40000 + "&& cat $'.e\\x6ev'",
         ):
             with self.subTest(command=command[:40]):
