@@ -160,3 +160,4 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - 2026-12-23: Revised after spec review: exact alias fix text, `stack detect` and group for includes, local paths, `app_missing` scope.
 - 2026-12-23: Redundancy pass: "as today" And-lines cut (AC04 new parents, AC05 CLI-HARDENING order, AC06 under-cap text, AC07 stack/init, AC09 `upgrade_major`) and AC01 workspace repeat cut; private index in included files and warning order referred to AUDIT-PRIVATE and AUDIT-SAFE-INSTALL.
 - 2026-12-23: Open questions closed: the owner accepted every recommended answer (2); moved to Constraints.
+- 2026-12-23: MORE-LOCKFILES (draft) changes AC01: npm aliases are also read from `npm-shrinkwrap.json` and `bun.lock`; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.

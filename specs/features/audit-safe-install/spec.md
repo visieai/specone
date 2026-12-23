@@ -125,3 +125,4 @@ last_reviewed: 2026-12-22
 
 - 2026-12-22: Created (v0.32 plan, security gaps 4c and 3).
 - 2026-12-22: Spec review applied: unused or unparsable lockfiles, npm/pnpm version cases, manifest list, warning order, `pylock.<name>.toml`, yarn version source, rebuild scope, `/specone:fix` upgrades.
+- 2026-12-23: MORE-LOCKFILES (draft) changes AC01 and AC03: `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` are read, so only `bun.lockb` and `pylock.<name>.toml` stay unread; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.

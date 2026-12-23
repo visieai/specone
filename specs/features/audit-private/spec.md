@@ -159,3 +159,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Created (v0.32 security gaps 1 and 4b).
 - 2026-12-22: Amended (owner decision 2026-12-22): AC02 is one rule (a private setting withholds every package with no recorded source); no per-format source cases, no `--find-links` or `[tool.uv]` index keys, no cross-app rule; one warning order with AUDIT-SAFE-INSTALL.
 - 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
+- 2026-12-23: MORE-LOCKFILES (draft) changes AC02: `bun.lock` and `pylock.toml` join the lockfiles whose recorded source is read; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
