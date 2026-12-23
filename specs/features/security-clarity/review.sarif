@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/fix-line-null-precedence"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/fix-line-null-precedence",
+          "level": "note",
+          "message": {
+            "text": "The fix-line cases do not say that `upgrade_to: null` comes before the transitive case, so a transitive row with no fixed version could be shown as \"Pin <package> to null with an override\"; fix: start the null case with \"any row with\" or list it first (same in the portable copy)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 219
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "fix-line-null-precedence",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 219,
+            "ac": "SECURITY-CLARITY-AC03",
+            "summary": "The fix-line cases do not say that `upgrade_to: null` comes before the transitive case, so a transitive row with no fixed version could be shown as \"Pin <package> to null with an override\"; fix: start the null case with \"any row with\" or list it first (same in the portable copy).",
+            "evidence": "SKILL.md:216-219 lists the transitive case before \"`upgrade_to: null`: No fixed version published\" and does not say which case wins.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-22T16:27:16Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "777fde8b7af20256a6cba5e517df2b1d3b1c3add74876685566612cb47a4c955"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECURITY-CLARITY",
+        "last_review": {
+          "commit": "57e995e66d718bc08de62b89e508739acd15417c",
+          "spec_sha256": "007adc4d0dcfec706809f6343cdd7e2239d0fa52beecbf4c024c7b1bf86d38cc",
+          "ac_sha256": "4f1b7cae17ec907e0eebbf2b689653331f94eda2a149f3ed6e940566be136df0",
+          "at": "2026-12-22T16:27:16Z",
+          "lenses": {
+            "security": "57e995e66d718bc08de62b89e508739acd15417c",
+            "spec-compliance": "57e995e66d718bc08de62b89e508739acd15417c"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

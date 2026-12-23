@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/portable-fix-names-missing-approve-skill"
+            },
+            {
+              "id": "task/fix-resume-after-vague-check"
+            },
+            {
+              "id": "task/fix-resume-no-fix-ac-source"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/fix-resume-no-fix-ac-source",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Resume rule does not say where step 7 gets the fix AC ID and the bug text on a resumed run."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/fix/SKILL.md"
+                },
+                "region": {
+                  "startLine": 126
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "fix-resume-no-fix-ac-source",
+            "file": "plugin/skills/fix/SKILL.md",
+            "line": 126,
+            "ac": "FLOW-SHIP-AC01",
+            "summary": "The Resume rule does not say where step 7 gets the fix AC ID and the bug text on a resumed run.",
+            "evidence": "SKILL.md:126-129 vs step 7 needs 'the fix AC ID and the bug in a few words'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:20Z",
+            "fixed_at": "2026-12-23T06:16:12Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "9",
+              "commit": "d09710336bd6b9c635e147611f636855105723d5",
+              "at": "2026-12-23T06:16:12Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "9",
+            "baseline": {
+              "file_sha256": "45cb39488dd8d8275b6fa121881c6994cc13019ece59e70055f1b6439cd2cce8"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fix-resume-after-vague-check",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The 'too vague' clarifying check comes before the Resume rule, so a bare spec ID could trigger clarifying questions."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/fix/SKILL.md"
+                },
+                "region": {
+                  "startLine": 88
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "fix-resume-after-vague-check",
+            "file": "plugin/skills/fix/SKILL.md",
+            "line": 88,
+            "ac": "FLOW-SHIP-AC01",
+            "summary": "The 'too vague' clarifying check comes before the Resume rule, so a bare spec ID could trigger clarifying questions.",
+            "evidence": "SKILL.md:88-90 before SKILL.md:126.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:20Z",
+            "fixed_at": "2026-12-23T06:16:12Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "9",
+              "commit": "d09710336bd6b9c635e147611f636855105723d5",
+              "at": "2026-12-23T06:16:12Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "9",
+            "baseline": {
+              "file_sha256": "45cb39488dd8d8275b6fa121881c6994cc13019ece59e70055f1b6439cd2cce8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/portable-fix-names-missing-approve-skill",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The portable fix skill's resume block says 'as after `specone-approve`', but no portable approve skill exists; in other tools approval is the terminal command `specone approve <ID>`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md"
+                },
+                "region": {
+                  "startLine": 131
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "portable-fix-names-missing-approve-skill",
+            "file": "plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md",
+            "line": 131,
+            "ac": "FLOW-SHIP-AC01",
+            "summary": "The portable fix skill's resume block says 'as after `specone-approve`', but no portable approve skill exists; in other tools approval is the terminal command `specone approve <ID>`.",
+            "evidence": "templates/skills/specone-fix/SKILL.md:130-131 '(as after `specone-approve`)'; no templates/skills/*approve* folder.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:12Z",
+            "fixed_at": "2026-12-23T06:21:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+              "at": "2026-12-23T06:21:32Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "69d05413c1cbae30d59419689dbc54b00d5269c684e03684cdeb20a54fefabdd"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FLOW-SHIP",
+        "last_review": {
+          "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+          "spec_sha256": "5cca0bb3cebe281d85d53e6e9fe0a3ed93d2a87d8711d28e5eeb559e2981dff4",
+          "ac_sha256": "03b087d6780c025ffdbf721f9ffeea65e2513e84249ff2c5cf7ff58d4a80da38",
+          "at": "2026-12-23T06:21:32Z",
+          "lenses": {
+            "spec-compliance": "9906ab310029fead0e102b9197f8871dec15d84a",
+            "security": "d09710336bd6b9c635e147611f636855105723d5"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "9": "9906ab310029fead0e102b9197f8871dec15d84a"
+          }
+        }
+      }
+    }
+  ]
+}

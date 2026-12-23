@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/agent-runner-rule-answers-not-lettered"
+            },
+            {
+              "id": "spec-compliance/amended-specs-still-say-suggested"
+            },
+            {
+              "id": "spec-compliance/init-auto-mode-asks-test-default"
+            },
+            {
+              "id": "spec-compliance/readme-single-question-not-lettered"
+            },
+            {
+              "id": "spec-compliance/security-when-to-use-recommended-wording"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/init-auto-mode-asks-test-default",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Init auto mode still treats a missing test command as something to confirm in its one question, instead of stating the safe default and writing it at once."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/init/SKILL.md"
+                },
+                "region": {
+                  "startLine": 182
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "init-auto-mode-asks-test-default",
+            "file": "plugin/skills/init/SKILL.md",
+            "line": 182,
+            "ac": "CLEAR-QUESTIONS-AC04",
+            "summary": "Init auto mode still treats a missing test command as something to confirm in its one question, instead of stating the safe default and writing it at once.",
+            "evidence": "init/SKILL.md:182-189 Auto mode step 3 folds the test command into the confirm question; AC04 says state the default and write it right away.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T15:44:09Z",
+            "fixed_at": "2026-12-22T16:06:22Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+              "at": "2026-12-22T16:06:22Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "6f80e70dba58b4cb7fa3fa7d27b87117f91e324d1575e6ac71fd8793993b062b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/agent-runner-rule-answers-not-lettered",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The agent eval runner sends a matching user_script rule answer as a bare reply even when the message has several lettered questions, which AC03 re-asks, so evals can stall."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 686
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "agent-runner-rule-answers-not-lettered",
+            "file": "evals/agent/runner.py",
+            "line": 686,
+            "ac": "CLEAR-QUESTIONS-AC03",
+            "summary": "The agent eval runner sends a matching user_script rule answer as a bare reply even when the message has several lettered questions, which AC03 re-asks, so evals can stall.",
+            "evidence": "runner.py:678-687 sets message = rule answer before the lettered_reply branch; evals/ab/runner.py prefixes the letter.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T15:44:09Z",
+            "fixed_at": "2026-12-22T16:06:22Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+              "at": "2026-12-22T16:06:22Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "eccfd01eb151358904df4293a8aa4261673f65b0ee84d529ea2c650e874be3b2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/readme-single-question-not-lettered",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The README example shows the push question without the A. letter and without its accepted replies."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "README.md"
+                },
+                "region": {
+                  "startLine": 104
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "readme-single-question-not-lettered",
+            "file": "README.md",
+            "line": 104,
+            "ac": "CLEAR-QUESTIONS-AC02",
+            "summary": "The README example shows the push question without the A. letter and without its accepted replies.",
+            "evidence": "README.md:104 'Push `feat/pwreset` and open a PR? Recommended: yes'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T15:44:09Z",
+            "fixed_at": "2026-12-22T16:06:22Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+              "at": "2026-12-22T16:06:22Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "304ecf36ce59a4b698600d179e9631b62bcec5322d290fb819e63888924bbb43"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/amended-specs-still-say-suggested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The ACs that CLEAR-QUESTIONS amends still require Suggested:, so those specs disagree with the skill text; specone amend plus owner approval has not been done."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/flow-ship/spec.md"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "amended-specs-still-say-suggested",
+            "file": "specs/features/flow-ship/spec.md",
+            "line": 48,
+            "ac": null,
+            "summary": "The ACs that CLEAR-QUESTIONS amends still require Suggested:, so those specs disagree with the skill text; specone amend plus owner approval has not been done.",
+            "evidence": "flow-ship/spec.md:48,57 and scheduled-audit/spec.md:61 still say Suggested: yes.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T15:44:09Z",
+            "fixed_at": "2026-12-22T19:28:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
+              "at": "2026-12-22T19:28:24Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "f9f817959fb90cebffddd47e1b7e9ae3c0bc0101e99442cadc5c3ad765290b17"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/security-when-to-use-recommended-wording",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "'When to use' says every question ends with Recommended: except a waiver reason, leaving out the major-upgrade 'No recommended answer' case."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 90
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "security-when-to-use-recommended-wording",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 90,
+            "ac": "CLEAR-QUESTIONS-AC02",
+            "summary": "'When to use' says every question ends with Recommended: except a waiver reason, leaving out the major-upgrade 'No recommended answer' case.",
+            "evidence": "security/SKILL.md:90-92 vs 227.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T15:44:09Z",
+            "fixed_at": "2026-12-22T16:06:22Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "fd8d9d54b3ea41a0ee3c86e677a5b66bdb35a220",
+              "at": "2026-12-22T16:06:22Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "17c48f79afb4ca05c77307acd43e4b3c3224c748a66a79091e9446fec5551403"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CLEAR-QUESTIONS",
+        "last_review": {
+          "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
+          "spec_sha256": "2eda8be90002aefb239d92d72df99318756a8ce37879a03f5132cb913f2843cf",
+          "ac_sha256": "51483ae4f15b8fbdba05d096d7abe143b3dbb50dad838e0a05976479d88263bc",
+          "at": "2026-12-22T19:28:25Z",
+          "lenses": {
+            "spec-compliance": "c81ba2500b0e463984494db5bd69d0e829d87694",
+            "security": "c81ba2500b0e463984494db5bd69d0e829d87694"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
+          "task_reviews": {
+            "2.2": "6f307839dd8bbfab5128343a968b8ed9261b0c8a"
+          }
+        }
+      }
+    }
+  ]
+}

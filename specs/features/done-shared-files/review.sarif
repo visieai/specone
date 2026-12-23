@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/rename-case-unused-new-path"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/rename-case-unused-new-path",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "In test_DONE_SHARED_FILES_AC02_renames_across_the_shared_line, the first case's `new` value docs/PROGRESS2.md is never used (that case renames to PROGRESS), but the subTest label shows it, so the case reads as the wrong rename."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_done_shared_files.py"
+                },
+                "region": {
+                  "startLine": 164
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "rename-case-unused-new-path",
+            "file": "plugin/cli/tests/test_done_shared_files.py",
+            "line": 164,
+            "ac": "DONE-SHARED-FILES-AC02",
+            "summary": "In test_DONE_SHARED_FILES_AC02_renames_across_the_shared_line, the first case's `new` value docs/PROGRESS2.md is never used (that case renames to PROGRESS), but the subTest label shows it, so the case reads as the wrong rename.",
+            "evidence": "cases = ((\"src/x.py\", \"docs/PROGRESS2.md\", PROGRESS), ...); the then-branch calls rename(root, old, then) and ignores new, while subTest(old=old, new=new) names it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:17:40Z",
+            "fixed_at": "2026-12-22T18:19:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ed394886f8a5817f235418201e2d62f9c6da8397",
+              "at": "2026-12-22T18:19:28Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "e1ce446ff6d0c428a18269dc8d12f8b4bbc4ae015e22f13a6dee8fa902a1b82f"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DONE-SHARED-FILES",
+        "last_review": {
+          "commit": "ed394886f8a5817f235418201e2d62f9c6da8397",
+          "spec_sha256": "1fecfe01b7e34ece41e328d619aaa3757ad07d731e2d365eefa9d981fde19745",
+          "ac_sha256": "7345f0e04620cdd85bfef338819815bb7899544acf82e6381c317c1121c91252",
+          "at": "2026-12-22T18:19:28Z",
+          "lenses": {
+            "security": "ed394886f8a5817f235418201e2d62f9c6da8397",
+            "spec-compliance": "ed394886f8a5817f235418201e2d62f9c6da8397"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.2": "ed394886f8a5817f235418201e2d62f9c6da8397"
+          }
+        }
+      }
+    }
+  ]
+}

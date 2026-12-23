@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "AUDIT-GO-STDLIB",
+        "last_review": {
+          "commit": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
+          "spec_sha256": "c33c294f7d6afc2682a45824aeac90cba6c4a17d316ca5bacd1bf4ec8afb9394",
+          "ac_sha256": "79f385a84661ab7c6b3460d4fa98153fe8d40bfad7ebbb1609a35dac7ec76f9f",
+          "at": "2026-12-23T00:10:26Z",
+          "lenses": {
+            "spec-compliance": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b",
+            "security": "86f1d412dfdb7b6cb91763184a6f3be8b2ba3f5b"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "c42ff06939f78cfc846eea2afbabb06eb55b852e",
+            "1.3": "c42ff06939f78cfc846eea2afbabb06eb55b852e",
+            "1.4": "c42ff06939f78cfc846eea2afbabb06eb55b852e",
+            "1.5": "c42ff06939f78cfc846eea2afbabb06eb55b852e"
+          }
+        }
+      }
+    }
+  ]
+}

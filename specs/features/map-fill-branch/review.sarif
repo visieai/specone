@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/duplicate-git-repo-check"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/duplicate-git-repo-check",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_usable_branch repeats the outside-git check that _branch_files already makes with the same message; no AC requires it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 332
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "duplicate-git-repo-check",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 332,
+            "ac": null,
+            "summary": "_usable_branch repeats the outside-git check that _branch_files already makes with the same message; no AC requires it",
+            "evidence": "map.py:332-333 `if git(root, \"rev-parse\", \"--is-inside-work-tree\") is None: raise SpeconeError(\"specone map --fill needs a git repository\")`; map.py:169-170 has the same check, and outside git every rev-parse in _usable_branch fails, so it returns names[0] and _branch_files raises the same error.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T17:16:27Z",
+            "fixed_at": "2026-12-22T17:21:35Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f",
+              "at": "2026-12-22T17:21:35Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "e819923969dce396e2e1fcba41c0ba27191afc0666eb2c5a55f5dc0fa3db4088"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "MAP-FILL-BRANCH",
+        "last_review": {
+          "commit": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f",
+          "spec_sha256": "f53a6a9c231c522a979a8f3b449da9890e91f170c1faff59370e0e3e1d27b336",
+          "ac_sha256": "7947fef7e1078aac0fe9fed5273038e80f1acc7f01abcae97d71598d98e6c6d1",
+          "at": "2026-12-22T17:21:35Z",
+          "lenses": {
+            "spec-compliance": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f",
+            "security": "732c6846f2df25d363080a32ed51a9ac3a3d6a7f"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "efd97c2bc5910359e097961cd49a6d6f9afbab09",
+            "1.3": "efd97c2bc5910359e097961cd49a6d6f9afbab09"
+          }
+        }
+      }
+    }
+  ]
+}

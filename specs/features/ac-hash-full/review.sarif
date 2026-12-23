@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/baseline-not-on-branch"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/baseline-not-on-branch",
+          "level": "warning",
+          "message": {
+            "text": "AC01's `specone approve --baseline` clause and the Constraints' LEGACY-BASELINE second-run check cannot be built or tested here: --baseline lives on track/tooling. Both get version 2 only if that code writes through `record` and compares with `changed_acs`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/approve.py"
+                },
+                "region": {
+                  "startLine": 1025
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "baseline-not-on-branch",
+            "file": "plugin/cli/src/specone/approve.py",
+            "line": 1025,
+            "ac": "AC-HASH-FULL-AC01",
+            "summary": "AC01's `specone approve --baseline` clause and the Constraints' LEGACY-BASELINE second-run check cannot be built or tested here: --baseline lives on track/tooling. Both get version 2 only if that code writes through `record` and compares with `changed_acs`.",
+            "evidence": "grep finds no --baseline in plugin/cli/src/specone on track/achash; record() now writes hash_version: 2 for every caller.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T05:54:45Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "e8cc99b1eb3e211213a7b49a48cf649151d9153e5a7fe2db4c7faefa28c5bafa"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "AC-HASH-FULL",
+        "last_review": {
+          "commit": "dafb1045a4076da3e25088e19a14ed39f1aecf4a",
+          "spec_sha256": "4295c0f4535c3a2ab41d323b364deac670ed65b614635354b3bfe957a9ce67d6",
+          "ac_sha256": "ff96c145ed6bb7f2c976eb144cf867339364f36f9cd367e143b33f1d45ef6c09",
+          "at": "2026-12-23T05:54:45Z",
+          "lenses": {
+            "spec-compliance": "dafb1045a4076da3e25088e19a14ed39f1aecf4a",
+            "security": "dafb1045a4076da3e25088e19a14ed39f1aecf4a"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

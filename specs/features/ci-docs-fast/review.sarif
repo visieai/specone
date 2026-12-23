@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/duplicated-os-tests-runs-on-helper"
+            },
+            {
+              "id": "spec-compliance/queue-test-name-says-queue-only"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/duplicated-os-tests-runs-on-helper",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "test_ci_docs_fast.py defines os_tests() and runs_on() again, though test_ci_queue_macos.py already has the same os_tests() and the same runs-on parsing. Reuse one copy."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_docs_fast.py"
+                },
+                "region": {
+                  "startLine": 106
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "duplicated-os-tests-runs-on-helper",
+            "file": "plugin/cli/tests/test_ci_docs_fast.py",
+            "line": 106,
+            "ac": "CI-DOCS-FAST-AC01",
+            "summary": "test_ci_docs_fast.py defines os_tests() and runs_on() again, though test_ci_queue_macos.py already has the same os_tests() and the same runs-on parsing. Reuse one copy.",
+            "evidence": "test_ci_docs_fast.py:106 def os_tests and :110 def runs_on; same code in test_ci_queue_macos.py:23 and :37-39.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:49:54Z",
+            "fixed_at": "2026-12-22T16:52:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "302467bb85ad44f810dcbd605bcba277e7bb0b20",
+              "at": "2026-12-22T16:52:53Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "ab76ddd4df4aa0adeb757d08ff1b51de8662b729270daa9f4d29325f225f0c98"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/queue-test-name-says-queue-only",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "test_CI_QUEUE_MACOS_AC01_runs_on_linux_only_in_queue and its message 'runs-on is not the merge-queue expression' now check the CI-DOCS-FAST expression, so 'only in queue' misleads."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_ci_queue_macos.py"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "queue-test-name-says-queue-only",
+            "file": "plugin/cli/tests/test_ci_queue_macos.py",
+            "line": 36,
+            "ac": "CI-DOCS-FAST-AC01",
+            "summary": "test_CI_QUEUE_MACOS_AC01_runs_on_linux_only_in_queue and its message 'runs-on is not the merge-queue expression' now check the CI-DOCS-FAST expression, so 'only in queue' misleads.",
+            "evidence": "test_ci_queue_macos.py:36 and :40; RUNS_ON at :17-20 now includes needs.changes.outputs.code == 'false'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:49:54Z",
+            "fixed_at": "2026-12-22T16:52:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "302467bb85ad44f810dcbd605bcba277e7bb0b20",
+              "at": "2026-12-22T16:52:53Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "49a1418666d7cf2e940de1ecb66abed03200af45eca9bab031643b350f280958"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CI-DOCS-FAST",
+        "last_review": {
+          "commit": "302467bb85ad44f810dcbd605bcba277e7bb0b20",
+          "spec_sha256": "6be88d75d14b4d16933d4259612483eef68abb0199940d25aae251278b547608",
+          "ac_sha256": "7e68df947fe8dc9e5dcece38d9c93b5aec3be5bc7d44f7622094b6bca257a6f9",
+          "at": "2026-12-22T16:52:53Z",
+          "lenses": {
+            "spec-compliance": "302467bb85ad44f810dcbd605bcba277e7bb0b20",
+            "security": "302467bb85ad44f810dcbd605bcba277e7bb0b20"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "b4118ef617c1f5cd79f59afc17f222daa55ddb64"
+          }
+        }
+      }
+    }
+  ]
+}

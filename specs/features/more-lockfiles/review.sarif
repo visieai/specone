@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "security/bun-lock-regex-quadratic"
+            },
+            {
+              "id": "spec-compliance/bun-lock-parsed-repeatedly"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/bun-lock-regex-quadratic",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The bun.lock comment and string patterns rescan to the end of the line or file at each unterminated '/*' or '\"', so a hostile 5 MB bun.lock (many '/*' with no '*/') takes quadratic time in specone audit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 1144
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "major",
+            "slug": "bun-lock-regex-quadratic",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 1144,
+            "ac": "MORE-LOCKFILES-AC04",
+            "summary": "The bun.lock comment and string patterns rescan to the end of the line or file at each unterminated '/*' or '\"', so a hostile 5 MB bun.lock (many '/*' with no '*/') takes quadratic time in specone audit.",
+            "evidence": "JSONC_COMMENT_RE uses /\\*[\\s\\S]*?\\*/ and an unterminated string alternative; each failed start scans the remaining text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T07:07:06Z",
+            "fixed_at": "2026-12-23T07:08:36Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": "2.1",
+              "commit": "588b424bd10e39d247ea6f21ed7a9ff80212fcdd",
+              "at": "2026-12-23T07:08:36Z"
+            },
+            "waiver": null,
+            "acceptance": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "544ce0358f6544b1eb6036364b3eb5021dce834cd1fa4ab20a1fe30cdb1e48c6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/bun-lock-parsed-repeatedly",
+          "level": "note",
+          "message": {
+            "text": "An audit parses the same bun.lock up to five times per app (private entries twice, tree once or twice, aliases); correct but repeated work on large lockfiles, as for the other lock readers."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 1152
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "bun-lock-parsed-repeatedly",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 1152,
+            "ac": "MORE-LOCKFILES-AC02",
+            "summary": "An audit parses the same bun.lock up to five times per app (private entries twice, tree once or twice, aliases); correct but repeated work on large lockfiles, as for the other lock readers.",
+            "evidence": "_bun_data is called by read_bun_lock, bun_aliases, _bun_private and _bun_tree, each from a separate audit step.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-23T07:11:27Z",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "acceptance": null,
+            "baseline": {
+              "file_sha256": "97ef594a79e9bff102c02d987458225b5ef1d8e598df5bb1b43788630ff2dc2e"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "MORE-LOCKFILES",
+        "last_review": {
+          "commit": "23945a5976a40c1ebcdded0e6c6b481a9c423826",
+          "spec_sha256": "648d1998acea4728da9aacee80bf405e862be04822de8a9326265b77cdada410",
+          "ac_sha256": "033aa75c0f16a38773142925a65afbcc9e05feeffd4eee5ba3735f23842480ed",
+          "at": "2026-12-23T07:11:28Z",
+          "lenses": {
+            "spec-compliance": "23945a5976a40c1ebcdded0e6c6b481a9c423826",
+            "security": "23945a5976a40c1ebcdded0e6c6b481a9c423826"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "588b424bd10e39d247ea6f21ed7a9ff80212fcdd",
+            "2.2": "3d65c567160871cdea468e091f9d243c26f621dd",
+            "3.1": "3d65c567160871cdea468e091f9d243c26f621dd"
+          }
+        }
+      }
+    }
+  ]
+}
