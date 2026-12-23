@@ -191,6 +191,9 @@ def _parse_file(header: str, lines: list[str]) -> FileDiff:
     if status == "M" and old_path != path:
         status = "R"
     renamed_from = old_path if status == "R" else None
+    if any("\0" in line for body in bodies for line in body):
+        # git's own binary rule (`Git.diff` runs with `--text`): no hunks.
+        heads, bodies = [], []
     hunks = tuple(
         Hunk(path, *head, lines=tuple(body), old_path=renamed_from)
         for head, body in zip(heads, bodies, strict=True)

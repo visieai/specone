@@ -33,13 +33,16 @@ from types import ModuleType
 from typing import Any
 
 from specone_review import budget, run
+from specone_review.diff import FileDiff, parse_diff
 from specone_review.event import Event
+from specone_review.gitcmd import Git
 from specone_review.github_fake import FakeGitHub
 from specone_review.inputs import parse_inputs
 from specone_review.llm import LlmReply
 from specone_review.specone_cli import SpeconeCli
 from tests.support.fake_git import FakeGit
 from tests.support.fake_specone import FakeSpeconeRunner
+from tests.support.git_repo import GIT_EXE, make_repo
 from tests.support.spec_project import BASE_SHA, HEAD_SHA, FixtureSpec, commits, payloads
 from tests.support.stub_llm import StubLlm
 from tests.test_action_io import input_env, no_network_no_subprocess
@@ -302,6 +305,53 @@ class HeadOnlyEntryTest(SecretRunCase):
         self.assertIn("1 changed file", report)
         self.assertNotIn(LISTED["app.secret.txt"], report)  # no file contents
         self.assertNotIn("`certs/`", report)  # a base entry is no finding
+
+
+@unittest.skipIf(GIT_EXE is None, "git is not installed")
+class HeadAttributesTest(unittest.TestCase):
+    """The real `git diff` of a pull request whose `.gitattributes` marks files `-diff`."""
+
+    def diff(self, head_extra: dict[str, bytes]) -> list[FileDiff]:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        config = b'specs_dir = "specs/features"\n'
+        base = {".specone/config.toml": config, "src/app.py": b"v = 1\n"}
+        head = {
+            ".specone/config.toml": config + b'\n[secrets]\nfiles = ["src/"]\n',
+            "src/app.py": b"v = 2\n",
+            ".gitattributes": b".specone/config.toml -diff\nsrc/** binary\n",
+            **head_extra,
+        }
+        repo = make_repo(root, base, head)
+        return parse_diff(Git(repo.work).diff(repo.base_sha, repo.head_sha))
+
+    def test_SECRET_LIST_AC07_head_attributes_cannot_drop_the_entry_finding(self) -> None:
+        # v0.32 final audit: a `-diff` line in the pull request's own
+        # `.gitattributes` removed the config's hunks, so `screen` dropped
+        # the head-only entry's major finding while the files stayed hidden.
+        from specone_review import checks, secrets
+
+        diff = self.diff({})
+        hidden = secrets.head_only_hidden([], ["src/"], (d.path for d in diff))
+        self.assertEqual(hidden, {"src/": ["src/app.py"]})
+        kept, dropped = checks.screen(
+            [checks.secret_entry_hides(e, f, diff) for e, f in hidden.items()], diff
+        )
+        self.assertEqual(dropped, {})
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0].rule, "secret-entry-hides-files")
+        location = kept[0].location
+        assert location is not None
+        self.assertEqual(location.path, ".specone/config.toml")
+        self.assertIn('"src/"', location.code)
+        # Nor can the attributes hide any other changed file's lines.
+        app = next(d for d in diff if d.path == "src/app.py")
+        self.assertTrue(app.hunks)
+
+    def test_SECRET_LIST_AC07_real_binary_file_still_has_no_hunks(self) -> None:
+        # git's own rule (a NUL byte) still keeps a binary file's bytes out.
+        diff = self.diff({"logo.png": b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\n"})
+        logo = next(d for d in diff if d.path == "logo.png")
+        self.assertEqual(logo.hunks, ())
 
 
 class BoundedPatternsTest(unittest.TestCase):
