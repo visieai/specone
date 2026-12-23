@@ -1030,7 +1030,10 @@ def setting_write(
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
     value = tool_input.get("file_path")
-    path = _config_file(value, cwd) if isinstance(value, str) else None
+    if not isinstance(value, str) or not value:
+        return None
+    # By name, or a link of any name that resolves to the project config.
+    path = _config_file(value, cwd) or (value if _own_config(value, cwd, rules) else None)
     if path is None:
         return None
     if not rules.text or not _own_config(path, cwd, rules):
@@ -1079,6 +1082,8 @@ def _after_write(tool: str, tool_input: dict[str, Any], text: str) -> tuple[str,
         if not isinstance(old, str) or not isinstance(new, str):
             return None
         added.append(new)
+        if old and old not in text:
+            return None  # the tool may match more loosely than this check: refuse
         if old:
             text = text.replace(old, new, -1 if edit.get("replace_all") is True else 1)
         else:

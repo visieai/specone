@@ -530,6 +530,7 @@ class HookAC06Test(unittest.TestCase):
                 reason = self.reason(self.decide(tool, **tool_input))
                 self.assertIn("[secrets]", reason)
                 self.assertIn("user", reason)
+        (self.root / config).write_text('autonomy = "a"\n' + AC04_CONFIG, encoding="utf-8")
         allowed = self.decide(
             "Edit", file_path=config, old_string='autonomy = "a"', new_string='autonomy = "b"'
         )
@@ -556,6 +557,15 @@ class HookAC06Test(unittest.TestCase):
                       "new_string": "b"}, self.root / "sub"),
         ]  # fmt: skip
         (self.root / "sub").mkdir()
+        # F9 (task 2.3): a link of another name to the config, and an edit whose
+        # old text the hook cannot find, are refused too.
+        (self.root / "x.toml").symlink_to(self.root / config)
+        calls += [
+            ("Edit", {"file_path": "x.toml", "old_string": '"certs/", ',
+                      "new_string": '"certs/", "!tools/.env.ci", '}, self.root),
+            ("Edit", {"file_path": config, "old_string": "not in the file",
+                      "new_string": "x"}, self.root),
+        ]  # fmt: skip
         for tool, tool_input, cwd in calls:
             with self.subTest(tool=tool, tool_input=tool_input):
                 reason = self.reason(self.decide(tool, cwd=cwd, **tool_input))
