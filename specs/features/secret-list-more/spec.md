@@ -15,7 +15,7 @@ last_reviewed: 2026-12-23
 
 ## Purpose
 
-SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token files that the GitHub `.gitignore` templates and the tools' own docs name. These are Terraform variables in JSON, Terraform state backups, the Terraform CLI config, the Windows PostgreSQL password file, the yarn 1 config and the s3cmd config. Each can hold a password, an API token or cloud keys. This spec adds them to the same one list. Every SECRET-LIST mechanism then covers them: specone's own reads, the hook, review diffs, init deny rules, the review Action mirror and the skills block. Nothing else changes.
+SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token files that the GitHub `.gitignore` templates and the tools' own docs name. These are Terraform variables in JSON, Terraform state backups, the Terraform CLI config, the Windows PostgreSQL password file, the yarn 1 config and the s3cmd config. Each can hold a password, an API token or cloud keys. This spec adds them to the same one list. Every SECRET-LIST mechanism then covers them: specone's own reads, the hook, review diffs, init deny rules, the review Action mirror and the skills block. Nothing else changes, except one skill section move named in Constraints.
 
 ## Users and scenarios
 
@@ -58,7 +58,7 @@ SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token 
 - Terraform keeps non-default workspace state in a `terraform.tfstate.d/` folder. That folder matches `*.tfstate.*` by name; as SECRET-LIST says for such folders, the hook refuses a path that names the folder itself, and the `terraform.tfstate` files inside are secret by `*.tfstate`.
 - Terraform's login tokens in `credentials.tfrc.json` are already secret through `credentials*`.
 - Deny rules cover the project only; home files (`~/.terraformrc`, `~/.s3cfg`, `%APPDATA%` files) are covered by the hook, as SECRET-LIST says.
-- Skill text grows by about 100 bytes per skill, inside the SKILL-TRIM limit.
+- Skill text grows by about 100 bytes per skill. To stay inside the SKILL-TRIM limit, the "Without subagents or hooks" section of the implement skill moves to its `when-stuck.md` and that of the spec skill to its `build-exceptions.md`; each SKILL.md keeps the heading and a pointer that names the agent files. The SKILL-TRIM and SKILL-SPEC-REVIEW tests follow the move. This is the only change outside the secret list.
 - Tests name their AC IDs (`test_SECRET_LIST_MORE_AC01_...`) and build fixtures in temp folders; no real secret-named file is committed.
 - Tests: 1-2 per Then/And clause; no repeated cases; no layout checks.
 - Not in scope: a file named by `PGPASSFILE`, other s3 tool configs (`.boto`, `rclone.conf`), `.git/config` with tokens, other kubeconfig names, and secret values inside ordinary files. Adding them is a later proposal.
@@ -86,3 +86,4 @@ SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token 
 - 2026-12-23: Created (owner put it into v0.32 on 2026-12-23: the token files SECRET-LIST left out).
 - 2026-12-23: Spec review applied: `terraform.tfstate.d/` folder case, a real Windows-style `pgpass.conf` example, Hook and Matcher in the Glossary.
 - 2026-12-23: Redundancy pass: three ACs merged into one; the hook, diff, deny-rule, skills and docs checks are SECRET-LIST's and are not restated; `docs/security.md` `.yarnrc` line cut.
+- 2026-12-23: Review F1: Constraints name the move of the implement and spec skills' "Without subagents or hooks" sections into part files (to keep the SKILL-TRIM limit). AC text unchanged.
