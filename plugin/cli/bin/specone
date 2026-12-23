@@ -1,37 +1,38 @@
 #!/bin/sh
 # This file is both a POSIX shell script and a Python script (PLUGIN-BASE-AC02).
 # Run as a program, the shell part runs this same file with the first Python
-# 3.11+ on PATH (python3.14 down to python3; stock macOS python3 is 3.9). With
-# none, it runs a `specone` on PATH (a uv or pipx install brings its own
-# Python), else python3 for its clear version message, else says Python is
-# missing. Python reads the shell part below as a string literal, so
+# 3.11+ it finds: python3.14 down to python3 (stock macOS python3 is 3.9),
+# then `python` and `py -3` (python.org on Windows). With none, it runs a
+# `specone` on PATH (a uv or pipx install brings its own Python), else exits 2
+# naming what it found, so the guard hook blocks (owner decision 2026-12-23).
+# Python reads the shell part below as a string literal, so
 # `python3 bin/specone` (the project launcher, the mass runner) also works.
 ''':'
-for py in python3.14 python3.13 python3.12 python3.11 python3; do
-  if command -v "$py" >/dev/null 2>&1 &&
-    "$py" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
-    exec "$py" "$0" "$@"
+found=""
+for py in python3.14 python3.13 python3.12 python3.11 python3 python "py -3"; do
+  command -v "${py%% *}" >/dev/null 2>&1 || continue
+  if version=$($py -c 'import sys; print("%d.%d" % sys.version_info[:2]); sys.exit(sys.version_info < (3, 11))' 2>/dev/null); then
+    exec $py "$0" "$@"
   fi
+  [ -n "$version" ] && found="${found:+$found, }$py $version"
 done
 if [ -z "$SPECONE_FROM_PLUGIN" ] && command -v specone >/dev/null 2>&1; then
   SPECONE_FROM_PLUGIN=1 exec specone "$@"  # the variable stops a loop back here
 fi
-if ! command -v python3 >/dev/null 2>&1; then
-  echo "specone needs Python 3.11 or newer (found none); get it at https://www.python.org/downloads/" >&2
-  exit 2
-fi
-exec python3 "$0" "$@"
+echo "specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: ${found:-none})" >&2
+exit 2
 '''
 """Run the specone CLI from a checkout, plugin or git submodule, without installing it."""
 
 import os
 import sys
 
-if sys.version_info < (3, 11):
-    sys.exit(
-        "specone needs Python 3.11 or newer (found %d.%d); get it at "
-        "https://www.python.org/downloads/" % sys.version_info[:2]
+if sys.version_info < (3, 11):  # exit 2: the guard hook blocks (owner decision 2026-12-23)
+    sys.stderr.write(
+        "specone needs Python 3.11 or newer: install it from "
+        "https://www.python.org/downloads/ (found: %d.%d)\n" % sys.version_info[:2]
     )
+    sys.exit(2)
 
 
 def cache_folder(env, platform):

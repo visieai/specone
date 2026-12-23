@@ -22,7 +22,7 @@ case "$self" in
 esac
 here="$(CDPATH= cd -- "$here" && pwd)" || exit 2
 if ! command -v python3 >/dev/null 2>&1; then
-  echo "specone needs Python 3.11 or newer (found none); get it at https://www.python.org/downloads/" >&2
+  echo "specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: none)" >&2
   exit 2
 fi
 exec python3 "$here/plugin/cli/bin/specone" "$@"

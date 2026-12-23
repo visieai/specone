@@ -42,6 +42,7 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 - **Given** the plugin is installed and no specone checkout is on PATH
 - **When** a plugin skill runs `specone --version`
 - **Then** with Python 3.11 or newer, the CLI inside the installed plugin folder runs and exits 0; with Python missing or older than 3.11, the skill writes no file, shows the CLI-CORE-AC01 message naming Python 3.11, and gives the link https://www.python.org/downloads/
+- **And** the plugin launcher tries `python3.14` down to `python3`, then `python` and `py -3`, and uses the first that is Python 3.11 or newer (else a `specone` on PATH); when none is found, every command, the `guard` hook included, exits 2 (so the hook blocks the tool call) with the one stderr line "specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: <each Python found with its version, or none>)"
 
 ### PLUGIN-BASE-AC03: Portable skills
 
@@ -154,3 +155,4 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 - 2026-12-22: Amended by COMMAND-CONSISTENCY-AC01 (owner approval of COMMAND-CONSISTENCY): `/specone:help` still has no `finish-command`; its first line is now the reason and its last line the one `Next:` step. PLUGIN-BASE-AC06 text unchanged.
 - 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
 - 2026-12-23: AC04, AC06 and AC07 updated to today's behavior before baseline approval: AC04 shows a human-only next step without offering to run it; AC06 leaves out the owner-only skills `approve` and `waive`, which carry none of the shared blocks; AC07 counts those two owner-only commands besides the six user commands (WAIVE-ONE removes `accept`).
+- 2026-12-23: PLUGIN-BASE-AC02 amended: v0.32 final audit: owner decision 2026-12-23 ("Find more, then block"): the launcher also tries `python` and `py -3`, and a missing or too-old Python exits 2 so the guard hook blocks instead of turning off.

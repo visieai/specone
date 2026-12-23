@@ -1,8 +1,10 @@
 # Install specone
 
-specone needs Python 3.11 or newer and git. Without Python, every launcher
-stops with "specone needs Python 3.11 or newer" and a link to
-https://www.python.org/downloads/.
+specone needs Python 3.11 or newer and git. Without it, every launcher
+stops with "specone needs Python 3.11 or newer: install it from
+https://www.python.org/downloads/" and names the Pythons it found; the
+plugin's guard hook then blocks every tool call (exit 2) instead of turning
+itself off.
 
 ## Quick install
 
@@ -44,8 +46,9 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
 - **Uninstall:** `claude plugin marketplace remove specone` (it also removes
   the plugin).
 - The plugin brings its own CLI (`${CLAUDE_PLUGIN_ROOT}/cli/bin/specone`,
-  run with the newest `python3.11` or later on PATH, else a `specone` on
-  PATH; stock macOS `python3` is 3.9). For a terminal CLI too, install it
+  run with the newest `python3.11` or later on PATH, then `python` or
+  `py -3` when it is 3.11 or newer, else a `specone` on PATH; stock macOS
+  `python3` is 3.9). For a terminal CLI too, install it
   with uv or pipx. Leave `claude` out of `--tools`, or each skill shows twice.
 - Setup turns on prompt suggestions in Claude Code
   (`"promptSuggestionEnabled": true`, only when absent; turn off in
@@ -98,8 +101,11 @@ git commit -m "chore: add specone"
 
 specone runs on Windows; CI tests every change on Windows, macOS and Linux.
 
-- **Claude Code plugin:** its launcher and hooks run with Git Bash, which
-  Claude Code on Windows needs anyway. uv and pipx work as anywhere else.
+- **Claude Code plugin:** install Git for Windows and Python 3.11 or newer
+  (python.org; the launcher finds `py -3` or `python`). Claude Code runs
+  hook commands in Git Bash when it is installed, else in PowerShell, where
+  the guard hook cannot start, so Claude Code blocks the tool calls it
+  guards. uv and pipx work as anywhere else.
 - **Team submodule:** for the first `init`, run
   `py -3 tools\specone\plugin\cli\bin\specone init --tools codex` (or
   `python` instead of `py -3`). After that, use `.specone\bin\specone.cmd`.
