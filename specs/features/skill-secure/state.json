@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-SECURE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -44,6 +44,23 @@
       "move_index": 2,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-SECURE",
+      "command_sha256": "daf6b965ff833a91ba0ff2293fbc246523279b715573de783970f807d5bc64a4",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bccf870474d302e3ee9a815c876e6daa2c6886c7",
+      "dirty": false,
+      "duration_s": 9.704,
+      "started_at": "2026-12-23T12:10:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-SECURE\"\nOK: 3 modules, 104 tests, 1 workers (load 14.7 on 10 CPUs)\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -82,6 +99,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T12:10:59Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text proven by the amending specs; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
