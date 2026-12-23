@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "SECURITY-NEXT",
         "last_review": {
-          "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
-          "spec_sha256": "5a2a781627acb9cf09e3350e3e859323318f20161b6e60b19e88437a0cca45b7",
-          "ac_sha256": "eefcb4743056d1b8a992b05a1c215d18b21324a2847a9bea73f1377ed0490d23",
-          "at": "2026-12-22T19:28:30Z",
+          "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+          "spec_sha256": "e1309bb6842f38580807e846f66e534728f300b8e5aa2b05b42626cfa87acf79",
+          "ac_sha256": "6a3808b76bfde1e9a8fe0e04d603a091be2999eedc87de64b21c84875dfc120d",
+          "at": "2026-12-23T10:01:28Z",
           "lenses": {
-            "spec-compliance": "c81ba2500b0e463984494db5bd69d0e829d87694",
-            "security": "c81ba2500b0e463984494db5bd69d0e829d87694"
+            "spec-compliance": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+            "security": "f66010d90753ab5108f682d466ff4c5a49b8730c"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
