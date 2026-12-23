@@ -171,6 +171,23 @@
       "move_index": 10,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TEST-WORKERS",
+      "command_sha256": "923aff41db2b215b4c5f66197d35ba522d4147a60163d02db26fe6d249731500",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "732eb67edd874f7af2500b307349b49ae251040a",
+      "dirty": false,
+      "duration_s": 0.651,
+      "started_at": "2026-12-23T07:15:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"TEST-WORKERS\"\nOK: 1 modules, 9 tests, 1 workers (load 39.9 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
