@@ -36,8 +36,6 @@ from tests.support import POSIX_ONLY, copy_fixture, run_cli
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 TEMPLATES = CLI_DIR / "src" / "specone" / "templates"
-REPO_AGENTS = REPO / "plugin" / "templates" / "AGENTS.md"
-REPO_COMMON = REPO / "plugin" / "templates" / "knowledge" / "common"
 CONFIG = ".specone/config.toml"
 LAUNCHER = ".specone/bin/specone"
 COMMON = ".specone/knowledge/common"
@@ -618,7 +616,6 @@ class ConfigAndFilesTests(InitTestCase):
             self.assertIn("AGENTS.md", created)
             agents = (root / "AGENTS.md").read_text(encoding="utf-8")
             self.assertEqual(agents, (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8"))
-            self.assertEqual(agents, REPO_AGENTS.read_text(encoding="utf-8"))
             self.assertEqual(payload["skipped"], [])
             self.assertEqual(payload["updated"], [])
             self.assertFalse(payload["dry_run"])
@@ -627,7 +624,7 @@ class ConfigAndFilesTests(InitTestCase):
         # CLI-INIT-AC02 (recheck round 3): AGENTS.md sends a change of approved
         # behavior to `specone-spec <id>` (it reopens the spec) and names the
         # user skills; no proposal folder that nothing reads.
-        text = " ".join(REPO_AGENTS.read_text(encoding="utf-8").split())
+        text = " ".join((TEMPLATES / "AGENTS.md").read_text(encoding="utf-8").split())
         self.assertIn("run the skill `specone-spec <id>`: it reopens the spec", text)
         self.assertNotIn("changes/proposals", text)
         for name in ("specone-help", "specone-status", "specone-security", "specone-init"):
@@ -1003,13 +1000,10 @@ class NeverOverwriteTests(InitTestCase):
 class SharedKnowledgeTests(InitTestCase):
     """CLI-INIT-AC04: common knowledge starter files ship inside specone (D0035)."""
 
-    def test_CLI_INIT_AC04_packaged_starter_files_match_repo(self) -> None:
+    def test_CLI_INIT_AC04_packaged_starter_files(self) -> None:
+        # CLI-INIT-AC04: the packaged copy is the one source (D0060, FINISH-TOUCHES-AC02).
         packaged = TEMPLATES / "knowledge" / "common"
         self.assertEqual(sorted(p.name for p in packaged.iterdir()), sorted(COMMON_FILES))
-        self.assertEqual(sorted(p.name for p in REPO_COMMON.iterdir()), sorted(COMMON_FILES))
-        for name in COMMON_FILES:
-            with self.subTest(file=name):
-                self.assertEqual((packaged / name).read_bytes(), (REPO_COMMON / name).read_bytes())
 
     def test_CLI_INIT_AC04_copies_missing_starter_files(self) -> None:
         with temp_dir() as tmp:
@@ -1020,7 +1014,10 @@ class SharedKnowledgeTests(InitTestCase):
                 rel = f"{COMMON}/{name}"
                 with self.subTest(file=rel):
                     self.assertIn(rel, payload["created"])
-                    self.assertEqual((root / rel).read_bytes(), (REPO_COMMON / name).read_bytes())
+                    self.assertEqual(
+                        (root / rel).read_bytes(),
+                        (TEMPLATES / "knowledge" / "common" / name).read_bytes(),
+                    )
             self.assertEqual(
                 sorted(p.name for p in (root / COMMON).iterdir()), sorted(COMMON_FILES)
             )

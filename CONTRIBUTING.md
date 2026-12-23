@@ -75,7 +75,7 @@ The full index of docs is [docs/README.md](docs/README.md).
    the `10 slowest tests:` list that `scripts/par_tests.py` prints in the CI
    log (or locally with `CI=1 make test`).
 3. **Decisions are recorded** in `docs/decisions/NNNN-<title>.md` (ADR format,
-   `plugin/templates/decision.md`). A newer decision overrides older text.
+   `docs/decisions/TEMPLATE.md`). A newer decision overrides older text.
 4. **No new dependencies without approval** (D0003). The CLI and the review
    Action use the standard library only at run time; setuptools is used
    only to build the package (D0039). Before adding any dependency

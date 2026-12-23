@@ -1,6 +1,6 @@
 # Decisions
 
-One file per decision, ADR format (`plugin/templates/decision.md`). A
+One file per decision, ADR format (`docs/decisions/TEMPLATE.md`). A
 newer decision overrides older text. Each file's Status line has the
 details; this table is the index. Number 0052 is unused (withdrawn); the
 review Action's own early decisions are in [review/](review/). Decisions
@@ -20,7 +20,7 @@ before D0037 say "fspec", specone's old name. The latest is D0060.
 | [D0010](0010-spec-and-ac-ids.md) | Spec ID and acceptance-criterion ID format | accepted, partly superseded | D0031 |
 | [D0011](0011-open-core-and-stable-contracts.md) | Open core, with stable contracts for future products | accepted, changed | D0045 |
 | [D0012](0012-dev-tools-ruff-mypy.md) | Development tools are ruff and mypy | accepted | - |
-| [D0013](0013-engineering-standards.md) | Engineering standards | accepted | - |
+| [D0013](0013-engineering-standards.md) | Engineering standards | accepted, partly superseded | D0060 |
 | [D0014](0014-portable-affordable-framework.md) | A portable, affordable framework first; paid plugins on top | accepted | - |
 | [D0015](0015-open-standards.md) | Use open standards everywhere one exists | accepted, changed | D0019 |
 | [D0016](0016-ideas-from-google-conductor.md) | Ideas adopted from Google's Conductor | accepted, partly superseded | D0031 |

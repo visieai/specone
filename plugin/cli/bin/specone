@@ -33,9 +33,39 @@ if sys.version_info < (3, 11):
         "https://www.python.org/downloads/" % sys.version_info[:2]
     )
 
+
+def cache_folder(env, platform):
+    """Returns the user cache folder for bytecode, or None (FINISH-TOUCHES-AC01)."""
+    if platform == "win32":
+        local = env.get("LOCALAPPDATA", "")
+        return os.path.join(local, "specone", "Cache") if local else None
+    home = env.get("HOME", "")
+    if not home:
+        return None
+    if platform == "darwin":
+        return os.path.join(home, "Library", "Caches", "specone")
+    xdg = env.get("XDG_CACHE_HOME", "")
+    base = xdg if os.path.isabs(xdg) else os.path.join(home, ".cache")
+    return os.path.join(base, "specone")
+
+
 # No __pycache__ next to the source: in a git submodule it would show the
 # submodule as changed in the parent repository.
 sys.dont_write_bytecode = True
+# The guard hook runs before every tool call: keep its compiled code in the
+# user cache (or the user's own pycache prefix), never next to the source or in
+# the project. Any failure leaves bytecode off and prints nothing.
+if sys.argv[1:2] == ["guard"] and not sys.flags.dont_write_bytecode:
+    if sys.pycache_prefix is None:
+        try:
+            folder = cache_folder(os.environ, sys.platform)
+            if folder:
+                os.makedirs(folder, exist_ok=True)
+                if os.access(folder, os.W_OK | os.X_OK):
+                    sys.pycache_prefix = folder
+        except (OSError, ValueError):
+            pass
+    sys.dont_write_bytecode = sys.pycache_prefix is None
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "src"))
 
 from specone.cli import main  # noqa: E402

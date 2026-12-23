@@ -284,8 +284,8 @@ For example, `specone status` and `.specone/bin/specone status` both show projec
 | `specone approve [<ID>]` | Approve a spec's ACs yourself (name from git `user.name`, or `--by "<name>"` for another name); `--pr <n>` records an approving GitHub review of the spec's pull request ([details](docs/guide.md#in-a-team-someone-else-approves-the-spec-engineers-build)) |
 
 `specone --help` lists every command in three groups: **you use** (`init`,
-`status`, `next`, `validate`, `audit`), **you decide** (`approve`) and
-**used by the skills** (the rest).
+`status`, `validate`, `audit`), **you decide** (`approve`) and
+**used by the skills** (the rest, `next` too).
 
 ## Security check
 

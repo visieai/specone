@@ -473,6 +473,9 @@ class ApprovalAC03Test(TempMixin):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
         self.assertTrue(flat.endswith(shared_blocks()["finish-command"]))
+        # SKILL-INIT-AC03 (amended by FINISH-TOUCHES): a human-only step is shown, never offered.
+        self.assertIn("A human-only step (approve, developer review, a waive) is shown as in", flat)
+        self.assertIn("never offer to run it", flat)
 
     def test_SKILL_INIT_AC03_init_output_matches_template_rule(self) -> None:
         # SKILL-INIT-AC03: every file init writes for drafting (app files and module

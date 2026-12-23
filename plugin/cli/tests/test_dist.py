@@ -178,7 +178,7 @@ class DistFileRuleTest(unittest.TestCase):
             "plugin/cli/src/specone/cli.py",
             "plugin/cli/pyproject.toml",
             "plugin/skills/status/SKILL.md",
-            "plugin/templates/AGENTS.md",
+            "plugin/templates/design.md",
         )
         outside = (
             "plugin/cli/tests/test_x.py",

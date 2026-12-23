@@ -2642,6 +2642,8 @@ def run_testrun(args: argparse.Namespace, project: Project) -> Result:
     if not matched:
         text += "\n" + tail
     result_data: dict[str, Any] = {"id": spec_id, "run": record}
+    if reuse_note:
+        result_data["reuse_refused"] = reuse_note  # FINISH-TOUCHES-AC04
     if not claims.elsewhere(claim) and duration >= 1:
         claim = claims.record(spec_id, args.by)
     if message := claims.describe(spec_id, result_data, claim):
@@ -2752,8 +2754,13 @@ def _shared_proof(
             f"`{earlier.get('command')}` is at the current commit"
         )
         return Result("specone.testrun/1", data, 0, text)
-    if dirty_feature_files(project, spec) != []:
-        return None
+    dirty = dirty_feature_files(project, spec)
+    if dirty != []:
+        # FINISH-TOUCHES-AC04: say why; an unknown git state is no count.
+        known = [n for n in dirty or [] if n not in (DIRTY_UNKNOWN, DIRTY_OTHER_TREE)]
+        if not known:
+            return None
+        return f"no reuse of another spec's run: {len(known)} uncommitted feature files"
     every = all_runs(project)
     if every.unreadable is not None:
         return f"no reuse of another spec's run: state file {every.unreadable} cannot be read"

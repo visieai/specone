@@ -1,6 +1,6 @@
 # 0013: Engineering standards
 
-- Status: accepted
+- Status: accepted; superseded in part by D0060 (the decision template is `docs/decisions/TEMPLATE.md`)
 - Date: 2026-11-30
 - Decided by: product owner ("a standard like Google and big tech use")
 

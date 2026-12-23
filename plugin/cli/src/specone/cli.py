@@ -107,8 +107,9 @@ def _only_command(argv: Sequence[str]) -> Callable[[Subparsers], None] | None:
 COMMANDS: tuple[Callable[[Subparsers], None], ...] | None = None
 
 
-# The commands a person runs; the rest are used by the skills (CLI-CORE-AC05).
-USER_COMMANDS = ("init", "status", "next", "validate", "audit")
+# The commands a person runs; the rest, `next` too, are used by the skills
+# (CLI-CORE-AC05, FINISH-TOUCHES-AC03).
+USER_COMMANDS = ("init", "status", "validate", "audit")
 # COMMAND-CONSISTENCY-AC04: the owner's decision; findings stays with the skills.
 OWNER_COMMANDS = ("approve",)
 

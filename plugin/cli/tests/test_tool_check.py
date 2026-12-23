@@ -88,7 +88,8 @@ class ToolCheckTest(TestCase):
         self.assertIn("app: demo", text)
 
     def test_INSTALL_ANY_TOOL_AC02_changed_template_is_a_problem(self) -> None:
-        with mock.patch.object(TOOL_CHECK, "TEMPLATE", REPO / "README.md"):
+        readme = (REPO / "README.md").read_text(encoding="utf-8")
+        with mock.patch.object(TOOL_CHECK, "template_text", lambda: readme):
             code, out = run_main(["--tools", "codex"])
         self.assertEqual(code, 1)
         self.assertIn("template", out)

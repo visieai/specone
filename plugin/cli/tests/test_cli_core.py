@@ -308,7 +308,8 @@ class CliCoreAC02Test(unittest.TestCase):
 
         code, out, _err = run_cli(["--help"])
         self.assertEqual(code, 0)
-        self.assertEqual(USER_COMMANDS, ("init", "status", "next", "validate", "audit"))
+        # CLI-CORE-AC05 (amended by FINISH-TOUCHES-AC03): `next` is a skills command.
+        self.assertEqual(USER_COMMANDS, ("init", "status", "validate", "audit"))
         head, sep, rest = out.partition("\nyou use:\n")
         self.assertTrue(sep, out)
         # COMMAND-CONSISTENCY-AC04: "you decide" (approve) sits between the two groups.
@@ -683,6 +684,33 @@ class StdinTextAC04Test(unittest.TestCase):
         self.assertIn("a rename only", json.dumps(state))
         code, payload = self.run_stdin("", "knowledge", "record", "DEMO", "--summary", "-", *r)
         self.assertEqual(code, 2, payload)
+
+    def test_CLI_CORE_AC04_amend_note_and_audit_waive_reason_from_stdin(self) -> None:
+        # CLI-CORE-AC04 (amended by FINISH-TOUCHES): `amend --note -` and
+        # `audit waive --reason -` read stdin too.
+        root = self.project()
+        r = ("--root", str(root))
+        self.run_stdin("x\n", "state", "set", "DEMO", "spec_review", "--note", "-", *r)
+        self.run_stdin("ok\n", "approve", "DEMO", "--by", "Ann", "--note", "-", *r)
+        spec = root / "specs/features/demo/spec.md"
+        spec.write_text(spec.read_text("utf-8").replace("**Then**", "**Then** now", 1), "utf-8")
+        code, payload = self.run_stdin("AC text changed\n", "amend", "DEMO", "--note", "-", *r)
+        self.assertEqual(code, 0, payload)
+        state = (root / "specs/features/demo/state.json").read_text(encoding="utf-8")
+        self.assertIn("AC text changed", state)
+        code, payload = self.run_stdin(
+            "no fix yet\n",
+            "audit",
+            "waive",
+            "GHSA-xxxx-yyyy-0001",
+            "--reason",
+            "-",
+            "--by",
+            "t",
+            *r,
+        )
+        self.assertEqual(code, 0, payload)
+        self.assertIn("no fix yet", json.dumps(payload))
 
     def test_CLI_CORE_AC04_empty_stdin_or_two_dashes_exit_2(self) -> None:
         root = self.project()
