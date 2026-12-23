@@ -87,7 +87,7 @@ verify note); the other rows by the AC tests and
 - **Given** the CLI's command list
 - **When** `specone --help` runs
 - **Then** "you use" lists `init`, `status`, `validate` and `audit` in that order, "you decide" lists `approve`, and `next` is listed once, in sorted order, under "used by the skills"
-- **And** the README's `--help` paragraph and the help skill's command groups (step 6) list the same groups, so COMMAND-CONSISTENCY-AC04 still holds
+- **And** the README's `--help` paragraph and the help skill's command groups (step 3) list the same groups, so COMMAND-CONSISTENCY-AC04 still holds
 - Measured by: the CLI-CORE-AC05 and COMMAND-CONSISTENCY-AC04 help tests, updated
 
 ### FINISH-TOUCHES-AC04: A refused reuse for uncommitted feature files says why
@@ -138,3 +138,5 @@ verify note); the other rows by the AC tests and
 - 2026-12-23: Created (owner: "do all in 32"; v0.32 leftovers: hook bytecode cache, unused plugin templates, help grouping, reuse note, DIST-SMOKE F3).
 - 2026-12-23: FINISH-TOUCHES-AC02 amended: the removed-path scan leaves out the bodies of D0013, D0029 and D0035, which stay unchanged as records; their Status line carries the note (build found the two rules conflicted).
 - 2026-12-23: FINISH-TOUCHES-AC02 amended: review and build findings (2026-12-23): AC wording follows the owner decisions; owner re-approval
+- 2026-12-23: FINISH-TOUCHES-AC03 amended: the help skill's command groups are now in step 3 (v0.32 consistency pass).
+- 2026-12-23: FINISH-TOUCHES-AC03 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval

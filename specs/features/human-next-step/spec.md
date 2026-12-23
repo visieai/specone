@@ -34,7 +34,7 @@ command, and the agent should end every reply with it.
 
 ### HUMAN-NEXT-STEP-AC02: Skills show the human the command specone gives
 
-- **Given** the user-facing skills (spec, fix, status, help, init, security)
+- **Given** the user-facing skills (spec, fix, status, init, security; help shows no next step, WAIVE-ONE-AC06)
   and their portable copies
 - **When** a step needs the human
 - **Then** each skill tells the agent to show the exact `cli_command` from
@@ -75,3 +75,5 @@ command, and the agent should end every reply with it.
 - 2026-12-22: SIMPLE-NEXT-AC01 amends AC01 "other steps print as before": they now print one `run:` line (no `cli:` line, no note on other tools); the next text test follows SIMPLE-NEXT-AC01. AC text unchanged.
 - 2026-12-22: Amended by OWNER-COMMANDS (owner approval): HUMAN-NEXT-STEP-AC01, HUMAN-NEXT-STEP-AC02: in Claude Code an owner step is shown as its slash command (`owner_command` in `specone next --json`, such as `/specone:approve`), not `! <cli_command>`; `specone.next/1` gains the optional field `owner_command`, so the schema changes. AC text unchanged.
 - 2026-12-22: Amended by COMMAND-CONSISTENCY-AC03: a stale approval of an active spec is no longer human-only (`run: <skill spec> <ID>`); a done spec's re-approve still is. AC text unchanged.
+- 2026-12-23: HUMAN-NEXT-STEP-AC02 amended: help shows no next step (WAIVE-ONE-AC06) (v0.32 consistency pass).
+- 2026-12-23: HUMAN-NEXT-STEP-AC02 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval

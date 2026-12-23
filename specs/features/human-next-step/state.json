@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "HUMAN-NEXT-STEP",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-21T18:27:35Z",
-    "hash": "f937f1f962427e446a89afc7a3e09eefe7df6e9e1d85d00d15554b754c4cd6a5",
-    "ac_hashes": {
-      "HUMAN-NEXT-STEP-AC01": "fb4c99c43705a80f50b236c58b3f4ceb56183f648100e3de3d418123c6ece3fb",
-      "HUMAN-NEXT-STEP-AC02": "fa38b0c3d84a890bb3bf46509beddcde0bc57332362749119d93a8bca0cbd9ae",
-      "HUMAN-NEXT-STEP-AC03": "a68df4d2edf79f9860c6016897f50f27cc16cfb83422fa6ecf376a4ee84ff3f2",
-      "HUMAN-NEXT-STEP-AC04": "2ebca114603e055e3e56c351df7e252c7c66546b642afd4fca5bbc68811a8ac9"
-    },
-    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -416,6 +397,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-23T17:27:30Z",
+      "by": "specone",
+      "note": "v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T17:27:31Z",
+      "by": "specone",
+      "note": "v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -433,6 +432,7 @@
   "previous_ac_hashes": {
     "HUMAN-NEXT-STEP-AC01": "fb4c99c43705a80f50b236c58b3f4ceb56183f648100e3de3d418123c6ece3fb",
     "HUMAN-NEXT-STEP-AC02": "fa38b0c3d84a890bb3bf46509beddcde0bc57332362749119d93a8bca0cbd9ae",
-    "HUMAN-NEXT-STEP-AC03": "a68df4d2edf79f9860c6016897f50f27cc16cfb83422fa6ecf376a4ee84ff3f2"
+    "HUMAN-NEXT-STEP-AC03": "a68df4d2edf79f9860c6016897f50f27cc16cfb83422fa6ecf376a4ee84ff3f2",
+    "HUMAN-NEXT-STEP-AC04": "2ebca114603e055e3e56c351df7e252c7c66546b642afd4fca5bbc68811a8ac9"
   }
 }

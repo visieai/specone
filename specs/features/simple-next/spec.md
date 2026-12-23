@@ -36,7 +36,7 @@ Taking the next step should be easy: read one line, run one command. Today `spec
 
 ### SIMPLE-NEXT-AC02: Skills ask for one command per reply
 
-- **Given** the user-facing skills (spec, fix, status, help, init, security) and their portable copies
+- **Given** the user-facing skills (spec, fix, status, init, security; help shows no next step, WAIVE-ONE-AC06) and their portable copies
 - **When** a reply asks the human to run a command
 - **Then** each skill tells the agent to ask for at most one command per reply, end the reply with exactly one `Next:` line holding it, and ask for the next command in a later reply, while batched questions (D0023) stay allowed; a test checks the instruction in every copy
 
@@ -68,3 +68,5 @@ Taking the next step should be easy: read one line, run one command. Today `spec
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-simple-next.md.
 - 2026-12-22: OWNER-COMMANDS amends AC02's Next-line rule for owner steps: in Claude Code the line is the `owner_command` (such as `/specone:approve <ID>`, no `!`), except an open blocker; other tools keep the bare `cli_command`.
 - 2026-12-22: Amended by COMMAND-CONSISTENCY-AC03: AC01's `re-approve` prints `run: <skill spec> <ID>` for an active spec (the agent moves it to spec_review); a done spec keeps `you run: <cli_command>`. AC text unchanged.
+- 2026-12-23: SIMPLE-NEXT-AC02 amended: help shows no next step (WAIVE-ONE-AC06) (v0.32 consistency pass).
+- 2026-12-23: SIMPLE-NEXT-AC02 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval

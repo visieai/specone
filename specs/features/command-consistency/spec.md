@@ -54,9 +54,9 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 
 ### COMMAND-CONSISTENCY-AC04: CLI help and docs agree
 
-- **Given** `specone --help`, plugin/skills/help/SKILL.md step 6, README.md and docs/install.md
+- **Given** `specone --help`, plugin/skills/help/SKILL.md step 3, README.md and docs/install.md
 - **When** they list the commands a person runs
-- **Then** `--help` has three groups: "you use" (as today), "you decide" (`approve`; `findings` stays with the skills, its owner actions named in the epilog) and "used by the skills"; help step 6 and README list the same groups
+- **Then** `--help` has three groups: "you use" (as today), "you decide" (`approve`; `findings` stays with the skills, its owner actions named in the epilog) and "used by the skills"; help step 3 and README list the same groups
 - **And** README and install.md say the same upgrade sentence ("update with `/specone:init`, or `specone init` in a terminal") and the same prompt-suggestion sentence ("setup turns on prompt suggestions in Claude Code")
 
 ### COMMAND-CONSISTENCY-AC05: Skills make no repeated CLI calls
@@ -92,3 +92,5 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-command-consistency.md.
 - 2026-12-23: COMMAND-CONSISTENCY-AC01 amended: WAIVE-ONE: help lists commands only; the next step is shown by /specone:status
 - 2026-12-23: COMMAND-CONSISTENCY-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-23: COMMAND-CONSISTENCY-AC04 amended: the help skill's command groups are now in step 3 (WAIVE-ONE renumbered it) (v0.32 consistency pass).
+- 2026-12-23: COMMAND-CONSISTENCY-AC04 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval

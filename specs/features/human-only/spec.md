@@ -98,10 +98,11 @@ for forced moves (decision D0051, item 5).
 - **Given** the spec, fix and review skills and their portable copies
 - **When** the approval or a waiver is needed, or a move is refused
 - **Then** for the approval or a waiver, the Claude Code skill shows the
-  owner the exact command to run (approval: `! <cli> approve <ID> --by
-  "<name>"`; waiver: `! <cli> findings waive <ID> <finding> --by "<name>"
-  --type <type> --reason "<their reason>"`) and the portable copy shows the same command
-  without `!`, to run in a terminal; the skill waits, then checks the
+  owner the exact command to run (approval: `/specone:approve <ID>`; waiver:
+  `/specone:waive <ID> <finding> <type> <their reason>`) and the portable copy
+  shows `<cli> approve <ID>` or `<cli> findings waive <ID> <finding> --type
+  <type> --reason "<their reason>"`, with no `--by` (the git user.name), to
+  run in a terminal; the skill waits, then checks the
   result with `specone state get` or `specone findings list`; when the spec
   is still not approved or the finding still open, it says so, shows the
   command again and does not go on; for a refused move it shows the
@@ -201,3 +202,5 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit fix (2026-12-23): AC text or test command aligned with the code
 - 2026-12-23: HUMAN-ONLY-AC05 amended: WAIVE-ONE: findings accept removed; waive takes a reason type
 - 2026-12-23: HUMAN-ONLY-AC05 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-23: HUMAN-ONLY-AC05 amended: the skills show the owner slash commands (OWNER-NEXT) and no `--by` (HUMAN-COMMANDS) (v0.32 consistency pass).
+- 2026-12-23: HUMAN-ONLY-AC05 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
