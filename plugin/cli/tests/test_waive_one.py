@@ -228,6 +228,7 @@ class WaiveShownAC02Test(WaiveCase):
             payload["review_text"],
         )
         code, out, _err = self.text("findings", "list", SPEC)
+        self.assertEqual(code, 0, out)
         line = next(x for x in out.splitlines() if x.startswith("F2 "))
         self.assertIn("(untyped)", line)
 
@@ -447,8 +448,9 @@ class HelpAC06Test(DoneCase):
             text = text.replace("\r\n", "\n")
             self.assertIn(self.DESCRIPTION, text, name)
             self.assertNotIn("Run `specone next", text, name)
-            steps = text[: text.index("## Tell the human the next step")]
-            for line in steps.splitlines():
+            self.assertNotIn("## Tell the human the next step", text, name)
+            self.assertNotIn("end every reply with exactly one `Next:` line", flat(text), name)
+            for line in text.splitlines():
                 self.assertFalse(line.strip().startswith("Next:"), (name, line))
             self.assertIn(f"See what to do next: {status}", flat(text), name)
             self.assertIn("/specone:spec <idea>" if name == "plugin" else "specone-spec", text)

@@ -10,7 +10,7 @@ import re
 import unittest
 from pathlib import Path
 
-from tests.test_human_next_step import skill_texts
+from tests.test_human_next_step import next_rule_texts, skill_texts
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
@@ -93,7 +93,7 @@ class ToolFormAC02Test(unittest.TestCase):
                 self.assertNotIn("a copy writes each form", flat(text))
 
     def test_COMMAND_CONSISTENCY_AC02_plugin_keeps_its_own_form(self) -> None:
-        for name, text in skill_texts().items():
+        for name, text in next_rule_texts().items():  # help: no Next rule (WAIVE-ONE-AC06)
             with self.subTest(copy=name):
                 want = "`/specone:<name>`," if name.startswith("plugin/") else "`specone-<name>`,"
                 self.assertIn(f"show its `command` (the skill {want}", flat(text))

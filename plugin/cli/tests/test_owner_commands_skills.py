@@ -14,7 +14,7 @@ from pathlib import Path
 
 from tests.support import POSIX_ONLY
 from tests.test_dist import dist_module
-from tests.test_human_next_step import skill_texts
+from tests.test_human_next_step import next_rule_texts as skill_texts
 from tests.test_plugin_files import skill_fields
 
 CLI_DIR = Path(__file__).resolve().parents[1]
@@ -149,8 +149,8 @@ class OwnerSkillsAC02Test(unittest.TestCase):
 
 class OneFormAC04Test(unittest.TestCase):
     def test_OWNER_COMMANDS_AC04_next_rule_owner_command_in_claude_code(self) -> None:
-        texts = skill_texts()
-        self.assertEqual(len(texts), 12)
+        texts = skill_texts()  # help writes no `Next:` line (WAIVE-ONE-AC06)
+        self.assertEqual(len(texts), 10)
         for name, text in texts.items():
             with self.subTest(skill=name):
                 body = flat(text)
