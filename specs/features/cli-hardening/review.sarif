@@ -57,7 +57,6 @@
               "at": "2026-12-23T12:12:03Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "0efa2ee6e7fd14cec3897ffe5ea37d8eb74691d99c28de60f52ca4077bea8d44"
             }
@@ -67,16 +66,19 @@
       "properties": {
         "spec_id": "CLI-HARDENING",
         "last_review": {
-          "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
-          "spec_sha256": "7a9e0e08f10e52cc9764c946960be5b1404134468a46401f4678735c91a690ba",
-          "ac_sha256": "2da968753c0f93654afed73952e444620e9c7fed97ce132fb73179d3078a9497",
-          "at": "2026-12-23T12:12:03Z",
+          "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
+          "spec_sha256": "c383642c578d02d9d5e7ad87daa02fe97199bc17f03efb4a4e379de575344e75",
+          "ac_sha256": "57a4529592695fd01aa785e16f6f5c4bc917f095e14c90a277cf152378ac3330",
+          "at": "2026-12-23T17:15:43Z",
           "lenses": {
-            "spec-compliance": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
-            "security": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c"
+            "spec-compliance": "da1de850d3d3880e00dda428591b59ac85736c24",
+            "security": "da1de850d3d3880e00dda428591b59ac85736c24"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
