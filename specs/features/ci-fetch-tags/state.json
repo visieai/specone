@@ -155,6 +155,23 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "dcd02c649cc10bde40b1cd9095a28e4da6e05940",
+      "dirty": false,
+      "duration_s": 8.269,
+      "started_at": "2026-12-23T07:15:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-FETCH-TAGS\"\nOK: 2 modules, 15 tests, 1 workers (load 39.9 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
