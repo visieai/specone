@@ -291,9 +291,11 @@ class UpgradeFromPreviousReleaseTest(unittest.TestCase):
             for line in git(p, "status", "--porcelain", env=up.env).splitlines()
         ]
         # UPGRADE-TEST-AC01 (amended 2026-12-23): `.specone/.gitignore` may change too,
-        # since INIT-CONFLICT-HELP-AC02 adds `backup/` to it.
+        # since INIT-CONFLICT-HELP-AC02 adds `backup/` to it, and
+        # `.claude/settings.json`, where SECRET-LIST-AC08 appends the new deny rules.
         allowed = re.compile(
-            r"^(\.claude/skills/|\.agents/skills/|\.specone/config\.toml$|\.specone/\.gitignore$)"
+            r"^(\.claude/skills/|\.agents/skills/|\.specone/config\.toml$"
+            r"|\.specone/\.gitignore$|\.claude/settings\.json$)"
         )
         stray = [path for path in changed if not allowed.match(path.strip('"'))]
         self.assertEqual(stray, [], f"{note}: init changed more than skills, config and gitignore")
