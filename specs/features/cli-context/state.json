@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "CLI-CONTEXT",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "97820d571eb5bc2f113cf5196baebf132bc73d026824d25d153891675feaa385",
+    "ac_hashes": {
+      "CLI-CONTEXT-AC01": "8fabb0521712b7b1cfc0e62301257e522df3e998914f4b02f2c98e445b3d3862",
+      "CLI-CONTEXT-AC02": "fb319f5e1505cadb083f78f102c5dfc8632923e186b7511e2f8f5e80f314ee39",
+      "CLI-CONTEXT-AC03": "e002b7e4804d0b49a797347d4f34b61cb5d77f69d927cdc0ef12c6c0bef6c54e",
+      "CLI-CONTEXT-AC04": "5de653052d91354a853e720b28c93b40687e196e86edf5c51564202b83d3faae",
+      "CLI-CONTEXT-AC05": "30e4ad3de806e6518691878fd6e2b5af5d06aa58d4a57d053ad8c246df1631a6",
+      "CLI-CONTEXT-AC06": "95f86de2a544e84292c09f57a3be437b99ab2d219eba24d34cfc2d170b389c09",
+      "CLI-CONTEXT-AC07": "3c309c299e2ed014dc09d5f4149fd559d3a4ba196c316f562113ab92be94ffab",
+      "CLI-CONTEXT-AC08": "2256fffe3bc706968e167b6de55a96a5e25b65cbb44cc3579101161d5461def2"
+    },
+    "hash_version": 2,
+    "test_hash": "5df7b9031dd0e2030be2a74e6e306990ca36e4450d961c5ac57ab38435cadf76",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "fc79125df6b454f4c36c977a7cf44c2f2cc711b400a9fab55d1d12c579dac5c9"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

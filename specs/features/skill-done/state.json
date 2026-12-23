@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-DONE",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:04Z",
+    "hash": "b37eebc5f748cb5609973938dd48fc9e61d31cd5e32aaa300cef03e433bb0a78",
+    "ac_hashes": {
+      "SKILL-DONE-AC01": "20e5cb61f187b91c4554563b426c7edeee3ab665796f2a318cb7212ab107ab19",
+      "SKILL-DONE-AC02": "072ef7b25a9539a8b41302da8af1948c8fca3d109d13a8093fdaf52206687712",
+      "SKILL-DONE-AC03": "2bada46847958af1969485e52055ad382fef60c9215fb3f621b6d2e87cf29da3",
+      "SKILL-DONE-AC04": "d30f0bb992434fe92a288ccb931f9adaa9e5507be1d7387ab3fee1b4414f3654"
+    },
+    "hash_version": 2,
+    "test_hash": "7e535953471874b36f65f815e0ae2044c7fffa6a80592174c06f3a1dbb3f9319",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "e5a40dd2e9b2a0222b910e54372d622c5cb85989aeaec316239d0c4e798616b5"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

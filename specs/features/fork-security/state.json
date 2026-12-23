@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "FORK-SECURITY",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "8c23015508cd0c6094771b3300a81779ba588d972e1495bb835042cc129a2d4e",
+    "ac_hashes": {
+      "FORK-SECURITY-AC01": "30ed9335f0976f71d27a3d5a414650096d58e33c895d8e908b06282166cb9c7b",
+      "FORK-SECURITY-AC02": "84456a0903391a5755fb53fdddb3fae5d114c5e16878b9cd09c3d5cd5876b174",
+      "FORK-SECURITY-AC03": "e6f9e39b836c480188acb52338f52e474f7c2f4f1a6e91a21c7e5f90d3de3459",
+      "FORK-SECURITY-AC04": "f3256cb632e429bc6f8c3618a4cbe42f1d9d534e842a94c7a5a17a709ed26a55",
+      "FORK-SECURITY-AC05": "10289bf97c892f556098ff3a6c676b739f856e680065bef0e803f206092afc5a",
+      "FORK-SECURITY-AC06": "89ba5ba68856817ba70d7ae67794013fe706788745fc5a116a8a53f8cbfb78d0",
+      "FORK-SECURITY-AC07": "56f09e2e12635c714197cfd939fd0bb73d433e80737ade0b353105d051f018b4",
+      "FORK-SECURITY-AC08": "489b3c5ddd2b50c4e4227983e3bc9fa194de47e3425a632997d615d468a77bf9"
+    },
+    "hash_version": 2,
+    "test_hash": "fd9466937fb395cd70f0b7e5b97c08944a48d3c324ae89826b9c4784fd13702c",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "02e312e7c41e051a1dbd81c7abad488120a88e1be659574160b4c953b1949a28"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

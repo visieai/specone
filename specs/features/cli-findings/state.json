@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "CLI-FINDINGS",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "3107060147def6a7f8e392d19046c0065cf97420ffafc7cae22a4d47f567b847",
+    "ac_hashes": {
+      "CLI-FINDINGS-AC01": "1589f33fd562ef99852af6703ca0b0cd6a2a682b5361f72894229e5eb3c26770",
+      "CLI-FINDINGS-AC02": "80daf92a2901cbdc43eda847cf2204eefdd915ec83c294615840990cc375e5ec",
+      "CLI-FINDINGS-AC03": "29e7aefc53a33ec5b9ed2e67064c0ace1476f4e6f9fbf3ac2d85007c0b1391e5",
+      "CLI-FINDINGS-AC04": "32ce0a14b24cc92d834ef0a9c5e5f0576ef41a06e4cb60834764c72f8c395f2e",
+      "CLI-FINDINGS-AC05": "fe9476e5a440de3b29c48d6fdfc318c9d3dade8b1673d8abdd8bfed26be62462"
+    },
+    "hash_version": 2,
+    "test_hash": "ff3680791b6efb35c99a6d442c9b1acd8d52205df52fad45aec1fe959a80280b",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "a29f1862adb87c1548b11628109b6adcb8f33d010ddcf6bebabe06ed46461787"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

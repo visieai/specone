@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "FINDINGS-STORE",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "526677f959bf80e668ae72d998e654ef367a7e8c4f1b6d05ffdae255cef5023f",
+    "ac_hashes": {
+      "FINDINGS-STORE-AC01": "dca184fa5354d48c43ce8081eb8de8bb41ebf1483509fb88cd0b8dc65a7dc3fe",
+      "FINDINGS-STORE-AC02": "2553add52c7dd24e58731c527ce7ca6053bf8fb6baac5c0aac6ede3e239702f5",
+      "FINDINGS-STORE-AC03": "57c52d565dfcb98b62c8695e4eb3451fac415efbdb2053a040e515a922548d0d",
+      "FINDINGS-STORE-AC04": "86de5ae40f7e9cdf014e72b78f90205fdf7c8c9e3b5b18206074c6bde28d279f",
+      "FINDINGS-STORE-AC05": "b09f94bd242efc81717008985b2892942c6065b814224e006f4bb7c8454801f4",
+      "FINDINGS-STORE-AC06": "cadaa199b08b9a944dbc6ab7809e48469a2fc99ffe80bc368e3b7f5ffcf6d3e6",
+      "FINDINGS-STORE-AC07": "31a5e0dcada14c428474ad1ada2b4916965db6bec786d5133dd23d82dec4f8fb"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

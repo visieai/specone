@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:02Z",
+    "hash": "0cc20dcfcaa742afa6422c2b21961adfa9645d474ab5dc3f7725c6bc05c7feba",
+    "ac_hashes": {
+      "INIT-NUDGE-AC01": "0b76d4e218a6468cb034ee18ae143b834ee7fd0f1d68fdef9bc9512242b4457f",
+      "INIT-NUDGE-AC02": "2f22bd7b0a24a7dc02ab401652ad0b06229fc2a48bf6bceec91a86f22a2823cf",
+      "INIT-NUDGE-AC03": "53c77d1805e9b968d5c3a273b4df0542b9c3f2ce5c47c5a451ef9eb4c39f9f78",
+      "INIT-NUDGE-AC04": "bc0e0c549a19e50873213fa0423db7457d986008df1f219f84bb6a3d5224d064"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -393,6 +413,15 @@
       "at": "2026-12-23T16:15:14Z",
       "by": "specone",
       "note": "FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:27:02Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

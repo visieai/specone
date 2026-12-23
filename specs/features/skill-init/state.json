@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:02Z",
+    "hash": "cfe45f69946ecf8d67e6084eccccace87ff778af5cfee3ac5d41dadae408e7f5",
+    "ac_hashes": {
+      "SKILL-INIT-AC01": "363e1e75a83f21dcb9de270c077c996e32d6af9c6d5521008438074fcf0a6cbb",
+      "SKILL-INIT-AC02": "40d3e49483f02e2259ebaebd586465a586eac1faafb73ca988a7846168416d6d",
+      "SKILL-INIT-AC03": "77a889dd0cff4b7eedb603568f1d6b564ad62795826ca4792fa1fb24193d100d",
+      "SKILL-INIT-AC04": "295a97c447adeaf10309d647f98b1b23315371a83b763ea043e7a37a59381882",
+      "SKILL-INIT-AC05": "67afbce2e3dbc76cdc02ffc0cca2371f500a388657ed414e916f1c1a1ca5c98b"
+    },
+    "hash_version": 2,
+    "test_hash": "9427d826412663a9c890c6f758cadd1ba14a212bd57688347c4f7d4cc0122daa",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "cf7a543171eaf4b56e3055f001fe7c7005f3f07a6133668197d9bc22d4d74f1c"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -14,6 +35,15 @@
       "at": "2026-12-23T16:15:15Z",
       "by": "specone",
       "note": "FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:27:02Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

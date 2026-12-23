@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-VERIFY",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:04Z",
+    "hash": "f055bed27d824621381704ec88b8b639b041ac17cb3c9acda61952a925a0bdd5",
+    "ac_hashes": {
+      "SKILL-VERIFY-AC01": "d363a180f547a0adef5d4dc6f65c6255ee63304145ef6986381b433bd2c83c0c",
+      "SKILL-VERIFY-AC02": "61abbbab4bba071eab4b9bdd4c0b66769c934fa8b3b764fc59f75b9f476e81fd",
+      "SKILL-VERIFY-AC03": "36b3207ed25a50605e0c09af2f640ca5a767bb916b689b2439440dbf1d3f9b2c"
+    },
+    "hash_version": 2,
+    "test_hash": "006edf892e6a6ab7af357d23a823d776828b0879225e517444e759596338a2e3",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "349f3a849278fa67aae904d7007f1afe578674cad3075ab0a5222006329b1d67"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

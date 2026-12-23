@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "COST-NOISE",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "d5723e8042c0b3cdbc82744bd731232aac168b48f3dbf7eef5d31a79a19192d9",
+    "ac_hashes": {
+      "COST-NOISE-AC01": "f0ceb202da80c6c9ffc6f8f6e7e828b3ec52b0e26f277447ed4109facb347731",
+      "COST-NOISE-AC02": "b6bc8f8bee99d9f63f4fe3a9ab5d0b2ad214b688d58b96bd22a2b6679e622a32",
+      "COST-NOISE-AC03": "8cf2e4d1b2e63b676e6c29aabee5e527024e0cc5a8c3dcafcf94b803f26b2ba6",
+      "COST-NOISE-AC04": "7a69aa4c0d1d94bc483cdee45eff96a73ad58b4224f0b615b889dc2e03db3434",
+      "COST-NOISE-AC05": "d9106ff662e05b3e48a37fd5e76cfa6a4c88f0ad03c15ab63e73df6d3535184e",
+      "COST-NOISE-AC06": "b0bc31b2d49394255cc8612e448ff244720db3dd346f19a82f69ab3a4986b843"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "EVAL-SUITE",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "fba96b81d15cdcf9968fcf0b5b1adb2e348e4017ca997a6302104b509aaafb8a",
+    "ac_hashes": {
+      "EVAL-SUITE-AC01": "72b5101e44f5f5dfa4619d38373d9aeab7f8677f870d5010ab6c54fa2f8d4812",
+      "EVAL-SUITE-AC02": "42e41a210609ad84f6c850cdacd62983f7e4dfcc656e2cbac520d86d88a10cf2",
+      "EVAL-SUITE-AC03": "dec6c5eeb5591cda614a5a680c5b89494f66463627509b722a1cd5ffc541007d",
+      "EVAL-SUITE-AC04": "a6c7d3b96545264679c100f31f3a8e67a91af15e9ce8a83656365d9a5f1ef107",
+      "EVAL-SUITE-AC05": "f1388b8418e5235cafa779ac261e326101471a12c4b61a0f716dc464bb5d97ee",
+      "EVAL-SUITE-AC06": "717da4d8058b66a9a184156b6ac848ffd7be6e274d8161892d2fa4c85f1cfad7",
+      "EVAL-SUITE-AC07": "9c727c0ab77043c4637839c127251a293bf38f19e5fb01f1cf9b590de0b9d90c"
+    },
+    "hash_version": 2,
+    "test_hash": "07b54cf106c3f6cec4f16b4b078310c58653e29a9ba70b017dd13889c02d61b4",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "1c13e2df9bbfb44b2a28fa6e25c73f6622553c2cc2821f988553b1946f993ad5"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

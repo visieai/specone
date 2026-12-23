@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "REVIEW-MAP",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:04Z",
+    "hash": "4dbaa505d049b8ef14b312085dee22b352341971b0d445018fb5c59b0200cfd9",
+    "ac_hashes": {
+      "REVIEW-MAP-AC01": "09cb32a4d12290e2c30de4f5fb7ddac8cdbbf4cd81646ecfcc76832be05d2d81",
+      "REVIEW-MAP-AC02": "7b4e2a76c0c9faeab2729d11ab83f95bda462bb76a1a6b03f0c843ff2890e3c0",
+      "REVIEW-MAP-AC03": "d17416bb07b9be0b1416e5087275aaa812549d8f449c99239ab519e094877353",
+      "REVIEW-MAP-AC04": "8c5c00c77cc88a374d3dd28dc147f9d49fce58179b5ece25daabd19084a0ee97",
+      "REVIEW-MAP-AC05": "da265c5bd0091629eda241a1bd4e813ae49c13ad5b0db490df2cb53c5333b1f7",
+      "REVIEW-MAP-AC06": "113941513e836a6c9432f2078fd35cec19f7aebb394db4b8aaf1b5ae44d26937"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-IMPLEMENT",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:04Z",
+    "hash": "c68afaf9a0316050f4a1cb204c05a3a8587c246ca8b292d14470f4eb84337322",
+    "ac_hashes": {
+      "SKILL-IMPLEMENT-AC01": "61cabae072d1b8274d2ce653c34d0ce3aff4277b3b4b23010a41787c44c661b7",
+      "SKILL-IMPLEMENT-AC02": "6139acbe4205ce815393b0eb2b1cbde83d48ef57a8e52b0c01b234959a30297b",
+      "SKILL-IMPLEMENT-AC03": "5aa2a9e3e509a5c713c7e66ea50bf357869dadb88789cb2457a90dadf0ce1f98",
+      "SKILL-IMPLEMENT-AC04": "e75e6a8003867321d39f3da95d9c57a25f326da663778a420a93679a191e0d0b",
+      "SKILL-IMPLEMENT-AC05": "af13e7cbc558ac26dfa7b8e1fa7145baf8984bb84b3f9efb114fe81a4698b74f",
+      "SKILL-IMPLEMENT-AC06": "0437e1824f5bb31b8d8a12a6db37456f374ff8011f2c07103d05f6db7231c44f",
+      "SKILL-IMPLEMENT-AC07": "ea50279043fcc2e2c3419ccd6e883c9616e5c6e8089ef1320a62647199c1b6d0",
+      "SKILL-IMPLEMENT-AC08": "8ef09f991e6a5543b4266cdd45de3db6e5f6172441869183cd76aab190a1f4ff"
+    },
+    "hash_version": 2,
+    "test_hash": "8129316280747c164f59c6d76b93774b9ae9a18639ae43ecf94ec27bbdb8a414",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "5ab02c21207849ec2674bb84e07215a1bb145a3fea04c14eda778956865ab06c"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}
