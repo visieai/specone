@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/skill-fallback-moved-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The change also moves the 'Without subagents or hooks' sections of the implement and spec skills into when-stuck.md and build-exceptions.md and updates SKILL-TRIM and SKILL-SPEC-REVIEW tests; the spec does not describe this."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T06:48:07Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T08:20:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8878667e0dc4cfa26b6c924089e295251b72d81e",
+              "at": "2026-12-23T08:20:09Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -61,15 +67,15 @@
       "properties": {
         "spec_id": "SECRET-LIST-MORE",
         "last_review": {
-          "commit": "05333d4ac46bb295ac3bfc0dd9a4cc8db93c0735",
-          "spec_sha256": "51f0a2969783aef59d7017244e3ecaacf44164e1f366645fa03f6d4bbde16589",
+          "commit": "8878667e0dc4cfa26b6c924089e295251b72d81e",
+          "spec_sha256": "2d42d3ec30243e3eaf5e4c0263c82e8d0ac77d61fc7a284c6ff0eb7a0c7f2c5c",
           "ac_sha256": "d141257a00b538dd3d47b0faf65d1464ea37e42c0168798f8f9915b352d9e598",
-          "at": "2026-12-23T06:48:07Z",
+          "at": "2026-12-23T08:20:09Z",
           "lenses": {
-            "spec-compliance": "05333d4ac46bb295ac3bfc0dd9a4cc8db93c0735",
-            "security": "05333d4ac46bb295ac3bfc0dd9a4cc8db93c0735"
+            "spec-compliance": "8878667e0dc4cfa26b6c924089e295251b72d81e",
+            "security": "8878667e0dc4cfa26b6c924089e295251b72d81e"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "a69370dae88caae37a7eb2064966b6b9a364624e",
