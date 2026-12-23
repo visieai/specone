@@ -356,6 +356,8 @@ class InitTests(unittest.TestCase):
         self.assertIn(".gitattributes", payload["created"])
         lines = (self.root / ".gitattributes").read_text(encoding="utf-8").splitlines()
         self.assertEqual(lines, [LINE])
+        # STATE-MERGE-AC04: the commit step names the file init wrote, so the line is shared.
+        self.assertIn(".gitattributes", payload["commit"].split())
 
     def test_STATE_MERGE_AC04_existing_file_gets_the_line_at_the_end(self) -> None:
         self.git_repo()
@@ -391,6 +393,7 @@ class InitTests(unittest.TestCase):
         before = (self.root / ".gitattributes").read_text(encoding="utf-8")
         payload = self.init()
         self.assertIn(".gitattributes", payload["skipped"])
+        self.assertNotIn(".gitattributes", payload["commit"].split())
         self.assertEqual(payload["merge_driver"]["action"], "unchanged")
         self.assertEqual((self.root / ".gitattributes").read_text(encoding="utf-8"), before)
         self.assertFalse({"merge_driver_kept", "merge_driver_not_set"} & self.codes(payload))

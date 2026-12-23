@@ -71,7 +71,7 @@ How measured: CLI tests for AC01 to AC04 with three-way fixtures and a real `git
 
 - **Given** a git project, with or without a `.gitattributes` file
 - **When** `specone init` runs
-- **Then** `.gitattributes` has the line `<specs_dir>/*/state.json merge=specone-state` (`specs_dir` from `.specone/config.toml`), added at the end when missing; other lines never change, and the init result lists the file as created, updated or skipped
+- **Then** `.gitattributes` has the line `<specs_dir>/*/state.json merge=specone-state` (`specs_dir` from `.specone/config.toml`), added at the end when missing; other lines never change, and the init result lists the file as created, updated or skipped; when init created or updated it, the `git add` commit step names `.gitattributes`, so the line can be committed and shared
 - **And** the local git config (`git config --local`) has `merge.specone-state.name` and `merge.specone-state.driver` set to the project's launcher (`.specone/bin/specone`) with `state merge %O %A %B %P`; a driver value set to something else is kept, with the warning `merge_driver_kept`
 - **And** a second `specone init` changes nothing; outside git, the `.gitattributes` line is still added and the git config is skipped with the warning `merge_driver_not_set`; `--dry-run` writes nothing and lists both
 
@@ -104,3 +104,4 @@ How measured: CLI tests for AC01 to AC04 with three-way fixtures and a real `git
 ## History
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
+- 2026-12-23: AC04: the `git add` commit step names `.gitattributes` when init created or updated it (review note: the code did this with no AC).
