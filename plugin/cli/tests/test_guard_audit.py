@@ -326,16 +326,16 @@ class ReauditWildcardTest(unittest.TestCase):
 
 
 class ReauditQuotedTextTest(unittest.TestCase):
-    """HUMAN-ONLY-AC01/AC02, SECRET-GUARD-AC02: what bash runs inside double quotes, and what not."""
+    """HUMAN-ONLY-AC01/AC02, SECRET-GUARD-AC02: what bash runs inside double quotes."""
 
     def test_HUMAN_ONLY_AC02_quoted_heredoc_bodies_are_data(self) -> None:
         for command in (
-            "git commit -m \"$(cat <<'EOF'\ndocs: tell the owner to \"run `specone approve X`\""
-            " by hand\nEOF\n)\"",
+            'git commit -m "$(cat <<\'EOF\'\ndocs: tell the owner to "run `specone approve X`"'
+            ' by hand\nEOF\n)"',
             "gh pr create --title t --body \"$(cat <<'EOF'\n## Summary\n- the guard now refuses"
             ' "`specone approve`" in quotes\nEOF\n)"',
-            f"git commit -m \"$(cat <<'EOF'\nsee \"`cat {ENV}`\" note\nEOF\n)\"",
-            f"git commit -m \"$(cat <<'EOF'\nsee \"`echo x > {SPEC_DIR}/state.json`\"\nEOF\n)\"",
+            f'git commit -m "$(cat <<\'EOF\'\nsee "`cat {ENV}`" note\nEOF\n)"',
+            f'git commit -m "$(cat <<\'EOF\'\nsee "`echo x > {SPEC_DIR}/state.json`"\nEOF\n)"',
             "cat > notes.md <<'EOF'\nRun \"$(specone approve X)\" yourself\nEOF",
             "cat > run.sh <<'EOF'\nout=\"$(gh pr review 3 --approve)\"\nEOF",
             "git commit -m \"$(cat <<'EOF'\nfix: it's done\nEOF\n)\" && git log -1",
@@ -349,11 +349,11 @@ class ReauditQuotedTextTest(unittest.TestCase):
 
     def test_HUMAN_ONLY_AC01_comment_or_ansi_quote_does_not_hide_a_substitution(self) -> None:
         for command in (
-            "# Let's capture the output\nout=\"$(specone approve X 2>&1)\"; echo \"$out\"",
-            "echo hi # don't\nx=\"$(specone findings waive X F1 --reason r)\"",
-            "# it's\necho \"$(specone state set X done --force)\"",
-            "# it's\necho \"$(specone state merge a b c d)\"",
-            "# it's\necho \"$(gh pr review 3 --approve)\"",
+            '# Let\'s capture the output\nout="$(specone approve X 2>&1)"; echo "$out"',
+            'echo hi # don\'t\nx="$(specone findings waive X F1 --reason r)"',
+            '# it\'s\necho "$(specone state set X done --force)"',
+            '# it\'s\necho "$(specone state merge a b c d)"',
+            '# it\'s\necho "$(gh pr review 3 --approve)"',
             'true # say "hi\necho "$(specone approve X)"',
             "echo $'\\'' \"$(specone approve X)\"",
             'echo "`echo \\`specone approve X\\``"',
@@ -365,7 +365,7 @@ class ReauditQuotedTextTest(unittest.TestCase):
     def test_SECRET_GUARD_AC02_hidden_secret_and_write_are_refused(self) -> None:
         self.assertIn("secret", reason(bash(f"echo $'\\'' \"$(cat {ENV})\"")))
         self.assertIn("secret", reason(bash(f'echo "$(case x in x) cat {ENV};; esac)"')))
-        command = f"# it's\necho \"$(echo x > {SPEC_DIR}/state.json)\""
+        command = f'# it\'s\necho "$(echo x > {SPEC_DIR}/state.json)"'
         self.assertIn(PROOF, reason(bash(command)))
 
     def test_HUMAN_ONLY_AC02_everyday_comments_and_quotes_are_allowed(self) -> None:
@@ -400,13 +400,19 @@ class ReauditLinkTest(unittest.TestCase):
             self.at_root("Bash", command="echo F > dl/../login/state.json"),
             self.at_root("Write", file_path="dl/../login/state.json", content="{}"),
             self.at_root("Bash", command=f"ln -s {SPEC_DIR} l && echo F > l/state.json"),
-            self.at_root("Bash", command="ln -s specs s2 && cp /tmp/t s2/features/login/state.json"),
+            self.at_root(
+                "Bash", command="ln -s specs s2 && cp /tmp/t s2/features/login/state.json"
+            ),
         ):
             with self.subTest(data=data["tool_input"]):
                 self.assertIn(PROOF, reason(data))
 
     def test_HUMAN_ONLY_AC06_ordinary_links_are_allowed(self) -> None:
-        for command in ("ln -s src l && echo x > l/a.txt", "ln -sf ../lib vendor/lib", "cat dl/x.md"):
+        for command in (
+            "ln -s src l && echo x > l/a.txt",
+            "ln -sf ../lib vendor/lib",
+            "cat dl/x.md",
+        ):
             with self.subTest(command=command):
                 self.assertTrue(allowed(self.at_root("Bash", command=command)))
 

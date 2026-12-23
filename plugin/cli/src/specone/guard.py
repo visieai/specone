@@ -197,6 +197,7 @@ def _folder_glob(base: str, rules: SecretRules) -> str | None:
     return None
 
 
+GLOB_LIST = re.compile(r"\s+|,(?![^{]*\})")  # white space, or a comma outside braces
 JOINED_FLAG = re.compile(r"-[A-Za-z]")  # a short flag with its value joined: `-T<file>`
 
 
@@ -230,7 +231,9 @@ def secret_name(
         pieces += word.split(":")
     if JOINED_FLAG.match(word):
         pieces.append(word[2:])
-    pieces += [piece[1:] for piece in pieces if piece.startswith("@")]
+    glued = [piece.strip()[1:] for piece in pieces if piece.strip().startswith(("@", "<"))]
+    # curl's form suffixes: `f=@<file>;type=text/plain` (final audit re-check)
+    pieces += [*glued, *(re.split(r"[;,]", piece, maxsplit=1)[0].strip() for piece in glued)]
     for piece in dict.fromkeys(pieces):
         path = piece.replace("\\", "/")
         if not path.strip("/"):
@@ -457,6 +460,10 @@ def named_secret(
             for k in keys
         ]
         for value, allow, is_folder in list(paths):
+            if isinstance(value, str) and not allow and tool == "Grep":
+                # Grep may split `glob` into several globs (final audit re-check).
+                parts = GLOB_LIST.split(value)
+                paths += [(part, allow, is_folder) for part in parts if part and part != value]
             if not isinstance(value, str) or "{" not in value or allow:
                 continue
             # A Grep or Glob pattern's brace list, expanded as for Bash (final audit).
@@ -1021,8 +1028,9 @@ def quoted_substitutions(command: str) -> list[str]:
         elif double and command.startswith("$(", index):
             end = _close_paren(command, index + 2)
             inner = command[index + 2 : end]
-            if CASE_WORD.search(inner):  # a `case` pattern's `)` ends the scan early
-                inner = command[index + 2 :]
+            if CASE_WORD.search(inner):  # a `case` pattern's `)` closes too early:
+                found.append(command[index + 2 :])  # read the rest once, then stop
+                break
             found.append(inner)
             index = end
         elif double and char == "`":
@@ -1530,7 +1538,9 @@ def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
         elif word in LN_VALUE_FLAGS:
             skip = True
         elif word.startswith("-"):
-            symbolic = symbolic or word == "--symbolic" or ("s" in word and not word.startswith("--"))
+            symbolic = (
+                symbolic or word == "--symbolic" or ("s" in word and not word.startswith("--"))
+            )
         else:
             files.append(word)
     if len(files) not in (1, 2):
@@ -1577,11 +1587,13 @@ def _bash_writes(
                 if found:
                     return found
                 place = posixpath.normpath(posixpath.join(cwd, target)) if links else ""
-                for link, source in links.items():
-                    if place == link or place.startswith(link + "/"):
-                        found = match(source + place[len(link) :], "")
+                link = place
+                while links and link not in ("", "/", "."):  # each folder above: no pair scan
+                    if link in links:
+                        found = match(links[link] + place[len(link) :], "")
                         if found:
                             return found
+                    link = posixpath.dirname(link)
             made = _link_made(words, cwd.replace("\\", "/"))
             if made:
                 links[made[0]] = made[1]
