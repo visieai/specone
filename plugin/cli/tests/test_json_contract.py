@@ -266,6 +266,18 @@ class CommandMatrixTests(Case):
         missing = sorted(table - ran)
         self.assertEqual(missing, [], f"no checked run for: {', '.join(missing)}")
 
+    def test_JSON_CONTRACT_AC03_next_warnings_are_typed_as_in_status(self) -> None:
+        # INPUT-ROBUST-AC02: `next` carries the same warning items as `status`.
+        status, nxt = load_schema("status-1"), load_schema("next-1")
+        self.assertEqual(
+            nxt["properties"]["warnings"]["items"], status["properties"]["warnings"]["items"]
+        )
+        copy = self.root / spec_rel("COPY")
+        copy.parent.mkdir(parents=True)
+        copy.write_text((self.root / spec_rel(SPEC)).read_text(encoding="utf-8"), encoding="utf-8")
+        _code, payload = self.cli(["next"])
+        self.assertEqual([w["code"] for w in payload["warnings"]], ["spec_id_duplicate"])
+
 
 class HookConfigTests(Case):
     """AC04: `superpowers hook` exits 0 with an invalid config."""

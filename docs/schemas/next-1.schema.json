@@ -39,9 +39,18 @@
       }
     },
     "warnings": {
+      "description": "INPUT-ROBUST-AC02: the same spec_unreadable and spec_id_duplicate items as specone.status/1; left out when there is none",
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "code": {"enum": ["spec_unreadable", "spec_id_duplicate"]},
+          "file": {"type": "string"},
+          "folders": {"type": "array", "items": {"type": "string"}},
+          "message": {"type": "string"}
+        },
+        "required": ["code", "message"],
+        "additionalProperties": false
       }
     },
     "schema": {
