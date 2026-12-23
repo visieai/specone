@@ -5,7 +5,7 @@ status: draft
 owner: akmamun
 app: [cli, action]
 code: [plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py]
-test: make check
+test: make -C ../.. test-spec SPEC=SECRET-LIST-MORE
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: [SECRET-LIST, CLI-PROJECT, PLUGIN-BASE, SKILL-TRIM]
 last_reviewed: 2026-12-23
@@ -87,3 +87,4 @@ SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token 
 - 2026-12-23: Spec review applied: `terraform.tfstate.d/` folder case, a real Windows-style `pgpass.conf` example, Hook and Matcher in the Glossary.
 - 2026-12-23: Redundancy pass: three ACs merged into one; the hook, diff, deny-rule, skills and docs checks are SECRET-LIST's and are not restated; `docs/security.md` `.yarnrc` line cut.
 - 2026-12-23: Review F1: Constraints name the move of the implement and spec skills' "Without subagents or hooks" sections into part files (to keep the SKILL-TRIM limit). AC text unchanged.
+- 2026-12-23: Front matter `test` changed from `make check` (no Makefile in the app folder) to `make -C ../.. test-spec SPEC=SECRET-LIST-MORE` (v0.32 final audit); needs the owner's re-approval. AC text unchanged.
