@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DRIFT-CHECK",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -100,6 +100,15 @@
       "from": "planned",
       "to": "implementing",
       "at": "2026-12-23T09:49:17Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T10:02:39Z",
       "by": "specone",
       "note": "",
       "rework": false,
