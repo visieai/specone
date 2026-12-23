@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-QUEUE-MACOS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -119,6 +119,23 @@
       "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 131 modules, 3897 tests, 10 workers\n",
       "move_index": 16,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-QUEUE-MACOS",
+      "command_sha256": "3a49009d16a16edae020491eb28632b88b79749afb8dd82c12ca46debd96a6f8",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6b4435634156ad2a41a58d07c0ae221da5540fc8",
+      "dirty": false,
+      "duration_s": 0.426,
+      "started_at": "2026-12-23T11:22:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-QUEUE-MACOS\"\nOK: 1 modules, 3 tests, 1 workers (load 12.3 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -319,6 +336,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:22:07Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "fe11402ec5969236fccf51df6ae774ad7252565a",
