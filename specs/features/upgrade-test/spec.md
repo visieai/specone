@@ -71,7 +71,7 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 
 - Only the previous release is tested, not every older one; older copies are covered by `skill-releases.json` and the SKILL-UPGRADE tests.
 - The `check` and `os-tests` checkouts fetch one commit, and `scripts/fetch_release_tag.py` fetches only the previous release tag at depth 1; the tests pick it by version among the local tags, without history (CI-FETCH-TAGS).
-- The one-tag fetch keeps CI-FAST-AC01 and CI-HYGIENE-AC02 as written (same steps, matrix and conditions); a docs-only pull request still skips the tests.
+- The one-tag fetch keeps CI-FAST-AC01 and CI-HYGIENE-AC02 as written (same steps, matrix and conditions); the Linux `check` job always runs the tests (CI-SPEED); `os-tests` runs them in the merge queue.
 - The tests run on every code pull request as part of the CLI suite (owner decision 2026-12-22), with a budget under 30 s per OS, so no workflow filter is needed.
 - Config keys keep their values, but `config.toml` need not be byte-identical (owner decision 2026-12-22): a new release may legitimately add config lines on init.
 - Only a committed, clean project is tested (owner decision 2026-12-22), matching how teams work. A dirty tree is not tested separately: init does not read git status for skills.
@@ -116,3 +116,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-23: UPGRADE-TEST-AC01 amended: AC01: the porcelain list also allows .claude/settings.json, where SECRET-LIST-AC08 appends the new deny rules (owner decision 2026-12-23)
 - 2026-12-23: AC01: `.gitattributes` may change too, since STATE-MERGE-AC04 adds the `state.json` merge line on init.
 - 2026-12-23: UPGRADE-TEST-AC01 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)
+- 2026-12-23: Constraint on the one-tag fetch updated (v0.32 final audit): there is no docs-only path since CI-SPEED. AC text unchanged.

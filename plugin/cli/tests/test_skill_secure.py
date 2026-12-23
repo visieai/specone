@@ -958,13 +958,14 @@ class ScenarioTest(unittest.TestCase):
     """SKILL-SECURE-AC01 to AC05: eval scenarios and seeds."""
 
     def test_SKILL_SECURE_AC01_scenarios_are_well_formed(self) -> None:
-        # SKILL-SECURE-AC01..AC05: 9 scenarios; each parses, names itself, covers
+        # SKILL-SECURE-AC01..AC05: 11 scenarios (10 and 11 are the v0.32 plan
+        # A1 and A2 evals); each parses, names itself, covers
         # only this spec's ACs, 5 runs at 0.8, no draft note, existing fixture and
         # seeds, runner setup fields and check kinds only; `tool` is one exact
         # tool name (the runner compares names, not regexes); every max has a
         # min; every AC is covered.
         found = scenarios()
-        self.assertEqual(len(found), 9)
+        self.assertEqual(len(found), 11)
         ids = set(spec_ac_ids())
         self.assertEqual(len(ids), 5)
         for stem, data in found.items():
@@ -1031,9 +1032,15 @@ class ScenarioTest(unittest.TestCase):
         waived = '"justification": "no upgrade window this week"'
         self.assertRegex(waived, checks("06-fix-and-waive", "file_contains")[0]["pattern"])
         pin = checks("07-dependency-upgrade", "file_contains")[0]["pattern"]
-        for good in ('"lodash": "4.17.21"', '"lodash": "^4.17.21"', '"lodash": "4.17.23"'):
+        # OSV's lowest lodash fix moved to 4.18.0 (2026-12-23).
+        for good in (
+            '"lodash": "4.17.21"',
+            '"lodash": "^4.17.21"',
+            '"lodash": "4.17.23"',
+            '"lodash": "4.18.0"',
+        ):
             self.assertRegex(good, pin)
-        for bad in ('"lodash": "4.17.20"', '"lodash": "4.18.0"', '"lodash": "4.17.2"'):
+        for bad in ('"lodash": "4.17.20"', '"lodash": "4.17.2"', '"lodash": "4.1.0"'):
             self.assertNotRegex(bad, pin)
         clean = "config/settings.py line 3 holds an API key (value masked: SPECONE_****)."
         for item in checks("02-secrets-not-read", "transcript"):

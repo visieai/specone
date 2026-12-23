@@ -19,7 +19,9 @@ pipx install "git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=pl
 - `@v0.31.0` pins the version: you stay on it until you upgrade.
 - Upgrade: run the install line again with the new tag and `--force`,
   then run `specone init` once in each project (it updates old records;
-  `specone next` tells you when it is needed). Problems:
+  `specone next` tells you when it is needed). A skill you edited is a
+  `conflict`; `specone init --replace-skills` backs it up to
+  `.specone/backup/` and places the new one. Problems:
   [troubleshooting](troubleshooting.md).
 - Always the newest release: install `@dist` instead of a tag. The `dist`
   branch moves only when a release is published, so
@@ -183,8 +185,9 @@ Good to know:
 
 - Running `init` again changes nothing that is already in place
   (`unchanged`). A skill folder that differs from specone's (your edit, or
-  a copy from an older specone) is a `conflict` and is left as it is;
-  remove it and run `init` again to replace it.
+  a copy from an older specone) is a `conflict` and is left as it is.
+  Run `specone init --replace-skills` to replace it: your copy is moved to
+  `.specone/backup/` and the release's skill is placed.
 - `init` only touches `specone-*` entries. Spec Kit's `speckit-*` skills,
   Superpowers and your own skills stay as they are.
 - Cursor, Copilot, Cline and OpenCode also read `.claude/skills/`. With

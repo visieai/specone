@@ -14,18 +14,17 @@ last_reviewed: 2026-12-22
 
 ## Purpose
 
-Branch protection requires the `os-tests (macos-latest)` check in `.github/workflows/ci.yml`. On a docs-only pull request (`scripts/ci_changes.py` gives `code=false`) every step after checkout is skipped, yet the job still waits for a free macOS runner. On PR #150 (docs only) it waited 15 minutes for a macOS runner with every test step skipped. In the merge queue the macOS entry already runs on `ubuntu-latest` (CI-QUEUE-MACOS-AC01). This spec does the same for a docs-only pull request, so the check reports in seconds; a pull request that changes code still runs on macOS, and any doubt still means code.
+Branch protection requires the `os-tests (macos-latest)` check in `.github/workflows/ci.yml`. On a docs-only pull request (`scripts/ci_changes.py` gives `code=false`) every step after checkout is skipped, yet the job still waits for a free macOS runner. On PR #150 (docs only) it waited 15 minutes for a macOS runner with every test step skipped. In the merge queue the macOS entry already runs on `ubuntu-latest` (CI-QUEUE-MACOS-AC01). This spec does the same for a docs-only pull request, so the check reports in seconds; a pull request that changes code still runs on macOS, and any doubt still means code. CI-SPEED later extended this to every pull request: all `os-tests` entries run on Linux with their steps skipped, and the merge queue runs each on its own OS.
 
 ## Users and scenarios
 
-- A maintainer opens a docs-only pull request: all required checks report without a macOS runner.
-- A maintainer opens a code pull request, or the `changes` job fails: the macOS entry runs on macOS, as today.
+- A maintainer opens a pull request: all required checks report without a macOS or Windows runner.
+- The pull request enters the merge queue: the macOS entry runs on macOS and the Windows shards on Windows.
 
 ## Requirements
 
-- When a pull request's `changes` output `code` is `false` (the same comparison as the step conditions), the system shall run the `os-tests (macos-latest)` entry on `ubuntu-latest`.
-- When `code` is anything else (`true`, empty, or missing because `changes` failed or was cancelled), the system shall run that entry on `macos-latest` for a pull request.
-- When the workflow runs in the merge queue, the system shall keep running that entry on `ubuntu-latest`.
+- When a pull request runs CI, the system shall run every `os-tests` entry on `ubuntu-latest` with its steps after checkout skipped (CI-SPEED-AC01).
+- When the workflow runs in the merge queue or on any other event, the system shall run each entry on its `matrix.os`.
 
 ## Acceptance criteria
 
@@ -50,13 +49,12 @@ Branch protection requires the `os-tests (macos-latest)` check in `.github/workf
 
 - CI-QUEUE-MACOS keeps its AC and Requirement text and gets a History line (owner decision, D0034: done ACs are frozen): "Changed by CI-DOCS-FAST (owner-approved, docs/proposals/2026-12-22-v032-plan.md C3): a docs-only pull request also runs the macOS entry on ubuntu-latest; test_ci_queue_macos.py now expects the CI-DOCS-FAST expression."
 - The `runs-on` tests of CI-QUEUE-MACOS, CI-FAST (AC01) and CI-CACHE (AC02) are updated to the AC01 expression. CI-CACHE still reads both runners for the macOS entry (`macos-latest` and `ubuntu-latest`), so the warm-cache matrix check is unchanged. Any other `runs-on` that contains `github.` or `needs.` fails those tests (the `needs.` rejection is new in `test_ci_cache.py`). CI-FAST and CI-CACHE get a History line: tests changed, AC text unchanged.
-- The fail-closed rule stays (CI-HYGIENE-AC03, CLI-HARDENING-AC09): `scripts/ci_changes.py` is unchanged and writes only `true` or `false`. GitHub compares strings case-insensitively, which is safe because the runner rule and the step conditions use the same comparison.
-- A pull request that changes any non-docs path (docs plus code, an empty diff, or a rename from docs to code, where both paths count) gets `code=true` (CI-HYGIENE-AC01) and keeps macOS.
-- `ci.yml` runs only on `pull_request` and `merge_group`. Adding `push` or `workflow_dispatch` would give `code=true` and so macOS. The triggers stay guarded by the CI-FAST-AC03 and CI-CACHE-AC01 tests (`on:` is only `pull_request` and `merge_group`).
-- The Windows entry stays on `windows-latest` (owner decision): Windows runners did not queue on PR #150, and plan item C3 covers only macOS.
-- The `check`, `mass` and `changes` jobs, the `review-smoke` workflow, branch protection and the merge-queue ruleset are out of scope.
-- Residual risk, accepted: none new; a docs-only pull request runs no tests on any runner today.
-- Expected result, measured after merge (not by a test): on the next docs-only pull request every required check reports and `os-tests (macos-latest)` finishes in under 2 minutes.
+- Since CI-SPEED there is no `changes` job and no `scripts/ci_changes.py` (CI-HYGIENE-AC01): the runner and the step conditions read only the event name, so they cannot disagree, and the merge queue runs every step (fail closed).
+- `ci.yml` runs only on `pull_request` and `merge_group`. Adding `push` or `workflow_dispatch` would run every entry on its `matrix.os`. The triggers stay guarded by the CI-FAST-AC03 and CI-CACHE-AC01 tests (`on:` is only `pull_request` and `merge_group`).
+- The Windows entries first stayed on `windows-latest` (owner decision, plan item C3 covered only macOS); CI-SPEED moved them to `ubuntu-latest` for pull requests, as AC01 says.
+- The `check` and `mass` jobs, the `review-smoke` workflow, branch protection and the merge-queue ruleset are out of scope.
+- Residual risk, accepted: a pull request runs no OS tests; the merge queue runs them before anything lands (CI-SPEED).
+- Expected result, measured after merge (not by a test): on the next pull request every required check reports and each `os-tests` entry finishes in under 2 minutes.
 - No new dependency.
 
 ## Glossary
@@ -80,3 +78,4 @@ Branch protection requires the `os-tests (macos-latest)` check in `.github/workf
 - 2026-12-23: Amended by CI-SPEED-AC01/AC05: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02: `os-tests` runs on Linux for every pull request, not only docs-only ones, and on `matrix.os` in the merge queue; the matrix gains 2 Windows shards. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CI-DOCS-FAST-AC01 and AC02 amended by CI-SPEED-AC01/AC05: `os-tests` runs on Linux, steps skipped, for every pull request, not only docs-only ones, and on `matrix.os` in the merge queue; the matrix gains 2 Windows shards.
 - 2026-12-23: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02 amended: CI-SPEED-AC01/AC05: os-tests runs on Linux, steps skipped, for every pull request and on matrix.os in the merge queue
+- 2026-12-23: Purpose, scenarios, Requirements and Constraints updated to the amended ACs (v0.32 final audit): no `changes` job or `scripts/ci_changes.py`; every pull request runs the OS entries on Linux with steps skipped. AC text unchanged.

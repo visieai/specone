@@ -17,22 +17,24 @@ last_reviewed: 2026-12-12
 CI runs the macOS and Windows test jobs (about 14 minutes) on every pull
 request, also when it changes only docs. The `evals/` code is never linted.
 Some version numbers and install pins are tested to match, others are not,
-so a release can ship with a stale pin. This spec skips the slow OS test
-steps on docs-only pull requests. The required checks still report. It also
-lints `evals/` and adds one test that every version and pin agree.
+so a release can ship with a stale pin. This spec first skipped the slow OS
+test steps on docs-only pull requests; since CI-SPEED they are skipped on
+every pull request and run in the merge queue, and no change is sorted into
+docs and code. The required checks still report. It also lints `evals/` and
+adds one test that every version and pin agree.
 
 ## Users and scenarios
 
-- A maintainer opens a docs-only pull request; its checks finish without the
-  OS test steps. The merge queue still runs them in full (AC03).
+- A maintainer opens a pull request; its `os-tests` checks finish without
+  the OS test steps. The merge queue still runs them in full (AC03).
 - A release is prepared; a test fails if any version or pin was missed.
 
 ## Requirements
 
-- When a pull request changes only docs, the system shall skip the OS test
-  steps but still report the required `os-tests` checks.
-- When the merge queue or a push runs CI, or the changed paths cannot be
-  read, the system shall run every step.
+- When a pull request runs CI, the system shall skip the OS test steps but
+  still report the required `os-tests` checks.
+- When any other event (such as the merge queue) runs CI, the system shall
+  run every step.
 - When `make lint` runs, the system shall check `evals/` for errors and
   formatting.
 - When the tests run, the system shall fail if any version or release tag
@@ -97,10 +99,9 @@ lints `evals/` and adds one test that every version and pin agree.
 
 ## Constraints and non-goals
 
-- No new GitHub Action or dependency; standard library only for the script.
-- The changed paths come from `git diff --name-status <base>...<head>` with
-  enough fetch depth for the merge base; when that fails, the script outputs
-  `code=true` (AC03), so an error never skips tests.
+- No new GitHub Action or dependency.
+- No script sorts the changed paths: the step conditions read only the
+  event name (CI-SPEED-AC01), so there is nothing that can fail open.
 - The `RELEASE_SHA` placeholder itself stays: the FORK-SECURITY-AC07 tests
   expect `visieai/specone/review@RELEASE_SHA`. The `TODO(owner)` note in the
   FORK-SECURITY design is replaced by this spec.
@@ -110,11 +111,9 @@ lints `evals/` and adds one test that every version and pin agree.
 - `make format` also runs `ruff check --fix --select E,F` on `evals/`, as it
   already does for the CLI, the review Action and `scripts/` (owner,
   2026-12-12).
-- When `GITHUB_OUTPUT` is not set (a local run), `scripts/ci_changes.py`
-  prints `code=...` to stdout; CI always sets it (owner, 2026-12-12).
-- Changes CLI-WINDOWS-AC03 in effect: on a docs-only pull request
-  (CI-HYGIENE-AC01) the macOS and Windows jobs still run and report but skip
-  their test steps. As for earlier amendments (PROOF-INPUTS, HARDENING),
+- Changes CLI-WINDOWS-AC03 in effect: on a pull request (CI-HYGIENE-AC02)
+  the macOS and Windows jobs still run and report but skip their test
+  steps. As for earlier amendments (PROOF-INPUTS, HARDENING),
   CLI-WINDOWS gets a History line and its AC text stays as approved; the
   owner approved this change with CI-HYGIENE (D0034).
 - Not covered (owner repo settings): the review smoke job
@@ -125,8 +124,6 @@ lints `evals/` and adds one test that every version and pin agree.
 
 - **Required check:** a CI job name that branch protection must see pass
   before a pull request can merge.
-- **Docs-only change:** a pull request where every changed path passes the
-  AC01 rule.
 - **Merge queue:** GitHub's queue that tests a pull request once more, as a
   `merge_group` event, before it lands on `main`.
 - **Install pin:** a release tag such as `@v0.20.0` in an install command or
@@ -147,7 +144,8 @@ lints `evals/` and adds one test that every version and pin agree.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-ci-hygiene.md.
 - 2026-12-13: CLI-HARDENING-AC09 makes os-tests fail closed (`!= 'false'`, job `if: ${{ !cancelled() }}`); AC text unchanged.
 - 2026-12-18: Changed by CI-FAST (owner-approved with CI-FAST): CI no longer runs on a push to `main` (CI-FAST-AC03), so the push case of AC03 no longer occurs; AC text kept.
-- 2026-12-22: Changed by CI-DEDUP (owner-approved with CI-DEDUP): `mass` now needs `changes` and skips its steps on a docs-only pull request with the same fail-closed rule as `os-tests` (CI-DEDUP-AC02); `evals/` counts as code. AC text unchanged.
+- 2026-12-22: Changed by CI-DEDUP (owner-approved with CI-DEDUP): `mass` now needs `changes` and skips its steps on a docs-only pull request with the same fail-closed rule as `os-tests` (CI-DEDUP-AC02); `evals/` counts as code. No AC changed.
 - 2026-12-23: Amended by CI-SPEED-AC01: CI-HYGIENE-AC01, CI-HYGIENE-AC02, CI-HYGIENE-AC03: the `changes` job and `scripts/ci_changes.py` are removed; `os-tests` steps skip on every pull request and run on any other event. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CI-HYGIENE-AC01, AC02 and AC03 amended by CI-SPEED-AC01: the `changes` job and `scripts/ci_changes.py` are removed; the `os-tests` and `mass` steps after checkout skip on every pull request and run on any other event.
 - 2026-12-23: CI-HYGIENE-AC01, CI-HYGIENE-AC02, CI-HYGIENE-AC03 amended: CI-SPEED-AC01: the changes job and scripts/ci_changes.py are removed; the os-tests and mass steps skip on every pull request and run on any other event
+- 2026-12-23: Purpose, scenarios, Requirements, Constraints and Glossary updated to the amended ACs (v0.32 final audit): no `scripts/ci_changes.py`, no docs-only rule. AC text unchanged.

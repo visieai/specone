@@ -86,10 +86,10 @@ CI runs, for example `check = "make check"` (it runs from the app's folder).
 
 In Claude Code, the specone plugin's hook stops an agent from three
 things. It cannot run `specone approve` (also with `--pr`),
-`specone findings waive`, `specone findings accept`, `specone owner` or
-any specone command with `--force`. It cannot approve a pull request with
-`gh pr review --approve` or `gh api`. It cannot edit a spec's `state.json`
-or `review.sarif` by hand. These are your decisions. Run the command the
+`specone findings waive`, `specone findings accept`, `specone audit
+waive`, `specone owner` or any specone command with `--force`. It cannot approve a pull request with
+`gh pr review --approve` or `gh api`. It cannot edit a spec's `state.json`,
+its `review.sarif` or `.specone/audit-waivers.toml` by hand. These are your decisions. Run the command the
 agent shows you yourself: in Claude Code the slash command (for example
 `/specone:approve CHECKOUT`, `/specone:waive` or `/specone:accept`, which
 only a person can start), or the CLI command in a terminal. The hook is a

@@ -258,7 +258,8 @@ text, into the change note (`- Ticket: PROJ-123`) and the PR text.
 **All settings.** `specone init` writes `.specone/config.toml` with these
 defaults. The CLI reads `[[apps]]`, `[quick]` `max_acs`, `max_apps` and
 `max_files`, `[size]`, `specs_dir`, `ignore_apps`, `[knowledge]`, `[init] rule`,
-`[audit] public_registries`, `[updates] check`, `tools` and `[agents]`
+`[secrets] files`, `[audit] public_registries`, `private_packages` and
+`go_version`, `[updates] check`, `tools` and `[agents]`
 `max_context_tokens` and `stall_hours`; the skills read the rest (`[quick]`
 `allow_new_dependencies`, `[reviewers] spec`, `[models]`, `[audit] schedule`,
 `[ci] pr_check` and `[agents]` `max_tool_calls`).

@@ -102,8 +102,8 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-04: AC01 missing-`--by` errors include an example approval command (accepted follow-up item 6).
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-07: Amended by PROOF-INPUTS (D0051 item 3): the approval also records `test_hash` and `test_field_hashes`; a changed `test` or `tests` makes it stale.
-- 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): a review or verify fix with no behavior change uses `--no-behavior-change`, not the forced override.
-- 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): the skills never use `--force`; in Claude Code the hook refuses `approve` and `--force` from agents; `specone validate` also warns `waived_blocker`.
+- 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): CLI-APPROVE-AC04: a review or verify fix with no behavior change uses `--no-behavior-change`, not the forced override.
+- 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): CLI-APPROVE-AC04: the skills never use `--force`; in Claude Code the hook refuses `approve` and `--force` from agents; `specone validate` also warns `waived_blocker`.
 - 2026-12-22: AC06 added (owner, v0.31): approve several specs in one command.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-approve.md.
 - 2026-12-23: To be amended by LEGACY-BASELINE (AC01 to AC04): `specone approve --baseline [<ID>...]` records a baseline approval for legacy specs without a move; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
