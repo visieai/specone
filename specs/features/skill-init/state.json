@@ -27,7 +27,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "737451b702a6ee8b04d3ff4b1e127166a570bb1f",
+      "dirty": false,
+      "duration_s": 2.528,
+      "started_at": "2026-12-23T17:12:48Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-INIT\"\nOK: 2 modules, 49 tests, 5 workers (load 5.0 on 10 CPUs)\n",
+      "move_index": 2,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": "draft",
