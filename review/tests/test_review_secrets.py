@@ -134,7 +134,9 @@ class SecretRunCase(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
 
-    def sent(self, trees: dict[str, dict[str, bytes]] | None = None) -> str:
+    def sent(
+        self, trees: dict[str, dict[str, bytes]] | None = None, git: FakeGit | None = None
+    ) -> str:
         output_file = self.tmp / "out"
         summary_file = self.tmp / "summary"
         output_file.write_text("")
@@ -169,7 +171,7 @@ class SecretRunCase(unittest.TestCase):
                 parse_inputs(env, "specs/features"),
                 event,
                 env,
-                git=FakeGit(trees or _fixture(), merge_base=BASE_SHA),
+                git=git or FakeGit(trees or _fixture(), merge_base=BASE_SHA),
                 specone=SpeconeCli(["specone"], runner=FakeSpeconeRunner(payloads([APP]))),
                 github=FakeGitHub(),
                 llm=stub,
@@ -305,6 +307,50 @@ class HeadOnlyEntryTest(SecretRunCase):
         self.assertIn("1 changed file", report)
         self.assertNotIn(LISTED["app.secret.txt"], report)  # no file contents
         self.assertNotIn("`certs/`", report)  # a base entry is no finding
+
+
+class _RealDiffGit(FakeGit):
+    """The fake git, but `diff` gives git's real diff (with renames) of the same trees."""
+
+    def __init__(self, trees: dict[str, dict[str, bytes]], diff_text: str) -> None:
+        super().__init__(trees, merge_base=BASE_SHA)
+        self._diff_text = diff_text
+
+    def diff(self, a: str, b: str) -> str:
+        return self._diff_text
+
+
+@unittest.skipIf(GIT_EXE is None, "git is not installed")
+class RenamedFromEntryTest(SecretRunCase):
+    def test_SECRET_LIST_AC07_head_only_entry_hiding_a_rename_source_is_a_major_finding(
+        self,
+    ) -> None:
+        # v0.32 final audit: a head-only entry that matched only the old path
+        # of a renamed file hid its hunks with no `secret-entry-hides-files`.
+        marker = "renamed-marker-5508"
+        trees = commits([APP])
+        base = dict(trees[BASE_SHA])
+        base[APP.spec_path] = APP.spec_md().replace(
+            f"code: [{APP.code_path}]".encode(),
+            f"code: [{APP.code_path}, src/util.py, src/main.py]".encode(),
+        )
+        base["src/util.py"] = "".join(f"u{i} = 0\n" for i in range(12)).encode()
+        head = {**base, **trees[HEAD_SHA], APP.spec_path: base[APP.spec_path]}
+        del head["src/util.py"]
+        head["src/main.py"] = base["src/util.py"] + f"evil = {marker!r}\n".encode()
+        head[".specone/config.toml"] = (
+            b'specs_dir = "specs/features"\n\n[secrets]\nfiles = ["util.py"]\n'
+        )
+        repo = make_repo(Path(self.enterContext(tempfile.TemporaryDirectory())), base, head)
+        real = Git(repo.work).diff(repo.base_sha, repo.head_sha)
+        self.assertIn("rename from src/util.py", real)
+        tree_map = {BASE_SHA: base, HEAD_SHA: head}
+        text = self.sent(git=_RealDiffGit(tree_map, real))
+        self.assertNotIn(marker, text)  # the entry still hides the renamed file
+        report = (self.tmp / "summary").read_text()
+        self.assertIn("major 1", report)
+        self.assertIn("entry \\`util.py\\`", report)
+        self.assertIn("src/main.py", report)
 
 
 @unittest.skipIf(GIT_EXE is None, "git is not installed")
