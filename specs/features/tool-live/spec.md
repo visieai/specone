@@ -115,10 +115,11 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 <!-- "- [ ] question" while open, "- [x] question: answer" once resolved.
      A spec cannot be approved while questions are open. -->
 
-- [ ] Default models: the cheap `gemini-3.1-flash-lite`, `deepseek/deepseek-flash` and `gpt-6.2-sol`, or stronger ones (a Gemini pro model, `deepseek-v4-pro`) for a fairer test at several times the cost? Recommended: the cheap ones; `--model` covers a stronger run.
-- [ ] Also run Antigravity CLI (`agy`), which replaced Gemini CLI? Recommended: no, not in this spec; add it later as one more tool row.
+- [x] Default models: the cheap `gemini-3.1-flash-lite`, `deepseek/deepseek-flash` and `gpt-6.2-sol`, or stronger ones (a Gemini pro model, `deepseek-v4-pro`) for a fairer test at several times the cost? Recommended: the cheap ones; `--model` covers a stronger run. Owner (2026-12-23): the cheap ones.
+- [x] Also run Antigravity CLI (`agy`), which replaced Gemini CLI? Recommended: no, not in this spec; add it later as one more tool row. Owner (2026-12-23): no, later.
 
 ## History
 
 - 2026-12-23: Created (owner: live test Gemini, DeepSeek and others in v0.32).
 - 2026-12-23: Revised after spec review: setup failure, Ctrl-C cleanup, tool-call-based checks, docs insertion point and version source.
+- 2026-12-23: Open questions closed with the owner's answers (cheap default models; Antigravity later).
