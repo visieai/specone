@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVER-HUMAN",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -234,11 +234,20 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:14:54Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "90c7939147d2323c06cad542f351e21f41530b94",
-    "at": "2026-12-23T10:26:58Z"
+    "commit": "2d0750f31e1cee6282e2fcdec62792e8e9086556",
+    "at": "2026-12-23T17:14:51Z"
   },
   "previous_ac_hashes": {
     "WAIVER-HUMAN-AC01": "6d74bce6395e0a7fde8c1f33ee0516b46f252c336e50003e3f3615b92d326a7a",

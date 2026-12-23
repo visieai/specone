@@ -57,7 +57,6 @@
               "at": "2026-12-23T10:26:58Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "e1f045472e54abe5eef7d725ae5e30cf3c6367dd467986022195cbd64bd3ef69"
             }
@@ -67,16 +66,19 @@
       "properties": {
         "spec_id": "WAIVER-HUMAN",
         "last_review": {
-          "commit": "90c7939147d2323c06cad542f351e21f41530b94",
-          "spec_sha256": "6b5c2af8f07c1deb7d92dda05840065c2d316b78e3ad0fd512791e861f3c8bc5",
-          "ac_sha256": "56cdbc283b77c21d5fc824e2ab27b3fa26fafab4f4812cbbc9d445333fc143c6",
-          "at": "2026-12-23T10:26:58Z",
+          "commit": "2d0750f31e1cee6282e2fcdec62792e8e9086556",
+          "spec_sha256": "ab8c44e8a12fe6f63fe1ae2ca3ed29e041e05b2365ded3f08f326aef6e5a0c52",
+          "ac_sha256": "39bf62af2ce4faae81740676e4bcaed000a4443b5e52df24ac8c2059e7f334aa",
+          "at": "2026-12-23T17:14:51Z",
           "lenses": {
-            "spec-compliance": "90c7939147d2323c06cad542f351e21f41530b94",
-            "security": "90c7939147d2323c06cad542f351e21f41530b94"
+            "spec-compliance": "2d0750f31e1cee6282e2fcdec62792e8e9086556",
+            "security": "2d0750f31e1cee6282e2fcdec62792e8e9086556"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
             "2.2": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
