@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "WAIVER-STORE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,22 @@
       "started_at": "2026-12-23T06:38:21Z",
       "output_tail": "python3 scripts/test_spec.py \"WAIVER-STORE\"\nOK: 2 modules, 108 tests, 1 workers (load 10.6 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-STORE",
+      "command_sha256": "d86fc5af51b3d3cdc42b3a3c980fb091b0679f4ed3dc6f6e995e7b753450dccc",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3213e55ab09121f247a73b41a39a76a9e157f953",
+      "dirty": false,
+      "duration_s": 6.115,
+      "started_at": "2026-12-23T06:40:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-STORE\"\nOK: 2 modules, 108 tests, 7 workers (load 3.7 on 10 CPUs)\n",
+      "move_index": 8,
       "collection_error": false
     }
   ],
@@ -132,10 +148,29 @@
       "note": "verify fix: mypy type of a reused variable, no behavior change",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T06:40:45Z",
+      "by": "specone",
+      "note": "verify fix mypy types and review nit unused-exists-field, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T06:40:55Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "91a29ffa4527329e64233f39fdf42a43612c023b",
-    "at": "2026-12-23T06:39:54Z"
+    "commit": "3213e55ab09121f247a73b41a39a76a9e157f953",
+    "at": "2026-12-23T06:40:55Z"
   }
 }
