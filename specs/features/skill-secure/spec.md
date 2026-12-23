@@ -102,3 +102,4 @@ last_reviewed: 2026-11-30
 - 2026-12-23: To be changed by SEVERITY-ONE (step 9 summary shows the severity mapping line after the report path); pending owner approval.
 - 2026-12-23: To be changed by WAIVER-STORE (draft): AC05 (an advisory with an unexpired stored waiver is listed as waived, not offered and not asked about; a new advisory waiver is stored for 30 days). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: SKILL-SECURE-AC05 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; an advisory with an unexpired stored waiver is not offered or asked about.
+- 2026-12-23: To be amended by WAIVER-HUMAN (draft): SKILL-SECURE-AC05's new advisory waiver is stored only when the owner types the shown command. AC text unchanged until `specone amend` and the owner's approval.

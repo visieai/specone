@@ -123,3 +123,4 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 - 2026-12-23: Created (owner: live test Gemini, DeepSeek and others in v0.32).
 - 2026-12-23: Revised after spec review: setup failure, Ctrl-C cleanup, tool-call-based checks, docs insertion point and version source.
 - 2026-12-23: Open questions closed with the owner's answers (cheap default models; Antigravity later).
+- 2026-12-23: To be amended by TOOL-LIVE-AGY (draft): AC01 and AC02 gain a fourth tool, `antigravity` (`agy`, sign-in check `agy login --status`); the Constraints lines "tests Gemini CLI only", "Not covered: ... other tools", the fakes list and the cost line, and the closed question "Antigravity later" (owner 2026-12-23: nothing left for v0.33). AC text unchanged until `specone amend` and the owner's approval.
