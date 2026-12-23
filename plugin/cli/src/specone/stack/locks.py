@@ -1141,8 +1141,10 @@ def _pipfile_tree(
 
 # `bun.lock` is JSON with `//` and `/* */` comments and trailing commas; both
 # are dropped outside strings before `json` reads it (MORE-LOCKFILES-AC02).
-JSONC_COMMENT_RE = re.compile(r'("(?:[^"\\\n]|\\.)*")|//[^\n]*|/\*[\s\S]*?\*/')
-JSONC_COMMA_RE = re.compile(r'("(?:[^"\\\n]|\\.)*")|,(?=\s*[}\]])')
+# An unclosed string or comment is taken to its line or file end, so each
+# start is scanned once (linear time); `json` then refuses the text.
+JSONC_COMMENT_RE = re.compile(r'("(?:[^"\\\n]|\\.)*"?)|//[^\n]*|/\*[\s\S]*?(?:\*/|\Z)')
+JSONC_COMMA_RE = re.compile(r'("(?:[^"\\\n]|\\.)*"?)|,(?=\s*[}\]])')
 BUN_LOCK_VERSIONS = (0, 1)
 PYLOCK_NOT_REGISTRY = ("vcs", "directory", "archive")
 
