@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PLUGIN-BASE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -147,6 +147,15 @@
       "rework": false,
       "forced": false,
       "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T18:16:55Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -158,5 +167,9 @@
     "PLUGIN-BASE-AC06": "bc47dd294c58e435ea440160571f01692978fcad7e9cc0da1bd567e3e4f8478d",
     "PLUGIN-BASE-AC07": "d7399fa66269ba38714fed334f38a0925ea38ca93caacc43f691c97ca1657005"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
+    "at": "2026-12-23T18:16:49Z"
+  }
 }
