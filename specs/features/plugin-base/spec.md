@@ -101,7 +101,12 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
   ```text shared:secret-files
   Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
   `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-  `.pypirc`), not even to search inside them.
+  `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+  `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+  `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+  `secrets/`, and the `[secrets] files` entries in `.specone/config.toml`;
+  `.env.example`, `.env.sample` and `.env.template` are allowed), not even
+  to search inside them.
   ```
 
   ```text shared:finish-command

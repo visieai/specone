@@ -866,7 +866,18 @@ or `files` entry when one file is to blame.
   `specone init --audit-schedule` again), `pr_check_workflow_exists` and
   `pr_check_workflow_outdated` (the same for `--pr-check` and
   `.github/workflows/specone-check.yml`, FLOW-SHIP-AC03; outdated only for an
-  older version).
+  older version), `secret_allow_denied` (an allowed example env file or a
+  file a `[secrets] files` `!` entry allows exists, and a deny rule in
+  `.claude/settings.json` still refuses it; `files` names it, the message
+  names the rule, which is kept, SECRET-LIST-AC08) and
+  `secrets_config_invalid` (a bad `[secrets]` value or `files` entry; every
+  `!` entry is off until it is fixed, SECRET-LIST-AC05; also in
+  `specone findings scope` and `specone audit` `warnings`).
+- `specone validate` (in `issues`): `secrets_config_invalid` (error, the
+  same message) and `secrets_entry_ignored` (warning: an adding entry
+  matches specone's own files, `.specone/` or `spec.md`, `design.md`,
+  `state.json` or `review.sarif` under `specs_dir`, and never applies to
+  them), SECRET-LIST-AC05.
 - `specone context` (in `warnings`): `app_unknown` (the spec's `app` is not in
   `[[apps]]`), `file_over_budget` (a knowledge file is over
   `file_token_budget`), `module_paths_invalid` (a module file has no valid

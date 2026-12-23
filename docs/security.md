@@ -74,6 +74,17 @@ Each `packages[]` row has its own `upgrade_major` for its `upgrade_to`.
 The text output adds `(major)` to each such upgrade line. The JSON
 fields are in [CLI JSON output](cli-json.md#speconeaudit1).
 
+## Secret files
+
+specone keeps agents away from secret files (the list is in
+[install](install.md#secret-files)). In Claude Code the plugin's hook
+refuses the agent's file tools (Read, Edit, Write, MultiEdit, NotebookEdit,
+Grep, Glob) and the shell commands it can check when they name one of
+these files. The hook is not an OS-level block: a script or a program the
+agent starts can still open a file the hook never sees. To close that gap,
+use the host's sandbox; in Claude Code, list the files under
+`sandbox.filesystem.denyRead` in `.claude/settings.json`.
+
 ## Run it on every pull request
 
 Add this file as `.github/workflows/specone-audit-pr.yml`. Replace `<tag>`

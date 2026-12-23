@@ -187,12 +187,17 @@ No config and not
 ## secrets.py
 
 ```python
-DENYLIST: tuple[str, ...] = (".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx",
-    "id_rsa*", "id_ed25519*", "credentials*", ".npmrc", ".netrc", ".pypirc")
+DENYLIST: tuple[str, ...]            # 27 name, path (`.kube/config`) and folder (`.ssh/`) patterns
+ENV_EXAMPLES: tuple[str, ...]        # .env.example, .env.sample, .env.template: allowed
 IGNORED_DIRS: frozenset[str] = frozenset({".git", "node_modules", ".venv", "venv",
     "__pycache__", "dist", "build", ".specone", "out", "coverage", ".next"})
 
-def is_secret(name: str) -> bool     # fnmatchcase(name.lower(), p) for p in DENYLIST; name only
+def parse_rules(config, root) -> SecretRules   # built-in list + `[secrets] files`; .error, .ignored
+def load_rules(start) -> SecretRules           # nearest .specone/config.toml, bounded read; fail safe
+def active(rules)                              # context manager; cli.main runs each command in it
+def secret_match(path, rules=None, *, allow=True) -> str | None  # the one matcher; what matched
+def is_secret(path, rules=None) -> bool        # secret_match(...) is not None
+def deny_forms(rules=None) -> list[str]        # Claude Code deny rule patterns (init)
 def walk_files(root: Path) -> Iterator[Path]
     # CLI-PROJECT-AC04. In a git repo: `git ls-files -z --cached --others
     # --exclude-standard` with cwd=root (so .gitignore decides), folder
@@ -210,6 +215,15 @@ def read_text_bounded(path: Path, limit: int = 1_000_000) -> str  # UTF-8; OSErr
 Every read of a file specone does not write itself goes through
 `read_bounded` (no symlink, FIFO or secret name). Every git call goes
 through `git` or `run_quietly`.
+
+`secret_match` is the one matcher (SECRET-LIST): a name pattern matches the
+file name, a path pattern the path's last parts, a folder pattern any
+folder below the project root (every folder outside it). The project's
+`[secrets] files` entries follow gitignore rules after the built-in list;
+the last match wins, `!` allows one exact file, and no entry hides
+specone's own files. Callers pass whole paths, never only a name. The hook
+(`guard.py`) loads the rules from the call's `cwd`; the review Action keeps
+a mirror in `review/src/specone_review/secrets.py`.
 
 ## frontmatter.py
 

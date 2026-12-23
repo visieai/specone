@@ -282,15 +282,28 @@ specone can check the output of these tools without changing their files.
 
 specone keeps agents away from secret files: `.env` and `.env.*`, keys
 (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`),
-`credentials*`, `.npmrc`, `.netrc` and `.pypirc`. Every skill says never to
+`credentials*`, `.npmrc`, `.netrc`, `.pypirc`, `.yarnrc.yml`,
+`.git-credentials`, `pip.conf`, `pip.ini`, `*.tfvars`, `*.tfstate`,
+`.pgpass`, `.dockercfg`, `.docker/config.json`, `.kube/config`, `*.jks`,
+`*.keystore`, and every file under a `.ssh/`, `.aws/` or `secrets/` folder.
+`.env.example`, `.env.sample` and `.env.template` are allowed. Add your own
+files with `[secrets] files` in `.specone/config.toml` (see the
+[guide](guide.md)): gitignore-style patterns such as `"certs/"` or
+`"*.secret.txt"`. A tracked file with no secret in it, such as `pip.conf`,
+stays refused until the project allows that one file with `!<path>`, such
+as `"!pip.conf"`; `!` never opens a key file. Every skill says never to
 open them, and in Claude Code this is enforced:
 
 - **The plugin's hook** refuses any Read, Edit, MultiEdit, Write,
   NotebookEdit, Grep, Glob or Bash call that names one of these files, in the main session and in subagents.
-  Claude is told why and asks you to handle the file yourself.
+  Claude is told why and asks you to handle the file yourself. It also
+  refuses an agent's change to `[secrets]`: you change it yourself.
 - **`specone init`** adds matching `Read(...)` and `Edit(...)` deny rules to
   `.claude/settings.json` when the project uses Claude Code (`--tools claude`
-  or an existing `.claude/` folder). Your other settings are kept.
+  or an existing `.claude/` folder), also for your `[secrets] files`
+  entries. Your other settings are kept, and no rule is ever removed: a
+  deny rule has no exceptions, so init warns (`secret_allow_denied`) when
+  one still refuses an allowed file.
 
 Setup turns on prompt suggestions in Claude Code: `specone init` sets
 `"promptSuggestionEnabled": true` in that file when the key is absent, so Claude Code can show your likely next prompt (such as the

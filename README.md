@@ -45,8 +45,9 @@ files and tasks that cover every AC).
   person can start). In Claude
   Code a hook stops agents from approving, waiving, accepting or forcing
   on their own ([details](docs/troubleshooting.md#is-a-human-only-command-or-written-only-by-the-specone-cli)).
-- **Secrets stay out:** agents never open `.env`, keys or credentials
-  files; in Claude Code a hook refuses every tool call that names one
+- **Secrets stay out:** agents never open keys, credentials and token files
+  (such as `.env`), or files you list in `[secrets] files`; in Claude Code a
+  hook refuses every tool call that names one
   ([details](docs/install.md#secret-files), [what specone trusts](SECURITY.md)).
 - **Next step often one key away:** setup turns on prompt suggestions in
   Claude Code, so the `Next:` step often shows as grey text you accept

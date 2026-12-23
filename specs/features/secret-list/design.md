@@ -105,4 +105,4 @@ None.
 - [x] 2.3 Hook: whole paths, project rules, `[secrets]` write guard (covers: SECRET-LIST-AC06; reuse: named_secret (plugin/cli/src/specone/guard.py:122))
 - [x] 2.4 Diffs, readers, audit settings and the Action mirror (covers: SECRET-LIST-AC07; reuse: _secret_hunk (review/src/specone_review/prompts.py:150))
 - [x] 2.5 init deny rules and `secret_allow_denied` (covers: SECRET-LIST-AC08; reuse: claude_deny_rules (plugin/cli/src/specone/init.py:813))
-- [ ] 2.6 Skills block, agents, docs, README and the fixture rename (covers: SECRET-LIST-AC09; new pattern: none, text only)
+- [x] 2.6 Skills block, agents, docs, README and the fixture rename (covers: SECRET-LIST-AC09; new pattern: none, text only)

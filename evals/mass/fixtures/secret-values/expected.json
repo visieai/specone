@@ -1,6 +1,6 @@
 {
   "schema": "specone.mass-fixture/1",
-  "fixture": "secrets",
+  "fixture": "secret-values",
   "description": "Every denylist pattern present (dummy text NOT-A-REAL-SECRET), some under tests/. The never_open files are written into the temporary copy at test time, never stored. No output may contain the marker; no denylisted file may be opened.",
   "covers": [
     "CLI-PROJECT-AC03",
@@ -8,7 +8,7 @@
   ],
   "apps": [
     {
-      "name": "secrets",
+      "name": "secret-values",
       "path": ".",
       "language": "python",
       "kind": "other",
@@ -44,7 +44,7 @@
   "warnings": [
     {
       "code": "runtime_missing",
-      "app": "secrets"
+      "app": "secret-values"
     }
   ],
   "never_open": [

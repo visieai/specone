@@ -26,7 +26,7 @@ the code is one or two lines at most.
 | `broken-manifests` | invalid `api/pyproject.toml`, cut-off `web/package.json` | `manifest_invalid` warnings; values from other files still listed; exit 0 |
 | `python-stdlib` | stdlib-only package (`tasklib/__init__.py`, `tests/test_*.py`), no manifest | a Python app (CLI-INIT-AC01); test command `python3 -m unittest` (CLI-STACK-AC02) |
 | `empty` | README only | no apps, `no_apps` warning, config still written |
-| `secrets` | every denylist pattern (CLI-PROJECT-AC03), some under `tests/`; the files are written at test time from `never_open`, not stored | no denylisted file is opened; the marker `NOT-A-REAL-SECRET` never shows up in any output |
+| `secret-values` | every denylist pattern (CLI-PROJECT-AC03), some under `tests/`; the files are written at test time from `never_open`, not stored | no denylisted file is opened; the marker `NOT-A-REAL-SECRET` never shows up in any output |
 
 The uv shape is covered by `python-pep621` and `monorepo`. The Dockerfile-only
 runtime and FastAPI shapes are covered by `python-requirements-pinned`.
@@ -65,9 +65,9 @@ lockfile's presence.
   folder's name (CLI-INIT-AC01). The fixtures are not git repositories, so the
   walker falls back to skipping hidden and build folders.
 - `broken-manifests` holds invalid files on purpose. Do not "fix" them.
-- `secrets` stores no secret-named file, so a push is never blocked by
+- `secret-values` stores no secret-named file, so a push is never blocked by
   secret scanning. The test helpers (`evals/mass/runner.py` `prepare`,
   `plugin/cli/tests/support.py` `copy_fixture`) write each `never_open` file
   into the temporary copy, with `secret_marker` as its only line.
-- `secrets/expected.json` names the marker string, so leave expected.json out
+- `secret-values/expected.json` names the marker string, so leave expected.json out
   when checking that the marker never appears in output.

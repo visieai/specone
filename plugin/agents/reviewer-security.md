@@ -75,7 +75,12 @@ words. Never write a working exploit or name a live target.
   the data flow.
 - Never read secret files: `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
   `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-  `.pypirc`. A secret file that is tracked by git is itself a finding;
+  `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+  `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+  `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+  `secrets/`, and the `[secrets] files` entries in `.specone/config.toml`
+  (`.env.example`, `.env.sample` and `.env.template` are allowed). A secret
+  file that is tracked by git is itself a finding;
   report its path without opening it.
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
