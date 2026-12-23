@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FETCH-TAGS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -173,6 +173,23 @@
       "move_index": 8,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-FETCH-TAGS",
+      "command_sha256": "f1798567becca080ced2a6c3aad0ebede1b5971014505d7cfaeba6869c6e1c26",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a32d93d4ad2c57973f3e6a28e91185c671c0e52d",
+      "dirty": false,
+      "duration_s": 5.249,
+      "started_at": "2026-12-23T11:21:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-FETCH-TAGS\"\nOK: 2 modules, 16 tests, 1 workers (load 10.5 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -301,6 +318,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:22:04Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
