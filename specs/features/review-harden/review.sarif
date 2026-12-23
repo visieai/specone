@@ -67,16 +67,19 @@
       "properties": {
         "spec_id": "REVIEW-HARDEN",
         "last_review": {
-          "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+          "commit": "ca67c611c87b614a6efe573b479b2c785bdd6f9f",
           "spec_sha256": "b17d1a6f2f5be8bcab37db82b16df7ee4a3745bb6d14a25cfbfa8224ab965854",
           "ac_sha256": "4567cffce046961b5bf53f24f176e010ad407fa7104644dc29eb889769132d00",
-          "at": "2026-12-23T06:21:31Z",
+          "at": "2026-12-23T08:18:02Z",
           "lenses": {
-            "spec-compliance": "9906ab310029fead0e102b9197f8871dec15d84a",
-            "security": "d09710336bd6b9c635e147611f636855105723d5"
+            "spec-compliance": "b96a216f9c79785b04582f341bd25dfc93cc2100",
+            "security": "ca67c611c87b614a6efe573b479b2c785bdd6f9f"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
