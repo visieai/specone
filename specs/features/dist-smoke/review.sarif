@@ -163,16 +163,19 @@
       "properties": {
         "spec_id": "DIST-SMOKE",
         "last_review": {
-          "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
-          "spec_sha256": "b85353ffe783eef7dc9af173699fe038939fec60dab47c8e8b9caec5149c1409",
+          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+          "spec_sha256": "cf0070f327a0fe51d7fdfcd6f1fb65c1f11655482569fbac0aa51e1aa2131ecf",
           "ac_sha256": "63e30f53f8bba8c273a3ecd50d172754f16dcd86cdc129e030edc3a8c190d6b5",
-          "at": "2026-12-22T18:54:54Z",
+          "at": "2026-12-23T08:18:27Z",
           "lenses": {
-            "spec-compliance": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
-            "security": "4e99b550c8730ce183fd829ebc74d967acc3fe53"
+            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
+            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.2": "4e99b550c8730ce183fd829ebc74d967acc3fe53"
           }
