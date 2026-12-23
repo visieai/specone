@@ -110,3 +110,4 @@ stops the spec, is in CLI-FINDINGS.
 - 2026-12-13: CLI-HARDENING-AC02 makes a non-object history or runs item a clean error (exit 1 naming the file); AC text unchanged.
 - 2026-12-21: Changed by CONTEXT-TRIM (owner decision D0056 item 3): the constraint "recorded only when a second independent pass reproduces it" now holds for blocker and major findings only; minor and nit findings are recorded as found, with `"verified": false`, in both lanes (CONTEXT-TRIM-AC05). AC text unchanged.
 - 2026-12-22: Amended by EARLY-SYNC-AC03: AC01's step 1 also starts the spec sync agent, right after the green run. AC text unchanged.
+- 2026-12-23: Amended by REVIEW-LOOP-AC02/AC04: SKILL-REVIEW-AC04: review fixes stop after 3 rounds (`review_round_limit`); the owner is asked. Applies only through `specone amend` after the owner approves REVIEW-LOOP. AC text unchanged.
