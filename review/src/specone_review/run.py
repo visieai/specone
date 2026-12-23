@@ -36,6 +36,7 @@ from specone_review import (
     noise,
     publish,
     sarif,
+    secrets,
     specdoc,
     summary,
 )
@@ -590,9 +591,15 @@ def _build(
     only when the head has specs.
     """
     head = materialize(git, event.head_sha, workdir / "head")
+    secrets.use_entries(secrets.config_entries(head), inputs.specs_path)
     if not any((head / inputs.specs_path).rglob("spec.md")):
         return _Sources(event, merge_base, head, [], None)
     base_dir = materialize(git, merge_base, workdir / "base")
+    # SECRET-LIST-AC07: the base and head `[secrets] files` adding entries both
+    # apply, so a pull request can never drop one; a `!` entry never applies.
+    secrets.use_entries(
+        [*secrets.config_entries(base_dir), *secrets.config_entries(head)], inputs.specs_path
+    )
     diff = parse_diff(diff_text())
     # A fork's own state file cannot re-approve an AC (REVIEW-CHECKS-AC04).
     review_map = build_map(
