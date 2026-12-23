@@ -272,7 +272,8 @@
         },
         {
           "ruleId": "spec-compliance/set-label-amend-missing",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "AC01 still names the set \"Only blockers and majors\", but security/SKILL.md now offers \"Only critical, high and unknown\" (SECURITY-CLARITY-AC02) and this spec has no History line for that amendment."
           },
@@ -301,10 +302,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T08:18:26Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-23T10:00:49Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+              "at": "2026-12-23T10:00:49Z"
+            },
             "waiver": null,
             "acceptance": null,
             "baseline": {
@@ -316,13 +322,13 @@
       "properties": {
         "spec_id": "CLEAR-QUESTIONS",
         "last_review": {
-          "commit": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-          "spec_sha256": "2eda8be90002aefb239d92d72df99318756a8ce37879a03f5132cb913f2843cf",
-          "ac_sha256": "51483ae4f15b8fbdba05d096d7abe143b3dbb50dad838e0a05976479d88263bc",
-          "at": "2026-12-23T08:18:26Z",
+          "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+          "spec_sha256": "03b6d2b0cd8ad007df59750ef3efbdcf59dd76a793c9e1c2ea6f364b66efd20f",
+          "ac_sha256": "24843b57cf55b68154c781d7b62fa05a6d724d88a3424272463fad6e82e102f9",
+          "at": "2026-12-23T10:00:50Z",
           "lenses": {
-            "spec-compliance": "00c80a3869c90dd1e3dca89efd64b5179f9ab108",
-            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
+            "spec-compliance": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+            "security": "f66010d90753ab5108f682d466ff4c5a49b8730c"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
