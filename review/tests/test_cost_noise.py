@@ -1445,6 +1445,14 @@ class UndercountedBudgetTest(unittest.TestCase):
         self.assertEqual(len(stub.requests), 1)
         self.assertLessEqual(meter.report().usd or Decimal(0), Decimal("0.0035"))
 
+    def test_COST_NOISE_AC04_openai_count_is_an_estimate_from_bytes(self) -> None:
+        # llm-provider: openai counts ceil(UTF-8 bytes / 3), not provider tokens
+        # (REVIEW-HARDEN-AC05), so that budget may be passed by one call.
+        client = OpenAICompatibleClient("k", "https://llm.test", "m")
+        meter = budget.Meter(client, PRICE, Decimal("100"), 10**9)
+        req = LlmRequest(system="s" * 1000, prefix="p" * 1000, user="u" * 1001, max_tokens=1)
+        self.assertEqual(meter.count_input_tokens(req), 1001)
+
     def test_COST_NOISE_AC04_exact_counts_keep_the_worst_case(self) -> None:
         flat = budget.Price(Decimal("1"), Decimal("0"), Decimal("1"), Decimal("0"))
         stub = StubLlm([reply(input_tokens=1000), reply(input_tokens=1000)], tokens=1000)
