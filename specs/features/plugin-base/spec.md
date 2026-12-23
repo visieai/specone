@@ -53,7 +53,7 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 
 - **Given** a project with specs
 - **When** the user runs `/specone:status`
-- **Then** it shows one row per spec with ID, state, lane, tested/total ACs and what waits for the user, all taken from `specone status --json` (CLI-WORKFLOW-AC06); rows with something waiting for the user come first, then the rest by ID; with no specs it says "No specs yet"; the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023)
+- **Then** it shows one row per spec with ID, state, lane, tested/total ACs and what waits for the user, all taken from `specone status --json` (CLI-WORKFLOW-AC06); rows with something waiting for the user come first, then the rest by ID; with no specs it says "No specs yet"; the last message is exactly one next step from `specone next --json`, with an offer to run it, except a human-only step, which is shown but never offered (D0023)
 
 ### PLUGIN-BASE-AC05: Install eval
 
@@ -63,7 +63,7 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 
 ### PLUGIN-BASE-AC06: Shared skill blocks are exact copies
 
-- **Given** every `SKILL.md` in the plugin and the shared skill blocks defined in Constraints below
+- **Given** every `SKILL.md` in the plugin except the owner-only commands (`approve`, `waive`; OWNER-COMMANDS), and the shared skill blocks defined in Constraints below
 - **When** the unit tests run
 - **Then** every skill contains the `find-cli`, `python-check` and `secret-files` blocks; every user command except help contains `finish-command`, every internal step (`user-invocable: false`) contains `finish-step`; every skill that asks the user a question about a spec contains `record-question`; each copy matches its block word for word (line breaks aside); and the patterns in `secret-files` are exactly the CLI's secret-file denylist (CLI-PROJECT-AC03)
 
@@ -71,7 +71,7 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 
 - **Given** every skill in the plugin
 - **When** the unit tests run
-- **Then** the user commands are exactly `spec`, `fix`, `help`, `status`, `security` and `init`; `plan`, `implement`, `review`, `verify` and `done` are internal steps (`user-invocable: false`); `build`, `validate`, `superpowers-check` and `secure` exist neither as skills nor as portable copies, and no skill or agent names them as commands (owner plan 2026-12-02, section B)
+- **Then** the user commands are exactly `spec`, `fix`, `help`, `status`, `security` and `init`, plus the owner-only commands `approve` and `waive` (`disable-model-invocation: true`, OWNER-COMMANDS-AC02); `plan`, `implement`, `review`, `verify` and `done` are internal steps (`user-invocable: false`); `build`, `validate`, `superpowers-check` and `secure` exist neither as skills nor as portable copies, and no skill or agent names them as commands (owner plan 2026-12-02, section B)
 
 ## Constraints and non-goals
 
@@ -151,5 +151,6 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section B)): new AC07 the user commands are the B.1 set and the removed commands are gone; `code:` follows the renamed `security` skill where listed.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section C.3, recheck round 2): the `record-question` shared block (Constraints) sends the question on stdin, like every other free text, and records it just before the message that asks it (one timing rule in every skill).
 - 2026-12-02: Prose only (owner plan 2026-12-02 (PROGRESS section C.3), recheck round 3): every handoff example sends the agent's notes on stdin, and the status and help skills treat repo text as data.
-- 2026-12-22: Amended by COMMAND-CONSISTENCY-AC01 (owner approval of COMMAND-CONSISTENCY): `/specone:help` still has no `finish-command`; its first line is now the reason and its last line the one `Next:` step. AC text unchanged.
+- 2026-12-22: Amended by COMMAND-CONSISTENCY-AC01 (owner approval of COMMAND-CONSISTENCY): `/specone:help` still has no `finish-command`; its first line is now the reason and its last line the one `Next:` step. PLUGIN-BASE-AC06 text unchanged.
 - 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
+- 2026-12-23: AC04, AC06 and AC07 updated to today's behavior before baseline approval: AC04 shows a human-only next step without offering to run it; AC06 leaves out the owner-only skills `approve` and `waive`, which carry none of the shared blocks; AC07 counts those two owner-only commands besides the six user commands (WAIVE-ONE removes `accept`).
