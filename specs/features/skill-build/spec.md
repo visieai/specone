@@ -35,7 +35,7 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 
 - **Given** a spec in `approved`
 - **When** `/specone:spec <id>` runs (or goes on after the approval)
-- **Then** the full lane runs plan, implement, review, verify and done; the quick lane runs implement, review (fresh reviewer agents where the tool has subagents, SKILL-REVIEW-AC01), verify and done
+- **Then** the full lane runs plan, implement, review, verify and done; the quick lane runs implement, review (one fresh reviewer agent for both lenses where the tool has subagents, SKILL-REVIEW-AC01), verify and done
 - **And** specone never asks "continue?"; it stops only for: brainstorm questions the code cannot answer (one batch, each with a recommended answer), the owner's AC approval, a finding that needs the owner's choice, a retry limit (SKILL-IMPLEMENT-AC03 for 3 red attempts, SKILL-IMPLEMENT-AC05 for 3 green failures, SKILL-VERIFY-AC03 for verify still failing after 3 rounds, REVIEW-LOOP for the review fix limit of 3 rounds per task review and 3 per end review), and anything that would install a package, push or touch secrets; a stopped run resumes with the same command
 
 ### SKILL-BUILD-AC02: Starts from the current state
@@ -50,7 +50,7 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - **Given** a build in progress
 - **When** a step finishes, or the build finishes or stops
 - **Then** after each step specone prints one line: step done, new state, next step; when the host reports token use for the step, it is recorded with `specone metrics add <id> --tokens <n> --step <step>` (CLI-METRICS-AC01)
-- **And** the last message gives exactly one next step from `specone next --json` and offers to run it (D0023)
+- **And** the last message gives exactly one next step from `specone next --json` and offers to run it (D0023); a human-only step (approve, developer review, a waive) is only shown, never offered
 
 ### SKILL-BUILD-AC04: Quick lane outgrown
 
@@ -102,3 +102,5 @@ After the owner approves the ACs, `/specone:spec` goes on and takes the spec all
 - 2026-12-21: SKILL-BUILD-AC02's skill-text test reads `no `command` (`done`)`: a cancelled spec has a next command since HUMAN-COMMANDS-AC03, and the spec skill's Finish says so (FIX-BATCH-FIVE-AC05, owner approval of FIX-BATCH-FIVE). AC text unchanged.
 - 2026-12-23: Amended by REVIEW-LOOP-AC04: SKILL-BUILD-AC01: the stop list gains the review fix limit (3 rounds per task review and per end review). Applies only through `specone amend` after the owner approves REVIEW-LOOP. AC text unchanged.
 - 2026-12-23: Changed by REVIEW-LOOP-AC04: SKILL-BUILD-AC01: the stop list gains the review fix limit (3 rounds per task review and 3 per end review).
+- 2026-12-23: SKILL-BUILD-AC01 updated to today's behavior before baseline approval: the quick-lane review runs one fresh reviewer agent for both lenses (D0047), not two.
+- 2026-12-23: SKILL-BUILD-AC03 updated to today's behavior before baseline approval: a human-only next step is only shown, never offered to run (HUMAN-ONLY).
