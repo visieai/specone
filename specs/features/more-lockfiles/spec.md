@@ -67,7 +67,7 @@ last_reviewed: 2026-12-23
 - **Given** a Python app with `pylock.toml` (`lock-version = "1.0"`) holding `[[packages]]` with `name` and `version`, one with a `vcs` table, one with `directory`, one with `archive`, two entries of one name with different versions and markers, and one whose `index` host is private
 - **When** `specone stack detect --json` and `specone audit --json` run
 - **Then** each direct dependency's version is that of the first registry entry of its PEP 503 name in file order (a name with only non-registry entries is marked as not a registry entry), and every registry entry the app does not name is checked with no parents, as `Pipfile.lock` packages are (AUDIT-TRANSITIVE-AC05); both versions of the doubled name are queried, whatever their markers
-- **And** an entry with `vcs`, `directory` or `archive`, or with no `version`, is not a registry entry: it is not queried, and a direct dependency locked to it is marked as not a registry entry (FIX-DEPS-INIT-AC02)
+- **And** an entry with `vcs`, `directory` or `archive`, with no `index` and an `sdist` or `wheels` file given by local `path`, or with no `version`, is not a registry entry: it is not queried, and a direct dependency locked to it is marked as not a registry entry (FIX-DEPS-INIT-AC02)
 - **And** the recorded source is `index`, else the `url` of `sdist` and of each `wheels` item; an entry with a private host there is withheld (PRIVATE-REGISTRY-AC02), and one with no such URL records no source, so AUDIT-PRIVATE-AC02 decides
 - **And** `uv.lock`, `poetry.lock`, `pdm.lock` and `Pipfile.lock` in the same folder win over `pylock.toml`, which is then not read and not warned about; `pylock.<name>.toml` files are not read and keep their `lock_unsupported` warning
 
@@ -124,3 +124,4 @@ last_reviewed: 2026-12-23
 
 - 2026-12-23: Created (v0.32 proposal S3, owner moved all proposals into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: bun walk lists named as the npm walk; pylock name with only non-registry entries; unknown `bun.lock` version; empty file case; vague OSV clause removed.
+- 2026-12-23: MORE-LOCKFILES-AC03 amended: v0.32 final audit: an entry with no `index` whose `sdist` or `wheels` file is a local `path` was sent to OSV as a PyPI package; it is now not a registry entry.
