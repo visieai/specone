@@ -108,8 +108,12 @@ Eval tools (not CLI commands) print these with `--json`:
 | `specone.tool-check/1` | per-tool check `python3 scripts/tool_check.py` (ROADMAP 1.7) | [tool-check-1.schema.json](schemas/tool-check-1.schema.json) |
 
 Schemas use only `type` (a name or a list of names), `const`, `enum`,
-`properties`, `required`, `additionalProperties`, `items` and `minimum`, so
-specone's own tests check outputs against them with the standard library.
+`properties`, `required`, `additionalProperties`, `items`, `minimum`,
+`minLength`, `pattern` and `oneOf` (plus `description`, `title` and
+`$schema`), so specone's own tests check outputs against them with the
+standard library. `additionalProperties` is `false` or a schema for the
+values of a map (for example `tokens_by_step` and `task_reviews`); the
+tests' checker enforces only `false`.
 
 ## specone.error/1
 
