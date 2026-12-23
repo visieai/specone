@@ -1,6 +1,6 @@
 ---
 name: status
-description: Show each spec's state and untested Spec Kit or Superpowers plan tasks. Use when the user asks for status, what exists or what needs attention.
+description: Show where each spec stands and what needs your attention, including untested Spec Kit or Superpowers plan tasks.
 license: MIT
 metadata:
   spec: PLUGIN-BASE, SKILL-SPEC-REVIEW, HOST-SUPERPOWERS

@@ -1,6 +1,6 @@
 ---
 name: approve
-description: Approve a spec's acceptance criteria as the owner, under your git name. Only a person can start it.
+description: Approve a spec's acceptance criteria (its "done when" checks) under your git name. Only you can run this, not the AI.
 argument-hint: "[<ID>...] [--pr <N>] [--baseline]"
 disable-model-invocation: true
 allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner approve --exit-zero *)

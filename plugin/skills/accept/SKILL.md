@@ -1,6 +1,6 @@
 ---
 name: accept
-description: Accept open review findings as the owner. Only a person can start it.
+description: Accept review findings you decide to leave as they are. Only you can run this, not the AI.
 argument-hint: "<ID> <finding>..."
 disable-model-invocation: true
 allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner accept --exit-zero *)

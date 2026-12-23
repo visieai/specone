@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Fix a bug: approved AC and failing test first, then the code. Use when the user reports a bug or wrong behavior.
+description: Fix a bug the safe way: write down what should happen, prove the bug with a failing test, then fix the code. Use when something works wrong.
 argument-hint: "<what is wrong>"
 license: MIT
 metadata:

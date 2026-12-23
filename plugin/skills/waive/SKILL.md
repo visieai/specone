@@ -1,6 +1,6 @@
 ---
 name: waive
-description: Waive an open review finding, or a dependency advisory for 30 days, as the owner, with your reason. Only a person can start it.
+description: Set aside a review finding, or a dependency advisory (a known vulnerability) for 30 days, with your reason. Only you can run this, not the AI.
 argument-hint: "<ID> <finding> <reason> | <advisory ID> <reason>"
 disable-model-invocation: true
 allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner waive --exit-zero *)

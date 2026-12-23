@@ -1,6 +1,6 @@
 ---
 name: security
-description: Scan the project or a folder for security problems and vulnerable dependencies. Use when the user asks for a security check, audit or scan.
+description: Check your project, or one folder, for security problems and for packages with known vulnerabilities, then help you fix them.
 argument-hint: "[folder]"
 license: MIT
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: init
-description: Re-run specone setup and refresh knowledge files from the code. Use when the user wants to re-run setup, refresh knowledge or change settings.
+description: Set specone up again, change its settings, or refresh what it knows about your code.
 license: MIT
 metadata:
   spec: SKILL-INIT
