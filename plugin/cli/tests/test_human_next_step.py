@@ -20,6 +20,12 @@ OWN_PATH_ONLY = (
     "Write that path out in full in commands you run, never in a variable; show"
     " the user the `cli_command` from `specone next`, not this path."
 )
+# HUMAN-NEXT-STEP-AC04, WAIVE-ONE-AC06: help never runs `specone next`, so its sentence
+# names `specone` for a command shown to the user.
+HELP_OWN_PATH_ONLY = (
+    "Write that path out in full in commands you run, never in a variable; in a"
+    " command you show the user, write `specone`, not this path."
+)
 
 
 def skill_texts() -> dict[str, str]:
@@ -96,6 +102,10 @@ class HumanNextStepTest(unittest.TestCase):
                 (f"portable/{name}", PORTABLE / f"specone-{name}" / "SKILL.md"),
             ):
                 flat = " ".join(path.read_text("utf-8").split())
+                if name == "help":
+                    self.assertIn(HELP_OWN_PATH_ONLY, flat, label)
+                    self.assertNotIn("from `specone next`", flat, label)
+                    continue
                 self.assertTrue(OWN_PATH_ONLY in flat, f"{label}: no own-path-only sentence")
                 self.assertFalse("in full in every command;" in flat, f"{label}: old sentence")
 
