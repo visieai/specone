@@ -63,6 +63,7 @@ ENV_EXAMPLES: tuple[str, ...] = (".env.example", ".env.sample", ".env.template")
 CONFIG_FILE = ".specone/config.toml"
 MAX_CONFIG_BYTES = 1_000_000
 PROTECTED_NAMES = ("spec.md", "design.md", "state.json", "review.sarif")
+MAX_PATTERN_CHARS = 256  # longer entries are a config error in the CLI (review F12)
 
 SECRET_VALUE_RE = re.compile(
     "|".join(
@@ -126,7 +127,7 @@ def mask_secret_values(text: str) -> str:
 class _Entry:
     """One adding `[secrets] files` entry, as a pattern over lower-case text."""
 
-    regex: re.Pattern[str]
+    steps: tuple[tuple[str, str], ...]
     folder: bool
     anchored: bool
 
@@ -135,28 +136,32 @@ _ENTRIES: list[_Entry] = []
 _SPECS_DIR: list[str] = ["specs/features"]
 
 
-def _glob(pattern: str) -> str:
-    """Turns a gitignore glob into a regular expression (`*`, `?`, `[...]`, `**`)."""
-    out: list[str] = []
+def _glob(pattern: str) -> tuple[tuple[str, str], ...]:
+    """Turns a gitignore glob into steps for `_glob_ends` (`*`, `?`, `[...]`, `**`).
+
+    Raises:
+        re.error: A `[...]` class that is not valid.
+    """
+    steps: list[tuple[str, str]] = []
     index, size = 0, len(pattern)
     while index < size:
         if pattern.startswith("**/", index):
-            out.append("(?:[^/]*/)*")
+            steps.append(("dirs", ""))  # (?:[^/]*/)*: any text ending in `/`, or none
             index += 3
             continue
         if pattern.startswith("/**", index) and index + 3 == size:
-            out.append("(?:/.*)?")
+            steps.append(("tail", ""))  # (?:/.*)?
             index += 3
             continue
         if pattern.startswith("**", index):
-            out.append(".*")
+            steps.append(("all", ""))
             index += 2
             continue
         char = pattern[index]
         if char == "*":
-            out.append("[^/]*")
+            steps.append(("star", ""))
         elif char == "?":
-            out.append("[^/]")
+            steps.append(("one", ""))
         elif char == "[":
             end = index + 1
             if end < size and pattern[end] in "!^":
@@ -165,22 +170,99 @@ def _glob(pattern: str) -> str:
                 end += 1
             end = pattern.find("]", end)
             if end < 0:
-                out.append(re.escape(char))
+                steps.append(("char", char))
             else:
                 inner = pattern[index + 1 : end]
                 if inner[:1] in ("!", "^"):
                     inner = "^" + inner[1:]
-                out.append("[" + inner.replace("\\", "\\\\") + "]")
+                steps.append(("set", re.compile("[" + inner.replace("\\", "\\\\") + "]").pattern))
                 index = end + 1
                 continue
         elif char == "\\" and index + 1 < size:
-            out.append(re.escape(pattern[index + 1]))
+            steps.append(("char", pattern[index + 1]))
             index += 2
             continue
         else:
-            out.append(re.escape(char))
+            steps.append(("char", char))
         index += 1
-    return "".join(out)
+    return tuple(steps)
+
+
+def _glob_ends(steps: tuple[tuple[str, str], ...], text: str) -> list[int]:
+    """The lengths of the prefixes of `text` that the steps match, ending at `/` or the end.
+
+    A set-of-states walk, so the time is linear in the text times the steps,
+    never exponential like a backtracking regular expression (review F12).
+    State `2 * p` is at step `p`; `2 * p + 1` is inside a `**` step.
+    """
+    last = len(steps)
+    head = 0
+    while head < last and steps[head][0] == "char":
+        head += 1
+    if not text.startswith("".join(value for _kind, value in steps[:head])):
+        return []
+
+    def close(states: set[int]) -> set[int]:
+        todo = list(states)
+        while todo:
+            state = todo.pop()
+            step = state // 2
+            if step < last and (
+                (state % 2 == 0 and steps[step][0] in ("star", "all", "dirs", "tail"))
+                or (state % 2 == 1 and steps[step][0] == "tail")
+            ):
+                ahead = 2 * (step + 1)
+                if ahead not in states:
+                    states.add(ahead)
+                    todo.append(ahead)
+        return states
+
+    states = close({0})
+    ends = [0] if not text and 2 * last in states else []
+    for index, char in enumerate(text):
+        moved: set[int] = set()
+        for state in states:
+            step = state // 2
+            if step == last:
+                continue
+            kind, value = steps[step]
+            inside = state % 2 == 1
+            if kind == "char" and char == value:
+                moved.add(2 * (step + 1))
+            elif kind == "one" and char != "/":
+                moved.add(2 * (step + 1))
+            elif kind == "set" and re.fullmatch(value, char):
+                moved.add(2 * (step + 1))
+            elif (kind == "star" and char != "/") or kind == "all":
+                moved.add(state)
+            elif kind == "dirs":
+                moved.add(2 * step + 1)
+                if char == "/":
+                    moved.add(2 * (step + 1))
+            elif kind == "tail" and (inside or char == "/"):
+                moved.add(2 * step + 1)
+        states = close(moved)
+        if not states:
+            break
+        at = index + 1
+        if 2 * last in states and (at == len(text) or text[at] == "/"):
+            ends.append(at)
+    return ends
+
+
+def _glob_match(steps: tuple[tuple[str, str], ...], text: str) -> bool:
+    """Whether the steps match all of `text` (linear time, review F12).
+
+    The plain text after the last wildcard (and, in `_glob_ends`, before
+    the first) is checked first, so most names are decided without the walk.
+    """
+    wild = [index for index, (kind, _value) in enumerate(steps) if kind != "char"]
+    if not wild:
+        return text == "".join(value for _kind, value in steps)
+    if not text.endswith("".join(value for _kind, value in steps[wild[-1] + 1 :])):
+        return False
+    ends = _glob_ends(steps, text)
+    return bool(ends) and ends[-1] == len(text)
 
 
 def _entry(item: object) -> _Entry | None:
@@ -191,6 +273,7 @@ def _entry(item: object) -> _Entry | None:
         or item.startswith("!")
         or not item.strip("/")
         or any(char in item for char in "\n\r\0")
+        or len(item) > MAX_PATTERN_CHARS
     ):
         return None
     folder = item.endswith("/")
@@ -198,10 +281,10 @@ def _entry(item: object) -> _Entry | None:
     anchored = "/" in body
     try:
         # One leading `/` anchors the entry, as in the CLI (REVIEW-HARDEN-AC08).
-        regex = re.compile(_glob((body[1:] if body.startswith("/") else body).lower()))
+        steps = _glob((body[1:] if body.startswith("/") else body).lower())
     except re.error:
         return None
-    return _Entry(regex, folder, anchored)
+    return _Entry(steps, folder, anchored)
 
 
 def config_entries(root: Path) -> list[str]:
@@ -260,12 +343,11 @@ def _built_in(low: list[str]) -> bool:
 def _entry_hit(entry: _Entry, low: list[str]) -> bool:
     """Whether an adding entry matches a lower-case root-relative path (gitignore rules)."""
     if entry.anchored:
-        prefixes = ["/".join(low[:count]) for count in range(1, len(low))]
-        if not entry.folder:
-            prefixes.append("/".join(low))
-        return any(entry.regex.fullmatch(prefix) for prefix in prefixes)
+        joined = "/".join(low)
+        ends = _glob_ends(entry.steps, joined)
+        return any(end < len(joined) or not entry.folder for end in ends if end)
     names = low[:-1] if entry.folder else low
-    return any(entry.regex.fullmatch(name) for name in names)
+    return any(_glob_match(entry.steps, name) for name in names)
 
 
 def _specone_file(low: list[str]) -> bool:

@@ -91,7 +91,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 
 ### SECRET-LIST-AC05: A bad or unreadable setting fails safe
 
-- **Given** `[secrets] files` set to a value that is not a list of strings, or with an empty entry, a line break or NUL, more than 200 entries, or a `!` entry that breaks AC04's rules (`"!*.key"`, `"!.env.*"`, `"!../x"`, `"!/abs"`, `"!certs/"`, `"!deploy/server.pem"`, `"!.ssh/config"`)
+- **Given** `[secrets] files` set to a value that is not a list of strings, or with an empty entry, a line break or NUL, an entry longer than 256 characters, more than 200 entries, or a `!` entry that breaks AC04's rules (`"!*.key"`, `"!.env.*"`, `"!../x"`, `"!/abs"`, `"!certs/"`, `"!deploy/server.pem"`, `"!.ssh/config"`)
 - **When** `specone validate`, `specone init`, `specone findings scope`, `specone audit` or the hook runs
 - **Then** `specone validate` reports the error `secrets_config_invalid`, naming the first bad entry and the rule it breaks, for example "[secrets] files: `!*.key` is not allowed: `!` takes one exact file path, so a pattern can never open every matching secret file"; for a key-type file, "[secrets] files: `!deploy/server.pem` is not allowed: `!` never opens a key file (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `id_rsa*`, `id_ed25519*` or a file under `.ssh/`)"
 - **And** `specone init`, `findings scope` and `audit` add the warning `secrets_config_invalid` with the same message and go on
@@ -99,6 +99,7 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - **And** the hook, given a project whose `.specone/config.toml` is missing, unreadable, a symlink, larger than 1 MB or not valid TOML, uses the built-in list only, prints nothing extra and exits 0 for calls that name no secret file
 - **And** the other commands handle a missing or invalid config file as they do today
 - **And** a `[secrets]` value that is not a table is reported as `secrets_config_invalid`, with the same fail-safe rule
+- **And** matching an entry takes time linear in the path and pattern length (as Git's wildmatch), so no pattern within the 256-character limit can make a check slow; the Action does not apply an entry over the limit
 - **And** an adding entry never applies to `.specone/` or to `spec.md`, `design.md`, `state.json` and `review.sarif` under `specs_dir`, so specone keeps working; `specone validate` warns `secrets_entry_ignored` naming the entry (for example `"*.md"` or `"specs/"`)
 
 ### SECRET-LIST-AC06: The hook refuses the new files
@@ -201,3 +202,4 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - 2026-12-23: Second spec review applied: agent writes of `[secrets]` refused, Action uses base and head entries, `!` allows only resolved paths in the hook, audit fail-safe for setting files, protected specone files, folder rule without a project, long commands, amend list, glossary.
 - 2026-12-23: Owner answers 2026-12-23: init keeps deny rules and warns `secret_allow_denied` (safe default); `!` never allows a key-type file.
 - 2026-12-23: SECRET-LIST-MORE (draft) adds seven token-file patterns (`*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`), so the list grows from 27 to 34; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST-MORE is approved.
+- 2026-12-23: AC05 (review F12): an entry longer than 256 characters is `secrets_config_invalid`; entries match in linear time, in the CLI and the Action (owner decision 2026-12-23).
