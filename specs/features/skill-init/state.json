@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-INIT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -44,6 +44,23 @@
       "move_index": 2,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-INIT",
+      "command_sha256": "147837f6ca5453eab8856919bff3fc302e2cef0875e4c41e8147141a1486d872",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2de159c8ece97d1855042f939a663a5b33cd517d",
+      "dirty": false,
+      "duration_s": 2.362,
+      "started_at": "2026-12-23T17:13:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-INIT\"\nOK: 2 modules, 49 tests, 6 workers (load 4.3 on 10 CPUs)\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -82,6 +99,16 @@
       "note": "amended ACs: behavior built and proven by the amending specs",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:13:52Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
