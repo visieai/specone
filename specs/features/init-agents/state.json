@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-AGENTS",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -110,6 +110,40 @@
       "move_index": 9,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=INIT-AGENTS",
+      "command_sha256": "55463d452a314d054d1e28194e285f748c83fafc4d501b8466e4fb524115476a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f66892acbe243cd8b1618880df801aea84e4f3a",
+      "dirty": true,
+      "duration_s": 23.1,
+      "started_at": "2026-12-24T12:08:35Z",
+      "output_tail": "python3 scripts/test_spec.py \"INIT-AGENTS\"\n==== FAILED cli: tests.test_init_agents (exit 1) ====\n.....F......\n======================================================================\nFAIL: test_INIT_AGENTS_AC03_failed_flush_keeps_old_bytes (tests.test_init_agents.AgentsWriteFailureAC03.test_INIT_AGENTS_AC03_failed_flush_keeps_old_bytes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_agents.py\", line 279, in test_INIT_AGENTS_AC03_failed_flush_keeps_old_bytes\n    self.assertEqual((root / \"AGENTS.md\").read_bytes(), b\"# Ours\\n\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: b'# Ours\\n\\nNEW' != b'# Ours\\n'\n\n----------------------------------------------------------------------\nRan 12 tests in 1.237s\n\nFAILED (failures=1)\nFAILED: 1 of 4 modules failed (4 modules, 260 tests, 6 workers (load 4.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INIT-AGENTS",
+      "command_sha256": "55463d452a314d054d1e28194e285f748c83fafc4d501b8466e4fb524115476a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f66892acbe243cd8b1618880df801aea84e4f3a",
+      "dirty": true,
+      "duration_s": 19.083,
+      "started_at": "2026-12-24T12:10:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"INIT-AGENTS\"\nOK: 4 modules, 260 tests, 5 workers (load 13.5 on 10 CPUs)\n",
+      "move_index": 15,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -227,6 +261,24 @@
       "at": "2026-12-24T12:05:04Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T12:07:30Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T12:07:30Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

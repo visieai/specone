@@ -48,3 +48,12 @@ None.
 - [x] 1.2 `MARKERS` and `detect_tools`; detection in `init.run` (covers: INIT-AGENTS-AC01, INIT-AGENTS-AC02; reuse: `order_tools` (plugin/cli/src/specone/tools.py), `recorded_tools` (plugin/cli/src/specone/init.py:392))
 - [x] 1.3 AGENTS.md append and write fallback (covers: INIT-AGENTS-AC03; reuse: `_gitignore_file` (plugin/cli/src/specone/init.py:806), `agents_section` (plugin/cli/src/specone/init.py:634))
 - [x] 1.4 Docs (covers: INIT-AGENTS-AC01, INIT-AGENTS-AC03; new pattern: doc lines only)
+
+### Fix (2026-12-24): a failed flush also restores
+
+A failed write or flush is cut back by path, after the handle is closed,
+with `os.truncate(path, len(old))`: `handle.truncate` on a buffered file
+flushes first, so after a failed flush it fails too and the extra bytes stay.
+
+- [x] 2.1 Write a failing test where flush raises after part of the block reached the disk (covers: INIT-AGENTS-AC03; reuse: `AgentsWriteFailureAC03` (plugin/cli/tests/test_init_agents.py:179))
+- [x] 2.2 Cut back with `os.truncate(path, len(old))` when the write or flush fails (covers: INIT-AGENTS-AC03; reuse: `_append_agents` (plugin/cli/src/specone/init.py:1655))
