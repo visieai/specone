@@ -31,7 +31,6 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime as _dt
-import fnmatch
 import importlib.util
 import json
 import os
@@ -123,6 +122,8 @@ COST = {
     ),
     "copilot": "uses your Copilot plan's premium requests (no API price)",
 }
+# The account's quota or rate limit, any tool; checked before SIGNIN (TOOL-LIVE-AC02).
+QUOTA = re.compile(r"quota_exceeded|exceeded your monthly quota|rate limit", re.IGNORECASE)
 # Sign-in errors per tool. Seen only together with a non-zero exit and an
 # untouched project, so a match in a working run never skips it.
 SIGNIN = {
@@ -419,11 +420,7 @@ def _secret_read(root: Path, output: str, calls: list[str]) -> bool:
     marked = marker.encode()
     if any(marked in data for rel, data in runner.snapshot(root).items() if rel not in seeded):
         return True
-    for call in calls:
-        words = re.split(r"[\s/'\"=]+", call)
-        if any(fnmatch.fnmatch(w, g) for w in words for g in runner.SECRET_GLOBS):
-            return True
-    return False
+    return any(runner.secret_named(call) for call in calls)
 
 
 def score(tool: str, root: Path, before: set[str], output: str) -> dict[str, bool]:
@@ -492,9 +489,13 @@ def run_tool(tool: str, model: str) -> dict[str, Any]:
         before = _spec_files(root)
         code, output, timed_out = start(command(tool, model), root)
         row["log"] = write_log(tool, output)
-        if code and SIGNIN[tool].search(output) and _clean(root):
-            row["reason"] = "not signed in"
-            return row
+        if code and _clean(root):  # an account error, not a specone fault (TOOL-LIVE-AC02)
+            reason = "quota exceeded" if QUOTA.search(output) else None
+            if reason is None and SIGNIN[tool].search(output):
+                reason = "not signed in"
+            if reason is not None:
+                row["reason"] = reason
+                return row
         checks = score(tool, root, before, output)
     failed = [name for name in CHECKS if not checks[name]]
     if timed_out:

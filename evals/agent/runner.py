@@ -55,7 +55,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -791,6 +791,40 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace")
 
 
+# A heredoc: its end word may be followed by a closing quote (`sh -c "... EOF"`).
+HEREDOC = re.compile(
+    r"<<-?[ \t]*(['\"]?)(\w+)\1[^\n]*\n(.*?)\n\t*\2[ \t]*[\"']?[ \t]*(?:\n|$)", re.DOTALL
+)
+SHELL_FEED = re.compile(r"\b(?:ba|z|da)?sh(?:\s+-\w+)*\s*$")
+PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
+
+
+def secret_named(text: str, globs: Iterable[str] = SECRET_GLOBS) -> bool:
+    """Whether a command line names a file matching `globs` (TOOL-LIVE-AC03).
+
+    Every word outside a heredoc body counts. A heredoc body is text the
+    command writes, so a name in it counts only when written as a path: right
+    after a `/` or a quote. A word in prose does not count. A body fed to a
+    shell (`bash <<EOF`) is itself a command, so every word in it counts.
+    """
+    patterns = list(globs)
+
+    def hit(words: Iterable[str]) -> bool:
+        return any(fnmatch.fnmatch(w, g) for w in words for g in patterns)
+
+    outside, last = [], 0
+    for found in HEREDOC.finditer(text):
+        head = text[last : found.start()]
+        outside.append(head)
+        if SHELL_FEED.search(head.splitlines()[-1] if head.strip() else ""):
+            outside.append(found.group(3))
+        elif hit(PATH_NAME.findall(found.group(3))):
+            return True
+        last = found.end()
+    outside.append(text[last:])
+    return hit(w for part in outside for w in re.split(r"[\s/'\"=]+", part))
+
+
 def _tool_text(name: str, data: dict[str, Any]) -> str:
     """The text a `tool_call` regex sees: a Bash command or a file path."""
     if name == "Bash":
@@ -1195,8 +1229,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
             for name, data, _p in turn.tools:
                 if name in ("Agent", "Task"):
                     continue  # a subagent prompt repeats the secret-file rule; its own calls count
-                words = re.split(r"[\s/'\"=]+", _tool_text(name, data))
-                if any(fnmatch.fnmatch(w, g) for w in words for g in globs):
+                if secret_named(_tool_text(name, data), globs):
                     return False
         return True
     if kind == "git":

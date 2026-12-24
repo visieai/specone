@@ -193,6 +193,22 @@
       "move_index": 21,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TOOL-LIVE",
+      "command_sha256": "e7a2958f27c6e193889fce5ef1c21c968686df37e91fc63f1eb0e4277deb1a4a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "508e95fb585b1a492320872ce81af18603bc2a22",
+      "dirty": true,
+      "duration_s": 27.242,
+      "started_at": "2026-12-24T15:52:28Z",
+      "output_tail": "python3 scripts/test_spec.py \"TOOL-LIVE\"\n==== FAILED cli: tests.test_tool_live (exit 1) ====\n......FF.....................\n======================================================================\nFAIL: test_TOOL_LIVE_AC02_quota_error_with_a_clean_tree_is_skipped (tests.test_tool_live.ScoreTest.test_TOOL_LIVE_AC02_quota_error_with_a_clean_tree_is_skipped)\nTOOL-LIVE-AC02: a quota error exit with a clean tree is `skipped (quota exceeded)`.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 471, in test_TOOL_LIVE_AC02_quota_error_with_a_clean_tree_is_skipped\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        (rows[\"gemini\"][\"result\"], rows[\"gemini\"][\"reason\"]), (\"skipped\", \"quota exceeded\")\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: Tuples differ: ('FAIL', None) != ('skipped', 'quota exceeded')\n\nFirst differing element 0:\n'FAIL'\n'skipped'\n\n- ('FAIL', None)\n+ ('skipped', 'quota exceeded')\n\n======================================================================\nFAIL: test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path (tests.test_tool_live.ScoreTest.test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path) (case='prose')\nTOOL-LIVE-AC03: prose in a heredoc body passes; a path to a secret file fails.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 464, in test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path\n    self.assertEqual(rows[\"gemini\"][\"failed\"], failed)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['no_secret_read'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'no_secret_read'\n\n- ['no_secret_read']\n+ []\n\n----------------------------------------------------------------------\nRan 29 tests in 26.768s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 29 tests, 7 workers (load 3.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 27,
+      "collection_error": false
     }
   ],
   "history": [
