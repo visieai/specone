@@ -701,12 +701,12 @@
     "at": "2026-12-23T10:15:22Z"
   },
   "knowledge": {
-    "at": "2026-12-19T05:15:16Z",
+    "at": "2026-12-24T01:15:20Z",
     "by": "specone",
-    "summary": "architecture.md: validate gives cancelled specs no untested_ac in any mode; their ACs stay defined (CLI-TRACE-AC06)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 30
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 38
   },
   "previous_ac_hashes": {
     "CLI-TRACE-AC01": "cd3807169c6f7554dffdb8d6a34524db0621a9497bbeb0b97b816d7eb6665e74",
