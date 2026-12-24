@@ -145,3 +145,4 @@ Files that already exist are left alone.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-init.md.
 - 2026-12-24: CLI-INIT-AC03 amended by INIT-AGENTS-AC03 (owner decision 2026-12-24): an existing `AGENTS.md` without the specone section gets it appended between markers.
 - 2026-12-24: CLI-INIT-AC03 amended: INIT-AGENTS-AC03: an existing AGENTS.md without the specone section gets it appended (owner decision 2026-12-24)
+- 2026-12-24: Done again after the INIT-AGENTS-AC03 amend; change note changes/2026-12-24-cli-init.md.

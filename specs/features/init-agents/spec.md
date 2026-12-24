@@ -1,7 +1,7 @@
 ---
 id: INIT-AGENTS
 title: Init sets up every agent it finds in the project
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
@@ -82,3 +82,4 @@ Today a plain `specone init` sets up only the Claude Code plugin. A team that us
 ## History
 
 - 2026-12-24: Created (owner decision 2026-12-24: fix the two init gaps for non-Claude agents in v0.32).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-init-agents.md.

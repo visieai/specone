@@ -3,6 +3,7 @@ feat(CLI-INIT): Initialize specone in a project
 ## What changed
 
 AC text amended in v0.32 only; the behavior was built and proven by the amending specs. `specone init --app NAME=PATH` with a name already in `[[apps]]` at another path warns `app_name_taken` (INPUT-ROBUST, AC03). Init writes the `.gitattributes` merge-driver line for `state.json` (appended to an existing file) and sets the driver in the local git config (STATE-MERGE-AC04, AC02 and AC03). The earlier change note `changes/2026-12-22-cli-init.md` covers v0.31.
+- 2026-12-24: amended by INIT-AGENTS-AC03: an existing `AGENTS.md` without the specone section gets it appended between comment lines (code and tests in INIT-AGENTS; this spec's tests updated).
 
 ## Acceptance criteria
 

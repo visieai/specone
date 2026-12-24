@@ -160,3 +160,4 @@ rule.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-init-nudge.md.
 - 2026-12-24: INIT-NUDGE-AC02 amended by INIT-AGENTS-AC03 (owner decision 2026-12-24): the section is appended to an existing `AGENTS.md`, not only shown.
 - 2026-12-24: INIT-NUDGE-AC02 amended: INIT-AGENTS-AC03: an existing AGENTS.md gets the specone section appended, not only shown (owner decision 2026-12-24)
+- 2026-12-24: Done again after the INIT-AGENTS-AC03 amend; change note changes/2026-12-24-init-nudge.md.

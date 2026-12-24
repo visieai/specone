@@ -3,6 +3,7 @@ feat(INIT-NUDGE): specone init adds a rule that points feature work to specone
 ## What changed
 
 AC text amended in v0.32 only; the behavior was built and proven by FINISH-TOUCHES. INIT-NUDGE-AC02: the plugin copy `plugin/templates/AGENTS.md` is removed (D0060), so the CLI copy is the one AGENTS.md template. The earlier change note `changes/2026-12-15-init-nudge.md` covers v0.25.
+- 2026-12-24: amended by INIT-AGENTS-AC03: an existing `AGENTS.md` without the specone section gets it appended between comment lines (code and tests in INIT-AGENTS; this spec's tests updated).
 
 ## Acceptance criteria
 
