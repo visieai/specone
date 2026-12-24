@@ -475,5 +475,13 @@
     "PARALLEL-CHECK-AC01": "b44d2dd58025757693435cdd8207b585ade498a99768adccfe3df3eb5acc080e",
     "PARALLEL-CHECK-AC02": "84a39751d0f73cadef19bf8ea4a3501056864038f923d19651326dd35c2eea66",
     "PARALLEL-CHECK-AC03": "989c3ff8d0745782c37a12f21268c11aa356406ab351a3285379e91f8ecd0991"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:05Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 18
   }
 }
