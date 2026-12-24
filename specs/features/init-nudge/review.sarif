@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/code-lists-removed-template",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The spec's code list still names plugin/templates/AGENTS.md, which FINISH-TOUCHES-AC02 removed; AC02 now says the CLI copy is the one template."
           },
@@ -46,11 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T17:15:52Z",
             "seen_commit": "da1de850d3d3880e00dda428591b59ac85736c24",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T01:39:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+              "at": "2026-12-24T01:39:24Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "5da711fb4d00a71c5e1cee8aaaafd9bec805e582e5ac82b262138eccc7e2e07e"
@@ -61,15 +67,15 @@
       "properties": {
         "spec_id": "INIT-NUDGE",
         "last_review": {
-          "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
-          "spec_sha256": "5da711fb4d00a71c5e1cee8aaaafd9bec805e582e5ac82b262138eccc7e2e07e",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "spec_sha256": "7e16a662375692898388b19900643446f100fcdf878f87292036499e2100c8ac",
           "ac_sha256": "06a183914f26b51a858d0396b28203033aedfab3b0ab0eb58cdcec871f4f2204",
-          "at": "2026-12-23T17:15:52Z",
+          "at": "2026-12-24T01:39:24Z",
           "lenses": {
-            "spec-compliance": "da1de850d3d3880e00dda428591b59ac85736c24",
-            "security": "da1de850d3d3880e00dda428591b59ac85736c24"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
