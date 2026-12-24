@@ -235,6 +235,19 @@ The detailed log of how 0.1.0 was built is in
   CLI-PROJECT, HUMAN-ONLY, SCHEDULED-AUDIT, SECRET-GUARD, SECURITY-NEXT,
   SPEC-AMEND.
 
+### Evals
+
+Built dist from 8da4024f3003, 1 run per scenario, model main.
+
+| Scenario | Result | Agent calls | Previous result | Previous calls |
+|---|---|---|---|---|
+| init/01-confirm-stack | FAIL | 4 | - | - |
+| spec/05-valid-draft | pass | 3 | - | - |
+| spec-review/01-po-review | pass | 3 | - | - |
+| fix/01-new-owning-spec | pass | 2 | - | - |
+| secure/01-no-spec-needed | pass | 3 | - | - |
+| build/13-go-quick-lane | skipped | 0 | - | - |
+
 ## [0.31.0] - 2026-12-22
 
 ### Added
