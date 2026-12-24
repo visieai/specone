@@ -4,7 +4,7 @@
   "id": "CLI-INIT",
   "entries": [],
   "summary": {
-    "recorded_at": "2026-12-24T01:13:39Z",
+    "recorded_at": "2026-12-24T08:30:36Z",
     "questions": 0,
     "spec_findings": 0,
     "tokens": null,
@@ -28,16 +28,16 @@
         "untyped": 0
       }
     },
-    "rework_loops": 3,
+    "rework_loops": 4,
     "forced_moves": 0,
     "seconds_per_state": {
-      "spec_review": 13660.0,
-      "approved": 7740.0,
-      "planned": 0.0,
-      "implementing": 7476.0,
-      "reviewing": 3354.0,
-      "verifying": 15938.0,
-      "done": 61238.0,
+      "spec_review": 13813.0,
+      "approved": 7860.0,
+      "planned": 1.0,
+      "implementing": 7986.0,
+      "reviewing": 3487.0,
+      "verifying": 80545.0,
+      "done": 68003.0,
       "draft": 1.0
     },
     "acs": 8,
@@ -46,7 +46,7 @@
     "lane": "full",
     "tokens_by_step": null,
     "agent_runs": null,
-    "build_seconds": 3066.0,
+    "build_seconds": 764.0,
     "verify_rounds_total": 0
   }
 }
