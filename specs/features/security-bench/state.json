@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-BENCH",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -193,11 +193,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:33Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0eb74930de5d6d9c5eaa7474c988803cd359b5f2",
-    "at": "2026-12-24T02:07:00Z"
+    "commit": "2ec0e85b619309ed5720856c27d6fb794ba3d330",
+    "at": "2026-12-24T06:14:31Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:47Z",
