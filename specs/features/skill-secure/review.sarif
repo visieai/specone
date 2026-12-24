@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "SKILL-SECURE",
         "last_review": {
-          "commit": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e",
-          "spec_sha256": "6a41c83d218e76dca1724a637b1a35f07c1a6cbca4812857c9d80cd770a784c6",
+          "commit": "2abf817e16522c80d43ec15834fa631a20c3f1b6",
+          "spec_sha256": "29f99ca372bada155285894299a289a39176f1ac974bb3389c972d08795d7474",
           "ac_sha256": "c8b83eba6618cefe225b78371bab0df2ebff45c5d26a0678c42e1db24c0ab0f8",
-          "at": "2026-12-24T12:12:05Z",
+          "at": "2026-12-24T13:05:10Z",
           "lenses": {
-            "spec-compliance": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e",
-            "security": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e"
+            "spec-compliance": "2abf817e16522c80d43ec15834fa631a20c3f1b6",
+            "security": "2abf817e16522c80d43ec15834fa631a20c3f1b6"
           },
           "base_from": "last_review",
           "dirty_lenses": [
