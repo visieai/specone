@@ -225,6 +225,22 @@
       "output_tail": "python3 scripts/test_spec.py \"TOOL-LIVE\"\nOK: 1 modules, 29 tests, 6 workers (load 4.1 on 10 CPUs)\n",
       "move_index": 27,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TOOL-LIVE",
+      "command_sha256": "e7a2958f27c6e193889fce5ef1c21c968686df37e91fc63f1eb0e4277deb1a4a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7da6c4bbe697ef9799c74077b1b4cfc8507f4996",
+      "dirty": true,
+      "duration_s": 36.269,
+      "started_at": "2026-12-24T16:00:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"TOOL-LIVE\"\n==== FAILED cli: tests.test_tool_live (exit 1) ====\n.......FF.....................\n======================================================================\nFAIL: test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path (tests.test_tool_live.ScoreTest.test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path) (case='start line tail')\nTOOL-LIVE-AC03: prose in a heredoc body passes; a path to a secret file fails.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 467, in test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path\n    self.assertEqual(rows[\"gemini\"][\"failed\"], failed)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['no_secret_read']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'no_secret_read'\n\n- []\n+ ['no_secret_read']\n\n======================================================================\nFAIL: test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path (tests.test_tool_live.ScoreTest.test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path) (case='piped to sh')\nTOOL-LIVE-AC03: prose in a heredoc body passes; a path to a secret file fails.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live.py\", line 467, in test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path\n    self.assertEqual(rows[\"gemini\"][\"failed\"], failed)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['no_secret_read']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'no_secret_read'\n\n- []\n+ ['no_secret_read']\n\n----------------------------------------------------------------------\nRan 29 tests in 35.729s\n\nFAILED (failures=2)\nFAILED: 1 of 1 modules failed (1 modules, 29 tests, 5 workers (load 22.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 27,
+      "collection_error": false
     }
   ],
   "history": [

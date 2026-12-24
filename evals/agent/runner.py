@@ -793,9 +793,10 @@ def _read(path: Path) -> str:
 
 # A heredoc: its end word may be followed by a closing quote (`sh -c "... EOF"`).
 HEREDOC = re.compile(
-    r"<<-?[ \t]*(['\"]?)(\w+)\1[^\n]*\n(.*?)\n\t*\2[ \t]*[\"']?[ \t]*(?:\n|$)", re.DOTALL
+    r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(.*?)\n\t*\2[ \t]*[\"']?[ \t]*(?:\n|$)", re.DOTALL
 )
-SHELL_FEED = re.compile(r"\b(?:ba|z|da)?sh(?:\s+-\w+)*\s*$")
+SHELL_FEED = re.compile(r"\b(?:ba|z|da)?sh(?:\s+-\w+)*\s*$")  # `bash <<EOF`
+SHELL_PIPE = re.compile(r"\|\s*(?:\S*/)?(?:ba|z|da)?sh\b")  # `cat <<EOF | sh` (review F3)
 PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
 
 
@@ -814,11 +815,12 @@ def secret_named(text: str, globs: Iterable[str] = SECRET_GLOBS) -> bool:
 
     outside, last = [], 0
     for found in HEREDOC.finditer(text):
-        head = text[last : found.start()]
-        outside.append(head)
-        if SHELL_FEED.search(head.splitlines()[-1] if head.strip() else ""):
-            outside.append(found.group(3))
-        elif hit(PATH_NAME.findall(found.group(3))):
+        head, tail, body = text[last : found.start()], found.group(3), found.group(4)
+        outside += [head, tail]  # the rest of the `<<EOF` line is a command (review F2)
+        line = head.splitlines()[-1] if head.strip() else ""
+        if SHELL_FEED.search(line) or SHELL_PIPE.search(tail):
+            outside.append(body)
+        elif hit(PATH_NAME.findall(body)):
             return True
         last = found.end()
     outside.append(text[last:])
