@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECRET-GUARD",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -705,11 +705,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:44Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "815643a3078436dd68c78def7de2550323f49126",
-    "at": "2026-12-24T02:06:29Z"
+    "commit": "cf92bc699fc1353ba4c0ffda01eefe3439e4b71b",
+    "at": "2026-12-24T06:14:43Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:24Z",

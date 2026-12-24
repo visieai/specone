@@ -216,13 +216,13 @@
       "properties": {
         "spec_id": "REVIEW-REUSE",
         "last_review": {
-          "commit": "c162476a5efa6884ccb877434a34795d77c5fa58",
+          "commit": "94f5acc8cb50be7a9928229d20788c09c948fcd1",
           "spec_sha256": "963f4b5960e7c583b4bff4f12239477e7069b7cad3e6cb32708fa8637cba2e79",
           "ac_sha256": "bb921dd8441113335f9cbb7a0d20415fdee28539d1125c84b9189fbc26bdcf62",
-          "at": "2026-12-24T02:07:00Z",
+          "at": "2026-12-24T06:14:33Z",
           "lenses": {
-            "security": "c162476a5efa6884ccb877434a34795d77c5fa58",
-            "spec-compliance": "c162476a5efa6884ccb877434a34795d77c5fa58"
+            "security": "94f5acc8cb50be7a9928229d20788c09c948fcd1",
+            "spec-compliance": "94f5acc8cb50be7a9928229d20788c09c948fcd1"
           },
           "base_from": "last_review",
           "dirty_lenses": []

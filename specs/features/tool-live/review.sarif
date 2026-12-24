@@ -42,7 +42,7 @@
             "line": 104,
             "ac": null,
             "summary": "Gemini CLI, OpenCode and agy are still not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked.",
-            "evidence": "`which gemini opencode agy` finds none on 2026-12-24; scripts/tool_live.py is unchanged since the last review (no commit touched it after 1bd5087), so command() and SIGNIN keep doc-based values.",
+            "evidence": "`which gemini opencode agy` finds none on 2026-12-24; scripts/tool_live.py is unchanged since the last review; the only change in scope is a new test in plugin/cli/tests/test_more_lockfiles.py.",
             "verified": false,
             "cwe": null,
             "fix": null,
@@ -54,20 +54,20 @@
             "baseline": {
               "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
             },
-            "seen_commit": "a788bec7bedf4a872ecb2ac68960d71b4dfd962f"
+            "seen_commit": "218e1844314b60a5c0e4f0b0dd35014c1cdd0a4f"
           }
         }
       ],
       "properties": {
         "spec_id": "TOOL-LIVE",
         "last_review": {
-          "commit": "a788bec7bedf4a872ecb2ac68960d71b4dfd962f",
+          "commit": "218e1844314b60a5c0e4f0b0dd35014c1cdd0a4f",
           "spec_sha256": "cfd2a93484a1afeeb9d5d1ea4f83574bd8df3f74778a26580659ca7530d7a47e",
           "ac_sha256": "5b56214ebf85c3c6eb4217d4fc088b9a4d21be9b6e8031683511c065c33eb6d6",
-          "at": "2026-12-24T03:01:31Z",
+          "at": "2026-12-24T06:14:57Z",
           "lenses": {
-            "spec-compliance": "a788bec7bedf4a872ecb2ac68960d71b4dfd962f",
-            "security": "a788bec7bedf4a872ecb2ac68960d71b4dfd962f"
+            "spec-compliance": "218e1844314b60a5c0e4f0b0dd35014c1cdd0a4f",
+            "security": "218e1844314b60a5c0e4f0b0dd35014c1cdd0a4f"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

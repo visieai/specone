@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "CLI-WINDOWS",
         "last_review": {
-          "commit": "8d3b454faa4c17575f0c747132b3d0a04f83ede3",
+          "commit": "8731f97eba8065f32aabe50c782a209d38f68935",
           "spec_sha256": "12b02afc31726cac16fd8ed0944502399743e920c56e5382c20662708ffddc63",
           "ac_sha256": "fa0b03663a76a15ad49bcd50af6012805a1bb14049f8da94739aa23ec12791cf",
-          "at": "2026-12-24T02:59:27Z",
+          "at": "2026-12-24T06:13:34Z",
           "lenses": {
-            "spec-compliance": "8d3b454faa4c17575f0c747132b3d0a04f83ede3",
-            "security": "8d3b454faa4c17575f0c747132b3d0a04f83ede3"
+            "spec-compliance": "8731f97eba8065f32aabe50c782a209d38f68935",
+            "security": "8731f97eba8065f32aabe50c782a209d38f68935"
           },
           "base_from": "last_review",
           "dirty_lenses": []

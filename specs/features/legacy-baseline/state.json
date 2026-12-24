@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LEGACY-BASELINE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -381,11 +381,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:16Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "58579ec7caa79005d015f44b114cef35e8ae7c32",
-    "at": "2026-12-24T02:06:26Z"
+    "commit": "beaa22d802a2bb0cd24e5927686d10423a413072",
+    "at": "2026-12-24T06:14:14Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:22Z",

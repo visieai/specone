@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "HARDENING",
         "last_review": {
-          "commit": "0d26fb9d4af145799dd6b59035e856b76b93c8de",
+          "commit": "d923fffea1d338b4c709a5bda7684282db93eade",
           "spec_sha256": "0e798fe2377fe7def4f2feeb54f7260d8895cea75e7cbe664f20e1b1101b1d50",
           "ac_sha256": "b0efdab2d5b0159bfd7b5322b85b560bbfea5a39fc986d11955a4372e57121b7",
-          "at": "2026-12-24T02:06:25Z",
+          "at": "2026-12-24T06:14:08Z",
           "lenses": {
-            "spec-compliance": "0d26fb9d4af145799dd6b59035e856b76b93c8de",
-            "security": "0d26fb9d4af145799dd6b59035e856b76b93c8de"
+            "spec-compliance": "d923fffea1d338b4c709a5bda7684282db93eade",
+            "security": "d923fffea1d338b4c709a5bda7684282db93eade"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -66,13 +66,13 @@
       "properties": {
         "spec_id": "SECURITY-CLARITY",
         "last_review": {
-          "commit": "c69ca11a0d48cb96377ad7e7240333021a05834d",
+          "commit": "611d4d51c489c24f2b11d111aa6b10c6158eca8c",
           "spec_sha256": "a7504019f2925c43c902f0db8f38daad81967c9cc94004ded86bf95c01e467f1",
           "ac_sha256": "1f62e83903e6a8a9627f81802ecf54eb7627e8ddafbc65297ed9c293906aa964",
-          "at": "2026-12-24T02:06:35Z",
+          "at": "2026-12-24T06:14:50Z",
           "lenses": {
-            "security": "c69ca11a0d48cb96377ad7e7240333021a05834d",
-            "spec-compliance": "c69ca11a0d48cb96377ad7e7240333021a05834d"
+            "security": "611d4d51c489c24f2b11d111aa6b10c6158eca8c",
+            "spec-compliance": "611d4d51c489c24f2b11d111aa6b10c6158eca8c"
           },
           "base_from": "last_review",
           "dirty_lenses": []
