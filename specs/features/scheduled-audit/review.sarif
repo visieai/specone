@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "SCHEDULED-AUDIT",
         "last_review": {
-          "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
           "spec_sha256": "a42561cd68dc2ebcb67f9e60eb5c3e1fd7c5b9771ce6e5c811ae32878352f9f5",
           "ac_sha256": "524806477b7f491d9cdce6c3549a87319431a74e8e6eef72c64a008009f26470",
-          "at": "2026-12-23T10:14:57Z",
+          "at": "2026-12-24T01:43:18Z",
           "lenses": {
-            "spec-compliance": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
-            "security": "2a575bcda04d13ccee30c34ab5144d7aec050cb9"
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
           "base_from": "last_review",
           "dirty_lenses": [
