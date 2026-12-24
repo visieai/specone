@@ -772,8 +772,10 @@ class NeverOverwriteTests(InitTestCase):
         init = init_module()
         template = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
         with temp_dir() as tmp:
+            # INIT-AGENTS-AC03 (amends CLI-INIT-AC03): a dry run shows the section;
+            # a real run appends it between comment markers.
             root = write_files(copy_fixture("monorepo", tmp), {"AGENTS.md": "# Ours\n"})
-            payload = self.init_ok(root)
+            payload = self.init_ok(root, "--dry-run")
             section = payload["agents_section"]
             self.assertEqual(section, init.agents_section(template))
             self.assertTrue(section.startswith("## specone\n\n"), section)
@@ -785,7 +787,8 @@ class NeverOverwriteTests(InitTestCase):
             self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Ours\n")
             code, out, _err = run_cli(["--root", str(root), "init"])
             self.assertEqual(code, 0, out)
-            self.assertIn("## specone", out)
+            text = (root / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertEqual(text, f"# Ours\n\n<!-- specone -->\n{section}<!-- /specone -->\n")
 
     def test_CLI_INIT_AC03_no_agents_section_when_created(self) -> None:
         with temp_dir() as tmp:
