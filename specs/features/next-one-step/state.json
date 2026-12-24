@@ -370,12 +370,12 @@
     "at": "2026-12-23T18:16:06Z"
   },
   "knowledge": {
-    "at": "2026-12-11T06:58:42Z",
+    "at": "2026-12-24T01:12:43Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "Updated skills, docs/cli-json.md and next step; no knowledge file needs a change.",
-    "move_index": 7
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   },
   "previous_ac_hashes": {
     "NEXT-ONE-STEP-AC01": "6810e3c49b6d904c21a667a70b03d67c27eb0ad03989fe359758c98ebdc239d8",
